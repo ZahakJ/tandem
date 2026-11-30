@@ -231,7 +231,7 @@ fun SoundCues() {
 
     val toast = Toasts.id
     val firstToast = remember { toast }
-    LaunchedEffect(toast) { if (toast != firstToast) Toasts.message?.let(Sounds::toast) }
+    LaunchedEffect(toast) { if (toast != firstToast && !Toasts.quiet) Toasts.message?.let(Sounds::toast) }
 
     val saver = Screensaver.active
     var wasSaver by remember { mutableStateOf(saver) }

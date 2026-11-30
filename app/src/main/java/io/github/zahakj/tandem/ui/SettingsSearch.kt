@@ -349,7 +349,7 @@ private fun ResultRow(h: Hit, modifier: Modifier, onClick: () -> Unit) {
         onFocus = { Selection.current = Selected.Setting(h.title, h.value, h.help, h.color, Tx.s(R.string.settings_search_go)) },
         onClick = onClick,
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = rowIconInset, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (h.icon != null) { GlyphChip(h.icon, h.color); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f)) {
                 Text(h.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

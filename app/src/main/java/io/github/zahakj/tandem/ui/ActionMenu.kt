@@ -524,7 +524,7 @@ internal fun ActionRow(a: MenuAction, routeKey: String, wanted: Boolean, index: 
                     },
                 )
             }
-            .padding(horizontal = 8.dp),
+            .padding(start = rowIconInset, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

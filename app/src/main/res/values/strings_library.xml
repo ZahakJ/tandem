@@ -615,4 +615,101 @@
     <string name="library_playlists_failed">Couldn\'t write the playlists</string>
     <!-- Toast: every multi-disc game already has a playlist. -->
     <string name="library_playlists_nothing">Every multi-disc game has its playlist already</string>
+
+    <!-- A game's edit screen (Y › Edit game): its heading over the game's name. -->
+    <string name="library_gedit_heading">Edit game</string>
+    <!-- The edit screen's sections, as small pills in its header that L1 / R1 step through. Keep them short. -->
+    <string name="library_gedit_art">Art</string>
+    <string name="library_gedit_details">Details</string>
+    <string name="library_gedit_play">Play</string>
+    <string name="library_gedit_organize">Organize</string>
+    <string name="library_gedit_danger">Reset &amp; delete</string>
+    <!-- One line under each section's name. -->
+    <string name="library_gedit_art_blurb">Find pictures for it, or pick your own</string>
+    <string name="library_gedit_details_blurb">A changes a field · X locks it, so scrapes keep your words</string>
+    <string name="library_gedit_play_blurb">What it starts in, and where it shows while you play</string>
+    <string name="library_gedit_organize_blurb">Where it shows, and how it counts</string>
+    <string name="library_gedit_danger_blurb">Start its details or play time over, or delete it</string>
+    <!-- Art: the big card on top. Scrapes this one game with the scrape settings. -->
+    <string name="library_gedit_find">Find art</string>
+    <string name="library_gedit_find_sub">Asks your sources again for its box art, hero, logo and details</string>
+    <!-- %1$s: what is missing, like "Hero and Logo". -->
+    <string name="library_gedit_find_missing">Missing %1$s. Your sources may have it</string>
+    <!-- %1$s: pictures an older Tandem kept smaller, like "Box art and Hero". -->
+    <string name="library_gedit_find_sharper">%1$s can be sharper now. Find art fetches bigger copies</string>
+    <!-- Pill on the Find art card: some pictures can be fetched again, bigger. -->
+    <string name="library_gedit_find_sharper_pill">Sharper</string>
+    <string name="library_gedit_find_looking">Looking…</string>
+    <!-- %1$s: the source being asked, like "LaunchBox". -->
+    <string name="library_gedit_find_asking">Asking %1$s…</string>
+    <!-- Small pills on the Find art card. -->
+    <string name="library_gedit_find_busy_pill">Looking</string>
+    <string name="library_gedit_find_all_pill">All there</string>
+    <plurals name="library_gedit_missing">
+        <item quantity="one">%1$d missing</item>
+        <item quantity="other">%1$d missing</item>
+    </plurals>
+    <!-- Art tiles: short names of two kinds of picture. -->
+    <string name="library_gedit_kind_shot">Screenshot</string>
+    <string name="library_gedit_kind_video">Video</string>
+    <!-- Small tags on an art tile: the user picked it (locked), or a box art, hero or logo is missing. -->
+    <string name="library_gedit_slot_yours">Yours</string>
+    <string name="library_gedit_slot_missing">Missing</string>
+    <!-- One picture's page: where it came from. -->
+    <string name="library_gedit_from_none">Nothing here yet.</string>
+    <string name="library_gedit_from_yours">You chose this one, so scrapes keep it.</string>
+    <string name="library_gedit_from_scrape">Found by a scrape. Find art may replace it.</string>
+    <string name="library_gedit_from_folder">From the game\'s art folder.</string>
+    <!-- Rows on the Art section and a picture's page. -->
+    <string name="library_gedit_results">Choose from results</string>
+    <string name="library_gedit_results_sub">Box art, heroes and logos from every source</string>
+    <string name="library_gedit_results_slot_sub">What every source has for this one</string>
+    <string name="library_gedit_pick">Pick a picture</string>
+    <string name="library_gedit_pick_video">Pick a video</string>
+    <string name="library_gedit_remove">Remove</string>
+    <string name="library_gedit_remove_sub">Back to the art folder\'s, if it has one</string>
+    <!-- Toast with Undo. %1$s: the kind, like "Hero". -->
+    <string name="library_gedit_removed">Removed: %1$s</string>
+    <string name="library_gedit_logo_fit">Logo size and place</string>
+    <string name="library_gedit_logo_fit_sub">Over the hero on the other screen</string>
+    <string name="library_gedit_logo_size">Size</string>
+    <string name="library_gedit_logo_place">Place</string>
+    <string name="library_gedit_logo_sideways">Nudge sideways</string>
+    <string name="library_gedit_logo_updown">Nudge up or down</string>
+    <!-- Details: the rating field, out of 5. -->
+    <string name="library_gedit_rating">Rating</string>
+    <string name="library_gedit_rating_ask">Rating out of 5 (like 4.5)</string>
+    <!-- Long press on a detail field. -->
+    <string name="library_gedit_field_help">A to type it; typing locks it. X locks or unlocks it.</string>
+    <!-- Play: the app that starts on the other screen with the game. -->
+    <string name="library_gedit_app_none">None. A picks one</string>
+    <string name="library_gedit_app_close">Close it with the game</string>
+    <string name="library_gedit_app_remove">No companion app</string>
+    <!-- Reset & delete. -->
+    <string name="library_gedit_reset_details">Reset details</string>
+    <string name="library_gedit_reset_details_sub">Name, year, genres and the rest go back to what scrapes find</string>
+    <!-- Toast with Undo. %1$s: the game. -->
+    <string name="library_gedit_reset_details_done">Details of %1$s reset</string>
+    <string name="library_gedit_delete_sub">Shows what goes first</string>
+    <!-- Find art card: getting the LaunchBox database ready first. %1$d: percent done. -->
+    <string name="library_gedit_find_preparing">Getting LaunchBox ready… %1$d%%</string>
+    <!-- Find art card after a search. %1$s: what it saved, like "Box art and Hero". -->
+    <string name="library_gedit_find_got">Found %1$s. It\'s in the tiles below</string>
+    <string name="library_gedit_find_stopped">Stopped before it finished</string>
+    <string name="library_gedit_find_offline">You\'re offline, so only what\'s on this device was searched</string>
+    <!-- %1$s: the game's system, like "Nintendo Switch". -->
+    <string name="library_gedit_find_no_source">None of your sources looks up %1$s games yet</string>
+    <!-- %1$s: the sources asked, like "LaunchBox and SteamGridDB". -->
+    <string name="library_gedit_find_details_only">Found its details in %1$s, but no pictures</string>
+    <!-- %1$s: the name searched for. %2$s: the sources asked, like "LaunchBox and SteamGridDB". -->
+    <string name="library_gedit_find_none">Nothing found for %1$s in %2$s</string>
+    <!-- Small pill on the card after a search found nothing. -->
+    <string name="library_gedit_find_none_pill">Not found</string>
+    <!-- Under the next steps. %1$s: online sources that need a key, like "SteamGridDB, IGDB and ScreenScraper". -->
+    <string name="library_gedit_find_not_set_up">Not set up yet: %1$s. A free key adds newer games</string>
+    <!-- Next steps under the Find art card. Keep them short. -->
+    <string name="library_gedit_find_rename">Another name…</string>
+    <string name="library_gedit_find_rename_ask">Search for it by this name</string>
+    <!-- %1$s: a source, like "SteamGridDB". -->
+    <string name="library_gedit_find_setup">Set up %1$s</string>
 </resources>

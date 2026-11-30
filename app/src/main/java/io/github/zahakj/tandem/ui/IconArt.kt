@@ -138,11 +138,22 @@ fun rememberSizedRequest(file: File, px: Int): ImageRequest {
  */
 object Images {
     @Volatile private var installed = false
+    @Volatile private var app: android.content.Context? = null
+
+    /**
+     * Forgets the picture at [file] (a new one was just saved there, Find art): its sized cache entry ([sizedRequest]
+     * keys it by path alone) and what ArtPick worked out for it, so the screens show the new one, not the old.
+     */
+    fun forget(file: File) {
+        runCatching { app?.let { coil.Coil.imageLoader(it).memoryCache?.remove(coil.memory.MemoryCache.Key("sized:" + file.path)) } }
+        ArtPick.forget(file.path)
+    }
 
     fun install(ctx: android.content.Context) {
         if (installed) return
         installed = true
         val app = ctx.applicationContext
+        this.app = app
         coil.Coil.setImageLoader {
             coil.ImageLoader.Builder(app)
                 .memoryCache { coil.memory.MemoryCache.Builder(app).maxSizePercent(0.15).build() }

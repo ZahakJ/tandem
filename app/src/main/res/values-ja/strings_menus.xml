@@ -28,11 +28,12 @@
     <string name="menus_game_achievements">実績</string>
     <string name="menus_game_achievements_help">このゲームのSteam実績をすべて、達成率つきで表示します。</string>
     <string name="menus_game_achievements_ra_help">このゲームのRetroAchievements実績をすべて。絞り込み、レア度、プレイヤーのヒントつき。</string>
-    <string name="menus_game_edit">情報を編集</string>
+    <string name="menus_game_edit">ゲームを編集</string>
+    <string name="menus_game_edit_no_art">アートなし</string>
     <plurals name="menus_game_edit_locked">
         <item quantity="other">%1$d個ロック中</item>
     </plurals>
-    <string name="menus_game_edit_help">ロックした項目は設定したままになり、情報の取得やgamelistのインポートでも変わりません。</string>
+    <string name="menus_game_edit_help">アート、情報、エミュレーター、フォルダーなどをひとまとめに。ロックした項目は設定したままです。</string>
     <string name="menus_game_emulator">エミュレーター</string>
     <string name="menus_game_emulator_none">未インストール</string>
     <string name="menus_game_emulator_help">このゲームを起動するエミュレーター。Aでインストール済みのものを全部表示します。いちばん上は機種の標準です。</string>
@@ -122,6 +123,10 @@
     <string name="menus_keyboard_type">入力</string>
     <string name="menus_keyboard_delete">削除</string>
     <string name="menus_keyboard_cancel">キャンセル</string>
+    <string name="menus_keyboard_show">表示</string>
+    <string name="menus_keyboard_hide">隠す</string>
+    <string name="menus_keyboard_paste">貼り付け</string>
+    <string name="menus_keyboard_nothing_copied">コピーしたものがまだありません</string>
 
     <string name="menus_time_short_under">1分未満</string>
     <plurals name="menus_time_short_minutes">

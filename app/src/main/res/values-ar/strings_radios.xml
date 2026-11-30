@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radios_quick_hold_hint">اضغط A مطوّلًا على Wi-Fi أو البلوتوث لترى ما حولك.</string>
+
+    <string name="radios_connected">متصل</string>
+    <string name="radios_connecting">جارٍ الاتصال…</string>
+    <string name="radios_options">خيارات</string>
+    <string name="radios_look_again">ابحث مجددًا</string>
+    <string name="radios_forget">حذف</string>
+    <string name="radios_turn_on">تشغيل</string>
+
+    <string name="radios_signal_excellent">ممتازة</string>
+    <string name="radios_signal_good">جيدة</string>
+    <string name="radios_signal_fair">متوسطة</string>
+    <string name="radios_signal_weak">ضعيفة</string>
+
+    <string name="radios_band_24">2.4 غيغاهرتز</string>
+    <string name="radios_band_5">5 غيغاهرتز</string>
+    <string name="radios_band_6">6 غيغاهرتز</string>
+    <string name="radios_band_channel">%1$s · القناة %2$d</string>
+    <string name="radios_speed_value">%1$d ميغابت/ث</string>
+
+    <string name="radios_fact_signal">الإشارة</string>
+    <string name="radios_fact_band">النطاق</string>
+    <string name="radios_fact_ip">عنوان IP</string>
+    <string name="radios_fact_speed">سرعة الاتصال</string>
+    <string name="radios_fact_security">الأمان</string>
+    <string name="radios_fact_access_points">نقاط الوصول</string>
+    <string name="radios_fact_kind">النوع</string>
+    <string name="radios_fact_battery">البطارية</string>
+    <string name="radios_fact_address">العنوان</string>
+
+    <string name="radios_wifi_reading">جارٍ التحقق من Wi-Fi…</string>
+    <string name="radios_wifi_off">Wi-Fi متوقف</string>
+    <string name="radios_wifi_not_connected">غير متصل</string>
+    <string name="radios_wifi_looking">جارٍ البحث عن شبكات…</string>
+    <plurals name="radios_wifi_nearby">
+        <item quantity="zero">لا شبكات قريبة</item>
+        <item quantity="one">شبكة واحدة قريبة</item>
+        <item quantity="two">شبكتان قريبتان</item>
+        <item quantity="few">%1$d شبكات قريبة</item>
+        <item quantity="many">%1$d شبكة قريبة</item>
+        <item quantity="other">%1$d شبكة قريبة</item>
+    </plurals>
+
+    <string name="radios_wifi_nearby_title">بالقرب منك</string>
+    <string name="radios_wifi_this_network">هذه الشبكة</string>
+    <string name="radios_wifi_open">مفتوحة</string>
+    <string name="radios_wifi_secured">محمية</string>
+    <string name="radios_wifi_enterprise">حساب عمل</string>
+    <string name="radios_wifi_saved">محفوظة</string>
+    <string name="radios_wifi_wrong_short">كلمة مرور خاطئة</string>
+    <string name="radios_wifi_failed_short">لم يتم الاتصال</string>
+    <string name="radios_wifi_join">اتصال</string>
+    <string name="radios_wifi_settings">إعدادات Wi-Fi</string>
+    <string name="radios_wifi_sec_open">مفتوحة</string>
+    <string name="radios_wifi_sec_owe">مفتوحة محسّنة</string>
+    <string name="radios_wifi_sec_enterprise">WPA2 للمؤسسات</string>
+
+    <string name="radios_wifi_off_title">Wi-Fi متوقف</string>
+    <string name="radios_wifi_off_text">شغّله لترى الشبكات من حولك.</string>
+    <string name="radios_wifi_off_text_panel">لوحة Wi-Fi في Android تشغّله على هذه الشاشة نفسها.</string>
+    <string name="radios_wifi_open_panel">افتح لوحة Wi-Fi</string>
+    <string name="radios_wifi_none_title">لم يُعثر على شبكات</string>
+    <string name="radios_wifi_none_text">لا شيء في النطاق بعد. اقترب من الراوتر، أو ابحث مجددًا.</string>
+    <string name="radios_wifi_shizuku_title">اتصل بالشبكات عبر Shizuku</string>
+    <string name="radios_wifi_shizuku_text">حين يعمل Shizuku، يعرض Tandem الشبكات هنا ويتصل بها. ومن دونه، تتولّى ذلك لوحة Wi-Fi في Android.</string>
+
+    <string name="radios_wifi_bottom_title">اختر شبكة</string>
+    <string name="radios_wifi_bottom_text">تظهر هنا إشارتها ونطاقها وأمانها.</string>
+
+    <string name="radios_wifi_password_title">كلمة مرور %1$s</string>
+    <string name="radios_wifi_password_short">كلمة مرور Wi-Fi من 8 أحرف على الأقل.</string>
+    <string name="radios_wifi_password_wep">لا يبدو هذا مفتاح WEP: طوله 5 أو 13 حرفًا.</string>
+    <string name="radios_wifi_busy">لا يزال الاتصال بالشبكة السابقة جاريًا…</string>
+    <string name="radios_wifi_joined">تم الاتصال بـ %1$s</string>
+    <string name="radios_wifi_wrong_password">كلمة مرور %1$s خاطئة. اضغط A لتحاول مجددًا.</string>
+    <string name="radios_wifi_failed">تعذّر الاتصال بـ %1$s. تحقّق من كلمة المرور، أو اقترب أكثر.</string>
+    <string name="radios_wifi_forgot">تم حذف %1$s</string>
+    <string name="radios_wifi_type_again">يحتفظ Android بكلمة المرور هذه لنفسه هنا. اكتبها مرة أخرى.</string>
+    <string name="radios_wifi_android_only">تحتاج %1$s إلى تسجيل دخول لا يستطيع Tandem كتابته، لكن إعدادات Wi-Fi في Android تستطيع.</string>
+
+    <string name="radios_bt_needs_permission">يحتاج إلى إذن «الأجهزة المجاورة»</string>
+    <string name="radios_bt_off">البلوتوث متوقف</string>
+    <plurals name="radios_bt_connected_count">
+        <item quantity="zero">لا أجهزة متصلة</item>
+        <item quantity="one">جهاز واحد متصل</item>
+        <item quantity="two">جهازان متصلان</item>
+        <item quantity="few">%1$d أجهزة متصلة</item>
+        <item quantity="many">%1$d جهاز متصل</item>
+        <item quantity="other">%1$d جهاز متصل</item>
+    </plurals>
+    <string name="radios_bt_looking">جارٍ البحث عن أجهزة…</string>
+    <string name="radios_bt_none_connected">لا شيء متصل</string>
+
+    <string name="radios_bt_connected_title">المتصلة</string>
+    <string name="radios_bt_paired_title">المقترنة</string>
+    <string name="radios_bt_nearby_title">متاحة بالقرب منك</string>
+    <string name="radios_bt_nearby_looking">جارٍ البحث… ضع ذراع تحكّم أو سماعات في وضع الإقران.</string>
+    <string name="radios_bt_nearby_none">لا جديد بالقرب منك. ضع جهازًا في وضع الإقران، ثم ابحث مجددًا.</string>
+
+    <string name="radios_bt_paired_chip">مقترن</string>
+    <string name="radios_bt_nearby_state">قريب</string>
+    <string name="radios_bt_pairing">جارٍ الإقران…</string>
+    <string name="radios_bt_disconnecting">جارٍ قطع الاتصال…</string>
+    <string name="radios_bt_connect">اتصال</string>
+    <string name="radios_bt_disconnect">قطع الاتصال</string>
+    <string name="radios_bt_pair">إقران</string>
+    <string name="radios_bt_settings">إعدادات البلوتوث</string>
+
+    <string name="radios_kind_controller">ذراع تحكّم</string>
+    <string name="radios_kind_headphones">سماعات</string>
+    <string name="radios_kind_speaker">مكبّر صوت</string>
+    <string name="radios_kind_keyboard">لوحة مفاتيح</string>
+    <string name="radios_kind_mouse">فأرة</string>
+    <string name="radios_kind_phone">هاتف</string>
+    <string name="radios_kind_computer">كمبيوتر</string>
+    <string name="radios_kind_tv">تلفاز</string>
+    <string name="radios_kind_watch">ساعة</string>
+    <string name="radios_kind_other">جهاز</string>
+
+    <string name="radios_bt_primer_title">دع Tandem يرى أجهزة البلوتوث</string>
+    <string name="radios_bt_primer_text">يسمّيه Android «الأجهزة المجاورة». يستخدمه Tandem ليعرض أذرع التحكّم والسماعات هنا ويقرنها ويوصلها، ولا يستخدمه أبدًا لمعرفة مكانك.</string>
+    <string name="radios_bt_primer_denied">رفض Android الطلب. يمكنك السماح بـ«الأجهزة المجاورة» من صفحة Tandem في إعدادات Android.</string>
+    <string name="radios_bt_primer_allow">السماح</string>
+    <string name="radios_bt_primer_settings">افتح إعدادات Android</string>
+    <string name="radios_bt_off_title">البلوتوث متوقف</string>
+    <string name="radios_bt_off_text">شغّله لترى أذرع التحكّم والسماعات.</string>
+
+    <string name="radios_bt_bottom_title">اختر جهازًا</string>
+    <string name="radios_bt_bottom_text">يظهر هنا نوعه وبطاريته وحالته.</string>
+
+    <string name="radios_bt_pairing_toast">جارٍ الإقران مع %1$s. قد يطلب منك Android تأكيد رمز.</string>
+    <string name="radios_bt_paired">تم الإقران مع %1$s</string>
+    <string name="radios_bt_pair_failed">تعذّر الإقران مع %1$s. هل ما زال في وضع الإقران؟</string>
+    <string name="radios_bt_forgot">تم حذف %1$s</string>
+    <string name="radios_bt_android_connect">يتولّى Android توصيل %1$s بنفسه. اختره في إعدادات البلوتوث.</string>
+    <string name="radios_bt_android_disconnect">يتولّى Android قطع اتصال %1$s بنفسه. اختره في إعدادات البلوتوث.</string>
+    <string name="radios_bt_android_forget">احذف %1$s من إعدادات البلوتوث في Android.</string>
+
+    <string name="radios_dbm">%1$d dBm</string>
+    <string name="radios_fact_channel">القناة</string>
+    <string name="radios_try_again">حاول مجددًا</string>
+    <string name="radios_wifi_saved_title">شبكاتك</string>
+    <string name="radios_wifi_scanned_now">آخر بحث: الآن</string>
+    <plurals name="radios_wifi_scanned_seconds">
+        <item quantity="zero">آخر بحث: الآن</item>
+        <item quantity="one">آخر بحث قبل ثانية</item>
+        <item quantity="two">آخر بحث قبل ثانيتين</item>
+        <item quantity="few">آخر بحث قبل %1$d ثوانٍ</item>
+        <item quantity="many">آخر بحث قبل %1$d ثانية</item>
+        <item quantity="other">آخر بحث قبل %1$d ثانية</item>
+    </plurals>
+    <plurals name="radios_wifi_scanned_minutes">
+        <item quantity="zero">آخر بحث: الآن</item>
+        <item quantity="one">آخر بحث قبل دقيقة</item>
+        <item quantity="two">آخر بحث قبل دقيقتين</item>
+        <item quantity="few">آخر بحث قبل %1$d دقائق</item>
+        <item quantity="many">آخر بحث قبل %1$d دقيقة</item>
+        <item quantity="other">آخر بحث قبل %1$d دقيقة</item>
+    </plurals>
+    <string name="radios_wifi_scanning">جارٍ البحث…</string>
+    <string name="radios_wifi_stale">يُقنّن Android البحث عن الشبكات، فهذه القائمة قديمة قليلًا. ستتجدّد وحدها بعد قليل.</string>
+    <string name="radios_wifi_hidden">شبكة مخفية…</string>
+    <string name="radios_wifi_hidden_text">اكتب اسم شبكة لا تُظهر اسمها</string>
+    <string name="radios_wifi_hidden_name">اسم الشبكة المخفية</string>
+    <string name="radios_wifi_hidden_password">كلمة مرور %1$s (اتركها فارغة إن كانت مفتوحة)</string>
+    <string name="radios_wifi_idle_text">اختر شبكة من القائمة وانطلق.</string>
+    <string name="radios_wifi_wrong_line">اضغط A لتكتبها مجددًا</string>
+    <string name="radios_wifi_failed_line">اضغط A لتحاول مرة أخرى</string>
+    <string name="radios_bt_pairing_line">أكّد الرمز إن طلبه Android</string>
+
+    <string name="radios_search">ابحث</string>
+    <string name="radios_wifi_search_title">ابحث عن شبكة</string>
+    <string name="radios_bt_search_title">ابحث عن جهاز</string>
+    <string name="radios_sort_filter">الترتيب والتصفية</string>
+    <string name="radios_sort_by">رتّب حسب</string>
+    <string name="radios_sort_signal">قوة الإشارة</string>
+    <string name="radios_sort_name">الاسم</string>
+    <string name="radios_saved_first">شبكاتك أولًا</string>
+    <string name="radios_hide_weak">أخفِ الإشارات الضعيفة</string>
+    <string name="radios_search_clear">امسح البحث</string>
+    <string name="radios_no_match_title">لا شيء يطابق «%1$s»</string>
+    <string name="radios_no_match_text">تأكّد من الكتابة، أو امسح البحث لترى كل شيء.</string>
+    <string name="radios_page">صفحة</string>
+    <plurals name="radios_wifi_hidden_count">
+        <item quantity="zero">لا شبكات مخفية قريبة. اكتب اسم واحدة لتنضم إليها</item>
+        <item quantity="one">شبكة قريبة تُخفي اسمها. اكتبه لتنضم إليها</item>
+        <item quantity="two">شبكتان قريبتان تُخفيان اسميهما. اكتب اسم إحداهما لتنضم إليها</item>
+        <item quantity="few">%1$d شبكات قريبة تُخفي أسماءها. اكتب اسم إحداها لتنضم إليها</item>
+        <item quantity="many">%1$d شبكة قريبة تُخفي اسمها. اكتب اسم إحداها لتنضم إليها</item>
+        <item quantity="other">%1$d شبكة قريبة تُخفي اسمها. اكتب اسم إحداها لتنضم إليها</item>
+    </plurals>
+</resources>

@@ -87,7 +87,9 @@ import java.text.Normalizer
  * less [PanelMargin] on every side, so it can never run off the screen; a taller panel scrolls its middle part.
  */
 @Composable
-fun OverlayPanel(visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, content: @Composable () -> Unit) = Scrim(visible, onClose, morph) { progress ->
+fun OverlayPanel(
+    visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, blursBehindMenus: Boolean = false, content: @Composable () -> Unit,
+) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus) { progress ->
     PopupRoom { if (morph != null && progress != null) MorphBox(morph, progress) { content() } else content() }
 }
 
@@ -107,7 +109,13 @@ fun SidePanel(visible: Boolean, onClose: () -> Unit, content: @Composable () -> 
  * and its content gets the progress; otherwise it pops in.
  */
 @Composable
-private fun Scrim(visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, side: Boolean = false, content: @Composable (progress: (() -> Float)?) -> Unit) {
+private fun Scrim(
+    visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, side: Boolean = false,
+    // A popup a Y menu opens over (search results): it blurs behind the menu as the screen does, so the lifted card
+    // doesn't sit on sharp results. Off for popups a menu opens itself, which must stay sharp above it.
+    blursBehindMenus: Boolean = false,
+    content: @Composable (progress: (() -> Float)?) -> Unit,
+) {
     val layer = rememberLayer(visible)
     val open by rememberUpdatedState(visible)
     if (visible) BackHandler(onBack = onClose)
@@ -133,7 +141,8 @@ private fun Scrim(visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = nu
                 Modifier.fillMaxSize()
                     .onFocusChanged { Layers.focusIn(layer, it.hasFocus) }
                     .onPreviewKeyEvent { !open && it.isNavKey() }
-                    .trapFocus(),
+                    .trapFocus()
+                    .then(if (blursBehindMenus) Modifier.menuBackdrop() else Modifier),
             ) { content(progress) }
         }
     }
@@ -189,7 +198,7 @@ private fun MenuItem(label: String, value: String?, focus: Modifier, color: Colo
         Modifier.fillMaxWidth().height(MenuRowHeight).then(focus).sideSteps(onSide),
         glow = color, shape = RoundedCornerShape(50), lifts = false, onClick = onClick,
     ) {
-        Row(Modifier.fillMaxSize().padding(start = if (glyph != null) 6.dp else 16.dp, end = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(start = if (glyph != null) rowIconInset else 16.dp, end = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             if (glyph != null) {
                 GlyphChip(glyph, color, size = 30.dp, round = true)
                 Spacer(Modifier.width(10.dp))
@@ -238,7 +247,7 @@ internal fun Modifier.sideSteps(step: ((Int) -> Unit)?): Modifier = if (step == 
 }
 
 /** What hiding a game (or folder, or system) says, without giving a hidden game away in private mode. */
-private fun hiddenToast(): String = when {
+internal fun hiddenToast(): String = when {
     Privacy.enabled -> Tx.s(R.string.menus_hidden_away)
     Privacy.showHidden -> Tx.s(R.string.menus_hidden_still_shows)
     // It is gone from view, so the way back is Undo (Select, or a tap) or Start › Hidden, never a button on it.
@@ -257,22 +266,25 @@ fun hideAction(label: String, hidden: Boolean, undo: (() -> Unit)? = null, run: 
     Nav.focusTick++
 }
 
-/** Y on a game: the game lifts out with play, favorite, Up next and pin first; the rest under More…. */
+/**
+ * Y on a game: the game lifts out with a short list of what you do with it (play, favourite, status, Up next, its
+ * notes, manual and achievements) and Edit…, which opens the game's edit screen (GameEdit.kt) where everything you
+ * change about it lives: art, details, emulator and screens, folders, hiding, deleting. No More… page.
+ */
 @Composable
 fun GameMenu() {
     val game = Nav.menuFor
     val ctx = LocalContext.current
     // Keep showing the last game while the menu animates away.
     val shown = rememberLatest(game)
-    val screenRow = remember { LaunchDisplay.secondary(ctx) != null } && !SystemPrefs.data.singleScreen
     ActionMenuHost(game != null, onClose = { Nav.closeMenus() }) spec@{
         val g = shown ?: return@spec null
         val meta = g.meta
-        val players = g.platform.playersFor(g)
-        val current = g.platform.playerFor(g)
         val routeKey = "menu:${g.key}"
         val runningIn = runningOf(g)
         val running = runningIn != null
+        // No box art yet (a game just added): Edit… says so, since Find art is the first thing there.
+        val noArt = remember(g.key, meta.box) { Libraries.of(g)?.box(g) == null }
         val actions = buildList {
             add(MenuAction("play", Tx.s(if (running) R.string.menus_game_resume else R.string.menus_game_play), Glyph.Play, Palette.Mint) { Nav.closeOverlays(); Launcher.launch(ctx, g) })
             // Still open: closing it sits right under Resume, wherever the menu was opened from.
@@ -283,23 +295,10 @@ fun GameMenu() {
             add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g) })
             // On this week's board: another pick for its row, Not for me, Played it elsewhere (WeekBoardUi.kt).
             addAll(weekMenuActions(g) { Nav.closeMenus() })
-            if (IconGrid.enabled) {
-                val pinned = isPinnedToHome(g)
-                add(MenuAction("home", Tx.s(if (pinned) R.string.menus_game_unpin_home else R.string.menus_game_pin_home), Glyph.Star, Palette.Butter, value = if (pinned) "★" else null) { togglePinToHome(g) })
-            }
-            // Peanuts Native can build this Switch game to run natively (once, 5 to 40 minutes on the device).
-            val pn = io.github.zahakj.tandem.PeanutsNative
-            if (g.platform.id == "switch") pn.refresh()
-            if (pn.buildable(g)) add(MenuAction("native", Tx.s(R.string.menus_game_native), Glyph.Star, Palette.Mint, help = Tx.s(R.string.menus_game_native_help)) {
-                Nav.closeOverlays(); pn.build(ctx, g)
-            })
-            pn.building?.takeIf { (name, _) -> name.equals(pn.of(g)?.name, ignoreCase = true) }?.let { (_, how) ->
-                add(MenuAction("native-progress", Tx.s(R.string.menus_game_native_building), Glyph.Star, Palette.Mint, value = how) { pn.refresh(0) })
-            }
             add(MenuAction("notes", Tx.s(R.string.menus_game_notes), icon = TIcon.Notes, color = Palette.Mint, help = Tx.s(R.string.menus_game_notes_help)) {
                 Nav.closeOverlays(); NotesUi.openFor(g)
             })
-            // Only when the game has one (ROMs/manuals, or chosen in Edit details): a row that opens nothing helps nobody.
+            // Only when the game has one (ROMs/manuals, or chosen in its edit screen): a row that opens nothing helps nobody.
             val manual = remember(g.key, io.github.zahakj.tandem.Manuals.version, meta.manual) { io.github.zahakj.tandem.Manuals.forGame(g) }
             if (manual != null) add(MenuAction("manual", Tx.s(R.string.menus_game_manual), icon = TIcon.Book, color = Palette.Butter, value = io.github.zahakj.tandem.Manuals.kindOf(manual)?.label ?: Tx.s(R.string.menus_game_manual_pictures),
                 help = Tx.s(R.string.menus_game_manual_help, io.github.zahakj.tandem.Manuals.shortPath(manual))) {
@@ -321,87 +320,12 @@ fun GameMenu() {
                     Nav.closeOverlays(); RaUi.openFor(g)
                 })
             }
-            add(MenuAction("edit", Tx.s(R.string.menus_game_edit), Glyph.Pencil, Palette.Butter, value = if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
+            add(MenuAction("edit", Tx.s(R.string.menus_game_edit), Glyph.Pencil, Palette.Butter,
+                value = if (noArt) Tx.s(R.string.menus_game_edit_no_art) else if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
                 help = Tx.s(R.string.menus_game_edit_help)) {
                 GameEditor.edit(g); Nav.closeOverlays()
             })
-            if (!g.platform.isApps) {
-                // The game's own default: Peanuts Native for a game it has built, else the system's first.
-                val pn = io.github.zahakj.tandem.PeanutsNative
-                val natural = players.firstOrNull { pn.ready(g) && it.packageName == pn.appFor(g) } ?: players.firstOrNull()
-                fun setEmulator(next: io.github.zahakj.tandem.LaunchSpec) = Store.update(g.key) { it.copy(emulator = if (next == natural) null else next.name) }
-                fun switchEmulator(by: Int) = setEmulator(players[Math.floorMod(players.indexOf(current) + by, players.size)])
-                add(MenuAction("emu", Tx.s(R.string.menus_game_emulator), Glyph.Gamepad, Palette.Sky, value = current?.name ?: Tx.s(R.string.menus_game_emulator_none), more = true,
-                    help = Tx.s(R.string.menus_game_emulator_help),
-                    step = if (players.size > 1) ::switchEmulator else null,
-                    choices = if (players.size > 1) players.map { p ->
-                        MenuChoice(
-                            p.name, p == current, sub = if (p == natural) Tx.s(R.string.menus_game_emulator_system) else null,
-                            art = p.packageName.takeIf { it.isNotBlank() }?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
-                        ) { setEmulator(p) }
-                    } else null) {
-                    Toasts.show(if (current == null) Tx.s(R.string.menus_game_emulator_get, g.platform.name) else Tx.s(R.string.menus_game_emulator_switch))
-                })
-            }
-            if (screenRow) {
-                val bottom = LaunchDisplay.wantsBottom(g)
-                val systemBottom = SystemPrefs.config(g.platform.id).bottomScreen
-                fun setScreen(want: Boolean) = Store.update(g.key) { it.copy(screen = if (want == systemBottom) null else if (want) "bottom" else "top") }
-                val systems = Tx.s(R.string.menus_game_screen_system)
-                add(MenuAction("screen", Tx.s(R.string.menus_game_screen), Glyph.Screens, Palette.Butter, value = Tx.s(if (bottom) R.string.menus_game_screen_bottom else R.string.menus_game_screen_top), more = true,
-                    help = Tx.s(R.string.menus_game_screen_help), step = { setScreen(!bottom) },
-                    choices = listOf(
-                        MenuChoice(Tx.s(R.string.menus_game_screen_top), !bottom, sub = systems.takeIf { !systemBottom }) { setScreen(false) },
-                        MenuChoice(Tx.s(R.string.menus_game_screen_bottom), bottom, sub = systems.takeIf { systemBottom }) { setScreen(true) },
-                    )) { setScreen(!bottom) })
-                // What the bottom screen shows while it plays on the top one (GameCompanion.kt).
-                val companion = io.github.zahakj.tandem.GameCompanion.modeFor(g)
-                // PC games and streams also get the Deck, a keyboard and trackpad for the game.
-                val deck = io.github.zahakj.tandem.DeckGames.suits(g.platform.id, current?.packageName)
-                val inherited = io.github.zahakj.tandem.GameCompanion.systemMode(g.platform)
-                fun setCompanion(next: String) = Store.update(g.key) { it.copy(companion = if (next == inherited) null else next) }
-                add(MenuAction("companion", Tx.s(R.string.menus_game_companion), Glyph.Screens, Palette.Lavender, value = io.github.zahakj.tandem.GameCompanion.label(companion), more = true,
-                    help = Tx.s(if (deck) R.string.menus_game_companion_help_deck else R.string.menus_game_companion_help),
-                    step = { by -> setCompanion(io.github.zahakj.tandem.GameCompanion.next(companion, deck, by)) },
-                    choices = io.github.zahakj.tandem.GameCompanion.choices(deck).map { (id, label) ->
-                        MenuChoice(label, id == companion, sub = Tx.s(R.string.menus_game_companion_system).takeIf { id == inherited }) { setCompanion(id) }
-                    }) { setCompanion(io.github.zahakj.tandem.GameCompanion.next(companion, deck, 1)) })
-            }
-            // The game's own performance, fan and refresh-rate modes, on an AYN device (Performance.kt).
-            addAll(performanceActions(ctx, g))
-            add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Image, Palette.Butter, more = true) { GameEditor.chooseArt(g); Nav.closeOverlays() })
-            add(MenuAction("scrape", Tx.s(R.string.menus_game_scrape), Glyph.Download, Palette.Butter, more = true) { Nav.closeOverlays(); ScrapeUi.scrapeOne(g) })
-            // A game in a hidden folder stays hidden with it, whatever its own switch says.
-            val byFolder = HiddenFolders.hides(g)
-            add(MenuAction("hide", Tx.s(if (meta.hidden) R.string.menus_game_unhide else R.string.menus_game_hide), Glyph.Eye, Palette.Lavender, value = if (byFolder) Tx.s(R.string.menus_game_folder_hidden) else null, more = true,
-                help = if (byFolder) Tx.s(R.string.menus_game_folder_hidden_help) else null) {
-                val hiding = !meta.hidden
-                Store.update(g.key) { it.copy(hidden = hiding) }
-                Sounds.toggle(!hiding)
-                Undo.offer(if (hiding) hiddenToast() else Tx.s(R.string.menus_hidden_back)) { Store.update(g.key) { it.copy(hidden = !hiding) } }
-                Nav.closeMenus()
-            })
-            if (meta.everPlayed) add(MenuAction("sessions", Tx.s(R.string.menus_game_sessions), Glyph.Clock, Palette.Sky, more = true) { PlaySessions.openFor(g) })
-            if (meta.everPlayed) add(MenuAction("reset", Tx.s(R.string.menus_game_reset), Glyph.Refresh, Palette.Peach, value = if (meta.playSeconds >= 60) formatPlayTime(meta.playSeconds) else null, more = true,
-                help = Tx.s(R.string.menus_game_reset_help)) {
-                Confirm.hold(
-                    Tx.s(R.string.menus_game_reset_title),
-                    Tx.s(R.string.menus_game_reset_detail, g.title),
-                    Tx.s(R.string.menus_game_reset_yes),
-                ) {
-                    Store.update(g.key) { it.copy(playSeconds = 0, playCount = 0, lastPlayed = 0) }
-                    io.github.zahakj.tandem.data.HomeStore.forgetGame(g.key)
-                    Toasts.show(Tx.s(R.string.menus_game_reset_done))
-                    FocusMemory.remember("$routeKey:main", "play")
-                }
-            })
-            // Files, art and Tandem's record, after a popup that lists them (DeleteGame.kt). Not for a game of
-            // DroidDeck's or GameNative's library: it goes when it is uninstalled there.
-            if (!io.github.zahakj.tandem.AppLibraries.owns(g)) add(MenuAction("delete", Tx.s(if (g.platform.isApps) R.string.menus_game_uninstall else R.string.menus_game_delete), Glyph.Trash, Palette.Peach, value = if (running) Tx.s(R.string.menus_game_running) else null, more = true,
-                help = if (running) Tx.s(R.string.menus_game_running_help) else null) {
-                DeleteGame.ask(ctx, g)
-            })
-            add(MenuAction("view", Tx.s(R.string.menus_game_view), Glyph.Sort, Palette.Sky, value = Tx.s(R.string.menus_game_view_value), more = true) {
+            add(MenuAction("view", Tx.s(R.string.menus_game_view), Glyph.Sort, Palette.Sky, value = Tx.s(R.string.menus_game_view_value)) {
                 Nav.menuFor = null
                 Nav.openGroupMenu(routeTarget())
             })
@@ -638,7 +562,7 @@ fun SearchOverlay() {
     // Made once per index, not on every letter typed (the filter row keys its own work on the list it gets).
     val indexGames = remember(index) { index.map { it.game } }
     val indexViews = remember(index) { index.map { it.game to it.view } }
-    Scrim(open, onClose = { Nav.closeOverlays() }) {
+    Scrim(open, onClose = { Nav.closeOverlays() }, blursBehindMenus = true) {
         val query = SearchState.query
         val q = normalize(query)
         val filter = SearchState.filter

@@ -359,8 +359,11 @@ internal class Glide {
  * to the whole row as the list opens, and glides from row to row on a spring (in a layer: nothing recomposes as it moves).
  */
 @Composable
-internal fun LiftRows(routeKey: String, rows: List<MenuAction>, onFocus: (MenuAction) -> Unit) {
-    val target = rememberFocusTarget(routeKey, rows.map { it.id })
+internal fun LiftRows(
+    routeKey: String, rows: List<MenuAction>, onFocus: (MenuAction) -> Unit,
+    // The row to highlight; a screen with more than these rows on one focus route (the game edit screen's Art) passes its own.
+    target: String? = rememberFocusTarget(routeKey, rows.map { it.id }),
+) {
     val tops = remember(routeKey) { mutableStateMapOf<Int, Float>() }
     var focused by remember(routeKey) { mutableIntStateOf(-1) }
     val glide = remember(routeKey) { Glide() }
@@ -457,7 +460,7 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
             }
             // The icon chip sits in the pill's round start; the end leaves the pill's round end room for a picture or
             // a value (see [RowPictureHeight]).
-            .padding(start = 7.dp, end = RowEndRoom),
+            .padding(start = rowIconInset, end = RowEndRoom),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

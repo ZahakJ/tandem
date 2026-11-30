@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.audio.PendingPlays
 import io.github.zahakj.tandem.audio.Sfx
 import io.github.zahakj.tandem.audio.SfxSynth
 import io.github.zahakj.tandem.audio.SoundPack
@@ -59,6 +60,26 @@ object Sounds {
     private val tickets = AtomicInteger()
     private val streams = HashMap<Int, Int>()
 
+    /** Samples SoundPool has finished loading: playing one before that silently does nothing. */
+    private val ready = ConcurrentHashMap.newKeySet<Int>()
+
+    /** One play request, made on the UI thread and started on the player thread. [resolve] finds its sample then. */
+    private class Req(val resolve: () -> Int, val kind: Sfx, val vol: Float, val rate: Float, val priority: Int, val keep: Boolean, val ticket: Int, val at: Long)
+
+    /** Requests whose sample wasn't loaded yet (just after a cold start): they play once it is (player thread only). */
+    private val pending = PendingPlays<Req>()
+
+    /**
+     * Logs each play request (tag TandemSfx): whether its sample was ready and how long it took to start. Off unless
+     * the frame overlay is on (Developer) or `adb shell setprop log.tag.TandemSfx DEBUG`; read again when Tandem returns.
+     */
+    @Volatile private var debug = false
+    private const val TAG = "TandemSfx"
+
+    private fun refreshDebug() {
+        debug = DevTools.frameOverlay || runCatching { Log.isLoggable(TAG, Log.DEBUG) }.getOrDefault(false)
+    }
+
     /** Loaded sample ids by "pack/kind" and "pip/<n>". */
     private val ids = ConcurrentHashMap<String, Int>()
     /** The same for each pack's sounds, by [Sfx.ordinal] (0 = not loaded yet), so playing one builds no key string. */
@@ -89,7 +110,7 @@ object Sounds {
             }
             fileIds = next
             filesFrom = dir
-            old.filter { it != 0 }.distinct().forEach { p.unload(it) }
+            old.filter { it != 0 }.distinct().forEach { ready.remove(it); p.unload(it) }
         }
     }
 
@@ -110,7 +131,8 @@ object Sounds {
     fun init(ctx: Context) {
         if (pool != null) return
         rate = SynthEngine.outputRate(ctx)
-        pool = SoundPool.Builder()
+        refreshDebug()
+        val p = SoundPool.Builder()
             .setMaxStreams(8)
             .setAudioAttributes(
                 AudioAttributes.Builder()
@@ -120,9 +142,16 @@ object Sounds {
                     .build(),
             )
             .build()
+        // Before any load: a sample counts as ready only once SoundPool says so, and what waited for it plays then.
+        p.setOnLoadCompleteListener { _, id, status ->
+            if (status == 0) { ready.add(id); player.post { flushPending() } }
+        }
+        pool = p
         dir = File(ctx.cacheDir, "sounds").apply { mkdirs() }
         // Old cache files from earlier versions.
         dir?.listFiles()?.filter { !it.name.startsWith("v$VERSION-") }?.forEach { it.delete() }
+        // First of all, the silence that keeps the audio output awake ([prime]).
+        worker.execute { load(SILENCE) { FloatArray(rate / 5) } }
         ensurePack(SoundPack.of(Store.settings.look.soundPack))
         refreshFiles()
         worker.execute {
@@ -149,7 +178,7 @@ object Sounds {
 
     private fun unloadPack(pack: SoundPack) {
         packIds.remove(pack)
-        for (k in Sfx.entries) ids.remove("${pack.id}/${k.name}")?.let { pool?.unload(it) }
+        for (k in Sfx.entries) ids.remove("${pack.id}/${k.name}")?.let { ready.remove(it); pool?.unload(it) }
     }
 
     /** Renders (or reuses the cached file for) [key] and loads it. Runs on the worker thread. */
@@ -165,6 +194,35 @@ object Sounds {
             loading.remove(key)
         }
     }
+
+    // --- Keeping the output awake ---------------------------------------------------------------------------------
+
+    private const val SILENCE = "silence"
+    private var primeStream = 0
+    private val unprimeNow = Runnable { if (primeStream != 0) { pool?.stop(primeStream); primeStream = 0 } }
+
+    /**
+     * Keeps the audio output awake for [ms]: a looping sample of silence through the same pool, usage and stream as
+     * every UI sound. Android puts an idle output to sleep a few seconds after its last sound, and on the Thor (as on
+     * many Qualcomm devices) the first short sound after that is late or clipped while the path powers up again; so
+     * is one that plays just as a game's own audio stream is torn down (it was closed). Called when Tandem comes back,
+     * while the Resume page has the highlight, and when a game is closed. Costs one silent stream; safe from any thread.
+     */
+    fun prime(ms: Long) {
+        refreshDebug()
+        if (!Store.settings.look.sounds) return
+        player.post {
+            val p = pool ?: return@post
+            val id = ids[SILENCE]?.takeIf { it in ready } ?: return@post
+            // Highest priority: when every stream is busy, SoundPool never takes this one for another sound.
+            if (primeStream == 0) primeStream = p.play(id, 1f, 1f, 3, -1, 1f)
+            player.removeCallbacks(unprimeNow)
+            player.postDelayed(unprimeNow, ms)
+        }
+    }
+
+    /** Lets the output sleep again: a game is starting (it has the output now), or Tandem left the screen. */
+    fun unprime() { player.post { player.removeCallbacks(unprimeNow); unprimeNow.run() } }
 
     // --- What the UI calls ------------------------------------------------------------------------------------
 
@@ -187,6 +245,13 @@ object Sounds {
     fun menuClose() { play(Sfx.MenuClose) }
     fun favorite() { play(Sfx.Favorite) }
     fun confirm() { play(Sfx.Confirm) }
+
+    /**
+     * The press that closes a running game: its confirm now, on the press's own frame, not when the emulator has
+     * gone (force-stopping it takes Shizuku half a second or more). The output is kept awake while the game's audio
+     * stream is torn down, so nothing that plays then is swallowed.
+     */
+    fun closeGame() { prime(3000); confirm() }
     /** An Undo (from a toast, Select or a menu) took a step back. */
     fun undo() { play(Sfx.Back) }
 
@@ -237,6 +302,7 @@ object Sounds {
         // The music fades out (in a quarter of a second) under the launch sound and stays off while the game runs
         // (even on the other screen).
         Music.gameLaunched()
+        unprime()
         markTail(play(Sfx.Launch, keep = true), base(Sfx.Launch))
     }
 
@@ -274,6 +340,7 @@ object Sounds {
 
     /** Tandem is leaving the screen: a launch sound that is still ringing fades out over 60 ms instead of stopping dead. */
     fun fadeTail() {
+        unprime()
         player.post {
             if (tailTicket == 0 || SystemClock.uptimeMillis() > tailUntil) return@post
             player.removeCallbacks(tailStep)
@@ -365,12 +432,14 @@ object Sounds {
         ensurePack(pack)
         // A recorded sound plays as it was made: no pitch nudges.
         fileIds[kind.ordinal].takeIf { it != 0 }?.let { return playId(it, kind, vol, 1f, keep = keep) }
-        val id = packIds[pack]?.get(kind.ordinal) ?: 0
-        if (id == 0) return 0
-        return playId(id, kind, vol, rate, keep = keep)
+        // Not loaded yet (just after a cold start): it plays as soon as it is, rather than not at all.
+        return submit({ packIds[pack]?.get(kind.ordinal) ?: 0 }, kind, vol, rate, keep = keep)
     }
 
-    private fun playId(id: Int, kind: Sfx, vol: Float, rate: Float, mark: Boolean = true, keep: Boolean = false): Int {
+    private fun playId(id: Int, kind: Sfx, vol: Float, rate: Float, mark: Boolean = true, keep: Boolean = false): Int =
+        submit({ id }, kind, vol, rate, mark, keep)
+
+    private fun submit(resolve: () -> Int, kind: Sfx, vol: Float, rate: Float, mark: Boolean = true, keep: Boolean = false): Int {
         if (pool == null) return 0
         playedAt = SystemClock.uptimeMillis()
         if (mark) { lastAt = playedAt; lastKind = kind }
@@ -379,11 +448,30 @@ object Sounds {
         val priority = when (kind) { Sfx.Move, Sfx.Key -> 0; Sfx.Launch, Sfx.Achievement -> 2; else -> 1 }
         val r = rate.coerceIn(0.5f, 2f)
         val ticket = tickets.incrementAndGet().let { if (it == 0) tickets.incrementAndGet() else it }
+        val req = Req(resolve, kind, v, r, priority, keep, ticket, SystemClock.uptimeMillis())
         player.post {
-            val stream = pool?.play(id, v, v, priority, 0, r) ?: 0
-            if (keep && stream != 0) streams[ticket] = stream
+            val id = resolve()
+            if (id != 0 && id in ready) start(req, id) else {
+                pending.add(req, req.at)
+                if (debug) Log.d(TAG, "${kind.name} waits: sample ${if (id == 0) "not made yet" else "still loading"}")
+            }
         }
         return ticket
+    }
+
+    /** Starts [req] with sample [id] (player thread). */
+    private fun start(req: Req, id: Int) {
+        val stream = pool?.play(id, req.vol, req.vol, req.priority, 0, req.rate) ?: 0
+        if (req.keep && stream != 0) streams[req.ticket] = stream
+        if (debug) Log.d(TAG, "${req.kind.name} played=${stream != 0} latency=${SystemClock.uptimeMillis() - req.at}ms primed=${primeStream != 0}")
+    }
+
+    /** A sample finished loading: what waited for it plays now, unless it waited too long (player thread). */
+    private fun flushPending() {
+        if (pending.size == 0) return
+        val now = SystemClock.uptimeMillis()
+        val due = pending.drain(now) { r -> r.resolve().let { id -> id != 0 && id in ready } }
+        for ((req, _) in due) start(req, req.resolve())
     }
 
     private fun base(kind: Sfx): Float = when (kind) {

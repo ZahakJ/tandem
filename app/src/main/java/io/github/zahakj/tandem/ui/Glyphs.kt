@@ -55,7 +55,7 @@ enum class Glyph {
 
     // Home & layout
     IconSize, Scroll, Tag, FolderOpen, History, NowPlaying, Dots9, Orbit, Ribbon, Rail, Backdrop, Stage, Resize,
-    Rows, Tiles, Covers, Dock, Screensaver, GridRows, Spacing, Split, AnimIcon, WideCard, Views, CardShape, Shelf,
+    Rows, Tiles, Covers, Dock, Screensaver, GridRows, Spacing, Split, AnimIcon, WideCard, CardFlip, Views, CardShape, Shelf,
     Checklist, Roller, DockTop, EyeOff, Widgets,
 
     // Two screens
@@ -75,6 +75,12 @@ enum class Glyph {
     PlayCircle, Resume, CloseWindow, AskBubble, Fullscreen, Rocket, MoonBolt, Bump, Update, Wrench, Bolt, Fan, Hz,
     Sliders, Moon, WifiOff, Lock, FileIn, Export, Gift, Megaphone, Bug, GamepadSpark, FacePencil, CardEye, Fountain,
     PersonOff, Fingerprint,
+
+    // System (memory and storage)
+    Memory, Drive, Broom,
+
+    // Wi-Fi and Bluetooth (the quick panel's lists)
+    Wifi, Bluetooth, Speaker, Mouse, Phone, Watch,
 }
 
 /** A glyph on a soft tinted chip, as used in settings rows; [round] for a circle (the rounded popup rows). */
@@ -414,6 +420,10 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             cut { spark(17.5f, 6.5f, 4f) }
         }
         Glyph.WideCard -> { r(2.5f, 6f, 19f, 12f, 3f); pl(6.5f, 9.5f, 10.5f, 12f, 6.5f, 14.5f, close = true, fill = true); line(13.5f, 10f, 18f, 10f); line(13.5f, 14f, 16.5f, 14f) }
+        Glyph.CardFlip -> {
+            r(6f, 4.5f, 12f, 10.5f, 2.5f); pl(3.5f, 7.5f, 1.5f, 9.75f, 3.5f, 12f); pl(20.5f, 7.5f, 22.5f, 9.75f, 20.5f, 12f)
+            c(8.5f, 19f, 1.3f, true); c(12f, 19f, 1.3f, true); c(15.5f, 19f, 1.3f, true)
+        }
         Glyph.Views -> { r(3f, 4f, 6.5f, 6.5f, 1.5f); line(13f, 7.25f, 21f, 7.25f); r(3f, 13.5f, 6.5f, 6.5f, 1.5f); line(13f, 16.75f, 21f, 16.75f) }
         Glyph.CardShape -> { r(3f, 4f, 9f, 16f, 2.5f); c(17f, 12f, 4f) }
         Glyph.Shelf -> {
@@ -627,6 +637,32 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             shape { m(6.5f, 13f); q(6.5f, 18f, 9.5f, 20.5f) }
             shape { m(12f, 11f); q(12f, 18f, 15f, 20f) }
             arc(12f, 13f, 2.5f, 180f, 180f); line(9.5f, 13f, 9.5f, 16f)
+        }
+        Glyph.Memory -> { // A memory stick: a board with chips and a row of pins.
+            r(2.5f, 6.5f, 19f, 9.5f, 2f)
+            r(5.5f, 9f, 3.4f, 4.5f, 0.8f, true); r(10.3f, 9f, 3.4f, 4.5f, 0.8f, true); r(15.1f, 9f, 3.4f, 4.5f, 0.8f, true)
+            for (x in listOf(5f, 8f, 11f, 14f, 17f)) line(x + 1f, 16f, x + 1f, 18.5f)
+        }
+        Glyph.Drive -> { // A storage drive with its light.
+            r(3f, 5f, 18f, 14f, 3f); line(3f, 13.5f, 21f, 13.5f)
+            c(17f, 16.3f, 1.1f, true); line(6.5f, 16.3f, 11f, 16.3f)
+        }
+        Glyph.Broom -> { // A broom sweeping, a sparkle beside it.
+            line(17.5f, 3f, 11.5f, 11f)
+            pl(9f, 9.5f, 14f, 13.2f, 11.5f, 20.5f, 3.5f, 14.5f, close = true)
+            line(7.5f, 13.2f, 5.6f, 16.2f); line(10.5f, 15f, 8.8f, 18.4f)
+            spark(18.5f, 15.5f, 3f)
+        }
+
+        // Wi-Fi and Bluetooth
+        Glyph.Wifi -> { arc(12f, 19f, 3.8f, 225f, 90f); arc(12f, 19f, 8f, 225f, 90f); arc(12f, 19f, 12.2f, 228f, 84f); c(12f, 19f, 1.3f, true) }
+        Glyph.Bluetooth -> pl(6.5f, 7.5f, 17f, 16.5f, 12f, 21f, 12f, 3f, 17f, 7.5f, 6.5f, 16.5f)
+        Glyph.Speaker -> { r(5.5f, 2.5f, 13f, 19f, 3f); c(12f, 14.5f, 3.6f); c(12f, 7.2f, 1.1f, true) }
+        Glyph.Mouse -> { r(6.5f, 3f, 11f, 18f, 5.5f); line(12f, 3.5f, 12f, 8.5f) }
+        Glyph.Phone -> { r(6.5f, 2.5f, 11f, 19f, 2.6f); line(10.5f, 18.2f, 13.5f, 18.2f) }
+        Glyph.Watch -> {
+            r(6.5f, 6.5f, 11f, 11f, 3f); line(9.5f, 6.5f, 10f, 3f); line(14.5f, 6.5f, 14f, 3f)
+            line(9.5f, 17.5f, 10f, 21f); line(14.5f, 17.5f, 14f, 21f); pl(12f, 9.5f, 12f, 12f, 13.8f, 13.2f)
         }
         else -> Unit
     }

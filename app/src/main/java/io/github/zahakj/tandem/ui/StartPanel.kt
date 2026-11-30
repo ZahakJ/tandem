@@ -440,6 +440,10 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
             add(MenuAction("stats", Tx.s(R.string.panels_start_stats), null, Palette.Butter, icon = TIcon.Trophy, sub = startStatsLine()) {
                 StartMenu.go { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }
             })
+            // Memory and storage: what runs, what fills the handheld (SystemApp.kt).
+            add(MenuAction("system", Tx.s(R.string.system_start_row), null, Palette.Sky, icon = TIcon.System, sub = SystemUi.startLine()) {
+                StartMenu.go { SystemUi.open(SystemUi.tab) }
+            })
             // The Plaza, with how many people are new there (PassSettings.kt).
             plazaStartRow()?.let { add(it) }
             add(MenuAction("new", Tx.s(R.string.panels_start_new), Glyph.Plus, Palette.Mint, value = "▸") { FocusMemory.forget(StartMenu.ROUTE + ":new"); StartMenu.page = "new" })

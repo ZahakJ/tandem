@@ -27,11 +27,12 @@
     <string name="menus_game_achievements">成就</string>
     <string name="menus_game_achievements_help">这款游戏的全部 Steam 成就，以及每个成就的稀有程度。</string>
     <string name="menus_game_achievements_ra_help">这款游戏的全部 RetroAchievements 成就，可筛选，附稀有度和玩家提示。</string>
-    <string name="menus_game_edit">编辑资料</string>
+    <string name="menus_game_edit">编辑游戏</string>
+    <string name="menus_game_edit_no_art">无图片</string>
     <plurals name="menus_game_edit_locked">
         <item quantity="other">%1$d 项已锁定</item>
     </plurals>
-    <string name="menus_game_edit_help">锁定的资料会保持你设定的样子：刮削和导入 gamelist 都不会改动它们。</string>
+    <string name="menus_game_edit_help">图片、资料、模拟器、文件夹等都在一处。锁定的资料会保持你设定的样子。</string>
     <string name="menus_game_emulator">模拟器</string>
     <string name="menus_game_emulator_none">未安装</string>
     <string name="menus_game_emulator_help">这款游戏用哪个模拟器启动。按 A 显示所有已安装的模拟器；第一个是平台的默认选择。</string>
@@ -121,6 +122,10 @@
     <string name="menus_keyboard_type">输入</string>
     <string name="menus_keyboard_delete">删除</string>
     <string name="menus_keyboard_cancel">取消</string>
+    <string name="menus_keyboard_show">显示</string>
+    <string name="menus_keyboard_hide">隐藏</string>
+    <string name="menus_keyboard_paste">粘贴</string>
+    <string name="menus_keyboard_nothing_copied">还没有复制任何内容</string>
 
     <string name="menus_time_short_under">不到 1 分</string>
     <plurals name="menus_time_short_minutes">

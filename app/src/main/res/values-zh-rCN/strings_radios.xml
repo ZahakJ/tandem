@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radios_quick_hold_hint">在 Wi-Fi 或蓝牙上长按 A，看看附近能连什么。</string>
+
+    <string name="radios_connected">已连接</string>
+    <string name="radios_connecting">正在连接…</string>
+    <string name="radios_options">选项</string>
+    <string name="radios_look_again">重新查找</string>
+    <string name="radios_forget">忘记</string>
+    <string name="radios_turn_on">开启</string>
+
+    <string name="radios_signal_excellent">极佳</string>
+    <string name="radios_signal_good">良好</string>
+    <string name="radios_signal_fair">一般</string>
+    <string name="radios_signal_weak">较弱</string>
+
+    <string name="radios_band_24">2.4 GHz</string>
+    <string name="radios_band_5">5 GHz</string>
+    <string name="radios_band_6">6 GHz</string>
+    <string name="radios_band_channel">%1$s · 信道 %2$d</string>
+    <string name="radios_speed_value">%1$d Mbps</string>
+
+    <string name="radios_fact_signal">信号</string>
+    <string name="radios_fact_band">频段</string>
+    <string name="radios_fact_ip">IP 地址</string>
+    <string name="radios_fact_speed">连接速度</string>
+    <string name="radios_fact_security">安全性</string>
+    <string name="radios_fact_access_points">接入点</string>
+    <string name="radios_fact_kind">类型</string>
+    <string name="radios_fact_battery">电量</string>
+    <string name="radios_fact_address">地址</string>
+
+    <string name="radios_wifi_reading">正在检查 Wi-Fi…</string>
+    <string name="radios_wifi_off">Wi-Fi 已关闭</string>
+    <string name="radios_wifi_not_connected">未连接</string>
+    <string name="radios_wifi_looking">正在查找网络…</string>
+    <plurals name="radios_wifi_nearby">
+        <item quantity="other">附近有 %1$d 个网络</item>
+    </plurals>
+
+    <string name="radios_wifi_nearby_title">附近的网络</string>
+    <string name="radios_wifi_this_network">当前网络</string>
+    <string name="radios_wifi_open">开放</string>
+    <string name="radios_wifi_secured">已加密</string>
+    <string name="radios_wifi_enterprise">企业登录</string>
+    <string name="radios_wifi_saved">已保存</string>
+    <string name="radios_wifi_wrong_short">密码错误</string>
+    <string name="radios_wifi_failed_short">未能连接</string>
+    <string name="radios_wifi_join">连接</string>
+    <string name="radios_wifi_settings">Wi-Fi 设置</string>
+    <string name="radios_wifi_sec_open">开放</string>
+    <string name="radios_wifi_sec_owe">增强型开放</string>
+    <string name="radios_wifi_sec_enterprise">WPA2 企业版</string>
+
+    <string name="radios_wifi_off_title">Wi-Fi 已关闭</string>
+    <string name="radios_wifi_off_text">开启后就能看到周围的网络。</string>
+    <string name="radios_wifi_off_text_panel">在 Android 的 Wi-Fi 面板里就能开启，就在这块屏幕上。</string>
+    <string name="radios_wifi_open_panel">打开 Wi-Fi 面板</string>
+    <string name="radios_wifi_none_title">没找到网络</string>
+    <string name="radios_wifi_none_text">附近还没有信号。靠近路由器一点，或重新查找。</string>
+    <string name="radios_wifi_shizuku_title">用 Shizuku 连接网络</string>
+    <string name="radios_wifi_shizuku_text">Shizuku 运行时，Tandem 会在这里列出网络并帮你连接。没有它的话，就交给 Android 的 Wi-Fi 面板。</string>
+
+    <string name="radios_wifi_bottom_title">选一个网络</string>
+    <string name="radios_wifi_bottom_text">它的信号、频段和安全性会显示在这里。</string>
+
+    <string name="radios_wifi_password_title">%1$s 的密码</string>
+    <string name="radios_wifi_password_short">Wi-Fi 密码至少 8 个字符。</string>
+    <string name="radios_wifi_password_wep">这不像 WEP 密钥：应为 5 或 13 个字符。</string>
+    <string name="radios_wifi_busy">还在连接上一个网络…</string>
+    <string name="radios_wifi_joined">已连接到 %1$s</string>
+    <string name="radios_wifi_wrong_password">%1$s 的密码不对。按 A 再试一次。</string>
+    <string name="radios_wifi_failed">没能连上 %1$s。检查一下密码，或者靠近一点。</string>
+    <string name="radios_wifi_forgot">已忘记 %1$s</string>
+    <string name="radios_wifi_type_again">这里 Android 不肯交出已保存的密码，再输入一次吧。</string>
+    <string name="radios_wifi_android_only">%1$s 需要 Tandem 无法输入的登录方式，请在 Android 的 Wi-Fi 设置里连接。</string>
+
+    <string name="radios_bt_needs_permission">需要“附近的设备”权限</string>
+    <string name="radios_bt_off">蓝牙已关闭</string>
+    <plurals name="radios_bt_connected_count">
+        <item quantity="other">已连接 %1$d 个设备</item>
+    </plurals>
+    <string name="radios_bt_looking">正在查找设备…</string>
+    <string name="radios_bt_none_connected">没有已连接的设备</string>
+
+    <string name="radios_bt_connected_title">已连接</string>
+    <string name="radios_bt_paired_title">已配对</string>
+    <string name="radios_bt_nearby_title">附近可用</string>
+    <string name="radios_bt_nearby_looking">正在查找… 把手柄或耳机调到配对模式。</string>
+    <string name="radios_bt_nearby_none">附近没有新设备。把设备调到配对模式，然后重新查找。</string>
+
+    <string name="radios_bt_paired_chip">已配对</string>
+    <string name="radios_bt_nearby_state">附近</string>
+    <string name="radios_bt_pairing">正在配对…</string>
+    <string name="radios_bt_disconnecting">正在断开…</string>
+    <string name="radios_bt_connect">连接</string>
+    <string name="radios_bt_disconnect">断开</string>
+    <string name="radios_bt_pair">配对</string>
+    <string name="radios_bt_settings">蓝牙设置</string>
+
+    <string name="radios_kind_controller">手柄</string>
+    <string name="radios_kind_headphones">耳机</string>
+    <string name="radios_kind_speaker">音箱</string>
+    <string name="radios_kind_keyboard">键盘</string>
+    <string name="radios_kind_mouse">鼠标</string>
+    <string name="radios_kind_phone">手机</string>
+    <string name="radios_kind_computer">电脑</string>
+    <string name="radios_kind_tv">电视</string>
+    <string name="radios_kind_watch">手表</string>
+    <string name="radios_kind_other">设备</string>
+
+    <string name="radios_bt_primer_title">让 Tandem 看到蓝牙设备</string>
+    <string name="radios_bt_primer_text">Android 管它叫“附近的设备”。Tandem 用它在这里列出、配对和连接手柄与耳机，绝不用来查你在哪儿。</string>
+    <string name="radios_bt_primer_denied">Android 拒绝了。你可以在 Android 设置里 Tandem 的页面允许“附近的设备”。</string>
+    <string name="radios_bt_primer_allow">允许</string>
+    <string name="radios_bt_primer_settings">打开 Android 设置</string>
+    <string name="radios_bt_off_title">蓝牙已关闭</string>
+    <string name="radios_bt_off_text">开启后就能看到你的手柄和耳机。</string>
+
+    <string name="radios_bt_bottom_title">选一个设备</string>
+    <string name="radios_bt_bottom_text">它的类型、电量和状态会显示在这里。</string>
+
+    <string name="radios_bt_pairing_toast">正在与 %1$s 配对。Android 可能会让你确认一个配对码。</string>
+    <string name="radios_bt_paired">已与 %1$s 配对</string>
+    <string name="radios_bt_pair_failed">没能与 %1$s 配对。它还在配对模式吗？</string>
+    <string name="radios_bt_forgot">已忘记 %1$s</string>
+    <string name="radios_bt_android_connect">%1$s 由 Android 自己连接，请在蓝牙设置里选它。</string>
+    <string name="radios_bt_android_disconnect">%1$s 由 Android 自己断开，请在蓝牙设置里选它。</string>
+    <string name="radios_bt_android_forget">请在 Android 的蓝牙设置里忘记 %1$s。</string>
+
+    <string name="radios_dbm">%1$d dBm</string>
+    <string name="radios_fact_channel">信道</string>
+    <string name="radios_try_again">再试一次</string>
+    <string name="radios_wifi_saved_title">你的网络</string>
+    <string name="radios_wifi_scanned_now">刚刚扫描</string>
+    <plurals name="radios_wifi_scanned_seconds">
+        <item quantity="other">%1$d 秒前扫描</item>
+    </plurals>
+    <plurals name="radios_wifi_scanned_minutes">
+        <item quantity="other">%1$d 分钟前扫描</item>
+    </plurals>
+    <string name="radios_wifi_scanning">正在扫描…</string>
+    <string name="radios_wifi_stale">Android 会限制 Wi-Fi 扫描次数，所以这份列表有点旧了。新的列表稍后会自己送到。</string>
+    <string name="radios_wifi_hidden">隐藏的网络…</string>
+    <string name="radios_wifi_hidden_text">输入不公开名称的网络，直接连接</string>
+    <string name="radios_wifi_hidden_name">隐藏网络的名称</string>
+    <string name="radios_wifi_hidden_password">%1$s 的密码（开放网络请留空）</string>
+    <string name="radios_wifi_idle_text">从列表里挑一个网络，马上连上。</string>
+    <string name="radios_wifi_wrong_line">按 A 重新输入</string>
+    <string name="radios_wifi_failed_line">按 A 再试一次</string>
+    <string name="radios_bt_pairing_line">如果 Android 询问，请确认配对码</string>
+
+    <string name="radios_search">搜索</string>
+    <string name="radios_wifi_search_title">搜索网络</string>
+    <string name="radios_bt_search_title">搜索设备</string>
+    <string name="radios_sort_filter">排序与筛选</string>
+    <string name="radios_sort_by">排序方式</string>
+    <string name="radios_sort_signal">信号强度</string>
+    <string name="radios_sort_name">按名称</string>
+    <string name="radios_saved_first">已保存的网络优先</string>
+    <string name="radios_hide_weak">隐藏弱信号</string>
+    <string name="radios_search_clear">清除搜索</string>
+    <string name="radios_no_match_title">没有与“%1$s”匹配的结果</string>
+    <string name="radios_no_match_text">检查一下拼写，或清除搜索查看全部。</string>
+    <string name="radios_page">翻页</string>
+    <plurals name="radios_wifi_hidden_count">
+        <item quantity="other">附近有 %1$d 个隐藏名称的网络，输入名称即可连接</item>
+    </plurals>
+</resources>

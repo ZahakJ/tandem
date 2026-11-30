@@ -240,7 +240,7 @@ object AppsDrawerState {
 fun AppsDrawer() {
     val ctx = LocalContext.current
     LaunchedEffect(Panels.apps) { if (Panels.apps) { AppsDrawerState.query = ""; AppsDrawerState.showHidden = false } }
-    OverlayPanel(Panels.apps, onClose = { Panels.close() }) {
+    OverlayPanel(Panels.apps, onClose = { Panels.close() }, blursBehindMenus = true) {
         val prefs = AppPrefs.data
         val apps by produceState<List<AppEntry>?>(null, prefs) { value = withContext(Dispatchers.IO) { Dock.allApps(ctx) } }
         val dockList = remember(HomeStore.settings.dock) { Dock.pinned(ctx) }

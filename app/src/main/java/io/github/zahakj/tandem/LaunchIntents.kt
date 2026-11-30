@@ -65,8 +65,8 @@ object LaunchIntents {
             spec.game.startsWith("extra-uri:") -> intent.putExtra(spec.game.substringAfter(':'), sharedUri.toString())
             spec.game.startsWith("extra-path:") -> intent.putExtra(spec.game.substringAfter(':'), file.path)
         }
-        // Peanuts Native knows the game by its title ID: it plays the .nup it imported, not the dump Tandem lists.
-        if (PeanutsNative.isPeanuts(spec.packageName)) PeanutsNative.of(game, spec.packageName)?.titleId?.let { intent.putExtra("title_id", it) }
+        // Peanuts Native knows the game by its title ID: it plays the .nup it imported (or the one Tandem lists).
+        if (PeanutsNative.isPeanuts(spec.packageName)) PeanutsNative.titleId(game, spec.packageName)?.let { intent.putExtra("title_id", it) }
         spec.data?.let { data = Uri.parse(vars.expand(it)) }
         // setData and setType each clear the other, so they're set together.
         val type = spec.type?.let(vars::expand)?.takeIf { it.isNotBlank() }

@@ -16,8 +16,9 @@ import kotlinx.coroutines.withTimeout
 data class TestResult(val ok: Boolean, val message: String, val at: Long = System.currentTimeMillis())
 
 /**
- * The Test button on each source's setup card: one real lookup of a well-known game, run only when the user
- * presses it. Results are Compose state, kept until the next test of that source or until its keys change.
+ * The Test button on each source's setup card: one real lookup of a well-known game, run when the user
+ * presses it or saves a key. Results are Compose state, kept until the next test of that source or until its keys
+ * change.
  */
 object SourceTests {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

@@ -144,7 +144,7 @@ fun RebindScreen() {
                         }
                     },
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(start = rowIconInset, end = 12.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                         GlyphChip(Glyph.Refresh, Palette.Peach)
                         Spacer(Modifier.width(12.dp))
                         Text(Tx.s(R.string.controls_rebind_reset_all), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

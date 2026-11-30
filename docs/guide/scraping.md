@@ -42,7 +42,7 @@ Here is a whole run from start to finish. You have 40 Switch games, some with no
 2. **Done**, <kbd>B</kbd>, then <kbd>A</kbd> on **Scrape library**.
 3. On the scrape screen, **Games** says **All systems**: press <kbd>◀</kbd> / <kbd>▶</kbd> until it says **Nintendo Switch**. The right side says something like "40 games to check · 12 without box art yet", and under it the sources that will be asked (with no keys, `LaunchBox › libretro`).
 4. Leave **Mode** on **Missing selected** and press <kbd>A</kbd> on **Start scraping**. With two screens, Tandem goes back to the library and the progress card shows on the bottom screen ("Scraping in the background"); the top bar shows **✦ Scraping 5/40**. You can keep browsing; the scrape pauses while a game plays. The card counts games **found**, given **details**, **missing** and already **complete**, with **Pause**, **Cancel** and **Close** to tap.
-5. When it's done the card sums it up ("New art for 12 games · details for 30") for half a minute. **Scrape library** again shows the finished run: **All done!**, the new covers, and **Missed**, the games no source knew, to pick art for by hand (<kbd>Y</kbd> › **More…** › **Choose artwork**).
+5. When it's done the card sums it up ("New art for 12 games · details for 30") for half a minute. **Scrape library** again shows the finished run: **All done!**, the new covers, and **Missed**, the games no source knew, to pick art for by hand (<kbd>Y</kbd> › **Edit game** › **Art**).
 
 ![The scrape card on the bottom screen while a scrape runs: Finding art…, 196 of 198, the source being asked and the time left, with Pause and Cancel.](../../site/assets/screenshots/guide/scrape-running.webp "A scrape under way")
 ![The scrape card at the foot of the bottom screen after a scrape: New art for 5 games · details for 173, with the found, details, missing, failed and complete counts.](../../site/assets/screenshots/guide/scrape-done.webp "A finished scrape on the bottom screen")
@@ -62,10 +62,12 @@ These services hand out keys to a person or a project, and their terms don't all
 
 Community-made covers, hero art and logos, matched by title. Great for PC and Switch games.
 
-1. On any computer or phone, sign in at [steamgriddb.com](https://www.steamgriddb.com) (with a Steam account).
-2. Open [steamgriddb.com/profile/preferences/api](https://www.steamgriddb.com/profile/preferences/api) and generate an API key.
-3. On the handheld: **Settings › Library & art › Set up sources**, <kbd>A</kbd> on **SteamGridDB**, <kbd>A</kbd> on **API key**, type the key on the on-screen keyboard and press **Done**.
-4. **Test**: it should say "Found Super Mario Odyssey with … heroes".
+1. **Settings › Library & art › Set up sources**, <kbd>A</kbd> on **SteamGridDB**, then <kbd>A</kbd> on **Get a key**. The browser opens [steamgriddb.com/profile/preferences/api](https://www.steamgriddb.com/profile/preferences/api) on the top screen. Sign in with a Steam account.
+2. Generate an API key and copy it (touch and hold it, **Copy**).
+3. Come back to Tandem: back out of the browser, or pick Tandem in Recents. The card lands on **Use the copied key (b63…)**: press <kbd>A</kbd>. Only the key's first three characters ever show.
+4. Tandem tests the key at once: the card should say "Found Super Mario Odyssey with … heroes".
+
+No browser on the handheld? Get the key on a computer or phone, then <kbd>A</kbd> on **API key** and type it on the on-screen keyboard. If you copied it some other way, <kbd>R1</kbd> on the keyboard pastes it.
 
 ![SteamGridDB's card: Free account and the three steps to get a key on the left, what it gives and sends on the right, the API key field showing Not set, and Turn off, Test and Done.](../../site/assets/screenshots/guide/steamgriddb-card.webp "The SteamGridDB card")
 
@@ -73,19 +75,19 @@ Community-made covers, hero art and logos, matched by title. Great for PC and Sw
 
 ScreenScraper matches the game file itself by checksum, and has box art, fanart, logos, screenshots, video snaps and details for almost every system. It is the one source that needs more than a quick key:
 
-1. Make a free account at [screenscraper.fr](https://www.screenscraper.fr).
+1. **Get a key** on its card opens [screenscraper.fr](https://www.screenscraper.fr): make a free account there.
 2. Ask for API access in its forum ("Demande d'accès à l'API") to get a **developer ID and password**. ScreenScraper gives these to software developers, and publishing them in open-source code would break its rules, so Tandem can't ship one.
-3. On the ScreenScraper card, enter **Developer ID** and **Dev password**. Optionally also **Your login** and **Your password** (your own account): that gives you your account's daily quota and up to 4 requests at once instead of the shared anonymous quota.
-4. **Test**.
+3. On the ScreenScraper card, enter **Developer ID** and **Dev password** (on the keyboard, <kbd>R1</kbd> pastes what you copied). Optionally also **Your login** and **Your password** (your own account): that gives you your account's daily quota and up to 4 requests at once instead of the shared anonymous quota.
+4. Once both are in, Tandem tests them by itself; **Test** runs it again.
 
 ### IGDB (free Twitch application)
 
 Twitch's games database: covers, artwork, screenshots and details, good for newer games.
 
-1. Sign in at [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) (Twitch asks for two-factor sign-in).
+1. **Get a key** on the IGDB card opens [dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) in the browser. Sign in (Twitch asks for two-factor sign-in).
 2. **Register Your Application**: any name, OAuth redirect URL `http://localhost`, category "Application Integration", client type "Confidential".
-3. Copy the **Client ID**, press **New Secret**, copy the **Client Secret**.
-4. On the IGDB card, enter **Client ID** and **Client secret**, then **Test**.
+3. Copy the **Client ID** and come back to Tandem: **Use the copied key (gp7…) as Client ID** puts it in.
+4. **Get a key** again, press **New Secret**, copy the **Client Secret**, come back: **Use the copied key (41v…) as Client secret**. Tandem tests the pair at once.
 
 ### HowLongToBeat (no account, off until you turn it on)
 
@@ -111,9 +113,11 @@ One popup holds every source: turn them on and off, add keys, test them and choo
 
 A source's state: **Ready**, **Needs a key** (it will be skipped), **Not downloaded** (LaunchBox), **✓ Works** or **✗ Test failed** after a Test, **Downloading …%**, or **Off**.
 
-On a card: the steps, what it gives and sends, the key fields (each says **Not set**, **Optional** or **Saved ✓**, or shows what you typed; <kbd>A</kbd> edits it), then **Turn off** / **Turn on**, **Download** (LaunchBox), **Test** and **Done**. The filled button is the obvious next step: **Turn on**, **Download**, **Test** once the keys are in, or **Done** while they aren't.
+On a card: the steps, what it gives and sends, the key fields (each says **Not set**, **Optional** or **Saved ✓**, or shows what you typed; <kbd>A</kbd> edits it), then **Turn off** / **Turn on**, **Download** (LaunchBox), **Get a key** (SteamGridDB, IGDB, ScreenScraper), **Test** and **Done**. The filled button is the obvious next step: **Turn on**, **Download**, **Get a key** while a key is missing, or **Test** once the keys are in.
 
-**Test** does one real lookup of a well-known game (never one of yours) and shows ✓ with what it found, or ✗ with the reason: "Needs an API key", "Couldn't reach it. Check the Wi-Fi and try again", "It answered with an error (401)" and so on.
+**Get a key** opens the page that hands out the key in the default browser, on the top screen. When you come back, the card is where you left it, on the key. If what you copied looks like that source's key (SteamGridDB: 32 characters, 0–9 and a–f; Twitch: 30 letters and digits), **Use the copied key (b63…)** sits over the key fields, highlighted, and one press saves it. It shows the key's first three characters, never more, and a secret field stays **Saved ✓**. Android may say Tandem read the clipboard: it reads it only on a card still missing a key, and on coming back from **Get a key**.
+
+A key you save is tested at once, typed or copied. **Test** does one real lookup of a well-known game (never one of yours) and shows ✓ with what it found, or ✗ with the reason: "Needs an API key", "Couldn't reach it. Check the Wi-Fi and try again", "It answered with an error (401)" and so on.
 
 </details>
 
@@ -125,8 +129,12 @@ You can scrape the whole library, one system or folder, or a single game:
 | --- | --- |
 | **Settings › Library & art › Scrape library** | The scrape screen, for all systems or one (<kbd>A</kbd> on **Games** opens a grid of your systems) |
 | <kbd>Y</kbd> on a system or one of its folders › **Scrape these games** | The scrape screen, for that system or folder |
-| <kbd>Y</kbd> on a game › **More…** › **Scrape this game** | That game alone, at once, with your settings in Force all mode (never replacing locked fields). Pip says "Looking for …" |
-| <kbd>Y</kbd> on a game › **More…** › **Choose artwork** | Shows what every source has for that game; <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo; **From this device** uses a picture of your own |
+| <kbd>Y</kbd> › **Edit game** › **Find art** | That game alone, at once, with your settings in Force all mode (never replacing locked fields). Always for box art, hero and logo. Highlighted on a game missing one; the card says which source it is asking, then what it found or where it looked in vain, with **Another name…**, **Choose from results**, **Pick a picture** and **Set up …** under it when nothing turned up (see [Editing a game](library.md#editing-a-game)) |
+| <kbd>Y</kbd> › **Edit game** › **Art** › **Choose from results** | Shows what every source has for that game; <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo; **From this device** uses a picture of your own |
+
+**Sharper art.** Tandem keeps pictures big enough for the place they fill: box art up to 1024 pixels, heroes 2560, logos 1200, title screens and screenshots 1920 (a full top screen). From SteamGridDB it takes the biggest grids and heroes first. Art downloaded by Tandem 0.11 or earlier was kept smaller (box 640, hero 1280) and isn't fetched again by itself: on such a game, **Find art** says which pictures can be sharper now (the pill says **Sharper**) and <kbd>A</kbd> fetches them again for that game. Pictures you chose yourself stay as they are. To do many games at once, scrape them in **Force all** mode.
+
+**On the bottom screen** the sharpest of a game's key art, title screen and screenshots fills it. When the best one is still too small to fill it without going soft (an old 1280 pixel banner), it is shown whole over a blurred copy of itself instead of blown up.
 
 ![The scrape screen: the art kinds as tiles with a real picture from your games, ticked when on (Box art, Hero, Logo, Gameplay), with Title screen, Video and Physical box off; on the right how many games will be checked, a note on the mode and Start scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Settings › Library & art › Scrape library")
 
@@ -228,7 +236,7 @@ Find what you're seeing in the left column; the right one says why and what to d
 | "ScreenScraper's daily limit for your account is used up" or "ScreenScraper paused lookups" | ScreenScraper's quota. The scrape carries on with the other sources; try ScreenScraper again tomorrow, or add your own login for a bigger quota |
 | "Couldn't reach …, using the other sources", "No internet connection" | No network, or the service is down. Check Wi-Fi and start again |
 | "Details need LaunchBox, ScreenScraper or IGDB turned on" | libretro, SteamGridDB and HowLongToBeat give no descriptions |
-| "Nothing new this time" | In the Missing modes a game that already has what you picked is skipped. Use **Force all**, or **Scrape this game** for one |
-| A game you edited keeps its old art or name | You locked it by editing it. **Replace locked fields**, or <kbd>X</kbd> on the field in Edit details to unlock it |
+| "Nothing new this time" | In the Missing modes a game that already has what you picked is skipped. Use **Force all**, or **Find art** for one |
+| A game you edited keeps its old art or name | You locked it by editing it. **Replace locked fields**, or <kbd>X</kbd> on the field in **Edit game › Details** to unlock it |
 | Some games are skipped | Hidden games are never sent anywhere. Unhide the game to scrape it |
-| **Not found** for a game | No source knew the title. Rename it in Edit details to its proper name and **Scrape this game**, or **Choose artwork** › **From this device** |
+| **Not found** for a game | No source knew the title. Rename it in **Edit game › Details** to its proper name and **Find art**, or **Pick a picture** on its box art tile |

@@ -618,7 +618,7 @@ private fun NameCard(title: String, detail: String, modifier: Modifier, blurb: S
 
 /** Battery and time, in a small pill. */
 @Composable
-private fun StatusPill(modifier: Modifier) {
+internal fun StatusPill(modifier: Modifier) {
     val ctx = LocalContext.current
     val now by rememberMinute()
     val battery by produceState(-1) {
@@ -636,6 +636,7 @@ private fun StatusPill(modifier: Modifier) {
     ) {
         // Tandem's logo: Pip, blinking and glancing the way you move.
         Pip(30.dp, bounce = false)
+        RadioStatusIcons(18.dp)
         if (battery >= 0 && look.battery) {
             BatteryIcon(battery, if (battery <= 20) Palette.Peach else Palette.Mint, Modifier.size(18.dp))
             Text(Tx.s(R.string.common_percent, battery), style = MaterialTheme.typography.titleSmall, color = if (battery <= 20) Palette.Peach else Palette.Mint, maxLines = 1)

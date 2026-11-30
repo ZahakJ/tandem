@@ -248,9 +248,16 @@ object Toasts {
 
     class Action(val label: String, val run: () -> Unit)
 
-    /** [ms]: longer for a prompt that must stay up exactly as long as what it asks for (see PressTwice). */
-    fun show(text: String, ms: Long = DEFAULT_MS, action: Action? = null, icon: String? = null) {
-        message = text; shownMs = ms; this.action = action; this.icon = icon; serial++
+    /** The current toast makes no sound of its own: the action it reports already made its cue (SoundCues). */
+    var quiet = false
+        private set
+
+    /**
+     * [ms]: longer for a prompt that must stay up exactly as long as what it asks for (see PressTwice). [quiet]: the
+     * action already made its sound when it was pressed (closing a game), so the toast saying it's done doesn't pop.
+     */
+    fun show(text: String, ms: Long = DEFAULT_MS, action: Action? = null, icon: String? = null, quiet: Boolean = false) {
+        message = text; shownMs = ms; this.action = action; this.icon = icon; this.quiet = quiet; serial++
     }
 
     /** Runs the toast's action once, and puts the toast away. */
@@ -287,6 +294,22 @@ fun TandemApp(activity: MainActivity) {
                 Shizuku.removeBinderReceivedListener(onBinder)
                 Shizuku.removeBinderDeadListener(onDead)
             }
+        }
+    }
+    // Wi-Fi and Bluetooth at a glance (the status pills, the quick tiles): Android calls in while Tandem is started.
+    DisposableEffect(activity) {
+        var started = false
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            when (e) {
+                androidx.lifecycle.Lifecycle.Event.ON_START -> if (!started) { started = true; io.github.zahakj.tandem.RadioLinks.start(activity) }
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> if (started) { started = false; io.github.zahakj.tandem.RadioLinks.stop() }
+                else -> Unit
+            }
+        }
+        activity.lifecycle.addObserver(obs)
+        onDispose {
+            activity.lifecycle.removeObserver(obs)
+            if (started) io.github.zahakj.tandem.RadioLinks.stop()
         }
     }
     Themes.Driver()
@@ -893,7 +916,7 @@ private fun surpriseMe() {
 }
 
 @Composable
-private fun TopBar() {
+internal fun TopBar() {
     val ctx = LocalContext.current
     val now by rememberMinute()
     val battery by produceState(-1) {
@@ -938,6 +961,8 @@ private fun TopBar() {
         ScrapePill()
         Spacer(Modifier.width(10.dp))
         TopBarButtons()
+        Spacer(Modifier.width(12.dp))
+        RadioStatusIcons(20.dp)
         if (battery >= 0 && Store.settings.look.battery) {
             Spacer(Modifier.width(10.dp))
             Pill(Tx.s(R.string.common_percent, battery), if (battery <= 20) Palette.Peach else Palette.Mint)

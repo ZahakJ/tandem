@@ -54,7 +54,7 @@ You can choose the style at three levels; the game's choice beats the system's, 
 
 - **Every game:** **Settings › Two screens › While playing › Bottom screen while playing** (3DS and DS emulators keep their own screen whatever it says).
 - **One system:** **Settings › Library & art › Systems and emulators**, <kbd>A</kbd> on the system › **Bottom screen while playing**.
-- **One game:** <kbd>Y</kbd> › **More › Bottom screen while playing**.
+- **One game:** <kbd>Y</kbd> › **Edit game** › **Play** › **Bottom screen while playing**.
 
 Games started on the bottom screen never get it.
 
@@ -87,7 +87,7 @@ The Game art and Tandem companion styles share these:
 - **Screenshot** (needs [Shizuku](resume.md)) saves the game's screen to `ROMs/screenshots/`, where the Gallery shows it, and copies it to the clipboard to paste into a chat.
 - **Clip** records the next 15 seconds of the game's screen and sound, and your voice unless **Settings › Two screens › While playing › Voice in clips** is off; tap it again to stop sooner. Clips go to `ROMs/clips/` and play, with sound, in the Gallery, which can also share a picture or clip through Android's share sheet.
 - **Notes** opens the game's notebook, by touch, with screenshots straight into a note, sketches, checklists and glossaries. See [Notes](notes.md).
-- **Manual**, when the game has a manual or guide in `ROMs/manuals` (or one picked in its Edit details): bottom right in the Game art style, beside the game's name in the Tandem companion. It shows the manual on the bottom screen, page by page, under the game. Tap the sides of a page to turn, the middle to zoom, and the bar under it to jump; the page you were on is remembered for next time. See [Manuals and guides](library.md#manuals-and-guides).
+- **Manual**, when the game has a manual or guide in `ROMs/manuals` (or one picked in its edit screen): bottom right in the Game art style, beside the game's name in the Tandem companion. It shows the manual on the bottom screen, page by page, under the game. Tap the sides of a page to turn, the middle to zoom, and the bar under it to jump; the page you were on is remembered for next time. See [Manuals and guides](library.md#manuals-and-guides).
 - **Achievements**, for a game with a RetroAchievements set once you are signed in, next to Manual: the set under the game, the ones still to get first (**Locked**, **Missable**, **All**). Tap one for its whole description and players' hints, which that tap fetches and which stay blurred until you tap them. It doesn't dim while open. See [RetroAchievements](library.md#retroachievements).
 
 #### Game screen
@@ -172,7 +172,7 @@ Run a demanding game fast and loud, and everything else cool and quiet, without 
 The Thor's control centre has a performance mode (Standard, Performance, High performance), a fan mode (Off, Quiet, Smart, Sport, or a custom speed) and a refresh rate for the top screen (60 or 120 Hz). Tandem can set them for the time a game plays, and put them back when you come back:
 
 - **For every game:** **Settings › Play & system › Performance & sleep**, the rows **Performance mode**, **Fan mode** and **Refresh rate**. Each starts at **Keep**, which leaves that one as you set it in the control centre.
-- **For one game:** <kbd>Y</kbd> on the game › **More**, the same three rows; <kbd>A</kbd> on one lists its options. **Default** follows the settings above, **Keep** leaves that one alone whatever the default says, and a value is this game's own.
+- **For one game:** <kbd>Y</kbd> on the game › **Edit game** › **Play**, the same three rows; <kbd>A</kbd> on one lists its options. **Default** follows the settings above, **Keep** leaves that one alone whatever the default says, and a value is this game's own.
 
 A demanding Switch game can have High performance, Sport and 120 Hz while Game Boy games keep the quiet Standard mode and 60 Hz. The game's profile shows as a line on the bottom screen while it plays ("High performance · Sport · 120 Hz").
 
@@ -187,6 +187,10 @@ When the session ends, Tandem puts back exactly what it changed, and nothing els
 Tandem changes the modes the way the control centre does. On a handheld without AYN's modes the rows give way to a note, and nothing is ever written.
 
 </details>
+
+## Tandem Monitor and the middle button
+
+The numbers AYN's panel shows come from the emulator, which can count frames it never showed. [Tandem Monitor](monitor.md) reads what the screen really got and says why a game is slow (GPU-bound, CPU-bound, thermal throttling, memory pressure, uneven pacing). The middle button opens it over any game, with AYN's switches beside it (see [The middle button](monitor.md#the-middle-button)); hold the button to turn the bottom screen off. **Frame rate while playing** (Settings › Two screens › Tandem Monitor) adds a small fps pill at the top of the bottom screen. To keep AYN's panel, pick it under **Middle button** there: it also takes over whenever Tandem's panel isn't answering.
 
 ## Resume with Shizuku
 
@@ -221,5 +225,5 @@ Tandem follows whatever Android reports as A and B; if they feel swapped, check 
 ## Tips
 
 - **Keep Tandem's data with your games.** **Settings › Play & system › Your data › Back up** saves favorites, play time, the look, the home layout and emulator choices to `ROMs/tandem/backup/`; **Restore** puts them back on a new device.
-- **Hide what you don't play:** <kbd>Y</kbd> on a game › **Hide this game**.
+- **Hide what you don't play:** <kbd>Y</kbd> on a game › **Edit game** › **Organize** › **Hide this game**.
 - **Already scraped with ES-DE?** Leave `ROMs/downloaded_media` where it is; Tandem uses the same artwork.

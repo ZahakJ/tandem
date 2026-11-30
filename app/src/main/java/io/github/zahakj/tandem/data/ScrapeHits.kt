@@ -69,7 +69,7 @@ fun LbGame.urls(k: MediaKind, region: Region): List<String> = when (k) {
 }.map { it.url } + if (k == MediaKind.Video) listOfNotNull(video?.replace("movie_max.", "movie480.")) else emptyList()
 
 fun IgdbGame.urls(k: MediaKind): List<String> = when (k) {
-    MediaKind.Box -> listOfNotNull(cover?.let { IgdbGame.image(it, "720p") })
+    MediaKind.Box -> listOfNotNull(cover?.let { IgdbGame.image(it, IgdbGame.COVER) })
     MediaKind.Hero -> artworks.take(3).map { IgdbGame.image(it, "1080p") }
     MediaKind.Gameplay -> screenshots.take(3).map { IgdbGame.image(it, "1080p") }
     else -> emptyList()
@@ -124,6 +124,22 @@ class RunSources(
         }
     }
 
+    /** The name to search [game] by: the one typed for this run (Search by another name…), else its title. */
+    private fun nameOf(game: Game): String = options.searchName?.takeIf { it.isNotBlank() } ?: game.title
+
+    /**
+     * True when [src] is really asked about [game] in this run: it is set up and covers the game's system. Libretro
+     * and LaunchBox only know the systems they list; the others search by name.
+     */
+    fun covers(src: ScrapeSource, game: Game): Boolean = when (src) {
+        ScrapeSource.ScreenScraper -> ss != null && ScrapeSystems.screenScraper(game) != null
+        ScrapeSource.LaunchBox -> ScrapeSystems.launchBox(game) != null && LaunchBoxDb.info != null
+        ScrapeSource.Igdb -> igdb != null
+        ScrapeSource.SteamGridDb -> sgdb != null
+        ScrapeSource.Libretro -> ScrapeSystems.libretro(game) != null
+        ScrapeSource.Hltb -> hltb != null
+    }
+
     /** Looks [game] up in [src]. Null when the source isn't there or doesn't know the game. */
     suspend fun lookup(src: ScrapeSource, game: Game): Hit? {
         if (Privacy.isHidden(game)) return null
@@ -133,19 +149,19 @@ class RunSources(
                 val s = ss ?: return null
                 val info = guarded(src, ssGate, 300) {
                     // Stay polite: ScreenScraper is run by volunteers.
-                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.language, region)
+                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.language, region, nameOf(game))
                 } ?: return null
                 Hit(info.toDetails()) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.url) }
             }
             ScrapeSource.LaunchBox -> launchBox[game.key]?.let { lb -> Hit(lb.toDetails()) { k -> lb.urls(k, region) } }
             ScrapeSource.Igdb -> {
                 val i = igdb ?: return null
-                val g = guarded(src, igdbGate, 260) { i.search(game.title, ScrapeSystems.igdb(game)) } ?: return null
+                val g = guarded(src, igdbGate, 260) { i.search(nameOf(game), ScrapeSystems.igdb(game)) } ?: return null
                 Hit(g.toDetails()) { k -> g.urls(k) }
             }
             ScrapeSource.SteamGridDb -> {
                 val s = sgdb ?: return null
-                val id = guarded(src, sgdbGate, 0) { s.find(game.title)?.first } ?: return null
+                val id = guarded(src, sgdbGate, 0) { s.find(nameOf(game))?.first } ?: return null
                 Hit(Details()) { k -> guarded(src, sgdbGate, 0) { s.candidates(id, k) }.orEmpty().map { it.url } }
             }
             ScrapeSource.Libretro -> Hit(Details()) { k ->
@@ -154,17 +170,17 @@ class RunSources(
             }
             ScrapeSource.Hltb -> {
                 val h = hltb ?: return null
-                val g = guarded(src, hltbGate, 700) { h.search(game.title) } ?: return null
+                val g = guarded(src, hltbGate, 700) { h.search(nameOf(game)) } ?: return null
                 Hit(Details(time = g.time)) { emptyList() }
             }
         }
     }
 
     companion object {
-        /** LaunchBox queries for [games]: their titles, file titles and cleaned file names. */
-        fun launchBoxQueries(games: List<Game>): List<LbQuery> = games.filter { !Privacy.isHidden(it) }.mapNotNull { g ->
+        /** LaunchBox queries for [games]: [name] when one was typed, their titles, file titles and cleaned file names. */
+        fun launchBoxQueries(games: List<Game>, name: String? = null): List<LbQuery> = games.filter { !Privacy.isHidden(it) }.mapNotNull { g ->
             val platform = ScrapeSystems.launchBox(g) ?: return@mapNotNull null
-            LbQuery(g.key, platform, listOf(g.title, g.fileTitle, Library.cleanTitle(g.stem)).distinct())
+            LbQuery(g.key, platform, (listOfNotNull(name?.takeIf { it.isNotBlank() }) + listOf(g.title, g.fileTitle, Library.cleanTitle(g.stem))).distinct())
         }
     }
 }

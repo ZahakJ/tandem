@@ -40,7 +40,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -48,7 +47,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -70,7 +68,6 @@ const val HOLD_MS = 800
 @Stable
 class HoldState internal constructor(
     private val scope: CoroutineScope,
-    private val haptic: HapticFeedback,
     /** What a press that lets go too soon says ("Hold A to delete"). */
     internal var hint: () -> String,
     internal var onConfirm: () -> Unit,
@@ -94,7 +91,8 @@ class HoldState internal constructor(
             done = true
             holding = false
             Sounds.stopHold(stream)
-            Touch.buzz(haptic)
+            // Felt and heard on the frame the ring fills, before the action's own work.
+            Feel.confirm()
             Sounds.confirm()
             onConfirm()
             progress.animateTo(0f, tween(260))
@@ -120,10 +118,9 @@ class HoldState internal constructor(
 @Composable
 fun rememberHold(hint: String, onConfirm: () -> Unit): HoldState {
     val scope = rememberCoroutineScope()
-    val haptic = LocalHapticFeedback.current
     val action by rememberUpdatedState(onConfirm)
     val text by rememberUpdatedState(hint)
-    val state = remember { HoldState(scope, haptic, { text }, { action() }) }
+    val state = remember { HoldState(scope, { text }, { action() }) }
     DisposableEffect(state) { onDispose { state.dispose() } }
     return state
 }

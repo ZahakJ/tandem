@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The System app: memory and storage (ui/SystemApp.kt, ui/SystemMemory.kt, ui/SystemStorage.kt). -->
+<resources>
+    <string name="system_app_title">System</string>
+    <string name="system_app_blurb">What runs and what fills your handheld. Close apps, free up space.</string>
+    <!-- Tabs, keep short -->
+    <string name="system_tab_memory">Memory</string>
+    <string name="system_tab_storage">Storage</string>
+    <string name="system_tab_monitor">Monitor</string>
+    <!-- Beside the L1 / R1 button hints -->
+    <string name="system_hint_tabs">Switch tab</string>
+    <!-- Start's row for System, and the line under it: %1$s free memory, %2$s free storage -->
+    <string name="system_start_row">Memory &amp; storage</string>
+    <string name="system_start_sub">%1$s · %2$s</string>
+    <!-- Extra words search finds System by, separated by spaces (English words stay too: the search keyboard has Latin letters) -->
+    <string name="system_search_words">memory ram storage disk space apps processes task manager cleanup delete</string>
+
+    <!-- Memory -->
+    <string name="system_mem_free_now">Free memory</string>
+    <!-- Under the free memory: %1$s the total -->
+    <string name="system_mem_of_total">of %1$s</string>
+    <!-- Under the ring's percentage -->
+    <string name="system_mem_in_use">in use</string>
+    <string name="system_mem_reading">Reading the memory…</string>
+    <string name="system_mem_last_minute">The last minute</string>
+    <!-- A chip over the graph once Tandem has been left alone for a while -->
+    <string name="system_mem_paused">Paused while idle</string>
+    <string name="system_mem_used">Used</string>
+    <!-- Memory Android can hand back at once -->
+    <string name="system_mem_cache">Cache</string>
+    <string name="system_mem_swap">Swap</string>
+    <string name="system_mem_swap_none">None</string>
+    <string name="system_mem_looking">Looking at what runs…</string>
+    <string name="system_mem_looking_detail">Every app with its memory, a moment.</string>
+    <string name="system_mem_looking_again">Looking again</string>
+    <!-- The group of Android's own processes (daemons, system_server) -->
+    <string name="system_mem_android">Android itself</string>
+    <string name="system_mem_kind_native">Android\'s own services</string>
+    <string name="system_mem_kind_game">Game</string>
+    <!-- %1$s: the emulator the game runs in -->
+    <string name="system_mem_kind_game_in">Game in %1$s</string>
+    <string name="system_mem_kind_emulator">Emulator</string>
+    <plurals name="system_mem_processes">
+        <item quantity="one">%1$d process</item>
+        <item quantity="other">%1$d processes</item>
+    </plurals>
+    <plurals name="system_mem_more_processes">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <!-- States, as chips on each app: keep short -->
+    <string name="system_mem_state_front">In front</string>
+    <string name="system_mem_state_active">Running</string>
+    <string name="system_mem_state_background">Background</string>
+    <string name="system_mem_state_cached">Cached</string>
+    <string name="system_mem_state_system">Android</string>
+    <!-- Why an app can't be closed from here -->
+    <string name="system_mem_guard_self">That\'s Tandem. Leave it running.</string>
+    <string name="system_mem_guard_core">Android needs this one to run, so it stays.</string>
+    <string name="system_mem_guard_input">Your keyboard. Closing it would leave you without one.</string>
+    <string name="system_mem_guard_home">Your Home app. Closing it would bring it straight back.</string>
+    <string name="system_mem_guard_persistent">Android keeps this one running on purpose.</string>
+    <string name="system_mem_this_is_tandem">You\'re already in Tandem.</string>
+    <!-- %1$s: the app's name -->
+    <string name="system_mem_no_window">%1$s runs in the background, with no window to bring back.</string>
+    <string name="system_mem_close_again">Press Y again to close %1$s</string>
+    <string name="system_mem_close_game_again">Press Y again to close %1$s. Anything not saved is lost.</string>
+    <!-- %1$s: the app; %2$s: the memory it used -->
+    <string name="system_mem_closed">Closed %1$s, %2$s back</string>
+    <string name="system_mem_close_failed">Couldn\'t close %1$s</string>
+    <!-- The button under the overview: %1$d apps it would close -->
+    <plurals name="system_mem_bulk_button">
+        <item quantity="one">Close %1$d background app</item>
+        <item quantity="other">Close %1$d background apps</item>
+    </plurals>
+    <string name="system_mem_bulk_button_none">No background apps</string>
+    <string name="system_mem_bulk_none">Nothing to close: only games, apps you\'re using and Android are running.</string>
+    <plurals name="system_mem_bulk_ask">
+        <item quantity="one">Close %1$d background app?</item>
+        <item quantity="other">Close %1$d background apps?</item>
+    </plurals>
+    <!-- %1$s: about how much memory they use -->
+    <string name="system_mem_bulk_detail">They use about %1$s. Games, emulators, the apps you\'re using and Android stay open.</string>
+    <string name="system_mem_bulk_yes">Close them</string>
+    <!-- %1$d apps closed, %2$s memory freed -->
+    <plurals name="system_mem_bulk_done">
+        <item quantity="one">Closed %1$d app, %2$s freed</item>
+        <item quantity="other">Closed %1$d apps, %2$s freed</item>
+    </plurals>
+    <string name="system_mem_bulk_failed">Couldn\'t close them</string>
+    <string name="system_mem_shizuku_button">Set up Shizuku</string>
+    <string name="system_mem_only_tandem">Without Shizuku, Tandem can only see itself. Set it up to see every app, the ones opened outside Tandem too, and close them.</string>
+    <!-- Bottom screen -->
+    <string name="system_mem_breakdown">Where your memory is</string>
+    <string name="system_mem_part_apps">Apps</string>
+    <string name="system_mem_part_android">Android</string>
+    <string name="system_mem_part_cache">Cache Android can free</string>
+    <string name="system_mem_part_free">Free</string>
+    <string name="system_mem_free_short">free</string>
+    <string name="system_mem_breakdown_note">Android keeps closed apps in memory so they open faster, and hands it back the moment a game needs it.</string>
+    <string name="system_mem_rss">Memory in use</string>
+    <!-- PSS: an app's fair share of memory it shares with others -->
+    <string name="system_mem_pss">Its own share</string>
+    <string name="system_mem_measuring">Measuring…</string>
+    <!-- %1$s: a percentage ("8%"); %2$s: the total memory -->
+    <string name="system_mem_share">%1$s of %2$s</string>
+    <string name="system_mem_resume">Resume</string>
+    <string name="system_mem_close">Close</string>
+    <string name="system_mem_unsaved">Closing loses what isn\'t saved.</string>
+
+    <!-- Storage -->
+    <string name="system_disk_free_now">Free space</string>
+    <!-- %1$s: the percentage used; %2$s: the size of the storage -->
+    <string name="system_disk_used_of">%1$s of %2$s used</string>
+    <string name="system_disk_measuring">Measuring what fills your storage…</string>
+    <string name="system_disk_measuring_update">Measuring again…</string>
+    <!-- %1$s: when ("5 minutes ago") -->
+    <string name="system_disk_measured">Measured %1$s. Select measures again.</string>
+    <string name="system_disk_without_shizuku">Apps and emulator data need Shizuku to be measured; for now they count as Other.</string>
+    <string name="system_disk_measuring_again">Measuring again</string>
+    <!-- Categories of the storage bar -->
+    <string name="system_disk_kind_games">Games</string>
+    <string name="system_disk_kind_pc">PC games</string>
+    <string name="system_disk_kind_media">Art &amp; videos</string>
+    <string name="system_disk_kind_emulators">Emulator data</string>
+    <string name="system_disk_kind_tandem">Tandem</string>
+    <string name="system_disk_kind_apps">Apps</string>
+    <string name="system_disk_kind_other">Other</string>
+    <string name="system_disk_free_part">Free</string>
+    <string name="system_disk_free_short">free</string>
+    <!-- In place of a size that needs Shizuku: keep very short -->
+    <string name="system_disk_needs_shizuku_short">Shizuku</string>
+    <string name="system_disk_needs_shizuku">Needs Shizuku</string>
+    <!-- Places -->
+    <string name="system_disk_places">Places</string>
+    <string name="system_disk_internal">Internal storage</string>
+    <string name="system_disk_place_storage">Every folder, biggest first</string>
+    <string name="system_disk_place_roms">Your games folder</string>
+    <!-- %1$s: the folder's path -->
+    <string name="system_disk_place_root">Game folder · %1$s</string>
+    <string name="system_disk_largest">Largest files</string>
+    <!-- %1$s: the size of the biggest one -->
+    <string name="system_disk_place_largest">The biggest is %1$s</string>
+    <string name="system_disk_place_largest_none">Found once measured</string>
+    <string name="system_disk_caches">Emulator caches</string>
+    <plurals name="system_disk_place_caches">
+        <item quantity="one">%1$d cache folder</item>
+        <item quantity="other">%1$d cache folders</item>
+    </plurals>
+    <string name="system_disk_old_caches">Old shader caches</string>
+    <!-- %1$d caches, %2$d days -->
+    <plurals name="system_disk_place_old">
+        <item quantity="one">%1$d not used for %2$d days</item>
+        <item quantity="other">%1$d not used for %2$d days</item>
+    </plurals>
+    <string name="system_disk_place_media">Covers and videos Tandem downloaded</string>
+    <string name="system_disk_tandem_cache">Tandem\'s cache</string>
+    <string name="system_disk_place_tandem">Pictures Tandem keeps to show them quickly</string>
+    <string name="system_disk_tandem_clear_ask">Clear Tandem\'s cache?</string>
+    <string name="system_disk_tandem_clear_detail">Pictures Tandem keeps to show them quickly go. They come back as you browse. Your games, art and settings stay.</string>
+    <string name="system_disk_tandem_clear">Clear</string>
+    <!-- %1$s: the space freed -->
+    <string name="system_disk_tandem_cleared">Cleared Tandem\'s cache, %1$s freed</string>
+    <!-- A cache folder: %1$s the app, %2$s the folder's name -->
+    <string name="system_disk_cache_title">%1$s · %2$s</string>
+    <!-- %1$s: when ("3 weeks ago") -->
+    <string name="system_disk_cache_changed">changed %1$s</string>
+    <string name="system_disk_caches_note">Emulators build these caches up as you play and build them again when needed: games may stutter a little the first time after.</string>
+    <string name="system_disk_caches_none">No emulator caches to clear.</string>
+    <string name="system_disk_caches_need_shizuku">Emulators keep their caches in their own folders: Tandem needs Shizuku to see them.</string>
+    <string name="system_disk_largest_none">Nothing big found yet.</string>
+    <string name="system_disk_folder_empty">This folder is empty.</string>
+    <string name="system_disk_go_back">Go back</string>
+    <string name="system_disk_looking">Looking…</string>
+    <string name="system_disk_looking_detail">Measuring folders in the background.</string>
+    <!-- File rows -->
+    <!-- %1$s: the system ("SNES") -->
+    <string name="system_disk_game_of">%1$s game</string>
+    <string name="system_disk_android_folder">Apps\' own folders</string>
+    <string name="system_disk_measuring_folder">Measuring…</string>
+    <!-- A tapped file: %1$s its name, %2$s its size -->
+    <string name="system_disk_file_said">%1$s · %2$s</string>
+    <!-- Hints and the Y menu -->
+    <string name="system_disk_options">Options</string>
+    <string name="system_disk_open">Open</string>
+    <string name="system_disk_delete_dots">Delete…</string>
+    <string name="system_disk_delete_game">Delete game…</string>
+    <string name="system_disk_protected">Protected</string>
+    <string name="system_disk_sort_by">Sort by</string>
+    <string name="system_disk_sort_size">Size</string>
+    <string name="system_disk_sort_name">Name</string>
+    <string name="system_disk_sort_date">Date</string>
+    <!-- %1$s: Size, Name or Date -->
+    <string name="system_disk_sorted">Sorted by %1$s</string>
+    <string name="system_disk_measure_again">Measure again</string>
+    <!-- The held confirm: %1$s the name -->
+    <string name="system_disk_delete_ask">Delete %1$s?</string>
+    <!-- %1$s: where it is; %2$s: the space it frees -->
+    <string name="system_disk_delete_detail_file">%1$s goes for good and frees %2$s.</string>
+    <string name="system_disk_delete_detail_folder">%1$s goes for good, with everything in it, and frees %2$s.</string>
+    <string name="system_disk_warn_cache">This is an app\'s cache. The app builds it again when needed, so it may be slower the first time.</string>
+    <plurals name="system_disk_warn_games">
+        <item quantity="one">%1$d game in it leaves your library.</item>
+        <item quantity="other">%1$d games in it leave your library.</item>
+    </plurals>
+    <string name="system_disk_delete">Delete</string>
+    <!-- %1$s: the name; %2$s: the space freed -->
+    <string name="system_disk_deleted">Deleted %1$s, %2$s freed</string>
+    <string name="system_disk_delete_failed">Couldn\'t delete %1$s</string>
+    <string name="system_disk_running">A game in it is running. Close it first.</string>
+    <!-- Why something can't be deleted -->
+    <string name="system_disk_refuse_outside">That\'s outside your storage.</string>
+    <string name="system_disk_refuse_root">Your whole storage can\'t be deleted.</string>
+    <string name="system_disk_refuse_library">This is a games folder Tandem reads. Remove it in Settings first.</string>
+    <string name="system_disk_refuse_holds_library">A games folder Tandem reads is inside. Remove it in Settings first.</string>
+    <string name="system_disk_refuse_standard">Android needs this folder. What\'s in it can go, the folder stays.</string>
+    <string name="system_disk_refuse_tandem">Tandem\'s own data. Clear it from Tandem\'s settings instead.</string>
+    <string name="system_disk_refuse_android">Apps keep their data here. Only emulator caches may go, under Emulator caches.</string>
+    <!-- Bottom screen -->
+    <string name="system_disk_biggest_systems">Biggest systems</string>
+    <string name="system_disk_no_systems">Your games show here once measured.</string>
+    <string name="system_disk_size">Size</string>
+    <string name="system_disk_of_used">Of used space</string>
+    <string name="system_disk_changed">Changed</string>
+    <string name="system_disk_measuring_short">Measuring…</string>
+    <!-- %1$s: the space it frees -->
+    <string name="system_disk_frees">Deleting it frees %1$s.</string>
+    <string name="system_disk_game_line">A game: deleting it goes through the game\'s own delete, so the library follows.</string>
+</resources>

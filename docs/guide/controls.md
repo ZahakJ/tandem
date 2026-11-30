@@ -10,7 +10,7 @@ These work on almost every screen.
 
 | Button | What it does |
 | --- | --- |
-| D-pad or left stick | Move the highlight. Hold it and moves repeat; after about a second they come twice as fast, then three times. |
+| D-pad or left stick | Move the highlight. Hold it and moves repeat; after about a second they come twice as fast, then three times. On the icon grid the highlight steps through every tile and the grid glides after it. |
 | <kbd>A</kbd> | Open the highlighted item, or play the highlighted game (it fires when you let go, so a press that started elsewhere never selects) |
 | <kbd>B</kbd> | Go back, or close a menu. On the home screen <kbd>B</kbd> never leaves Tandem: it goes back to the first tile. |
 | <kbd>X</kbd> | Search all games (on the icon grid: swap the two screens) |
@@ -176,6 +176,33 @@ Brightness and volume, then tiles for Wi-Fi, Bluetooth, Airplane, Controller, Di
 
 ![The R2 side panel with the quick settings: Brightness and Volume sliders, then tiles for Wi-Fi and Bluetooth (both on, washed in their colours), Airplane, Controller, Discord (showing), Battery saver, Private mode, Screensaver and Android, each with its state under its name.](../../site/assets/screenshots/guide/quick-settings.webp "Quick settings")
 
+### Wi-Fi and Bluetooth lists
+
+<kbd>A</kbd> on the Wi-Fi or Bluetooth tile switches it. **Hold** <kbd>A</kbd> (or press and hold the tile) to see what you can connect to, without leaving Tandem. A ring fills around the tile's icon while you hold.
+
+The tiles show where you stand at a glance: washed in colour with a check and the network's or device's name when connected, outlined when on with nothing connected, dimmed when off.
+
+- **Wi-Fi:** the list Android already has shows at once, and a fresh scan starts as the list opens (the radar beside the title ripples while it runs). The header says how many networks are nearby and when they were last heard (**Scanned 4 s ago**). Android only allows a few scans a minute: when it skips one, a note says the list is a little old instead of leaving it looking stuck.
+  - **The network you're on** has its own card beside the list: its signal as bars and a word (**Excellent**, **Good**, **Fair**, **Weak**), the band, link speed and IP address. <kbd>A</kbd> on it has **Forget** (hold it) and **Wi-Fi settings**.
+  - **Your networks** (the ones Android has saved) in range come first, then **Nearby**, each strongest first; a saved network too far away goes with the rest, by its signal. A network with several access points shows once, with every band it's on (**2.4 GHz**, **5 GHz**, **6 GHz**); ones too faint to join are left out, and nameless ones are counted on the **Hidden network…** row. Chips say **Saved**, **Open** or **Work login**; a lock means it needs a password.
+  - **Search and sort:** the bar over the list has a search field (<kbd>Select</kbd> from anywhere in the list, or <kbd>A</kbd> on it): the list narrows as you type, ignoring case and accents. **Sort & filter** beside it (or <kbd>Y</kbd> on the search field) sorts by **Signal** or **Name**, turns **Your networks first** on or off and can **Hide weak signals** (one bar). Tandem remembers the choice; the search starts empty each time.
+  - <kbd>L1</kbd> and <kbd>R1</kbd> (or <kbd>L2</kbd> and <kbd>R2</kbd>) jump a page up or down. Once you move the highlight, the list holds still under it while it updates: signals change in place, and a network that turns up never pushes the highlighted one away. <kbd>X</kbd> looks again and sorts the list afresh.
+  - <kbd>A</kbd> joins: an open or saved network straight away, a new one after you type its password on the controller keyboard (<kbd>Y</kbd> shows the password while you type, <kbd>R1</kbd> pastes). The row says **Connecting…**, then turns green with **Connected**, or shakes with **Wrong password**: <kbd>A</kbd> then asks for the password again. <kbd>Y</kbd> has **Forget** (hold it) and **Wi-Fi settings**.
+  - **Hidden network…** at the end joins one that doesn't show its name: type the name, then its password (leave it empty for an open one).
+- **Bluetooth:** how many devices are connected, paired and nearby beside the list; in the list, connected devices first, then paired ones, then **Available nearby** while Tandem looks, strongest first (or by name), each device once. The same search, **Sort & filter** and page jumps work here, and nearby devices hold still under the highlight too. Each shows what it is (controller, headphones, speaker, keyboard…), and controllers and headphones their battery when Android knows it; nearby ones their signal. <kbd>A</kbd> pairs a device in pairing mode (the row shows its progress, and Android asks you to confirm any code); on a paired one it connects or disconnects. <kbd>Y</kbd> has **Forget** (hold it) and **Bluetooth settings**. The first time, Tandem asks for Android's **Nearby devices** permission.
+
+<kbd>X</kbd> looks again, <kbd>B</kbd> goes back to the tiles. The bottom screen shows the highlighted network or device large: its signal as a meter with a word and a percentage, then its band and channel, security, access points, or for a device its kind, battery and address. Tandem only scans while a list is open, and the animations only run while one is open and something is under way.
+
+![The Wi-Fi list: a radar beside the title, the network you're on as a card with its signal, band, speed and IP address; a search field and the sort button (Signal) above the list, one row per network, strongest first: under Your networks a saved phone hotspot, under Nearby a 6 GHz network and an open café network on two bands.](../../site/assets/screenshots/guide/wifi-list.webp "Hold A on Wi-Fi")
+
+![The Bluetooth list: counts of connected, paired and nearby devices beside the list, a search field and the sort button above it; a connected controller (battery 80%) and headphones (55%), then a paired controller.](../../site/assets/screenshots/guide/bluetooth-list.webp "Hold A on Bluetooth")
+
+> The Wi-Fi list needs **Shizuku**: Android doesn't let an ordinary app scan or join networks (not without location access, which Tandem never asks for). Without Shizuku the list shows the network you're on and opens Android's Wi-Fi panel to pick another. Bluetooth works without Shizuku, but Android keeps connecting, disconnecting and forgetting a paired device to itself on most handhelds: when it does, Tandem opens Android's Bluetooth settings for it.
+
+### Wi-Fi and Bluetooth in the status pills
+
+The top bar and the bottom screen's status pill (beside the time and battery) show Wi-Fi and Bluetooth too: in green when connected (Wi-Fi's arcs show the signal; Bluetooth has a dot, and the battery of a connected controller or headphones beside it, with its icon), grey when on with nothing connected. Wi-Fi off shows crossed out; Bluetooth off isn't shown. Android tells Tandem when either changes, so they cost nothing while nothing happens.
+
 ## The side panel
 
 <kbd>R2</kbd> on the home screen slides a panel in from the right: Pip with the date and time, battery and free space, the quick settings (the same sliders and tiles as holding <kbd>Start</kbd>, smaller), and your Android notifications. It all scrolls as one list. <kbd>R2</kbd> or <kbd>B</kbd> closes it.
@@ -198,6 +225,24 @@ What <kbd>Home</kbd> does when Tandem is your Android Home app (**Settings › P
 - **Already on the home screen**, <kbd>Home</kbd> goes back to the start: the Resume page or the first tile.
 
 Tapping Tandem's launcher icon while it is running does the same as <kbd>Home</kbd>. Tandem only ever runs once (one task), so Recents shows it once and <kbd>Home</kbd> never stacks a second copy.
+
+## The Thor's middle button
+
+The button between the Thor's screens opens [Tandem's panel](monitor.md#the-middle-button) on the bottom screen, over a game or any app. It has the controller while it's open:
+
+| Button | What it does |
+| --- | --- |
+| Middle button (press) | Open or close the panel |
+| Middle button (hold) | Turn the bottom screen off; press again to bring it back |
+| D-pad | Move |
+| <kbd>A</kbd> | Change the highlighted chip or switch, press the highlighted button |
+| Left / Right | Change a setting (brightness, volume, a choice) |
+| <kbd>B</kbd> | Back; on the monitor page, close the panel |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | The monitor page or Controls |
+| <kbd>X</kbd> | Shrink it to the fps pill |
+| <kbd>Y</kbd> | Give the controller back to the game, the panel staying up |
+
+The bar at its foot: **Controls**, **Screens** (each press steps both, bottom only, top only), **Tandem** and **Close game** (press it twice). **Settings › Two screens › Tandem Monitor › Middle button** gives the button back to AYN's panel.
 
 ## Bluetooth and USB controllers
 
@@ -281,21 +326,15 @@ Rumble stays on the handheld. While a controller plays as the built-in one, Andr
 
 ## Y menus
 
-<kbd>Y</kbd> on anything lifts it out of the screen, a little bigger, over a blurred background, with a short list of actions beside it. The first few are the ones you use most; the rest sit under **More…**. <kbd>B</kbd> goes back from More, and closes the menu from the first page; the item settles back into its place. On the icon grid <kbd>Y</kbd> is shorter still: see [the lift](#y-on-the-icon-grid-the-lift).
+<kbd>Y</kbd> on anything lifts it out of the screen, a little bigger, over a blurred background (in Search, All apps and folders too), with a short list of actions beside it. The first few are the ones you use most; on a system or an app the rest sit under **More…**. <kbd>B</kbd> goes back from More, and closes the menu from the first page; the item settles back into its place. On the icon grid <kbd>Y</kbd> is shorter still: see [the lift](#y-on-the-icon-grid-the-lift).
 
-![The Y menu on Super Mario 3D Land: the game's cover lifted over a blurred grid, beside Play, Favorite, Add to Up next, Pin to home, Edit details and More.](../../site/assets/screenshots/game-menu.webp "The Y menu on a game")
+**On a game:** what you do with it, and **Edit game** for everything you change about it. No More page.
 
-**On a game:**
-
-- Play (or Resume), Favorite, Status (Backlog, Playing, Finished, Completed, Shelved, Endless or none; see [Game status](library.md#game-status)), Add to Up next, Pin to home (icon grid).
+- Play (or Resume), Close game (while it runs), Favorite, Status (Backlog, Playing, Finished, Completed, Shelved, Endless or none; see [Game status](library.md#game-status)), Add to Up next.
 - On a game from [This week](library.md#this-week)'s board: Other picks for this row, Not for me, Played it elsewhere.
-- Build native version and Building natively (Switch games Peanuts Native can build; see [Switch games](switch.md#peanuts-native)).
-- Notes, Manual (only when the game has one; see [Manuals and guides](library.md#manuals-and-guides)), Achievements (Steam and RetroAchievements games, once signed in; see [RetroAchievements](library.md#retroachievements)), Edit details.
-- **More…**: Emulator (the installed ones that take this file), Start on (top or bottom screen), Bottom screen while playing, Performance mode, Fan mode and Refresh rate (AYN handhelds; see [Performance profiles](ayn-thor.md#performance-profiles)), Choose artwork, Scrape this game, Hide this game, Play sessions… and Reset play history (once played), Delete game… (Uninstall app… for an Android game), View options.
-
-Each choice in More (Emulator, Start on…) lists its options with <kbd>A</kbd>, the one in use ticked; <kbd>◀</kbd> / <kbd>▶</kbd> step through them too.
-
-![The More page of a game's Y menu: Emulator with Eden Duo, Start on, Bottom screen while playing, Performance mode, Fan mode, Refresh rate and Choose artwork; Scrape this game, Hide this game and Delete game… are further down.](../../site/assets/screenshots/guide/game-menu-more.webp "Y › More… on a game")
+- Notes, Manual (only when the game has one; see [Manuals and guides](library.md#manuals-and-guides)), Achievements (Steam and RetroAchievements games, once signed in; see [RetroAchievements](library.md#retroachievements)).
+- **Edit game**: the game's edit screen, in five sections: **Art** (Find art and every picture), **Details**, **Play** (emulator, screens, companion app, performance), **Organize** (favorite, status, folders, pin, hide, sessions) and **Reset & delete**. It says **No art** on a game that has none yet, and opens on **Find art** for it. See [Editing a game](library.md#editing-a-game).
+- View options (sort, titles, hidden games), as <kbd>Y</kbd> on the system shows them.
 
 **On a system, collection or genre:** Open, Rescan games, Scrape these games, Hide this system (or Hide this folder; Unhide once hidden), Sort by, Game titles, Show hidden games. <kbd>A</kbd> on a system in **Systems and emulators** opens its emulator, start screen and **Bottom screen while playing** (see [Systems and emulators](platforms.md#the-systems-and-emulators-screen)).
 
@@ -329,10 +368,10 @@ A row with **›** is a group: <kbd>A</kbd> slides its second level in where the
 | Section | What's in it |
 | --- | --- |
 | **Look** | **Rename** (folders, apps); **Artwork** (icon), **Colour**, **Hero** and **Logo**, each with a small picture of what it is now, open the artwork studio on that page; **Shape** (the grid's, a rounded square, a circle); **Corners** (see [below](#corners)); **Cover frame** (a cover as the icon); **Reset look**. An app's **Choose icon** |
-| **Options** | What's inside, then how it opens. Game status and Game options (games); Sort and view (systems, collections, genres); Edit rules, Make it a smart folder, Keep these games (smart folders); Sort inside, View as (folders); Arrange like a folder / Show as a plain list (systems); Open games on (folders, smart folders); Always open on, Open on the other screen, Treat as game, Pin to dock, Hide from drawer, App info (apps); a widget's size, its own actions and Remove widget |
+| **Options** | What's inside, then how it opens. Sort and view (systems, collections, genres); Edit rules, Make it a smart folder, Keep these games (smart folders); Sort inside, View as (folders); Arrange like a folder / Show as a plain list (systems); Open games on (folders, smart folders); Always open on, Open on the other screen, Treat as game, Pin to dock, Hide from drawer, App info (apps); a widget's size, its own actions and Remove widget |
 | **Organize** | Where it lives, then hiding, then taking it away: Move to folder…, Also add to folder…, Take out of the folder (Move up to…), Sort this folder…, Hide (Unhide), Remove from home (or from the folder), Delete folder… (keep what's inside, or hold <kbd>A</kbd> to delete it all), Uninstall… (apps) |
 
-A section never holds a single row on its own: a widget, whose size and Remove would each be alone, shows everything in one **Options** list. A section of only a few rows ends with a short card about it. The screen opens on **Look** when there is more to change there than the shape and corners (folders, systems, collections, genres, apps); a game opens on **Options**, where its status and options are.
+A section never holds a single row on its own: a widget, whose size and Remove would each be alone, shows everything in one **Options** list. A section of only a few rows ends with a short card about it. The screen opens on **Look** when there is more to change there than the shape and corners (folders, systems, collections, genres, apps), otherwise on **Options**. A game's tile opens the game's own edit screen instead, with the tile's shape and corners under **Art** and its folders under **Organize** (see [Editing a game](library.md#editing-a-game)).
 
 Pip reacts as you go: excited on Look, worried over a row that can't be taken back (Delete, Uninstall, Remove), a happy hop when a change lands.
 
@@ -350,15 +389,15 @@ The 3DS-style home: a grid of icons, folders and widgets you arrange yourself.
 | <kbd>Y</kbd> (hold) | Pick the tile up to move it (below). A ring runs round the tile while you hold; at the end of it (0.4 s) the tile lifts off with a buzz. Let go sooner and it's a tap |
 | <kbd>X</kbd> | Swap the screens. Inside a folder: the next view (Grid, Shelf, Case, Carousel; see [Home folders](library.md#home-folders)) |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Bigger or smaller icons. With fixed rows (**Rows of icons**), <kbd>L1</kbd> means fewer rows and <kbd>R1</kbd> more, from 1 to 5 (1 to 3 on the bottom screen); <kbd>L1</kbd> on the biggest automatic size steps on to fixed rows. Tiles ease to their new size and the highlighted one stays where it is. |
-| <kbd>L2</kbd> | Show or hide the Recently played strip (or set it to always show). On the Continue card: the game before |
-| <kbd>R2</kbd> | The side panel (see [The side panel](#the-side-panel)). On the Continue card: the game after |
+| <kbd>L2</kbd> | Show or hide the Recently played strip (or set it to always show). On the Continue card: the game before (unless **Flip through recent games** is off) |
+| <kbd>R2</kbd> | The side panel (see [The side panel](#the-side-panel)). On the Continue card: the game after (unless **Flip through recent games** is off) |
 | <kbd>B</kbd> | Back to the first icon |
 
 At **1 row** the grid looks like the 3DS HOME menu zoomed all the way in: one row of big icons in the middle of the screen, and the highlighted item's kind, name, count or play time and a strip of its art above it.
 
 **On the Resume page:** <kbd>A</kbd> resumes the game, <kbd>Y</kbd> closes it (press twice: closing loses unsaved progress), <kbd>X</kbd> opens the game switcher when more than one game runs. A long press there opens the game's options, never Close.
 
-**The Continue card.** With no game running, the same wide card leads the grid with your last games (**Settings › Home & layout › Grid shape › Continue card** turns it off). On it <kbd>L2</kbd> / <kbd>R2</kbd> step through up to five of them (the running ones first), the card sliding the way you went and its dots saying where you are; <kbd>A</kbd> plays (or resumes), <kbd>Y</kbd> opens the game's options (or closes a running one, twice). Hidden games never show on it.
+**The Continue card.** With no game running, the same wide card leads the grid with your last games (**Settings › Home & layout › Grid shape › Continue card** turns it off). On it <kbd>L2</kbd> / <kbd>R2</kbd> step through up to five of them (the running ones first), the card sliding the way you went and its dots saying where you are; <kbd>A</kbd> plays (or resumes), <kbd>Y</kbd> opens the game's options (or closes a running one, twice). Hidden games never show on it. Don't want the flipping? Turn off **Grid shape › Flip through recent games**: the card keeps your last game, and <kbd>L2</kbd> / <kbd>R2</kbd> on it do what they do on the rest of the grid.
 
 **The travelling highlight.** The highlight ring glides from icon to icon on a little spring and the icon it lands on lifts; **Settings › Look & feel › Motion › Travelling highlight** makes it jump instead (so does **Reduce motion**).
 
@@ -463,6 +502,7 @@ Tandem's own apps sit on the icon grid like any other tile (<kbd>Y</kbd> › **E
 | Notes | <kbd>A</kbd> opens a notebook, a note or the highlighted part of a note, <kbd>X</kbd> adds, <kbd>Y</kbd> has the options, <kbd>Select</kbd> searches; drawing has its own buttons (see [Notes](notes.md)) |
 | Up next | <kbd>A</kbd> plays (or edits a note), <kbd>X</kbd> adds a game or note, <kbd>Y</kbd> removes, <kbd>Select</kbd> clears played games |
 | Files | <kbd>A</kbd> opens a folder, <kbd>Y</kbd> deletes the file or folder after a confirm, <kbd>B</kbd> goes up a folder |
+| System | <kbd>L1</kbd> / <kbd>R1</kbd> Memory or Storage. Memory: <kbd>A</kbd> brings an app back, <kbd>Y</kbd> closes it (twice), <kbd>X</kbd> closes background apps. Storage: <kbd>A</kbd> opens, <kbd>X</kbd> sorts, <kbd>Y</kbd> has Delete, <kbd>Select</kbd> measures again (see [System](system.md)) |
 | Controller test | Every button and stick lights up as you press it; hold <kbd>B</kbd> to leave |
 | Plaza | Everyone you've bumped into: <kbd>L1</kbd> / <kbd>R1</kbd> New or Everyone, <kbd>A</kbd> or <kbd>Y</kbd> on someone for Wave back, Hide and Block, <kbd>X</kbd> edits Me (see [Bump and the Plaza](plaza.md)) |
 | Themes, Stats, Trophies | Open their screens (Trophies opens Stats on its Trophies tab; <kbd>L1</kbd> and <kbd>R1</kbd> switch tabs there) |
@@ -514,7 +554,7 @@ Results appear on the right as you type. Search ignores case, accents and punctu
 
 ## Text entry
 
-Anywhere Tandem needs you to type something longer, such as a name or an API key, it shows a full on-screen keyboard. **⇧** switches to capitals, **#+=** to symbols, and **Done** confirms. <kbd>B</kbd> cancels.
+Anywhere Tandem needs you to type something longer, such as a name or an API key, it shows a full on-screen keyboard. **⇧** switches to capitals, **#+=** to symbols, and **Done** confirms. **Paste** (or <kbd>R1</kbd>) adds what you copied, as one line without the spaces around it: handy for a key copied in the browser. <kbd>B</kbd> cancels.
 
 The private mode PIN has its own keypad, laid out like a phone's: the D-pad and <kbd>A</kbd> type a digit (or tap it), <kbd>X</kbd> deletes, <kbd>Start</kbd> or **OK** confirms, <kbd>Y</kbd> is **Forgot PIN**, <kbd>B</kbd> cancels.
 

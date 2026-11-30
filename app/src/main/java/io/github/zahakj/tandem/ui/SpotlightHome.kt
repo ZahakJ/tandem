@@ -723,14 +723,28 @@ private const val WORDS_FADE = 0.8f
 /**
  * A game's picture filling its space, decoded no bigger than that: its key art, else a screenshot ([mode] "art"),
  * else (or with [mode] "blur") its cover blurred over the system's colour. Shared with the other screen.
+ *
+ * On the bottom screen the picture is ArtPick's strict choice among the key art, title screen and gameplay shots (the
+ * one that stays sharp at this size, cropped on its busy part), and one that is still too small to cover the screen
+ * without going soft is shown whole at [place] over a blurred copy of itself (ContainedArt).
  */
 @Composable
-internal fun SpotlightArt(game: Game, mode: String, motion: Boolean) {
+internal fun SpotlightArt(game: Game, mode: String, motion: Boolean, place: Alignment = Alignment.Center) {
+    val strict = LocalScreenSlot.current == ScreenSlot.Bottom
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val px = maxOf(constraints.maxWidth, constraints.maxHeight)
+        val w = constraints.maxWidth
+        val h = constraints.maxHeight
+        val px = maxOf(w, h)
         val lib = Libraries.of(game)
-        val art = if (mode == "art") remember(game.key, game.meta.hero, game.meta.screenshot) { lib?.hero(game) ?: lib?.screenshot(game) } else null
-        if (art != null) {
+        val picks = if (mode == "art" && strict) rememberBackdrops(game).filter { it.kind != io.github.zahakj.tandem.Backdrop.Kind.Box } else emptyList()
+        val choice = if (picks.isNotEmpty()) rememberArtChoice(picks, w, h, strict = true) else null
+        val art = if (mode == "art" && !strict) remember(game.key, game.meta.hero, game.meta.screenshot) { lib?.hero(game) ?: lib?.screenshot(game) } else null
+        if (choice != null) {
+            if (choice.soft(w, h)) ContainedArt(choice, w, h, SystemColors.of(game.platform.id), motion, place)
+            else KenBurns(rememberSizedRequest(choice.file, px), Modifier.fillMaxSize(), moving = motion, alignment = choice.align)
+        } else if (picks.isNotEmpty()) {
+            // The choice is read from the files' headers in a moment: nothing until then, rather than the cover's blur.
+        } else if (art != null) {
             KenBurns(rememberSizedRequest(art, px), Modifier.fillMaxSize(), moving = motion)
         } else {
             val box = remember(game.key, game.meta.box) { lib?.box(game) }

@@ -126,4 +126,35 @@
     <string name="whatsnew_0110_steady_title">تحديد أثبت</string>
     <string name="whatsnew_0110_steady_body">أعِد سحب صف في «هذا الأسبوع» ويبقى التحديد في مكانه. ولم يعد التحديد يُقصّ عند الحواف، وأصلحنا عطلًا كان يُغلق Tandem في النصوص المضبوطة على المقاس.</string>
     <string name="whatsnew_0110_steady_short">إصلاحات</string>
+
+    <!-- 0.12 -->
+    <string name="whatsnew_0120_tagline">نظرة إلى ما تحت الغطاء</string>
+
+    <string name="whatsnew_0120_monitor_title">الزر الأوسط صار لـ Tandem</string>
+    <string name="whatsnew_0120_monitor_body">يفتح لوحة Tandem فوق أي لعبة: الإطارات التي تصل إلى الشاشة فعلًا، وما يعيق اللعبة، وPip يتفاعل مع الأرقام. الأداء والمروحة والسطوع والصوت بجانبها مباشرة. اضغطه مطوّلًا لتطفئ الشاشة السفلية.</string>
+    <string name="whatsnew_0120_monitor_short">المراقب</string>
+
+    <string name="whatsnew_0120_system_title">الذاكرة والتخزين</string>
+    <string name="whatsnew_0120_system_body">تطبيق النظام يريك كل تطبيق يعمل الآن وما يملأ مساحتك. أغلق ما لا تحتاجه، واعثر على الملفات الكبيرة وذاكرة التخزين المؤقت القديمة، ووفّر المساحة.</string>
+    <string name="whatsnew_0120_system_short">النظام</string>
+
+    <string name="whatsnew_0120_radios_title">الاتصال بلمحة</string>
+    <string name="whatsnew_0120_radios_body">يصير Wi-Fi والبلوتوث أخضرين حين يتصلان ورماديين حين لا يتصلان. اضغط A مطوّلًا على مربع لترى ما حولك: صف واحد لكل شبكة، الأقوى أولًا، مع بحث و«الترتيب والتصفية». واتصل أو اقترن من هناك مباشرة.</string>
+    <string name="whatsnew_0120_radios_short">Wi-Fi والبلوتوث</string>
+
+    <string name="whatsnew_0120_findart_title">اجلب الصور، بوضوح أكبر</string>
+    <string name="whatsnew_0120_findart_body">تبدأ شاشة تعديل اللعبة بـ«اجلب الصور»: يسأل مصادرك عن الغلاف والصورة البارزة والشعار، ويخبرك بما وجد. والصور تصل الآن كبيرة بما يكفي لتبقى واضحة على الشاشتين.</string>
+    <string name="whatsnew_0120_findart_short">اجلب الصور</string>
+
+    <string name="whatsnew_0120_keys_title">مفاتيح الصور بضغطة</string>
+    <string name="whatsnew_0120_keys_body">«احصل على مفتاح» يفتح صفحة المصدر في المتصفح. انسخ مفتاحك وارجع، و«استخدم المفتاح المنسوخ» يضعه في مكانه. ويجرّبه Tandem فورًا.</string>
+    <string name="whatsnew_0120_keys_short">مفاتيح الصور</string>
+
+    <string name="whatsnew_0120_switch_title">حزم Switch صارت ألعابًا</string>
+    <string name="whatsnew_0120_switch_body">اللعبة التي يحفظها Peanuts Native حزمةَ ‎.nup فقط تظهر الآن في مكتبتك وتعمل برقم تعريفها. واللعبة التي عندك منها نسخة وحزمة معًا تظهر مرة واحدة.</string>
+    <string name="whatsnew_0120_switch_short">حزم Switch</string>
+
+    <string name="whatsnew_0120_icon_title">Pip عن قرب</string>
+    <string name="whatsnew_0120_icon_body">لـ Tandem أيقونة جديدة: وجه Pip عن قرب. تناسب أي شكل يقصّ به المشغّل أيقوناته، وتأخذ لون سمتك حين تكون الأيقونات المنسّقة مع السمة مفعّلة.</string>
+    <string name="whatsnew_0120_icon_short">أيقونة جديدة</string>
 </resources>

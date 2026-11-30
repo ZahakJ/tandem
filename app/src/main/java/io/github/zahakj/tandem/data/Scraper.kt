@@ -66,6 +66,8 @@ data class ScrapeOptions(
     val sources: List<ScrapeSource> = ScrapeSource.defaultOrder,
     /** The user agreed to download (or refresh) the LaunchBox database first. */
     val downloadLaunchBox: Boolean = false,
+    /** A name to search by instead of the game's title (Find art › Search by another name…); one game's run only. */
+    val searchName: String? = null,
 ) {
     /** The details this run looks for. */
     val types: Set<MetaType> get() = when {
@@ -132,6 +134,10 @@ class ScrapeRun(val scope: ScrapeScope, val options: ScrapeOptions, val total: I
     /** Keys of games nothing was found for. */
     var missed by mutableStateOf<List<String>>(emptyList())
     var notes by mutableStateOf<List<String>>(emptyList())
+    /** Sources really asked about a game in this run (set up, and covering its system), by name, in order. */
+    var asked by mutableStateOf<List<String>>(emptyList())
+    /** The kinds of picture this run saved, for a one-game run's summary ("Found box art and hero"). */
+    var gotKinds by mutableStateOf<Set<MediaKind>>(emptySet())
     val finished get() = state == RunState.Done || state == RunState.Cancelled
     val missedCount get() = missed.size
     /** Missed games no source knew at all (the rest of [missed] are [failed]). */
@@ -270,6 +276,8 @@ object Scraper {
         val recent = ConcurrentLinkedQueue<Found>()
         val missed = ConcurrentLinkedQueue<String>()
         val notes = ConcurrentLinkedQueue<String>()
+        val asked = java.util.concurrent.CopyOnWriteArraySet<ScrapeSource>()
+        val gotKinds = java.util.concurrent.ConcurrentHashMap.newKeySet<MediaKind>()
         val pending = ConcurrentHashMap<String, (GameMeta) -> GameMeta>()
         /** Bumped whenever one of the lists changes, so the UI copies them only then. */
         val listVersion = AtomicInteger()
@@ -410,7 +418,7 @@ object Scraper {
         }
         p.current = Tx.s(R.string.scrape_now_lb_looking)
         return try {
-            runInterruptible { index.find(RunSources.launchBoxQueries(games)) }
+            runInterruptible { index.find(RunSources.launchBoxQueries(games, r.options.searchName)) }
         } catch (e: Exception) {
             rethrowCancel(e)
             android.util.Log.w("Tandem", "LaunchBox lookup failed", e)
@@ -437,6 +445,8 @@ object Scraper {
             r.missed = p.missed.toList()
             r.notes = p.notes.toList()
         }
+        if (r.asked.size != p.asked.size) r.asked = p.asked.sortedBy { r.options.sources.indexOf(it) }.map { it.label }
+        if (r.gotKinds.size != p.gotKinds.size) r.gotKinds = p.gotKinds.toSet()
     }
 
     /** Seconds left at the pace of the last minute, rounded; null while paused or before there's a pace. */
@@ -480,6 +490,7 @@ object Scraper {
             suspend fun hit(s: ScrapeSource): Hit? {
                 if (s in hits) return hits[s]
                 waitWhileBackgrounded()
+                if (s != ScrapeSource.Hltb && sources.covers(s, g)) p.asked += s
                 p.source = s.label
                 return sources.lookup(s, g).also { hits[s] = it }
             }
@@ -519,6 +530,7 @@ object Scraper {
                 p.pending[g.key] = { meta -> apply(prev?.invoke(meta) ?: meta, paths, d, types2, force, o.replaceLocked, cover) }
             }
             if (saved.isNotEmpty()) {
+                p.gotKinds.addAll(saved.keys)
                 p.withArt.incrementAndGet()
                 val shown = saved[MediaKind.Box] ?: saved.entries.firstOrNull { it.key != MediaKind.Video }?.value
                 if (shown != null) p.found(Found(g.key, g.title, shown))
@@ -587,7 +599,8 @@ object Scraper {
     // Per-game artwork chooser
 
     /** Every candidate picture from every configured source, for the art chooser. Never for hidden games. */
-    suspend fun gallery(game: Game): Gallery = withContext(Dispatchers.IO) {
+    suspend fun gallery(game: Game, name: String? = null): Gallery = withContext(Dispatchers.IO) {
+        val title = name?.takeIf { it.isNotBlank() } ?: game.title
         if (Privacy.isHidden(game)) return@withContext Gallery(emptyMap(), listOf(Tx.s(R.string.scrape_hidden_never_sent)))
         if (io.github.zahakj.tandem.NetGate.closed) return@withContext Gallery(emptyMap(), listOf(OFFLINE_NOTE))
         val ctx = appContext ?: return@withContext Gallery(emptyMap(), emptyList())
@@ -598,16 +611,16 @@ object Scraper {
         val on = cfg.active
         if (ScrapeSource.LaunchBox in on) {
             // On the device: no network.
-            val lb = runCatching { runInterruptible { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game)))?.get(game.key) } }.getOrNull()
+            val lb = runCatching { runInterruptible { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game), name))?.get(game.key) } }.getOrNull()
             if (lb != null) kinds.forEach { k ->
                 out.getOrPut(k) { mutableListOf() } += lb.urls(k, cfg.regionPref).take(8).map { Candidate(k, "LaunchBox", it, it) }
             }
         }
         if (ScrapeSource.Igdb in on) {
             try {
-                val g = runInterruptible { Igdb(cfg.igdbClientId, cfg.igdbSecret).search(game.title, ScrapeSystems.igdb(game)) }
+                val g = runInterruptible { Igdb(cfg.igdbClientId, cfg.igdbSecret).search(title, ScrapeSystems.igdb(game)) }
                 if (g != null) {
-                    g.cover?.let { out.getOrPut(MediaKind.Box) { mutableListOf() } += Candidate(MediaKind.Box, "IGDB", IgdbGame.image(it, "720p"), IgdbGame.image(it, "cover_big")) }
+                    g.cover?.let { out.getOrPut(MediaKind.Box) { mutableListOf() } += Candidate(MediaKind.Box, "IGDB", IgdbGame.image(it, IgdbGame.COVER), IgdbGame.image(it, "cover_big")) }
                     (g.artworks + g.screenshots).take(8).forEach {
                         out.getOrPut(MediaKind.Hero) { mutableListOf() } += Candidate(MediaKind.Hero, "IGDB", IgdbGame.image(it, "1080p"), IgdbGame.image(it, "screenshot_med"))
                     }
@@ -620,7 +633,7 @@ object Scraper {
         }
         if (ScrapeSource.ScreenScraper in on) {
             try {
-                val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languagePref, cfg.regionPref) }
+                val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languagePref, cfg.regionPref, title) }
                 if (info != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += ScreenScraper.candidates(info, k) }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
@@ -638,7 +651,7 @@ object Scraper {
         if (ScrapeSource.SteamGridDb in on) {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
-                val id = runInterruptible { sg.gameId(game) }
+                val id = runInterruptible { sg.find(title)?.first }
                 if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k) } }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()

@@ -151,4 +151,37 @@
     <string name="whatsnew_0110_steady_title">A steadier highlight</string>
     <string name="whatsnew_0110_steady_body">Re-roll a row in This week and the highlight stays where it was. Highlights no longer get cut off at the edges, and a crash in fitted text is gone.</string>
     <string name="whatsnew_0110_steady_short">Fixes</string>
+
+    <!-- 0.12: Tandem Monitor, the System app, Wi-Fi and Bluetooth at a glance, Find art, art keys in one press, and
+         Switch games kept as Peanuts packages, and the new icon. Tandem Monitor, Peanuts Native, Pip and the Thor are names; .nup is a file
+         type and stays as it is. Get a key and Use the copied key are the source card's buttons: use their words. -->
+    <string name="whatsnew_0120_tagline">A look under the hood</string>
+
+    <string name="whatsnew_0120_monitor_title">The middle button is Tandem\'s</string>
+    <string name="whatsnew_0120_monitor_body">It opens Tandem\'s panel over any game: the frames that really reach the screen, what holds the game back, and Pip pulling a face for it. Performance, fan, brightness and volume sit right beside. Hold it to turn the bottom screen off.</string>
+    <string name="whatsnew_0120_monitor_short">Monitor</string>
+
+    <string name="whatsnew_0120_system_title">Memory and storage</string>
+    <string name="whatsnew_0120_system_body">The System app shows every app that\'s running and what fills your storage. Close what you don\'t need, find big files and old caches, and free up space.</string>
+    <string name="whatsnew_0120_system_short">System</string>
+
+    <string name="whatsnew_0120_radios_title">Connected, at a glance</string>
+    <string name="whatsnew_0120_radios_body">Wi-Fi and Bluetooth turn green when they\'re connected and grey when they\'re not. Hold A on a tile for what\'s nearby: one row per network, strongest first, with a search and Sort &amp; filter. Join or pair right there.</string>
+    <string name="whatsnew_0120_radios_short">Wi-Fi &amp; Bluetooth</string>
+
+    <string name="whatsnew_0120_findart_title">Find art, sharper</string>
+    <string name="whatsnew_0120_findart_body">A game\'s edit screen starts with Find art. It asks your sources for box art, hero and logo, and tells you what it found. Pictures now come big enough to stay sharp on both screens.</string>
+    <string name="whatsnew_0120_findart_short">Find art</string>
+
+    <string name="whatsnew_0120_keys_title">Art keys in one press</string>
+    <string name="whatsnew_0120_keys_body">Get a key opens the source\'s page in the browser. Copy your key, come back, and Use the copied key puts it in. Tandem tries it straight away.</string>
+    <string name="whatsnew_0120_keys_short">Art keys</string>
+
+    <string name="whatsnew_0120_switch_title">Switch packages are games</string>
+    <string name="whatsnew_0120_switch_body">A game Peanuts Native keeps only as a .nup package now shows in your library and plays by its title ID. A game you have as both a dump and a package shows once.</string>
+    <string name="whatsnew_0120_switch_short">Switch packages</string>
+
+    <string name="whatsnew_0120_icon_title">Pip up close</string>
+    <string name="whatsnew_0120_icon_body">Tandem has a new icon: Pip\'s face, close up. It fits whatever shape your launcher cuts icons to, and takes your theme\'s colour where themed icons are on.</string>
+    <string name="whatsnew_0120_icon_short">New icon</string>
 </resources>

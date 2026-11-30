@@ -126,6 +126,42 @@ class GameFinder(
     private val names = SystemNames(files)
     private val loose = SystemNames.looseExtensions(files)
     private val skip = files.flatMap { it.skipDirs }.toSet()
+    private val unpackedSystem = files.firstOrNull { it.id == UNPACKED }
+
+    /**
+     * Whether [dir] is a Switch game kept unpacked, as dump tools leave it: base/exefs/main (its updates in
+     * updates/<version>/ beside it), or one version's exefs/ at its top with the game's whole code (main, main.npdm
+     * and sdk: a mod's exefs/ never has the sdk). The folders Peanuts Native takes for a dump (its LibraryWalk.isDump).
+     */
+    private fun unpacked(dir: File): Boolean {
+        val top = list(dir).dirs
+        if ("base" in top && "exefs" in list(File(dir, "base")).dirs && "main" in list(File(dir, "base/exefs")).files) return true
+        if ("exefs" !in top) return false
+        val code = list(File(dir, "exefs")).files
+        return "main" in code && "main.npdm" in code && "sdk" in code
+    }
+
+    /**
+     * [dir]'s Peanuts Native package named after it (`Some Game/Some Game.nup`, as Peanuts imports a game) as a game
+     * of [group], with the title ID its build folder (`<title ID>-work/` beside it) gives. Null when there is none.
+     * Whether a dump of it is listed too is settled once everything is found ([withoutPackedTwins]).
+     */
+    private fun packed(dir: File, platform: Platform, group: String?, tag: File?): Game? {
+        val name = list(dir).files.firstOrNull { NupFiles.isNup(it) && it.substringBeforeLast('.') == dir.name } ?: return null
+        return nupGame(dir, name, platform, group, tag)
+    }
+
+    /** The .nup [name] in [dir] as a game; the title ID of a build folder beside it, when it is the folder's only .nup. */
+    private fun nupGame(dir: File, name: String, platform: Platform, group: String?, tag: File?): Game {
+        val listing = list(dir)
+        val id = listing.dirs.firstNotNullOfOrNull(NupFiles::workId).takeIf { listing.files.count(NupFiles::isNup) == 1 }
+        val f = File(dir, name)
+        return Game(platform, f, cleanTitle(f.nameWithoutExtension), group, tag, titleId = id)
+    }
+
+    /** A .nup in [dir] that isn't named after it (a folder of packages): a game of [dir]'s own. */
+    private fun looseNup(dir: File, name: String): Boolean =
+        NupFiles.isNup(name) && !name.startsWith(".") && name.substringBeforeLast('.') != dir.name
 
     /** One root's games per system id, each system's in the order the first one found wins, and each system's folders. */
     class Found(val games: Map<String, List<Game>>, val folders: Map<String, List<File>>)
@@ -150,6 +186,7 @@ class GameFinder(
             folders.getOrPut(c.platform.id) { mutableListOf() } += c.dir
         }
         for (g in strays) games.getOrPut(g.platform.id) { mutableListOf() } += g
+        games[UNPACKED]?.let { all -> games[UNPACKED] = withoutPackedTwins(all).toMutableList() }
         return Found(games, folders)
     }
 
@@ -161,12 +198,16 @@ class GameFinder(
         val listing = list(dir)
         if (!strict) for (name in listing.files) {
             if (name.startsWith(".")) continue
+            if (unpackedSystem != null && NupFiles.isNup(name)) {
+                if (looseNup(dir, name)) strays += nupGame(dir, name, unpackedSystem, group, tag)
+                continue
+            }
             val p = loose[name.substringAfterLast('.', "").lowercase()] ?: continue
             val f = File(dir, name)
             strays += Game(p, f, cleanTitle(f.nameWithoutExtension), group, tag)
         }
         for (name in listing.dirs) {
-            if (name.startsWith(".") || name.lowercase() in OWN_DIRS || notGames(name)) continue
+            if (name.startsWith(".") || name.lowercase() in OWN_DIRS || notGames(name) || NupFiles.workId(name) != null) continue
             val f = File(dir, name)
             val systems = names.allOf(name)
             if (systems.isNotEmpty()) {
@@ -179,9 +220,13 @@ class GameFinder(
             }
             if (strict) continue
             val gameDir = loose[f.extension.lowercase()]
-            if (f.extension.isNotEmpty() && gameDir != null) {
+            val dumped = unpackedSystem?.takeIf { unpacked(f) }
+            if (dumped != null) {
+                strays += Game(dumped, f, cleanTitle(f.name), group, tag, unpacked = true)
+            } else if (f.extension.isNotEmpty() && gameDir != null) {
                 strays += Game(gameDir, f, cleanTitle(f.nameWithoutExtension), group, tag)
             } else if (depth < MAX_DEPTH && name.lowercase() !in skip) {
+                unpackedSystem?.let { packed(f, it, group, tag) }?.let { strays += it }
                 look(f, group ?: name, depth + 1, tag, claims, strays)
             }
         }
@@ -204,13 +249,21 @@ class GameFinder(
             if (g != null) found += Game(platform, f, g.title, group, tag, discs = g.discs)
             else if (f in single) found += Game(platform, f, cleanTitle(f.nameWithoutExtension), group, tag)
         }
+        // Peanuts Native's packages: loose ones here, or one named after its folder (below). Its build folder is no game.
+        val switch = platform.id == UNPACKED
+        if (switch) for (name in listing.files) if (looseNup(dir, name)) found += nupGame(dir, name, platform, group, tag)
         for (name in listing.dirs) {
-            if (name.startsWith(".")) continue
+            if (name.startsWith(".") || (switch && NupFiles.workId(name) != null)) continue
             val f = File(dir, name)
             if (f.extension.isNotEmpty() && f.extension.lowercase() in platform.extensions) {
                 // A folder named like a game file is one game (PS3 "Game.ps3" folders, for example).
                 found += Game(platform, f, cleanTitle(f.nameWithoutExtension), group, tag)
+            } else if (platform.id == UNPACKED && unpacked(f)) {
+                // A Switch game kept unpacked is one game, named for its folder; its base/ and updates/ are never walked.
+                found += Game(platform, f, cleanTitle(f.name), group, tag, unpacked = true)
             } else if (depth < MAX_DEPTH && name.lowercase() !in platform.skipDirs) {
+                // A game Peanuts keeps as a package sits in a folder of its name: listed with this folder's games.
+                if (switch) packed(f, platform, group, tag)?.let { found += it }
                 // Emulators keep their own data next to the games (Azahar's nand/sdmc, for example); skip it.
                 found += walk(f, platform, group ?: name, depth + 1, tag, hidden)
             }
@@ -220,6 +273,8 @@ class GameFinder(
 
     companion object {
         const val MAX_DEPTH = 3
+        /** The system whose games may be folders of unpacked files ([unpacked]). */
+        const val UNPACKED = "switch"
         private const val LATER = 1_000
         /** Tandem's own folders in ROMs and frontends' usual data folders: never games, so never walked for strays. */
         val OWN_DIRS = setOf(
@@ -229,6 +284,39 @@ class GameFinder(
 
         /** Words in a folder's name that say it holds add-ons for games, not games: never claimed or walked. */
         private val ADD_ONS = setOf("update", "updates", "dlc", "dlcs", "patch", "patches", "mods", "cheats")
+
+        /** A title ID in a dump's name, as dump tools write it: "Some Game [0100ABCD12340000][v0].nsp". */
+        private val TAGGED_ID = Regex("""\[([0-9A-Fa-f]{16})]""")
+
+        /**
+         * [games] without the Peanuts Native packages (.nup) of games that are listed as a dump too: Peanuts imports
+         * `switch/Some Game.nsp` into `switch/Some Game/Some Game.nup`, and the dump is the one listed. A package is a
+         * twin when a dump (or unpacked folder) sits in its folder, is named like it or its folder (in any root), or
+         * carries the same title ID in its name.
+         */
+        fun withoutPackedTwins(games: List<Game>): List<Game> {
+            if (games.none { it.nup }) return games
+            val dumps = games.filter { !it.nup }
+            val dirs = HashSet<String>()
+            val named = HashSet<String>()
+            val ids = HashSet<String>()
+            for (d in dumps) {
+                dirs += d.file.parent.orEmpty()
+                if (d.unpacked) dirs += d.file.path
+                named += twinKey(d.stem)
+                TAGGED_ID.findAll(d.file.name).forEach { ids += it.groupValues[1].uppercase() }
+                d.titleId?.let { ids += it.uppercase() }
+            }
+            return games.filter { g ->
+                if (!g.nup) return@filter true
+                val dir = g.file.parent.orEmpty()
+                dir !in dirs && twinKey(g.file.parentFile?.name.orEmpty()) !in named && twinKey(g.stem) !in named && (g.titleId?.uppercase() ?: "") !in ids
+            }
+        }
+
+        /** A name as a package and its dump both carry it: "OCTOPATH TRAVELER" and "Octopath Traveler [v0]" match. */
+        internal fun twinKey(name: String): String =
+            cleanTitle(name).lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
 
         /** "switch-updates", "DLC", "Patches (3DS)": a folder of updates or add-ons, whose files aren't games of their own. */
         fun notGames(name: String): Boolean = name.lowercase().split(Regex("[^a-z0-9]+")).any { it in ADD_ONS }

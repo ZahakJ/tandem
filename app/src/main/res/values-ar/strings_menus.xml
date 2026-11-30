@@ -28,7 +28,8 @@
     <string name="menus_game_achievements">الإنجازات</string>
     <string name="menus_game_achievements_help">كل إنجازات Steam في هذه اللعبة، ومدى ندرة كل منها.</string>
     <string name="menus_game_achievements_ra_help">كل إنجازات RetroAchievements في هذه اللعبة، مع التصفية والندرة وتلميحات اللاعبين.</string>
-    <string name="menus_game_edit">تعديل التفاصيل</string>
+    <string name="menus_game_edit">تعديل اللعبة</string>
+    <string name="menus_game_edit_no_art">بلا صور</string>
     <plurals name="menus_game_edit_locked">
         <item quantity="zero">لا شيء مقفل</item>
         <item quantity="one">خانة مقفلة</item>
@@ -37,7 +38,7 @@
         <item quantity="many">%1$d خانة مقفلة</item>
         <item quantity="other">%1$d خانة مقفلة</item>
     </plurals>
-    <string name="menus_game_edit_help">التفاصيل المقفلة تبقى كما ضبطتها: لا يلمسها الجلب ولا استيراد gamelist.</string>
+    <string name="menus_game_edit_help">صورها وتفاصيلها ومحاكيها ومجلداتها وغيرها، في مكان واحد. التفاصيل المقفلة تبقى كما ضبطتها.</string>
     <string name="menus_game_emulator">المحاكي</string>
     <string name="menus_game_emulator_none">غير مثبّت</string>
     <string name="menus_game_emulator_help">المحاكي الذي تبدأ فيه هذه اللعبة. الزر A يعرض كل المحاكيات المثبّتة؛ أولها اختيار المنصّة نفسها.</string>
@@ -137,6 +138,10 @@
     <string name="menus_keyboard_type">اكتب</string>
     <string name="menus_keyboard_delete">حذف</string>
     <string name="menus_keyboard_cancel">إلغاء</string>
+    <string name="menus_keyboard_show">إظهار</string>
+    <string name="menus_keyboard_hide">إخفاء</string>
+    <string name="menus_keyboard_paste">لصق</string>
+    <string name="menus_keyboard_nothing_copied">لا شيء منسوخ بعد</string>
 
     <string name="menus_time_short_under">أقل من 1د</string>
     <plurals name="menus_time_short_minutes">

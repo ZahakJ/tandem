@@ -41,13 +41,15 @@
     <string name="menus_game_achievements">Achievements</string>
     <string name="menus_game_achievements_help">Every Steam achievement of this game, with how rare each one is.</string>
     <string name="menus_game_achievements_ra_help">Every RetroAchievements achievement of this game, with filters, rarity and players\' hints.</string>
-    <string name="menus_game_edit">Edit details</string>
-    <!-- Beside Edit details: how many details are locked (kept as the user set them). -->
+    <string name="menus_game_edit">Edit game</string>
+    <!-- Beside Edit game when the game has no box art yet: Find art is the first thing in there. Keep it short. -->
+    <string name="menus_game_edit_no_art">No art</string>
+    <!-- Beside Edit game: how many details are locked (kept as the user set them). -->
     <plurals name="menus_game_edit_locked">
         <item quantity="one">%1$d locked</item>
         <item quantity="other">%1$d locked</item>
     </plurals>
-    <string name="menus_game_edit_help">Locked details stay as you set them: scraping and gamelist imports leave them alone.</string>
+    <string name="menus_game_edit_help">Its art, details, emulator, folders and the rest, in one place. Locked details stay as you set them.</string>
     <string name="menus_game_emulator">Emulator</string>
     <string name="menus_game_emulator_none">Not installed</string>
     <string name="menus_game_emulator_help">The emulator this game starts in. A shows every installed one; the first is the system\'s own choice.</string>
@@ -165,6 +167,13 @@
     <!-- Deletes the last letter. -->
     <string name="menus_keyboard_delete">Delete</string>
     <string name="menus_keyboard_cancel">Cancel</string>
+    <!-- Button hint (Y) on the keyboard while typing a password: show it in full, or hide it again. Short. -->
+    <string name="menus_keyboard_show">Show</string>
+    <string name="menus_keyboard_hide">Hide</string>
+    <!-- The keyboard's Paste key and its R1 hint: adds what was copied (a key from the browser). Short. -->
+    <string name="menus_keyboard_paste">Paste</string>
+    <!-- Toast: Paste pressed with nothing copied. -->
+    <string name="menus_keyboard_nothing_copied">Nothing to paste yet</string>
 
     <!-- Play time, short, in pills and stats: "45m", "2h 5m". -->
     <string name="menus_time_short_under">under 1m</string>

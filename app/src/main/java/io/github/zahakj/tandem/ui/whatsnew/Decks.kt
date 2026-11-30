@@ -38,7 +38,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -93,5 +93,22 @@ private val deck0110 = Deck(
         Slide("glyphs", R.string.whatsnew_0110_glyphs_title, R.string.whatsnew_0110_glyphs_body, R.string.whatsnew_0110_glyphs_short, Glyph.Shapes, Tint.Sky, 0) { GlyphsVisual() },
         Slide("switch", R.string.whatsnew_0110_switch_title, R.string.whatsnew_0110_switch_body, R.string.whatsnew_0110_switch_short, Glyph.Save, Tint.Peach, 0) { SwitchVisual() },
         Slide("steady", R.string.whatsnew_0110_steady_title, R.string.whatsnew_0110_steady_body, R.string.whatsnew_0110_steady_short, Glyph.Highlight, Tint.Mint, 0) { SteadyVisual() },
+    ),
+)
+
+/**
+ * 0.12: Tandem Monitor, the System app, Wi-Fi and Bluetooth at a glance, Find art, art keys in one press, and Switch
+ * games kept as Peanuts packages, and the new icon, Pip up close. Pictures in Visuals012.kt.
+ */
+private val deck0120 = Deck(
+    "0.12.0", R.string.whatsnew_0120_tagline,
+    listOf(
+        Slide("monitor", R.string.whatsnew_0120_monitor_title, R.string.whatsnew_0120_monitor_body, R.string.whatsnew_0120_monitor_short, Glyph.Gauge, Tint.Mint, 1) { MonitorVisual() },
+        Slide("system", R.string.whatsnew_0120_system_title, R.string.whatsnew_0120_system_body, R.string.whatsnew_0120_system_short, Glyph.Memory, Tint.Lavender, 0) { SystemVisual() },
+        Slide("radios", R.string.whatsnew_0120_radios_title, R.string.whatsnew_0120_radios_body, R.string.whatsnew_0120_radios_short, Glyph.Wifi, Tint.Sky, 1) { RadiosVisual() },
+        Slide("findart", R.string.whatsnew_0120_findart_title, R.string.whatsnew_0120_findart_body, R.string.whatsnew_0120_findart_short, Glyph.FetchArt, Tint.Peach, 1) { FindArtVisual() },
+        Slide("keys", R.string.whatsnew_0120_keys_title, R.string.whatsnew_0120_keys_body, R.string.whatsnew_0120_keys_short, Glyph.Key, Tint.Butter, 0) { KeysVisual() },
+        Slide("switch", R.string.whatsnew_0120_switch_title, R.string.whatsnew_0120_switch_body, R.string.whatsnew_0120_switch_short, Glyph.Cartridge, Tint.Mint, 0) { SwitchPackagesVisual() },
+        Slide("icon", R.string.whatsnew_0120_icon_title, R.string.whatsnew_0120_icon_body, R.string.whatsnew_0120_icon_short, Glyph.Sparkle, Tint.Lavender, 1) { IconVisual() },
     ),
 )

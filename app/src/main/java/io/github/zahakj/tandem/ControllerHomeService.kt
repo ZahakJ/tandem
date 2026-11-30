@@ -112,6 +112,8 @@ class ControllerHomeService : AccessibilityService() {
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return onBack(event)
+        // The Thor's middle button, when the player gave it to Tandem Monitor (monitor/MonitorLink.kt).
+        if (io.github.zahakj.tandem.monitor.MonitorLink.onKey(this, event)) return true
         if (event.keyCode != KeyEvent.KEYCODE_BUTTON_MODE) return false
         when (event.action) {
             KeyEvent.ACTION_DOWN -> {

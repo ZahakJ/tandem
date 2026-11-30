@@ -38,11 +38,11 @@ Nothing is lost by skipping; everything in the welcome is in Settings. The no-ac
 
 1. **Settings › Library & art › Set up sources** (<kbd>Start</kbd> › **Settings**). The **Artwork & details setup** popup lists the sources in the order they are asked, each with its state.
 2. **LaunchBox (no account):** <kbd>A</kbd> on **LaunchBox**, then **Download (105 MB)** and **Download**. Wait for "LaunchBox is ready". This one download is all the no-account path needs; libretro thumbnails is always ready too.
-3. **SteamGridDB (optional, free key, best for PC and Switch):** get a key at steamgriddb.com/profile/preferences/api, then <kbd>A</kbd> on **SteamGridDB › API key**, type it, **Done**.
+3. **SteamGridDB (optional, free key, best for PC and Switch):** <kbd>A</kbd> on **SteamGridDB**, then **Get a key**: the browser opens its API page. Copy the key, come back, and press **Use the copied key**.
 4. **ScreenScraper (optional):** it needs your own **developer ID and password** (ask for API access in screenscraper.fr's forum), entered on its card; **Your login** and **Your password** are optional and give you your own, bigger daily quota.
 5. **IGDB (optional):** a free Twitch application's **Client ID** and **Client secret** (dev.twitch.tv/console/apps). **HowLongToBeat** needs no key but is off until you press **Turn on** on its card.
-6. On each card you set up, press **Test**: ✓ means it works, ✗ says why.
-7. Get the art: **Settings › Library & art › Scrape library › Start scraping** for everything, or <kbd>Y</kbd> on a system › **Scrape these games**, or <kbd>Y</kbd> on a game › **More…** › **Scrape this game** for one.
+6. Each key is tested as soon as you save it (**Test** runs it again): ✓ means it works, ✗ says why.
+7. Get the art: **Settings › Library & art › Scrape library › Start scraping** for everything, or <kbd>Y</kbd> on a system › **Scrape these games**, or <kbd>Y</kbd> on a game › **Edit game** › **Find art** for one.
 
 [Artwork and scraping](scraping.md) has a worked example and every option. If a scrape finds nothing, see [A scrape gets no art](#a-scrape-gets-no-art) below.
 
@@ -137,9 +137,9 @@ That is the normal behaviour without [Shizuku](resume.md). If Shizuku is set up,
 - **No source can answer.** A source without its key is skipped, and libretro has nothing for Switch, Wii U or PC games. Download LaunchBox's index (**Set up sources › LaunchBox › Download**), or add a SteamGridDB key.
 - **LaunchBox's index isn't downloaded,** or was skipped with **Skip LaunchBox**: the scrape notes "LaunchBox needs its database". Download it, then scrape again. A system you added later needs **Download again**.
 - **ScreenScraper's quota is used up** for the day: the scrape says so and carries on with the other sources.
-- **Nothing was missing.** In the Missing modes, games that already have what you picked are skipped. Use **Force all**, or <kbd>Y</kbd> › **More…** › **Scrape this game**.
+- **Nothing was missing.** In the Missing modes, games that already have what you picked are skipped. Use **Force all**, or <kbd>Y</kbd> › **Edit game** › **Find art**.
 - **The game is hidden.** Hidden games are never sent anywhere.
-- **No source knew the game.** **Missed** on the finished scrape lists them; fix the name in Edit details, or <kbd>Y</kbd> › **More…** › **Choose artwork** › **From this device**.
+- **No source knew the game.** **Missed** on the finished scrape lists them; fix the name in <kbd>Y</kbd> › **Edit game** › **Details**, or use a picture of your own: <kbd>Y</kbd> › **Edit game** › <kbd>A</kbd> on the box art tile › **Pick a picture**.
 
 The full list of messages is in [When a scrape finds nothing](scraping.md#when-a-scrape-finds-nothing).
 
@@ -164,7 +164,7 @@ Leave Tandem with <kbd>Home</kbd> and come back; it claims the second screen eac
 
 ### My play time looks wrong
 
-Sessions shorter than ten seconds don't count (the game still becomes your last played), and a session counts for at most six hours. Play time is only recorded for games started from Tandem. To start a game's history over, <kbd>Y</kbd> › **Reset play history**.
+Sessions shorter than ten seconds don't count (the game still becomes your last played), and a session counts for at most six hours. Play time is only recorded for games started from Tandem. To start a game's history over, <kbd>Y</kbd> › **Edit game** › **Reset & delete** › **Reset play history**.
 
 ### Reporting a bug
 

@@ -102,6 +102,7 @@ A "›" step after a page is its subpage.
 | `Look.nowPlaying`, `ExtrasSettings.resumeLanding` | Home & layout › Home screen › Resume page (icon grid: Off, On, Opens first) or Now playing (every other layout: `nowPlaying` alone) | choice / toggle |
 | `Look.gridRows`, `gridRoundness`, `gridGap`, `gridHeroSplit` | Home & layout › Grid shape (icon grid) | choice / slider |
 | `ExtrasSettings.animatedArt` | Home & layout › Grid shape › Animated icons (icon grid: Always, While highlighted, Off) | choice |
+| `ExtrasSettings.continueCard`, `continueFlip` (`extras.json`) | Home & layout › Grid shape › Continue card / Flip through recent games (icon grid) | toggle / toggle |
 | `IconGridConfig.styles[key].corners` | Not in Settings: a tile's own corners, Y › Edit › Look › Corners (null follows `gridRoundness`) | stepper |
 | `Look.homeSections` | Home & layout › Home screen › Home rows (shelves, carousel, list, console) | choice |
 | `Look.systemTiles` | Home & layout › Home screen › System tiles (shelves, carousel, list, console) | choice |
@@ -173,6 +174,10 @@ A "›" step after a page is its subpage.
 | (none) | Play & system › Performance & sleep › Performance profiles: the one row that stands in for the three above on a device without AYN's modes ("AYN devices only"), or while Shizuku is not running ("Needs Shizuku": Android lets only the shell write AYN's keys) | action |
 | `GameMeta.perf` | Y on a game › More › Performance mode / Fan mode / Refresh rate (Default, Keep, or a value for this game) | menu |
 | `HomeSettings.freezeAsleep` | Play & system › Performance & sleep › Pause games in sleep (shows "Needs root Shizuku" without it) | toggle |
+| `MonitorSettings.middle` (`files/monitor/prefs.json`, read by the `:monitor` process too) | Two screens › Tandem Monitor › Middle button (AYN's panel, Tandem Monitor, or press for one and hold for the other) | choice |
+| `MonitorSettings.mini` | Two screens › Tandem Monitor › Monitor size; also System › Monitor and the monitor's own Mini button | choice |
+| `MonitorSettings.graph`, `gpu`, `cpu`, `temps`, `power`, `memory` | Two screens › Tandem Monitor › Frame-time graph / GPU card / CPU card / Heat card / Power card / Memory card | toggle |
+| `MonitorSettings.debug` | Two screens › Tandem Monitor › Monitor's own cost | toggle |
 | `PlazaData.on` (`plaza.json`) | Play & system › Bump › Bump (Me first when there is none, then the permission primer; `PassSwitch`) | toggle |
 | `PlazaData.whilePlaying` | Play & system › Bump › Bump while playing (the connected-device foreground service, `PassService`) | toggle |
 | `PlazaData.me` (`MeCard`) | Play & system › Bump › Edit Me (Me's own screen, `Route.Tool("me")`) | link |

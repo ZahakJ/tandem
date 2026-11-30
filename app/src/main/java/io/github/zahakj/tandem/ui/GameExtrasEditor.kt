@@ -60,12 +60,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /*
- * The per-game extras in Edit details (GameEditor.kt): a companion app for the other screen, the
- * RetroAchievements match and the logo's size and place. All of it lives in the game's GameMeta, so backups carry it.
+ * Pickers for a game's extras, opened from its edit screen (GameEdit.kt): a companion app for the other screen and the
+ * RetroAchievements match. All of it lives in the game's GameMeta, so backups carry it.
  */
-
-/** Which part of Edit details shows: the fields and extras, or one of the pickers. */
-enum class EditPage { Main, Apps, Achievements }
 
 object GameExtras {
     fun setFit(g: Game, change: (LogoFit) -> LogoFit) {
@@ -86,69 +83,7 @@ fun GameExtrasBadges(game: Game, chip: Modifier = Modifier) {
     if (io.github.zahakj.tandem.PeanutsNative.ready(game)) Pill(Tx.s(R.string.library_extras_native_badge), Palette.Mint, chip)
 }
 
-/** The extras, as items under the fields in Edit details. [focus] notes which button holds the focus. */
-fun LazyListScope.gameExtrasItems(g: Game, routeKey: String, focus: (String) -> Unit, open: (EditPage) -> Unit) {
-    item("extras-title") {
-        Text(Tx.s(R.string.library_extras_title), Modifier.padding(top = 8.dp, start = 4.dp), style = MaterialTheme.typography.titleMedium, color = Palette.Muted)
-    }
-    item("companion") { CompanionRow(g, routeKey, focus, open) }
-    item("ra") { AchievementsRow(g, routeKey, focus, open) }
-    item("manual") { ManualRow(g, routeKey, focus) }
-    item("logo") { LogoRow(g, routeKey, focus) }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ExtraRow(label: String, value: String, set: Boolean, buttons: @Composable FlowRowScope.() -> Unit) {
-    Column(
-        Modifier.fillMaxWidth().background(Palette.CardHigh.copy(alpha = 0.55f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 9.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.width(110.dp), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = if (set) Palette.Text else Palette.Muted,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = buttons)
-    }
-}
-
-@Composable
-private fun ExtraButton(text: String, color: Color, routeKey: String, id: String, focus: (String) -> Unit, onClick: () -> Unit) {
-    FocusCard(
-        Modifier.height(34.dp).remembersFocus(routeKey, id, false), glow = color, shape = RoundedCornerShape(17.dp),
-        onFocus = { focus(id); FocusMemory.remember(routeKey, id) }, onClick = onClick,
-    ) {
-        Box(Modifier.fillMaxHeight().background(color.copy(alpha = 0.2f)).padding(horizontal = 13.dp), contentAlignment = Alignment.Center) {
-            FitText(text, MaterialTheme.typography.labelLarge, color = color)
-        }
-    }
-}
-
 // --- Companion app -------------------------------------------------------------------------------------------------
-
-@Composable
-private fun CompanionRow(g: Game, routeKey: String, focus: (String) -> Unit, open: (EditPage) -> Unit) {
-    val ctx = LocalContext.current
-    val meta = g.meta
-    val pkg = meta.companionApp
-    val label by produceState<String?>(null, pkg) { value = pkg?.let { p -> withContext(Dispatchers.IO) { RunningGames.appLabel(ctx, p) } } }
-    val value = when {
-        pkg == null -> Tx.s(R.string.library_extras_none)
-        else -> Tx.s(if (meta.companionAppClose) R.string.library_extras_app_closes else R.string.library_extras_app_keeps, label ?: pkg)
-    }
-    ExtraRow(Tx.s(R.string.library_extras_app), value, pkg != null) {
-        ExtraButton(Tx.s(if (pkg == null) R.string.library_extras_choose_app else R.string.library_extras_change), Palette.Mint, routeKey, "app:pick", focus) { open(EditPage.Apps) }
-        ExtraButton(Tx.s(if (meta.companionAppClose) R.string.library_extras_close_on else R.string.library_extras_close_off), Palette.Butter, routeKey, "app:close", focus) {
-            Store.update(g.key) { it.copy(companionAppClose = !it.companionAppClose) }
-        }
-        ExtraButton(Tx.s(R.string.library_extras_remove), Palette.Peach, routeKey, "app:remove", focus) {
-            if (pkg == null) Toasts.show(Tx.s(R.string.library_extras_no_app)) else Store.update(g.key) { it.copy(companionApp = null) }
-        }
-    }
-}
 
 /** Installed apps to start with the game on the other screen. */
 @Composable
@@ -205,28 +140,6 @@ fun CompanionAppPage(g: Game, routeKey: String, modifier: Modifier, done: () -> 
 }
 
 // --- RetroAchievements ---------------------------------------------------------------------------------------------
-
-@Composable
-private fun AchievementsRow(g: Game, routeKey: String, focus: (String) -> Unit, open: (EditPage) -> Unit) {
-    val meta = g.meta
-    val chosen = meta.raId
-    val auto = HomeStore.ra.matches[g.key]
-    val id = chosen ?: auto
-    val title = RetroAchievements.cachedProgress(g)?.title?.takeIf { it.isNotBlank() }
-    val value = when {
-        chosen == 0 -> Tx.s(R.string.library_ra_none_chosen)
-        chosen != null -> title?.let { Tx.s(R.string.library_ra_chosen_title, it, chosen) } ?: Tx.s(R.string.library_ra_chosen, chosen)
-        auto == null -> Tx.s(R.string.library_ra_auto_unknown)
-        auto == 0 -> Tx.s(R.string.library_ra_auto_none)
-        else -> title?.let { Tx.s(R.string.library_ra_auto_title, it, auto) } ?: Tx.s(R.string.library_ra_auto, auto)
-    }
-    ExtraRow(Tx.s(R.string.library_ra_row), value, id != null && id > 0) {
-        ExtraButton(Tx.s(R.string.library_ra_find), Palette.Mint, routeKey, "ra:find", focus) { open(EditPage.Achievements) }
-        ExtraButton(Tx.s(R.string.library_ra_type), Palette.Sky, routeKey, "ra:type", focus) { askRaId(g) }
-        ExtraButton(Tx.s(R.string.library_ra_no), Palette.Peach, routeKey, "ra:none", focus) { GameExtras.setRa(g, 0) }
-        ExtraButton(Tx.s(R.string.library_ra_automatic), Palette.Lavender, routeKey, "ra:auto", focus) { GameExtras.setRa(g, null) }
-    }
-}
 
 private fun askRaId(g: Game) {
     TextEntry.ask(Tx.s(R.string.library_ra_ask), g.meta.raId?.takeIf { it > 0 }?.toString().orEmpty()) { typed ->
@@ -311,70 +224,3 @@ private fun ActionRow(text: String, color: Color, key: String, id: String, first
     }
 }
 
-// --- Manual --------------------------------------------------------------------------------------------------------
-
-/**
- * The game's manual or guide (Manuals.kt): the one found by name in ROMs/manuals, or a file picked here, which is
- * copied in next to the others and remembered in the game's details. Picking goes through Android's document
- * picker, like a picture for the artwork (GameEditor.kt), since that is the one way to reach a file from any app.
- */
-@Composable
-private fun ManualRow(g: Game, routeKey: String, focus: (String) -> Unit) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val meta = g.meta
-    val chosen = io.github.zahakj.tandem.FileChecks.file(meta.manual)
-    val found = remember(g.key, Manuals.version) { Manuals.foundFor(g) }
-    var copying by remember(g.key) { mutableStateOf(false) }
-    val value = when {
-        copying -> Tx.s(R.string.library_manual_copying)
-        chosen != null -> Tx.s(R.string.library_manual_yours, Manuals.describe(chosen))
-        meta.manual != null -> found?.let { Tx.s(R.string.library_manual_gone_using, it.name) } ?: Tx.s(R.string.library_manual_gone)
-        found != null -> Tx.s(R.string.library_manual_found, Manuals.describe(found))
-        else -> Tx.s(R.string.library_manual_none, Manuals.shortPath(Manuals.folderFor(g.platform)))
-    }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        copying = true
-        scope.launch {
-            val file = withContext(Dispatchers.IO) { Manuals.adopt(ctx, g, uri) }
-            copying = false
-            Toasts.show(if (file != null) Tx.s(R.string.library_manual_now, file.name, g.title) else Tx.s(R.string.library_manual_bad_file))
-        }
-    }
-    ExtraRow(Tx.s(R.string.library_manual_row), value, chosen != null || found != null) {
-        ExtraButton(Tx.s(if (chosen != null) R.string.library_manual_change else R.string.library_manual_choose), Palette.Mint, routeKey, "manual:pick", focus) {
-            if (!copying) runCatching { pick.launch(Manuals.pickerTypes) }.onFailure { Toasts.show(Tx.s(R.string.library_manual_no_picker)) }
-        }
-        if (chosen != null || found != null) ExtraButton(Tx.s(R.string.library_manual_read), Palette.Sky, routeKey, "manual:read", focus) {
-            GameEditor.close()
-            ManualUi.open(g)
-        }
-        if (meta.manual != null) ExtraButton(Tx.s(if (found != null) R.string.library_manual_use_found else R.string.library_manual_forget), Palette.Peach, routeKey, "manual:auto", focus) {
-            // The file itself stays in ROMs/manuals: it is the user's, and a rescan may well match it by name.
-            Store.update(g.key) { it.copy(manual = null) }
-            Toasts.show(if (found != null) Tx.s(R.string.library_manual_reading_again, found.name) else Tx.s(R.string.library_manual_forgotten))
-        }
-    }
-}
-
-// --- Logo ----------------------------------------------------------------------------------------------------------
-
-@Composable
-private fun LogoRow(g: Game, routeKey: String, focus: (String) -> Unit) {
-    val fit = (g.meta.logoFit ?: LogoFit()).tidy()
-    val place = LogoFit.label(fit.anchor)
-    val value = if (fit.dx != 0 || fit.dy != 0) Tx.s(R.string.library_logo_value_moved, fit.scale, place, fit.dx, fit.dy) else Tx.s(R.string.library_logo_value, fit.scale, place)
-    ExtraRow(Tx.s(R.string.library_logo_row), value, !fit.isDefault) {
-        ExtraButton(Tx.s(R.string.library_logo_smaller), Palette.Sky, routeKey, "logo:small", focus) { GameExtras.setFit(g) { it.copy(scale = it.scale - LogoFit.STEP) } }
-        ExtraButton(Tx.s(R.string.library_logo_bigger), Palette.Sky, routeKey, "logo:big", focus) { GameExtras.setFit(g) { it.copy(scale = it.scale + LogoFit.STEP) } }
-        ExtraButton(Tx.s(R.string.library_logo_place, place), Palette.Butter, routeKey, "logo:anchor", focus) {
-            GameExtras.setFit(g) { it.copy(anchor = LogoFit.nextAnchor(it.anchor)) }
-        }
-        ExtraButton("◀", Palette.Lavender, routeKey, "logo:left", focus) { GameExtras.setFit(g) { it.copy(dx = it.dx - 1) } }
-        ExtraButton("▶", Palette.Lavender, routeKey, "logo:right", focus) { GameExtras.setFit(g) { it.copy(dx = it.dx + 1) } }
-        ExtraButton("▲", Palette.Lavender, routeKey, "logo:up", focus) { GameExtras.setFit(g) { it.copy(dy = it.dy - 1) } }
-        ExtraButton("▼", Palette.Lavender, routeKey, "logo:down", focus) { GameExtras.setFit(g) { it.copy(dy = it.dy + 1) } }
-        ExtraButton(Tx.s(R.string.library_logo_reset), Palette.Peach, routeKey, "logo:reset", focus) { GameExtras.setFit(g) { LogoFit() } }
-    }
-}

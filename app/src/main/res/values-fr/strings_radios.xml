@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radios_quick_hold_hint">Maintiens A sur Wi-Fi ou Bluetooth pour voir ce qu’il y a autour.</string>
+
+    <string name="radios_connected">Connecté</string>
+    <string name="radios_connecting">Connexion…</string>
+    <string name="radios_options">Options</string>
+    <string name="radios_look_again">Chercher encore</string>
+    <string name="radios_forget">Oublier</string>
+    <string name="radios_turn_on">Activer</string>
+
+    <string name="radios_signal_excellent">Excellent</string>
+    <string name="radios_signal_good">Bon</string>
+    <string name="radios_signal_fair">Moyen</string>
+    <string name="radios_signal_weak">Faible</string>
+
+    <string name="radios_band_24">2,4 GHz</string>
+    <string name="radios_band_5">5 GHz</string>
+    <string name="radios_band_6">6 GHz</string>
+    <string name="radios_band_channel">%1$s · canal %2$d</string>
+    <string name="radios_speed_value">%1$d Mbit/s</string>
+
+    <string name="radios_fact_signal">Signal</string>
+    <string name="radios_fact_band">Bande</string>
+    <string name="radios_fact_ip">Adresse IP</string>
+    <string name="radios_fact_speed">Débit</string>
+    <string name="radios_fact_security">Sécurité</string>
+    <string name="radios_fact_access_points">Points d’accès</string>
+    <string name="radios_fact_kind">Type</string>
+    <string name="radios_fact_battery">Batterie</string>
+    <string name="radios_fact_address">Adresse</string>
+
+    <string name="radios_wifi_reading">Vérification du Wi-Fi…</string>
+    <string name="radios_wifi_off">Wi-Fi désactivé</string>
+    <string name="radios_wifi_not_connected">Non connecté</string>
+    <string name="radios_wifi_looking">Recherche de réseaux…</string>
+    <plurals name="radios_wifi_nearby">
+        <item quantity="one">%1$d réseau à proximité</item>
+        <item quantity="other">%1$d réseaux à proximité</item>
+    </plurals>
+
+    <string name="radios_wifi_nearby_title">À proximité</string>
+    <string name="radios_wifi_this_network">Ce réseau</string>
+    <string name="radios_wifi_open">Ouvert</string>
+    <string name="radios_wifi_secured">Sécurisé</string>
+    <string name="radios_wifi_enterprise">Connexion pro</string>
+    <string name="radios_wifi_saved">Enregistré</string>
+    <string name="radios_wifi_wrong_short">Mauvais mot de passe</string>
+    <string name="radios_wifi_failed_short">Échec</string>
+    <string name="radios_wifi_join">Se connecter</string>
+    <string name="radios_wifi_settings">Paramètres Wi-Fi</string>
+    <string name="radios_wifi_sec_open">Ouvert</string>
+    <string name="radios_wifi_sec_owe">Ouvert amélioré</string>
+    <string name="radios_wifi_sec_enterprise">WPA2 Entreprise</string>
+
+    <string name="radios_wifi_off_title">Le Wi-Fi est désactivé</string>
+    <string name="radios_wifi_off_text">Active-le pour voir les réseaux autour de toi.</string>
+    <string name="radios_wifi_off_text_panel">Le panneau Wi-Fi d’Android l’active, directement sur cet écran.</string>
+    <string name="radios_wifi_open_panel">Ouvrir le panneau Wi-Fi</string>
+    <string name="radios_wifi_none_title">Aucun réseau trouvé</string>
+    <string name="radios_wifi_none_text">Rien à portée pour l’instant. Rapproche-toi du routeur, ou cherche encore.</string>
+    <string name="radios_wifi_shizuku_title">Se connecter avec Shizuku</string>
+    <string name="radios_wifi_shizuku_text">Avec Shizuku lancé, Tandem liste les réseaux ici et s’y connecte. Sans lui, c’est le panneau Wi-Fi d’Android qui s’en charge.</string>
+
+    <string name="radios_wifi_bottom_title">Choisis un réseau</string>
+    <string name="radios_wifi_bottom_text">Son signal, sa bande et sa sécurité s’affichent ici.</string>
+
+    <string name="radios_wifi_password_title">Mot de passe de %1$s</string>
+    <string name="radios_wifi_password_short">Un mot de passe Wi-Fi fait au moins 8 caractères.</string>
+    <string name="radios_wifi_password_wep">Ça ne ressemble pas à une clé WEP : 5 ou 13 caractères.</string>
+    <string name="radios_wifi_busy">Connexion au réseau précédent en cours…</string>
+    <string name="radios_wifi_joined">Connecté à %1$s</string>
+    <string name="radios_wifi_wrong_password">Mauvais mot de passe pour %1$s. Appuie sur A pour réessayer.</string>
+    <string name="radios_wifi_failed">Impossible de rejoindre %1$s. Vérifie le mot de passe, ou rapproche-toi.</string>
+    <string name="radios_wifi_forgot">%1$s oublié</string>
+    <string name="radios_wifi_type_again">Android garde ce mot de passe pour lui ici. Tape-le encore une fois.</string>
+    <string name="radios_wifi_android_only">%1$s demande une connexion que Tandem ne sait pas saisir. Les paramètres Wi-Fi d’Android, si.</string>
+
+    <string name="radios_bt_needs_permission">Il faut l’autorisation « Appareils à proximité »</string>
+    <string name="radios_bt_off">Bluetooth désactivé</string>
+    <plurals name="radios_bt_connected_count">
+        <item quantity="one">%1$d appareil connecté</item>
+        <item quantity="other">%1$d appareils connectés</item>
+    </plurals>
+    <string name="radios_bt_looking">Recherche d’appareils…</string>
+    <string name="radios_bt_none_connected">Rien de connecté</string>
+
+    <string name="radios_bt_connected_title">Connectés</string>
+    <string name="radios_bt_paired_title">Associés</string>
+    <string name="radios_bt_nearby_title">Disponibles à proximité</string>
+    <string name="radios_bt_nearby_looking">Recherche… Mets une manette ou un casque en mode association.</string>
+    <string name="radios_bt_nearby_none">Rien de nouveau autour. Mets un appareil en mode association, puis cherche encore.</string>
+
+    <string name="radios_bt_paired_chip">Associé</string>
+    <string name="radios_bt_nearby_state">À proximité</string>
+    <string name="radios_bt_pairing">Association…</string>
+    <string name="radios_bt_disconnecting">Déconnexion…</string>
+    <string name="radios_bt_connect">Connecter</string>
+    <string name="radios_bt_disconnect">Déconnecter</string>
+    <string name="radios_bt_pair">Associer</string>
+    <string name="radios_bt_settings">Paramètres Bluetooth</string>
+
+    <string name="radios_kind_controller">Manette</string>
+    <string name="radios_kind_headphones">Casque</string>
+    <string name="radios_kind_speaker">Enceinte</string>
+    <string name="radios_kind_keyboard">Clavier</string>
+    <string name="radios_kind_mouse">Souris</string>
+    <string name="radios_kind_phone">Téléphone</string>
+    <string name="radios_kind_computer">Ordinateur</string>
+    <string name="radios_kind_tv">TV</string>
+    <string name="radios_kind_watch">Montre</string>
+    <string name="radios_kind_other">Appareil</string>
+
+    <string name="radios_bt_primer_title">Laisse Tandem voir les appareils Bluetooth</string>
+    <string name="radios_bt_primer_text">Android appelle ça « Appareils à proximité ». Tandem s’en sert pour lister, associer et connecter manettes et casques ici, jamais pour savoir où tu es.</string>
+    <string name="radios_bt_primer_denied">Android a refusé. Tu peux autoriser « Appareils à proximité » sur la page de Tandem dans les paramètres d’Android.</string>
+    <string name="radios_bt_primer_allow">Autoriser</string>
+    <string name="radios_bt_primer_settings">Ouvrir les paramètres Android</string>
+    <string name="radios_bt_off_title">Le Bluetooth est désactivé</string>
+    <string name="radios_bt_off_text">Active-le pour voir tes manettes et tes casques.</string>
+
+    <string name="radios_bt_bottom_title">Choisis un appareil</string>
+    <string name="radios_bt_bottom_text">Son type, sa batterie et son état s’affichent ici.</string>
+
+    <string name="radios_bt_pairing_toast">Association avec %1$s. Android te demandera peut-être de confirmer un code.</string>
+    <string name="radios_bt_paired">Associé à %1$s</string>
+    <string name="radios_bt_pair_failed">Impossible d’associer %1$s. Est-il toujours en mode association ?</string>
+    <string name="radios_bt_forgot">%1$s oublié</string>
+    <string name="radios_bt_android_connect">Android connecte %1$s lui-même. Choisis-le dans les paramètres Bluetooth.</string>
+    <string name="radios_bt_android_disconnect">Android déconnecte %1$s lui-même. Choisis-le dans les paramètres Bluetooth.</string>
+    <string name="radios_bt_android_forget">Oublie %1$s dans les paramètres Bluetooth d’Android.</string>
+
+    <string name="radios_dbm">%1$d dBm</string>
+    <string name="radios_fact_channel">Canal</string>
+    <string name="radios_try_again">Réessayer</string>
+    <string name="radios_wifi_saved_title">Tes réseaux</string>
+    <string name="radios_wifi_scanned_now">Recherché à l’instant</string>
+    <plurals name="radios_wifi_scanned_seconds">
+        <item quantity="one">Recherché il y a %1$d s</item>
+        <item quantity="other">Recherché il y a %1$d s</item>
+    </plurals>
+    <plurals name="radios_wifi_scanned_minutes">
+        <item quantity="one">Recherché il y a %1$d min</item>
+        <item quantity="other">Recherché il y a %1$d min</item>
+    </plurals>
+    <string name="radios_wifi_scanning">Recherche…</string>
+    <string name="radios_wifi_stale">Android rationne les recherches Wi-Fi : cette liste date un peu. Une toute fraîche arrive d’elle-même.</string>
+    <string name="radios_wifi_hidden">Réseau masqué…</string>
+    <string name="radios_wifi_hidden_text">Tape le nom d’un réseau qui ne s’affiche pas</string>
+    <string name="radios_wifi_hidden_name">Nom du réseau masqué</string>
+    <string name="radios_wifi_hidden_password">Mot de passe de %1$s (vide s’il est ouvert)</string>
+    <string name="radios_wifi_idle_text">Choisis un réseau dans la liste pour t’y connecter.</string>
+    <string name="radios_wifi_wrong_line">Appuie sur A pour le retaper</string>
+    <string name="radios_wifi_failed_line">Appuie sur A pour retenter le coup</string>
+    <string name="radios_bt_pairing_line">Confirme le code si Android le demande</string>
+
+    <string name="radios_search">Rechercher</string>
+    <string name="radios_wifi_search_title">Rechercher un réseau</string>
+    <string name="radios_bt_search_title">Rechercher un appareil</string>
+    <string name="radios_sort_filter">Trier et filtrer</string>
+    <string name="radios_sort_by">Trier par</string>
+    <string name="radios_sort_signal">Signal</string>
+    <string name="radios_sort_name">Nom</string>
+    <string name="radios_saved_first">Tes réseaux d’abord</string>
+    <string name="radios_hide_weak">Masquer les signaux faibles</string>
+    <string name="radios_search_clear">Effacer la recherche</string>
+    <string name="radios_no_match_title">Rien ne correspond à « %1$s »</string>
+    <string name="radios_no_match_text">Vérifie l’orthographe, ou efface la recherche pour tout revoir.</string>
+    <string name="radios_page">Page</string>
+    <plurals name="radios_wifi_hidden_count">
+        <item quantity="one">%1$d réseau proche cache son nom. Tape-le pour le rejoindre</item>
+        <item quantity="other">%1$d réseaux proches cachent leur nom. Tape celui que tu veux rejoindre</item>
+    </plurals>
+</resources>

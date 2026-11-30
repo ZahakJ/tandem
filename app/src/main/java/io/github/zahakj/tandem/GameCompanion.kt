@@ -47,6 +47,8 @@ object GameCompanion {
     const val OFF = "off"
     /** A keyboard and trackpad for the game (ui/DeckPanel.kt): offered for PC games and streams ([DeckGames]). */
     const val DECK = "deck"
+    /** Tandem Monitor drawn in the companion itself, when it can't have its own window (ui/SystemMonitor.kt). */
+    const val MONITOR = "monitor"
 
     /** The modes, id to label (made when read, in the language then). */
     val choices: List<Pair<String, String>> get() = listOf(
@@ -154,6 +156,8 @@ object GameCompanion {
         CompanionRestore.save(ctx, info.takeUnless { Privacy.isHidden(game) })
         launchedHere = true
         open(ctx, info, display.displayId)
+        // The small frame-rate pill over it, when the player wants one (Settings › Tandem Monitor).
+        io.github.zahakj.tandem.monitor.MonitorLink.pill(ctx, true, display.displayId, info.pkg)
     }
 
     /** Starts [CompanionActivity] for [info] on display [displayId]. Without focus: the game keeps the controller. */
@@ -179,6 +183,7 @@ object GameCompanion {
             if (android.os.SystemClock.elapsedRealtime() < keptUntil) return@postDelayed
             current?.get()?.let { if (!it.isFinishing) it.finishQuietly() }
             current = null
+            app?.let { io.github.zahakj.tandem.monitor.MonitorLink.pill(it, false) }
             app?.let {
                 removeLeftover(it)
                 // Nothing to bring back after a restart any more.
@@ -448,7 +453,7 @@ class CompanionActivity : ComponentActivity() {
     private var starts = 0
 
     private fun faceOf(mode: String): String = when (mode) {
-        GameCompanion.TANDEM, GameCompanion.DECK -> mode
+        GameCompanion.TANDEM, GameCompanion.DECK, GameCompanion.MONITOR -> mode
         else -> GameCompanion.ART
     }
 

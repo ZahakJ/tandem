@@ -16,14 +16,20 @@ import java.util.concurrent.Executors
 
 /**
  * A kind of downloaded picture or clip. [dir] is the folder under ROMs/downloaded_media/<system>/ (the layout
- * [io.github.zahakj.tandem.ArtIndex] reads), [maxPx] the longest side it is scaled down to before saving.
+ * [io.github.zahakj.tandem.ArtIndex] reads), [maxPx] the longest side it is scaled down to before saving: the
+ * biggest place it is really drawn, with a little room. The box fills the Spotlight rail's highlighted tile, the
+ * Shelf and zoomed grid tiles (under 700 px on the Thor). A hero fills a whole screen, cropped: 2560 keeps a 3:1
+ * banner (SteamGridDB's 3840 x 1240) within 1.3x of the top screen's 1080 rows at about 8 MB decoded, where the full
+ * 3840 would be twice that in the image cache for every hero on show. Screenshots fill a screen as they are (1920 x
+ * 1080). [oldMaxPx] is what Tandem 0.11 and earlier kept, so art they shrank can be told apart (Find art fetches it
+ * again, [shrunkBefore]).
  */
-enum class MediaKind(val field: String, val dir: String, @StringRes private val labelRes: Int, val maxPx: Int) {
-    Box("box", "icon", R.string.scrape_kind_box, 640),
-    Hero("hero", "hero", R.string.scrape_kind_hero, 1280),
-    Logo("logo", "logo", R.string.scrape_kind_logo, 800),
-    Title("titleScreen", "screenshot_title", R.string.scrape_kind_title, 960),
-    Gameplay("screenshot", "screenshot_gameplay", R.string.scrape_kind_gameplay, 960),
+enum class MediaKind(val field: String, val dir: String, @StringRes private val labelRes: Int, val maxPx: Int, val oldMaxPx: Int = maxPx) {
+    Box("box", "icon", R.string.scrape_kind_box, 1024, 640),
+    Hero("hero", "hero", R.string.scrape_kind_hero, 2560, 1280),
+    Logo("logo", "logo", R.string.scrape_kind_logo, 1200, 800),
+    Title("titleScreen", "screenshot_title", R.string.scrape_kind_title, 1920, 960),
+    Gameplay("screenshot", "screenshot_gameplay", R.string.scrape_kind_gameplay, 1920, 960),
     Video("video", "videos", R.string.scrape_kind_video, 0),
 
     /**
@@ -33,6 +39,16 @@ enum class MediaKind(val field: String, val dir: String, @StringRes private val 
      */
     Front("boxFront", "box2dfront", R.string.scrape_kind_front, 900),
     Spine("boxSpine", "box2dside", R.string.scrape_kind_spine, 900);
+
+    /**
+     * True when a saved picture of [w] x [h] px looks shrunk to the older, smaller size ([oldMaxPx]): its longest side
+     * is that size, to the pixel (scaling rounds down). One that small to begin with isn't: asking again would only
+     * bring the same picture back.
+     */
+    fun shrunkBefore(w: Int, h: Int): Boolean {
+        if (maxPx <= oldMaxPx || w <= 0 || h <= 0) return false
+        return maxOf(w, h) in (oldMaxPx - 1)..oldMaxPx
+    }
 
     val label: String get() = Tx.s(labelRes)
 

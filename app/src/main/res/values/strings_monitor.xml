@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tandem Monitor (monitor/, ui/MonitorPanel.kt, ui/SystemMonitor.kt, ui/MonitorSettingsRows.kt). Short: the panel is small. -->
+<resources>
+    <string name="monitor_title">Tandem Monitor</string>
+    <!-- The chip on the bottom screen while a game plays -->
+    <string name="monitor_chip">Monitor</string>
+
+    <!-- The headline. Game fps: new frames the game itself made (Peanuts+ counts them). Display fps: frames that reached the screen -->
+    <string name="monitor_game_fps">Game fps</string>
+    <string name="monitor_display_fps">Display fps</string>
+    <string name="monitor_counted_game">New frames the game made, counted by the game</string>
+    <string name="monitor_counted_display">Frames that really reached the screen</string>
+    <!-- After the big number: %1$s the rate the game aims at -->
+    <string name="monitor_target">of %1$s</string>
+    <!-- %1$s a frame rate: the average of the slowest 1% of frames -->
+    <string name="monitor_low">1%% low %1$s</string>
+    <!-- %1$s milliseconds: the slowest frames (99th percentile) -->
+    <string name="monitor_worst">Worst %1$s ms</string>
+    <!-- Beside Game fps: %1$s what the display showed -->
+    <string name="monitor_display_small">Display %1$s</string>
+    <string name="monitor_hz">%1$d Hz</string>
+    <!-- The mini readout's unit after the number -->
+    <string name="monitor_mini_game">game fps</string>
+    <string name="monitor_mini_display">fps</string>
+
+    <!-- The one-line verdict -->
+    <string name="monitor_verdict">The verdict</string>
+    <string name="monitor_v_no_access">Shizuku is off, so there are no frames to time</string>
+    <string name="monitor_v_waiting">Timing frames…</string>
+    <string name="monitor_v_paused">No new frames: paused, or a still screen</string>
+    <string name="monitor_v_thermal">Thermal throttling</string>
+    <string name="monitor_v_thermal_at">Thermal throttling, GPU at %1$d MHz</string>
+    <string name="monitor_v_memory">Memory pressure</string>
+    <string name="monitor_v_compiling">Building shaders</string>
+    <string name="monitor_v_gpu">GPU-bound</string>
+    <string name="monitor_v_gpu_at">GPU-bound at %1$d MHz</string>
+    <string name="monitor_v_gpu_low">GPU-bound, its clock held at %1$d MHz</string>
+    <string name="monitor_v_cpu_single">CPU-bound (one thread), core %1$d</string>
+    <string name="monitor_v_cpu_all">CPU-bound (all cores)</string>
+    <string name="monitor_v_waits">Behind, with GPU and CPU to spare: it waits</string>
+    <string name="monitor_v_uneven">Uneven pacing</string>
+    <string name="monitor_v_smooth">Smooth</string>
+
+    <!-- The graph and the cards -->
+    <string name="monitor_frame_times">Frame times</string>
+    <!-- %1$s milliseconds (spread of frame times), %2$d percent of frames off the steady beat -->
+    <string name="monitor_judder">Judder %1$s ms · %2$d%% off-beat</string>
+    <string name="monitor_gpu">GPU</string>
+    <string name="monitor_cpu">CPU</string>
+    <string name="monitor_pacing">Pacing</string>
+    <string name="monitor_heat">Heat</string>
+    <string name="monitor_power">Power</string>
+    <string name="monitor_memory">Memory</string>
+    <string name="monitor_mhz">%1$d MHz</string>
+    <string name="monitor_mhz_of">%1$d of %2$d MHz</string>
+    <!-- The GPU's top clocks are cut for heat -->
+    <string name="monitor_gpu_capped">Capped for heat</string>
+    <!-- %1$d core number, %2$d its load, %3$s its clock -->
+    <string name="monitor_core_line">Core %1$d · %2$d%% · %3$s GHz</string>
+    <string name="monitor_core_short">Core %1$d · %2$d%%</string>
+    <string name="monitor_ms">%1$s ms</string>
+    <!-- Frames that stayed on screen longer than the rest -->
+    <string name="monitor_held">Held frames: %1$d</string>
+    <string name="monitor_stutters">Stutters: %1$d</string>
+    <string name="monitor_celsius">%1$s°</string>
+    <string name="monitor_heat_cpu">CPU %1$s°</string>
+    <string name="monitor_heat_gpu">GPU %1$s°</string>
+    <string name="monitor_heat_skin">Shell %1$s°</string>
+    <string name="monitor_heat_battery">Battery %1$s°</string>
+    <string name="monitor_watts">%1$s W</string>
+    <string name="monitor_battery">Battery %1$d%%</string>
+    <string name="monitor_charging">Charging, %1$d%%</string>
+    <string name="monitor_fan">Fan level %1$d</string>
+    <string name="monitor_free">%1$s free</string>
+    <string name="monitor_swap">Swap %1$s used</string>
+    <!-- %1$d percent of the last 10 s some app waited for memory -->
+    <string name="monitor_pressure">Waiting for memory %1$d%%</string>
+
+    <!-- The footer -->
+    <!-- %1$s the app's package name -->
+    <string name="monitor_timing">Timing %1$s</string>
+    <string name="monitor_no_shizuku">Frames, GPU and CPU need Shizuku. Heat, power and memory show without it.</string>
+    <!-- The monitor's own cost: %1$s and %2$s percentages of one CPU core -->
+    <string name="monitor_cost">Monitor cost: Tandem %1$s%%, shell %2$s%% of one core</string>
+    <string name="monitor_last_press">Last middle press: %1$s</string>
+    <string name="monitor_mini">Mini</string>
+    <string name="monitor_close">Close</string>
+
+    <!-- System › Monitor -->
+    <string name="monitor_show_bottom">Show on the bottom screen</string>
+    <string name="monitor_no_overlay">Tandem may not draw over apps yet. Allow it in Android\'s settings, or start Shizuku.</string>
+    <string name="monitor_process_ok">The monitor is up and answers</string>
+    <string name="monitor_process_down">The monitor isn\'t answering: AYN\'s panel takes the button</string>
+    <!-- %1$d a key code -->
+    <string name="monitor_key_learned">Tandem knows the button (key %1$d) and keeps AYN\'s panel shut</string>
+    <string name="monitor_key_unknown">Press the middle button once so Tandem learns it. Until then AYN\'s panel may flash by before Tandem closes it.</string>
+    <!-- %1$s when, %2$s what went wrong -->
+    <string name="monitor_last_crash">Last monitor crash: %1$s, %2$s</string>
+    <string name="monitor_no_crash">The monitor has never crashed</string>
+    <string name="monitor_explain_display">How many frames reached the screen each second, read from Android\'s own display log. No app can count these wrong.</string>
+    <string name="monitor_explain_game">How many new frames the game made. Only the game knows (Peanuts+ tells Tandem): a frame shown twice counts once here.</string>
+    <string name="monitor_explain_pacing">Steady frames matter as much as many. Judder is how much frame times wander; peach bars stayed a different number of refreshes than the rest.</string>
+    <string name="monitor_explain_verdict">What holds the game back, from what was measured: heat first, then memory, the GPU and the CPU, then uneven pacing.</string>
+
+    <!-- Settings › Play & system › Tandem Monitor -->
+    <string name="monitor_sub_help">The middle button, the monitor\'s size and its cards</string>
+    <string name="monitor_middle">Middle button</string>
+    <string name="monitor_middle_help">What the Thor\'s middle button opens. Tandem\'s panel shows on the bottom screen over anything: the frame rate, performance, fan, brightness and volume, and the handheld\'s other switches a step away. Press again to close it, hold to turn the bottom screen off. On a rooted Thor, AYN\'s panel is switched off while Tandem\'s has the button, so it never shows; it comes back the moment you pick it here, or if Tandem\'s panel ever stops answering.</string>
+    <string name="monitor_middle_monitor">Tandem\'s panel</string>
+    <string name="monitor_middle_ayn">AYN\'s panel</string>
+    <string name="monitor_middle_split">Press: Tandem, hold: AYN</string>
+    <string name="monitor_size">Frame rate while playing</string>
+    <string name="monitor_size_help">A small see-through frame-rate pill at the top of the bottom screen while a game plays. The middle button opens the whole monitor.</string>
+    <string name="monitor_show_graph">Frame-time graph</string>
+    <string name="monitor_show_gpu">GPU card</string>
+    <string name="monitor_show_cpu">CPU card</string>
+    <string name="monitor_show_temps">Heat card</string>
+    <string name="monitor_show_power">Power card</string>
+    <string name="monitor_show_memory">Memory card</string>
+    <string name="monitor_card_help">Shows this on the monitor, or leaves it out for a calmer panel.</string>
+    <string name="monitor_show_debug">Monitor\'s own cost</string>
+    <string name="monitor_show_debug_help">A small line with what the monitor itself costs (CPU time of Tandem and its shell, over the last minute) and the middle button\'s last press. For checking, not for every day.</string>
+
+    <!-- Tandem's panel (the middle button). Home, then the sections reached from it -->
+    <string name="monitor_hub_home">Home</string>
+    <string name="monitor_hub_screens">Screens</string>
+    <string name="monitor_hub_apps">Apps</string>
+    <!-- Home: the performance mode (Standard, Performance, High) and the fan, as segmented choices -->
+    <string name="monitor_hub_perf">Performance</string>
+    <string name="monitor_hub_perf_high">High</string>
+    <string name="monitor_hub_fan">Fan</string>
+    <!-- Screens: which are on -->
+    <string name="monitor_hub_screens_both">Both screens</string>
+    <string name="monitor_hub_screens_top">Top only</string>
+    <string name="monitor_hub_screens_bottom">Bottom only</string>
+    <!-- Device: the handheld's other switches, one to a row -->
+    <string name="monitor_hub_refresh">Refresh rate</string>
+    <!-- Which screen the buttons go to: the one you touched last, or always the top or the bottom one -->
+    <string name="monitor_hub_focus">Buttons go to</string>
+    <string name="monitor_hub_focus_touch">Touched screen</string>
+    <string name="monitor_hub_focus_top">Top screen</string>
+    <string name="monitor_hub_focus_bottom">Bottom screen</string>
+    <!-- AYN's controller styles: Xbox (A and B swapped), Standard, or off -->
+    <string name="monitor_hub_style">Controller style</string>
+    <string name="monitor_hub_style_xbox">Xbox</string>
+    <string name="monitor_hub_style_standard">Standard</string>
+    <string name="monitor_hub_style_off">Off</string>
+    <!-- Runs the handheld straight from the charger, without charging the battery -->
+    <string name="monitor_hub_bypass">Direct power</string>
+    <string name="monitor_hub_vibration">Vibration</string>
+    <!-- The lights around the sticks -->
+    <string name="monitor_hub_led">Stick lights</string>
+    <string name="monitor_hub_landscape">Force landscape</string>
+    <!-- Apps -->
+    <string name="monitor_hub_controls">Controls</string>
+    <string name="monitor_hub_live">Live</string>
+    <string name="monitor_hub_cool">Cool</string>
+    <string name="monitor_hub_warm">Warm</string>
+    <string name="monitor_hub_hot">Hot</string>
+    <string name="monitor_hub_on_pace">On pace</string>
+    <string name="monitor_hub_behind">Behind</string>
+    <string name="monitor_hub_target_fps">%1$s fps</string>
+    <string name="monitor_hub_target">target</string>
+    <string name="monitor_hub_low" formatted="false">1% low</string>
+    <string name="monitor_hub_frame">Frame</string>
+    <string name="monitor_hub_run">This run</string>
+    <string name="monitor_hub_storage">Free space</string>
+    <string name="monitor_hub_uptime">Up for</string>
+    <string name="monitor_hub_no_game">Start a game and its frames show here</string>
+    <string name="monitor_hub_top">Top</string>
+    <string name="monitor_hub_bottom">Bottom</string>
+    <string name="monitor_hub_net">%1$s KB/s</string>
+    <string name="monitor_hub_ram_free">Free memory</string>
+    <string name="monitor_hub_fan_pct">fan %1$d%%</string>
+    <string name="monitor_hub_to_tandem">Tandem</string>
+    <string name="monitor_hub_close_game">Close game</string>
+    <string name="monitor_hub_close_game_again">Press again to close %1$s</string>
+    <string name="monitor_hub_stale">last seen</string>
+    <string name="monitor_hub_no_frames">No new frames: paused, or a still screen</string>
+    <string name="monitor_hub_q_clean">Clean memory</string>
+    <string name="monitor_hub_ghz">%1$s GHz</string>
+    <string name="monitor_hub_fan_level">Level %1$d</string>
+    <string name="monitor_hub_clean">Close background apps</string>
+    <string name="monitor_hub_cleaning">Closing apps in the background…</string>
+    <!-- %1$d how many apps were closed, %2$s the memory free now ("3.1 GB") -->
+    <string name="monitor_hub_cleaned">Closed %1$d · %2$s free</string>
+    <string name="monitor_hub_clean_none">Nothing to close · %1$s free</string>
+    <!-- %1$s an app's name -->
+
+    <!-- The notification while the middle button is Tandem's -->
+    <string name="monitor_note_channel">Tandem Monitor</string>
+    <string name="monitor_note_text">Ready for the middle button</string>
+</resources>

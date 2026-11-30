@@ -103,8 +103,13 @@ object ScrapeUi {
         if (Nav.route != Route.Scrape) { if (now) Nav.goNow(Route.Scrape) else Nav.go(Route.Scrape) }
     }
 
-    /** "Scrape this game" from the game menu: runs straight away, with toasts instead of the scrape screen. */
-    fun scrapeOne(game: Game) {
+    /**
+     * Find art on a game's edit screen: scrapes that game straight away, with toasts instead of the scrape screen
+     * (the edit screen's card shows how it goes). Box art, hero and logo are always wanted, whatever the scrape
+     * settings pick, and so are the kinds in [also] (pictures an older Tandem kept smaller, to fetch again at today's
+     * sizes); [name] searches by another name than the game's title. False when it couldn't start.
+     */
+    fun scrapeOne(game: Game, name: String? = null, also: Set<MediaKind> = emptySet()): Boolean {
         when {
             Privacy.isHidden(game) -> Toasts.show(Tx.s(R.string.scrape_hidden_never_sent))
             io.github.zahakj.tandem.NetGate.closed -> Toasts.show(io.github.zahakj.tandem.data.OFFLINE_NOTE)
@@ -112,10 +117,15 @@ object ScrapeUi {
             else -> {
                 val o = Scraper.optionsFromSettings()
                 // The user asked for this game specifically, so refresh what's there (locked fields still stay).
-                val opts = o.copy(mode = ScrapeMode.Refresh, kinds = o.kinds.ifEmpty { setOf(MediaKind.Box) }, replaceLocked = false)
-                start(ScrapeScope.One(game.key), opts) { Toasts.show(Tx.s(R.string.scrape_looking_for, game.title)) }
+                val opts = o.copy(
+                    mode = ScrapeMode.Refresh, kinds = o.kinds + setOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo) + also, replaceLocked = false,
+                    searchName = name?.takeIf { it.isNotBlank() },
+                )
+                start(ScrapeScope.One(game.key), opts) { Toasts.show(Tx.s(R.string.scrape_looking_for, name ?: game.title)) }
+                return true
             }
         }
+        return false
     }
 
     /**
@@ -1011,6 +1021,8 @@ fun ScrapeHost() {
         val one = r.scope as? ScrapeScope.One
         if (one != null) {
             val title = Libraries.games.firstOrNull { it.key == one.key }?.title ?: Tx.s(R.string.scrape_one_that_game)
+            // The edit screen's Find art card keeps saying how it went after the run is put away below.
+            FindArt.record(one.key, r, title)
             Toasts.show(
                 when {
                     r.withArt > 0 && r.withDetails > 0 -> Tx.s(R.string.scrape_one_art_details, title)

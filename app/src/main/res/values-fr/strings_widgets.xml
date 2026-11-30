@@ -16,7 +16,7 @@
 
     <!-- Each kind of widget: its name and one line about it in the gallery. -->
     <string name="widgets_storage">Stockage</string>
-    <string name="widgets_storage_blurb">L’espace libre, les plus gros systèmes et dossiers. A pour remesurer.</string>
+    <string name="widgets_storage_blurb">L’espace libre, les plus gros systèmes et dossiers. A ouvre Système › Stockage.</string>
     <string name="widgets_battery">Batterie</string>
     <string name="widgets_battery_blurb">Charge, température et autonomie. A ouvre les réglages rapides.</string>
     <string name="widgets_clock">Horloge</string>
@@ -42,7 +42,7 @@
     <string name="widgets_upnext">Prochains jeux</string>
     <string name="widgets_upnext_blurb">Ta liste des jeux à lancer bientôt. Y sur un jeu › Ajouter aux prochains jeux.</string>
     <string name="widgets_sysmon">Moniteur système</string>
-    <string name="widgets_sysmon_blurb">Mémoire libre, température du CPU (quand Android la donne) et temps d’activité.</string>
+    <string name="widgets_sysmon_blurb">Mémoire libre, température du CPU (quand Android la donne) et temps d’activité. A ouvre Système › Mémoire.</string>
     <string name="widgets_apps">Raccourcis d’applis</string>
     <string name="widgets_apps_blurb">Les applis de ton dock, en mini-dock.</string>
     <string name="widgets_greeting">Salut de Pip</string>

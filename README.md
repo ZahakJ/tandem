@@ -32,6 +32,9 @@ Home mid-game, pick it again, and you're back where you were, not at the title s
   (with Shizuku), and on a rooted handheld they share one save with Eden Duo.
 - **Looks the way you like.** Eight home layouts you try on live, themes and theme packs, drawn system art or real
   console photos, nine sound packs and three original background grooves (Plaza, Lagoon, Terrace).
+- **Tells you how a game really runs.** [Tandem Monitor](docs/guide/monitor.md) on the bottom screen counts the
+  frames that reach the screen and says what holds a game back. On the Thor it is the middle button's panel, with
+  the handheld's own switches (performance, fan, refresh rate, controller style…) beside it, in place of AYN's.
 - **Meets other Tandems.** Make a character, turn on Bump, and swap a small card over Bluetooth with any Tandem you
   pass. Everyone you meet walks around your [Plaza](docs/guide/plaza.md). Off until you turn it on.
 - **Private.** No ads, no account, no analytics. It goes online only for things you start ([details](#privacy)).
@@ -86,7 +89,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - While you play, the bottom screen shows the game's art and session time, a companion with a clock and quick
   controls, the manual, notes, or stays free for emulators that use it.
 - Switch games in Eden Duo or natively in Peanuts Native, with one save across them (needs root). A game built in
-  both Peanuts apps plays in the official one, and with root its save comes along.
+  both Peanuts apps plays in the official one, and with root its save comes along. Unpacked game folders and games
+  kept only as a Peanuts `.nup` package count as games too; a game you have both ways shows once.
 - Stream PC games with Moonlight; per-game performance and fan modes on AYN handhelds; Do Not Disturb while you play.
 
 **Your library**
@@ -98,7 +102,10 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   time…); collections, favourites and Up next. Multi-disc games are one tile.
 - Search with filters by system, genre, year, rating, status and more.
 - Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB and SteamGridDB (your keys) and
-  HowLongToBeat, scraped in the background.
+  HowLongToBeat, scraped in the background. **Get a key** opens the source's key page in the browser, and a key you
+  copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
+- One edit screen per game: art, details, how it plays, where it lives. **Find art** says what it found, and what to
+  try next when it found nothing ([Editing a game](docs/guide/library.md#editing-a-game)).
 
 **Progress**
 
@@ -122,9 +129,17 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 - Home-screen mode with an apps drawer, a dock and a screensaver.
 - Quick settings (hold Start), a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
-  A/B per controller.
+  A/B per controller. Wi-Fi and Bluetooth show green when connected and grey when not, on the tiles and the status
+  pill on both screens. Hold A on either tile for what's nearby, strongest first, with a search and Sort & filter;
+  join a network or pair a device from the pad.
+- **System** shows what's running and what fills your storage: close apps, browse folders, delete files
+  ([System](docs/guide/system.md)).
+- **Tandem Monitor** on the bottom screen: the frame rate that really reached the screen, judder, 1% lows and a
+  one-line verdict (GPU-bound, thermal throttling, uneven pacing…), with Pip in the corner. On the Thor the middle
+  button opens it over any game, with refresh rate, performance and fan on the page and AYN's other switches,
+  brightness and volume one press away; hold it to turn the bottom screen off. An optional fps pill sits at the top of
+  the bottom screen ([Tandem Monitor](docs/guide/monitor.md)).
 - A tour of what's new after each update, updates in one press, and a bug report without adb.
-
 - Settings on eight tiles with a search, and a small glyph for every row.
 - Light when idle: half a minute after your last press, Tandem stops animating and draws almost nothing.
 
@@ -195,6 +210,8 @@ The [guide index](docs/guide/README.md) lists every page. Good places to start:
 | [Switch games](docs/guide/switch.md) | Eden Duo, Peanuts Native and one save |
 | [Themes](docs/guide/themes.md) | Layouts, packs, art sets, sounds and music |
 | [Bump and the Plaza](docs/guide/plaza.md) | Your character, bumping into other Tandems, privacy |
+| [System](docs/guide/system.md) | Memory and storage: closing apps, cleaning up, deleting files |
+| [Tandem Monitor](docs/guide/monitor.md) | The real frame rate, judder and what holds a game back |
 | [Privacy](docs/guide/privacy.md) · [FAQ](docs/guide/faq.md) | What goes where; common fixes |
 
 ## Building

@@ -34,8 +34,9 @@ import kotlin.math.roundToInt
  * and a mode the user changed themselves mid-game is left as they set it: only values still Tandem's go back.
  *
  * Devices without a `performance_mode` setting aren't AYN devices: the rows hide behind a note and the keys are never
- * written. AYN's custom fan speed (fan mode 4) lives in AYN's own app, so Tandem offers Off to Sport and leaves a
- * custom speed as it finds it.
+ * written. AYN's fan modes are 0 Off, 1 Quiet, 4 Smart, 5 Sport and 6 Custom (read from AYN's own apps; earlier
+ * versions of Tandem saved 2 and 3 for Smart and Sport, which [PerformancePlan.fanOf] reads as 4 and 5). The custom
+ * speed lives in AYN's own app, so Tandem offers Off to Sport and leaves a custom speed as it finds it.
  *
  * [PerformancePlan] is plain, for tests (PerformanceTest).
  */
@@ -55,7 +56,7 @@ data class PerfProfile(val mode: Int? = null, val fan: Int? = null, val hz: Int?
         /** The profile for a game: its own choices ([over], null fields use the default) over the global [base]. */
         fun resolve(over: PerfProfile?, base: PerfProfile): PerfProfile {
             fun pick(o: Int?, b: Int?): Int? = (o ?: b)?.takeIf { it != KEEP }
-            return PerfProfile(pick(over?.mode, base.mode), pick(over?.fan, base.fan), pick(over?.hz, base.hz))
+            return PerfProfile(pick(over?.mode, base.mode), pick(over?.fan, base.fan)?.let(PerformancePlan::fanOf), pick(over?.hz, base.hz))
         }
     }
 }
@@ -87,9 +88,12 @@ interface PerfDevice {
 object PerformancePlan {
     /** AYN's performance modes, each with its name's string. */
     val modes = listOf(0 to R.string.play_perf_standard, 1 to R.string.play_perf_performance, 2 to R.string.play_perf_high)
-    /** The fan modes. 4 (Custom) is AYN's own, with its speed in AYN's app, so it is never offered or written. */
-    val fans = listOf(0 to R.string.play_perf_fan_off, 1 to R.string.play_perf_fan_quiet, 2 to R.string.play_perf_fan_smart, 3 to R.string.play_perf_fan_sport)
-    const val FAN_CUSTOM = 4
+    /** The fan modes, by AYN's values. 6 (Custom) is AYN's own, with its speed in AYN's app, so it is never offered or written. */
+    val fans = listOf(0 to R.string.play_perf_fan_off, 1 to R.string.play_perf_fan_quiet, 4 to R.string.play_perf_fan_smart, 5 to R.string.play_perf_fan_sport)
+    const val FAN_CUSTOM = 6
+
+    /** A fan mode as saved in a profile: Tandem's old values for Smart (2) and Sport (3) are AYN's 4 and 5. */
+    fun fanOf(v: Int): Int = when (v) { 2 -> 4; 3 -> 5; else -> v }
 
     /** An AYN device: the performance mode setting exists. */
     fun isAyn(d: PerfDevice): Boolean = d.mode() != null
@@ -141,7 +145,7 @@ object PerformancePlan {
     }
 
     fun modeName(v: Int): String = modes.firstOrNull { it.first == v }?.let { Tx.s(it.second) } ?: Tx.s(R.string.play_perf_mode_n, v)
-    fun fanName(v: Int): String = fans.firstOrNull { it.first == v }?.let { Tx.s(it.second) } ?: Tx.s(R.string.play_perf_fan_n, v)
+    fun fanName(v: Int): String = fans.firstOrNull { it.first == fanOf(v) }?.let { Tx.s(it.second) } ?: Tx.s(R.string.play_perf_fan_n, v)
     fun hzName(v: Int): String = Tx.s(R.string.play_perf_hz, v)
 
     /** "High performance · Sport · 120 Hz": what [p] sets, or null when it keeps everything. The names can be given (tests). */
@@ -162,7 +166,7 @@ object PerformancePlan {
  * and then goes through Shizuku's shell (`settings put system …`, which the shell user may do), and counts only when
  * the value reads back as written.
  */
-private class AynDevice(private val ctx: Context) : PerfDevice {
+internal class AynDevice(private val ctx: Context) : PerfDevice {
     private val cr = ctx.contentResolver
 
     private fun int(key: String): Int? = try { Settings.System.getInt(cr, key) } catch (e: Settings.SettingNotFoundException) { null } catch (t: Throwable) { null }

@@ -121,4 +121,35 @@
     <string name="whatsnew_0110_steady_title">カーソルがぶれない</string>
     <string name="whatsnew_0110_steady_body">「今週のおすすめ」で段を引き直しても、カーソルはその場に。カーソルが端で切れることもなくなり、文字をおさめるときに落ちる不具合も直しました。</string>
     <string name="whatsnew_0110_steady_short">修正</string>
+
+    <!-- 0.12 -->
+    <string name="whatsnew_0120_tagline">中身まで、まるわかり</string>
+
+    <string name="whatsnew_0120_monitor_title">中央ボタンで Tandem のパネル</string>
+    <string name="whatsnew_0120_monitor_body">どのゲームの上にも Tandem のパネルが開きます。本当に画面に届いたフレーム、ゲームの足を引っぱっているもの、それを見て表情を変える Pip。パフォーマンス、ファン、明るさ、音量もすぐそばに。長押しで下の画面を消せます。</string>
+    <string name="whatsnew_0120_monitor_short">モニター</string>
+
+    <string name="whatsnew_0120_system_title">メモリとストレージ</string>
+    <string name="whatsnew_0120_system_body">システムアプリで、いま動いているアプリと、ストレージを埋めているものがひと目でわかります。いらないものを閉じて、大きなファイルや古いキャッシュを見つけて、空きを作ろう。</string>
+    <string name="whatsnew_0120_system_short">システム</string>
+
+    <string name="whatsnew_0120_radios_title">つながりがひと目で</string>
+    <string name="whatsnew_0120_radios_body">Wi-Fi と Bluetooth は、つながっていれば緑、つながっていなければグレー。タイルで A を長押しすると近くの接続先が出ます。ネットワークは 1 つにつき 1 行、電波の強い順で、検索や並び順と絞り込みも使えます。その場で接続やペアリングができます。</string>
+    <string name="whatsnew_0120_radios_short">Wi-Fi と Bluetooth</string>
+
+    <string name="whatsnew_0120_findart_title">アート探しが、もっと鮮明に</string>
+    <string name="whatsnew_0120_findart_body">ゲームの編集画面は「アートを探す」から。取得元にパッケージ、キービジュアル、ロゴを聞いて、見つかったものを教えてくれます。画像は両方の画面でくっきり見える大きさで届くようになりました。</string>
+    <string name="whatsnew_0120_findart_short">アートを探す</string>
+
+    <string name="whatsnew_0120_keys_title">アートのキーをワンタッチで</string>
+    <string name="whatsnew_0120_keys_body">「キーを取得」で取得元のページがブラウザで開きます。キーをコピーして戻れば、「コピーしたキーを使う」で入力完了。Tandem がすぐに試します。</string>
+    <string name="whatsnew_0120_keys_short">アートのキー</string>
+
+    <string name="whatsnew_0120_switch_title">Switch のパッケージもゲームに</string>
+    <string name="whatsnew_0120_switch_body">Peanuts Native が .nup パッケージとしてだけ持っているゲームも、ライブラリに並んでタイトル ID で起動します。ダンプとパッケージの両方があるゲームは、ひとつだけ表示されます。</string>
+    <string name="whatsnew_0120_switch_short">Switch パッケージ</string>
+
+    <string name="whatsnew_0120_icon_title">Pip のどアップ</string>
+    <string name="whatsnew_0120_icon_body">Tandem のアイコンが新しくなりました。Pip の顔をアップで。ランチャーがどんな形に切り抜いてもぴったりで、テーマアイコンをオンにすればテーマの色になじみます。</string>
+    <string name="whatsnew_0120_icon_short">新しいアイコン</string>
 </resources>

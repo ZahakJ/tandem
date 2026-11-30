@@ -38,7 +38,7 @@ class PassService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, Tx.s(R.string.plaza_note_channel), NotificationManager.IMPORTANCE_MIN))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_launcher)
+        return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(Tx.s(R.string.plaza_note_title)).setContentText(Tx.s(R.string.plaza_note_text))
             .setContentIntent(open).setOngoing(true).build()
     }

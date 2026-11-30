@@ -31,7 +31,7 @@ import kotlin.math.sin
 
 enum class TIcon {
     // Built-in apps
-    Gallery, Journal, Notes, Themes, Stats, Trophy, UpNext, Files, Controller, Gear, Plaza,
+    Gallery, Journal, Notes, Themes, Stats, Trophy, UpNext, Files, Controller, Gear, Plaza, System,
     // Collections
     Heart, Flame, NewBox, Rewind, Sprout, Genres, AllApps, Week,
     // Genres
@@ -189,6 +189,16 @@ fun DrawScope.drawTIcon(icon: TIcon, s: Float, ink: Color, cut: Color) {
         TIcon.Files -> {
             poly(2.5f, 6f, 2.5f, 20f, 21.5f, 20f, 21.5f, 8f, 11.5f, 8f, 9.5f, 5f, 2.5f, 5f)
             punch { rect(6f, 11f, 12f, 1.8f, 0.9f, c = hole); rect(6f, 14.6f, 8f, 1.8f, 0.9f, c = hole) }
+        }
+        TIcon.System -> {
+            // A chip with its pins, a little meter punched into it: what runs and what fills the handheld.
+            for (k in 0 until 3) {
+                val o = 8.2f + k * 3.8f
+                line(o, 2.6f, o, 5.5f); line(o, 18.5f, o, 21.4f); line(2.6f, o, 5.5f, o); line(18.5f, o, 21.4f, o)
+            }
+            rect(5f, 5f, 14f, 14f, 3.2f)
+            if (hole == Color.Transparent) rect(5f, 5f, 14f, 14f, 3.2f, fill = false)
+            punch { rect(8f, 12.5f, 2.2f, 3.5f, 0.8f, c = hole); rect(10.9f, 9.5f, 2.2f, 6.5f, 0.8f, c = hole); rect(13.8f, 11f, 2.2f, 5f, 0.8f, c = hole) }
         }
         TIcon.Gear -> {
             for (k in 0 until 8) rotate(k * 45f, p(12f, 12f)) { rect(10.1f, 1.6f, 3.8f, 5f, 1.2f) }

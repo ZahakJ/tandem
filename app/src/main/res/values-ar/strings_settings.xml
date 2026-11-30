@@ -323,6 +323,8 @@
     <string name="settings_sub_gamenative_help">الألعاب التي نزّلتها في GameNative، من كل المتاجر، مباشرةً في مكتبتك.</string>
     <string name="settings_continue_card">بطاقة «تابِع»</string>
     <string name="settings_continue_card_help">إن لم تكن هناك لعبة تعمل، تبدأ شبكة الأيقونات ببطاقة عريضة لآخر الألعاب التي لعبتها. حدّدها وتنقّل بينها بالزرّين L2 / R2؛ الزر A يشغّل اللعبة والزر Y يفتح خياراتها. الألعاب المخفية لا تظهر عليها أبدًا. وأيّ لعبة تعمل تأخذ البطاقة في كل الأحوال (صفحة الاستئناف).</string>
+    <string name="settings_continue_flip">التنقّل بين الألعاب الأخيرة</string>
+    <string name="settings_continue_flip_help">على بطاقة «تابِع» يتنقّل الزرّان L2 / R2 بين آخر الألعاب التي لعبتها، وتظهر نقاط على البطاقة. عند إيقافه تعرض البطاقة آخر لعبة فقط، ويعمل L2 / R2 عليها كما في بقية الرئيسية: شريط لُعبت مؤخرًا واللوحة الجانبية.</string>
     <string name="settings_sub_sort">الترتيب والأقراص</string>
     <string name="settings_sub_sort_help">ترتيب ظهور الألعاب، وقوائم التشغيل للألعاب ذات الأقراص المتعددة.</string>
     <string name="settings_library_favs_first">المفضّلة أولًا</string>

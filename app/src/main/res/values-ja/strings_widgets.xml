@@ -12,7 +12,7 @@
     <string name="widgets_place_grid">ホームのグリッド</string>
 
     <string name="widgets_storage">ストレージ</string>
-    <string name="widgets_storage_blurb">空き容量、大きい機種やフォルダ。Aで測り直します。</string>
+    <string name="widgets_storage_blurb">空き容量、大きい機種やフォルダ。Aでシステム › ストレージを開きます。</string>
     <string name="widgets_battery">バッテリー</string>
     <string name="widgets_battery_blurb">残量、温度、残り時間。Aでクイック設定を開きます。</string>
     <string name="widgets_clock">時計</string>
@@ -37,7 +37,7 @@
     <string name="widgets_upnext">次に遊ぶ</string>
     <string name="widgets_upnext_blurb">次に遊ぶゲームのリスト。どのゲームでも Y › 「次に遊ぶ」に追加。</string>
     <string name="widgets_sysmon">システムモニター</string>
-    <string name="widgets_sysmon_blurb">空きメモリ、CPU温度（Androidが教えてくれるとき）、稼働時間。</string>
+    <string name="widgets_sysmon_blurb">空きメモリ、CPU温度（Androidが教えてくれるとき）、稼働時間。Aでシステム › メモリを開きます。</string>
     <string name="widgets_apps">アプリのショートカット</string>
     <string name="widgets_apps_blurb">ドックのアプリをミニドックに。</string>
     <string name="widgets_greeting">あいさつ</string>

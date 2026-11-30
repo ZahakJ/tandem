@@ -154,6 +154,7 @@ object SettingsPlan {
         Sub("library/droiddeck", "library", "DroidDeck", R.string.settings_sub_droiddeck, Glyph.Cartridge, R.string.settings_sub_droiddeck_help),
         Sub("library/gamenative", "library", "GameNative", R.string.settings_sub_gamenative, Glyph.Monitor, R.string.settings_sub_gamenative_help),
         Sub("play/perf", "play", "Performance & sleep", R.string.settings_sub_perf, Glyph.MoonBolt, R.string.settings_sub_perf_help),
+        Sub("screens/monitor", "screens", "Tandem Monitor", R.string.monitor_title, Glyph.Monitor, R.string.monitor_sub_help),
         Sub("play/privacy", "play", "Privacy & hidden", R.string.settings_sub_privacy, Glyph.Shield, R.string.settings_sub_privacy_help),
         Sub("play/data", "play", "Your data", R.string.settings_sub_data, Glyph.Save, R.string.settings_sub_data_help),
         Sub("play/updates", "play", "Updates", R.string.settings_updates, Glyph.Update, R.string.whatsnew_sub_help),
@@ -191,7 +192,7 @@ object SettingsPlan {
                     p("Screens", "Keep auto-rotate off"),
             ),
             Group("Other screen", R.string.settings_group_other_screen, grid("Icon grid", "Other screen") + other("Bottom screen", "Style") + p("Widgets", "Bottom screen when idle") + link("screens/art")),
-            Group("While playing", R.string.settings_group_while_playing, p("Screen off", "Bottom screen while playing", "Off after") + p("Systems & launching", "Voice in clips")),
+            Group("While playing", R.string.settings_group_while_playing, p("Screen off", "Bottom screen while playing", "Off after") + p("Systems & launching", "Voice in clips") + link("screens/monitor")),
         ),
         "sound" to listOf(
             Group("Sounds", R.string.settings_group_sounds, p("Sound & music", "UI sounds", "Custom sounds", "Sound volume", "Pip's voice")),
@@ -231,7 +232,7 @@ object SettingsPlan {
         "look/motion" to listOf(
             Group("Motion", R.string.settings_group_motion, p("Motion", "Animation style", "Reduce motion", "Travelling highlight") + p("Motion & home", "Floating titles", "Motion intensity") + p("Icon grid", "Swap animation")),
         ),
-        "home/grid" to listOf(Group("Grid shape", R.string.settings_group_grid_shape, grid("Icon grid", "Rows of icons", "Icon roundness", "Space between icons", "Hero split", "Animated icons") + grid("Extras", "Continue card"))),
+        "home/grid" to listOf(Group("Grid shape", R.string.settings_group_grid_shape, grid("Icon grid", "Rows of icons", "Icon roundness", "Space between icons", "Hero split", "Animated icons") + grid("Extras", "Continue card", "Flip through recent games"))),
         "home/games" to listOf(
             Group("How games show", R.string.settings_group_how_games_show, p("Layout", "Games view", "Grid size", "Card shape", "Shelf look", "Game titles")),
             Group("This week", R.string.week_settings_group, p("This week", "Weekly picks", "Reset suggestions")),
@@ -259,6 +260,12 @@ object SettingsPlan {
                 "Performance & sleep", R.string.settings_group_perf_sleep,
                 // On an AYN device the three rows; elsewhere, or until Tandem may write system settings, the one note.
                 p("Performance while playing", "Performance mode", "Fan mode", "Refresh rate", "Performance profiles") + p("Home & play", "Pause games in sleep"),
+            ),
+        ),
+        "screens/monitor" to listOf(
+            Group(
+                "Tandem Monitor", R.string.monitor_title,
+                p("Tandem Monitor", "Middle button", "Frame rate while playing", "Frame-time graph", "GPU card", "CPU card", "Heat card", "Power card", "Memory card", "Monitor's own cost"),
             ),
         ),
         "play/privacy" to listOf(
@@ -323,7 +330,7 @@ object SettingsPlan {
         "Stage backdrop" to Glyph.Backdrop, "Home rows" to Glyph.Rows, "System tiles" to Glyph.Tiles, "Open folders" to Glyph.FolderOpen,
         "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Screensaver" to Glyph.Screensaver,
         "Rows of icons" to Glyph.GridRows, "Icon roundness" to Glyph.Corners, "Space between icons" to Glyph.Spacing,
-        "Hero split" to Glyph.Split, "Animated icons" to Glyph.AnimIcon, "Continue card" to Glyph.WideCard,
+        "Hero split" to Glyph.Split, "Animated icons" to Glyph.AnimIcon, "Continue card" to Glyph.WideCard, "Flip through recent games" to Glyph.CardFlip,
         "Games view" to Glyph.Views, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Shelf look" to Glyph.Shelf,
         "Game titles" to Glyph.Text, "Weekly picks" to Glyph.Star, "Reset suggestions" to Glyph.Undo,
         "Apps dock" to Glyph.Dock, "Choose dock apps" to Glyph.Checklist, "Dock style" to Glyph.Roller, "Dock on top" to Glyph.DockTop,
@@ -362,6 +369,8 @@ object SettingsPlan {
         "Immersion mode" to Glyph.Fullscreen, "Launch animation" to Glyph.Rocket, "Use Tandem as the Home screen" to Glyph.Home,
         "Performance mode" to Glyph.Bolt, "Fan mode" to Glyph.Fan, "Refresh rate" to Glyph.Hz, "Performance profiles" to Glyph.Sliders,
         "Pause games in sleep" to Glyph.Moon,
+        "Middle button" to Glyph.HomeButton, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
+        "CPU card" to Glyph.Bolt, "Heat card" to Glyph.Fan, "Power card" to Glyph.Battery, "Memory card" to Glyph.Memory, "Monitor's own cost" to Glyph.Bug,
         "Private mode" to Glyph.Shield, "Show hidden games" to Glyph.Eye, "Offline for hidden games" to Glyph.WifiOff, "Private mode PIN" to Glyph.Lock,
         "Back up" to Glyph.Save, "Restore" to Glyph.Restore, "Import my Cocoon setup" to Glyph.Download, "Undo Cocoon import" to Glyph.Undo,
         "Import details" to Glyph.FileIn, "Export play stats" to Glyph.Export,
@@ -476,6 +485,18 @@ private fun continueCardRow(): SettingRow = toggle(
 ) { on -> io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(continueCard = on) } }
     .copy(keywords = "continue card recent recently played last played resume wide first tile l2 r2")
 
+/**
+ * Whether L2 / R2 flip that card through the recent games (`ExtrasSettings.continueFlip`). Off, it shows only the last
+ * game played and L2 / R2 keep their home meaning there: the Recently played strip, the side panel.
+ */
+@Composable
+private fun continueFlipRow(): SettingRow = toggle(
+    Tx.s(R.string.settings_continue_flip), Glyph.CardFlip, Palette.Mint, Tx.s(R.string.settings_continue_flip_help),
+    io.github.zahakj.tandem.data.ExtrasStore.settings.continueFlip,
+    en = "Flip through recent games",
+) { on -> io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(continueFlip = on) } }
+    .copy(keywords = "continue card last played hero flip step through recent games deck dots l2 r2 shoulder triggers")
+
 /** What a subpage's row on its page says it holds, in a few words. */
 private fun subSummary(id: String, rows: List<SettingRow>): String {
     fun row(en: String) = rows.firstOrNull { it.en == en }
@@ -513,8 +534,8 @@ fun settingsCatalog(): List<SettingsCategory> {
         appearanceSections() + listOf(
             librarySettings(onRescan), droidDeckSettings(onRescan), gameNativeSettings(onRescan), gameFoldersSettings(), systemsSettings(), scrapingSettings(), homeSettings(), flairSettings(), orbitSettings(), spotlightHomeSettings(), stageSettings(), widgetsSettings(),
             achievementsSettings(), steamSettings(), discordSettings(), dataSettings(), aboutSettings(), cocoonSetupSettings(), developerSettings(),
-            performanceSettings(), screenOffSettings(), deckSettings(), weekSettings(), passSettings(),
-            SettingSection("Extras", listOf(resumePageRow(), continueCardRow())), // tx-ok: a plan key, never shown (the plan places the row)
+            performanceSettings(), monitorSettings(), screenOffSettings(), deckSettings(), weekSettings(), passSettings(),
+            SettingSection("Extras", listOf(resumePageRow(), continueCardRow(), continueFlipRow())), // tx-ok: a plan key, never shown (the plan places the row)
             languageSettings(),
         ) + controllerSettings(),
     )

@@ -346,6 +346,8 @@
     <string name="settings_sub_gamenative_help">Les jeux téléchargés dans GameNative, de toutes les boutiques, direct dans ta bibliothèque.</string>
     <string name="settings_continue_card">Carte Continuer</string>
     <string name="settings_continue_card_help">Sans jeu lancé, la grille d’icônes commence par une grande carte de tes dernières parties. Place le curseur dessus et L2 / R2 passent de l’une à l’autre ; A lance le jeu, Y ouvre ses options. Les jeux cachés n’y apparaissent jamais. Un jeu lancé prend la carte dans tous les cas (page Reprendre).</string>
+    <string name="settings_continue_flip">Feuilleter les derniers jeux</string>
+    <string name="settings_continue_flip_help">Sur la carte Continuer, L2 / R2 passent d’une de tes dernières parties à l’autre, avec des points sur la carte. Désactivé, la carte ne montre que le dernier jeu, et L2 / R2 y font comme sur le reste de l’accueil : le bandeau Joués récemment et le panneau latéral.</string>
     <string name="settings_sub_sort">Tri et disques</string>
     <string name="settings_sub_sort_help">L’ordre dans lequel les jeux s’affichent, et les playlists des jeux sur plusieurs disques.</string>
     <string name="settings_library_favs_first">Favoris en premier</string>

@@ -376,6 +376,12 @@ private fun Details(selected: Selected, mode: String, spotlight: Boolean, onPill
     } else if (PlazaBottom.active) {
         // The Plaza's highlighted visitor, or your own card while Me is open (PlazaScreen.kt).
         PlazaBottomView()
+    } else if (RadioPanel.open != null) {
+        // The Wi-Fi or Bluetooth list's highlighted network or device (RadioPopups.kt).
+        RadioBottomView()
+    } else if (SystemBottom.active) {
+        // System's highlighted app or file, or the breakdown of its tab (SystemApp.kt).
+        SystemBottomView()
     } else if (mode == "clock") {
         ClockFace()
     } else AnimatedContent(
@@ -450,7 +456,8 @@ private fun ArtDetails(game: Game, resumable: Boolean) {
     var artTop by remember { mutableFloatStateOf(0f) }
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().onPlaced { artTop = it.positionInRoot().y }.spotlightDetailsFade { infoTop - artTop }) {
-            SpotlightArt(game, if (look.spotlightBackdrop == "art") "art" else "blur", look.spotlightMotion)
+            // A picture too small to cover the screen sits at the top, above the logo and the words (ContainedArt).
+            SpotlightArt(game, if (look.spotlightBackdrop == "art") "art" else "blur", look.spotlightMotion, place = Alignment.TopCenter)
         }
         if (resumable) Pill(Tx.s(R.string.screens_running), Palette.Mint, Modifier.align(Alignment.TopEnd).padding(16.dp).darkChip())
         Column(

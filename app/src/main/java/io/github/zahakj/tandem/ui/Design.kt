@@ -145,7 +145,7 @@ val Nunito = FontFamily(nunito(400), nunito(600), nunito(700), nunito(800), nuni
  * Latin game title or file name in an Arabic row would hug the left of its slot while the row runs from the right.
  * Text centred or aligned on purpose says so itself and keeps that. Left to right adds nothing.
  */
-private fun tandemTypography(locales: androidx.compose.ui.text.intl.LocaleList, rtl: Boolean) = Typography().let { t ->
+internal fun tandemTypography(locales: androidx.compose.ui.text.intl.LocaleList, rtl: Boolean) = Typography().let { t ->
     // Japanese breaks a line between phrases (Android 13+), not between any two characters: 「見た目と / 雰囲気」, never
     // 「見た目と雰囲 / 気」. Other languages keep Compose's own breaking.
     val ja = locales.firstOrNull()?.language == "ja"
@@ -368,6 +368,17 @@ val FocusPadding = 12.dp
  * first highlighting it, and a long press highlights it and presses Y. A control acts on the first tap and takes
  * the focus with it. [onLongPress] gives any card its own long press instead (an entry's replaces the Y press).
  */
+/**
+ * The start padding of a highlightable row (a FocusCard, a menu or lift row) in front of its leading icon: the
+ * highlight ring's own thickness (it is drawn inside the card, and the theme sets how thick) plus room to breathe,
+ * so a highlighted row's icon never touches its outline, on any theme. Every row with a leading icon uses it.
+ */
+val rowIconInset: Dp
+    @Composable get() = Themes.live.highlightThickness.coerceAtLeast(2f).dp + RowIconBreathing
+
+/** The room between the highlight ring's inner edge and a row's leading icon. */
+private val RowIconBreathing = 10.dp
+
 @Composable
 fun FocusCard(
     modifier: Modifier = Modifier,

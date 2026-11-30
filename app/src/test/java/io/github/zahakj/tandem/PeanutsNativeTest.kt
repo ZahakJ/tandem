@@ -30,6 +30,59 @@ class PeanutsNativeTest {
         assertNull(PeanutsNative.match(lib, "/s/switch/other.nsp", "Celeste"))
     }
 
+    @Test fun findsAnUnpackedGameByItsFolder() {
+        val e = PeanutsNative.Entry("0100C1F0051B6000", "Splatoon Raiders", "ready", false)
+        val folder = "/storage/emulated/0/ROMs/switch/Splatoon Raiders"
+        // Peanuts lists the dump folder; the same folder spelled through /sdcard, or a folder in it, is the game too.
+        assertEquals(e, PeanutsNative.match(mapOf(folder to e), folder, "Other name"))
+        assertEquals(e, PeanutsNative.match(mapOf("/sdcard/ROMs/switch/Splatoon Raiders" to e), folder, "Other name"))
+        assertEquals(e, PeanutsNative.match(mapOf("$folder/base" to e), folder, "Other name"))
+        assertEquals(e, PeanutsNative.match(mapOf("$folder/" to e), folder, "Other name"))
+        assertNull(PeanutsNative.match(mapOf("$folder 2" to e), folder, "Other name"))
+        assertNull(PeanutsNative.match(mapOf("/sdcardX/ROMs/switch/Splatoon Raiders" to e), "/sdcard/ROMs/switch/Splatoon Raiders", "Other name"))
+    }
+
+    @Test fun aGameGoesToTheAppThatHasBuiltIt() {
+        val path = "/storage/emulated/0/ROMs/switch/Splatoon Raiders"
+        fun row(state: String) = mapOf(path to PeanutsNative.Entry("0100C1F0051B6000", "Splatoon Raiders", state, false))
+        // Only Peanuts Native+ has built it: never the official app, whatever it says of the game.
+        for (official in listOf("not_in_app", "build", "building")) {
+            val libs = mapOf(PeanutsNative.PKG to row(official), PeanutsNative.PLUS to row("ready"))
+            assertEquals(official, PeanutsNative.PLUS, PeanutsNative.appFor(libs, path, "Splatoon Raiders"))
+        }
+        assertEquals(PeanutsNative.PLUS, PeanutsNative.appFor(mapOf(PeanutsNative.PLUS to row("ready")), path, "Splatoon Raiders"))
+        // Built in both: the official app. Built in neither: the one that can build it.
+        assertEquals(PeanutsNative.PKG, PeanutsNative.appFor(mapOf(PeanutsNative.PKG to row("ready"), PeanutsNative.PLUS to row("ready")), path, "x"))
+        assertEquals(PeanutsNative.PLUS, PeanutsNative.appFor(mapOf(PeanutsNative.PKG to row("not_in_app"), PeanutsNative.PLUS to row("build")), path, "x"))
+        assertNull(PeanutsNative.appFor(emptyMap(), path, "Splatoon Raiders"))
+    }
+
+    @Test fun aPackageOnlyGameGoesToTheAppForItsTitleId() {
+        val path = "/storage/emulated/0/ROMs/switch/Comet Racers/Comet Racers.nup"
+        // No row for it: a Switch 2 game goes to Peanuts Native+, any other to the official app.
+        assertEquals(PeanutsNative.PLUS, PeanutsNative.appFor(emptyMap(), path, "Comet Racers", "04001234ABCD0000"))
+        assertEquals(PeanutsNative.PKG, PeanutsNative.appFor(emptyMap(), path, "Comet Racers", "0100EEEE44440000"))
+        // A Switch 2 game listed by the official app still goes to Peanuts Native+.
+        val row = mapOf(path to PeanutsNative.Entry("04001234ABCD0000", "Comet Racers", "ready", false))
+        assertEquals(PeanutsNative.PLUS, PeanutsNative.appFor(mapOf(PeanutsNative.PKG to row), path, "Comet Racers"))
+    }
+
+    @Test fun readsTheTitleIdFromAPackageHeader() {
+        // A superblock (TOC at 0x80, two packages), the TOC's header, then an update and the base.
+        val bytes = java.nio.ByteBuffer.allocate(0x80 + 0x30 + 0x80).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        bytes.put("NUP".toByteArray()).put(1).putShort(0x80).putShort(1).putLong(0x80)
+        bytes.putInt(72, 2)
+        bytes.putLong(0xB0, 0x04001234ABCD0800).put(0xB0 + 0x18, 1)
+        bytes.putLong(0xF0, 0x04001234ABCD0000).put(0xF0 + 0x18, 0)
+        val all = bytes.array()
+        fun at(off: Long, n: Int) = all.copyOfRange(off.toInt(), off.toInt() + n)
+        assertEquals("04001234ABCD0000", NupFiles.titleId(::at))
+        all[3] = 2
+        assertNull(NupFiles.titleId(::at))
+        assertEquals("04001234ABCD0000", NupFiles.workId("04001234abcd0000-work"))
+        assertNull(NupFiles.workId("04001234ABCD0000"))
+    }
+
     @Test fun readsTheAnswerToItsOwnCommand() {
         val text = """{"last_result":{"id":"t1","ok":false,"pending":false,"message":"This version is not one of this app's versions"}}"""
         assertEquals(false to "This version is not one of this app's versions", PeanutsNative.parseAnswer(text, "t1"))

@@ -609,7 +609,7 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
         Row(
             Modifier.fillMaxWidth()
                 .border(2.dp, row.color.copy(alpha = flash.value * 0.9f), RoundedCornerShape(16.dp))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
+                .padding(start = rowIconInset, end = 12.dp, top = 9.dp, bottom = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (row.icon != null) {

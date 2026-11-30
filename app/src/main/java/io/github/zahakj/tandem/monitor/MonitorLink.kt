@@ -1,0 +1,215 @@
+package io.github.zahakj.tandem.monitor
+
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.ServiceConnection
+import android.os.Bundle
+import android.os.IBinder
+import android.os.Message
+import android.os.Messenger
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
+import android.view.KeyEvent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import io.github.zahakj.tandem.Shell
+
+/**
+ * Tandem's side of Tandem Monitor (MonitorService runs in its own process): a binding to it, which keeps it up and
+ * brings it back if its process dies, commands through that binding (they work while Tandem is in the background,
+ * where starting a service wouldn't), and whether it shows now ([shown]), so the companion underneath can stop
+ * drawing.
+ */
+object MonitorLink {
+    var shown by mutableStateOf(false)
+        private set
+    var mini by mutableStateOf(false)
+        private set
+
+    /** Tandem's own copy of the monitor settings, for its Settings rows. */
+    var settings by mutableStateOf(MonitorSettings())
+        private set
+
+    @Volatile private var messenger: Messenger? = null
+    @Volatile private var binder: IBinder? = null
+    private var bound = false
+    private var app: Context? = null
+    private val waiting = ArrayList<Message>()
+
+    private val conn = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            binder = service
+            messenger = service?.let(::Messenger)
+            synchronized(waiting) { waiting.toList().also { waiting.clear() } }.forEach(::deliver)
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            // Its process died: Android starts it again for this binding. Until then it isn't healthy.
+            Log.w(MonitorPrefs.TAG, "Monitor process gone; Android brings it back")
+            binder = null
+            messenger = null
+            shown = false
+            // Until it answers again the button is AYN's (it takes it back itself once it is up).
+            app?.let { a -> Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start() }
+        }
+
+        override fun onBindingDied(name: ComponentName?) {
+            binder = null
+            messenger = null
+            val ctx = app ?: return
+            bound = false
+            runCatching { ctx.unbindService(this) }
+            connect(ctx)
+        }
+    }
+
+    /**
+     * Once, in Tandem's process: the settings, the shown state, and, when the middle button is Tandem's, the panel's
+     * service started in the foreground and bound, so it is up for the first press.
+     */
+    fun init(ctx: Context) {
+        if (app != null) return
+        val a = ctx.applicationContext
+        app = a
+        settings = MonitorPrefs.load(a)
+        ContextCompat.registerReceiver(a, object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                shown = i.getBooleanExtra(MonitorService.X_SHOWN, false)
+                mini = i.getBooleanExtra(MonitorService.X_MINI, false)
+            }
+        }, IntentFilter(MonitorService.ACTION_SHOWN), ContextCompat.RECEIVER_NOT_EXPORTED)
+        // The panel's Tandem button: leave the game for Tandem, the way the companion's Back does.
+        ContextCompat.registerReceiver(a, object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                io.github.zahakj.tandem.GameCompanion.backToTandem(io.github.zahakj.tandem.GameCompanion.current() ?: c)
+            }
+        }, IntentFilter(MonitorService.ACTION_TO_TANDEM), ContextCompat.RECEIVER_NOT_EXPORTED)
+        if (settings.middleMode != MiddleMode.Ayn) {
+            MonitorService.start(a)
+            connect(a)
+        }
+    }
+
+    fun connect(ctx: Context) {
+        if (bound) return
+        val a = ctx.applicationContext
+        app = a
+        bound = runCatching { a.bindService(Intent(a, MonitorService::class.java), conn, Context.BIND_AUTO_CREATE) }.getOrDefault(false)
+        if (!bound) Log.w(MonitorPrefs.TAG, "Monitor service not bound")
+    }
+
+    /** The monitor's process is up and answers: only then is the middle button kept from AYN's panel. */
+    fun healthy(): Boolean = binder?.let { it.isBinderAlive && it.pingBinder() } == true
+
+    private fun send(ctx: Context, what: Int, data: Bundle = Bundle()) {
+        val m = Message.obtain(null, what).apply { this.data = data }
+        if (messenger == null) {
+            synchronized(waiting) { waiting += m }
+            connect(ctx)
+        } else deliver(m)
+    }
+
+    private fun deliver(m: Message) {
+        runCatching { messenger?.send(m) }.onFailure { Log.w(MonitorPrefs.TAG, "Monitor didn't answer", it) }
+    }
+
+    /** Whether Tandem may draw over apps now (the monitor is an overlay window). */
+    fun canShow(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
+
+    /**
+     * Allows drawing over apps through Shizuku (the shell may set the app op); true once it's allowed. Blocking: call
+     * off the main thread.
+     */
+    fun grantOverlay(ctx: Context): Boolean {
+        if (canShow(ctx)) return true
+        Shell.run("appops", "set", ctx.packageName, "SYSTEM_ALERT_WINDOW", "allow")
+        return canShow(ctx)
+    }
+
+    /** Shows the monitor on display [display] (the bottom screen when -1), timing [pkg]'s frames (null: the app in front). */
+    fun show(ctx: Context, display: Int = -1, pkg: String? = null) =
+        send(ctx, MonitorService.MSG_SHOW, Bundle().apply { putInt(MonitorService.X_DISPLAY, display); putString(MonitorService.X_PKG, pkg) })
+
+    fun hide(ctx: Context) = send(ctx, MonitorService.MSG_HIDE)
+
+    /**
+     * A game's companion opened ([on]) on display [display], or closed: the small frame-rate pill comes and goes with
+     * it, when the player turned it on (the monitor checks).
+     */
+    fun pill(ctx: Context, on: Boolean, display: Int = -1, pkg: String? = null) {
+        if (!settings.mini) return
+        send(ctx, MonitorService.MSG_PILL, Bundle().apply { putBoolean(MonitorService.X_SHOWN, on); putInt(MonitorService.X_DISPLAY, display); putString(MonitorService.X_PKG, pkg) })
+    }
+
+    fun toggle(ctx: Context, display: Int = -1, pkg: String? = null) =
+        send(ctx, MonitorService.MSG_TOGGLE, Bundle().apply { putInt(MonitorService.X_DISPLAY, display); putString(MonitorService.X_PKG, pkg) })
+
+    fun update(ctx: Context, change: (MonitorSettings) -> MonitorSettings) {
+        val a = ctx.applicationContext
+        val s = change(MonitorPrefs.load(a))
+        MonitorPrefs.save(a, s)
+        settings = s
+        if (s.middleMode != MiddleMode.Ayn) MonitorService.start(a)
+        // Given back to AYN: its panel at once, whether or not the monitor's process is there to do it.
+        else Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start()
+        if (s.middleMode != MiddleMode.Ayn || bound) send(a, MonitorService.MSG_PREFS)
+    }
+
+    // ---- the middle button, from the accessibility service ----
+
+    private var learned: Int? = null
+    private var learnedRead = 0L
+    private var downAt = -1L
+    /** Until when the middle key goes through untouched (Tandem handing a hold on to AYN's panel). */
+    private var passUntil = 0L
+
+    /**
+     * A key the accessibility service sees (on its key thread). Returns true to keep it. The middle button is kept only
+     * when it is known (learned), the player gave it to the monitor, and the monitor answers; anything else goes on as
+     * if Tandem weren't there.
+     */
+    fun onKey(ctx: Context, e: KeyEvent): Boolean {
+        val now = SystemClock.uptimeMillis()
+        if (now - learnedRead > 10_000) { learned = MonitorPrefs.learnedKey(ctx); learnedRead = now }
+        val code = e.keyCode
+        if (code != learned) {
+            // Unknown keys might be the middle button: the monitor matches them with AYN's broadcast to learn it.
+            if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0 && MiddleLearn.candidate(code) && bound) {
+                send(ctx, MonitorService.MSG_KEY_SEEN, Bundle().apply { putInt(MonitorService.X_CODE, code); putLong(MonitorService.X_AT, now) })
+            }
+            return false
+        }
+        if (now < passUntil) return false
+        val mode = settings.middleMode
+        if (mode == MiddleMode.Ayn || !healthy()) return false
+        when (e.action) {
+            KeyEvent.ACTION_DOWN -> { if (e.repeatCount == 0) downAt = now; return true }
+            KeyEvent.ACTION_UP -> {
+                val held = downAt >= 0 && now - downAt >= HOLD_MS
+                downAt = -1
+                val p = if (held) Press.Hold else Press.Tap
+                if (mode.ours(p)) {
+                    // The panel decides what the press does (open, close, or the screens for a hold).
+                    send(ctx, MonitorService.MSG_PRESS, Bundle().apply {
+                        putBoolean(MonitorService.X_HOLD, held); putLong(MonitorService.X_AT, now)
+                        putString(MonitorService.X_PKG, io.github.zahakj.tandem.GameCompanion.current()?.gamePackage)
+                    })
+                } else {
+                    // A hold for AYN (it turns the bottom screen off): the press is handed on as if it had never been kept.
+                    passUntil = now + 2_000
+                    Thread({ Shell.run("input", "keyevent", "--longpress", code.toString()) }, "tandem-middle-pass").start()
+                }
+                return true
+            }
+        }
+        return true
+    }
+
+    const val HOLD_MS = 500L
+}

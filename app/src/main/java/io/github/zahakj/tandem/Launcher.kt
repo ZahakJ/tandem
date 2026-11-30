@@ -380,13 +380,22 @@ object Shell {
     }
 
     /** Runs one shell command through Shizuku and returns its output, or null when Shizuku isn't available. */
-    fun run(vararg cmd: String): String? {
+    fun run(vararg cmd: String): String? = exec(cmd, cmd.size)
+
+    /**
+     * [run] for a command that carries a secret (a Wi-Fi password) after its first [shown] arguments: a failure is
+     * logged with those only, so the secret never reaches the log. Each argument goes to the process as it is, on
+     * its own: no shell reads them.
+     */
+    fun runSecret(shown: Int, vararg cmd: String): String? = exec(cmd, shown)
+
+    private fun exec(cmd: Array<out String>, shown: Int): String? {
         if (!ready()) return null
         return try {
             // newProcess is private in Shizuku 13, but still the simplest way to run a single command.
             val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
             m.isAccessible = true
-            val p = m.invoke(null, cmd, null, null) as Process
+            val p = m.invoke(null, arrayOf(*cmd), null, null) as Process
             try {
                 val out = p.inputStream.bufferedReader().readText()
                 p.waitFor()
@@ -395,7 +404,7 @@ object Shell {
                 release(p)
             }
         } catch (t: Throwable) {
-            Log.w("Tandem", "Shizuku command failed: ${cmd.joinToString(" ")}", t)
+            Log.w("Tandem", "Shizuku command failed: ${cmd.take(shown).joinToString(" ")}${if (shown < cmd.size) " …" else ""}", t)
             null
         }
     }

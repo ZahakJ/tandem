@@ -258,6 +258,90 @@ class GameFinderTest {
         }
     }
 
+    @Test fun anUnpackedSwitchGameIsOneGameNamedForItsFolder() {
+        file("ROMs/switch/Splatoon Raiders/base/exefs/main"); file("ROMs/switch/Splatoon Raiders/base/exefs/main.npdm")
+        file("ROMs/switch/Splatoon Raiders/base/exefs/rtld"); file("ROMs/switch/Splatoon Raiders/base/romfs/Pack/a.nso")
+        file("ROMs/switch/Splatoon Raiders/updates/65536/exefs/main"); file("ROMs/switch/Splatoon Raiders/updates/65536/romfs/b.nsp")
+        // One version's folder with the whole code at its top; a mod's exefs/ (no sdk) is no game.
+        file("ROMs/switch/Party/Loose Dump/exefs/main"); file("ROMs/switch/Party/Loose Dump/exefs/main.npdm"); file("ROMs/switch/Party/Loose Dump/exefs/sdk")
+        file("ROMs/switch/A Mod/exefs/main"); file("ROMs/switch/A Mod/exefs/main.npdm")
+        file("ROMs/switch/B.nsp")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch")
+        assertEquals(listOf("switch/B.nsp", "switch/Party/Loose Dump", "switch/Splatoon Raiders"), games.map { it.file.relativeTo(File(tmp.root, "ROMs")).path }.sorted())
+        val raiders = games.single { it.file.name == "Splatoon Raiders" }
+        assertTrue(raiders.unpacked)
+        assertEquals("Splatoon Raiders", raiders.fileTitle)
+        assertEquals("Splatoon Raiders", raiders.stem)
+        assertEquals("switch/Splatoon Raiders", raiders.key)
+        assertNull(raiders.group)
+        assertEquals("Party", games.single { it.file.name == "Loose Dump" }.group)
+        // Nothing inside the folder is a game or a folder of games.
+        assertTrue(games.none { it.group == "Splatoon Raiders" || it.group == "base" || it.group == "updates" })
+        assertFalse(games.single { it.file.name == "B.nsp" }.unpacked)
+    }
+
+    @Test fun anUnpackedSwitchGameIsFoundInAMixedFolder() {
+        file("Mixed/Raiders v1.0/base/exefs/main")
+        val g = finder.find(File(tmp.root, "Mixed"), File(tmp.root, "Mixed"), main = false).games.getValue("switch").single()
+        assertTrue(g.unpacked)
+        assertEquals("Raiders v1.0", g.stem)
+        assertEquals("Raiders v1.0", g.fileTitle)
+    }
+
+    @Test fun aPeanutsPackageWithNoDumpIsOneGame() {
+        // Kept only as a package, its build folder beside it: one game named for it, at the folder's own level.
+        file("ROMs/switch/Comet Racers/Comet Racers.nup")
+        file("ROMs/switch/Comet Racers/04001234ABCD0000-work/exefs/main.nso")
+        file("ROMs/switch/Comet Racers/04001234ABCD0000-work/exefs/main"); file("ROMs/switch/Comet Racers/04001234ABCD0000-work/exefs/main.npdm")
+        file("ROMs/switch/Comet Racers/04001234ABCD0000-work/exefs/sdk")
+        // A package beside its dump (Peanuts imported switch/Moss Valley.nsp), and one in the dump's own folder: the dump only.
+        file("ROMs/switch/Moss Valley.nsp"); file("ROMs/switch/Moss Valley/Moss Valley.nup"); file("ROMs/switch/Moss Valley/0100AAAA00000000-work/a.nso")
+        file("ROMs/switch/Party/Tide Pool/Tide Pool.xci"); file("ROMs/switch/Party/Tide Pool/Tide Pool.nup")
+        // A dump that names its title ID, the package elsewhere with the same one: the dump only.
+        file("ROMs/switch/Lantern [0100BBBB11110000][v0].nsp"); file("ROMs/switch/Packages/Lantern Two/Lantern Two.nup")
+        file("ROMs/switch/Packages/Lantern Two/0100BBBB11110000-work/x")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch")
+        assertEquals(
+            listOf("switch/Comet Racers/Comet Racers.nup", "switch/Lantern [0100BBBB11110000][v0].nsp", "switch/Moss Valley.nsp", "switch/Party/Tide Pool/Tide Pool.xci"),
+            games.map { it.file.relativeTo(File(tmp.root, "ROMs")).path }.sorted(),
+        )
+        val comet = games.single { it.nup }
+        assertEquals("Comet Racers", comet.fileTitle)
+        assertEquals("Comet Racers", comet.stem)
+        assertEquals("switch/Comet Racers.nup", comet.key)
+        assertEquals("04001234ABCD0000", comet.titleId)
+        assertNull(comet.group)
+        assertFalse(comet.unpacked)
+    }
+
+    @Test fun aPeanutsPackageIsFoundInAMixedFolder() {
+        file("Mixed/Comet Racers/Comet Racers.nup"); file("Mixed/Comet Racers/04001234ABCD0000-work/a.nso")
+        val g = finder.find(File(tmp.root, "Mixed"), File(tmp.root, "Mixed"), main = false).games.getValue("switch").single()
+        assertTrue(g.nup)
+        assertEquals("Comet Racers", g.fileTitle)
+        assertEquals("04001234ABCD0000", g.titleId)
+    }
+
+    @Test fun aPackageIsTheTwinOfADumpInAnotherRoot() {
+        val sw = platforms.single { it.id == "switch" }
+        val dump = Game(sw, File("/a/switch/Moss Valley.nsp"), "Moss Valley", null)
+        val twin = Game(sw, File("/b/switch/Moss Valley/Moss Valley.nup"), "Moss Valley", null)
+        val tagged = Game(sw, File("/a/switch/Fern [0400CCCC22220000].nsp"), "Fern", null)
+        val byId = Game(sw, File("/b/switch/Fern/Fern.nup"), "Fern", null, titleId = "0400CCCC22220000")
+        val alone = Game(sw, File("/b/switch/Comet/Comet.nup"), "Comet", null, titleId = "0400DDDD33330000")
+        assertEquals(listOf(dump, tagged, alone), GameFinder.withoutPackedTwins(listOf(dump, twin, tagged, alone)))
+        assertEquals(listOf(dump, tagged, alone), GameFinder.withoutPackedTwins(listOf(dump, tagged, byId, alone)))
+        assertEquals(listOf(alone), GameFinder.withoutPackedTwins(listOf(alone)))
+    }
+
+    @Test fun aPackageInCapitalsIsStillTheTwinOfItsDump() {
+        val sw = platforms.single { it.id == "switch" }
+        val dump = Game(sw, File("/a/switch/Lantern Road II.nsp"), "Lantern Road II", null)
+        val twin = Game(sw, File("/a/switch/LANTERN ROAD II/LANTERN ROAD II.nup"), "LANTERN ROAD II", null, titleId = "0100EEEE44440000")
+        val other = Game(sw, File("/a/switch/LANTERN ROAD/LANTERN ROAD.nup"), "LANTERN ROAD", null, titleId = "0100FFFF55550000")
+        assertEquals(listOf(dump, other), GameFinder.withoutPackedTwins(listOf(dump, twin, other)))
+    }
+
     @Test fun updateAndDlcFoldersAreNeverGames() {
         assertTrue(GameFinder.notGames("switch-updates"))
         assertTrue(GameFinder.notGames("DLC"))

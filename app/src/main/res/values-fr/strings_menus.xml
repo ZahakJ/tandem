@@ -40,13 +40,14 @@
     <string name="menus_game_achievements">Succès</string>
     <string name="menus_game_achievements_help">Tous les succès Steam de ce jeu, avec leur rareté.</string>
     <string name="menus_game_achievements_ra_help">Tous les succès RetroAchievements de ce jeu, avec filtres, rareté et indices des joueurs.</string>
-    <string name="menus_game_edit">Modifier les infos</string>
+    <string name="menus_game_edit">Modifier le jeu</string>
+    <string name="menus_game_edit_no_art">Sans visuel</string>
     <!-- Beside Edit details: how many details are locked (kept as the user set them). -->
     <plurals name="menus_game_edit_locked">
         <item quantity="one">%1$d verrouillée</item>
         <item quantity="other">%1$d verrouillées</item>
     </plurals>
-    <string name="menus_game_edit_help">Les infos verrouillées restent telles que tu les as réglées : le scraping et les imports de gamelist n’y touchent pas.</string>
+    <string name="menus_game_edit_help">Ses visuels, ses infos, son émulateur, ses dossiers et le reste, au même endroit. Les infos verrouillées restent telles que tu les as réglées.</string>
     <string name="menus_game_emulator">Émulateur</string>
     <string name="menus_game_emulator_none">Pas installé</string>
     <string name="menus_game_emulator_help">L’émulateur dans lequel ce jeu se lance. A les montre tous ; le premier est celui que choisit le système.</string>
@@ -164,6 +165,10 @@
     <!-- Deletes the last letter. -->
     <string name="menus_keyboard_delete">Effacer</string>
     <string name="menus_keyboard_cancel">Annuler</string>
+    <string name="menus_keyboard_show">Afficher</string>
+    <string name="menus_keyboard_hide">Masquer</string>
+    <string name="menus_keyboard_paste">Coller</string>
+    <string name="menus_keyboard_nothing_copied">Rien à coller pour l’instant</string>
 
     <!-- Play time, short, in pills and stats: "45m", "2h 5m". -->
     <string name="menus_time_short_under">moins d’1 min</string>

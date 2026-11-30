@@ -50,7 +50,7 @@ class ClipService : Service() {
     private fun note(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, Tx.s(R.string.play_clip_channel), NotificationManager.IMPORTANCE_LOW))
-        return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_launcher)
+        return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(Tx.s(R.string.play_clip_recording)).setOngoing(true).build()
     }
 

@@ -82,6 +82,7 @@ object Host {
         GameEditor.close()
         Nav.menuFor = null; Nav.groupMenu = false; Nav.search = false
         Panels.switcher = false; Panels.quick = false; Panels.apps = false; Panels.appMenu = null; Panels.homeExplainer = false
+        RadioPanel.close()
         AppActions.iconFor = null
         WidgetUi.close(); WidgetUi.moving = null
         IconGrid.menu = null; IconGrid.choosingFolder = false; IconGrid.openFolder = null; IconGrid.adding = false; IconGrid.moving = null; IconGrid.selecting = null
@@ -183,6 +184,8 @@ fun HomeHost() {
     GameSwitcher()
     QuickPanel()
     SidePanelHost()
+    // Over either of them: hold A on Wi-Fi or Bluetooth.
+    RadioPopups()
     AppsDrawer()
     AppActionMenu()
     AppIconChooser()

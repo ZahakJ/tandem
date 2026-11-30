@@ -129,6 +129,10 @@ data class Settings(
     val whatsNewSeen: String? = null,
     /** Show What's new by itself on the first start of a new version (Settings › Play & system › Show what's new). */
     val whatsNew: Boolean = true,
+    /** How the quick panel's Wi-Fi list is sorted and filtered (RadioLists.kt), as last chosen in it. */
+    val wifiList: io.github.zahakj.tandem.RadioListPrefs = io.github.zahakj.tandem.RadioListPrefs(),
+    /** The same for the Bluetooth list. */
+    val btList: io.github.zahakj.tandem.RadioListPrefs = io.github.zahakj.tandem.RadioListPrefs(),
 )
 
 /** The settings Battery saver changes, as they were before it went on. */

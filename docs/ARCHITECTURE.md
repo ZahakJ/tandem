@@ -257,6 +257,21 @@ keeps. UI: `ui/ScrapeScreen.kt`, `ui/ArtSetup.kt`, `ui/GameEditor.kt`. See [SCRA
   `ui/QuickJump.kt`, `ui/CocoonSetup.kt` (Import my Cocoon setup, with undo).
 - Built-in apps: `ui/BuiltInApps.kt` (registry, `Route.Tool`), `ui/GalleryApp.kt`, `ui/JournalApp.kt`,
   `ui/FilesApp.kt`, `ui/ControllerTestApp.kt`.
+- System (memory and storage, `tandem:system`): `MemoryMap.kt` and `StorageMap.kt` (pure, tested: meminfo, `ps` and
+  `dumpsys activity lru` into apps and states, what may be closed, storage categories, sorting, `du`/`diskstats`
+  reading, `DeleteRules`), `SystemProbe.kt` (Shizuku reads, the cancellable storage walk, deleting) and
+  `ui/SystemApp.kt`, `ui/SystemMemory.kt`, `ui/SystemStorage.kt` (tabs, lists, bottom-screen details through
+  `SystemBottom`). Opened from the storage and system monitor widgets, Start and search.
+- Tandem Monitor (`monitor/`, docs/guide/monitor.md): `FrameMath.kt` (SurfaceFlinger `--latency` dumps into `FrameLine`,
+  frame-time stats, cadence and judder), `SysMath.kt` (one `grep -H` batch into CPU, GPU, thermal zones, power, memory,
+  PSI, process ticks, Peanuts+' `ctl/frames.json`, layer and focused-app picking) and `Verdict.kt` (the one-line
+  verdict), all pure and tested; `MiddleButton.kt` (AYN's middle-button broadcast, presses, learning its key; tested).
+  `Sampler.kt` samples on its own thread through one persistent Shizuku `sh` (`PersistentShell`) only while a monitor
+  shows. `MonitorService.kt` is the monitor's own process (`:monitor`): an overlay window on the bottom screen, the
+  middle-button receiver, a crash file; `MonitorLink.kt` is Tandem's side (a binding that keeps it up, commands, the
+  shown state the companion goes black under, and the accessibility service's middle-key handling). Settings live in
+  `files/monitor/prefs.json` (`MonitorPrefs.kt`). UI: `ui/MonitorPanel.kt`, `ui/SystemMonitor.kt` (System's Monitor
+  tab, the companion's fallback face), `ui/MonitorSettingsRows.kt`.
 - Notes: Markdown files in `ROMs/notes/<notebook>/` (`data/Notes.kt`: layout, per-game notebooks by their `.game`
   file, attachments and links, the Markdown blocks the editor works on; `data/Sketch.kt`: strokes). `NoteStore.kt`
   (saving in order off the main thread, privacy, drawings flattened to PNG, screenshots through `GameShot.capture`,

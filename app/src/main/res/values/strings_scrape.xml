@@ -330,22 +330,22 @@
     <string name="scrape_guide_lb_2">Games are looked up on this device. It refreshes once a month, when you scrape on Wi-Fi.</string>
     <string name="scrape_guide_lb_sends">Nothing about your games. Pictures come from images.launchbox-app.com.</string>
     <string name="scrape_guide_ss_account">Free account + developer ID</string>
-    <string name="scrape_guide_ss_1">Make a free account at screenscraper.fr.</string>
+    <string name="scrape_guide_ss_1">Press Get a key to open screenscraper.fr, and make a free account there.</string>
     <!-- "Demande d'accès à l'API" is the name of a forum section on the French site: keep it in French. -->
     <string name="scrape_guide_ss_2">Ask for API access on their forum (\"Demande d\'accès à l\'API\") to get a developer ID and password. Tandem can\'t ship one.</string>
-    <string name="scrape_guide_ss_3">Enter both below. Your own login is optional but gives you a bigger daily quota.</string>
+    <string name="scrape_guide_ss_3">Enter both below (R1 pastes on the keyboard). Your own login is optional but gives you a bigger daily quota.</string>
     <string name="scrape_guide_ss_sends">Your login, the developer ID, and each game\'s file name, size, system and checksum.</string>
     <string name="scrape_guide_igdb_account">Free Twitch account</string>
-    <string name="scrape_guide_igdb_1">Sign in at dev.twitch.tv/console/apps (Twitch asks for two-factor sign-in first).</string>
+    <string name="scrape_guide_igdb_1">Press Get a key to open dev.twitch.tv/console/apps and sign in (Twitch asks for two-factor sign-in first).</string>
     <!-- Register Your Application, Application Integration, Confidential, Client ID, New Secret and Client Secret are
          what Twitch's website calls things, in English. -->
     <string name="scrape_guide_igdb_2">Register Your Application: any name, redirect URL http://localhost, category Application Integration, client type Confidential.</string>
-    <string name="scrape_guide_igdb_3">Copy the Client ID, press New Secret, and copy the Client Secret.</string>
+    <string name="scrape_guide_igdb_3">Copy the Client ID and come back: Use the copied key puts it in. Then New Secret, copy, and back again for the Client Secret.</string>
     <string name="scrape_guide_igdb_sends">Your client ID and secret (to Twitch) and each game\'s title.</string>
     <string name="scrape_guide_sgdb_account">Free account</string>
-    <string name="scrape_guide_sgdb_1">Sign in at steamgriddb.com (with your Steam account).</string>
-    <string name="scrape_guide_sgdb_2">Open steamgriddb.com/profile/preferences/api.</string>
-    <string name="scrape_guide_sgdb_3">Generate an API key and enter it below.</string>
+    <string name="scrape_guide_sgdb_1">Press Get a key: steamgriddb.com opens on its API page. Sign in with Steam.</string>
+    <string name="scrape_guide_sgdb_2">Generate an API key and copy it (touch and hold, Copy).</string>
+    <string name="scrape_guide_sgdb_3">Come back to Tandem and press Use the copied key. Or R1 pastes it on the keyboard.</string>
     <string name="scrape_guide_sgdb_sends">Your API key and each game\'s title.</string>
     <string name="scrape_guide_libretro_1">Always ready. Great for classic systems; it has nothing for Switch, Wii U or PC games.</string>
     <string name="scrape_guide_libretro_sends">Picture names made from each game\'s file name or title.</string>
@@ -410,6 +410,16 @@
     <string name="scrape_card_download">Download (%1$d MB)</string>
     <string name="scrape_card_download_again">Download again</string>
     <string name="scrape_card_test">Test</string>
+    <!-- Button: opens the source's key page (steamgriddb.com's API page, Twitch's console) in the browser. Short. -->
+    <string name="scrape_card_get_key">Get a key</string>
+    <!-- Toast when no browser can open the key page: %1$s is the site, "steamgriddb.com". -->
+    <string name="scrape_card_no_browser">No browser here: open %1$s on a phone or computer</string>
+    <!-- Button over the key fields when a key was copied in the browser: %1$s is its first three characters and an
+         ellipsis, "b63…" (never more of it). The _as form names the field it goes in, %2$s: "Client ID". -->
+    <string name="scrape_card_use_copied">Use the copied key (%1$s)</string>
+    <string name="scrape_card_use_copied_as">Use the copied key (%1$s) as %2$s</string>
+    <!-- Shown on the card while a key just entered is tried (one real search of a well-known game). -->
+    <string name="scrape_card_testing_now">Trying your key with a real lookup…</string>
     <!-- One source's card: small labelled boxes. -->
     <string name="scrape_card_gives">Gives</string>
     <!-- What the source gives, as a sentence: %1$s is its line, "Box art (real box scans)… for classic systems." -->

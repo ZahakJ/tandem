@@ -16,7 +16,7 @@
 
     <!-- Each kind of widget: its name and one line about it in the gallery. -->
     <string name="widgets_storage">Storage</string>
-    <string name="widgets_storage_blurb">Free space, the biggest systems and folders. A measures again.</string>
+    <string name="widgets_storage_blurb">Free space, the biggest systems and folders. A opens System › Storage.</string>
     <string name="widgets_battery">Battery</string>
     <string name="widgets_battery_blurb">Charge, temperature and time left. A opens quick settings.</string>
     <string name="widgets_clock">Clock</string>
@@ -42,7 +42,7 @@
     <string name="widgets_upnext">Up next</string>
     <string name="widgets_upnext_blurb">Your list of games to play next. Y on any game › Add to Up next.</string>
     <string name="widgets_sysmon">System monitor</string>
-    <string name="widgets_sysmon_blurb">Free memory, CPU temperature (when Android shares it) and uptime.</string>
+    <string name="widgets_sysmon_blurb">Free memory, CPU temperature (when Android shares it) and uptime. A opens System › Memory.</string>
     <string name="widgets_apps">App shortcuts</string>
     <string name="widgets_apps_blurb">Your dock apps in a mini dock.</string>
     <string name="widgets_greeting">Greeting</string>

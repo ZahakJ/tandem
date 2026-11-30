@@ -11,7 +11,7 @@
     <string name="widgets_place_grid">主页网格</string>
 
     <string name="widgets_storage">存储空间</string>
-    <string name="widgets_storage_blurb">可用空间、占用最大的平台和文件夹。按 A 重新计算。</string>
+    <string name="widgets_storage_blurb">可用空间、占用最大的平台和文件夹。按 A 打开 系统 › 存储。</string>
     <string name="widgets_battery">电池</string>
     <string name="widgets_battery_blurb">电量、温度和剩余时间。按 A 打开快速设置。</string>
     <string name="widgets_clock">时钟</string>
@@ -36,7 +36,7 @@
     <string name="widgets_upnext">接下来玩</string>
     <string name="widgets_upnext_blurb">你接下来要玩的游戏清单。在任意游戏上按 Y › 加入“接下来玩”。</string>
     <string name="widgets_sysmon">系统监视器</string>
-    <string name="widgets_sysmon_blurb">可用内存、CPU 温度（Android 提供时）和运行时长。</string>
+    <string name="widgets_sysmon_blurb">可用内存、CPU 温度（Android 提供时）和运行时长。按 A 打开 系统 › 内存。</string>
     <string name="widgets_apps">应用快捷方式</string>
     <string name="widgets_apps_blurb">把程序坞里的应用放进一个迷你程序坞。</string>
     <string name="widgets_greeting">问候</string>

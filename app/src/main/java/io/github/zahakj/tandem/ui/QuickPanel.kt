@@ -12,6 +12,9 @@ import android.os.StatFs
 import android.provider.Settings
 import android.text.format.Formatter
 import io.github.zahakj.tandem.DiscordPresence
+import io.github.zahakj.tandem.RadioLinks
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -42,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -239,10 +243,25 @@ fun androidx.compose.foundation.layout.ColumnScope.QuickControls(key: String, na
         )
         val private = io.github.zahakj.tandem.Privacy.enabled
         val tiles = buildList {
-            add(QuickTile("wifi", Tx.s(R.string.panels_quick_wifi), QuickIcon.Wifi, Palette.Sky, wifi, onOff(wifi)) {
+            // Held, the radio tiles list what there is to connect to (RadioPopups.kt).
+            // On and connected (the network's or the device's name), on with nothing connected, or off: three looks.
+            val wifiLinked = wifi && RadioLinks.wifiLinked
+            val wifiSays = when {
+                !wifi -> onOff(false)
+                wifiLinked -> RadioLinks.wifiName ?: Tx.s(R.string.radios_connected)
+                else -> Tx.s(R.string.radios_wifi_not_connected)
+            }
+            add(QuickTile("wifi", Tx.s(R.string.panels_quick_wifi), QuickIcon.Wifi, Palette.Sky, wifi, wifiSays, linked = wifiLinked, onHold = { RadioPanel.showHeld(RadioPanel.Kind.Wifi) }) {
                 if (shizuku) io { SystemControls.setWifi(!wifi) } else { Panels.close(); SystemControls.open(ctx, Settings.Panel.ACTION_WIFI) }
             })
-            add(QuickTile("bt", Tx.s(R.string.panels_quick_bluetooth), QuickIcon.Bluetooth, Palette.Lavender, bt, onOff(bt)) {
+            val devices = if (bt) RadioLinks.btLinks else emptyList()
+            val btSays = when {
+                !bt -> onOff(false)
+                devices.size == 1 -> devices.single().name
+                devices.isNotEmpty() -> Tx.p(R.plurals.radios_bt_connected_count, devices.size)
+                else -> Tx.s(R.string.radios_bt_none_connected)
+            }
+            add(QuickTile("bt", Tx.s(R.string.panels_quick_bluetooth), QuickIcon.Bluetooth, Palette.Lavender, bt, btSays, linked = devices.isNotEmpty(), onHold = { RadioPanel.showHeld(RadioPanel.Kind.Bluetooth) }) {
                 if (shizuku) io { SystemControls.setBluetooth(!bt) } else { Panels.close(); SystemControls.open(ctx, Settings.ACTION_BLUETOOTH_SETTINGS) }
             })
             add(QuickTile("plane", Tx.s(R.string.panels_quick_airplane), QuickIcon.Plane, Palette.Peach, plane, onOff(plane)) {
@@ -286,15 +305,82 @@ fun androidx.compose.foundation.layout.ColumnScope.QuickControls(key: String, na
         Text(
             Tx.s(R.string.panels_quick_shizuku_note),
             Modifier.padding(top = 8.dp, start = 4.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+    }
+    // The way to the lists, said once where there's room for it.
+    if (!narrow) {
+        Text(
+            Tx.s(R.string.radios_quick_hold_hint),
+            Modifier.padding(top = if (shizuku) 8.dp else 2.dp, start = 4.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
-/** One quick tile: [on] is null for a tile that does something rather than switches something. */
+/**
+ * One quick tile: [on] is null for a tile that does something rather than switches something. [onHold] is what
+ * holding A on it (or pressing and holding it) opens, for the tiles that have more behind them.
+ */
 private class QuickTile(
     val id: String, val label: String, val icon: QuickIcon, val color: Color, val on: Boolean?, val value: String,
-    val onClick: () -> Unit,
-)
+    /** For a radio: connected to something. Null for a tile that has no such thing. */
+    val linked: Boolean? = null,
+    val onHold: (() -> Unit)? = null, val onClick: () -> Unit,
+) {
+    /** The strongest look (washed, a filled disc): on, and for a radio connected too. */
+    val lit: Boolean get() = on == true && linked != false
+
+    /** A radio that is on with nothing connected: outlined in its colour, not washed. */
+    val idle: Boolean get() = on == true && linked == false
+}
+
+/** How long A is held on a tile before its [QuickTile.onHold] opens: past a press, well short of a wait. */
+internal const val TILE_HOLD_MS = 450L
+
+/**
+ * A held on a tile runs [onHold] once [TILE_HOLD_MS] has passed, and the release that follows is used up, so the tile's
+ * own A (a switch) doesn't also happen. A quick press goes on to the tile as usual. [progress] follows the hold
+ * (0..1) for the ring drawn around the tile's icon.
+ */
+@Composable
+private fun Modifier.holdForMore(onHold: (() -> Unit)?, progress: androidx.compose.animation.core.Animatable<Float, *>): Modifier {
+    if (onHold == null) return this
+    val scope = rememberCoroutineScope()
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val action = androidx.compose.runtime.rememberUpdatedState(onHold)
+    val state = remember { object { var job: kotlinx.coroutines.Job? = null; var fired = false } }
+    return onFocusChanged { if (!it.isFocused) { state.job?.cancel(); state.job = null; scope.launch { progress.snapTo(0f) } } }
+        .onPreviewKeyEvent { e ->
+            val select = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.ButtonA
+            if (!select) return@onPreviewKeyEvent false
+            when (e.type) {
+                KeyEventType.KeyDown -> {
+                    if (e.nativeKeyEvent.repeatCount == 0) {
+                        state.fired = false
+                        state.job?.cancel()
+                        state.job = scope.launch {
+                            launch { progress.snapTo(0f); progress.animateTo(1f, androidx.compose.animation.core.tween(TILE_HOLD_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing)) }
+                            delay(TILE_HOLD_MS)
+                            state.fired = true
+                            Touch.buzz(haptic)
+                            progress.snapTo(0f)
+                            action.value()
+                        }
+                    }
+                    // Repeats of a held A mean nothing to the tile.
+                    state.fired || e.nativeKeyEvent.repeatCount > 0
+                }
+                KeyEventType.KeyUp -> {
+                    state.job?.cancel(); state.job = null
+                    scope.launch { progress.snapTo(0f) }
+                    // After the hold, the release is the hold's: the tile doesn't switch too.
+                    state.fired.also { state.fired = false }
+                }
+                else -> false
+            }
+        }
+}
 
 /**
  * The tiles in rows as even as they can be, up to four to a row (seven make four and three, nine three threes), every
@@ -328,28 +414,43 @@ private fun TileGrid(tiles: List<QuickTile>, key: String, narrow: Boolean, gap: 
  */
 @Composable
 private fun QuickTileCard(tile: QuickTile, modifier: Modifier, small: Boolean) {
-    val on = tile.on == true
+    val on = tile.lit
     val color = tile.color
     val name = MaterialTheme.typography.let { if (small) it.labelMedium else it.titleSmall }
         .copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.SemiBold)
     val valueStyle = MaterialTheme.typography.let { if (small) it.labelSmall else it.labelMedium }
-    val valueColor = if (on) Palette.Text else Palette.Muted
-    FocusCard(modifier.height(if (small) 74.dp else 64.dp), glow = color, shape = RoundedCornerShape(18.dp), onClick = tile.onClick) {
+    val valueColor = when { on -> Palette.Text; tile.idle -> Palette.readable(color); else -> Palette.Muted }
+    // A radio that is off is dimmed, so off, on and connected read apart at a glance.
+    val dim = tile.linked != null && tile.on == false
+    val held = remember { androidx.compose.animation.core.Animatable(0f) }
+    FocusCard(
+        modifier.height(if (small) 74.dp else 64.dp).holdForMore(tile.onHold, held), glow = color, shape = RoundedCornerShape(18.dp),
+        onLongPress = tile.onHold, onClick = tile.onClick,
+    ) {
         // Off tiles get a faint wash of the text colour: on a light theme the bare card matches the panel behind it.
-        Box(Modifier.fillMaxSize().background(if (on) color.copy(alpha = 0.3f) else Palette.Text.copy(alpha = 0.06f)))
+        Box(
+            Modifier.fillMaxSize().background(
+                when {
+                    on -> color.copy(alpha = 0.3f)
+                    tile.idle -> color.copy(alpha = 0.08f)
+                    dim -> Palette.Text.copy(alpha = 0.03f)
+                    else -> Palette.Text.copy(alpha = 0.06f)
+                },
+            ).then(if (tile.idle) Modifier.border(1.5.dp, color.copy(alpha = 0.45f), RoundedCornerShape(18.dp)) else Modifier),
+        )
         if (small) {
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 6.dp),
+                Modifier.fillMaxSize().padding(horizontal = 5.dp, vertical = 6.dp).graphicsLayer { if (dim) alpha = 0.6f },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
             ) {
-                IconChip(tile, 28.dp)
+                IconChip(tile, 28.dp, held)
                 Spacer(Modifier.height(4.dp))
                 ShrinkText(tile.label, name, maxLines = 1, minScale = 0.66f, color = Palette.Text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 FitText(tile.value, valueStyle, color = valueColor)
             }
         } else {
-            Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconChip(tile, 34.dp)
+            Row(Modifier.fillMaxSize().padding(horizontal = 10.dp).graphicsLayer { if (dim) alpha = 0.6f }, verticalAlignment = Alignment.CenterVertically) {
+                IconChip(tile, 34.dp, held)
                 Spacer(Modifier.width(9.dp))
                 Column(Modifier.weight(1f)) {
                     // A long name (« Économiseur de batterie ») takes a second line before it shrinks.
@@ -366,21 +467,58 @@ private fun QuickTileCard(tile: QuickTile, modifier: Modifier, small: Boolean) {
  * (Screensaver, Android) keeps a soft tint of its colour, neither on nor off.
  */
 @Composable
-private fun IconChip(tile: QuickTile, size: Dp) {
-    val ink = when (tile.on) {
-        true -> if (tile.color.luminance() > 0.45f) Color(0xFF17141F) else Color.White
-        false -> Palette.Text
-        null -> tile.color
+private fun IconChip(tile: QuickTile, size: Dp, held: androidx.compose.animation.core.Animatable<Float, *>) {
+    // A held A fills a ring around the chip towards the list opening (drawn only while it's held a little).
+    val ring = Modifier.drawWithContent {
+        drawContent()
+        val p = held.value
+        if (p > 0.15f) {
+            val w = 2.4.dp.toPx()
+            val inset = -w * 1.6f
+            drawArc(
+                tile.color, -90f, 360f * p, false, Offset(inset, inset), Size(this.size.width - inset * 2, this.size.height - inset * 2),
+                style = Stroke(w, cap = StrokeCap.Round),
+            )
+        }
     }
-    val chip = Modifier.size(size).clip(RoundedCornerShape(50))
-    Box(
-        when (tile.on) {
-            true -> chip.background(tile.color)
-            false -> chip.border(1.5.dp, Palette.Muted.copy(alpha = 0.55f), RoundedCornerShape(50))
-            null -> chip.background(tile.color.copy(alpha = 0.16f))
-        },
-        contentAlignment = Alignment.Center,
-    ) { Box(Modifier.size(size * 0.6f)) { tile.icon.Draw(ink) } }
+    val ink = when {
+        tile.lit -> if (tile.color.luminance() > 0.45f) Color(0xFF17141F) else Color.White
+        tile.idle -> Palette.readable(tile.color)
+        tile.on == false -> Palette.Text
+        else -> tile.color
+    }
+    val chip = ring.size(size).clip(RoundedCornerShape(50))
+    Box {
+        Box(
+            when {
+                tile.lit -> chip.background(tile.color)
+                tile.idle -> chip.border(1.5.dp, tile.color, RoundedCornerShape(50))
+                tile.on == false -> chip.border(1.5.dp, Palette.Muted.copy(alpha = 0.55f), RoundedCornerShape(50))
+                else -> chip.background(tile.color.copy(alpha = 0.16f))
+            },
+            contentAlignment = Alignment.Center,
+        ) { Box(Modifier.size(size * 0.6f)) { tile.icon.Draw(ink) } }
+        // Connected: a small check badge at the chip's corner.
+        if (tile.lit && tile.linked == true) LinkBadge(Modifier.align(Alignment.BottomEnd).offset(x = 3.dp, y = 2.dp).size(size * 0.44f))
+    }
+}
+
+/** A mint disc with a check, ringed in the card's colour: connected. */
+@Composable
+internal fun LinkBadge(modifier: Modifier) {
+    val ring = Palette.Card
+    val fill = Palette.Mint
+    val tick = if (fill.luminance() > 0.45f) Color(0xFF17141F) else Color.White
+    Canvas(modifier) {
+        val r = size.minDimension / 2
+        drawCircle(ring, r)
+        drawCircle(fill, r * 0.78f)
+        val u = size.minDimension
+        val path = Path().apply {
+            moveTo(u * 0.3f, u * 0.52f); lineTo(u * 0.44f, u * 0.65f); lineTo(u * 0.7f, u * 0.37f)
+        }
+        drawPath(path, tick, style = Stroke(u * 0.11f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
 }
 
 /** The battery pill's words: "87%", with a bolt while charging. */

@@ -20,22 +20,22 @@ class PerformanceTest {
         override fun supportedHz() = rates
     }
 
-    private val high = PerfProfile(mode = 2, fan = 3, hz = 120)
+    private val high = PerfProfile(mode = 2, fan = 5, hz = 120)
 
     @Test fun appliesTheProfileAndPutsEverythingBack() {
-        val d = Fake(mode = 0, fan = 2, hz = 60)
+        val d = Fake(mode = 0, fan = 4, hz = 60)
         val c = PerformancePlan.begin(PerfChanges(), high, d)
-        assertEquals(PerfChanges(PerfChange(0, 2), PerfChange(2, 3), PerfChange(60, 120), wanted = high), c)
-        assertEquals(listOf("mode 2", "fan 3", "hz 120"), d.log)
+        assertEquals(PerfChanges(PerfChange(0, 2), PerfChange(4, 5), PerfChange(60, 120), wanted = high), c)
+        assertEquals(listOf("mode 2", "fan 5", "hz 120"), d.log)
         val left = PerformancePlan.end(c, d)
         assertFalse(left.any)
         assertNull(left.wanted)
-        assertEquals(0, d.mode); assertEquals(2, d.fan); assertEquals(60, d.hz)
-        assertEquals(listOf("mode 2", "fan 3", "hz 120", "mode 0", "fan 2", "hz 60"), d.log)
+        assertEquals(0, d.mode); assertEquals(4, d.fan); assertEquals(60, d.hz)
+        assertEquals(listOf("mode 2", "fan 5", "hz 120", "mode 0", "fan 4", "hz 60"), d.log)
     }
 
     @Test fun keepLeavesThatModeAlone() {
-        val d = Fake(mode = 0, fan = 2, hz = 60)
+        val d = Fake(mode = 0, fan = 4, hz = 60)
         val c = PerformancePlan.begin(PerfChanges(), PerfProfile(mode = 1), d)
         assertEquals(PerfChanges(mode = PerfChange(0, 1), wanted = PerfProfile(mode = 1)), c)
         assertEquals(listOf("mode 1"), d.log)
@@ -47,7 +47,7 @@ class PerformanceTest {
     }
 
     @Test fun aValueAlreadyAsWantedIsNotWrittenDown() {
-        val d = Fake(mode = 2, fan = 3, hz = 120)
+        val d = Fake(mode = 2, fan = 5, hz = 120)
         val c = PerformancePlan.begin(PerfChanges(), high, d)
         assertFalse(c.any)
         assertEquals(high, c.wanted)
@@ -58,7 +58,7 @@ class PerformanceTest {
     }
 
     @Test fun aModeTheUserChangedMidGameStaysTheirs() {
-        val d = Fake(mode = 0, fan = 2, hz = 60)
+        val d = Fake(mode = 0, fan = 4, hz = 60)
         val c = PerformancePlan.begin(PerfChanges(), high, d)
         // Mid-game, AYN's control centre: performance back to Standard, fan to Quiet.
         d.mode = 0; d.fan = 1
@@ -70,7 +70,7 @@ class PerformanceTest {
     }
 
     @Test fun notAnAynDeviceNeverWrites() {
-        val d = Fake(mode = null, fan = 2, hz = 60)
+        val d = Fake(mode = null, fan = 4, hz = 60)
         assertFalse(PerformancePlan.isAyn(d))
         val c = PerformancePlan.begin(PerfChanges(), high, d)
         assertEquals(PerfChanges(), c)
@@ -108,13 +108,22 @@ class PerformanceTest {
 
     @Test fun aSecondGameKeepsTheOriginalToPutBack() {
         // The first game's restore failed: the device still has its profile. The next game wants another one.
-        val d = Fake(mode = 2, fan = 3, hz = 120)
-        val had = PerfChanges(PerfChange(0, 2), PerfChange(2, 3), PerfChange(60, 120))
-        val c = PerformancePlan.begin(had, PerfProfile(mode = 1, fan = 3), d)
-        assertEquals(PerfChanges(PerfChange(0, 1), PerfChange(2, 3), PerfChange(60, 120), wanted = PerfProfile(mode = 1, fan = 3)), c)
+        val d = Fake(mode = 2, fan = 5, hz = 120)
+        val had = PerfChanges(PerfChange(0, 2), PerfChange(4, 5), PerfChange(60, 120))
+        val c = PerformancePlan.begin(had, PerfProfile(mode = 1, fan = 5), d)
+        assertEquals(PerfChanges(PerfChange(0, 1), PerfChange(4, 5), PerfChange(60, 120), wanted = PerfProfile(mode = 1, fan = 5)), c)
         assertEquals(listOf("mode 1"), d.log)
         assertFalse(PerformancePlan.end(c, d).any)
-        assertEquals(0, d.mode); assertEquals(2, d.fan); assertEquals(60, d.hz)
+        assertEquals(0, d.mode); assertEquals(4, d.fan); assertEquals(60, d.hz)
+    }
+
+    @Test fun fanModesAreAynsOwnValues() {
+        // AYN's apps: 0 Off, 1 Quiet, 4 Smart, 5 Sport, 6 Custom.
+        assertEquals(listOf(0, 1, 4, 5), PerformancePlan.fans.map { it.first })
+        assertEquals(6, PerformancePlan.FAN_CUSTOM)
+        // A profile saved by an earlier Tandem (2 Smart, 3 Sport) plays with AYN's values.
+        assertEquals(PerfProfile(fan = 4), PerfProfile.resolve(PerfProfile(fan = 2), PerfProfile()))
+        assertEquals(PerfProfile(fan = 5), PerfProfile.resolve(null, PerfProfile(fan = 3)))
     }
 
     @Test fun aGamesOwnChoicesGoOverTheDefault() {
@@ -129,7 +138,7 @@ class PerformanceTest {
     // The names come from the string resources; stand-ins show what is named, in which order.
     @Test fun theLabelNamesWhatIsSet() {
         fun label(p: PerfProfile?) = PerformancePlan.label(p, { "mode $it" }, { "fan $it" }, { "$it Hz" })
-        assertEquals("mode 2 · fan 3 · 120 Hz", label(high))
+        assertEquals("mode 2 · fan 5 · 120 Hz", label(high))
         assertEquals("mode 0 · fan 0", label(PerfProfile(mode = 0, fan = 0)))
         assertEquals("60 Hz", label(PerfProfile(hz = 60)))
         assertNull(label(null))

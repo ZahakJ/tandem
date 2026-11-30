@@ -84,6 +84,10 @@ object TileEditor {
     internal var chosen = false
 
     fun open(key: String, folder: String?) {
+        // A game's tile opens the game's own edit screen, which keeps the tile's shape and places (GameEdit.kt).
+        if (key.startsWith("game:")) io.github.zahakj.tandem.Libraries.byKey(key.removePrefix("game:"))?.let { g ->
+            GameEditor.edit(g, TileMenuTarget(key, folder)); return
+        }
         IconGrid.choosingFolder = false
         IconGrid.folderPage = null
         ActionMenu.choosing = null
@@ -179,7 +183,7 @@ private fun sectionsFor(item: GridItem, spec: MenuSpec?): Map<EditSection, List<
  * Look: the artwork studio's parts (designable tiles: folders, systems, collections, genres), each with a small picture
  * of what it is now, the shape and the corners (every tile), each changed in place where it can be and shown at once.
  */
-private fun lookRows(item: GridItem): List<MenuAction> {
+internal fun lookRows(item: GridItem): List<MenuAction> {
     if (item.kind == TileKind.Widget || item.kind == TileKind.Now) return emptyList()
     val key = item.key
     val designable = FolderLooks.designable(item)

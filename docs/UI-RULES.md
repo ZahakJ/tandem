@@ -138,11 +138,16 @@ Each interaction makes one cue from `Sounds` (ui/Sound.kt), never two:
 | A popup, menu or panel opens / closes | `menuOpen` / `menuClose` | `SoundCues`, from `Nav.overlayOpen` and `Layers.count`; never call them by hand |
 | On / off, hide / unhide, unfavourite | `toggle(on)` | the action |
 | Favourite | `favorite` | the action |
-| Hold to confirm | `holdRise`, then `confirm` | `HoldState` |
+| Hold to confirm | `holdRise`, then `confirm` and `Feel.confirm` | `HoldState` |
+| Close a running game (the confirming press) | `closeCue` (`confirm` + `Feel.confirm`) on the press, the done toast `quiet` | `closeRunning` |
 | Something saved or finished | `confirm` | the action |
 | Undo | `undo` | `Undo.offer`, `GridUndoUi.undo` |
 | Refused, failed | `error` | the action |
 | Toast | `toast` (skipped right after a richer cue) | `SoundCues` |
+
+A cue plays on the press's own frame, never after the work it starts (a Shizuku call, IO, an animation): the toast
+that reports the result later is `quiet`. Debug cue timing with `adb shell setprop log.tag.TandemSfx DEBUG` (or the
+frame overlay): each play logs whether its sample was ready and its latency.
 
 ## Focus after a change
 

@@ -211,7 +211,7 @@ class WeekBoardShot {
         settle()
         val frames = ArrayList<Pair<String, Bitmap>>()
         frames += "before" to grab()
-        ThisWeek.reroll(row.slot)
+        ThisWeek.reroll(row.slot) {}
         var t = 0
         for (at in listOf(16, 64, 112, 160, 224, 320, 480, 1000, 2500)) {
             rule.mainClock.advanceTimeBy((at - t).toLong()); t = at

@@ -31,9 +31,12 @@ import androidx.compose.ui.unit.dp
 /** Height of the bar's field and tabs. */
 val BrowseBarHeight = 44.dp
 
-/** The search field: [query], or [hint] while it is empty. A (or X anywhere on the screen) opens the keyboard. */
+/**
+ * The search field: [query], or [hint] while it is empty. A (or [button] anywhere on the screen: X on the grids, Select
+ * in the radio lists) opens the keyboard.
+ */
 @Composable
-fun SearchField(query: String, hint: String, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
+fun SearchField(query: String, hint: String, modifier: Modifier, onFocus: () -> Unit, button: String = "X", onClick: () -> Unit) {
     val shape = RoundedCornerShape(BrowseBarHeight / 2)
     FocusCard(modifier.height(BrowseBarHeight), glow = Palette.Sky, shape = shape, lifts = false, onFocus = onFocus, onClick = onClick) {
         Row(
@@ -47,7 +50,7 @@ fun SearchField(query: String, hint: String, modifier: Modifier, onFocus: () -> 
                 query.ifEmpty { hint }, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
                 color = if (query.isEmpty()) Palette.Muted else Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            ButtonHint("X", "", Palette.Sky, tappable = false)
+            ButtonHint(button, "", Palette.Sky, tappable = false)
         }
     }
 }

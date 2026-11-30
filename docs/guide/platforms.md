@@ -10,7 +10,7 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | --- | --- | --- | --- |
 | Nintendo 3DS | `n3ds`, `3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar, RetroArch (Citra) |
 | Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual, melonDS, DraStic, RetroArch |
-| Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro` | Eden Duo, Eden, Peanuts Native (games it has built; see [Switch games](switch.md)) |
+| Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, and Peanuts `.nup` packages with no dump beside them | Eden Duo, Eden, Peanuts Native (games it has built; see [Switch games](switch.md)) |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
 | Wii, GameCube | `wii`, `gc` | `.iso` `.rvz` `.wbfs` `.gcz` | Dolphin, RetroArch |
 | Nintendo 64 | `n64` | `.n64` `.z64` `.v64` `.zip` | RetroArch (Mupen64Plus-Next, ParaLLEl), Mupen64Plus FZ |
@@ -46,14 +46,14 @@ This is where you pick each system's emulator, turn systems on or off and add fo
 | --- | --- |
 | Show in library | A switch: on (the default) or off. A system turned off disappears from the library, games and all, and waits under **Turned off** until you turn it back on |
 | Emulators | Every emulator that can run the system, as cards with their app icons, installed ones first: **Default** (ticked) on the one in use, **Installed** on another one (<kbd>A</kbd> makes it the default), **Get it** on one that isn't installed (opens Obtainium for a GitHub release when you have it, else the Play Store) |
-| Start games on | **Top screen** (the default) or **Bottom screen**, two cards with a little drawing of the screens, for this system's games. A game's own **Start on** (<kbd>Y</kbd> › **More…**) wins |
+| Start games on | **Top screen** (the default) or **Bottom screen**, two cards with a little drawing of the screens, for this system's games. A game's own **Start on** (<kbd>Y</kbd> › **Edit game** › **Play**) wins |
 | Bottom screen while playing | What the bottom screen shows while this system's games play, one card per choice: Game art, Tandem companion, Screen off, Leave to emulator (and the Deck for PC games). Follows **Settings › Two screens › While playing** until you choose; 3DS and DS default to Leave to emulator |
 | Folders | The system's folders that are there as cards: **Built in** for the usual names, **Added** on one you added (<kbd>A</kbd> takes it out, with Undo). The usual names that aren't there yet share one **Also looks in** card |
 | Add a folder… | Picks one more folder that holds only this system's games, anywhere on the device or SD card |
 
 <kbd>B</kbd> goes back to the tile you opened (on its new tab, if you just turned the system off). With only one screen, Start games on and Bottom screen while playing are left out.
 
-A game can still use another emulator than its system's: <kbd>Y</kbd> on it › **More…** › **Emulator**.
+A game can still use another emulator than its system's: <kbd>Y</kbd> on it › **Edit game** › **Play** › **Emulator**.
 
 ![The Nintendo DS page: the system's picture, maker and game count with the Show in library switch, then the emulators four to a row with their app icons: melonDS Dual ticked as the default, others marked Installed, and melonDS and DraStic with Get it.](../../site/assets/screenshots/guide/system-page.webp "A system's page")
 
@@ -194,7 +194,7 @@ adb shell dumpsys package <package> | grep -i activity
 
 ## Several emulators for one system
 
-Add more entries to `players`. The first is the default, and any game can use another from its game menu (<kbd>Y</kbd> › **More…** › **Emulator**). For example, to offer a standalone mGBA alongside RetroArch for the GBA, add it as a second player.
+Add more entries to `players`. The first is the default, and any game can use another from its game menu (<kbd>Y</kbd> › **Edit game** › **Play** › **Emulator**). For example, to offer a standalone mGBA alongside RetroArch for the GBA, add it as a second player.
 
 ## Sharing what works
 

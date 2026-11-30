@@ -1,6 +1,10 @@
 package io.github.zahakj.tandem.ui
 
+import android.os.Build
 import android.os.SystemClock
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.view.HapticFeedbackConstants
 import io.github.zahakj.tandem.ActiveHost
 import io.github.zahakj.tandem.MainActivity
@@ -83,6 +87,30 @@ object Feel {
         if (level == OFF) return
         perform(HapticFeedbackConstants.CONFIRM)
     }
+
+    /**
+     * Something that can't be taken back was confirmed (a hold filled, a running game closed): one strong click,
+     * felt on the press's own frame.
+     *
+     * The window's haptic feedback isn't reliable for this: Android drops it when touch vibration is off system-wide,
+     * and touch vibrations can be refused while Android still counts the caller as a background app (Tandem just back
+     * from a game, exactly when the Resume page is used). So it goes straight to the motor as hardware feedback (a
+     * button was pressed), which neither of those stops. With Feel each move off, it is the window's own long-press
+     * buzz, as before.
+     */
+    fun confirm() {
+        if (level == OFF) { perform(HapticFeedbackConstants.LONG_PRESS); return }
+        val host = ActiveHost.token as? MainActivity ?: return
+        val v = vibrator ?: host.applicationContext.getSystemService(Vibrator::class.java)?.also { vibrator = it } ?: return
+        if (!v.hasVibrator()) return
+        runCatching {
+            val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
+            if (Build.VERSION.SDK_INT >= 33) v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_HARDWARE_FEEDBACK))
+            else @Suppress("DEPRECATION") v.vibrate(effect)
+        }
+    }
+
+    private var vibrator: Vibrator? = null
 
     /** A setting's new value, felt right away. */
     fun sample(l: String) {

@@ -17,12 +17,14 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 - [x] Automatic collections: Continue playing, Favorites, Recently added, Most played, Never played
 - [ ] Virtual genre, developer and year folders from metadata, with no need to move files (genres done; developer and year to do)
 - [x] Game switcher: see running games, jump between them, close them
+- [x] System app: what runs and what fills your storage; close apps, clean up, delete files
+- [x] Tandem Monitor: the real frame rate, judder, 1% lows and a verdict on what holds a game back
 - [x] Android apps drawer, plus a dock
 - [x] Optional Home-screen mode, and a controller Home button that works in every app
 
 ## Milestone 3: artwork and more systems
 - [x] Scraping: LaunchBox and libretro thumbnails (no account), ScreenScraper, IGDB and SteamGridDB (your own keys), HowLongToBeat; runs in the background with progress on the bottom screen
-- [x] Per-game art picker and manual art
+- [x] Per-game art picker and manual art, and Find art on the edit screen for one game at a time
 - [x] Detect installed emulators automatically and offer every compatible one per system
 - [x] PS Vita (Vita3K) and Windows (GameNative, Winlator) support
 - [x] Per-game emulator and core override

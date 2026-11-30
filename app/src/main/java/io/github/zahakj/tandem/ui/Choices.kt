@@ -160,7 +160,7 @@ fun SegmentRow(
         glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onFocus = onFocus,
         onClick = { if (n > 0) onPick((selected + 1) % n) },
     ) {
-        Column(Modifier.fillMaxWidth().padding(start = if (glyph != null) 10.dp else 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(start = if (glyph != null) rowIconInset else 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
                     GlyphChip(glyph, color, size = 32.dp, round = true)
@@ -187,7 +187,7 @@ fun SegmentRow(
 @Composable
 fun SwitchCard(label: String, detail: String?, on: Boolean, color: Color, modifier: Modifier, glyph: Glyph? = null, onFocus: () -> Unit = {}, onClick: () -> Unit) {
     FocusCard(modifier.fillMaxWidth(), glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onFocus = onFocus, onClick = onClick) {
-        Row(Modifier.fillMaxWidth().padding(start = if (glyph != null) 10.dp else 14.dp, end = 12.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = if (glyph != null) rowIconInset else 14.dp, end = 12.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
             if (glyph != null) {
                 GlyphChip(glyph, color, size = 32.dp, round = true)
                 Spacer(Modifier.width(10.dp))
@@ -226,7 +226,7 @@ fun PickRow(
     glyph: Glyph? = null, art: (@Composable () -> Unit)? = null, onFocus: () -> Unit = {}, onClick: () -> Unit,
 ) {
     FocusCard(modifier.fillMaxWidth(), glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onFocus = onFocus, onClick = onClick) {
-        Row(Modifier.fillMaxWidth().padding(start = if (glyph != null || art != null) 10.dp else 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = if (glyph != null || art != null) rowIconInset else 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             when {
                 art != null -> Box(Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) { art() }
                 glyph != null -> GlyphChip(glyph, color, size = 32.dp, round = true)
@@ -433,7 +433,7 @@ private fun ChoiceTile(
                     if (detail != null) Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else {
-                Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (glyph != null) {
                         GlyphChip(glyph, color, size = 30.dp, round = true)
                         Spacer(Modifier.width(8.dp))
@@ -540,7 +540,7 @@ fun TickCard(label: String, detail: String?, on: Boolean, glyph: Glyph, color: C
         Row(
             Modifier.fillMaxSize()
                 .background(Brush.verticalGradient(listOf(color.copy(alpha = if (on) 0.22f else 0.06f), color.copy(alpha = if (on) 0.06f else 0.02f))))
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(start = rowIconInset, end = 10.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlyphChip(glyph, if (on) color else Palette.Muted, size = 38.dp, round = true)

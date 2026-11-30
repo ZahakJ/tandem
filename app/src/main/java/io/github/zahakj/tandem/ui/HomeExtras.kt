@@ -176,6 +176,12 @@ fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: St
         // onFocus only runs when the highlight arrives: say the new game, or the name above and the bottom screen
         // show the old one.
         LaunchedEffect(focused, game.key) { if (focused) Selection.current = Selected.GameItem(game) }
+        // While the Resume page has the highlight, A or Y is likely next: the audio output is kept awake, so their
+        // sound starts at once instead of late or clipped while the output wakes (Sounds.prime).
+        val live = running != null
+        LaunchedEffect(focused, live) {
+            while (focused && live) { Sounds.prime(4_000); kotlinx.coroutines.delay(3_000) }
+        }
         val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
         val sign = startSign
         AnimatedContent(
@@ -289,7 +295,10 @@ private fun DeckDots(deck: List<Game>, shown: String, focused: Boolean) {
     }
 }
 
-/** The games the wide card steps through: the running ones (Resume page on), then the last played (Continue card on). */
+/**
+ * The games the wide card steps through: the running ones (Resume page on), then the last played (Continue card on).
+ * With flipping off (ExtrasSettings.continueFlip) only the first: no dots, and L2 / R2 keep their home meaning.
+ */
 @Composable
 fun rememberContinueDeck(enabled: Boolean): List<Game> {
     val running = RunningGames.list
@@ -297,13 +306,13 @@ fun rememberContinueDeck(enabled: Boolean): List<Game> {
     val hidden = Privacy.view
     val look = Store.settings.look
     val extras = ExtrasStore.settings
-    return remember(enabled, running, meta, hidden, Libraries.all, look.nowPlaying, extras.continueCard) {
+    return remember(enabled, running, meta, hidden, Libraries.all, look.nowPlaying, extras.continueCard, extras.continueFlip) {
         if (!enabled) emptyList()
         else ContinueDeck.pick(
             if (look.nowPlaying) running.mapNotNull { it.game } else emptyList(),
             if (extras.continueCard) Collections.continuePlaying() else emptyList(),
             { it.key }, { Privacy.canShow(it) },
-        )
+        ).let { if (extras.continueFlip) it else it.take(1) }
     }
 }
 

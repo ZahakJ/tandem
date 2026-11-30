@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radios_quick_hold_hint">Wi-FiかBluetoothでAを長押しすると、近くの接続先を表示します。</string>
+
+    <string name="radios_connected">接続済み</string>
+    <string name="radios_connecting">接続中…</string>
+    <string name="radios_options">オプション</string>
+    <string name="radios_look_again">再検索</string>
+    <string name="radios_forget">削除</string>
+    <string name="radios_turn_on">オンにする</string>
+
+    <string name="radios_signal_excellent">非常に強い</string>
+    <string name="radios_signal_good">強い</string>
+    <string name="radios_signal_fair">普通</string>
+    <string name="radios_signal_weak">弱い</string>
+
+    <string name="radios_band_24">2.4 GHz</string>
+    <string name="radios_band_5">5 GHz</string>
+    <string name="radios_band_6">6 GHz</string>
+    <string name="radios_band_channel">%1$s · チャンネル%2$d</string>
+    <string name="radios_speed_value">%1$d Mbps</string>
+
+    <string name="radios_fact_signal">電波</string>
+    <string name="radios_fact_band">周波数帯</string>
+    <string name="radios_fact_ip">IPアドレス</string>
+    <string name="radios_fact_speed">リンク速度</string>
+    <string name="radios_fact_security">セキュリティ</string>
+    <string name="radios_fact_access_points">アクセスポイント</string>
+    <string name="radios_fact_kind">種類</string>
+    <string name="radios_fact_battery">バッテリー</string>
+    <string name="radios_fact_address">アドレス</string>
+
+    <string name="radios_wifi_reading">Wi-Fiを確認中…</string>
+    <string name="radios_wifi_off">Wi-Fiはオフです</string>
+    <string name="radios_wifi_not_connected">未接続</string>
+    <string name="radios_wifi_looking">ネットワークを検索中…</string>
+    <plurals name="radios_wifi_nearby">
+        <item quantity="other">近くのネットワーク%1$d個</item>
+    </plurals>
+
+    <string name="radios_wifi_nearby_title">近くのネットワーク</string>
+    <string name="radios_wifi_this_network">このネットワーク</string>
+    <string name="radios_wifi_open">オープン</string>
+    <string name="radios_wifi_secured">保護あり</string>
+    <string name="radios_wifi_enterprise">企業向けログイン</string>
+    <string name="radios_wifi_saved">保存済み</string>
+    <string name="radios_wifi_wrong_short">パスワードが違います</string>
+    <string name="radios_wifi_failed_short">接続できません</string>
+    <string name="radios_wifi_join">接続</string>
+    <string name="radios_wifi_settings">Wi-Fi設定</string>
+    <string name="radios_wifi_sec_open">オープン</string>
+    <string name="radios_wifi_sec_owe">拡張オープン</string>
+    <string name="radios_wifi_sec_enterprise">WPA2エンタープライズ</string>
+
+    <string name="radios_wifi_off_title">Wi-Fiはオフです</string>
+    <string name="radios_wifi_off_text">オンにすると、周りのネットワークが表示されます。</string>
+    <string name="radios_wifi_off_text_panel">AndroidのWi-Fiパネルで、この画面のままオンにできます。</string>
+    <string name="radios_wifi_open_panel">Wi-Fiパネルを開く</string>
+    <string name="radios_wifi_none_title">ネットワークが見つかりません</string>
+    <string name="radios_wifi_none_text">まだ電波が届いていません。ルーターに近づくか、もう一度検索してください。</string>
+    <string name="radios_wifi_shizuku_title">Shizukuでネットワークに接続</string>
+    <string name="radios_wifi_shizuku_text">Shizukuが動いていれば、Tandemがここでネットワークを一覧にして接続します。ない場合はAndroidのWi-Fiパネルを使います。</string>
+
+    <string name="radios_wifi_bottom_title">ネットワークを選択</string>
+    <string name="radios_wifi_bottom_text">電波の強さ、周波数帯、セキュリティがここに表示されます。</string>
+
+    <string name="radios_wifi_password_title">%1$sのパスワード</string>
+    <string name="radios_wifi_password_short">Wi-Fiのパスワードは8文字以上です。</string>
+    <string name="radios_wifi_password_wep">WEPキーではないようです（5文字か13文字）。</string>
+    <string name="radios_wifi_busy">前のネットワークに接続中です…</string>
+    <string name="radios_wifi_joined">%1$sに接続しました</string>
+    <string name="radios_wifi_wrong_password">%1$sのパスワードが違います。Aでもう一度入力できます。</string>
+    <string name="radios_wifi_failed">%1$sに接続できませんでした。パスワードを確かめるか、近づいてみてください。</string>
+    <string name="radios_wifi_forgot">%1$sを削除しました</string>
+    <string name="radios_wifi_type_again">ここではAndroidが保存済みのパスワードを使わせてくれません。もう一度入力してください。</string>
+    <string name="radios_wifi_android_only">%1$sにはTandemで入力できないログインが必要です。AndroidのWi-Fi設定から接続してください。</string>
+
+    <string name="radios_bt_needs_permission">「付近のデバイス」の許可が必要です</string>
+    <string name="radios_bt_off">Bluetoothはオフです</string>
+    <plurals name="radios_bt_connected_count">
+        <item quantity="other">%1$d台接続中</item>
+    </plurals>
+    <string name="radios_bt_looking">デバイスを検索中…</string>
+    <string name="radios_bt_none_connected">接続中のデバイスなし</string>
+
+    <string name="radios_bt_connected_title">接続中</string>
+    <string name="radios_bt_paired_title">ペア設定済み</string>
+    <string name="radios_bt_nearby_title">近くのデバイス</string>
+    <string name="radios_bt_nearby_looking">検索中… コントローラーやヘッドホンをペアリングモードにしてください。</string>
+    <string name="radios_bt_nearby_none">新しいデバイスは見つかりません。ペアリングモードにしてから、もう一度検索してください。</string>
+
+    <string name="radios_bt_paired_chip">ペア設定済み</string>
+    <string name="radios_bt_nearby_state">近く</string>
+    <string name="radios_bt_pairing">ペアリング中…</string>
+    <string name="radios_bt_disconnecting">切断中…</string>
+    <string name="radios_bt_connect">接続</string>
+    <string name="radios_bt_disconnect">切断</string>
+    <string name="radios_bt_pair">ペアリング</string>
+    <string name="radios_bt_settings">Bluetooth設定</string>
+
+    <string name="radios_kind_controller">コントローラー</string>
+    <string name="radios_kind_headphones">ヘッドホン</string>
+    <string name="radios_kind_speaker">スピーカー</string>
+    <string name="radios_kind_keyboard">キーボード</string>
+    <string name="radios_kind_mouse">マウス</string>
+    <string name="radios_kind_phone">スマートフォン</string>
+    <string name="radios_kind_computer">パソコン</string>
+    <string name="radios_kind_tv">テレビ</string>
+    <string name="radios_kind_watch">ウォッチ</string>
+    <string name="radios_kind_other">デバイス</string>
+
+    <string name="radios_bt_primer_title">TandemにBluetoothデバイスを見せる</string>
+    <string name="radios_bt_primer_text">Androidでは「付近のデバイス」と呼ばれます。Tandemはここでコントローラーやヘッドホンを一覧にし、ペアリング・接続するために使い、現在地を調べることはありません。</string>
+    <string name="radios_bt_primer_denied">Androidで許可されませんでした。Androidの設定にあるTandemのページで「付近のデバイス」を許可できます。</string>
+    <string name="radios_bt_primer_allow">許可する</string>
+    <string name="radios_bt_primer_settings">Androidの設定を開く</string>
+    <string name="radios_bt_off_title">Bluetoothはオフです</string>
+    <string name="radios_bt_off_text">オンにすると、コントローラーやヘッドホンが表示されます。</string>
+
+    <string name="radios_bt_bottom_title">デバイスを選択</string>
+    <string name="radios_bt_bottom_text">種類、バッテリー、状態がここに表示されます。</string>
+
+    <string name="radios_bt_pairing_toast">%1$sとペアリング中です。Androidがコードの確認を求めることがあります。</string>
+    <string name="radios_bt_paired">%1$sとペアリングしました</string>
+    <string name="radios_bt_pair_failed">%1$sとペアリングできませんでした。まだペアリングモードですか？</string>
+    <string name="radios_bt_forgot">%1$sを削除しました</string>
+    <string name="radios_bt_android_connect">%1$sの接続はAndroidが行います。Bluetooth設定で選んでください。</string>
+    <string name="radios_bt_android_disconnect">%1$sの切断はAndroidが行います。Bluetooth設定で選んでください。</string>
+    <string name="radios_bt_android_forget">%1$sはAndroidのBluetooth設定で削除してください。</string>
+
+    <string name="radios_dbm">%1$d dBm</string>
+    <string name="radios_fact_channel">チャンネル</string>
+    <string name="radios_try_again">もう一度</string>
+    <string name="radios_wifi_saved_title">保存済みのネットワーク</string>
+    <string name="radios_wifi_scanned_now">たった今スキャン</string>
+    <plurals name="radios_wifi_scanned_seconds">
+        <item quantity="other">%1$d秒前にスキャン</item>
+    </plurals>
+    <plurals name="radios_wifi_scanned_minutes">
+        <item quantity="other">%1$d分前にスキャン</item>
+    </plurals>
+    <string name="radios_wifi_scanning">スキャン中…</string>
+    <string name="radios_wifi_stale">Androidがスキャンの回数を絞っているので、このリストは少し前のものです。新しいリストはまもなく自動で届きます。</string>
+    <string name="radios_wifi_hidden">非公開ネットワーク…</string>
+    <string name="radios_wifi_hidden_text">名前を出していないネットワークに名前を入力して接続</string>
+    <string name="radios_wifi_hidden_name">非公開ネットワークの名前</string>
+    <string name="radios_wifi_hidden_password">%1$sのパスワード（オープンなら空欄）</string>
+    <string name="radios_wifi_idle_text">リストからネットワークを選んで、さっそく接続しましょう。</string>
+    <string name="radios_wifi_wrong_line">Aでもう一度入力</string>
+    <string name="radios_wifi_failed_line">Aでもう一度試す</string>
+    <string name="radios_bt_pairing_line">Androidに聞かれたらコードを確認</string>
+
+    <string name="radios_search">検索</string>
+    <string name="radios_wifi_search_title">ネットワークを検索</string>
+    <string name="radios_bt_search_title">デバイスを検索</string>
+    <string name="radios_sort_filter">並び順と絞り込み</string>
+    <string name="radios_sort_by">並び順</string>
+    <string name="radios_sort_signal">電波の強い順</string>
+    <string name="radios_sort_name">名前順</string>
+    <string name="radios_saved_first">保存済みを先頭に</string>
+    <string name="radios_hide_weak">弱い電波を隠す</string>
+    <string name="radios_search_clear">検索をクリア</string>
+    <string name="radios_no_match_title">「%1$s」に一致するものはありません</string>
+    <string name="radios_no_match_text">つづりを確かめるか、検索をクリアしてすべて表示しましょう。</string>
+    <string name="radios_page">ページ</string>
+    <plurals name="radios_wifi_hidden_count">
+        <item quantity="other">名前を隠したネットワークが近くに%1$d個。名前を入力して接続</item>
+    </plurals>
+</resources>

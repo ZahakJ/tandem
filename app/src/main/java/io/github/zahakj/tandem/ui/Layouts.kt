@@ -146,7 +146,7 @@ fun FolderPopupHost() {
         val item = key?.let { IconGrid.menuData?.first?.item(it) }
         item?.let { tileMorph(key, it.art, it.color) }
     }
-    OverlayPanel(current != null, onClose = { FolderPopup.back() }, morph = morph) {
+    OverlayPanel(current != null, onClose = { FolderPopup.back() }, morph = morph, blursBehindMenus = true) {
         val r = shown ?: return@OverlayPanel
         val (title, color) = when (r) {
             is Route.System -> listOfNotNull(Libraries.byId(r.platformId)?.platform?.name, r.folder).joinToString("  ›  ") to SystemColors.of(r.platformId)

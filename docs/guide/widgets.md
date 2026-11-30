@@ -46,7 +46,7 @@ Here is every widget Tandem has, and what <kbd>A</kbd> does on each.
 
 | Widget | What it shows | <kbd>A</kbd> does |
 | --- | --- | --- |
-| Storage | Internal and SD card usage rings, the biggest systems or folders, art and cache sizes | Measures again |
+| Storage | Internal and SD card usage rings, the biggest systems or folders, art and cache sizes | Opens [System](system.md) on Storage (Measure again is in its options) |
 | Battery | Charge, charging, temperature and time left (when Android knows it) | Opens quick settings |
 | Clock | Digital, analog or big and friendly; seconds and 12/24-hour optional | Switches the style |
 | Now playing | The game waiting in the background (needs [Shizuku](resume.md)) | Resumes it |
@@ -56,7 +56,7 @@ Here is every widget Tandem has, and what <kbd>A</kbd> does on each.
 | Achievements | Your latest RetroAchievements and Steam unlocks (only when signed in; Steam's from what Tandem last looked up) | Opens the achievements tab |
 | Pip | Pip, reacting to the time of day and your streak | Pip says something else |
 | Up next | Your list of games to play next | Plays the game (or edits a note) |
-| System monitor | Free memory, CPU temperature when Android shares it, uptime | Nothing |
+| System monitor | Free memory, CPU temperature when Android shares it, uptime | Opens [System](system.md) on Memory |
 | App shortcuts | Your dock apps | Opens the app |
 | Greeting | Pip, the time and your last game (the bottom screen's default) | Plays your last game |
 | Android widget | A widget from one of your other apps, see [below](#android-widgets) | Presses the widget's main action |

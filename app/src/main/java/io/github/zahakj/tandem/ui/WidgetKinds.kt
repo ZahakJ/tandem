@@ -446,7 +446,8 @@ private fun StorageWidget(s: WidgetScope, m: Modifier) {
     }
     val extras = s.on("extras") && sizes != null
     val lh = lineHeights()
-    WidgetCard(s, m, onClick = { WidgetUi.rescan++; Toasts.show(Tx.s(R.string.widgets_measuring)) }) { _, _ ->
+    // A opens System on its Storage tab (SystemApp.kt); Measure again stays in the widget's options.
+    WidgetCard(s, m, onClick = { SystemUi.open(SystemUi.STORAGE) }) { _, _ ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val pad = widgetPad(maxWidth, maxHeight)
             val w = maxWidth - pad * 2
@@ -1522,7 +1523,8 @@ private fun SysmonWidget(s: WidgetScope, m: Modifier) {
     val now = rememberNow(60_000)
     val uptime = if (s.on("uptime")) now.let { Tx.s(R.string.widgets_sys_uptime, hm(SystemClock.elapsedRealtime() / 60_000)) } else null
     val lh = lineHeights()
-    WidgetCard(s, m, accent = Palette.Sky) { _, _ ->
+    // A opens System on its Memory tab: what is using the memory, to resume or close (SystemApp.kt).
+    WidgetCard(s, m, accent = Palette.Sky, onClick = { SystemUi.open(SystemUi.MEMORY) }) { _, _ ->
         if (mem == null) {
             EmptyNote("▤", Tx.s(R.string.widgets_sys_title), Tx.s(R.string.widgets_checking), Palette.Sky, compact = true)
             return@WidgetCard

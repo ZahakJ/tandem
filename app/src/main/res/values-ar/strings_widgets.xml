@@ -12,7 +12,7 @@
     <string name="widgets_place_grid">شبكة الرئيسية</string>
 
     <string name="widgets_storage">التخزين</string>
-    <string name="widgets_storage_blurb">المساحة المتاحة، وأكبر المنصّات والمجلدات. A يقيس من جديد.</string>
+    <string name="widgets_storage_blurb">المساحة المتاحة، وأكبر المنصّات والمجلدات. A يفتح النظام › التخزين.</string>
     <string name="widgets_battery">البطارية</string>
     <string name="widgets_battery_blurb">الشحن والحرارة والوقت المتبقي. A يفتح الإعدادات السريعة.</string>
     <string name="widgets_clock">الساعة</string>
@@ -37,7 +37,7 @@
     <string name="widgets_upnext">على الدور</string>
     <string name="widgets_upnext_blurb">قائمة الألعاب التي ستلعبها تاليًا. Y على أي لعبة › أضف إلى «على الدور».</string>
     <string name="widgets_sysmon">مراقب النظام</string>
-    <string name="widgets_sysmon_blurb">الذاكرة المتاحة، وحرارة المعالج (حين يشاركها Android)، ومدة التشغيل.</string>
+    <string name="widgets_sysmon_blurb">الذاكرة المتاحة، وحرارة المعالج (حين يشاركها Android)، ومدة التشغيل. A يفتح النظام › الذاكرة.</string>
     <string name="widgets_apps">اختصارات التطبيقات</string>
     <string name="widgets_apps_blurb">تطبيقات شريطك في شريط مصغّر.</string>
     <string name="widgets_greeting">التحية</string>

@@ -387,7 +387,7 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, isDefault: Boolea
         else -> Palette.Peach
     }
     ChoiceCard(color, isDefault, modifier.height(84.dp), onClick) { focused ->
-        Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             if (installed && spec.component != LaunchSpec.ANY_APP) {
                 AppIcon(spec.packageName, Modifier.size(44.dp))
             } else {
@@ -416,7 +416,7 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, isDefault: Boolea
 private fun FolderCard(name: String, detail: String, state: String, color: Color, glyph: Glyph, modifier: Modifier, onClick: () -> Unit) {
     FocusCard(modifier.height(72.dp), glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onClick = onClick) {
         Row(
-            Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.35f)).padding(horizontal = 10.dp),
+            Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.35f)).padding(start = rowIconInset, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlyphChip(glyph, color, size = 40.dp)

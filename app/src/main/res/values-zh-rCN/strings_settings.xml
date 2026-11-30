@@ -262,6 +262,8 @@
     <string name="settings_sub_gamenative_help">你在 GameNative 里下载的游戏，不管来自哪个商店，直接进游戏库。</string>
     <string name="settings_continue_card">“继续游玩”卡片</string>
     <string name="settings_continue_card_help">没有游戏在运行时，图标网格最前面会有一张大卡片，展示你最近玩过的游戏。选中它后用 L2 / R2 切换，A 开玩，Y 打开这款游戏的选项。隐藏的游戏不会出现在上面。有游戏在运行时，这张卡片总是它的继续游戏页。</string>
+    <string name="settings_continue_flip">切换最近玩过的游戏</string>
+    <string name="settings_continue_flip_help">在“继续游玩”卡片上，用 L2 / R2 依次切换你最近玩过的游戏，卡片上会显示圆点。关闭后，卡片只显示最后玩的那款游戏，L2 / R2 在卡片上的作用和主页其他地方一样：打开“最近玩过”栏和侧边栏。</string>
     <string name="settings_sub_sort">排序与光盘</string>
     <string name="settings_sub_sort_help">游戏的排列顺序，以及多光盘游戏的播放列表。</string>
     <string name="settings_library_favs_first">收藏优先</string>

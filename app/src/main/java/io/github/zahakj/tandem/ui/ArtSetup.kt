@@ -1,6 +1,9 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +29,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +48,7 @@ import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.KeyShapes
 import io.github.zahakj.tandem.data.LaunchBoxDb
 import io.github.zahakj.tandem.data.ScrapeConfig
 import io.github.zahakj.tandem.data.ScrapeSettings
@@ -59,8 +65,9 @@ import kotlinx.coroutines.withContext
  * account, exactly where to get a key), with fields for the keys and a Test button that does one real lookup.
  * The list of sources is a popup of tiles in the order they are asked, opened from Settings › Library & art › Set up
  * sources; the welcome shows the same tiles. A on a source opens its card; L1 and R1 move the highlighted source
- * earlier or later, so the D-pad stays free to move around the grid. Nothing here touches the network until the
- * user presses Test or Download.
+ * earlier or later, so the D-pad stays free to move around the grid. A card's Get a key opens the source's key page
+ * in the browser; back in Tandem a key copied there is offered in one press (Use the copied key), and a key saved is
+ * tested at once. Nothing here touches the network until the user saves a key or presses Test or Download.
  */
 
 object ArtSetup {
@@ -74,8 +81,9 @@ object ArtSetup {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     fun openWizard() { FocusMemory.forget(WIZARD); highlighted = null; wizard = true }
-    fun open(s: ScrapeSource) { FocusMemory.forget(SHEET); sheet = s }
-    fun close() { if (sheet != null) sheet = null else wizard = false; Nav.focusTick++ }
+    fun open(s: ScrapeSource) { FocusMemory.forget(SHEET); awaiting = null; sheet = s }
+    fun close() { if (sheet != null) closeSheet() else wizard = false; Nav.focusTick++ }
+    internal fun closeSheet() { sheet = null; awaiting = null }
 
     /** Moves the highlighted source one place earlier (-1) or later (1); at either end it stays put. */
     internal fun moveHighlighted(by: Int) {
@@ -87,6 +95,32 @@ object ArtSetup {
         FocusMemory.remember(WIZARD, s.name)
         Nav.focusTick++
         Sounds.move()
+    }
+
+    /** The page where [s] hands out its key, which its card's Get a key opens; null for a source without one. */
+    fun keyPage(s: ScrapeSource): String? = when (s) {
+        ScrapeSource.SteamGridDb -> "https://www.steamgriddb.com/profile/preferences/api"
+        ScrapeSource.Igdb -> "https://dev.twitch.tv/console/apps"
+        ScrapeSource.ScreenScraper -> "https://www.screenscraper.fr"
+        else -> null
+    }
+
+    /** The source whose key page is open in the browser: back in Tandem, its card lands on the key (or the copied one). */
+    internal var awaiting by mutableStateOf<ScrapeSource?>(null)
+
+    /**
+     * Opens [s]'s key page in the default browser, on the top screen where there is room to sign in (the bottom
+     * one shows the browser's place, as for any app). Without a browser, says where to go instead.
+     */
+    fun openKeyPage(ctx: Context, s: ScrapeSource) {
+        val url = keyPage(s) ?: return
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val browser = runCatching { ctx.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) }.getOrNull()
+            ?.activityInfo?.packageName?.takeIf { it != "android" }
+        if (browser != null) io.github.zahakj.tandem.SecondaryHome.beforeLeave(ctx, browser)
+        val opened = runCatching { ctx.startActivity(intent, io.github.zahakj.tandem.LaunchDisplay.appOptions(ctx, bottom = false)) }.isSuccess
+        if (opened) { awaiting = s; Sounds.select() }
+        else { Sounds.error(); Toasts.show(Tx.s(R.string.scrape_card_no_browser, Uri.parse(url).host.orEmpty().removePrefix("www.")), 5000) }
     }
 
     /** Asks, then downloads the LaunchBox database in the background for every system the user has. */
@@ -356,7 +390,7 @@ fun ArtSetupOverlay() {
     }
     val sheet = ArtSetup.sheet
     val shown = rememberLatest(sheet)
-    OverlayPanel(sheet != null, onClose = { ArtSetup.sheet = null; Nav.focusTick++ }) {
+    OverlayPanel(sheet != null, onClose = { ArtSetup.closeSheet(); Nav.focusTick++ }) {
         val s = shown ?: return@OverlayPanel
         BoxWithConstraints(contentAlignment = Alignment.Center) { SourceSheet(s, maxWidth, maxHeight) }
     }
@@ -366,46 +400,67 @@ fun ArtSetupOverlay() {
 private data class SheetButton(val key: String, val label: String, val color: Color, val onClick: () -> Unit)
 
 @Composable
-private fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
+internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
     val ctx = LocalContext.current
     val cfg = ScrapeConfig.settings
     val g = guideFor(s)
     val (status, color) = sourceStatus(s)
     val test = SourceTests.results[s]
 
-    fun keyChanged() = SourceTests.forget(s)
+    // A key just put in is tried at once (one real lookup), so the card says whether it works.
+    fun keyChanged() {
+        SourceTests.forget(s)
+        if (ScrapeConfig.settings.configured(s)) SourceTests.run(ctx, s)
+    }
+    fun field(key: String, label: String, ask: String, value: String, secret: Boolean = false, optional: Boolean = false, set: (ScrapeSettings, String) -> ScrapeSettings) =
+        KeyField(key, label, value, secret, optional, set = { v -> ScrapeConfig.update { set(it, v) }; keyChanged() }) {
+            // A secret's keyboard opens empty: what is saved never shows, even as dots.
+            TextEntry.ask(ask, if (secret) "" else value, secret = secret) { v -> ScrapeConfig.update { set(it, v) }; keyChanged() }
+        }
     val keys: List<KeyField> = when (s) {
         ScrapeSource.ScreenScraper -> listOf(
-            KeyField("devid", Tx.s(R.string.scrape_key_dev_id), cfg.ssDevId) {
-                TextEntry.ask(Tx.s(R.string.scrape_key_dev_id_ask), cfg.ssDevId) { v -> ScrapeConfig.update { it.copy(ssDevId = v.trim()) }; keyChanged() }
-            },
-            KeyField("devpw", Tx.s(R.string.scrape_key_dev_pw), cfg.ssDevPassword, secret = true) {
-                TextEntry.ask(Tx.s(R.string.scrape_key_dev_pw_ask), "", secret = true) { v -> ScrapeConfig.update { it.copy(ssDevPassword = v) }; keyChanged() }
-            },
-            KeyField("user", Tx.s(R.string.scrape_key_login), cfg.ssUser, optional = true) {
-                TextEntry.ask(Tx.s(R.string.scrape_key_login_ask), cfg.ssUser) { v -> ScrapeConfig.update { it.copy(ssUser = v.trim(), ssVerifiedUser = "") }; keyChanged() }
-            },
-            KeyField("pw", Tx.s(R.string.scrape_key_pw), cfg.ssPassword, secret = true, optional = true) {
-                TextEntry.ask(Tx.s(R.string.scrape_key_pw_ask), "", secret = true) { v -> ScrapeConfig.update { it.copy(ssPassword = v, ssVerifiedUser = "") }; keyChanged() }
-            },
+            field("devid", Tx.s(R.string.scrape_key_dev_id), Tx.s(R.string.scrape_key_dev_id_ask), cfg.ssDevId) { c, v -> c.copy(ssDevId = v.trim()) },
+            field("devpw", Tx.s(R.string.scrape_key_dev_pw), Tx.s(R.string.scrape_key_dev_pw_ask), cfg.ssDevPassword, secret = true) { c, v -> c.copy(ssDevPassword = v) },
+            field("user", Tx.s(R.string.scrape_key_login), Tx.s(R.string.scrape_key_login_ask), cfg.ssUser, optional = true) { c, v -> c.copy(ssUser = v.trim(), ssVerifiedUser = "") },
+            field("pw", Tx.s(R.string.scrape_key_pw), Tx.s(R.string.scrape_key_pw_ask), cfg.ssPassword, secret = true, optional = true) { c, v -> c.copy(ssPassword = v, ssVerifiedUser = "") },
         )
         ScrapeSource.Igdb -> listOf(
-            KeyField("id", Tx.s(R.string.scrape_key_client_id), cfg.igdbClientId) {
-                TextEntry.ask(Tx.s(R.string.scrape_key_client_id_ask), cfg.igdbClientId) { v -> ScrapeConfig.update { it.copy(igdbClientId = v.trim()) }; keyChanged() }
-            },
-            KeyField("secret", Tx.s(R.string.scrape_key_secret), cfg.igdbSecret, secret = true) {
-                TextEntry.ask(Tx.s(R.string.scrape_key_secret_ask), "", secret = true) { v -> ScrapeConfig.update { it.copy(igdbSecret = v.trim()) }; keyChanged() }
-            },
+            field("id", Tx.s(R.string.scrape_key_client_id), Tx.s(R.string.scrape_key_client_id_ask), cfg.igdbClientId) { c, v -> c.copy(igdbClientId = v.trim()) },
+            field("secret", Tx.s(R.string.scrape_key_secret), Tx.s(R.string.scrape_key_secret_ask), cfg.igdbSecret, secret = true) { c, v -> c.copy(igdbSecret = v.trim()) },
         )
         ScrapeSource.SteamGridDb -> listOf(
-            KeyField("key", Tx.s(R.string.scrape_key_api), cfg.sgdbKey, secret = true) {
-                TextEntry.ask(Tx.s(R.string.scrape_key_api_ask), "", secret = true) { v -> ScrapeConfig.update { it.copy(sgdbKey = v.trim()) }; keyChanged() }
-            },
+            field("key", Tx.s(R.string.scrape_key_api), Tx.s(R.string.scrape_key_api_ask), cfg.sgdbKey, secret = true) { c, v -> c.copy(sgdbKey = v.trim()) },
         )
         else -> emptyList()
     }
+
+    // A key copied in the browser (32 hex digits for SteamGridDB, Twitch's 30 letters and digits) is offered in one
+    // press. The clipboard is read when the card opens while a key is missing, and again on coming back from the key
+    // page; only the first three characters ever show.
+    val returns = (ctx as? io.github.zahakj.tandem.MainActivity)?.returnCount?.intValue ?: 0
+    var copied by remember(s) { mutableStateOf<String?>(null) }
+    val saved = keys.associate { it.key to it.value }
+    LaunchedEffect(s, returns) {
+        val back = ArtSetup.awaiting == s
+        if (keys.isEmpty() || (!back && ScrapeConfig.settings.configured(s))) return@LaunchedEffect
+        copied = KeyShapes.keyText(ClipText.read(ctx))
+        if (back) ArtSetup.awaiting = null
+        // On the copied key if it fits; back from the browser without one, on the first key still to fill.
+        val fits = KeyShapes.fieldFor(s, copied, saved) != null
+        if (fits || back) {
+            // After the card's own first focus has landed (it would note its item over this one).
+            var waited = 0
+            while (FocusMemory.holder(SHEET) == null && waited++ < 20) kotlinx.coroutines.delay(50)
+            FocusMemory.remember(SHEET, if (fits) "clip" else keys.firstOrNull { it.value.isBlank() && !it.optional }?.key ?: keys.first().key)
+            Nav.focusTick++
+        }
+    }
+    val offerField = keys.firstOrNull { it.key == KeyShapes.fieldFor(s, copied, saved) }
+    val offer = copied?.takeIf { offerField != null }
+
     val on = cfg.isOn(s)
     val notDownloaded = s == ScrapeSource.LaunchBox && LaunchBoxDb.info == null && LaunchBoxDb.progress == null
+    val page = ArtSetup.keyPage(s)
     val actions = buildList {
         add(SheetButton("toggle", Tx.s(if (on) R.string.scrape_card_turn_off else R.string.scrape_card_turn_on), if (on) Palette.Lavender else Palette.Mint) {
             ScrapeConfig.update { it.copy(off = if (on) it.off + s else it.off - s) }
@@ -416,23 +471,29 @@ private fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
                 ArtSetup.downloadLaunchBox(ctx)
             })
         }
+        if (page != null) add(SheetButton("page", Tx.s(R.string.scrape_card_get_key), Palette.Butter) { ArtSetup.openKeyPage(ctx, s) })
         add(SheetButton("test", Tx.s(if (SourceTests.running[s] == true) R.string.scrape_status_testing else R.string.scrape_card_test), Palette.Sky) { SourceTests.run(ctx, s) })
-        add(SheetButton("done", Tx.s(R.string.scrape_setup_hint_done), Palette.Lavender) { ArtSetup.sheet = null; Nav.focusTick++ })
+        add(SheetButton("done", Tx.s(R.string.scrape_setup_hint_done), Palette.Lavender) { ArtSetup.closeSheet(); Nav.focusTick++ })
     }
     // The button that does the obvious next thing, filled: Turn on for a source that is off, Download for LaunchBox
-    // before its database is here, Test once the keys are in, and Done while they aren't.
+    // before its database is here, Test once the keys are in, Get a key while they aren't (none while the copied key
+    // is offered: that is the next thing).
     val primary = when {
         !on -> "toggle"
         notDownloaded -> "download"
+        offer != null -> "clip"
         cfg.configured(s) -> "test"
+        page != null -> "page"
         else -> "done"
     }
     val keysKeys = keys.map { it.key }
     val actionKeys = actions.map { it.key }
-    // A source that still needs its keys opens on the first key; otherwise on the filled button.
+    // A copied key comes first; a source that still needs its keys opens on the first key; otherwise on the filled
+    // button.
     val target = rememberFocusTarget(
         SHEET,
-        if (!cfg.configured(s)) keysKeys + actionKeys else listOf(primary) + actionKeys.filter { it != primary } + keysKeys,
+        listOfNotNull("clip".takeIf { offer != null }) +
+            (if (!cfg.configured(s)) keysKeys + actionKeys else listOf(primary) + actionKeys.filter { it != primary } + keysKeys).filter { it != "clip" },
     )
     val wide = maxWidth >= 600.dp
 
@@ -466,7 +527,17 @@ private fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
                 Facts(s, g, Modifier.fillMaxWidth())
             }
         }
-        if (test != null) {
+        if (SourceTests.running[s] == true) {
+            Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier.fillMaxWidth().background(Palette.Sky.copy(alpha = 0.14f), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Pip(26.dp, mood = 0, bounce = false)
+                Spacer(Modifier.width(10.dp))
+                Text(Tx.s(R.string.scrape_card_testing_now), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, color = Palette.Sky, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        } else if (test != null) {
             Spacer(Modifier.height(10.dp))
             val tone = if (test.ok) Palette.Mint else Palette.Peach
             Row(
@@ -482,7 +553,24 @@ private fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        // The keys as labelled fields across the card, then the buttons sharing one row in equal widths.
+        // A key copied in the browser, one press away (only its first three characters show), then the keys as
+        // labelled fields across the card, then the buttons sharing one row in equal widths.
+        if (offer != null && offerField != null) {
+            val preview = KeyShapes.preview(offer)
+            PillButton(
+                if (keys.size > 1) Tx.s(R.string.scrape_card_use_copied_as, preview, offerField.label) else Tx.s(R.string.scrape_card_use_copied, preview),
+                Palette.Mint, Modifier.fillMaxWidth().takesFocus(SHEET, "clip", target == "clip"), fill = true, filled = true,
+            ) {
+                copied = null
+                Sounds.confirm()
+                offerField.set(offer)
+                // On to the next empty key (Twitch's secret after its id), or the Test that is already running.
+                val next = keys.firstOrNull { it.key != offerField.key && it.value.isBlank() && !it.optional }?.key ?: "test"
+                FocusMemory.remember(SHEET, next)
+                Nav.focusTick++
+            }
+            Spacer(Modifier.height(SheetGap))
+        }
         if (keys.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(SheetGap)) {
                 keys.forEach { k -> KeyFieldCard(k, Modifier.weight(1f).takesFocus(SHEET, k.key, target == k.key)) }
@@ -569,8 +657,14 @@ private fun InfoBox(label: String, text: String, glyph: Glyph, color: Color) {
     }
 }
 
-/** A key or login a source needs: A opens the keyboard for it. Secrets show only that they are saved. */
-private class KeyField(val key: String, val label: String, val value: String, val secret: Boolean = false, val optional: Boolean = false, val onClick: () -> Unit) {
+/**
+ * A key or login a source needs: A opens the keyboard for it, [set] saves a value (a copied key). Secrets show only
+ * that they are saved.
+ */
+private class KeyField(
+    val key: String, val label: String, val value: String, val secret: Boolean = false, val optional: Boolean = false,
+    val set: (String) -> Unit, val onClick: () -> Unit,
+) {
     val color: Color get() = when {
         value.isNotBlank() -> Palette.Mint
         optional -> Palette.Lavender
@@ -590,7 +684,7 @@ private fun KeyFieldCard(k: KeyField, modifier: Modifier) {
     FocusCard(modifier.height(54.dp), glow = k.color, shape = shape, lifts = false, onClick = k.onClick) {
         Row(
             Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.4f)).border(1.5.dp, k.color.copy(alpha = 0.4f), shape)
-                .padding(start = 9.dp, end = 10.dp),
+                .padding(start = rowIconInset, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlyphChip(Glyph.Key, k.color, size = 30.dp, round = true)

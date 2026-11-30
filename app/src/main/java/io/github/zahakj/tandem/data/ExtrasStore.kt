@@ -28,6 +28,8 @@ data class ExtrasSettings(
     val resumeLanding: Boolean = true,
     /** With no game running, the icon grid's wide first card shows the last games played (L2 / R2 step through them). */
     val continueCard: Boolean = true,
+    /** L2 / R2 on that card flip through the recent games; off, it shows only the last one and L2 / R2 keep their home meaning. */
+    val continueFlip: Boolean = true,
     /** A light tick from the motor on every highlight move: "off", "light" or "firm" (ui/Feel.kt). */
     val feelMoves: String = "light",
     /** Animated pictures (GIF, animated WebP) on tiles play "always", only while "focused", or never ("off"). */

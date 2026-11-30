@@ -19,8 +19,12 @@ Tandem picks the app for each game on its own; you can override it per game.
 For one game, Tandem decides like this:
 
 1. **A game Peanuts Native has built plays there**, unless you picked another emulator for that game. If both Peanuts apps have built it, it plays in the official Peanuts Native, the one kept up to date; a game only Peanuts Native+ has built plays there.
-2. Otherwise it plays in the emulator you picked for it (<kbd>Y</kbd> › **More › Emulator**), or else the system's emulator (Eden Duo, then Eden; **Settings › Library & art › Systems and emulators** changes the system's).
+2. Otherwise it plays in the emulator you picked for it (<kbd>Y</kbd> › **Edit game** › **Play** › **Emulator**), or else the system's emulator (Eden Duo, then Eden; **Settings › Library & art › Systems and emulators** changes the system's).
 3. A game Peanuts Native hasn't built never goes to Peanuts, even if you pick it.
+
+**Unpacked games.** A game kept as a folder of files instead of one `.nsp` or `.xci` (`switch/Some Game/base/exefs/main`, with `updates/` beside `base/`) shows as one game, named after its folder. Nothing inside it shows as a game or a folder. Only Peanuts Native plays these, in whichever Peanuts app has built it.
+
+**Games kept only as a Peanuts package.** A game Peanuts Native keeps as its own `.nup` package with no dump beside it (`switch/Some Game/Some Game.nup`, its `<title ID>-work/` build folder next to it) shows as one game, named after the package. Its build folder never shows as a game. When the dump is in your library too, only the dump shows. These play only in Peanuts, by title ID; a Switch 2 game (title ID starting `04`) plays in Peanuts Native+.
 
 To go back to the automatic choice after picking an emulator, press <kbd>A</kbd> on **Emulator** and pick the one marked **The system's choice**, the game's default (Peanuts Native for a built game, else the system's first emulator).
 
@@ -62,14 +66,14 @@ No row shows for a game Peanuts has no profile for. Its progress also shows in P
 
 ![The bottom screen with a Switch game Peanuts Native has built highlighted: its art, logo and the ⚡ Native badge.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "A game Peanuts Native has built")
 
-**The bottom screen.** Peanuts Native draws a game's second screen itself when it ships a companion for that game, so Tandem leaves the bottom screen to it (the **Leave to emulator** style). For a built game without a companion, the bottom screen shows Tandem's Game art, as for any other game. <kbd>Y</kbd> › **More › Bottom screen while playing** changes it per game.
+**The bottom screen.** Peanuts Native draws a game's second screen itself when it ships a companion for that game, so Tandem leaves the bottom screen to it (the **Leave to emulator** style). For a built game without a companion, the bottom screen shows Tandem's Game art, as for any other game. <kbd>Y</kbd> › **Edit game** › **Play** › **Bottom screen while playing** changes it per game.
 
 <details>
 <summary>How Tandem keeps up with Peanuts</summary>
 
 Tandem asks Peanuts what it has built when Tandem comes to the front, and again when you open a Switch game's <kbd>Y</kbd> menu (at most every 30 seconds).
 
-A game is matched to Peanuts' library by its file, by the folder Peanuts imported it into (`switch/Some Game.nsp` becomes `switch/Some Game/Some Game.nup`), or by its name.
+A game is matched to Peanuts' library by its file, by the folder Peanuts imported it into (`switch/Some Game.nsp` becomes `switch/Some Game/Some Game.nup`), by its own folder for an unpacked game, or by its name.
 
 </details>
 

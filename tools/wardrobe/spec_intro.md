@@ -42,7 +42,7 @@ One byte per part, so counts up to 255 fit. Growing `Headwear`, `Top`, `Hair`, `
 designed fallback. New parts (face extras, a beard slot) are appended after `Theme`; the card stays well under
 `MAX_BYTES = 32`. Keep the existing choices at their current numbers and append the new ones.
 
-## What Atelier contributed (birchwood-dsk, local models only)
+## What Atelier contributed (a desktop PC, local models only)
 
 Atelier made concept images; the parts themselves are hand-built vectors (`tools/*.py`), because a programmer needs
 exact geometry and the per-region colour classes, which no image model gives.
@@ -63,5 +63,5 @@ exact geometry and the per-region colour classes, which no image model gives.
   `atelier/*/manifest.jsonl`.
 - **GPU time**: 117 s sampling for the 10-image probe (lock held about 3 min including model loads) and 291 s for
   the 28-image concept batch (about 6 min with loads), so roughly 9 minutes of GPU lock in all. The probe waited
-  about 4.3 hours at Atelier's gates first (a Gradle build queue on birchwood-dsk, then 194 MB of VRAM short of the
+  about 4.3 hours at Atelier's gates first (a Gradle build queue on that PC, then 194 MB of VRAM short of the
   9 GB gate while the desktop was in use); nothing was bypassed.

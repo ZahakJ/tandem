@@ -43,6 +43,12 @@
     <!-- Pass while playing: Tandem Pass keeps going behind a game, with a notification, only when you turn it on. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- Tandem Monitor (monitor/MonitorService.kt): its window over the bottom screen, and its quiet notification while
+         the middle button is Tandem's. Allowed through Shizuku, or by you in Android's settings. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- Tandem's panel is up for the middle button from boot, before Tandem is opened (monitor/MonitorStarter.kt). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Show and hide a Switch game's own second screen in Eden Duo (GameScreens.kt). -->
     <uses-permission android:name="io.github.zahakj.edenduo.permission.CONTROL_COMPANION" />
     <!-- Read the games installed in DroidDeck through its library provider, once it has one (DroidDeck.kt). -->
@@ -65,7 +71,7 @@
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:label="@string/app_name"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
@@ -194,6 +200,29 @@
             android:name=".ClipService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
+
+        <!-- Tandem Monitor, in a process of its own so neither can take the other down (monitor/MonitorService.kt). -->
+        <service
+            android:name=".monitor.MonitorService"
+            android:process=":monitor"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="The handheld's middle-button panel (performance monitor and device controls) on the second screen" />
+        </service>
+
+        <!-- Starts that service at boot and after an update, in its own process (monitor/MonitorStarter.kt). -->
+        <receiver
+            android:name=".monitor.MonitorStarter"
+            android:process=":monitor"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- The latest game screenshot, for the clipboard (GameShot.kt). -->
         <provider

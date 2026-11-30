@@ -29,6 +29,12 @@ data class IgdbGame(
     val screenshots: List<String>,
 ) {
     companion object {
+        /**
+         * The cover's size: "1080p" fits it in 1920 x 1080, so a tall cover comes about 810 x 1080, enough for the
+         * 1024 px Tandem keeps (720p gave 540 x 720). Artworks and screenshots use 1080p too: 1920 wide, a screen's width.
+         */
+        const val COVER = "1080p"
+
         fun image(id: String, size: String) = "https://images.igdb.com/igdb/image/upload/t_$size/$id.jpg"
     }
 }

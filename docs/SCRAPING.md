@@ -105,8 +105,28 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
 Media is saved as `ROMs/downloaded_media/<system>/<kind>/<rom file name without extension>.<ext>`, the ES-DE
 layout, with kinds `icon` (box), `hero`, `logo`, `screenshot_title`, `screenshot_gameplay`, `videos`, and
 `box2dfront` and `box2dside` for physical box scans. Pictures
-are scaled down (box 640 px, hero 1280 px, logo 800 px, screenshots 960 px, box scans 900 px) and saved as JPEG, or PNG when they
-have transparency. Scraping pauses while a game is in front.
+are scaled down to the biggest place they are drawn (box 1024 px, hero 2560 px, logo 1200 px, screenshots 1920 px,
+box scans 900 px; `MediaKind.maxPx`) and saved as JPEG, or PNG when they have transparency. Scraping pauses while a
+game is in front.
+
+**Sizes.** A screenshot fills the 1920 x 1080 top screen as it is. A hero is cropped to fill a screen: 2560 keeps a 3:1
+banner (SteamGridDB's 3840 x 1240) within 1.3x of the top screen's height at about 8 MB decoded, half what the full
+3840 would hold in the image cache for every hero on show. Grid tiles, rail tiles and edit-screen previews decode at
+the size they are drawn (`sizedRequest`, Coil's own sizing), so bigger files cost no memory there. Where a source says
+how big its pictures are, the bigger ones go first: SteamGridDB's grids ask for 1024 x 1024 before 512 x 512 and its
+heroes and logos are ordered by size (`SteamGridDb.ranked`; sizes past what is kept count as equal, so its votes still
+decide among those), and IGDB covers come at `t_1080p`.
+
+**Art saved smaller by Tandem 0.11 and earlier** (box 640, hero 1280, logo 800, screenshots 960) isn't downloaded
+again on its own. On a game's edit screen, **Find art** notices pictures whose longest side is exactly one of those
+sizes (`MediaKind.shrunkBefore`), says they can be sharper and fetches them again for that game, title screen and
+gameplay shot included; pictures you chose yourself (locked) stay. A scrape in **Force all** mode does the same for
+many games at once.
+
+**The bottom screen** (1240 x 1080) picks among a game's key art, title screen and gameplay shots the one that stays
+sharp there (`ArtPick` with `strict`: a picture enlarged past 1.5x to cover the screen loses in proportion). When even
+the best is that small, it is shown whole, enlarged at most 1.5x, over a blurred copy of itself (`ContainedArt`): at the
+top in the details, centred in the art-only styles and the in-game companion. The top screen keeps cropping as before.
 
 **Cover address.** Next to the box art's file, a game's details keep the public https address it was downloaded
 from (`coverUrl`), for the Discord status's picture. Only credential-free addresses are kept: never ScreenScraper's

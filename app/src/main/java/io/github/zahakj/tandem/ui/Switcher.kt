@@ -93,6 +93,7 @@ object Panels {
     private fun clearAll() {
         Nav.menuFor = null; Nav.groupMenu = false; Nav.search = false
         switcher = false; quick = false; side = false; apps = false; appMenu = null; homeExplainer = false
+        RadioPanel.close()
     }
 
     fun openSwitcher() {
@@ -141,6 +142,7 @@ object Panels {
     /** Closes whatever is open and gives focus back to the screen. */
     fun close() {
         switcher = false; quick = false; side = false; apps = false; appMenu = null; homeExplainer = false
+        RadioPanel.close()
         Nav.focusTick++
     }
 }
@@ -202,12 +204,26 @@ private val switcherConfirm = PressTwice()
 private var switcherGen by mutableIntStateOf(0)
 
 
-fun closeRunning(ctx: Context, r: RunningGame, onDone: () -> Unit = {}) {
+/**
+ * Closes [r]. The press is answered at once, on its own frame (a confirm and a strong click: [closeCue]), not when
+ * the emulator has gone: Shizuku's force-stop takes half a second or more, and a sound played just as the game's audio
+ * stream goes was often swallowed. [cued]: the press already made them (a hold that filled, HoldState).
+ */
+fun closeRunning(ctx: Context, r: RunningGame, cued: Boolean = false, onDone: () -> Unit = {}) {
+    if (cued) Sounds.prime(3000) else closeCue()
     var ok = false
     inBackground({ ok = RunningGames.close(ctx, r.pkg) }) {
-        Toasts.show(if (ok) Tx.s(R.string.home_running_closed, r.shownTitle()) else Tx.s(R.string.home_running_close_failed))
+        // Done: said already by the press, so the toast doesn't pop again. Failed: that has its own sound.
+        if (ok) Toasts.show(Tx.s(R.string.home_running_closed, r.shownTitle()), quiet = true)
+        else { Sounds.error(); Toasts.show(Tx.s(R.string.home_running_close_failed)) }
         onDone()
     }
+}
+
+/** The confirming press that closes running games: its sound and feel, now. */
+fun closeCue() {
+    Sounds.closeGame()
+    Feel.confirm()
 }
 
 /**
@@ -217,7 +233,7 @@ fun closeRunning(ctx: Context, r: RunningGame, onDone: () -> Unit = {}) {
 fun closeGameAction(ctx: Context, r: RunningGame, done: () -> Unit): MenuAction =
     MenuAction("closegame", Tx.s(R.string.menus_game_close), Glyph.Close, Palette.Peach, hold = true, help = Tx.s(R.string.menus_game_close_help)) {
         done()
-        closeRunning(ctx, r) { Nav.focusTick++ }
+        closeRunning(ctx, r, cued = true) { Nav.focusTick++ }
     }
 
 /** X in the switcher: close the highlighted game (press twice). */
@@ -242,9 +258,11 @@ fun switcherCloseFocused(ctx: Context) {
 fun switcherCloseAll(ctx: Context) {
     if (RunningGames.list.isEmpty()) return
     if (!switcherConfirm.press("all", Tx.s(R.string.home_running_close_all_again))) return
+    closeCue()
     var n = 0
     inBackground({ n = RunningGames.closeAll(ctx) }) {
-        Toasts.show(if (n > 0) Tx.p(R.plurals.home_running_closed_all, n) else Tx.s(R.string.home_running_close_all_failed))
+        if (n > 0) Toasts.show(Tx.p(R.plurals.home_running_closed_all, n), quiet = true)
+        else { Sounds.error(); Toasts.show(Tx.s(R.string.home_running_close_all_failed)) }
         if (RunningGames.list.isEmpty()) Panels.close()
     }
 }

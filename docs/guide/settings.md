@@ -111,6 +111,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | Hero split | No split | Art of the highlighted icon above the grid, taking up to half the screen. |
 | Animated icons | Always | Uploaded GIFs and animated WebPs on tiles play Always, While highlighted, or Off. They always rest while a game runs and with Reduce motion. |
 | Continue card | On | With no game running, a wide card of your last games leads the grid; on it L2 / R2 step through them. Off: only a running game gets the card (Resume page). |
+| Flip through recent games | On | L2 / R2 on the Continue card step through your last games. Off: the card shows only the last one, and L2 / R2 open the Recently played strip and the side panel, as everywhere else on Home. |
 
 **Home & layout › How games show**
 
@@ -154,6 +155,16 @@ Which screen shows what, while you browse and while you play.
 | While playing | Bottom screen while playing | Game art | What the bottom screen shows while a game plays: Game art, Tandem companion, Screen off or Leave to emulator. 3DS and DS emulators keep their screen. A system or a game can choose its own. See [While you play](ayn-thor.md#while-you-play). |
 | While playing | Off after | Never | Minutes (1, 2, 5, 10) without a touch before the bottom screen goes dark while a game plays. |
 | While playing | Voice in clips | On | The companion's 15-second clips record your microphone as well as the game's sound. |
+| While playing | Tandem Monitor › | | Opens **Tandem Monitor** (below): the middle button and the monitor's cards. |
+
+**Two screens › Tandem Monitor**
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Middle button | Tandem's panel | What the Thor's middle button opens: Tandem's panel, AYN's panel, or a press for Tandem's and a hold for AYN's. See [The middle button](monitor.md#the-middle-button). |
+| Frame rate while playing | Off | A small see-through fps pill at the top of the bottom screen while a game plays; tap it for the whole monitor. |
+| Frame-time graph, GPU card, CPU card, Heat card, Power card, Memory card | On | Which parts of the monitor show. |
+| Monitor's own cost | Off | A line with what the monitor itself costs and the middle button's last press, for checking. |
 
 **Two screens › Art & video**
 
@@ -231,7 +242,7 @@ Where your games are, how they're sorted, and where their art and achievements c
 | Games & systems | Systems and emulators | | Every system as a tile with its picture, in tabs with a search: shown or not, its emulator, its screen, its folders. See [The Systems and emulators screen](platforms.md#the-systems-and-emulators-screen). |
 | Games & systems | Android apps | | Every app on the device, with a search and All apps / Games tabs; mark which are games (<kbd>Y</kbd> › **Treat as game**) for the Android Games system. See [Android apps](apps.md). |
 | Artwork & accounts | Scrape library | | The scrape screen: what to fetch (which pictures, details), for which games, the region and language, and the sources. See [Artwork and scraping](scraping.md). |
-| Artwork & accounts | Set up sources | | The art sources as tiles in the order they are asked (<kbd>L1</kbd> / <kbd>R1</kbd> change it), each with its card of keys and a Test button. See [Setting up sources](scraping.md#setting-up-sources). |
+| Artwork & accounts | Set up sources | | The art sources as tiles in the order they are asked (<kbd>L1</kbd> / <kbd>R1</kbd> change it), each with its card: **Get a key** opens the key's page in the browser, a copied key goes in with one press, and it is tested at once. See [Setting up sources](scraping.md#setting-up-sources). |
 | Artwork & accounts | Clear downloaded media | | Deletes what scraping downloaded (never your own art), for one system or all. Hold <kbd>A</kbd> to confirm. |
 | Artwork & accounts | Accounts › | | Opens **Accounts** (below). |
 
@@ -318,7 +329,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Updates | | This version, and where an update stands: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the preview and Update), the download's progress, or what went wrong. <kbd>A</kbd> asks GitHub at once. See [Software updates](getting-started.md#software-updates). Builds without the updater (F-Droid) show **About Tandem** (the version and licence) instead. |
-| What's new in 0.11 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
+| What's new in 0.12 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
 | Show what's new | On | After an update to a new version, the tour opens once by itself. Off, it never does; **What's new** still shows it. |
 | Check automatically | On | Look for a new Tandem once a day while it is open, say so once and show it in the Start panel. Off, only <kbd>A</kbd> on **Updates** looks. |
 | Send a bug report | | Saves `ROMs/tandem/reports/tandem-report-<date>.zip`: `report.txt` (Tandem's version, the device, Android, the settings that change behaviour, each system's game count and emulator) and `logcat.txt` (Tandem's own log lines). Redacted first: account keys and logins, passwords, tokens, e-mail and IP addresses, hidden games' names, and every folder or file name in a path except Tandem's and the systems'. Then **Share…** opens Android's share sheet; nothing is ever uploaded by itself. See [Reporting a bug](faq.md#reporting-a-bug). |
@@ -343,7 +354,7 @@ A few settings live on the screen they belong to, and Settings search (<kbd>X</k
 The quick panel holds the switches for the device; the Start panel has the places to go. Open it by holding <kbd>Start</kbd>, or with the **◐ Quick** chip in the top bar, <kbd>A</kbd> on the Battery widget, or the top of the <kbd>R2</kbd> side panel.
 
 - **Brightness and volume** sliders: <kbd>◀</kbd> / <kbd>▶</kbd> change them, <kbd>A</kbd> switches auto brightness or mutes. Changing brightness needs Shizuku, or Android's **Modify system settings** permission for Tandem.
-- **Wi-Fi**, **Bluetooth** and **Airplane**: switched in place with Shizuku, otherwise they open Android's page and say so.
+- **Wi-Fi**, **Bluetooth** and **Airplane**: switched in place with Shizuku, otherwise they open Android's page and say so. Wi-Fi and Bluetooth say what they're connected to (the network, the device, or how many), and look different on, connected and off. Hold <kbd>A</kbd> on Wi-Fi or Bluetooth for the list of networks or devices to connect to (see [Wi-Fi and Bluetooth lists](controls.md#wi-fi-and-bluetooth-lists)).
 - **Controller** (only where controller passthrough can work) and **Discord** (once connected).
 - **Battery saver**: turns on Reduce motion and the Minimal animation style, and turns off video snaps, moving art and music, in one go. Off again, it puts back exactly those five and nothing else.
 - **Private mode**, **Screensaver** (rests the screens now) and **Android** (Android's own settings).

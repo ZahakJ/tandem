@@ -158,6 +158,8 @@ object Media {
         if (!tmp.renameTo(target)) { tmp.delete(); return null }
         record(target)
         synchronized(listings) { listings.remove(dir.path) }
+        // Often the same path as the picture it replaces: the screens drop what they kept of that one.
+        io.github.zahakj.tandem.ui.Images.forget(target)
         return target
     }
 
@@ -502,7 +504,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
     }
 
     /** Looks a game up by hash and file name, then by title. Null when ScreenScraper doesn't know it. */
-    fun lookup(game: Game, hash: Hashes.Result?, langPref: String, region: Region): SsGame? {
+    fun lookup(game: Game, hash: Hashes.Result?, langPref: String, region: Region, title: String = game.title): SsGame? {
         val system = ScrapeSystems.screenScraper(game) ?: return null
         val q = buildString {
             append("$base/jeuInfos.php?").append(auth()).append("&romtype=rom")
@@ -516,7 +518,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
         } catch (e: HttpError) {
             if (e.code == 404) null else throw e
         }
-        val found = jeu ?: search(game.title, system) ?: return null
+        val found = jeu ?: search(title, system) ?: return null
         return parse(found, langPref, region)
     }
 
@@ -658,23 +660,35 @@ class SteamGridDb(key: String) {
             ?.takeIf { Match.similarity(it.optString("name"), title) >= 0.6f }?.let { it.optInt("id") to it.optString("name") }
     }
 
+    /** Box grids (square first, then the tall ones), heroes and logos for [id], the sharpest first ([ranked]). */
     fun candidates(id: Int, kind: MediaKind): List<Candidate> {
         val paths = when (kind) {
-            MediaKind.Box -> listOf("/grids/game/$id?dimensions=512x512,1024x1024&types=static&nsfw=false&humor=false", "/grids/game/$id?dimensions=600x900,342x482,660x930&types=static&nsfw=false&humor=false")
+            MediaKind.Box -> listOf("/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false", "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false")
             MediaKind.Hero -> listOf("/heroes/game/$id?types=static&nsfw=false&humor=false")
             MediaKind.Logo -> listOf("/logos/game/$id?types=static&nsfw=false&humor=false")
             else -> return emptyList()
         }
         return paths.flatMap { p ->
-            get(p).objects().mapNotNull { o ->
+            ranked(kind, get(p).objects().mapNotNull { o ->
                 val url = o.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                Candidate(kind, "SteamGridDB", url, o.optString("thumb").ifBlank { url }, "${o.optInt("width")}×${o.optInt("height")}")
-            }
-        }.take(16)
+                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"))
+            })
+        }.take(16).map { Candidate(kind, "SteamGridDB", it.url, it.thumb, "${it.width}×${it.height}") }
     }
+
+    /** One picture SteamGridDB lists, with the size it gives. */
+    data class Image(val url: String, val thumb: String, val width: Int, val height: Int)
 
     companion object {
         fun supports(kind: MediaKind) = kind == MediaKind.Box || kind == MediaKind.Hero || kind == MediaKind.Logo
+
+        /**
+         * [images] (in SteamGridDB's own order, its votes) with the bigger ones first: a 3840 x 1240 hero before a
+         * 1920 x 620 one, a 1024 grid before a 512. Sizes at or past what Tandem keeps of [kind] ([MediaKind.maxPx])
+         * count as the same, so among pictures that are all big enough the votes still decide.
+         */
+        fun ranked(kind: MediaKind, images: List<Image>): List<Image> =
+            images.sortedByDescending { minOf(maxOf(it.width, it.height), kind.maxPx) }
     }
 }
 

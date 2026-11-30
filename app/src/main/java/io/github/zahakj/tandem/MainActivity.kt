@@ -218,6 +218,9 @@ class MainActivity : ComponentActivity() {
 
     /** Tandem is in front again (see onStart). */
     private fun returned() {
+        // Back from a game, the first press (Resume, close it) must be heard at once: the audio output is woken now,
+        // while the first frames draw, rather than by that press's own sound (Sounds.prime).
+        Sounds.prime(5_000)
         io.github.zahakj.tandem.ui.PipMind.startIdle()
         // Tandem is in front: its own bottom screen covers the bottom-screen home (SecondaryHome.kt), which gives
         // back the library it showed while an app had the top screen (LibraryGuest). The controls come back at once;
@@ -403,8 +406,12 @@ class MainActivity : ComponentActivity() {
         // Left again before the return work ran: play time still counts (cancelPending records it); the rest
         // isn't needed any more.
         cancelPending()
-        Sounds.fadeTail()
-        Music.pause(this)
+        // Sound and music are global: an older library stopping after a newer one took over (Android briefly runs
+        // two after a restart or a new task, see onCreate) must not fade or stop what the one in front plays.
+        if (live?.get().let { it == null || it === this }) {
+            Sounds.fadeTail()
+            Music.pause(this)
+        }
         val screen = bottomScreen
         if (WakeGate.keepBottomScreen(Dreaming.active, screen?.isShowing == true, io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen)) {
             // Only Tandem's screensaver covers the top screen: the bottom screen stays, as the window this device hands

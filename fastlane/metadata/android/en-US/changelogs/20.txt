@@ -1,0 +1,7 @@
+- Tandem Monitor: the real frame rate, 1% lows and what holds a game back.
+- Thor: the middle button opens Tandem's panel, with Pip and AYN's switches. Hold it to blank the bottom screen.
+- System: running apps and what fills your storage.
+- Wi-Fi and Bluetooth: green when connected. Hold A for nearby, with search and sort.
+- Find art on the edit screen; sharper art; keys in one press.
+- Switch games kept as Peanuts .nup packages show and play.
+- New icon: Pip up close.

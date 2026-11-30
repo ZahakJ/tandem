@@ -24,8 +24,16 @@ data class Game(
     val root: File? = null,
     /** A game on several discs (Discs.kt): every disc in order, [file] being its playlist or disc 1. Empty for most games. */
     val discs: List<File> = emptyList(),
+    /** A Switch game kept as a folder of unpacked files (base/exefs/main, GameFinder): only Peanuts Native plays it. */
+    val unpacked: Boolean = false,
+    /** A game kept as a Peanuts Native package (.nup, GameFinder): its title ID, from the folder Peanuts builds it in. */
+    val titleId: String? = null,
 ) {
-    val stem: String get() = file.nameWithoutExtension
+    /** The name its art goes by: the file's without its extension, an unpacked game's whole folder name. */
+    val stem: String get() = if (unpacked) file.name else file.nameWithoutExtension
+
+    /** A game Peanuts Native keeps as its own package (.nup), with no dump beside it: only Peanuts plays it. */
+    val nup: Boolean get() = NupFiles.isNup(file.name)
 
     /** Stable id for Tandem's data: survives moving the file between subfolders. */
     val key: String = "${platform.id}/${file.name}"
@@ -227,7 +235,9 @@ object Library {
         }
         val games = platforms.associate { p ->
             // The Windows system also has the games installed in DroidDeck and GameNative, which no folder holds.
-            p.id to AppLibraries.withLibrary(p, p.source?.invoke(p) ?: LibraryRoots.merge(perRoot[p.id].orEmpty()) { it.key })
+            // A Peanuts package of a game whose dump another root (or a Systems folder) holds is the dump's twin.
+            val merged = LibraryRoots.merge(perRoot[p.id].orEmpty()) { it.key }.let { if (p.id == GameFinder.UNPACKED) GameFinder.withoutPackedTwins(it) else it }
+            p.id to AppLibraries.withLibrary(p, p.source?.invoke(p) ?: merged)
         }
         // Copies of a game an earlier root already gave, per root, so Game folders can say why a folder looks empty.
         val shadowed = HashMap<String, LibraryRoots.Shadowed>()

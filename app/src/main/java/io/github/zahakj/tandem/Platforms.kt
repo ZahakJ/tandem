@@ -81,6 +81,14 @@ data class Platform(
         // A multi-disc game also goes to players that take its discs but not playlists (they get disc 1, Discs.kt).
         val disc = game.discs.firstOrNull()?.let { playersFor(it.name, all) }.orEmpty()
         val both = if (disc.isEmpty()) byFile else all.filter { it in byFile || it in disc }
+        // A Switch game kept unpacked, or only as a Peanuts package, plays only in Peanuts Native: the app it belongs to first.
+        if (game.unpacked || game.nup) {
+            val app = PeanutsNative.appFor(game)
+            // A Switch 2 game (04…) plays in Peanuts Native+ alone.
+            val only = if (game.nup && app == PeanutsNative.PLUS && NupFiles.switch2(PeanutsNative.titleId(game, app))) app else null
+            return all.filter { PeanutsNative.isPeanuts(it.packageName) && (only == null || it.packageName == only) }
+                .sortedBy { if (it.packageName == app) 0 else 1 }
+        }
         return AppLibraries.playersFor(game, both)
     }
 

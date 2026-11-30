@@ -102,15 +102,15 @@ A picture belongs to a game when its name is the game's file name without the ex
 | Hero (bottom screen) | `hero`, `fanart`, `screenshot_title`, `titlescreens`, `screenshot_gameplay`, `screenshots` |
 | Logo (bottom screen) | `logo`, `marquees`, `wheel` |
 
-**Downloading art.** With no account, through LaunchBox and libretro: **Settings › Library & art › Scrape library**, **Scrape these games** on a system, or **Scrape this game** in a game's <kbd>Y</kbd> menu. [Artwork and scraping](scraping.md) walks through it, and [Privacy and scraping](privacy.md#what-is-sent-and-to-whom) says what each source receives. Tandem never changes or deletes artwork you put there yourself; **Clear downloaded media** removes only what it downloaded.
+**Downloading art.** With no account, through LaunchBox and libretro: **Settings › Library & art › Scrape library**, **Scrape these games** on a system, or **Find art** in a game's edit screen (<kbd>Y</kbd> › **Edit game**). [Artwork and scraping](scraping.md) walks through it, and [Privacy and scraping](privacy.md#what-is-sent-and-to-whom) says what each source receives. Tandem never changes or deletes artwork you put there yourself; **Clear downloaded media** removes only what it downloaded.
 
-**Picking a picture.** <kbd>Y</kbd> › More › **Choose artwork** shows what every source has for one game, with <kbd>L1</kbd> / <kbd>R1</kbd> switching between box art, hero and logo, and **From this device** takes a picture of your own.
+**Picking a picture.** <kbd>Y</kbd> › **Edit game** › **Art**: <kbd>A</kbd> on a picture's tile shows it big, with **Choose from results** (what every source has for the game, <kbd>L1</kbd> / <kbd>R1</kbd> switching between box art, hero and logo), **Pick a picture** (one of your own) and **Remove**. See [Editing a game](#editing-a-game).
 
 <details>
 <summary>Which picture wins, system folder names, sources and filled-in details</summary>
 
 - **System folder names** come from each system's `art` list in `platforms.json`; for the 3DS that is `n3ds` and `3ds`. A system without an `art` list uses its id, so Windows games read `ROMs/downloaded_media/windows/` whichever of `windows`, `pc` or `steam` they sit in.
-- **Which picture wins.** For each of box art, hero and logo, Tandem shows the picture the game's details point at, if the file is there: one you chose (**Choose artwork**), a path from an [import](importing.md), or what a scrape or the Steam store pictures ([below](#windows-and-steam-games)) saved. Otherwise it takes the first match in the folders above; when a folder has several pictures for a game, the newest wins.
+- **Which picture wins.** For each of box art, hero and logo, Tandem shows the picture the game's details point at, if the file is there: one you chose (**Choose from results** or **Pick a picture**), a path from an [import](importing.md), or what a scrape or the Steam store pictures ([below](#windows-and-steam-games)) saved. Otherwise it takes the first match in the folders above; when a folder has several pictures for a game, the newest wins.
 - **A logo that isn't see-through** (a title card saved as a logo) is skipped, and the title shows as text instead. Android games fall back to their app icon.
 - **Sources.** LaunchBox and libretro thumbnails need no account; ScreenScraper, IGDB and SteamGridDB use your own keys; HowLongToBeat gives play times. Set them up in **Settings › Library & art › Set up sources**; they're asked in the order their tiles show there (<kbd>L1</kbd> / <kbd>R1</kbd> move one). Scraped pictures are saved in the same folders as above.
 - **Filled-in details.** Once the LaunchBox database is downloaded (**Settings › Library & art › Set up sources › LaunchBox**), Tandem fills in missing descriptions, genres, year, developer and players after each library scan, from the copy on the device. It never goes online for this and never changes a field you edited or locked.
@@ -144,7 +144,7 @@ A rescan (**Settings › Library & art › Rescan games**, or coming back to Tan
 
 By touch, on either screen: tap the left or right third of the page to turn, the middle to zoom, and the slim bar under the page to jump; a zoomed page scrolls by finger. On the bottom screen the controller stays with the game, so it's all touch there.
 
-**A manual from anywhere else.** <kbd>Y</kbd> › **Edit details** › **Manual** › **Choose file** picks it with Android's file picker. Tandem copies it into the game's manuals folder, named after the game, and remembers it as that game's manual even if a differently named file turns up there later. **Use the found one** goes back to matching by name. Tandem never deletes a manual.
+**A manual from anywhere else.** <kbd>Y</kbd> › **Edit game** › **Details** › **Manual** › **Choose file** picks it with Android's file picker. Tandem copies it into the game's manuals folder, named after the game, and remembers it as that game's manual even if a differently named file turns up there later. **Use the found one** goes back to matching by name. Tandem never deletes a manual.
 
 <details>
 <summary>Formats, and which file wins</summary>
@@ -172,10 +172,10 @@ PC games live in `ROMs/windows` (or `ROMs/pc`, `ROMs/steam`) as small shortcut f
 | `.pcgame` | A GameNative custom game (a game you added to GameNative from a folder), from **Export for frontend** (`.customgame` works too) |
 | `.desktop`, `.lnk` | A Winlator shortcut |
 
-GameNative is the system's first emulator. For Winlator shortcuts, pick Winlator per game (<kbd>Y</kbd> › More › **Emulator**) or as the system's emulator in **Systems and emulators**.
+GameNative is the system's first emulator. For Winlator shortcuts, pick Winlator per game (<kbd>Y</kbd> › **Edit game** › **Play** › **Emulator**) or as the system's emulator in **Systems and emulators**.
 
 - **Games you installed in DroidDeck or GameNative need no shortcut.** They show up on their own, from every store: see [Games installed in DroidDeck and GameNative](#games-installed-in-droiddeck-and-gamenative).
-- **DroidDeck as a player.** [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) 0.7 or newer runs a Steam game in the real Steam client, and games from its other stores. For a shortcut of your own (`.steam`, `.steamappid`, or a store's file such as `.epic` that DroidDeck exported), <kbd>Y</kbd> › More › **Emulator** offers DroidDeck alongside GameNative (and Winlator, if installed), for that game only. GameNative stays the system's default.
+- **DroidDeck as a player.** [DroidDeck](https://github.com/Droid-Deck/DroidDeck/releases) 0.7 or newer runs a Steam game in the real Steam client, and games from its other stores. For a shortcut of your own (`.steam`, `.steamappid`, or a store's file such as `.epic` that DroidDeck exported), <kbd>Y</kbd> › **Edit game** › **Play** › **Emulator** offers DroidDeck alongside GameNative (and Winlator, if installed), for that game only. GameNative stays the system's default.
 - **Games streamed from your PC.** A `.moonlight` file in the same folder is a game that runs on your own PC and streams to the handheld through Moonlight; it sits with the other PC games and always opens in Moonlight. See [Streaming from a home PC](streaming.md#a-tile-for-each-streamed-game) for what goes in the file.
 - **Art for Steam shortcuts.** After every scan, a `.steam` game missing its box art, hero or logo gets them from Steam's public store pictures by its app id, with no account or key, saved in `ROMs/downloaded_media/windows/` like scraped art. That never happens for hidden games or in private mode.
 - **Steam achievements.** With your own Steam Web API key and account, Tandem shows a Steam game's achievements and tells you what you unlocked when you come back from playing. See [Steam achievements](#steam-achievements).
@@ -198,7 +198,7 @@ In private mode, say, or for a `.steamappid` or `.epic` game: download them on a
 | Hero | `library_hero.jpg` | `ROMs/downloaded_media/windows/hero/<shortcut name>.jpg` |
 | Logo | `logo.png` | `ROMs/downloaded_media/windows/logo/<shortcut name>.png` |
 
-For `ROMs/windows/Some Game.steam`, that is `icon/Some Game.jpg`, `hero/Some Game.jpg` and `logo/Some Game.png`. Then **Settings › Library & art › Rescan games**. **Choose artwork** › **From this device** works too, one picture at a time.
+For `ROMs/windows/Some Game.steam`, that is `icon/Some Game.jpg`, `hero/Some Game.jpg` and `logo/Some Game.png`. Then **Settings › Library & art › Rescan games**. **Pick a picture** in the game's edit screen works too, one picture at a time.
 
 </details>
 
@@ -212,7 +212,7 @@ Games you install in [DroidDeck](https://github.com/Droid-Deck/DroidDeck/release
 | GameNative | Steam, Epic, GOG, Amazon (its custom games, added from a folder, still need a `.pcgame` file from **Export for frontend**) |
 
 - **When Tandem looks.** When it starts, when you come back to it, and on **Rescan games**. It's cheap: if neither app's library changed since last time, nothing is read again.
-- **One tile per game.** A game both apps have is one tile, matched by the store's own id (the Steam app id, Epic's app name, GOG's or Amazon's product id; by name, within the same store, only when an app doesn't say). It starts in the app you last played it in, in either app, else in DroidDeck. <kbd>Y</kbd> › More › **Emulator** switches to the other one for that game, and offers only the apps that have it (a Steam game can go to any of them).
+- **One tile per game.** A game both apps have is one tile, matched by the store's own id (the Steam app id, Epic's app name, GOG's or Amazon's product id; by name, within the same store, only when an app doesn't say). It starts in the app you last played it in, in either app, else in DroidDeck. <kbd>Y</kbd> › **Edit game** › **Play** › **Emulator** switches to the other one for that game, and offers only the apps that have it (a Steam game can go to any of them).
 - **Uninstalled in the app, gone from Tandem** on the next look. Its play time, favourite, status and last played stay, and come back with it if you install it again. A game in both apps keeps its tile, and everything on it, while either still has it.
 - **Your own shortcut wins.** If a file in your folders is for the same game (a `.steam` or `.steamappid` file with its app id, or a store's file from **Export for frontend** such as `Some Game.epic`), you get one tile, yours: its name, art and records. If it has no box art, hero or logo of its own, it gets the apps' pictures. Started in an app that has the game, it is given that app's own id, so a GameNative export for Epic starts in DroidDeck too.
 - **Playing.** Continue, resume, close and play time work as for any game. The game menu has no **Delete** for these: uninstall the game in its app.
@@ -381,20 +381,58 @@ For a quick look without making a folder, [search](controls.md#search)'s filters
 
 ## Editing a game
 
-Fix a title, a year or a description, or give a game its own extras: <kbd>Y</kbd> › **Edit details** on a game.
+Everything you can change about one game is on one screen: <kbd>Y</kbd> on the game › **Edit game** (on the icon grid, <kbd>Y</kbd> › **Edit** on its tile). The game's box art sits big on the left with Pip beside it, and under it a small copy of the other screen with the game's hero and logo, which follows every change. On the right are five sections. <kbd>L1</kbd> / <kbd>R1</kbd> step between them, or tap one.
+
+![The edit screen of a game with no art yet: the Art section open, Find art highlighted and saying Box art, Hero and Logo are missing, and six empty picture tiles under it.](../../site/assets/screenshots/guide/game-edit-no-art.webp "A new game's edit screen")
+
+| Section | What's in it |
+| --- | --- |
+| **Art** | **Find art**, then the game's pictures as tiles: box art, hero, logo, title screen, screenshot and video. Under them **Choose from results**, **Logo size and place**, and on a home-grid tile its **Shape** and **Corners** |
+| **Details** | Title, year, genres, developer, publisher, players, rating and description; **Unlock everything**; the game's **Manual** and its **Achievements** match |
+| **Play** | **Emulator**, **Build native version** (Switch games Peanuts Native can build), **Start on**, **Bottom screen while playing**, **Companion app** and **Close it with the game**, and on AYN handhelds **Performance mode**, **Fan mode** and **Refresh rate** |
+| **Organize** | Favorite, Status, Up next, Notes, Pin to home, Hide this game, Play sessions…. On a home-grid tile: Move to folder…, Also add to folder…, Take out of the folder, Sort this folder…, Remove from home |
+| **Reset & delete** | **Reset details**, **Reset play history**, **Delete game…** (Uninstall app… for an Android game) |
+
+<kbd>B</kbd> steps back one level (a choice, a picture's page, a folder list) and closes the screen from a section; <kbd>Y</kbd> closes it at once. A choice (Emulator, Start on…) lists its options with <kbd>A</kbd>, the one in use ticked; <kbd>◀</kbd> / <kbd>▶</kbd> step through them too. A long press on a row says what it means.
+
+**A game with no art.** The screen opens on **Art** with **Find art** highlighted, so <kbd>Y</kbd> › **Edit game** › <kbd>A</kbd> is all it takes. Tandem scrapes that one game with your scrape settings, always for its box art, hero and logo, leaving locked pictures alone. The card is where it says how that goes, and it keeps saying it: which source it is asking (a bar runs along its foot), then what it found ("Found Box art and Hero", and the tiles fill in) or that it found nothing, and where it looked ("Nothing found for … in LaunchBox"). It also says when it found only the game's details and no pictures, or that none of your sources looks up that system's games yet. When the LaunchBox database has to be got ready first, it shows how far along that is. On such a game the Y menu's **Edit game** says **No art**. A game that has its art opens on the section you used last.
+
+**Art that can be sharper.** Pictures an older Tandem downloaded were kept smaller than today's (box art 640 pixels, hero 1280), which can look soft on the bottom screen. On such a game **Find art** lights up and says which ones ("Box art and Hero can be sharper now", the pill says **Sharper**); <kbd>A</kbd> fetches them again at today's sizes, for that game only. Pictures you chose yourself (marked **Yours**) are kept. See [Sharper art](scraping.md#starting-a-scrape) for the sizes.
+
+**When nothing is found.** A game newer than your sources' lists, or one named differently there, gets its next steps right under the card:
+
+- **Another name…** searches again by a name you type (the name on the box, without a subtitle, or the English one). **Choose from results** then uses that name too.
+- **Choose from results** and **Pick a picture**, as on a picture's tile.
+- **Set up SteamGridDB** (or IGDB, or ScreenScraper) when an online source isn't set up yet. LaunchBox and libretro only know older games; SteamGridDB (a free key) is where art for new PC and Switch games usually turns up first. A line under the steps names every source still waiting for a key.
+
+Offline, the card says only what is on the handheld was searched. In private mode it says Tandem stays offline.
+
+![Find art after a search that found nothing: the card says Nothing found in LaunchBox, with Another name…, Choose from results, Pick a picture and Set up SteamGridDB under it, and a line naming the sources still waiting for a key.](../../site/assets/screenshots/guide/game-edit-find-nothing.webp "When nothing is found")
+
+![The edit screen of a game with all its art: box art, hero, logo, title screen, screenshot and video tiles, the box art marked Yours.](../../site/assets/screenshots/guide/game-edit-art.webp "Art, with every picture")
+
+**One picture.** <kbd>A</kbd> on a tile shows it big, says where it came from (you chose it, a scrape found it, or it is the game's art folder's) and offers:
+
+- **Choose from results** (box art, hero and logo): what every source has for this game, as a grid. <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo. The one you pick is locked, so later scrapes keep it.
+- **Pick a picture** (**Pick a video** on the video tile): one of your own, through Android's file picker. Locked too.
+- **Remove**: forgets the picture the game's details point at, and the art folder's own picture shows again if there is one. Undo puts it back. Tandem never deletes a file you put in the art folders.
+
+**Details.**
 
 - <kbd>A</kbd> on a field types a new value and **locks** it, so scraping leaves it alone.
 - <kbd>X</kbd> locks or unlocks a field.
 - Clearing a field hands it back to scraping.
+- **Rating** is out of 5 (4.5, say).
+- **Reset & delete › Reset details** (hold <kbd>A</kbd>) clears every field you or a scrape filled and unlocks them, ready for a fresh **Find art**. Undo brings them back.
 
-Below the fields, **Extras** hold a few things per game:
+A few things per game live in their sections too:
 
-| Extra | What it does |
+| Row | What it does |
 | --- | --- |
-| Companion app | An Android app (a guide, a map, a music player) started on the bottom screen with the game, in place of Tandem's companion. **Close after** closes it when you are back in Tandem (this needs Shizuku), or leaves it running. |
-| Achievements | The RetroAchievements game this one is matched to. **Find match** lists the closest games from RetroAchievements when you are signed in, **Type ID** takes the number from the game's page address, and **No achievements** turns them off for this game. **Automatic** goes back to Tandem's own match by file and title. |
-| Manual | The game's manual or guide: the one found by name in `ROMs/manuals`, or a file you pick (**Choose file**), which is copied in and remembered for this game. **Read** opens it. See [Manuals and guides](#manuals-and-guides). |
-| Logo | The logo's size (50–150 %) and place (Auto, Left, Centre, Right, Top or Bottom, then nudged with the arrows) over the game's art. The other screen shows each change as you make it. |
+| Companion app (**Play**) | An Android app (a guide, a map, a music player) started on the bottom screen with the game, in place of Tandem's companion. **Close it with the game** closes it when you are back in Tandem (this needs Shizuku), or leaves it running. |
+| Achievements (**Details**) | The RetroAchievements game this one is matched to. Its page lists the closest games from RetroAchievements when you are signed in, **Type ID** takes the number from the game's page address, and **No achievements** turns them off for this game. **Automatic** goes back to Tandem's own match by file and title. |
+| Manual (**Details**) | The game's manual or guide: the one found by name in `ROMs/manuals`, or a file you pick (**Choose file**), which is copied in and remembered for this game. **Read** opens it. See [Manuals and guides](#manuals-and-guides). |
+| Logo size and place (**Art**) | The logo's **Size** (50–150 %), its **Place** (Auto, Left, Centre, Right, Top or Bottom) and a nudge each way, each stepped with <kbd>◀</kbd> / <kbd>▶</kbd>, over the game's art. The other screen and the small copy on the left show each change as you make it. |
 
 A companion app starts only with two screens, when the game starts on the top screen and its system doesn't leave the bottom screen to the emulator. The bottom screen shows a small badge for a game with one.
 
@@ -428,7 +466,7 @@ They're worked out from your play history each time, so they never disagree with
 Sign in with your RetroAchievements username and Web API key in **Settings › Library & art › Accounts › RetroAchievements** (on retroachievements.org: **Settings › Keys**). Each game is matched to its RetroAchievements set the first time you highlight it:
 
 - **By the file's hash**, worked out on the handheld the way RetroAchievements does it: for cartridges and DS, and for discs: PlayStation, PlayStation 2 and PSP (their boot files), Sega CD and Saturn (the disc's header) and PC Engine CD (its boot program), from `.cue`/`.bin`, `.iso`, `.img` and `.cso` images. A game on several discs is matched by disc 1. CHD, PBP and Dreamcast images aren't read yet; those games are matched by title.
-- **Else by its title.** **Edit details › Achievements** picks another set by hand, or none.
+- **Else by its title.** **Edit game › Details › Achievements** picks another set by hand, or none.
 
 Then:
 
@@ -472,7 +510,7 @@ A streamed Steam game ([a `.moonlight` file](streaming.md#a-tile-for-each-stream
 
 Tandem records how long you play each game, from the moment it starts a game until it's back on screen.
 
-For each game you get the total time played, the number of times you started it, and when you last played. The bottom screen shows them, and folders show the total for everything inside. To clear a game's history, <kbd>Y</kbd> › **Reset play history**. The **Journal** keeps a timeline of sessions with your own notes.
+For each game you get the total time played, the number of times you started it, and when you last played. The bottom screen shows them, and folders show the total for everything inside. To clear a game's history, <kbd>Y</kbd> › **Edit game** › **Reset & delete** › **Reset play history**. The **Journal** keeps a timeline of sessions with your own notes.
 
 > [!NOTE]
 > A session shorter than ten seconds is treated as a false start and not counted (the game still becomes your last played, so Continue shows it), and a single session counts for at most six hours, in case the device went to sleep with a game open.
@@ -493,7 +531,7 @@ The **Stats** screen opens from <kbd>Start</kbd> › **Stats & trophies**, the *
 
 ### Editing sessions
 
-Fix a session that ran long or merge two halves of one evening. **Stats › Sessions** lists every session, newest first and grouped by day, with the game's cover, title, start time and length. <kbd>Y</kbd> on a game › **More…** › **Play sessions…** opens the same list with only that game's sessions; **Show all** goes back to all of them.
+Fix a session that ran long or merge two halves of one evening. **Stats › Sessions** lists every session, newest first and grouped by day, with the game's cover, title, start time and length. <kbd>Y</kbd> on a game › **Edit game** › **Organize** › **Play sessions…** opens the same list with only that game's sessions; **Show all** goes back to all of them.
 
 <kbd>Y</kbd> on a session (or a long press) opens its menu:
 
@@ -524,7 +562,7 @@ After any change, the game's play time, play count and last played are worked ou
 
 ## Deleting a game
 
-Free up space from the couch: <kbd>Y</kbd> on a game › **More…** › **Delete game…** removes it from your storage and from Tandem. Before anything goes, a popup lists exactly what will be removed, with sizes:
+Free up space from the couch: <kbd>Y</kbd> on a game › **Edit game** › **Reset & delete** › **Delete game…** removes it from your storage and from Tandem. Before anything goes, a popup lists exactly what will be removed, with sizes:
 
 - **The game's files,** with all their parts (below).
 - **Its downloaded art** (on by default): every picture and clip named after the game in `ROMs/downloaded_media/<system>/<kind>/`. If another game of the same system has the same file name, it shows the same art, so the art stays.

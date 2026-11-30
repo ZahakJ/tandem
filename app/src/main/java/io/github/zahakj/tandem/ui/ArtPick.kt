@@ -28,10 +28,17 @@ import kotlin.math.roundToInt
  * enlarged. The winner is cropped on its busiest stretch, so a banner with its characters on one side shows them
  * rather than the plain side. Everything is read from file headers and a ~96 px thumbnail, off the main thread, and
  * remembered, so passing over a game a second time finds its answer at once.
+ *
+ * On the bottom screen ([strict]) a picture that would be enlarged more than [ArtFit.SOFT] times to cover it loses
+ * ground quickly, so a sharp screenshot beats a small banner stretched soft; when the best one is still that small, it
+ * is shown whole over a blurred copy of itself (ContainedArt) rather than cropped and blown up.
  */
 object ArtPick {
-    /** The picture to show and how to crop it to the screen. */
-    class Choice(val file: File, val kind: Backdrop.Kind, val align: Alignment)
+    /** The picture to show, how to crop it to the screen, and its size in pixels. */
+    class Choice(val file: File, val kind: Backdrop.Kind, val align: Alignment, val width: Int, val height: Int) {
+        /** True when covering a [w] x [h] px space with it would blow it up past [ArtFit.SOFT]. */
+        fun soft(w: Int, h: Int): Boolean = ArtFit.coverZoom(width, height, w, h) > ArtFit.SOFT
+    }
 
     private class Size(val w: Int, val h: Int) { val aspect get() = w.toFloat() / h }
 
@@ -44,30 +51,37 @@ object ArtPick {
     /** The screen's shape and size, rounded so nearby sizes share their answers. */
     private fun roomKey(w: Int, h: Int) = "${(w / 32) * 32}x${(h / 32) * 32}"
 
-    private fun choiceKey(cands: List<Backdrop>, w: Int, h: Int) =
-        roomKey(w, h) + "|" + cands.joinToString("|") { it.file.path }
+    private fun choiceKey(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean) =
+        roomKey(w, h) + (if (strict) "s" else "") + "|" + cands.joinToString("|") { it.file.path }
 
     /** The answer for these pictures at this size, if it was worked out before (no file access). */
-    fun cached(cands: List<Backdrop>, w: Int, h: Int): Choice? = if (cands.isEmpty()) null else choices[choiceKey(cands, w, h)]
+    fun cached(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? =
+        if (cands.isEmpty()) null else choices[choiceKey(cands, w, h, strict)]
+
+    /** Forgets what was worked out for the picture at [path] (a new one was saved there). */
+    fun forget(path: String) {
+        val tail = "|$path"
+        choices.keys.removeAll { k -> k.endsWith(tail) || k.contains("$tail|") }
+        sizes.keys.removeAll { it.startsWith("$path:") }
+        aligns.keys.removeAll { it.startsWith("$path:") }
+    }
 
     /** Works out the best picture for a [w] x [h] px screen. Reads files: call it off the main thread. */
-    fun choose(cands: List<Backdrop>, w: Int, h: Int): Choice? {
+    fun choose(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
-        val key = choiceKey(cands, w, h)
+        val key = choiceKey(cands, w, h, strict)
         choices[key]?.let { return it }
-        val room = w.toFloat() / h
         var best: Backdrop? = null
+        var bestSize: Size? = null
         var bestScore = -1f
         for (c in cands) {
             val s = size(c.file) ?: continue
-            val keep = minOf(s.aspect, room) / maxOf(s.aspect, room)
-            val enlarge = maxOf(w.toFloat() / s.w, h.toFloat() / s.h)
-            val sharp = minOf(1f, 1f / enlarge).pow(0.4f)
-            val score = c.kind.weight * keep.pow(0.35f) * sharp
-            if (score > bestScore) { bestScore = score; best = c }
+            val score = ArtFit.score(c.kind.weight, s.w, s.h, w, h, strict)
+            if (score > bestScore) { bestScore = score; best = c; bestSize = s }
         }
         val pick = best ?: return null
-        val choice = Choice(pick.file, pick.kind, cropAlignment(pick.file, room))
+        val s = bestSize ?: return null
+        val choice = Choice(pick.file, pick.kind, cropAlignment(pick.file, w.toFloat() / h), s.w, s.h)
         choices[key] = choice
         return choice
     }
@@ -150,16 +164,50 @@ object ArtPick {
      * Works out every game's choice for a [w] x [h] screen in the background, once per size, so moving onto a game
      * for the first time finds its picture ready instead of waiting a beat for it.
      */
-    suspend fun warmAll(w: Int, h: Int) {
-        val room = roomKey(w, h)
+    suspend fun warmAll(w: Int, h: Int, strict: Boolean = false) {
+        val room = roomKey(w, h) + if (strict) "s" else ""
         if (warmed == room) return
         warmed = room
         withContext(Dispatchers.IO) {
             for (g in Libraries.games) {
                 val lib = Libraries.of(g) ?: continue
-                runCatching { choose(lib.backdrops(g), w, h) }
+                runCatching { choose(lib.backdrops(g), w, h, strict) }
             }
         }
+    }
+}
+
+/** How a picture of one size sits in a space of another: the arithmetic behind [ArtPick] and ContainedArt. */
+object ArtFit {
+    /** Enlarged more than this, a picture looks soft: on the bottom screen it is shown whole instead of cropped. */
+    const val SOFT = 1.5f
+
+    /** How far an [sw] x [sh] px picture is enlarged to cover a [w] x [h] px space (under 1: it is shrunk). */
+    fun coverZoom(sw: Int, sh: Int, w: Int, h: Int): Float =
+        if (sw <= 0 || sh <= 0) Float.MAX_VALUE else maxOf(w.toFloat() / sw, h.toFloat() / sh)
+
+    /**
+     * How well an [sw] x [sh] picture of a kind weighing [weight] covers a [w] x [h] space: its kind, how much of it
+     * survives the crop, and how far it is enlarged. [strict] (the bottom screen) also cuts the score of one enlarged
+     * past [SOFT] in proportion, so a picture that would be blown up soft loses to a sharper kind. The crop counts
+     * gently: key art cropped to the near-square bottom screen still looks better than a screenshot that fits it.
+     */
+    fun score(weight: Float, sw: Int, sh: Int, w: Int, h: Int, strict: Boolean): Float {
+        if (sw <= 0 || sh <= 0 || w <= 0 || h <= 0) return 0f
+        val aspect = sw.toFloat() / sh
+        val room = w.toFloat() / h
+        val keep = minOf(aspect, room) / maxOf(aspect, room)
+        val enlarge = coverZoom(sw, sh, w, h)
+        val sharp = minOf(1f, 1f / enlarge).pow(0.4f)
+        val soft = if (strict && enlarge > SOFT) SOFT / enlarge else 1f
+        return weight * keep.pow(0.35f) * sharp * soft
+    }
+
+    /** The size, in px, an [sw] x [sh] picture is drawn at whole in a [w] x [h] space: fitted, enlarged at most [SOFT]. */
+    fun containSize(sw: Int, sh: Int, w: Int, h: Int): Pair<Int, Int> {
+        if (sw <= 0 || sh <= 0) return 0 to 0
+        val z = minOf(w.toFloat() / sw, h.toFloat() / sh, SOFT)
+        return (sw * z).roundToInt() to (sh * z).roundToInt()
     }
 }
 
@@ -175,11 +223,11 @@ fun rememberBackdrops(game: Game): List<Backdrop> {
  * null for the moment it takes to read the files.
  */
 @Composable
-fun rememberArtChoice(cands: List<Backdrop>, w: Int, h: Int): ArtPick.Choice? {
+fun rememberArtChoice(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): ArtPick.Choice? {
     // Keyed state, not produceState: a new game never shows the last one's answer for a frame.
-    val state = remember(cands, w, h) { mutableStateOf(ArtPick.cached(cands, w, h)) }
+    val state = remember(cands, w, h, strict) { mutableStateOf(ArtPick.cached(cands, w, h, strict)) }
     LaunchedEffect(state) {
-        if (state.value == null) state.value = withContext(Dispatchers.IO) { ArtPick.choose(cands, w, h) }
+        if (state.value == null) state.value = withContext(Dispatchers.IO) { ArtPick.choose(cands, w, h, strict) }
     }
     return state.value
 }

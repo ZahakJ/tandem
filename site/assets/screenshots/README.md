@@ -25,7 +25,6 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `folder-bottom.webp` | Bottom | A highlighted folder with a fan of its covers |
 | `ingame-art.webp` | Bottom | The in-game art screen while a game runs |
 | `system-grid.webp` | Top | A system opened, with genre folders first (library guide) |
-| `game-menu.webp` | Top | The Y menu on a game, over the grid (controls guide) |
 | `search.webp` | Top | Search with four letters typed |
 | `resume.webp` | Top | The Resume card after pressing Home mid-game |
 | `settings.webp` | Top | Settings home: eight tiles with live sketches |
@@ -33,6 +32,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `plaza.webp` | Top | The Plaza square, Bump on |
 | `plaza-bottom.webp` | Bottom | Your card in the Plaza: character, name, Bumping |
 | `start-panel.webp` | Top | The Start side panel |
+| `quick-radios.webp` | Top | Quick settings (hold Start) over Settings: the Wi-Fi tile filled with a green check and a made-up network, the Bluetooth tile on with nothing connected, the top bar's status icons the same (a render from `app/src/shots`, RadiosShot) |
 | `screensaver.webp` | Top | The screensaver |
 
 ### `guide/`: the user guide's shots
@@ -49,7 +49,18 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/scrape-running.webp` | Bottom | The scrape card while a scrape runs |
 | `guide/scrape-done.webp` | Bottom | The scrape card after a scrape |
 | `guide/game-menu.webp` | Top | Y on a game |
-| `guide/game-menu-more.webp` | Top | Y › More… on a Switch game |
+| `guide/game-edit-no-art.webp` | Top | A game's edit screen, a game with no art: Find art highlighted (a render from `app/src/shots`, GameEditShot) |
+| `guide/game-edit-art.webp` | Top | A game's edit screen, Art with every picture (a render from `app/src/shots`, GameEditShot) |
+| `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render) |
+| `guide/system-memory.webp` | Top | System, the Memory tab (a render from `app/src/shots`, SystemShot) |
+| `guide/system-storage.webp` | Top | System, the Storage tab (SystemShot render) |
+| `guide/system-monitor.webp` | Top | System, the Monitor tab on demo numbers: Show on the bottom screen, Frame rate while playing, the middle button on Tandem's panel, "The monitor has never crashed" (a render from `app/src/shots`, MonitorShot) |
+| `guide/monitor-bottom.webp` | Bottom | The middle button's panel during a made-up game: cover and title, Live and Cool, Pip, fps against its target (Behind), the frame-time graph, the verdict, eight cards, the Refresh rate, Performance and Fan chips, the bar (a render from `app/src/shots`, MonitorHubShot) |
+| `guide/monitor-controls.webp` | Bottom | The panel's Controls page: toggles, brightness and volume per screen, Buttons go to, Controller style (MonitorHubShot render) |
+| `guide/fps-pill.webp` | Bottom | Frame rate while playing: the fps pill, cropped to the bottom screen's top (MonitorHubShot render) |
+| `guide/monitor-peanuts-ar.webp` | Bottom | The same panel in Arabic, the game's own fps from Peanuts Native (MonitorHubShot render) |
+| `guide/wifi-list.webp` | Top | Hold A on Wi-Fi: the radar, the network you're on as a card, the search field and Sort & filter, one row per network, strongest first (a render from `app/src/shots`, RadiosShot, flattened onto the panel colour) |
+| `guide/bluetooth-list.webp` | Top | Hold A on Bluetooth: the counts, the search field and Sort & filter, connected then paired devices, a controller's battery (RadiosShot render, flattened onto the panel colour) |
 | `guide/top-bar.webp` | Top | The top bar with Stats highlighted |
 | `guide/systems-emulators.webp` | Top | A system in Systems and emulators |
 | `guide/game-details-bottom.webp` | Bottom | A highlighted game's details |

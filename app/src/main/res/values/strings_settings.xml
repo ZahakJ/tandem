@@ -348,6 +348,9 @@
     <string name="settings_sub_gamenative_help">The games you\'ve downloaded in GameNative, from every store, straight into your library.</string>
     <string name="settings_continue_card">Continue card</string>
     <string name="settings_continue_card_help">With no game running, the icon grid starts with a wide card of the last games you played. Highlight it and L2 / R2 step through them; A plays, Y has the game\'s options. Hidden games never show on it. A running game takes the card either way (Resume page).</string>
+    <!-- Home & layout › Icon grid: whether L2 / R2 step the Continue card through the recent games. -->
+    <string name="settings_continue_flip">Flip through recent games</string>
+    <string name="settings_continue_flip_help">On the Continue card, L2 / R2 step through the last games you played, with dots on the card. Off, the card shows only the last game, and L2 / R2 there do what they do on the rest of Home: the Recently played strip and the side panel.</string>
     <!-- Library & art subpage: the sort order and multi-disc games. Keep short. -->
     <string name="settings_sub_sort">Sorting &amp; discs</string>
     <string name="settings_sub_sort_help">The order games are listed in, and playlists for games on several discs.</string>

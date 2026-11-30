@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -51,6 +52,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,6 +113,8 @@ fun HeroArt(game: Game, modifier: Modifier = Modifier, onShown: (() -> Unit)? = 
         value = withContext(Dispatchers.IO) { videoSnapFor(game) }
     }
     val cands = rememberBackdrops(game)
+    // The bottom screen is picky about sharpness (ArtPick's strict choice, and a too-small picture shown whole).
+    val strict = LocalScreenSlot.current == ScreenSlot.Bottom
     BoxWithConstraints(modifier.clipToBounds()) {
         val w = constraints.maxWidth.takeIf { constraints.hasBoundedWidth } ?: 1920
         val h = constraints.maxHeight.takeIf { constraints.hasBoundedHeight } ?: 1080
@@ -122,10 +126,12 @@ fun HeroArt(game: Game, modifier: Modifier = Modifier, onShown: (() -> Unit)? = 
                 Pip(96.dp, mood = 1)
             }
         } else {
-            val choice = rememberArtChoice(cands, w, h)
-            LaunchedEffect(w, h) { ArtPick.warmAll(w, h) }
+            val choice = rememberArtChoice(cands, w, h, strict)
+            LaunchedEffect(w, h, strict) { ArtPick.warmAll(w, h, strict) }
             if (choice == null) {
                 WaitingBackdrop(game, onShown)
+            } else if (strict && choice.soft(w, h)) {
+                ContainedArt(choice, w, h, Palette.forName(game.platform.id), moving = look.kenBurns, onShown = onShown)
             } else {
                 KenBurns(rememberSizedRequest(choice.file, maxOf(w, h)), Modifier.fillMaxSize(), moving = look.kenBurns, alignment = choice.align, onShown = onShown)
             }
@@ -237,6 +243,30 @@ fun KenBurns(
         onSuccess = onShown?.let { f -> { _ -> f() } },
         alignment = alignment, contentScale = ContentScale.Crop,
     )
+}
+
+/**
+ * A picture too small to cover its space sharply (enlarged past [ArtFit.SOFT]), shown whole instead: fitted, and
+ * enlarged no further than that, its edges fading into a blurred copy of itself that fills the space over [tint] (the
+ * look a game with only a cover has in Spotlight). [w] x [h] is the space in px, [place] where the picture sits in it.
+ */
+@Composable
+fun ContainedArt(
+    choice: ArtPick.Choice, w: Int, h: Int, tint: Color, moving: Boolean, place: Alignment = Alignment.Center, onShown: (() -> Unit)? = null,
+) {
+    val ctx = LocalContext.current
+    val (dw, dh) = remember(choice, w, h) { ArtFit.containSize(choice.width, choice.height, w, h) }
+    // The blur needs only a small decode; its own request, so it never takes the sharp copy's cache entry.
+    val small = remember(choice.file) { coil.request.ImageRequest.Builder(ctx).data(choice.file).size(160).build() }
+    val density = LocalDensity.current
+    Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(tint.copy(alpha = 0.5f), tint.copy(alpha = 0.12f))))) {
+        KenBurns(small, Modifier.fillMaxSize().blur(36.dp, BlurredEdgeTreatment.Rectangle).graphicsLayer { alpha = 0.75f }, moving = moving)
+        AsyncImage(
+            rememberSizedRequest(choice.file, maxOf(dw, dh)), null,
+            Modifier.align(place).size(with(density) { dw.toDp() }, with(density) { dh.toDp() }).softEdges(0.06f),
+            contentScale = ContentScale.Fit, onSuccess = onShown?.let { f -> { _ -> f() } },
+        )
+    }
 }
 
 /** Kept for callers that still place a fade over the art; the fade is now [heroFade], a mask on the art itself. */

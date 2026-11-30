@@ -46,6 +46,8 @@ your games, the first launch and artwork. The same pages are on the website at
 | Page | What's in it |
 | --- | --- |
 | [Setting up on the AYN Thor](ayn-thor.md) | Emulators, the bottom screen while you play, the Deck, performance profiles, Shizuku |
+| [System: memory and storage](system.md) | What runs and what fills the storage; closing apps, cleaning up, deleting files |
+| [Tandem Monitor](monitor.md) | The real frame rate, judder, what holds a game back, the middle button |
 
 ## Reference
 

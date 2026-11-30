@@ -121,4 +121,35 @@
     <string name="whatsnew_0110_steady_title">选中更稳了</string>
     <string name="whatsnew_0110_steady_body">在“本周推荐”里重新抽一排，选中框还留在原地。选中框不再在边缘被切掉，文字自动缩放时的闪退也修好了。</string>
     <string name="whatsnew_0110_steady_short">修复</string>
+
+    <!-- 0.12 -->
+    <string name="whatsnew_0120_tagline">掀开盖子看一看</string>
+
+    <string name="whatsnew_0120_monitor_title">中间键归 Tandem 了</string>
+    <string name="whatsnew_0120_monitor_body">在任何游戏上打开 Tandem 面板：真正送到屏幕上的帧、是什么拖慢了游戏，还有看着数字变表情的 Pip。性能、风扇、亮度和音量就在旁边。长按可以关掉下屏。</string>
+    <string name="whatsnew_0120_monitor_short">监控</string>
+
+    <string name="whatsnew_0120_system_title">内存和存储</string>
+    <string name="whatsnew_0120_system_body">系统应用会列出正在运行的每个应用，以及是什么占满了存储。关掉用不着的，找出大文件和旧缓存，腾出空间。</string>
+    <string name="whatsnew_0120_system_short">系统</string>
+
+    <string name="whatsnew_0120_radios_title">连没连上，一眼就知道</string>
+    <string name="whatsnew_0120_radios_body">Wi-Fi 和蓝牙连上了是绿色，没连上是灰色。在磁贴上长按 A，看看附近有什么：每个网络一行，信号强的在前，还能搜索、排序与筛选。当场连接或配对。</string>
+    <string name="whatsnew_0120_radios_short">Wi-Fi 和蓝牙</string>
+
+    <string name="whatsnew_0120_findart_title">找图片，更清晰</string>
+    <string name="whatsnew_0120_findart_body">游戏的编辑页面从“找图片”开始：它向你的来源要封面、主视觉和标志，再告诉你找到了什么。现在图片的尺寸足够大，在两块屏幕上都清清楚楚。</string>
+    <string name="whatsnew_0120_findart_short">找图片</string>
+
+    <string name="whatsnew_0120_keys_title">图片密钥一键填好</string>
+    <string name="whatsnew_0120_keys_body">“获取密钥”会在浏览器里打开来源的页面。复制密钥回来，按“使用复制的密钥”就填好了，Tandem 马上试一试。</string>
+    <string name="whatsnew_0120_keys_short">图片密钥</string>
+
+    <string name="whatsnew_0120_switch_title">Switch 安装包也算游戏</string>
+    <string name="whatsnew_0120_switch_body">Peanuts Native 只以 .nup 包保存的游戏，现在会出现在游戏库里，按游戏 ID 启动。同时有原始文件和安装包的游戏只显示一次。</string>
+    <string name="whatsnew_0120_switch_short">Switch 安装包</string>
+
+    <string name="whatsnew_0120_icon_title">Pip 的大头照</string>
+    <string name="whatsnew_0120_icon_body">Tandem 换了新图标：Pip 的脸部特写。启动器把图标裁成什么形状都合适，打开主题图标后还会换上主题的颜色。</string>
+    <string name="whatsnew_0120_icon_short">新图标</string>
 </resources>

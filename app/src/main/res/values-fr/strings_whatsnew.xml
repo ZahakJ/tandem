@@ -122,4 +122,35 @@
     <string name="whatsnew_0110_steady_title">Un curseur plus stable</string>
     <string name="whatsnew_0110_steady_body">Relance une rangée dans Cette semaine et le curseur reste à sa place. Il n’est plus rogné sur les bords, et un plantage du texte ajusté est corrigé.</string>
     <string name="whatsnew_0110_steady_short">Correctifs</string>
+
+    <!-- 0.12 -->
+    <string name="whatsnew_0120_tagline">Un coup d’œil sous le capot</string>
+
+    <string name="whatsnew_0120_monitor_title">Le bouton central est à Tandem</string>
+    <string name="whatsnew_0120_monitor_body">Il ouvre le panneau de Tandem par-dessus n’importe quel jeu : les images qui arrivent vraiment à l’écran, ce qui freine le jeu, et Pip qui fait la tête qui va avec. Performances, ventilo, luminosité et volume sont juste à côté. Maintiens-le pour éteindre l’écran du bas.</string>
+    <string name="whatsnew_0120_monitor_short">Moniteur</string>
+
+    <string name="whatsnew_0120_system_title">Mémoire et stockage</string>
+    <string name="whatsnew_0120_system_body">L’appli Système montre chaque appli qui tourne et ce qui remplit ton stockage. Ferme ce dont tu n’as pas besoin, trouve les gros fichiers et les vieux caches, et libère de la place.</string>
+    <string name="whatsnew_0120_system_short">Système</string>
+
+    <string name="whatsnew_0120_radios_title">Connecté, en un coup d’œil</string>
+    <string name="whatsnew_0120_radios_body">Le Wi-Fi et le Bluetooth passent au vert quand ils sont connectés, au gris sinon. Maintiens A sur une tuile pour voir ce qu’il y a autour : une ligne par réseau, le plus fort en premier, avec une recherche et Trier et filtrer. Connecte ou associe sur place.</string>
+    <string name="whatsnew_0120_radios_short">Wi-Fi et Bluetooth</string>
+
+    <string name="whatsnew_0120_findart_title">Trouver des visuels, plus nets</string>
+    <string name="whatsnew_0120_findart_body">L’écran de modification d’un jeu commence par Trouver des visuels : il demande à tes sources la jaquette, la bannière et le logo, et te dit ce qu’il a trouvé. Les images arrivent assez grandes pour rester nettes sur les deux écrans.</string>
+    <string name="whatsnew_0120_findart_short">Visuels</string>
+
+    <string name="whatsnew_0120_keys_title">Les clés en une pression</string>
+    <string name="whatsnew_0120_keys_body">Obtenir une clé ouvre la page de la source dans le navigateur. Copie ta clé, reviens, et Utiliser la clé copiée la met en place. Tandem l’essaie aussitôt.</string>
+    <string name="whatsnew_0120_keys_short">Clés</string>
+
+    <string name="whatsnew_0120_switch_title">Les paquets Switch sont des jeux</string>
+    <string name="whatsnew_0120_switch_body">Un jeu que Peanuts Native garde seulement en paquet .nup apparaît maintenant dans ta bibliothèque et se lance par son ID de titre. Un jeu que tu as en dump et en paquet n’apparaît qu’une fois.</string>
+    <string name="whatsnew_0120_switch_short">Paquets Switch</string>
+
+    <string name="whatsnew_0120_icon_title">Pip en gros plan</string>
+    <string name="whatsnew_0120_icon_body">Tandem a une nouvelle icône : le visage de Pip, de tout près. Elle s’adapte à la forme que ton lanceur donne aux icônes, et prend la couleur de ton thème quand les icônes à thème sont activées.</string>
+    <string name="whatsnew_0120_icon_short">Nouvelle icône</string>
 </resources>

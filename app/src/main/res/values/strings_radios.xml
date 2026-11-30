@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Wi-Fi and Bluetooth lists: hold A on the quick panel's Wi-Fi or Bluetooth tile (ui/RadioPopups.kt). -->
+<resources>
+    <!-- Under the quick panel's tiles. Keep it short: one line. -->
+    <string name="radios_quick_hold_hint">Hold A on Wi-Fi or Bluetooth to see what\'s nearby.</string>
+
+    <!-- Shared by both lists -->
+    <!-- A row's state chip, and the bottom screen's line. Short. -->
+    <string name="radios_connected">Connected</string>
+    <string name="radios_connecting">Connecting…</string>
+    <!-- Button hint (Y), and A on the network you\'re on: opens the row\'s menu. Short. -->
+    <string name="radios_options">Options</string>
+    <!-- Button hint (X): scan or search again. Short. -->
+    <string name="radios_look_again">Look again</string>
+    <!-- Y menu row: forget a saved network or a paired device (held, it can\'t be undone). -->
+    <string name="radios_forget">Forget</string>
+    <!-- The button on "Wi-Fi is off" and "Bluetooth is off". -->
+    <string name="radios_turn_on">Turn on</string>
+
+    <!-- How strong a signal is -->
+    <string name="radios_signal_excellent">Excellent</string>
+    <string name="radios_signal_good">Good</string>
+    <string name="radios_signal_fair">Fair</string>
+    <string name="radios_signal_weak">Weak</string>
+    <!-- The bottom screen\'s Signal: %1$s is a word above (Excellent), %2$d the level in dBm (a negative number). -->
+
+    <!-- Wi-Fi bands -->
+    <string name="radios_band_24">2.4 GHz</string>
+    <string name="radios_band_5">5 GHz</string>
+    <string name="radios_band_6">6 GHz</string>
+    <!-- The bottom screen\'s Band: %1$s is a band above (5 GHz), %2$d the channel number. -->
+    <string name="radios_band_channel">%1$s · channel %2$d</string>
+    <!-- Link speed: %1$d is megabits a second. -->
+    <string name="radios_speed_value">%1$d Mbps</string>
+
+    <!-- The bottom screen\'s fact labels. Short. -->
+    <string name="radios_fact_signal">Signal</string>
+    <string name="radios_fact_band">Band</string>
+    <string name="radios_fact_ip">IP address</string>
+    <string name="radios_fact_speed">Link speed</string>
+    <string name="radios_fact_security">Security</string>
+    <!-- How many access points (routers, mesh points) share the network\'s name. -->
+    <string name="radios_fact_access_points">Access points</string>
+    <string name="radios_fact_kind">Type</string>
+    <string name="radios_fact_battery">Battery</string>
+    <string name="radios_fact_address">Address</string>
+
+    <!-- Wi-Fi: the header\'s line -->
+    <string name="radios_wifi_reading">Checking Wi-Fi…</string>
+    <string name="radios_wifi_off">Wi-Fi is off</string>
+    <!-- %1$s is the network\'s name. -->
+    <string name="radios_wifi_not_connected">Not connected</string>
+    <string name="radios_wifi_looking">Looking for networks…</string>
+    <plurals name="radios_wifi_nearby">
+        <item quantity="one">%1$d network nearby</item>
+        <item quantity="other">%1$d networks nearby</item>
+    </plurals>
+
+    <!-- Wi-Fi: the list -->
+    <!-- Section title over the networks around you. -->
+    <string name="radios_wifi_nearby_title">Nearby</string>
+    <!-- The network you\'re on when Android won\'t say its name (without Shizuku). -->
+    <string name="radios_wifi_this_network">This network</string>
+    <!-- A row\'s line: no password. -->
+    <string name="radios_wifi_open">Open</string>
+    <!-- A row\'s line: needs a password. -->
+    <string name="radios_wifi_secured">Secured</string>
+    <!-- A row\'s line: a work or school login (Tandem sends you to Android for these). -->
+    <string name="radios_wifi_enterprise">Work login</string>
+    <!-- A row\'s chip: Android keeps its password. Short. -->
+    <string name="radios_wifi_saved">Saved</string>
+    <!-- A row\'s chip after joining failed. Short. -->
+    <string name="radios_wifi_wrong_short">Wrong password</string>
+    <string name="radios_wifi_failed_short">Didn\'t join</string>
+    <!-- Button hint (A) and Y menu row. Short. -->
+    <string name="radios_wifi_join">Join</string>
+    <!-- The last row, and a Y menu row: Android\'s own Wi-Fi page. -->
+    <string name="radios_wifi_settings">Wi-Fi settings</string>
+    <!-- Security names on the bottom screen (WPA2, WPA3 and WEP stay as they are). -->
+    <string name="radios_wifi_sec_open">Open</string>
+    <string name="radios_wifi_sec_owe">Enhanced open</string>
+    <string name="radios_wifi_sec_enterprise">WPA2 Enterprise</string>
+
+    <!-- Wi-Fi: notes in the list -->
+    <string name="radios_wifi_off_title">Wi-Fi is off</string>
+    <string name="radios_wifi_off_text">Turn it on to see the networks around you.</string>
+    <string name="radios_wifi_off_text_panel">Android\'s Wi-Fi panel turns it on, right on this screen.</string>
+    <string name="radios_wifi_open_panel">Open the Wi-Fi panel</string>
+    <string name="radios_wifi_none_title">No networks found</string>
+    <string name="radios_wifi_none_text">Nothing is in range yet. Move closer to the router, or look again.</string>
+    <string name="radios_wifi_shizuku_title">Join networks with Shizuku</string>
+    <string name="radios_wifi_shizuku_text">With Shizuku running, Tandem lists the networks here and joins them. Without it, Android\'s Wi-Fi panel does it.</string>
+
+    <!-- Wi-Fi: the bottom screen with nothing highlighted -->
+    <string name="radios_wifi_bottom_title">Pick a network</string>
+    <string name="radios_wifi_bottom_text">Its signal, band and security show here.</string>
+
+    <!-- Wi-Fi: joining -->
+    <!-- The keyboard\'s title. %1$s is the network\'s name. -->
+    <string name="radios_wifi_password_title">Password for %1$s</string>
+    <string name="radios_wifi_password_short">Wi-Fi passwords are at least 8 characters.</string>
+    <string name="radios_wifi_password_wep">That doesn\'t look like a WEP key: 5 or 13 characters.</string>
+    <string name="radios_wifi_busy">Still joining the last one…</string>
+    <!-- %1$s is the network\'s name. -->
+    <string name="radios_wifi_joined">Connected to %1$s</string>
+    <string name="radios_wifi_wrong_password">Wrong password for %1$s. Press A to try again.</string>
+    <string name="radios_wifi_failed">Couldn\'t join %1$s. Check the password, or move closer.</string>
+    <string name="radios_wifi_forgot">Forgot %1$s</string>
+    <string name="radios_wifi_type_again">Android keeps that password to itself here. Type it once more.</string>
+    <string name="radios_wifi_android_only">%1$s needs a login Tandem can\'t type. Android\'s Wi-Fi settings can.</string>
+
+    <!-- Bluetooth: the header\'s line -->
+    <string name="radios_bt_needs_permission">Needs the Nearby devices permission</string>
+    <string name="radios_bt_off">Bluetooth is off</string>
+    <plurals name="radios_bt_connected_count">
+        <item quantity="one">%1$d device connected</item>
+        <item quantity="other">%1$d devices connected</item>
+    </plurals>
+    <string name="radios_bt_looking">Looking for devices…</string>
+    <string name="radios_bt_none_connected">Nothing connected</string>
+
+    <!-- Bluetooth: section titles -->
+    <string name="radios_bt_connected_title">Connected</string>
+    <string name="radios_bt_paired_title">Paired</string>
+    <string name="radios_bt_nearby_title">Available nearby</string>
+    <string name="radios_bt_nearby_looking">Looking… Put a controller or headphones in pairing mode.</string>
+    <string name="radios_bt_nearby_none">Nothing new nearby. Put a device in pairing mode, then look again.</string>
+
+    <!-- Bluetooth: a row -->
+    <!-- %1$d is a percentage. -->
+    <!-- A row\'s chip and the bottom screen\'s line. Short. -->
+    <string name="radios_bt_paired_chip">Paired</string>
+    <string name="radios_bt_nearby_state">Nearby</string>
+    <string name="radios_bt_pairing">Pairing…</string>
+    <string name="radios_bt_disconnecting">Disconnecting…</string>
+    <!-- Button hints (A) and Y menu rows. Short. -->
+    <string name="radios_bt_connect">Connect</string>
+    <string name="radios_bt_disconnect">Disconnect</string>
+    <string name="radios_bt_pair">Pair</string>
+    <string name="radios_bt_settings">Bluetooth settings</string>
+
+    <!-- What a device is -->
+    <string name="radios_kind_controller">Controller</string>
+    <string name="radios_kind_headphones">Headphones</string>
+    <string name="radios_kind_speaker">Speaker</string>
+    <string name="radios_kind_keyboard">Keyboard</string>
+    <string name="radios_kind_mouse">Mouse</string>
+    <string name="radios_kind_phone">Phone</string>
+    <string name="radios_kind_computer">Computer</string>
+    <string name="radios_kind_tv">TV</string>
+    <string name="radios_kind_watch">Watch</string>
+    <string name="radios_kind_other">Device</string>
+
+    <!-- Bluetooth: notes in the list -->
+    <string name="radios_bt_primer_title">Let Tandem see Bluetooth devices</string>
+    <string name="radios_bt_primer_text">Android calls it Nearby devices. Tandem uses it to list, pair and connect controllers and headphones here, never to find where you are.</string>
+    <string name="radios_bt_primer_denied">Android said no. You can allow Nearby devices on Tandem\'s page in Android\'s settings.</string>
+    <string name="radios_bt_primer_allow">Allow</string>
+    <string name="radios_bt_primer_settings">Open Android settings</string>
+    <string name="radios_bt_off_title">Bluetooth is off</string>
+    <string name="radios_bt_off_text">Turn it on to see your controllers and headphones.</string>
+
+    <!-- Bluetooth: the bottom screen with nothing highlighted -->
+    <string name="radios_bt_bottom_title">Pick a device</string>
+    <string name="radios_bt_bottom_text">What it is, its battery and its state show here.</string>
+
+    <!-- Bluetooth: toasts. %1$s is the device\'s name. -->
+    <string name="radios_bt_pairing_toast">Pairing with %1$s. Android may ask you to confirm a code.</string>
+    <string name="radios_bt_paired">Paired with %1$s</string>
+    <string name="radios_bt_pair_failed">Couldn\'t pair with %1$s. Is it still in pairing mode?</string>
+    <string name="radios_bt_forgot">Forgot %1$s</string>
+    <string name="radios_bt_android_connect">Android connects %1$s itself. Pick it in Bluetooth settings.</string>
+    <string name="radios_bt_android_disconnect">Android disconnects %1$s itself. Pick it in Bluetooth settings.</string>
+    <string name="radios_bt_android_forget">Forget %1$s in Android\'s Bluetooth settings.</string>
+
+    <!-- A signal level: %1$d is in dBm (a negative number). -->
+    <string name="radios_dbm">%1$d dBm</string>
+    <!-- The bottom screen\'s fact label: the Wi-Fi channel\'s number. Short. -->
+    <string name="radios_fact_channel">Channel</string>
+    <!-- Button hint (A) on a network that just failed to join. Short. -->
+    <string name="radios_try_again">Try again</string>
+    <!-- Section title over the networks Android has saved (they come first). -->
+    <string name="radios_wifi_saved_title">Your networks</string>
+    <!-- The header\'s line: how fresh the list is. -->
+    <string name="radios_wifi_scanned_now">Scanned just now</string>
+    <plurals name="radios_wifi_scanned_seconds">
+        <item quantity="one">Scanned %1$d s ago</item>
+        <item quantity="other">Scanned %1$d s ago</item>
+    </plurals>
+    <plurals name="radios_wifi_scanned_minutes">
+        <item quantity="one">Scanned %1$d min ago</item>
+        <item quantity="other">Scanned %1$d min ago</item>
+    </plurals>
+    <string name="radios_wifi_scanning">Scanning…</string>
+    <!-- Under the header when Android skipped a scan Tandem asked for (it allows only a few a minute). -->
+    <string name="radios_wifi_stale">Android paces Wi-Fi scans, so this list is a little old. A fresh one comes by itself.</string>
+    <!-- The row after the networks: join one that doesn\'t show its name. -->
+    <string name="radios_wifi_hidden">Hidden network…</string>
+    <string name="radios_wifi_hidden_text">Type the name of one that keeps it to itself</string>
+    <!-- The keyboard\'s titles for a hidden network. %1$s is the name typed. -->
+    <string name="radios_wifi_hidden_name">Name of the hidden network</string>
+    <string name="radios_wifi_hidden_password">Password for %1$s (empty if it\'s open)</string>
+    <!-- Where the network you\'re on would be, with Wi-Fi on and no network. -->
+    <string name="radios_wifi_idle_text">Pick a network from the list to hop on.</string>
+    <!-- A row\'s line after joining failed. -->
+    <string name="radios_wifi_wrong_line">Press A to type it again</string>
+    <string name="radios_wifi_failed_line">Press A to give it another go</string>
+    <!-- A device row\'s line while pairing. -->
+    <string name="radios_bt_pairing_line">Confirm the code if Android asks</string>
+
+    <!-- Searching and sorting the lists -->
+    <!-- The search field's text while empty, and the Select button hint that opens it. Short. -->
+    <string name="radios_search">Search</string>
+    <!-- The keyboard's title when searching. -->
+    <string name="radios_wifi_search_title">Search networks</string>
+    <string name="radios_bt_search_title">Search devices</string>
+    <!-- The pill beside the search field that opens how the list is sorted, and that menu's title. Short. -->
+    <string name="radios_sort_filter">Sort &amp; filter</string>
+    <!-- Menu row: how the list is sorted. Its value is one of the two below. -->
+    <string name="radios_sort_by">Sort by</string>
+    <!-- Sort by the signal, strongest first. Short. -->
+    <string name="radios_sort_signal">Signal</string>
+    <!-- Sort by name, A to Z. Short. -->
+    <string name="radios_sort_name">Name</string>
+    <!-- Menu row (Wi-Fi): saved networks in range go first. Value On or Off. -->
+    <string name="radios_saved_first">Your networks first</string>
+    <!-- Menu row: leave out networks or devices with one bar. Value On or Off. -->
+    <string name="radios_hide_weak">Hide weak signals</string>
+    <!-- Menu row, with something typed in the search: shows everything again. -->
+    <string name="radios_search_clear">Clear search</string>
+    <!-- The note when the search finds nothing. %1$s is what was typed. -->
+    <string name="radios_no_match_title">Nothing matches “%1$s”</string>
+    <string name="radios_no_match_text">Check the spelling, or clear the search to see everything.</string>
+    <!-- Button hint (L1 and R1): jump a page down or up the list. Short. -->
+    <string name="radios_page">Page</string>
+    <!-- The Hidden network row's line when some are nearby. -->
+    <plurals name="radios_wifi_hidden_count">
+        <item quantity="one">%1$d nearby keeps its name hidden. Type it to join</item>
+        <item quantity="other">%1$d nearby keep their names hidden. Type one to join</item>
+    </plurals>
+</resources>

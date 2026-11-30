@@ -83,7 +83,11 @@ export const SECTIONS = [
   },
   {
     title: "Device",
-    pages: [["ayn-thor", "docs/guide/ayn-thor.md", "Setting up on the AYN Thor"]],
+    pages: [
+      ["ayn-thor", "docs/guide/ayn-thor.md", "Setting up on the AYN Thor"],
+      ["system", "docs/guide/system.md", "System: memory and storage"],
+      ["monitor", "docs/guide/monitor.md", "Tandem Monitor"],
+    ],
   },
   {
     title: "Reference",

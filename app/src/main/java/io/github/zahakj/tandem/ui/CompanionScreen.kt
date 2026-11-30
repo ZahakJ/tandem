@@ -151,7 +151,9 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
     val deck = activity.face.value == GameCompanion.DECK
     // Nor the achievements page (RaCompanion.kt): a hint is read, not touched.
     val achievements = CompanionAchievements.open
-    val reading = notes || manual || deck || achievements
+    // Nor the monitor (SystemMonitor.kt): it is read, not touched.
+    val monitor = activity.face.value == GameCompanion.MONITOR
+    val reading = notes || manual || deck || achievements || monitor
     val darkMode = info.mode == GameCompanion.DARK
     val offAfterMs = HomeStore.settings.companionOffAfter * 60_000L
     val touched = activity.touchedAt.value
@@ -185,7 +187,8 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
         tween(if (show == ScreenOff.Show.Bright) 300 else DIM_FADE_MS), label = "companion-dim",
     )
     // Once the fade to black is over, the faces leave the composition: no clocks, no pictures, nothing drawn.
-    val black = dark && dimLevel.value <= 0.002f
+    // Tandem Monitor's own window covers the whole panel (monitor/MonitorService.kt): nothing is drawn under it either.
+    val black = (dark && dimLevel.value <= 0.002f) || (io.github.zahakj.tandem.monitor.MonitorLink.shown && !io.github.zahakj.tandem.monitor.MonitorLink.mini)
     val face = activity.face.value
     // The motion clock: steady while bright, whatever the input; it eases to rest with the dim and stops at once in
     // the background or when motion is off (reduce motion, animations Off, battery saver).
@@ -222,6 +225,7 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
                     .background(Brush.radialGradient(listOf(tint.copy(alpha = 0.22f), Color.Transparent), radius = 900f)),
             ) {
                 val which = when {
+                    monitor -> 6
                     achievements -> 5
                     notes -> 2
                     manual -> 3
@@ -231,6 +235,7 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
                 }
                 Crossfade(which, animationSpec = tween(400), label = "companion-mode") { w ->
                     when (w) {
+                        6 -> CompanionMonitorFace(info.pkg, activity, resumed)
                         5 -> CompanionAchievementsPanel(info)
                         4 -> DeckPanel(info, activity)
                         3 -> CompanionManualPanel(info)
@@ -350,7 +355,8 @@ private fun ArtFace(
         val hPx = constraints.maxHeight
         val wide = maxWidth > maxHeight * 1.3f
         val logoW = minOf(maxWidth * 0.7f, 380.dp)
-        val choice = rememberArtChoice(cands, wPx, hPx)
+        // Strict: the sharpest fit for this screen, and a picture too small to cover it shown whole (ContainedArt).
+        val choice = rememberArtChoice(cands, wPx, hPx, strict = true)
         var artReady by remember(info.key) { mutableStateOf(cands.isEmpty()) }
         var logoIn by remember(info.key) { mutableStateOf(!motion) }
         val intro = remember(info.key) { Animatable(if (motion) 0f else 1f) }
@@ -363,7 +369,12 @@ private fun ArtFace(
         }
         // What the art fades into: the system's colour, deepened.
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(tint, Palette.Night, 0.84f)))
-        if (choice != null) {
+        if (choice != null && choice.soft(wPx, hPx)) {
+            // Whole and still (the pan and zoom would blow it up again), fading in like any other.
+            Box(Modifier.fillMaxSize().companionFade(wide).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
+                ContainedArt(choice, wPx, hPx, tint, moving = false, place = Alignment.TopCenter, onShown = { artReady = true })
+            }
+        } else if (choice != null) {
             AsyncImage(
                 rememberSizedRequest(choice.file, maxOf(wPx, hPx)), null,
                 Modifier.fillMaxSize().companionFade(wide).graphicsLayer {

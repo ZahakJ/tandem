@@ -66,12 +66,28 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Popups for one game's details and artwork, plus the "clear downloaded media" confirmation.
+ * One game's edit screen (GameEdit.kt), its artwork chooser, and the "clear downloaded media" confirmation.
  */
 object GameEditor {
+    /** The game whose edit screen is open (Y › Edit…), or null. */
     var editing by mutableStateOf<Game?>(null)
         private set
+    /** The home-grid tile it was opened from (Y › Edit on the icon grid), for the tile's own rows; null elsewhere. */
+    var tile by mutableStateOf<TileMenuTarget?>(null)
+        private set
+    /** The section shown, L1 / R1 stepping between them. */
+    var section by mutableStateOf(GameEditSection.Art)
+    /** A page shown in place of the section's rows ("slot:Box", "status", "logofit", "manual", "ra", "app"), or null. */
+    var page by mutableStateOf<String?>(null)
+    /** The highlighted row's id, for X (lock) and Pip's face. */
+    internal var focusedRow by mutableStateOf<String?>(null)
+    /** The section last shown, where the next game's screen opens when it has its art (GameEditPlan.opening). */
+    internal var lastSection: GameEditSection? = null
+
     var artFor by mutableStateOf<Game?>(null)
+        private set
+    /** The kind the artwork chooser opens on. */
+    var artKind by mutableStateOf(MediaKind.Box)
         private set
     var clearing by mutableStateOf<Pair<Int, Long>?>(null)
         private set
@@ -80,28 +96,70 @@ object GameEditor {
 
     val isOpen get() = editing != null || artFor != null || clearing != null
 
-    // The screen underneath can't take focus while one of these is open (see Layers), so nothing needs holding.
-    fun edit(g: Game) { FocusMemory.forget("edit:${g.key}"); artFor = null; editing = g }
+    fun routeOf(g: Game, s: GameEditSection) = "gedit:${g.key}:${s.name}"
 
-    fun chooseArt(g: Game) {
+    /**
+     * Opens [g]'s edit screen: on Art with Find art highlighted while it lacks box art, a hero or a logo (a game
+     * just added), else where it was last. [from] is the home-grid tile it was opened from.
+     */
+    fun edit(g: Game, from: TileMenuTarget? = null) {
+        artFor = null; page = null; focusedRow = null
+        ActionMenu.choosing = null
+        IconGrid.choosingFolder = false; IconGrid.folderPage = null
+        tile = from
+        val present = quickArt(g)
+        section = GameEditPlan.opening(present, lastSection)
+        for (s in GameEditSection.entries) FocusMemory.forget(routeOf(g, s) + ":section")
+        FocusMemory.remember(routeOf(g, GameEditSection.Art) + ":section", GameEditPlan.artFocus(present, searching(g)))
+        editing = g
+    }
+
+    /** The artwork chooser for [g], on [kind]; over the edit screen when that is open (B goes back to it). */
+    fun chooseArt(g: Game, kind: MediaKind = MediaKind.Box) {
         if (Privacy.isHidden(g)) { Toasts.show(Tx.s(R.string.library_edit_hidden_art)); return }
-        editing = null; artFor = g
+        artKind = kind; artFor = g
     }
 
     fun confirmClear(size: Pair<Int, Long>?) { FocusMemory.forget("clearmedia"); clearing = size ?: (0 to 0L) }
 
+    /** Closes the chooser, back to the edit screen if it was opened from there. */
+    fun closeChooser() {
+        if (editing == null) { close(); return }
+        artFor = null
+        Nav.focusTick++
+    }
+
     fun close() {
         if (!isOpen) return
-        editing = null; artFor = null; clearing = null
+        if (editing != null) lastSection = section
+        editing = null; tile = null; page = null; artFor = null; clearing = null
+        ActionMenu.choosing = null
+        IconGrid.choosingFolder = false; IconGrid.folderPage = null
         FileChecks.clear()
         Nav.focusTick++
+    }
+
+    /** True while a scrape of [g] alone is under way (Find art). */
+    fun searching(g: Game): Boolean {
+        val r = Scraper.run ?: return false
+        return !r.finished && (r.scope as? io.github.zahakj.tandem.data.ScrapeScope.One)?.key == g.key
+    }
+
+    /** Which of box art, hero and logo [g] has, from what is already known (a quick look, no picture decoded). */
+    private fun quickArt(g: Game): Set<MediaKind> {
+        val lib = Libraries.of(g) ?: return emptySet()
+        return buildSet {
+            if (lib.box(g) != null) add(MediaKind.Box)
+            if (lib.hero(g) != null) add(MediaKind.Hero)
+            if (FileChecks.file(g.meta.logo) != null || lib.art.find(io.github.zahakj.tandem.ArtIndex.Kind.Logo, g) != null) add(MediaKind.Logo)
+        }
     }
 }
 
 /** Rendered once in the app root, below the keyboard so text entry opens on top. */
 @Composable
 fun GameEditorOverlays() {
-    EditDetailsPanel()
+    GameEditHost()
     ArtChooserPanel()
     ClearMediaPanel()
 }
@@ -110,7 +168,7 @@ fun GameEditorOverlays() {
 // Edit details
 
 /** A field to edit. Its words are resource ids, read when shown (FIELDS lives as long as the app). */
-private class Field(
+internal class Field(
     val id: String,
     @androidx.annotation.StringRes private val labelRes: Int,
     val show: (GameMeta, Game) -> String?,
@@ -123,7 +181,7 @@ private class Field(
     val prompt: String get() = Tx.s(promptRes)
 }
 
-private val FIELDS = listOf(
+internal val FIELDS = listOf(
     Field(MetaField.TITLE, R.string.library_edit_title_field, { m, g -> m.title ?: g.fileTitle }, R.string.library_edit_title_field, { _, g -> g.title }, { m, v -> m.copy(title = v) }),
     Field(MetaField.YEAR, R.string.library_edit_year, { m, _ -> m.year?.toString() }, R.string.library_edit_year_ask, { m, _ -> m.year?.toString().orEmpty() }) { m, v ->
         if (v == null) m.copy(year = null) else v.toIntOrNull()?.takeIf { it in 1950..2100 }?.let { m.copy(year = it) }
@@ -134,120 +192,16 @@ private val FIELDS = listOf(
     Field(MetaField.DEVELOPER, R.string.library_edit_developer, { m, _ -> m.developer }, R.string.library_edit_developer, { m, _ -> m.developer.orEmpty() }, { m, v -> m.copy(developer = v) }),
     Field(MetaField.PUBLISHER, R.string.library_edit_publisher, { m, _ -> m.publisher }, R.string.library_edit_publisher, { m, _ -> m.publisher.orEmpty() }, { m, v -> m.copy(publisher = v) }),
     Field(MetaField.PLAYERS, R.string.library_edit_players, { m, _ -> m.players }, R.string.library_edit_players_ask, { m, _ -> m.players.orEmpty() }, { m, v -> m.copy(players = v) }),
+    Field(MetaField.RATING, R.string.library_gedit_rating, { m, _ -> m.rating?.let { "★ " + String.format(Lang.locale, "%.1f", it * 5) } }, R.string.library_gedit_rating_ask,
+        { m, _ -> m.rating?.let { String.format(java.util.Locale.ROOT, "%.1f", it * 5) }.orEmpty() }) { m, v ->
+        if (v == null) m.copy(rating = null)
+        else v.replace(',', '.').removeSuffix("/5").trim().toFloatOrNull()?.takeIf { it in 0f..5f }?.let { m.copy(rating = it / 5f) }
+    },
     Field(MetaField.DESCRIPTION, R.string.library_edit_description, { m, _ -> m.description }, R.string.library_edit_description, { m, _ -> m.description.orEmpty() }, { m, v -> m.copy(description = v) }),
 )
 
 /** A kind of art on the chooser's tabs, short ("Hero", not "Hero / fanart"). */
 private fun chooserLabel(k: MediaKind): String = if (k == MediaKind.Hero) Tx.s(R.string.scrape_tile_hero) else k.label
-
-@Composable
-private fun EditDetailsPanel() {
-    val game = GameEditor.editing
-    val shown = rememberLatest(game)
-    var focused by remember { mutableStateOf<String?>(null) }
-    // The fields and extras, or one of the extras' pickers (B goes back to the fields first).
-    var page by remember(game) { mutableStateOf(EditPage.Main) }
-    LaunchedEffect(game) {
-        if (game == null) return@LaunchedEffect
-        Buttons.events.collect { b ->
-            if (b != Button.X || TextEntry.request != null || page != EditPage.Main) return@collect
-            val id = focused?.takeIf { f -> FIELDS.any { it.id == f } } ?: return@collect
-            val locked = id in game.meta.lockedFields
-            Store.update(game.key) { it.copy(lockedFields = if (locked) it.lockedFields - id else it.lockedFields + id) }
-            Toasts.show(Tx.s(if (locked) R.string.library_edit_unlocked else R.string.library_edit_locked))
-        }
-    }
-    OverlayPanel(game != null, onClose = { if (page != EditPage.Main) { page = EditPage.Main; Nav.focusTick++ } else GameEditor.close() }) {
-        val g = shown ?: return@OverlayPanel
-        val meta = g.meta
-        val routeKey = "edit:${g.key}"
-        val back: () -> Unit = { page = EditPage.Main; Nav.focusTick++ }
-        Column(
-            Modifier.width(620.dp).background(Palette.Card, RoundedCornerShape(26.dp)).padding(vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(Modifier.padding(horizontal = 34.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) { GameArt(g) }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    val heading = Tx.s(when (page) { EditPage.Main -> R.string.library_edit_heading; EditPage.Apps -> R.string.library_edit_heading_app; EditPage.Achievements -> R.string.library_edit_heading_ra })
-                    Text(heading, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${g.platform.name} · ${g.file.name}", style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            when (page) {
-                EditPage.Apps -> CompanionAppPage(g, routeKey, Modifier.weight(1f, fill = false), back)
-                EditPage.Achievements -> AchievementsPage(g, routeKey, Modifier.weight(1f, fill = false), back)
-                EditPage.Main -> Unit
-            }
-            // Scrolls inside the panel with soft ends; the panel itself never outgrows the screen.
-            val fields = androidx.compose.foundation.lazy.rememberLazyListState()
-            if (page == EditPage.Main) LazyColumn(
-                Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 300.dp).fadingEdges(fields),
-                state = fields,
-                contentPadding = PaddingValues(horizontal = 34.dp, vertical = FocusRoom),
-                verticalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                items(FIELDS, key = { it.id }) { f ->
-                    val value = f.show(meta, g)
-                    val locked = f.id in meta.lockedFields
-                    FocusCard(
-                        Modifier.fillMaxWidth().remembersFocus(routeKey, f.id, f == FIELDS.first()),
-                        glow = if (locked) Palette.Butter else Palette.Mint, shape = RoundedCornerShape(14.dp),
-                        onFocus = { focused = f.id; FocusMemory.remember(routeKey, f.id) },
-                        onClick = {
-                            TextEntry.ask(f.prompt, f.initial(meta, g)) { typed ->
-                                val text = typed.trim().ifEmpty { null }
-                                val updated = f.apply(Store.get(g.key), text)
-                                if (updated == null) {
-                                    Toasts.show(Tx.s(R.string.library_edit_invalid, f.label.lowercase(Lang.locale)))
-                                } else {
-                                    // Typing something locks it; clearing it hands the field back to scraping.
-                                    Store.update(g.key) { cur ->
-                                        (f.apply(cur, text) ?: cur).copy(lockedFields = if (text == null) cur.lockedFields - f.id else cur.lockedFields + f.id)
-                                    }
-                                    Toasts.show(Tx.s(if (text == null) R.string.library_edit_cleared else R.string.library_edit_saved, f.label))
-                                }
-                            }
-                        },
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(f.label, Modifier.width(96.dp), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                value ?: Tx.s(R.string.library_edit_not_set), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                                color = if (value == null) Palette.Muted else Palette.Text,
-                                maxLines = if (f.id == MetaField.DESCRIPTION) 2 else 1, overflow = TextOverflow.Ellipsis,
-                            )
-                            if (locked) { Spacer(Modifier.width(8.dp)); Pill(Tx.s(R.string.library_edit_locked_pill), Palette.Butter) }
-                        }
-                    }
-                }
-                if (meta.lockedFields.isNotEmpty()) item("unlock") {
-                    FocusCard(
-                        Modifier.fillMaxWidth().remembersFocus(routeKey, "unlock", false),
-                        glow = Palette.Lavender, shape = RoundedCornerShape(14.dp),
-                        onFocus = { focused = "unlock"; FocusMemory.remember(routeKey, "unlock") },
-                        onClick = {
-                            Store.update(g.key) { it.copy(lockedFields = emptySet()) }
-                            Toasts.show(Tx.s(R.string.library_edit_everything_unlocked))
-                        },
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(Tx.s(R.string.library_edit_unlock_all), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                            Pill(Tx.p(R.plurals.library_edit_locked_count, meta.lockedFields.size), Palette.Lavender)
-                        }
-                    }
-                }
-                gameExtrasItems(g, routeKey, focus = { focused = it }, open = { page = it })
-            }
-            Row(Modifier.padding(horizontal = 34.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                ButtonHint("A", Tx.s(if (page == EditPage.Main) R.string.library_edit_hint_edit else R.string.common_choose), Palette.Mint)
-                if (page == EditPage.Main) ButtonHint("X", Tx.s(R.string.library_edit_hint_lock), Palette.Butter)
-                ButtonHint("B", Tx.s(if (page == EditPage.Main) R.string.common_close else R.string.common_back), Palette.Peach)
-            }
-        }
-    }
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Choose artwork
@@ -260,14 +214,14 @@ private fun aspect(kind: MediaKind) = when (kind) { MediaKind.Hero -> 16f / 9f; 
 private fun ArtChooserPanel() {
     val game = GameEditor.artFor
     val shown = rememberLatest(game)
-    var kind by remember(game) { mutableStateOf(MediaKind.Box) }
+    var kind by remember(game) { mutableStateOf(GameEditor.artKind.takeIf { it in CHOOSER_KINDS } ?: MediaKind.Box) }
     var gallery by remember(game) { mutableStateOf<Gallery?>(null) }
     var saving by remember(game) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
 
     // Network only now: the user asked for art for this game.
-    LaunchedEffect(game) { if (game != null) gallery = Scraper.gallery(game) }
+    LaunchedEffect(game) { if (game != null) gallery = Scraper.gallery(game, FindArt.names[game.key]) }
     LaunchedEffect(game) {
         if (game == null) return@LaunchedEffect
         Buttons.events.collect { b ->
@@ -298,7 +252,7 @@ private fun ArtChooserPanel() {
         }
     }
 
-    OverlayPanel(game != null, onClose = { GameEditor.close() }) {
+    OverlayPanel(game != null, onClose = { GameEditor.closeChooser() }) {
         val g = shown ?: return@OverlayPanel
         val routeKey = "art:${g.key}:${kind.name}"
         val lib = Libraries.of(g)

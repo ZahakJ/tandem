@@ -262,6 +262,8 @@
     <string name="settings_sub_gamenative_help">GameNativeでダウンロードしたゲームを、どのストアのものでもそのままライブラリへ。</string>
     <string name="settings_continue_card">「つづきから」カード</string>
     <string name="settings_continue_card_help">起動中のゲームがないとき、アイコングリッドの先頭に最近遊んだゲームの大きなカードが出ます。カーソルを合わせてL2 / R2で切り替え、Aで遊び、Yでそのゲームのオプションを開きます。隠したゲームは出ません。起動中のゲームがあれば、カードはそのゲームの再開ページになります。</string>
+    <string name="settings_continue_flip">最近遊んだゲームを切り替える</string>
+    <string name="settings_continue_flip_help">「つづきから」カードでL2 / R2を押すと、最近遊んだゲームを順に切り替えられます。カードには点が出ます。オフにすると、カードには最後に遊んだゲームだけが出て、L2 / R2はホームのほかの場所と同じ動きになります（最近遊んだゲームのバーとサイドパネル）。</string>
     <string name="settings_sub_sort">並び順とディスク</string>
     <string name="settings_sub_sort_help">ゲームの並び順と、複数ディスクのゲームのプレイリスト。</string>
     <string name="settings_library_favs_first">お気に入りを先頭に</string>
