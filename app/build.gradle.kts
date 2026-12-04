@@ -188,7 +188,7 @@ dependencies {
     // Frame timing overlay (Settings › Data & about › Developer): logs janky frames with the current screen.
     implementation("androidx.metrics:metrics-performance:1.0.0-beta01")
     // QR codes for Share my look's Show QR (LookScreens.kt): ZXing's encoder only, Apache-2.0 (GPL-3.0 compatible).
-    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.zxing:core:3.5.4")
 
     if (withDiscord) {
         implementation(files(discordAar!!))
@@ -200,9 +200,9 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     // A real SQLite for GameNativeLibraryTest: GameNative's database read with the same queries as on the device.
-    testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    testImplementation("org.xerial:sqlite-jdbc:3.54.1.0")
     if (shots) {
-        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation("org.robolectric:robolectric:4.18.1")
         testImplementation(composeBom)
         testImplementation("androidx.compose.ui:ui-test-junit4")
         debugImplementation("androidx.compose.ui:ui-test-manifest")
