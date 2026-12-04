@@ -36,6 +36,18 @@ val withDiscord = discordAar != null && discordAppId != null && discordNdk != nu
 if (discordAar != null && !withDiscord) {
     logger.warn("Discord SDK found but " + (if (discordAppId == null) "no discord.appId" else "no NDK installed") + ": building without Discord")
 }
+// Tandem's release APKs (and so every in-app update) carry Discord status: a release build without the SDK stops here
+// rather than ship an update that quietly takes it away (docs/RELEASING.md). Building from source without the SDK,
+// pass -Ptandem.noDiscord to build a release anyway. Debug builds never need it.
+val noDiscord = providers.gradleProperty("tandem.noDiscord").isPresent
+if (!withDiscord && !noDiscord) gradle.taskGraph.whenReady {
+    val release = allTasks.filter { it.project == project && it.name.contains("Release") && (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package")) }
+    if (release.isNotEmpty()) throw GradleException(
+        "A release build without Discord status: " +
+            (if (discordAar == null) "no discord_partner_sdk.aar under third_party/discord" else if (discordAppId == null) "no discord.appId in local.properties" else "no NDK installed") +
+            ". Link the SDK and local.properties (docs/RELEASING.md), or pass -Ptandem.noDiscord to build without it.",
+    )
+}
 
 // Controller passthrough helper (src/padlink/padlink.c, PadLink.kt): a small arm64 executable built with the NDK's
 // clang. It goes into the APK as a native library (lib*.so, so the installer unpacks it, executable, into Tandem's
@@ -76,8 +88,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 21
-        versionName = "0.13.0"
+        versionCode = 22
+        versionName = "0.13.1"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("String", "UPDATE_FROM", "\"$updateFrom\"")
@@ -103,6 +115,20 @@ android {
         getByName("main").java.srcDir(if (withDiscord) "src/discord/java" else "src/nodiscord/java")
         // Build-type manifests merge over the main one: the SDK's sign-in activity and its redirect, only with the SDK.
         if (withDiscord) listOf("debug", "release").forEach { getByName(it).manifest.srcFile("src/discord/AndroidManifest.xml") }
+        // The SDK's open-source notices travel with every APK that carries it (assets/licenses/).
+        if (withDiscord) {
+            val sdkRoot = rootProject.file("third_party/discord").canonicalFile
+            val notices = generateSequence(discordAar!!.canonicalFile.parentFile) { it.parentFile }
+                .takeWhile { it.path.startsWith(sdkRoot.path) }.firstNotNullOfOrNull { dir ->
+                dir.resolve("License-Notices.txt").takeIf { it.isFile }
+            }
+            val out = layout.buildDirectory.dir("generated/discordNotices").get().asFile
+            if (notices != null) {
+                out.resolve("licenses").mkdirs()
+                notices.copyTo(out.resolve("licenses/discord-social-sdk-notices.txt"), overwrite = true)
+                getByName("main").assets.srcDir(out)
+            }
+        }
         if (buildPadLink != null) getByName("main").jniLibs.srcDir(padlinkLibs)
         if (shots) getByName("test").java.srcDir("src/shots/java")
     }

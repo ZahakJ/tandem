@@ -54,10 +54,10 @@ import java.io.File
 
 /** The game's cover filling the space ([GameCover]), or a soft gradient with the title when it has no art yet. */
 @Composable
-fun GameArt(game: Game, modifier: Modifier = Modifier) {
+fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false) {
     val art = Libraries.of(game)?.box(game)
     Box(modifier.fillMaxSize()) {
-        GameCover(game)
+        GameCover(game, fill = fill)
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.
         if (art != null) ThemePacks.coverFrame(game.platform.id)?.let { (_, frame) ->
             AsyncImage(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -106,12 +106,14 @@ fun GameCard(
     onFocus: () -> Unit,
     onClick: () -> Unit,
     showTitle: Boolean = Store.settings.showTitles,
+    /** Every cover fills the card, however small its picture (CoverRule.choose's maxFill): cards of one size in a row. */
+    fill: Boolean = false,
 ) {
     Column(modifier) {
         FocusCard(
             Modifier.fillMaxWidth().weight(1f), shape = Grid.gameShape,
             glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onClick = onClick,
-        ) { GameArt(game) }
+        ) { GameArt(game, fill = fill) }
         if (showTitle) {
             Text(
                 game.title, Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium,

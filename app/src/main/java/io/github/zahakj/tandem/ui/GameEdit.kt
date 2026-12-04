@@ -193,8 +193,8 @@ private fun stepBack(gridPage: MenuPage?) {
     when {
         ActionMenu.choosing != null -> ActionMenu.choosing = null
         // Choosing a picture's screens: back to the art picker.
-        GameEditor.page == ScreenArtUi.PICK -> { GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ }
-        GameEditor.page != null -> { GameEditor.page = null; ScreenArtUi.hovered = null; Nav.focusTick++ }
+        GameEditor.page == ScreenArtUi.PICK -> { Sounds.hushLanding(); GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ }
+        GameEditor.page != null -> { Sounds.hushLanding(); GameEditor.page = null; ScreenArtUi.hovered = null; Nav.focusTick++ }
         IconGrid.choosingFolder -> gridPage?.onBack?.invoke() ?: run { IconGrid.choosingFolder = false; IconGrid.folderPage = null }
         else -> GameEditor.close()
     }
@@ -797,7 +797,7 @@ private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route
                 ScreenArtCard(g, Modifier.takesFocus(route, GameEditPlan.SCREENS, target == GameEditPlan.SCREENS), onFocus = { GameEditor.focusedRow = GameEditPlan.SCREENS }) {
                     FocusMemory.forget(GameEditor.routeOf(g, GameEditSection.Art) + ":page:" + ScreenArtUi.PAGE)
                     ScreenArtUi.hovered = null
-                    GameEditor.page = ScreenArtUi.PAGE
+                    Sounds.hushLanding(); GameEditor.page = ScreenArtUi.PAGE
                 }
                 for (line in GameEditPlan.SLOTS.chunked(3)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -805,7 +805,7 @@ private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route
                             val id = GameEditPlan.slotId(k)
                             SlotTile(k, art, Modifier.weight(1f).takesFocus(route, id, target == id)) {
                                 FocusMemory.forget(GameEditor.routeOf(g, GameEditSection.Art) + ":page:" + id)
-                                GameEditor.page = id
+                                Sounds.hushLanding(); GameEditor.page = id
                             }
                         }
                     }
@@ -1064,7 +1064,7 @@ private fun SlotPicture(k: MediaKind, file: File?, modifier: Modifier, saysNone:
             }
         }
         else -> AsyncImage(
-            file, null, modifier.padding(if (k == MediaKind.Logo || k == MediaKind.Box) 5.dp else 0.dp),
+            Images.fresh(file), null, modifier.padding(if (k == MediaKind.Logo || k == MediaKind.Box) 5.dp else 0.dp),
             contentScale = if (k == MediaKind.Logo || k == MediaKind.Box) ContentScale.Fit else ContentScale.Crop,
         )
     }
@@ -1076,10 +1076,10 @@ private fun SlotPicture(k: MediaKind, file: File?, modifier: Modifier, saysNone:
 @Composable
 private fun EditPage(g: Game, art: GameArtFiles, page: String, route: String, color: Color, tools: EditTools) {
     val onFocus: (MenuAction) -> Unit = { GameEditor.focusedRow = it.id }
-    val close: () -> Unit = { GameEditor.page = null; Nav.focusTick++ }
+    val close: () -> Unit = { Sounds.hushLanding(); GameEditor.page = null; Nav.focusTick++ }
     when {
         page == ScreenArtUi.PAGE -> ScreenArtPage(g, route, color, onBack = close, addFromFile = tools.pickYours)
-        page == ScreenArtUi.PICK -> ScreenArtPick(g, route, color, onBack = { GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ })
+        page == ScreenArtUi.PICK -> ScreenArtPick(g, route, color, onBack = { Sounds.hushLanding(); GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ })
         page.startsWith("slot:") -> {
             val k = MediaKind.entries.firstOrNull { it.name == page.removePrefix("slot:") } ?: return
             SlotPage(g, art, k, route, tools)
@@ -1128,7 +1128,7 @@ private fun PageTitle(title: String, color: Color, onBack: () -> Unit) {
 private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, tools: EditTools) {
     val file = art.files[k]
     val color = if (file == null && k in GameEditPlan.CORE) Palette.Peach else Palette.Sky
-    val close: () -> Unit = { GameEditor.page = null; Nav.focusTick++ }
+    val close: () -> Unit = { Sounds.hushLanding(); GameEditor.page = null; Nav.focusTick++ }
     val rows = buildList {
         // Nothing there yet: Find art first, as on the section.
         if (file == null && GameEditPlan.hasResults(k)) add(MenuAction("find", Tx.s(R.string.library_gedit_find), Glyph.FetchArt, Palette.Mint, sub = Tx.s(R.string.library_gedit_find_sub)) {

@@ -12,10 +12,14 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,6 +43,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,16 +53,23 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Buttons
 import io.github.zahakj.tandem.R
@@ -75,6 +87,7 @@ import io.github.zahakj.tandem.ui.PillButton
 import io.github.zahakj.tandem.ui.Pip
 import io.github.zahakj.tandem.ui.ShrinkText
 import io.github.zahakj.tandem.ui.fadeWhole
+import io.github.zahakj.tandem.ui.fadingEdges
 import io.github.zahakj.tandem.ui.isRtl
 import io.github.zahakj.tandem.ui.rememberFocusTarget
 import io.github.zahakj.tandem.ui.rememberLatest
@@ -84,6 +97,7 @@ import io.github.zahakj.tandem.ui.startSign
 import io.github.zahakj.tandem.ui.swallowTaps
 import io.github.zahakj.tandem.ui.takesFocus
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
 
@@ -94,6 +108,12 @@ import kotlin.math.sign
  * Next (Done on the last), B closes. Reduce motion: slides swap with a short fade and every picture holds still.
  * The other screen shows the deck's contents with the slide on show lit ([WhatsNewCompanion]).
  */
+
+/** Test tags on the deck's card and the other screen's list (WhatsNewFitShot checks no text in them is cut). */
+internal const val DeckTag = "wn-deck"
+internal const val CompanionTag = "wn-companion"
+internal const val WordsTag = "wn-words"
+internal const val VisualTag = "wn-visual"
 
 /** The size every slide picture is drawn at; [DesignBox] scales it to the room it gets. */
 internal val DesignW = 360.dp
@@ -200,6 +220,22 @@ private fun DeckPanel(d: Deck) {
     val sign = startSign
     val still = showcaseStill()
     val target = rememberFocusTarget(WhatsNew.ROUTE, listOf("next"))
+    // Each slide's words scroll on their own when they need more room than the slide has (rememberWordsFit).
+    val scrolls = remember(d) { List(d.slides.size) { ScrollState(0) } }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val scrollStep = with(density) { 64.dp.toPx() }
+    val autoSpeed = with(density) { AutoScrollSpeed.toPx() }
+    LaunchedEffect(d, index) {
+        val sc = scrolls[index]
+        sc.scrollTo(0)
+        // Then, once there has been time to read what shows, the rest rolls up slowly by itself, unless motion is
+        // reduced or ▲ ▼ took over.
+        if (still) return@LaunchedEffect
+        delay(3200)
+        if (sc.maxValue == 0 || sc.value != 0) return@LaunchedEffect
+        sc.animateScrollTo(sc.maxValue, tween((sc.maxValue / autoSpeed * 1000f).toInt(), easing = LinearEasing))
+    }
     Column(
         Modifier.fillMaxSize()
             .clip(RoundedCornerShape(30.dp))
@@ -212,9 +248,18 @@ private fun DeckPanel(d: Deck) {
                 drawCircle(Brush.radialGradient(listOf(Palette.Accent.copy(alpha = 0.12f), Color.Transparent), Offset(w - end, size.height), w * 0.5f), w * 0.5f, Offset(w - end, size.height))
             }
             .border(1.dp, tint.copy(alpha = 0.22f), RoundedCornerShape(30.dp))
+            .testTag(DeckTag)
             .swallowTaps()
             .swipes(rtl)
             .onPreviewKeyEvent { e ->
+                // ▲ ▼ read on through words that need more room than the slide has.
+                val up = e.key == Key.DirectionUp
+                if (up || e.key == Key.DirectionDown) {
+                    val sc = scrolls[index]
+                    if (sc.maxValue == 0) return@onPreviewKeyEvent false
+                    if (e.type == KeyEventType.KeyDown) scope.launch { sc.animateScrollBy(if (up) -scrollStep else scrollStep) }
+                    return@onPreviewKeyEvent true
+                }
                 val s = e.sideStep()
                 if (s == 0) return@onPreviewKeyEvent false
                 if (e.type == KeyEventType.KeyDown) WhatsNew.step(s)
@@ -231,25 +276,40 @@ private fun DeckPanel(d: Deck) {
             else (slideInHorizontally(tween(380)) { (it / 3 * dir * sign).toInt() } + fadeIn(tween(260))) togetherWith
                 (slideOutHorizontally(tween(320)) { (-it / 4 * dir * sign).toInt() } + fadeOut(tween(180)))
         }
-        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            AnimatedContent(index, Modifier.weight(1.32f).fillMaxHeight(), transitionSpec = spec, label = "wn-visual") { i ->
-                val s = d.slides[i]
-                val c = s.tint.color()
-                Box(
-                    Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp))
-                        .background(Brush.verticalGradient(listOf(lerp(Palette.NightDeep, c, 0.1f), Palette.NightDeep)))
-                        .border(1.dp, c.copy(alpha = 0.28f), RoundedCornerShape(24.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Arrivals { DesignBox(Modifier.fillMaxSize().padding(10.dp)) { s.visual() } }
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val fit = rememberWordsFit(d, maxWidth, maxHeight)
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                AnimatedContent(index, Modifier.weight(fit.picture).fillMaxHeight(), transitionSpec = spec, label = "wn-visual") { i ->
+                    val s = d.slides[i]
+                    val c = s.tint.color()
+                    Box(
+                        Modifier.fillMaxSize().testTag(VisualTag).clip(RoundedCornerShape(24.dp))
+                            .background(Brush.verticalGradient(listOf(lerp(Palette.NightDeep, c, 0.1f), Palette.NightDeep)))
+                            .border(1.dp, c.copy(alpha = 0.28f), RoundedCornerShape(24.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Arrivals { DesignBox(Modifier.fillMaxSize().padding(10.dp)) { s.visual() } }
+                    }
                 }
-            }
-            Spacer(Modifier.width(22.dp))
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-                // The host: stays put, changes face with each slide and hops when you move on (WhatsNew.go).
-                Pip(52.dp, mood = slide.mood)
-                Spacer(Modifier.height(8.dp))
-                AnimatedContent(index, transitionSpec = spec, label = "wn-words") { i -> SlideWords(d.slides[i]) }
+                Spacer(Modifier.width(WordsGap))
+                Column(Modifier.weight(1f).fillMaxHeight().testTag(WordsTag), verticalArrangement = Arrangement.Center) {
+                    // The host: stays put, changes face with each slide and hops when you move on (WhatsNew.go). Above the
+                    // words when they leave room for it, else smaller beside the slide's chip.
+                    if (fit.pipBeside) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Pip(PipBeside, mood = slide.mood)
+                            Spacer(Modifier.width(10.dp))
+                            AnimatedContent(index, transitionSpec = spec, label = "wn-chip") { i -> SlideChip(d.slides[i]) }
+                        }
+                        Spacer(Modifier.height(ChipGap))
+                    } else {
+                        Pip(PipAbove, mood = slide.mood)
+                        Spacer(Modifier.height(PipGap))
+                    }
+                    AnimatedContent(index, Modifier.weight(1f, fill = false), transitionSpec = spec, label = "wn-words") { i ->
+                        SlideWords(d.slides[i], fit, scrolls[i])
+                    }
+                }
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -283,26 +343,89 @@ private fun Header(d: Deck, index: Int, tint: Color) {
     }
 }
 
-/** The slide's chip (its short name), title and lines. */
+/** Pip over the words, or beside the slide's chip when the words need the room; the gaps between the parts. */
+private val PipAbove = 52.dp
+private val PipBeside = 40.dp
+private val PipGap = 8.dp
+private val ChipGap = 10.dp
+private val TitleGap = 8.dp
+private val WordsGap = 22.dp
+
+/** How fast words too long for their slide roll up by themselves: slower than anyone reads. */
+private val AutoScrollSpeed = 14.dp
+
+/**
+ * How the words side of the deck is laid out: the picture's share of the width ([picture], the words having 1), Pip
+ * above the words or beside the chip, and the size the lines are set in. Worked out for the whole deck at once, so
+ * every slide of it reads the same and Pip doesn't jump about between them.
+ */
+internal class WordsFit(val picture: Float, val pipBeside: Boolean, val body: TextStyle)
+
+/**
+ * The roomiest [WordsFit] in which every slide of [d] shows its chip, title and lines whole in a room of [roomW] ×
+ * [roomH] (the row under the header): first as drawn (Pip above, the lines at bodyLarge), then Pip beside the chip,
+ * then the lines a little closer, then a little smaller, then a narrower picture. Words that still don't fit (a
+ * small screen, a long language) scroll, ▲ ▼ or by themselves; never cut short.
+ */
 @Composable
-private fun SlideWords(s: Slide) {
-    val c = s.tint.color()
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.clip(RoundedCornerShape(50)).background(c.copy(alpha = 0.18f)).padding(start = 3.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            GlyphChip(s.glyph, c, size = 22.dp, round = true)
-            Spacer(Modifier.width(6.dp))
-            Text(Tx.s(s.short), style = MaterialTheme.typography.labelLarge, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Spacer(Modifier.height(10.dp))
-        ShrinkText(Tx.s(s.title), MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold), maxLines = 2)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            Tx.s(s.body), style = MaterialTheme.typography.bodyLarge, color = Palette.Text.copy(alpha = 0.82f),
-            maxLines = 6, overflow = TextOverflow.Ellipsis,
+private fun rememberWordsFit(d: Deck, roomW: Dp, roomH: Dp): WordsFit {
+    val type = MaterialTheme.typography
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val words = d.slides.map { Triple(Tx.s(it.short), Tx.s(it.title), Tx.s(it.body)) }
+    return remember(words, roomW, roomH, density, type) {
+        val body = type.bodyLarge
+        val fits = listOf(
+            WordsFit(1.32f, false, body),
+            WordsFit(1.32f, true, body),
+            WordsFit(1.32f, true, body.copy(lineHeight = 22.sp)),
+            WordsFit(1.32f, true, body.copy(fontSize = 14.sp, lineHeight = 20.sp)),
+            WordsFit(1.1f, true, body.copy(fontSize = 14.sp, lineHeight = 20.sp)),
         )
+        val title = type.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)
+        with(density) {
+            val roomPx = roomH.toPx()
+            fun height(f: WordsFit, short: String, t: String, b: String): Float {
+                val w = ((roomW - WordsGap) / (f.picture + 1f)).roundToPx().coerceAtLeast(1)
+                val chip = maxOf(22.dp.toPx(), measurer.measure(short, type.labelLarge, maxLines = 1).size.height.toFloat()) + 4.dp.toPx()
+                val top = if (f.pipBeside) maxOf(PipBeside.toPx(), chip) + ChipGap.toPx() else PipAbove.toPx() + PipGap.toPx() + chip + ChipGap.toPx()
+                val th = measurer.measure(t, title, constraints = Constraints(maxWidth = w)).size.height
+                val bh = measurer.measure(b, f.body, constraints = Constraints(maxWidth = w)).size.height
+                return top + th + TitleGap.toPx() + bh
+            }
+            fits.firstOrNull { f -> words.all { (s, t, b) -> height(f, s, t, b) <= roomPx } } ?: fits.last()
+        }
+    }
+}
+
+/** The slide's chip: its glyph and short name. */
+@Composable
+private fun SlideChip(s: Slide) {
+    val c = s.tint.color()
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).background(c.copy(alpha = 0.18f)).padding(start = 3.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GlyphChip(s.glyph, c, size = 22.dp, round = true)
+        Spacer(Modifier.width(6.dp))
+        ShrinkText(Tx.s(s.short), MaterialTheme.typography.labelLarge, maxLines = 1, color = c)
+    }
+}
+
+/**
+ * The slide's chip (unless it sits beside Pip), title and lines, whole: in [scroll] when they need more room than
+ * the slide has, faded at the edge where more waits.
+ */
+@Composable
+private fun SlideWords(s: Slide, fit: WordsFit, scroll: ScrollState) {
+    Column(Modifier.fillMaxWidth().fadingEdges(scroll).verticalScroll(scroll)) {
+        if (!fit.pipBeside) {
+            SlideChip(s)
+            Spacer(Modifier.height(ChipGap))
+        }
+        Text(Tx.s(s.title), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold))
+        Spacer(Modifier.height(TitleGap))
+        Text(Tx.s(s.body), style = fit.body, color = Palette.Text.copy(alpha = 0.82f))
     }
 }
 
@@ -370,6 +493,7 @@ fun WhatsNewCompanion(modifier: Modifier = Modifier) {
             .clip(RoundedCornerShape(28.dp))
             .background(Palette.Card.copy(alpha = 0.96f))
             .border(1.dp, tint.copy(alpha = 0.25f), RoundedCornerShape(28.dp))
+            .testTag(CompanionTag)
             .swallowTaps()
             .padding(horizontal = 18.dp, vertical = 16.dp),
     ) {

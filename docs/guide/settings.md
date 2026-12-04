@@ -21,7 +21,7 @@ Every row has a small glyph of its own, so you can find a setting again by its p
 ![The Accent colour cards: Theme (ticked, in use), Mint, Peach, Lavender, Sky, Butter, Sakura, Coral, Hot pink, Grape, Ocean and Teal, each a little switch and bar in that colour.](../../site/assets/screenshots/guide/settings-picker.webp "A choice with many options opens as cards")
 
 > [!NOTE]
-> A default of "the theme's" means the row follows the theme you wear until you pick something of your own. Some rows only show with the home layout they belong to (the icon grid's rows only with the icon grid, Orbit's only with Orbit, and so on), and a few only when they can do something (Discord only in builds that include it, the Theme pack group only when your theme pack brings music or sounds).
+> A default of "the theme's" means the row follows the theme you wear until you pick something of your own. Some rows only show with the home layout they belong to (the icon grid's rows only with the icon grid, Orbit's only with Orbit, and so on), and a few only when they can do something (Discord in every Tandem release but only in a build from source that has Discord's SDK, the Theme pack group only when your theme pack brings music or sounds).
 
 ## Look & feel
 
@@ -267,7 +267,7 @@ Where your games are, how they're sorted, and where their art and achievements c
 | RetroAchievements | Show achievements | On once signed in | Off, Tandem doesn't talk to RetroAchievements at all. |
 | RetroAchievements | Look up games again, Sign out | | Match your games again (after replacing ROM files); forget the account. Shown once signed in. |
 | Steam | Steam Web API key, Steam account, Look up achievements, Sign out | | See [Steam achievements](library.md#steam-achievements). |
-| Discord (only in builds with it) | Discord status | Connect | Shows the game you play as your Discord status. See [Discord status](privacy.md#discord-status). |
+| Discord (every release; a build from source only with Discord's SDK) | Discord status | Connect | Shows the game you play as your Discord status. See [Discord status](privacy.md#discord-status). |
 | Discord | Disconnect Discord | | Clears your status and forgets the connection. Shown once connected. |
 
 ## Play & system

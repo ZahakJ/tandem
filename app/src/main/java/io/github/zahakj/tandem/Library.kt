@@ -70,7 +70,9 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
      */
     fun box(game: Game): File? {
         val picked = FileChecks.file(game.meta.box)
-        if (io.github.zahakj.tandem.data.Packaging.casesFirst(platform.id) && io.github.zahakj.tandem.data.Packaging.frontBeats(picked?.path)) {
+        // A box the player chose in Edit game (the field locked) is theirs wherever it was saved, the icon folder included.
+        val chosen = picked != null && io.github.zahakj.tandem.data.MediaKind.Box.field in game.meta.lockedFields
+        if (!chosen && io.github.zahakj.tandem.data.Packaging.casesFirst(platform.id) && io.github.zahakj.tandem.data.Packaging.frontBeats(picked?.path)) {
             art.find(ArtIndex.Kind.Front, game)?.let { return it }
         }
         return picked ?: art.find(ArtIndex.Kind.Box, game) ?: platform.fallbackArt?.invoke(game)
@@ -123,7 +125,8 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         val out = LinkedHashMap<File, CoverSource>()
         fun add(f: File?, s: CoverSource?) { if (f != null && s != null && f !in out) out[f] = s }
         // A box Cocoon or a scrape filed among the icons is box art like any other; one picked from anywhere else is the player's.
-        FileChecks.file(m.box)?.let { f -> add(f, if (Packaging.frontBeats(f.path)) CoverSource.Box else CoverSource.Picked) }
+        // A box chosen in Edit game (its field locked) is the player's too, though the picker saves it among the icons.
+        FileChecks.file(m.box)?.let { f -> add(f, if (Packaging.frontBeats(f.path) && MediaKind.Box.field !in m.lockedFields) CoverSource.Box else CoverSource.Picked) }
         art.every(game).groupBy { it.parentFile?.path }.values.forEach { inFolder ->
             val newest = inFolder.maxByOrNull { it.lastModified() } ?: return@forEach
             add(newest, CoverSource.ofFolder(newest.parentFile?.name.orEmpty()))

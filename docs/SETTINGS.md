@@ -165,7 +165,7 @@ A "›" step after a page is its subpage.
 | Scraping sources, their order and keys (LaunchBox, ScreenScraper, IGDB, SteamGridDB, libretro, HowLongToBeat) | Library & art › Artwork & accounts › Set up sources (the tiles in order, L1/R1 move one; A opens its card) | link |
 | RetroAchievements (`HomeStore.ra`) | Library & art › Accounts › RetroAchievements › Account / Show achievements / Look up games again / Sign out | action / toggle |
 | Steam achievements (`SteamStore.account`, `steam.json`) | Library & art › Accounts › Steam › Steam Web API key / Steam account / Look up achievements / Sign out (the last two once signed in) | action |
-| Discord status (`DiscordPresence`, token in `noBackupFilesDir/discord.json`) | Library & art › Accounts › Discord › Discord status (Connect) / Disconnect Discord; Quick settings › Discord status tile pauses it (`shown`). Only in builds with Discord's SDK | action |
+| Discord status (`DiscordPresence`, token in `noBackupFilesDir/discord.json`) | Library & art › Accounts › Discord › Discord status (Connect) / Disconnect Discord; Quick settings › Discord status tile pauses it (`shown`). In every release; a build from source only with Discord's SDK | action |
 | Resume (Shizuku) | Play & system › Playing › Resume running games | action |
 | `HomeSettings.closePrevious`, `askBeforeClosing` | Play & system › Playing › Close previous game / Ask before closing a game | toggle |
 | `HomeSettings.immersion` | Play & system › Playing › Immersion mode (shows "Needs Do Not Disturb access" until Tandem is allowed; A allows it through Shizuku, or opens Android's list) | toggle |

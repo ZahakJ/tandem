@@ -210,7 +210,7 @@ private fun bottomScreenMuted(ctx: android.content.Context): Boolean =
 @Composable
 fun SoundCues() {
     val look = Store.settings.look
-    LaunchedEffect(look.music, look.musicVolume, look.myMusic, look.soundtrack, look.theme, look.packParts) { Music.refresh() }
+    LaunchedEffect(look.music, look.sounds, look.musicVolume, look.myMusic, look.soundtrack, look.theme, look.packParts) { Music.refresh() }
     LaunchedEffect(look.soundPack) { Sounds.ensurePack(SoundPack.of(look.soundPack)) }
     LaunchedEffect(look.soundFiles, look.theme, look.packParts) { Sounds.refreshFiles() }
 

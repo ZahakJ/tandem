@@ -242,6 +242,7 @@ review. See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems go privately, 
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE). Tandem uses the Nunito typeface (SIL Open Font License). It is an
+GPL-3.0-or-later. See [LICENSE](LICENSE), with an additional permission to ship Discord's Social SDK for Discord
+status in [LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md). Tandem uses the Nunito typeface (SIL Open Font License). It is an
 independent project, not affiliated with AYN or any emulator project. Game titles and artwork in the screenshots
 belong to their owners.

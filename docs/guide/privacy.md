@@ -51,7 +51,7 @@ This is exactly what each service receives. Each source can be switched off in *
 | RetroAchievements | Only when signed in | Your username and web API key, the system's public game list (cached for a week), the ID of a matched game to get your progress and its list, and the ID of an achievement whose hints you open. Games are matched by a hash computed on the device (for disc games too: PlayStation, PlayStation 2, PSP, Sega CD, Saturn, PC Engine CD); the file and the hash are never sent, the hash is only compared with the list on the device. Badge pictures come from media.retroachievements.org. |
 | Steam store pictures | After a scan, for `.steam` shortcuts missing art | The app id in the shortcut, as part of the picture's address. |
 | Steam Web API | Only with your own key and account | Your key and your SteamID64 (or the profile name you typed, once, to find it), and the app id of each Steam game in your library, to read its achievements and their names and icons. The share of players who have each one is asked for with the app id alone. |
-| Discord | Only after you connect your account, in builds that include it | While a game plays: its title, its cover and when you started. The connection to Discord stays open only while you play and for a minute after. |
+| Discord | Only after you connect your account (Tandem's releases include it; a build from source may not) | While a game plays: its title, its cover and when you started. The connection to Discord stays open only while you play and for a minute after. |
 | The look gallery (GitHub) | When you open **Get a look**, and when you pick a look or a link | Nothing about you: requests for the gallery's list, its preview pictures and the look you pick. The list is asked for again only when it changed. |
 
 > [!IMPORTANT]
@@ -66,7 +66,7 @@ Tandem can show what you play as your Discord status: "Playing" and the game's t
 - Hidden games, and games in hidden folders or systems, never show, and nothing is sent while private mode is on (not even a cover lookup).
 - The **Discord status** tile in **Quick settings** (hold <kbd>Start</kbd>) pauses it and turns it back on, staying connected; turning it off clears your status at once.
 - Tandem keeps only the token Discord gives it, in its private storage, outside Tandem's backups and Android's backups. **Disconnect Discord** (the row below it) clears your status, revokes the token with Discord and forgets it. Removing Tandem from **Authorized Apps** in Discord's settings works too.
-- The status uses Discord's own Social SDK, which is not open source. A build made without it has no Discord status at all and never contacts Discord; see [Building from source](building.md#discord-status).
+- The status uses Discord's own Social SDK, which is not open source. Tandem's releases (and the updates Tandem installs) include it, still off until you connect; the source repository doesn't carry it, so a build made from source without it has no Discord status at all and never contacts Discord. See [Building from source](building.md#discord-status).
 
 ## Bump
 

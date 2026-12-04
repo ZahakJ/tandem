@@ -118,4 +118,23 @@ class CompanionRestoreTest {
         assertFalse(should(at = info.start + CompanionRestore.MAX_AGE_MS + 1))
         assertFalse(should(at = info.start - 1))
     }
+
+    /** After an update: the library comes back over the stock launcher Android left on the main display. */
+    @Test fun libraryComesBackAfterAnUpdate() {
+        val own = "io.github.zahakj.tandem"
+        val homes = setOf(own, "com.android.launcher3")
+        fun back(was: Boolean = false, session: Boolean = false, home: Boolean = true, looked: Boolean = true, front: String? = "com.android.launcher3") =
+            UpdateReturn.shouldBringBack(was, session, home, looked, front, own, homes)
+        // The Thor after `adb install -r`: launcher3's Recents on top, Tandem the default Home.
+        assertTrue(back())
+        assertTrue(back(front = null))
+        assertTrue(back(was = true, home = false, looked = false, front = null))
+        // A game's session is open, the library is already there, or another app is in front.
+        assertFalse(back(session = true, was = true))
+        assertFalse(back(front = own, was = true))
+        assertFalse(back(front = "org.example.browser"))
+        // Not the default Home, or nothing seen without Shizuku: only when it was in front.
+        assertFalse(back(home = false))
+        assertFalse(back(looked = false, front = null))
+    }
 }

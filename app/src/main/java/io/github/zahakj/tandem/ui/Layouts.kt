@@ -463,7 +463,7 @@ fun Coverflow(
                         Unit
                     }
                     val g = item.game
-                    if (g != null) GameCard(g, focusMe, onFocus = onFocus, onClick = item.open, showTitle = false)
+                    if (g != null) GameCard(g, focusMe, onFocus = onFocus, onClick = item.open, showTitle = false, fill = true)
                     else GroupCard(item.title, item.games, item.color, focusMe, onFocus = onFocus, onClick = item.open)
                 }
             }

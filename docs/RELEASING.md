@@ -70,6 +70,9 @@ release APK, signs it, and creates the GitHub Release with `tandem-<version>.apk
 generated notes. If you drafted the release by hand first, it uploads the files to your draft instead. Then paste
 the notes over the generated ones and attach the `whatsnew-*.webp` pictures.
 
+The workflow has no Discord SDK, and a release build without it stops (see step 3 under [Publishing by
+hand](#publishing-by-hand)), so it builds a release only once the SDK is provided to it.
+
 To rebuild a release (for example after fixing a secret), run the workflow from the Actions tab with **Run workflow**
 and the tag name. It replaces the files on the existing release.
 
@@ -88,25 +91,39 @@ locally instead. Tandem's own releases are made this way.
    keyPassword=…
    ```
 
-3. Build from a clean checkout of the tag: `./gradlew clean assembleRelease` (on Nix,
+3. Link Discord's SDK into the checkout. Release APKs always carry Discord status, so an in-app update never takes
+   it away from someone who connected it. The SDK and the application ID are never in git; link them from the tree
+   that has them (here `~/tandem`) into the clean checkout you build from (here `~/tandem-public`):
+
+   ```sh
+   cd ~/tandem-public
+   mkdir -p third_party
+   ln -sfn ~/tandem/third_party/discord third_party/discord
+   ln -sfn ~/tandem/local.properties local.properties
+   ```
+
+   Without them a release build stops and says what is missing (`-Ptandem.noDiscord` builds one anyway, for
+   people building from source; never for a Tandem release).
+4. Build from a clean checkout of the tag: `./gradlew clean assembleRelease` (on Nix,
    `nix-shell --run './gradlew clean assembleRelease'`). Check the signature before anything else:
    `apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk` must print the fingerprint under
-   [Checking a release](#checking-a-release).
-4. Name it and sum it:
+   [Checking a release](#checking-a-release). Then check Discord is in it: `unzip -l
+   app/build/outputs/apk/release/app-release.apk | grep -ci discord` must print a number above 0.
+5. Name it and sum it:
 
    ```sh
    cp app/build/outputs/apk/release/app-release.apk tandem-0.3.0.apk
    sha256sum tandem-0.3.0.apk > SHA256SUMS
    ```
 
-5. Create the release with the notes and the files:
+6. Create the release with the notes and the files:
 
    ```sh
    gh release create v0.3.0 --title "Tandem 0.3.0" --notes-file release-notes-0.3.0.md \
      tandem-0.3.0.apk SHA256SUMS whatsnew-*.webp
    ```
 
-6. Check the release page: the APK installs over the previous one, `sha256sum -c SHA256SUMS` passes, and Settings ›
+7. Check the release page: the APK installs over the previous one, `sha256sum -c SHA256SUMS` passes, and Settings ›
    Play & system › Updates on a handheld running the previous version shows the update with its cards and pictures.
 
 ## What's new

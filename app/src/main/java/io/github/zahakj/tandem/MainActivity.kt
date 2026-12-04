@@ -137,6 +137,8 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         Gamepads.tandemFocused = hasFocus
+        // The audio focus follows the top screen's window focus, so AYN plays Tandem at the top screen's volume (Music).
+        if (live?.get().let { it == null || it === this }) { if (hasFocus) Music.windowFocused() else Music.windowUnfocused() }
         if (!hasFocus) HomeButton.reset()
         if (hasFocus) {
             SystemBars.hide(window)
@@ -221,6 +223,9 @@ class MainActivity : ComponentActivity() {
         // Back from a game, the first press (Resume, close it) must be heard at once: the audio output is woken now,
         // while the first frames draw, rather than by that press's own sound (Sounds.prime).
         Sounds.prime(5_000)
+        // And the audio focus is taken now, before the first frame: until Tandem holds it, AYN plays it at the bottom
+        // screen's volume, often zero (FocusHold). The music itself starts once the first frames are drawn.
+        Music.front(this)
         io.github.zahakj.tandem.ui.PipMind.startIdle()
         // Tandem is in front: its own bottom screen covers the bottom-screen home (SecondaryHome.kt), which gives
         // back the library it showed while an app had the top screen (LibraryGuest). The controls come back at once;

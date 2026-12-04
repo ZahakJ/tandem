@@ -47,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap
  * picture is drawn (or there is none).
  */
 @Composable
-fun GameCover(game: Game, size: Dp = 120.dp, onShown: (() -> Unit)? = null) {
+fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, onShown: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -57,7 +57,7 @@ fun GameCover(game: Game, size: Dp = 120.dp, onShown: (() -> Unit)? = null) {
         val arts = CoverArts.of(ctx, game)
         // Rounded so a block that grows a few px (a highlight's scale is a layer, not a size) keeps its answer.
         val bw = bucket(w); val bh = bucket(h)
-        val fit = remember(arts, bw, bh) { arts?.let { a -> CoverRule.choose(a.map { CoverCandidate(it.source, it.width, it.height) }, w, h) } }
+        val fit = remember(arts, bw, bh, fill) { arts?.let { a -> CoverRule.choose(a.map { CoverCandidate(it.source, it.width, it.height) }, w, h, if (fill) Float.MAX_VALUE else CoverRule.MAX_FILL) } }
         when {
             // Still reading the pictures' sizes (a moment, once per session): the box art, as before the rule knew more.
             arts == null -> {

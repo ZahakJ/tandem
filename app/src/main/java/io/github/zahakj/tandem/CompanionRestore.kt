@@ -104,12 +104,8 @@ object CompanionRestore {
 }
 
 /**
- * Tandem was just updated (`adb install -r`, a store update). The update killed Tandem's process, and with it the
- * companion under a game that may still be playing: bring it back ([GameCompanion.restore]).
- */
-/**
  * Whether the library was in front, kept across processes: an update kills it without onStop, so a "true" left here
- * means it was on screen when the update came.
+ * means it was on screen when the update came. And bringing the library back after an update.
  */
 object UpdateReturn {
     private const val PREFS = "update-return"
@@ -119,27 +115,67 @@ object UpdateReturn {
     fun wasFront(ctx: Context): Boolean = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("front", false)
 
     /**
-     * Starts the library again with Android's Home intent, through Shizuku when it is there: the shell may start it
-     * from the background, even with the screen off, and the Home intent lands it in the Home task (an explicit start
-     * would make an ordinary task, and the next Home press a second library). Blocking.
+     * Whether the library comes back by itself after an update, with no game's session open ([sessionOpen]): when it
+     * was in front ([wasFront]), or when Tandem is the default Home ([defaultHome]) and the main display shows another
+     * Home app or nothing at all ([frontPkg], when it could be [looked] at, through Shizuku; [homes] are the installed
+     * Home apps). While Tandem's package is replaced
+     * Android puts the next Home on the main display, on the Thor launcher3's Recents, and leaves it there.
+     */
+    fun shouldBringBack(
+        wasFront: Boolean, sessionOpen: Boolean, defaultHome: Boolean, looked: Boolean, frontPkg: String?, ownPkg: String,
+        homes: Set<String>,
+    ): Boolean {
+        if (sessionOpen || frontPkg == ownPkg) return false
+        return wasFront || (defaultHome && looked && (frontPkg == null || frontPkg in homes))
+    }
+
+    /** The installed Home apps' packages. */
+    fun homes(ctx: Context): Set<String> = runCatching {
+        ctx.packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+            .mapNotNull { it.activityInfo?.packageName }.toSet()
+    }.getOrDefault(emptySet())
+
+    /**
+     * Starts the library again with Android's Home intent on the main display, through Shizuku when it is there: the
+     * shell may start it from the background, even with the screen off, and the Home intent lands it in the Home task
+     * (an explicit start would make an ordinary task, and the next Home press a second library). The display is named:
+     * left to itself Android picks the focused one, which after an update is often the bottom screen, and refuses the
+     * library there ("Cannot launch home on display area"). Blocking.
      */
     fun bringBack(ctx: Context) {
-        if (Shell.waitReady(CompanionRestore.SHIZUKU_WAIT_MS)) { Shell.run("am", "start", "-a", Intent.ACTION_MAIN, "-c", Intent.CATEGORY_HOME, "-f", "0x10000000"); return }
-        runCatching { ctx.startActivity(MainActivity.frontIntent(ctx)) }
+        if (Shell.waitReady(CompanionRestore.SHIZUKU_WAIT_MS)) {
+            Shell.run("am", "start", "--display", "0", "-a", Intent.ACTION_MAIN, "-c", Intent.CATEGORY_HOME, "-f", "0x10000000")
+            return
+        }
+        val options = android.app.ActivityOptions.makeBasic().setLaunchDisplayId(android.view.Display.DEFAULT_DISPLAY).toBundle()
+        runCatching { ctx.startActivity(MainActivity.frontIntent(ctx), options) }
     }
 }
 
+/**
+ * Tandem was just updated (`adb install -r`, the updater, a store update). The update killed Tandem's process, and with
+ * it the companion under a game that may still be playing ([GameCompanion.restore]), or the library, which Android
+ * replaced with another Home app on the main display ([UpdateReturn]): bring back whichever was there.
+ */
 class PackageReplacedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val pending = goAsync()
         val app = context.applicationContext
         GameCompanion.restore(context) {
-            // The library was in front when the update killed it, with no game open: it comes back, instead of leaving
-            // whatever app was underneath on the screen.
-            if (UpdateReturn.wasFront(app) && Sessions.openKey(app) == null) {
-                Thread({ UpdateReturn.bringBack(app); runCatching { pending.finish() } }, "tandem-update-return").start()
-            } else runCatching { pending.finish() }
+            if (Sessions.openKey(app) != null) { runCatching { pending.finish() }; return@restore }
+            Thread({
+                try {
+                    val home = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(app) }.getOrDefault(false)
+                    val dump = if (Shell.waitReady(CompanionRestore.SHIZUKU_WAIT_MS)) Shell.run("dumpsys", "activity", "activities") else null
+                    val front = dump?.let { CompanionRestore.frontPackage(it) }
+                    val back = UpdateReturn.shouldBringBack(UpdateReturn.wasFront(app), false, home, dump != null, front, app.packageName, UpdateReturn.homes(app))
+                    android.util.Log.i("Tandem", "After an update: ${if (back) "bringing the library back" else "staying out"} (in front: $front, was in front: ${UpdateReturn.wasFront(app)}, default Home: $home)")
+                    if (back) UpdateReturn.bringBack(app)
+                } finally {
+                    runCatching { pending.finish() }
+                }
+            }, "tandem-update-return").start()
         }
     }
 }

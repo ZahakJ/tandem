@@ -212,14 +212,17 @@ private fun CarouselBackdrop(game: Game) {
 /** Under the reel: the game's logo (or name), its facts, and the buttons. */
 @Composable
 private fun CarouselCaption(game: Game, turned: Boolean) {
-    val m = game.meta
     val running = RunningGames.list.any { it.game?.key == game.key }
     Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        AnimatedContent(game.key, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "carousel-caption") { _ ->
+        // Each caption draws its own game, so the one fading out keeps showing the game it was for.
+        AnimatedContent(
+            game, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "carousel-caption", contentKey = { it.key },
+        ) { g ->
+            val m = g.meta
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                HeroLogo(game, Modifier.widthIn(max = 360.dp), maxHeight = 46, textColor = Palette.Text)
+                HeroLogo(g, Modifier.widthIn(max = 360.dp), maxHeight = 46, textColor = Palette.Text)
                 val facts = listOfNotNull(
-                    game.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
+                    g.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
                     m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
                 )
                 Text(

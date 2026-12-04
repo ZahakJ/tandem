@@ -83,9 +83,11 @@ object CoverRule {
 
     /**
      * The cover for a [w] x [h] px block from [cands], or null when there is no picture. A near tie goes to the bigger
-     * picture, an exact one to the first, so the order candidates come in (the details' own first) decides.
+     * picture, an exact one to the first, so the order candidates come in (the details' own first) decides. [maxFill]:
+     * how far the best picture may be enlarged before it is shown whole instead; a view of equal boxes in a row (the
+     * carousel) passes no limit, so a small icon fills its box like the rest instead of standing smaller in its blur.
      */
-    fun choose(cands: List<CoverCandidate>, w: Int, h: Int): Fit? {
+    fun choose(cands: List<CoverCandidate>, w: Int, h: Int, maxFill: Float = MAX_FILL): Fit? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
         var at = -1
         var top = 0f
@@ -96,7 +98,7 @@ object CoverRule {
             val bigger = at >= 0 && c.width.toLong() * c.height > cands[at].width.toLong() * cands[at].height
             if (s > top * 1.02f || (bigger && s >= top * 0.98f)) { top = maxOf(top, s); at = i }
         }
-        if (at >= 0 && zoom(cands[at].width, cands[at].height, w, h) <= MAX_FILL) return fitted(cands, at, w, h, false)
+        if (at >= 0 && zoom(cands[at].width, cands[at].height, w, h) <= maxFill) return fitted(cands, at, w, h, false)
         // Nothing fills it sharply enough: the picture that shows biggest when shown whole (its kind counting a little).
         var best = -1
         var most = 0f

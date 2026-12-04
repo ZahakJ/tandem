@@ -103,7 +103,7 @@ adb logcat -s Tandem
 
 ## Discord status
 
-The optional Discord status ([Privacy](privacy.md#discord-status)) uses Discord's Social SDK, which is proprietary, so it isn't in the repository and a plain build leaves it out: no Discord code is compiled in and the setting doesn't show. To build with it:
+The optional Discord status ([Privacy](privacy.md#discord-status)) uses Discord's Social SDK, which is proprietary. Tandem's release APKs include it (off until you connect your account under **Accounts**), but the repository doesn't carry it, so a build from source leaves it out: no Discord code is compiled in and the setting doesn't show. A release build (`assembleRelease`) without it stops and says what's missing; pass `-Ptandem.noDiscord` to build one without Discord. Debug builds never need it. To build with it:
 
 1. Create a Discord application in the [Discord Developer Portal](https://discord.com/developers/applications) and enable the Social SDK for it. Under **OAuth2**, switch on **Public Client** and add the redirect `discord-<application ID>:/authorize/callback`, with your application's ID.
 2. Download the Social SDK from the portal and copy `lib/release/discord_partner_sdk.aar` from it into `third_party/discord/` (any folder inside it works). That folder is ignored by git; never commit the SDK.

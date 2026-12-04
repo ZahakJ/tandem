@@ -112,6 +112,14 @@ class CoverRuleTest {
         assertTrue(CoverRule.choose(listOf(key(3840, 1240)), View.Portrait.w, View.Portrait.h)!!.whole)
     }
 
+    @Test fun withNoEnlargeLimitATinyPictureStillFillsItsBox() {
+        // The carousel's boxes stand in a row at one size: a small icon fills its box like the rest.
+        val tiny = listOf(scan(140, 134))
+        assertFalse(CoverRule.choose(tiny, View.Portrait.w, View.Portrait.h, Float.MAX_VALUE)!!.whole)
+        // Key art that can't be cropped into the block is still shown whole: no sliver.
+        assertTrue(CoverRule.choose(listOf(key(3840, 1240)), View.Portrait.w, View.Portrait.h, Float.MAX_VALUE)!!.whole)
+    }
+
     @Test fun thePlayersOwnPickLeadsItsKind() {
         val art = listOf(box(1024, 1024), CoverCandidate(CoverSource.Picked, 512, 512), scan(900, 1000))
         assertEquals(1, CoverRule.choose(art, View.Square.w, View.Square.h)!!.index)

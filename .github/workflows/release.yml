@@ -88,6 +88,9 @@ jobs:
         with:
           cache-read-only: true
 
+      # Release builds stop without Discord's SDK (app/build.gradle.kts), which the repository never carries:
+      # this workflow can only build a release once the SDK is provided to it. Tandem's own releases are built by
+      # hand with it (docs/RELEASING.md).
       - name: Build
         run: ./gradlew --no-daemon --stacktrace assembleRelease
 

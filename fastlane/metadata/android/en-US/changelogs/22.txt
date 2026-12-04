@@ -1,0 +1,7 @@
+Tandem 0.13.1
+- Discord status ships in the app: connect it under Accounts.
+- UI sounds and music are there at once after waking the handheld or leaving a game.
+- After an update, the library comes back on the top screen by itself.
+- What's new slides show their words whole.
+- Carousel: every box the same size, and the caption no longer flashes the next game.
+- Going back from the art screens is quiet, and a new box art shows right away.

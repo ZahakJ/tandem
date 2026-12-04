@@ -126,6 +126,7 @@ object GameEditor {
     /** Closes the chooser, back to the edit screen if it was opened from there. */
     fun closeChooser() {
         if (editing == null) { close(); return }
+        Sounds.hushLanding()
         artFor = null
         Nav.focusTick++
     }
@@ -269,7 +270,7 @@ private fun ArtChooserPanel() {
                     Modifier.height(52.dp).aspectRatio(aspect(kind)).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (current != null) AsyncImage(current, null, Modifier.fillMaxSize(), contentScale = if (kind == MediaKind.Logo) ContentScale.Fit else ContentScale.Crop)
+                    if (current != null) AsyncImage(Images.fresh(current), null, Modifier.fillMaxSize(), contentScale = if (kind == MediaKind.Logo) ContentScale.Fit else ContentScale.Crop)
                     else Text(Tx.s(R.string.library_art_none), style = MaterialTheme.typography.labelMedium, color = Palette.Muted)
                 }
                 Spacer(Modifier.width(12.dp))

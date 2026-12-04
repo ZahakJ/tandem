@@ -140,6 +140,23 @@ object Images {
     @Volatile private var installed = false
     @Volatile private var app: android.content.Context? = null
 
+    /** Bumped by [forget]: a screen showing a picture by its path ([fresh]) loads it again. */
+    var saved by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    /**
+     * [file] as an image model that changes when the picture at that path does: AsyncImage(file) keeps the old
+     * picture when a new one is saved over the same path (Find art, a picked box art), as the model stays equal.
+     */
+    @androidx.compose.runtime.Composable
+    fun fresh(file: File): Any {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val stamp = saved.let { file.lastModified() }
+        return androidx.compose.runtime.remember(file.path, stamp) {
+            coil.request.ImageRequest.Builder(ctx).data(file).memoryCacheKey(file.path + "@" + stamp).build()
+        }
+    }
+
     /**
      * Forgets the picture at [file] (a new one was just saved there, Find art): its sized cache entry ([sizedRequest]
      * keys it by path alone) and what ArtPick worked out for it, so the screens show the new one, not the old.
@@ -154,6 +171,7 @@ object Images {
         }
         ArtPick.forget(file.path)
         CoverArts.forget()
+        android.os.Handler(android.os.Looper.getMainLooper()).post { saved++ }
     }
 
     fun install(ctx: android.content.Context) {
