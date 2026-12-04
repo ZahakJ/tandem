@@ -26,9 +26,7 @@
     <string name="screens_hint_more">その他</string>
     <string name="screens_hint_search">検索</string>
     <string name="screens_hint_open">開く</string>
-    <string name="screens_switch_systems">機種</string>
-    <string name="screens_switch_genres">ジャンル</string>
-    <string name="screens_switch_lists">リスト</string>
+    <string name="screens_switch_sections">セクション</string>
     <string name="screens_switch_groups">グループ</string>
     <string name="screens_switch_rows">列</string>
     <string name="screens_fact_times_played">プレイ回数</string>
@@ -111,6 +109,9 @@
     <string name="screens_status_no_status">ステータスなし</string>
     <string name="screens_status_progress">%1$s / 約%2$s</string>
     <string name="screens_switch_zoom">ズーム</string>
+    <string name="screens_switch_page">ページ送り</string>
+    <string name="screens_switch_skip">5つ送り</string>
+    <string name="screens_switch_shelf">棚送り</string>
     <plurals name="screens_discs">
         <item quantity="other">ディスク%1$d枚</item>
     </plurals>

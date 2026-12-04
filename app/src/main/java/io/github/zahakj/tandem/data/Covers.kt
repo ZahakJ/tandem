@@ -99,10 +99,9 @@ object Covers {
         // LaunchBox first: its index is on the device, so this needs no network, and it has covers for most systems.
         if (ScrapeSource.LaunchBox in cfg.active) {
             val index = LaunchBoxDb.index()
-            val platform = LaunchBoxDb.platformOf(game)
-            if (index != null && platform != null) {
-                val titles = listOf(game.title, game.fileTitle, Library.cleanTitle(game.stem)).distinct()
-                index.find(listOf(LbQuery(game.key, platform, titles)))[game.key]
+            val query = index?.let { i -> lbQuery(game, listOf(game.title, game.fileTitle, Library.cleanTitle(game.stem)).distinct(), i::has) }
+            if (index != null && query != null) {
+                index.find(listOf(query))[game.key]
                     ?.let { LbIndex.pick(it, listOf(LbArt.BoxFront, LbArt.BoxRebuilt), cfg.regionPref.code) }
                     ?.firstNotNullOfOrNull { CoverUrl.safe(it.url) }?.let { return it }
             }

@@ -4,7 +4,11 @@ import android.os.Environment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.zahakj.tandem.data.CoverSource
 import io.github.zahakj.tandem.data.GameMeta
+import io.github.zahakj.tandem.data.Media
+import io.github.zahakj.tandem.data.MediaKind
+import io.github.zahakj.tandem.data.Packaging
 import io.github.zahakj.tandem.data.ScanCache
 import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.data.Store
@@ -58,8 +62,19 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
      */
     private val byGroup: Map<String?, List<Game>> by lazy { games.groupBy { it.group } }
 
-    fun box(game: Game): File? = FileChecks.file(game.meta.box) ?: art.find(ArtIndex.Kind.Box, game)
-        ?: platform.fallbackArt?.invoke(game)
+    /**
+     * The game's cover. For a system whose covers are tall retail cases (Switch and Switch 2,
+     * [io.github.zahakj.tandem.data.Packaging.casesFirst]) a scan of the real box front comes before a square icon,
+     * whether the icon was found in the art folders or picked as the box in its details (Cocoon's edits are icons);
+     * a box picked from any other folder still wins.
+     */
+    fun box(game: Game): File? {
+        val picked = FileChecks.file(game.meta.box)
+        if (io.github.zahakj.tandem.data.Packaging.casesFirst(platform.id) && io.github.zahakj.tandem.data.Packaging.frontBeats(picked?.path)) {
+            art.find(ArtIndex.Kind.Front, game)?.let { return it }
+        }
+        return picked ?: art.find(ArtIndex.Kind.Box, game) ?: platform.fallbackArt?.invoke(game)
+    }
     fun hero(game: Game): File? = FileChecks.file(game.meta.hero) ?: art.find(ArtIndex.Kind.Hero, game)
     /**
      * The game's logo, only if it can float over art: scrapers sometimes save a title card (an opaque picture) as the
@@ -85,6 +100,49 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         for (f in art.wides(game)) add(f, Backdrop.Kind.of(f.parentFile?.name.orEmpty()))
         add(box(game), Backdrop.Kind.Box)
         return out
+    }
+
+    /**
+     * The pictures behind the game on one screen: the one pinned for that screen ([bottom] or the top) in its edit
+     * screen when it is still there, alone, so ArtPick can only take it; else every candidate, for ArtPick to choose.
+     */
+    fun screenBackdrops(game: Game, bottom: Boolean): List<Backdrop> =
+        pinned(game, bottom)?.let { listOf(Backdrop(it, Backdrop.Kind.Key)) } ?: backdrops(game)
+
+    /** The picture pinned behind the game on the bottom screen ([bottom]) or the top one, if it is still there. */
+    fun pinned(game: Game, bottom: Boolean): File? = FileChecks.file(if (bottom) game.meta.bottomArt else game.meta.topArt)
+
+    /**
+     * Every picture that could be the game's cover, with what it is (data/CoverRule.kt chooses among them for each
+     * block): the box picked in its details first, then from each art folder its newest picture (a scan saved by a
+     * scrape that the index hasn't seen yet too), then the details' key art, title screen and screenshot, then the
+     * system's own fallback (an Android app's icon). Logos, spines and videos are never covers.
+     */
+    fun coverPictures(game: Game): List<Pair<File, CoverSource>> {
+        val m = game.meta
+        val out = LinkedHashMap<File, CoverSource>()
+        fun add(f: File?, s: CoverSource?) { if (f != null && s != null && f !in out) out[f] = s }
+        // A box Cocoon or a scrape filed among the icons is box art like any other; one picked from anywhere else is the player's.
+        FileChecks.file(m.box)?.let { f -> add(f, if (Packaging.frontBeats(f.path)) CoverSource.Box else CoverSource.Picked) }
+        art.every(game).groupBy { it.parentFile?.path }.values.forEach { inFolder ->
+            val newest = inFolder.maxByOrNull { it.lastModified() } ?: return@forEach
+            add(newest, CoverSource.ofFolder(newest.parentFile?.name.orEmpty()))
+        }
+        listOf("jpg", "png").map { File(Media.dirFor(game, MediaKind.Front), "${game.stem}.$it") }
+            .firstOrNull { it.isFile }?.let { add(it, CoverSource.Scan) }
+        for (p in listOf(m.hero, m.titleScreen, m.screenshot)) add(FileChecks.file(p), CoverSource.Key)
+        add(platform.fallbackArt?.invoke(game), CoverSource.Box)
+        return out.toList()
+    }
+
+    /** Every picture Tandem has for the game, for the art picker: its details' own, then everything in the art folders. */
+    fun everyPicture(game: Game): List<File> {
+        val m = game.meta
+        val out = LinkedHashSet<File>()
+        listOf(m.hero, m.titleScreen, m.screenshot, m.box, m.logo, m.topArt, m.bottomArt).forEach { p -> FileChecks.file(p)?.let(out::add) }
+        out += art.every(game)
+        platform.fallbackArt?.invoke(game)?.let(out::add)
+        return out.toList()
     }
 }
 
@@ -294,7 +352,11 @@ object Library {
  * extension), optionally followed by "__" and anything else, which is how some frontends keep several versions of
  * the same picture.
  */
-class ArtIndex(artIds: List<String>, quick: Boolean = false, roots: List<File> = listOf(Library.romsDir)) {
+class ArtIndex(
+    artIds: List<String>, quick: Boolean = false, roots: List<File> = listOf(Library.romsDir),
+    /** The ROMs folder, where scrapes save (the tests' own folder). */
+    mainRoot: File = Library.romsDir,
+) {
     enum class Kind(val dirs: List<String>) {
         Box(listOf("icon", "covers", "box2dfront", "boxart")),
         Hero(listOf("hero", "fanart", "screenshot_title", "titlescreens", "screenshot_gameplay", "screenshots")),
@@ -305,14 +367,16 @@ class ArtIndex(artIds: List<String>, quick: Boolean = false, roots: List<File> =
     }
 
     /** What one root's media folders hold: a picture per game and kind, and every wide picture per game. */
-    private class Found(val byKind: Map<Kind, Map<String, File>>, val wides: Map<String, List<File>>)
+    private class Found(val byKind: Map<Kind, Map<String, File>>, val wides: Map<String, List<File>>, val every: Map<String, List<File>>)
 
-    private val main = Library.romsDir.path
+    private val main = mainRoot.path
     private val perRoot: Map<String, Found> = roots.associate { it.path to read(it, artIds, quick) }
 
     private fun read(root: File, artIds: List<String>, quick: Boolean): Found {
         // Every wide picture of a game, one per folder (the newest edit), in [Kind.Hero]'s order of preference.
         val wides = HashMap<String, MutableList<File>>()
+        // Every picture of a game in any art folder, for the art picker (several versions of one kind included).
+        val every = HashMap<String, MutableList<File>>()
         val byKind = Kind.entries.associateWith { kind ->
             val byGame = HashMap<String, File>()
             for (id in artIds) for (dir in kind.dirs) {
@@ -321,6 +385,7 @@ class ArtIndex(artIds: List<String>, quick: Boolean = false, roots: List<File> =
                     val f = File(folder, name)
                     val key = key(f.name)
                     val known = byGame[key]
+                    every.getOrPut(key) { mutableListOf() }.let { if (f !in it) it += f }
                     // Earlier dirs in the list are preferred; within one dir the newest edit wins.
                     if (known == null || (known.parentFile == f.parentFile && f.lastModified() > known.lastModified())) {
                         byGame[key] = f
@@ -334,7 +399,15 @@ class ArtIndex(artIds: List<String>, quick: Boolean = false, roots: List<File> =
             }
             byGame
         }
-        return Found(byKind, wides)
+        return Found(byKind, wides, every)
+    }
+
+    /** Every picture of [game] in the art folders of every root it draws art from (its own root's first). */
+    fun every(game: Game): List<File> {
+        val order = LibraryRoots.artOrder(game.root?.path, main)
+        val out = LinkedHashSet<File>()
+        for (key in artKeys(game)) for (root in order) perRoot[root]?.every?.get(key)?.let(out::addAll)
+        return out.toList()
     }
 
     fun find(kind: Kind, game: Game): File? {
@@ -347,7 +420,17 @@ class ArtIndex(artIds: List<String>, quick: Boolean = false, roots: List<File> =
     private fun artKeys(game: Game): List<String> {
         val own = game.stem.lowercase()
         val disc = game.discs.firstOrNull()?.nameWithoutExtension?.lowercase()
-        return if (disc == null || disc == own) listOf(own) else listOf(own, disc)
+        val keys = if (disc == null || disc == own) listOf(own) else listOf(own, disc)
+        // A Peanuts package or an unpacked dump is named as Peanuts or the dump tool spelled it, its art may be named
+        // by the game's title ("The Legend of Zelda Ocarina of Time" for "…: Ocarina of Time").
+        if (!game.nup && !game.unpacked) return keys
+        val titled = titleKey(game.title)
+        return if (titled.isEmpty() || titled in keys) keys else keys + titled
+    }
+
+    companion object {
+        /** A title as art files are named after it: "Fire Emblem: Three Houses" is "fire emblem three houses". */
+        fun titleKey(title: String): String = title.replace(Regex("""[:/\\?*"<>|]"""), " ").replace(Regex("""\s+"""), " ").trim().lowercase()
     }
 
     /**

@@ -60,8 +60,13 @@ data class Look(
     val stageCovers: String = "m",
     /** What fills the Stage home behind its words and covers: "art", "blur" or "dim", as on Spotlight. */
     val stageBackdrop: String = "art",
-    /** How games show inside a system or collection: "grid", "list" or "carousel". */
+    /** Before 0.13 one view for every layout; now [gameViews] per layout ([openView]). Kept so old settings still read. */
     val gameView: String = "grid",
+    /**
+     * How a system or collection opens, per home layout: "grid", "list", "carousel", "shelf" or "case". A layout not
+     * listed opens folders its own way ([defaultGameView]): Shelves on a shelf, Carousel in a carousel, and so on.
+     */
+    val gameViews: Map<String, String> = emptyMap(),
     /** Open folders and collections as a popup over the current screen instead of a new page. */
     val folderPopup: Boolean = false,
     /** Share of the screen for the hero banner above the grid home layout; 0 = no split (the default). */
@@ -139,6 +144,8 @@ data class Look(
     val kenBurns: Boolean = true,
 
     val battery: Boolean = true,
+    /** The Stats and Quick buttons in the top bar (Start and R2 already open them, so off unless asked for). */
+    val topShortcuts: Boolean = false,
     /** "system", "12", "24", "off". */
     val clock: String = "system",
 
@@ -189,7 +196,25 @@ data class Look(
     /** System icon style for drawn icons ("neon", "pixel"...), or null for the theme's own. */
     val iconStyle: String? = null,
 ) {
+    /** How a system or collection opens on the home layout in use (see [gameViews]). */
+    val openView: String get() = gameViews[homeLayout] ?: defaultGameView(homeLayout)
+
+    /** This look with folders opening as [view] on the home layout in use. */
+    fun withView(view: String): Look = copy(gameViews = gameViews + (homeLayout to view))
+
     val soundtrackId: String get() = soundtrack?.takeIf { it in io.github.zahakj.tandem.audio.Tracks.ids } ?: io.github.zahakj.tandem.audio.Tracks.DEFAULT
+}
+
+/**
+ * How a system or collection opens on each home layout until the player picks another: each layout in its own manner
+ * (Shelves on a shelf, Carousel in a carousel, List in a list), the rest as a grid of covers.
+ */
+fun defaultGameView(layout: String): String = when (layout) {
+    "shelves" -> "shelf"
+    "carousel" -> "carousel"
+    "list" -> "list"
+    "console" -> "world"
+    else -> "grid"
 }
 
 /** Which parts of a theme pack are used. Each can be switched off on its own in Theme packs. */

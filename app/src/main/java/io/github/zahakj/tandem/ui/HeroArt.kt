@@ -112,9 +112,9 @@ fun HeroArt(game: Game, modifier: Modifier = Modifier, onShown: (() -> Unit)? = 
         delay(Store.settings.look.videoDelayMs.toLong().coerceIn(150, 5000))
         value = withContext(Dispatchers.IO) { videoSnapFor(game) }
     }
-    val cands = rememberBackdrops(game)
     // The bottom screen is picky about sharpness (ArtPick's strict choice, and a too-small picture shown whole).
     val strict = LocalScreenSlot.current == ScreenSlot.Bottom
+    val cands = rememberBackdrops(game, bottom = strict)
     BoxWithConstraints(modifier.clipToBounds()) {
         val w = constraints.maxWidth.takeIf { constraints.hasBoundedWidth } ?: 1920
         val h = constraints.maxHeight.takeIf { constraints.hasBoundedHeight } ?: 1080
@@ -276,18 +276,24 @@ fun BoxScope.HeroFade(style: String = Hero.gradient) = Unit
 
 /** The game's logo (or its name in big letters), sized by the "logo size" setting. */
 @Composable
-fun HeroLogo(game: Game, modifier: Modifier = Modifier, maxHeight: Int = 90, textColor: Color = Palette.Text, textFallback: Boolean = true) {
+fun HeroLogo(
+    game: Game, modifier: Modifier = Modifier, maxHeight: Int = 90, textColor: Color = Palette.Text, textFallback: Boolean = true,
+    /** Where the logo sits in its width: centred, or at the start where the words under it begin. */
+    start: Boolean = false,
+) {
     val logo = Libraries.of(game)?.logo(game)
     val scale = Hero.logoScale
     // The game's own size and place from Edit details, on top of the setting.
     val placed = modifier.logoFit(game.meta.logoFit)
     if (logo != null) {
-        AsyncImage(logo, game.title, placed.fillMaxWidth(scale).heightIn(max = (maxHeight * (0.6f + scale * 0.6f)).dp), contentScale = ContentScale.Fit)
+        AsyncImage(logo, game.title, placed.fillMaxWidth(scale).heightIn(max = (maxHeight * (0.6f + scale * 0.6f)).dp), contentScale = ContentScale.Fit,
+            alignment = if (start) Alignment.CenterStart else Alignment.Center,
+        )
     } else if (textFallback) {
         Text(
             // It sits on the art: a soft text shadow keeps it readable without a band behind it.
             game.title, placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), style = MaterialTheme.typography.displaySmall.onArt(),
-            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = textColor,
+            textAlign = if (start) TextAlign.Start else TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = textColor,
         )
     }
 }

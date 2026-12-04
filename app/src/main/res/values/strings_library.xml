@@ -625,7 +625,7 @@
     <string name="library_gedit_organize">Organize</string>
     <string name="library_gedit_danger">Reset &amp; delete</string>
     <!-- One line under each section's name. -->
-    <string name="library_gedit_art_blurb">Find pictures for it, or pick your own</string>
+    <string name="library_gedit_art_blurb">Its pictures, what shows on each screen, and where to get more</string>
     <string name="library_gedit_details_blurb">A changes a field · X locks it, so scrapes keep your words</string>
     <string name="library_gedit_play_blurb">What it starts in, and where it shows while you play</string>
     <string name="library_gedit_organize_blurb">Where it shows, and how it counts</string>
@@ -712,4 +712,61 @@
     <string name="library_gedit_find_rename_ask">Search for it by this name</string>
     <!-- %1$s: a source, like "SteamGridDB". -->
     <string name="library_gedit_find_setup">Set up %1$s</string>
+
+    <!-- The art picker (Art › Screen backgrounds): every picture the game has, pinned to the top or bottom screen. -->
+    <string name="library_art_kind_hero">Hero</string>
+    <string name="library_art_kind_banner">Banner</string>
+    <string name="library_art_kind_fanart">Fan art</string>
+    <string name="library_art_kind_title">Title screen</string>
+    <string name="library_art_kind_shot">Screenshot</string>
+    <string name="library_art_kind_box">Box art</string>
+    <string name="library_art_kind_front">Box scan</string>
+    <string name="library_art_kind_spine">Spine</string>
+    <string name="library_art_kind_logo">Logo</string>
+    <string name="library_art_kind_yours">Your picture</string>
+    <string name="library_art_kind_other">Picture</string>
+    <string name="library_art_origin_yours">Your file</string>
+    <string name="library_art_origin_download">Downloaded</string>
+    <string name="library_art_origin_folder">Art folder</string>
+    <string name="library_screenart_title">Screen backgrounds</string>
+    <!-- %1$s and %2$s: "Auto" or "Pinned". -->
+    <string name="library_screenart_row_sub">Top: %1$s · Bottom: %2$s. See every picture on each screen</string>
+    <!-- A chip: the screen chooses its picture itself. -->
+    <string name="library_screenart_auto">Auto</string>
+    <!-- A chip: the player chose this screen's picture. -->
+    <string name="library_screenart_pinned">Pinned</string>
+    <!-- A chip: the screen shows the highlighted picture, not chosen yet. -->
+    <string name="library_screenart_preview">Preview</string>
+    <string name="library_screenart_top">Top screen</string>
+    <string name="library_screenart_bottom">Bottom screen</string>
+    <string name="library_screenart_both">Both screens</string>
+    <string name="library_screenart_auto_top">Auto on top</string>
+    <string name="library_screenart_auto_bottom">Auto on bottom</string>
+    <!-- %1$d: how many pictures. -->
+    <string name="library_screenart_all">All pictures (%1$d)</string>
+    <string name="library_screenart_all_loading">All pictures</string>
+    <string name="library_screenart_none">No pictures yet. Find art, or add one from a file.</string>
+    <string name="library_screenart_more">Get more pictures</string>
+    <!-- %1$s: a folder path. -->
+    <string name="library_screenart_folder_note">Tandem also shows pictures you put in %1$s</string>
+    <string name="library_screenart_search">Choose from the sources</string>
+    <!-- %1$s: the sources, like "SteamGridDB, ScreenScraper". -->
+    <string name="library_screenart_search_sub">Heroes and screens from %1$s</string>
+    <string name="library_screenart_search_none">No online source is set up yet</string>
+    <string name="library_screenart_sgdb_sub">With your free key: big heroes, logos and tall Switch covers</string>
+    <string name="library_screenart_file">Add from a file</string>
+    <string name="library_screenart_file_sub">A picture on the handheld; you choose its screen next</string>
+    <!-- Tiny tags on a picture's thumbnail. -->
+    <string name="library_screenart_tag_top">Top</string>
+    <string name="library_screenart_tag_bottom">Bottom</string>
+    <string name="library_screenart_tag_auto">Auto</string>
+    <string name="library_screenart_use_title">Use this picture</string>
+    <string name="library_screenart_use_top">On the top screen</string>
+    <string name="library_screenart_use_bottom">On the bottom screen</string>
+    <string name="library_screenart_use_both">On both screens</string>
+    <string name="library_screenart_small">Too small to fill the bottom screen: it shows whole and smaller, over a blur of itself</string>
+    <!-- %1$s: "Top screen", "Bottom screen" or "Both screens". -->
+    <string name="library_screenart_pinned_toast">Pinned: %1$s</string>
+    <!-- %1$s: "Top screen" or "Bottom screen". -->
+    <string name="library_screenart_auto_toast">%1$s: back to Auto</string>
 </resources>

@@ -69,4 +69,37 @@ class VerdictTest {
         // Its numbers alone, with no frames timed yet.
         assertEquals(VerdictKind.Smooth, judge(VerdictIn(true, null, gameFps = 30f, gameTarget = 30f)))
     }
+
+    @Test fun frameGenerationNeverMakesAGameLookOnPace() {
+        // The display shows a steady 60, but 35 of them are made up: 25 real frames of the 30 they aim at (60 / 2).
+        val shown60 = FrameMath.stats(FloatArray(120) { refresh }, refresh)!!
+        val v = Verdicts.judge(VerdictIn(true, shown60, generatedFps = 35f, gpuBusy = 50, cores = cores(0.4f, 0.4f)))
+        assertEquals(VerdictKind.Waits, v.kind)
+        assertEquals(25f, v.fps!!, 0.01f)
+        // Without frame generation the same 60 is smooth.
+        assertEquals(VerdictKind.Smooth, judge(VerdictIn(true, shown60, gpuBusy = 50)))
+        // The game's own (real) count and target: 20 of 30 with the GPU full is GPU-bound, whatever the 60 shown says.
+        assertEquals(VerdictKind.GpuBound, judge(VerdictIn(true, shown60, gameFps = 20f, gameTarget = 30f, generatedFps = 40f, gpuBusy = 97)))
+        // 30 real of 30 with 30 made up: on pace.
+        assertEquals(VerdictKind.Smooth, judge(VerdictIn(true, shown60, gameFps = 30f, generatedFps = 30f)))
+    }
+
+    @Test fun frameGenerationJudgesTheRealRhythm() {
+        // Made-up frames between real ones make the display's beat uneven: only Peanuts+' own rhythm counts then.
+        val mixed = FrameMath.stats(FloatArray(120) { if (it % 3 == 0) 33.333f else refresh }, refresh)!!
+        assertEquals(VerdictKind.Uneven, judge(VerdictIn(true, mixed, gameFps = 30f, gameTarget = 30f)))
+        assertEquals(VerdictKind.Smooth, judge(VerdictIn(true, mixed, gameTarget = 30f, generatedFps = 15f, gameOffCadence = 0.02f)))
+        assertEquals(VerdictKind.Uneven, judge(VerdictIn(true, mixed, gameTarget = 30f, generatedFps = 15f, gameOffCadence = 0.3f)))
+    }
+
+    @Test fun behindTheHeldTargetNotTheCadence() {
+        // 25 fps on a 60 Hz panel: frames of two and three refreshes, so the cadence alone says "of 30" (and 25 is behind
+        // that too, barely). Held at 60 (TargetTracker), it is well behind, and the GPU is why.
+        val s = FrameMath.stats(FloatArray(100) { if (it % 2 == 0) 33.333f else 50f }, refresh)!!
+        assertEquals(30f, s.target, 0.1f)
+        val v = Verdicts.judge(VerdictIn(true, s, gameTarget = 60f, gpuBusy = 99, gpuMhz = 700, gpuMaxMhz = 719))
+        assertEquals(VerdictKind.GpuBound, v.kind)
+        // On pace at a real 30 fps cap: smooth.
+        assertEquals(VerdictKind.Smooth, judge(VerdictIn(true, onTarget, gameTarget = 30f, gpuBusy = 99)))
+    }
 }

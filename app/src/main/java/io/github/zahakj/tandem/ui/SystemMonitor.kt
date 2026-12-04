@@ -2,6 +2,10 @@ package io.github.zahakj.tandem.ui
 
 import android.app.Activity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +35,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.DateKind
+import io.github.zahakj.tandem.MemoryProbe
+import io.github.zahakj.tandem.StorageProbe
+import kotlin.math.roundToInt
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.monitor.MiddleMode
@@ -50,6 +57,8 @@ import kotlinx.coroutines.withContext
 /** Made-up numbers for the screenshots (app/src/shots, MonitorShot): shown instead of sampling when set. */
 internal object MonitorDemo {
     var snap: Snapshot? = null
+    /** Free and total storage for the System bottom screen's glance. */
+    var disk: Pair<Long, Long>? = null
 }
 
 /** A [Sampler] for as long as this is composed and [on]: its newest snapshot. */
@@ -83,9 +92,9 @@ internal fun MonitorTab() {
             val route = "system-monitor"
             val target = rememberFocusTarget(route, listOf("show", "size"))
             MonitorAction(Tx.s(R.string.monitor_show_bottom), Palette.Mint, Modifier.takesFocus(route, "show", target == "show")) { showOnBottom(ctx as Activity, null) }
-            MonitorAction(Tx.s(R.string.monitor_size) + " · " + Tx.s(if (settings.mini) R.string.common_on else R.string.common_off), Palette.Sky, Modifier.takesFocus(route, "size", target == "size")) {
-                MonitorLink.update(ctx) { it.copy(mini = !it.mini) }
-                Sounds.toggle(!settings.mini)
+            MonitorAction(Tx.s(R.string.monitor_size) + " · " + Tx.s(if (settings.fpsPill) R.string.common_on else R.string.common_off), Palette.Sky, Modifier.takesFocus(route, "size", target == "size")) {
+                MonitorLink.update(ctx) { it.copy(fpsPill = !it.fpsPill) }
+                Sounds.toggle(!settings.fpsPill)
             }
             MonitorFacts()
         }
@@ -109,27 +118,35 @@ private fun MonitorFacts() {
         value = withContext(Dispatchers.IO) { MonitorPrefs.lastCrash(ctx) to MonitorPrefs.learnedKey(ctx) }
     }
     val (crash, key) = facts
-    val mode = MonitorLink.settings.middleMode
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(Tx.s(R.string.monitor_middle), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
-        Text(middleLabel(mode), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (mode != MiddleMode.Ayn) {
-            Text(
-                Tx.s(if (MonitorLink.healthy()) R.string.monitor_process_ok else R.string.monitor_process_down),
-                style = MaterialTheme.typography.labelMedium, color = if (MonitorLink.healthy()) Palette.Mint else Palette.Peach, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                if (key != null) Tx.s(R.string.monitor_key_learned, key) else Tx.s(R.string.monitor_key_unknown),
-                style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis,
-            )
+    val kind = remember { io.github.zahakj.tandem.monitor.MonitorDevice.kind(ctx) }
+    val sc = io.github.zahakj.tandem.monitor.Shortcuts.resolve(MonitorLink.settings, kind)
+    val mode = io.github.zahakj.tandem.monitor.Shortcuts.middle(MonitorLink.settings, kind)
+    val waits = io.github.zahakj.tandem.monitor.Shortcuts.needsService(MonitorLink.settings, kind)
+    // On its own card (Legible.kt): this column sits on the wallpaper, and a theme pack's can be bright and busy.
+    LegibleSurface(Modifier.fillMaxWidth(), padding = 14.dp) { l ->
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(Tx.s(R.string.monitor_open_with), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(shortcutLabel(sc, middleLabel(mode)), style = MaterialTheme.typography.titleSmall, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (waits) {
+                Text(
+                    Tx.s(if (MonitorLink.healthy()) R.string.monitor_process_ok else if (mode != MiddleMode.Ayn) R.string.monitor_process_down else R.string.monitor_process_down_key),
+                    style = MaterialTheme.typography.labelMedium, color = l.accent(if (MonitorLink.healthy()) Palette.Mint else Palette.Peach), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (mode != MiddleMode.Ayn) {
+                Text(
+                    if (key != null) Tx.s(R.string.monitor_key_learned, key) else Tx.s(R.string.monitor_key_unknown),
+                    style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            val crashLine = crash?.let { c ->
+                val at = c.lineSequence().firstOrNull()?.toLongOrNull()
+                val what = c.lineSequence().drop(1).firstOrNull().orEmpty().substringAfterLast('.').take(60)
+                Tx.s(R.string.monitor_last_crash, at?.let { Dates.main(it, DateKind.Added) } ?: "?", what)
+            } ?: Tx.s(R.string.monitor_no_crash)
+            Text(crashLine, style = MaterialTheme.typography.labelMedium, color = if (crash != null) l.accent(Palette.Butter) else l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.height(6.dp))
-        val crashLine = crash?.let { c ->
-            val at = c.lineSequence().firstOrNull()?.toLongOrNull()
-            val what = c.lineSequence().drop(1).firstOrNull().orEmpty().substringAfterLast('.').take(60)
-            Tx.s(R.string.monitor_last_crash, at?.let { Dates.main(it, DateKind.Added) } ?: "?", what)
-        } ?: Tx.s(R.string.monitor_no_crash)
-        Text(crashLine, style = MaterialTheme.typography.labelMedium, color = if (crash != null) Palette.Butter else Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -157,22 +174,72 @@ fun showOnBottom(activity: Activity, pkg: String?, display: Int = -1, fallback: 
     }, "tandem-monitor-show").start()
 }
 
-/** What the bottom screen shows while System's Monitor tab is open: what the numbers mean. */
+/**
+ * What the bottom screen shows while System's Monitor tab is open: a live glance at the rest of the handheld, memory
+ * used and free, the apps holding the most, and free storage. What the monitor's numbers mean is in the guide
+ * (docs/guide/monitor.md), not here.
+ */
 @Composable
 internal fun MonitorBottom() {
+    val ctx = LocalContext.current
+    // The screenshots (MonitorDemo) keep their made-up figures.
+    val demo = MonitorDemo.snap != null
+    val mem by produceState(MemoryPage.info ?: MemoryProbe.meminfo()) {
+        while (!demo) { kotlinx.coroutines.delay(2_000); value = withContext(Dispatchers.IO) { MemoryProbe.meminfo() } ?: value }
+    }
+    val disk by produceState(MonitorDemo.disk ?: (0L to 0L)) {
+        while (!demo) { value = withContext(Dispatchers.IO) { StorageProbe.volume() }; kotlinx.coroutines.delay(10_000) }
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (MemoryPage.rows == null && !MemoryPage.still) withContext(Dispatchers.IO) { runCatching { MemoryPage.load(ctx) } }
+    }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(Tx.s(R.string.monitor_title), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-        for ((title, text) in listOf(
-            R.string.monitor_display_fps to R.string.monitor_explain_display,
-            R.string.monitor_game_fps to R.string.monitor_explain_game,
-            R.string.monitor_pacing to R.string.monitor_explain_pacing,
-            R.string.monitor_verdict to R.string.monitor_explain_verdict,
-        )) {
-            Column(Modifier.fillMaxWidth().background(Palette.Card, RoundedCornerShape(18.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(Tx.s(title), style = MaterialTheme.typography.titleSmall, color = Palette.Sky, maxLines = 1)
-                Text(Tx.s(text), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 5, overflow = TextOverflow.Ellipsis)
+        mem?.let { m ->
+            Glance(
+                Glyph.Memory, Palette.Sky, Tx.s(R.string.system_tab_memory), Tx.s(R.string.monitor_free, size(m.available)), m.usedFraction,
+                Tx.s(R.string.system_mem_share, Tx.s(R.string.common_percent, (m.usedFraction * 100).roundToInt()), size(m.total)),
+            )
+        }
+        val top = MemoryPage.rows.orEmpty().filter { it.app.isApp }.sortedByDescending { it.app.rss }.take(4)
+        if (top.isNotEmpty()) {
+            LegibleSurface(Modifier.fillMaxWidth(), padding = 14.dp) { l ->
+                Text(Tx.s(R.string.system_mem_part_apps), style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(4.dp))
+                for (r in top) {
+                    Row(Modifier.fillMaxWidth().height(26.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(r.title, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.width(10.dp))
+                        Text("⁨${size(r.app.rss)}⁩", style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1)
+                    }
+                }
             }
         }
+        val (free, total) = disk
+        if (total > 0) {
+            Glance(
+                Glyph.Drive, Palette.Mint, Tx.s(R.string.system_tab_storage), Tx.s(R.string.monitor_free, size(free)), (total - free).toFloat() / total,
+                Tx.s(R.string.system_disk_used_of, size(total - free), size(total)),
+            )
+        }
+    }
+}
+
+/** One live figure on the bottom screen: its name, the big value, how full, and one line under it. */
+@Composable
+private fun Glance(glyph: Glyph, color: Color, title: String, big: String, full: Float, line: String) {
+    LegibleSurface(Modifier.fillMaxWidth(), padding = 14.dp) { l ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlyphChip(glyph, l.accent(color, Contrast.LARGE), 34.dp, round = true)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.labelLarge, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(big, style = MaterialTheme.typography.titleLarge, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        SegmentBar(listOf(Part("", (full.coerceIn(0f, 1f) * 1000).toLong(), fullness(full, color))), 1000, Modifier.fillMaxWidth().height(8.dp))
+        Spacer(Modifier.height(4.dp))
+        Text(line, style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -181,4 +248,47 @@ internal fun MonitorBottom() {
 internal fun CompanionMonitorFace(pkg: String?, activity: io.github.zahakj.tandem.CompanionActivity, resumed: Boolean) {
     val snap = rememberMonitor(pkg, resumed)
     MonitorPanel(snap, MonitorLink.settings, Modifier.fillMaxSize(), onClose = { activity.setMode(io.github.zahakj.tandem.GameCompanion.ART) })
+}
+
+/**
+ * The frame rate for the companion's tag (Settings › Tandem Monitor › Frame rate while playing), timing [pkg] at the
+ * small readout's pace while [on]; null while off or before a first reading.
+ */
+@Composable
+internal fun rememberFpsReadout(pkg: String?, on: Boolean): io.github.zahakj.tandem.monitor.Readout? {
+    MonitorDemo.snap?.let { s -> return remember(s) { io.github.zahakj.tandem.monitor.ReadoutHold().next(s) } }
+    val ctx = LocalContext.current
+    var readout by remember { mutableStateOf<io.github.zahakj.tandem.monitor.Readout?>(null) }
+    val hold = remember { io.github.zahakj.tandem.monitor.ReadoutHold() }
+    val sampler = remember { Sampler(ctx) { readout = hold.next(it) }.apply { mini = true } }
+    DisposableEffect(on, pkg) {
+        sampler.target = pkg
+        if (on) sampler.start() else { sampler.stop(); hold.reset(); readout = null }
+        onDispose { sampler.stop() }
+    }
+    DisposableEffect(Unit) { onDispose { sampler.shutdown() } }
+    return if (on) readout else null
+}
+
+/**
+ * The frame rate as a small tag in the companion's own chrome ("15 fps"), never a window over it: mint on pace, peach
+ * under it, muted while the last reading is held. A tap opens the monitor.
+ */
+@Composable
+internal fun FpsTag(r: io.github.zahakj.tandem.monitor.Readout, modifier: Modifier = Modifier, onTap: (() -> Unit)? = null) {
+    val live = !r.stale
+    val onPace = r.target?.let { r.fps >= it * 0.95f } ?: true
+    val color = if (!live) Palette.Muted else if (onPace) Palette.Mint else Palette.Peach
+    Row(
+        modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f))
+            .then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier).padding(horizontal = 9.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(5.dp))
+        Text(
+            r.fps.roundToInt().toString() + " " + Tx.s(R.string.monitor_mini_display),
+            style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1,
+        )
+    }
 }

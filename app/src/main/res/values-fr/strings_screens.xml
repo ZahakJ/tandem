@@ -34,9 +34,7 @@
     <string name="screens_hint_search">Rechercher</string>
     <string name="screens_hint_open">Ouvrir</string>
     <!-- What L1 and R1 switch between. Short. -->
-    <string name="screens_switch_systems">Systèmes</string>
-    <string name="screens_switch_genres">Genres</string>
-    <string name="screens_switch_lists">Listes</string>
+    <string name="screens_switch_sections">Rubriques</string>
     <string name="screens_switch_groups">Groupes</string>
     <string name="screens_switch_rows">Rayons</string>
     <!-- A game's facts, label above value. -->
@@ -146,6 +144,9 @@
     <!-- Play time against HowLongToBeat: "12 h of ~40 h". %1$s and %2$s are times. -->
     <string name="screens_status_progress">%1$s sur ~%2$s</string>
     <string name="screens_switch_zoom">Zoom</string>
+    <string name="screens_switch_page">Page</string>
+    <string name="screens_switch_skip">Saut de 5</string>
+    <string name="screens_switch_shelf">Étagère</string>
     <plurals name="screens_discs">
         <item quantity="one">%1$d disque</item>
         <item quantity="other">%1$d disques</item>

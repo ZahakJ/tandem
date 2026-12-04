@@ -188,7 +188,10 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
     )
     // Once the fade to black is over, the faces leave the composition: no clocks, no pictures, nothing drawn.
     // Tandem Monitor's own window covers the whole panel (monitor/MonitorService.kt): nothing is drawn under it either.
-    val black = (dark && dimLevel.value <= 0.002f) || (io.github.zahakj.tandem.monitor.MonitorLink.shown && !io.github.zahakj.tandem.monitor.MonitorLink.mini)
+    val black = (dark && dimLevel.value <= 0.002f) || io.github.zahakj.tandem.monitor.MonitorLink.shown
+    // The frame rate, when the player turned it on: a tag in this screen's own chrome (FpsTag), sampled only while it shows.
+    val fps = rememberFpsReadout(info.pkg, io.github.zahakj.tandem.monitor.MonitorLink.settings.fpsPill && resumed && !black && !reading)
+    val openMonitor = { activity.setMode(GameCompanion.MONITOR) }
     val face = activity.face.value
     // The motion clock: steady while bright, whatever the input; it eases to rest with the dim and stops at once in
     // the background or when motion is off (reduce motion, animations Off, battery saver).
@@ -240,8 +243,8 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
                         4 -> DeckPanel(info, activity)
                         3 -> CompanionManualPanel(info)
                         2 -> CompanionNotesPanel(info, activity)
-                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake)
-                        else -> ArtFace(info, activity, dim, resumed, motion, uncovered, steady)
+                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, fps, openMonitor)
+                        else -> ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor)
                     }
                 }
             }
@@ -337,7 +340,7 @@ private fun totalSeconds(info: CompanionInfo, now: Long): Long =
 @Composable
 private fun ArtFace(
     info: CompanionInfo, activity: CompanionActivity, dim: Boolean, resumed: Boolean, motion: Boolean, uncovered: Boolean,
-    steady: SteadyClock,
+    steady: SteadyClock, fps: io.github.zahakj.tandem.monitor.Readout? = null, openMonitor: () -> Unit = {},
 ) {
     val seed = info.key.hashCode() and 0x7fffffff
     val turn = (seed % 1000) / 1000f
@@ -346,7 +349,7 @@ private fun ArtFace(
     val game = remember(info.key) { Libraries.byKey(info.key) }
     // The game's pictures from the library; the ones in the intent if the library isn't loaded in this process yet.
     val cands = remember(info.key) {
-        game?.let { g -> Libraries.of(g)?.backdrops(g) }?.takeIf { it.isNotEmpty() }
+        game?.let { g -> Libraries.of(g)?.screenBackdrops(g, bottom = true) }?.takeIf { it.isNotEmpty() }
             ?: listOfNotNull(info.hero?.let { Backdrop(File(it), Backdrop.Kind.Key) }, info.box?.let { Backdrop(File(it), Backdrop.Kind.Box) })
     }
     val tint = Palette.forName(info.systemId)
@@ -419,6 +422,7 @@ private fun ArtFace(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (info.system.isNotEmpty()) Pill(info.system, androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f), Modifier.darkChip())
                     Pill(Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = !dim)), Palette.Mint, Modifier.darkChip())
+                    fps?.let { FpsTag(it, Modifier.darkChip(), onTap = openMonitor) }
                 }
                 // Always a line here, so every game's screen has the same shape.
                 val total = totalSeconds(info, now)
@@ -538,7 +542,7 @@ private fun milestoneOf(minutes: Long): Int = when {
 @Composable
 private fun CompanionFace(
     info: CompanionInfo, activity: CompanionActivity, dim: Boolean, resumed: Boolean, motion: Boolean, steady: SteadyClock,
-    wake: () -> Unit,
+    wake: () -> Unit, fps: io.github.zahakj.tandem.monitor.Readout? = null, openMonitor: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val now by rememberTick(dim, resumed)
@@ -571,6 +575,8 @@ private fun CompanionFace(
                 Text(date, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (date2 != null) Text(date2, style = MaterialTheme.typography.labelSmall, color = Palette.Muted.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            // The frame rate, beside the battery: part of this row, never over it.
+            fps?.let { FpsTag(it, onTap = openMonitor); Spacer(Modifier.width(8.dp)) }
             val (level, charging) = battery
             if (level >= 0) Pill(Tx.s(if (charging) R.string.screens_comp_charging else R.string.common_percent, level), if (level <= 20 && !charging) Palette.Peach else Palette.Mint)
             Spacer(Modifier.width(10.dp))

@@ -38,6 +38,8 @@ class LaunchBoxTest {
                     // A typical Switch dump name: tags and title id in brackets, a dash instead of the colon.
                     LbQuery("acnh", "Nintendo Switch", listOf("Animal Crossing - New Horizons [01006F8002326000][v0] (USA)")),
                     LbQuery("smo", "Nintendo Switch", listOf("Super Mario Odyssey")),
+                    // A Switch 2 game's query: its own platform isn't in the index, so its Switch fallback is asked.
+                    LbQuery("s2", "Nintendo Switch 2", listOf("Super Mario Odyssey"), fallback = "Nintendo Switch"),
                     LbQuery("jp", "Nintendo Switch", listOf("Doubutsu no Mori")),
                     LbQuery("poke", "Nintendo 3DS", listOf("Pokemon X (Europe)")),
                     LbQuery("halo", "Windows", listOf("Halo CE")),
@@ -47,6 +49,7 @@ class LaunchBoxTest {
                 ),
             )
             val smo = found["smo"]!!
+            assertEquals(136132, found["s2"]!!.id)
             assertEquals(136132, smo.id)
             assertEquals(2017, smo.year)
             assertEquals("2", smo.players)
@@ -183,6 +186,12 @@ class LaunchBoxTest {
         // Unknown ids fall through to the next name the system goes by (art folder, ROM folder).
         assertEquals("Nintendo Switch", ScrapeSystems.launchBox(listOf("my-switch", "switch")))
         assertNull(ScrapeSystems.launchBox(listOf("books")))
+        // A Switch 2 game: LaunchBox's own platform first, then Switch's; the other sources take Switch's ids.
+        val s2 = listOf("switch2", "switch")
+        assertEquals("Nintendo Switch 2", ScrapeSystems.launchBox(s2))
+        assertEquals(listOf("Nintendo Switch 2", "Nintendo Switch"), ScrapeSystems.launchBoxAll(s2))
+        assertEquals(225, ScrapeSystems.screenScraper(s2))
+        assertEquals(130, ScrapeSystems.igdb(s2))
 
         assertEquals(130, ScrapeSystems.igdb(listOf("switch")))
         assertEquals(37, ScrapeSystems.igdb(listOf("n3ds")))

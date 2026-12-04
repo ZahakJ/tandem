@@ -238,7 +238,7 @@ object SettingsPlan {
             Group("This week", R.string.week_settings_group, p("This week", "Weekly picks", "Reset suggestions")),
         ),
         "home/dock" to listOf(
-            Group("Dock", R.string.settings_group_dock, p("Dock", "Apps dock") + p("Home & play", "Choose dock apps") + p("Dock", "Dock style", "Dock on top", "Auto-hide dock")),
+            Group("Dock", R.string.settings_group_dock, p("Dock", "Apps dock") + p("Home & play", "Choose dock apps") + p("Dock", "Dock style", "Dock on top", "Auto-hide dock") + p("Top bar", "Stats and Quick buttons")),
             Group("Widgets", R.string.settings_group_widgets, p("Widgets", "Customize widgets", "Widgets on the home screen") + grid("Widgets", "Widgets on the grid")),
         ),
         "screens/art" to listOf(Group("Art & video", R.string.settings_group_art_video, p("Bottom screen", "Video snaps", "Moving art", "Logo size", "Art fade"))),
@@ -265,7 +265,7 @@ object SettingsPlan {
         "screens/monitor" to listOf(
             Group(
                 "Tandem Monitor", R.string.monitor_title,
-                p("Tandem Monitor", "Middle button", "Frame rate while playing", "Frame-time graph", "GPU card", "CPU card", "Heat card", "Power card", "Memory card", "Monitor's own cost"),
+                p("Tandem Monitor", "Open the Monitor with", "Monitor button", "Monitor gesture", "Middle button", "Frame rate while playing", "Frame-time graph", "GPU card", "CPU card", "Heat card", "Power card", "Memory card", "Monitor's own cost"),
             ),
         ),
         "play/privacy" to listOf(
@@ -328,7 +328,7 @@ object SettingsPlan {
         "Continue ribbon" to Glyph.Ribbon, "Spotlight rail" to Glyph.Rail, "Spotlight backdrop" to Glyph.Backdrop,
         "Spotlight motion" to Glyph.Motion, "Stage holds" to Glyph.Stage, "Stage cover size" to Glyph.Resize,
         "Stage backdrop" to Glyph.Backdrop, "Home rows" to Glyph.Rows, "System tiles" to Glyph.Tiles, "Open folders" to Glyph.FolderOpen,
-        "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Screensaver" to Glyph.Screensaver,
+        "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Stats and Quick buttons" to Glyph.Star, "Screensaver" to Glyph.Screensaver,
         "Rows of icons" to Glyph.GridRows, "Icon roundness" to Glyph.Corners, "Space between icons" to Glyph.Spacing,
         "Hero split" to Glyph.Split, "Animated icons" to Glyph.AnimIcon, "Continue card" to Glyph.WideCard, "Flip through recent games" to Glyph.CardFlip,
         "Games view" to Glyph.Views, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Shelf look" to Glyph.Shelf,
@@ -369,6 +369,7 @@ object SettingsPlan {
         "Immersion mode" to Glyph.Fullscreen, "Launch animation" to Glyph.Rocket, "Use Tandem as the Home screen" to Glyph.Home,
         "Performance mode" to Glyph.Bolt, "Fan mode" to Glyph.Fan, "Refresh rate" to Glyph.Hz, "Performance profiles" to Glyph.Sliders,
         "Pause games in sleep" to Glyph.Moon,
+        "Open the Monitor with" to Glyph.Monitor, "Monitor button" to Glyph.Buttons, "Monitor gesture" to Glyph.HoldButton,
         "Middle button" to Glyph.HomeButton, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
         "CPU card" to Glyph.Bolt, "Heat card" to Glyph.Fan, "Power card" to Glyph.Battery, "Memory card" to Glyph.Memory, "Monitor's own cost" to Glyph.Bug,
         "Private mode" to Glyph.Shield, "Show hidden games" to Glyph.Eye, "Offline for hidden games" to Glyph.WifiOff, "Private mode PIN" to Glyph.Lock,
@@ -395,6 +396,7 @@ private val Synonyms = mapOf(
     "Icon style" to "system icons consoles drawn",
     "Animation style" to "bouncy smooth speed",
     "Reduce motion" to "animations still battery",
+    "Stats and Quick buttons" to "top bar pills shortcuts statistics quick",
     "Icon size" to "bigger smaller zoom columns across",
     "Grid size" to "bigger smaller cards columns",
     "Games view" to "list grid coverflow",
@@ -605,7 +607,7 @@ fun settingsCatalog(): List<SettingsCategory> {
             parts(
                 HomeLayouts.firstOrNull { it.first == look.homeLayout }?.second?.substringBefore(" (") ?: Tx.s(R.string.settings_page_home_shelves),
                 if (iconGrid) Tx.s(R.string.settings_page_home_across, look.gridAcross)
-                else Tx.s(R.string.settings_page_home_of_games, GameViews.firstOrNull { it.first == look.gameView }?.second ?: Tx.s(R.string.settings_page_home_grid)),
+                else Tx.s(R.string.settings_page_home_of_games, GameViews.firstOrNull { it.first == look.openView }?.second ?: Tx.s(R.string.settings_page_home_grid)),
             ),
         ),
         tile(

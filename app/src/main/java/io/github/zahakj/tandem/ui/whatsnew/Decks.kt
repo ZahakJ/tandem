@@ -38,7 +38,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -110,5 +110,22 @@ private val deck0120 = Deck(
         Slide("keys", R.string.whatsnew_0120_keys_title, R.string.whatsnew_0120_keys_body, R.string.whatsnew_0120_keys_short, Glyph.Key, Tint.Butter, 0) { KeysVisual() },
         Slide("switch", R.string.whatsnew_0120_switch_title, R.string.whatsnew_0120_switch_body, R.string.whatsnew_0120_switch_short, Glyph.Cartridge, Tint.Mint, 0) { SwitchPackagesVisual() },
         Slide("icon", R.string.whatsnew_0120_icon_title, R.string.whatsnew_0120_icon_body, R.string.whatsnew_0120_icon_short, Glyph.Sparkle, Tint.Lavender, 1) { IconVisual() },
+    ),
+)
+
+/**
+ * 0.13: one rule for every cover, Console redrawn, Carousel as a cinema, Library in place of List, Spotlight and Stage,
+ * the Monitor on any button, and a calmer Monitor. Pictures in Visuals013.kt.
+ */
+private val deck0130 = Deck(
+    "0.13.0", R.string.whatsnew_0130_tagline,
+    listOf(
+        Slide("covers", R.string.whatsnew_0130_covers_title, R.string.whatsnew_0130_covers_body, R.string.whatsnew_0130_covers_short, Glyph.Covers, Tint.Peach, 1) { CoversVisual() },
+        Slide("console", R.string.whatsnew_0130_console_title, R.string.whatsnew_0130_console_body, R.string.whatsnew_0130_console_short, Glyph.Tiles, Tint.Lavender, 1) { ConsoleVisual() },
+        Slide("carousel", R.string.whatsnew_0130_carousel_title, R.string.whatsnew_0130_carousel_body, R.string.whatsnew_0130_carousel_short, Glyph.Film, Tint.Sky, 1) { CarouselVisual() },
+        Slide("library", R.string.whatsnew_0130_library_title, R.string.whatsnew_0130_library_body, R.string.whatsnew_0130_library_short, Glyph.Rows, Tint.Mint, 0) { LibraryListVisual() },
+        Slide("spotlight", R.string.whatsnew_0130_spotlight_title, R.string.whatsnew_0130_spotlight_body, R.string.whatsnew_0130_spotlight_short, Glyph.Stage, Tint.Butter, 1) { SpotlightVisual() },
+        Slide("shortcut", R.string.whatsnew_0130_shortcut_title, R.string.whatsnew_0130_shortcut_body, R.string.whatsnew_0130_shortcut_short, Glyph.HoldButton, Tint.Peach, 0) { ShortcutVisual() },
+        Slide("calm", R.string.whatsnew_0130_calm_title, R.string.whatsnew_0130_calm_body, R.string.whatsnew_0130_calm_short, Glyph.Gauge, Tint.Mint, 0) { CalmVisual() },
     ),
 )

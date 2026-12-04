@@ -92,13 +92,22 @@ object PeanutsNative {
      * The title ID Peanuts knows [game] by in [pkg]: its row's, else for a game kept as a package the one its build
      * folder gave, else its header's.
      */
-    fun titleId(game: Game, pkg: String): String? = of(game, pkg)?.titleId?.takeIf { it.isNotEmpty() } ?: if (game.nup) titleId(game) else null
+    fun titleId(game: Game, pkg: String): String? = of(game, pkg)?.titleId?.takeIf { it.isNotEmpty() }
+        ?: if (game.nup) titleId(game) else NupFiles.idInName(game.file.name)
+
+    /**
+     * Whether Peanuts app [pkg] plays [game] as it is: it has built it, keeps it as its own package, or it is a
+     * Switch 2 game in Peanuts Native+ (nothing else plays those). Otherwise it needs preparing in Peanuts first, or
+     * Tandem can't tell (no Shizuku, so Peanuts' library unread).
+     */
+    fun plays(game: Game, pkg: String): Boolean =
+        of(game, pkg)?.state == "ready" || game.nup || (pkg == PLUS && NupFiles.isSwitch2(game))
 
     private fun titleId(game: Game): String? = game.titleId ?: NupFiles.titleId(game.file)
 
     private val BUILDING = setOf("build", "building", "queued")
 
-    internal fun match(lib: Map<String, Entry>, path: String, title: String): Entry? {
+    internal fun match(lib: Map<String, Entry>, path: String, title: String, byName: Boolean = true): Entry? {
         lib[path]?.let { return it }
         val at = plain(path)
         lib.entries.firstOrNull { plain(it.key) == at }?.let { return it.value }
@@ -107,6 +116,7 @@ object PeanutsNative {
         val dir = at.substringBeforeLast('/')
         val stem = at.substringAfterLast('/').substringBeforeLast('.')
         lib.entries.firstOrNull { (p, _) -> plain(p).substringBeforeLast('/') == "$dir/$stem" }?.let { return it.value }
+        if (!byName) return null
         val name = simple(title)
         return lib.values.firstOrNull { simple(it.name) == name }
     }
@@ -132,13 +142,12 @@ object PeanutsNative {
 
     /**
      * The player for [game] when Peanuts should have it: a built game nobody chose another emulator for, or one whose
-     * chosen player is Peanuts. Null leaves the choice to the system's emulators.
+     * [chosen] player is Peanuts. Null leaves the choice to the system's emulators.
      */
-    fun playerFor(game: Game, players: List<LaunchSpec>): LaunchSpec? {
+    fun playerFor(game: Game, players: List<LaunchSpec>, chosen: String? = game.meta.emulator): LaunchSpec? {
         if (game.platform.id != "switch") return null
         val app = appFor(game) ?: return null
         val peanuts = players.firstOrNull { it.packageName == app } ?: return null
-        val chosen = game.meta.emulator
         // A game kept only as a package plays nowhere else: in its app even while Tandem hasn't read its library.
         if (game.nup) return peanuts
         return when {

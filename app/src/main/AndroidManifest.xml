@@ -153,6 +153,15 @@
             android:enabled="${selfUpdate}"
             android:exported="false" />
 
+        <!-- Bound by a game (Peanuts' game process, BIND_IMPORTANT) so Tandem is ranked with it and lmkd doesn't kill
+             Tandem mid-game (GameKeepAlive.kt). Inert: no data, no work. No permission on purpose: binding it only
+             keeps Tandem alive. In Tandem's main process, the one with the bottom-screen activities. -->
+        <service
+            android:name=".GameKeepAlive"
+            android:exported="true"
+            xmlns:tools="http://schemas.android.com/tools"
+            tools:ignore="ExportedService" />
+
         <!-- Optional: a controller's Home (guide) button works outside Tandem too (ControllerHomeService.kt). -->
         <service
             android:name=".ControllerHomeService"

@@ -152,4 +152,35 @@
     <string name="whatsnew_0120_icon_title">Pip のどアップ</string>
     <string name="whatsnew_0120_icon_body">Tandem のアイコンが新しくなりました。Pip の顔をアップで。ランチャーがどんな形に切り抜いてもぴったりで、テーマアイコンをオンにすればテーマの色になじみます。</string>
     <string name="whatsnew_0120_icon_short">新しいアイコン</string>
+
+    <!-- 0.13 -->
+    <string name="whatsnew_0130_tagline">どのゲームも、いちばんいい顔で</string>
+
+    <string name="whatsnew_0130_covers_title">どの画面でも、ベストな一枚</string>
+    <string name="whatsnew_0130_covers_body">グリッド、カルーセル、スポットライト、本棚、Yのカード。どこでも、その場所にいちばん合うゲームの画像を枠いっぱいに切り抜いて表示します。引き伸ばしてぼやけることはもうありません。小さな画像は、自分をぼかした背景の上にまるごと表示。描き足したケースの帯はなくなり、Switch 2のパッケージスキャンもカードいっぱいに収まります。</string>
+    <string name="whatsnew_0130_covers_short">パッケージ</string>
+
+    <string name="whatsnew_0130_console_title">コンソールを一新</string>
+    <string name="whatsnew_0130_console_body">上にはタブ（つづきから、機種、コレクション）が並び、L1とR1で切り替えます。選んだゲームはキービジュアルの上に大きく、情報や紹介文と一緒に。タブごとに1列です。機種の上でAを押すと、コンソールがその機種の世界に早変わり。機種の色、アート、専用のタブまでそろいます。Bで戻ります。</string>
+    <string name="whatsnew_0130_console_short">コンソール</string>
+
+    <string name="whatsnew_0130_carousel_title">カルーセルは映画館</string>
+    <string name="whatsnew_0130_carousel_body">ゲームは1本ずつ。アートが画面いっぱいに広がり、真ん中に箱。L1とR1で次のリール（最近、すべて、機種ごと、コレクションごと）へ。Xで箱をくるりと裏返せば、紹介文、情報、スクリーンショット、プレイ記録が読めます。</string>
+    <string name="whatsnew_0130_carousel_short">カルーセル</string>
+
+    <string name="whatsnew_0130_library_title">リストはライブラリに</string>
+    <string name="whatsnew_0130_library_body">すべてのゲームを、ぎゅっと詰まった1つのリストで。機種、ジャンル、年代、評価、ステータス、プレイ、お気に入りで絞り込めます。L1とR1で並び順を変え、L2とR2で頭文字ジャンプ、Xで表示中のゲームから検索。横には選んだゲームのアート、情報、紹介文、プレイ記録が並びます。</string>
+    <string name="whatsnew_0130_library_short">ライブラリ</string>
+
+    <string name="whatsnew_0130_spotlight_title">スポットライトとステージ</string>
+    <string name="whatsnew_0130_spotlight_body">スポットライトのレールには大きなパッケージと、省略なしのタイトル。ロゴ、タグ、紹介文、情報、プレイ記録は、ゲームのアートの上にそのまま載ります。ステージではXでページ内のゲームをさがせます。数文字打ってAを押せば、列の中のそのゲームへひとっとび。</string>
+    <string name="whatsnew_0130_spotlight_short">スポットライトとステージ</string>
+
+    <string name="whatsnew_0130_shortcut_title">モニターを好きなボタンで</string>
+    <string name="whatsnew_0130_shortcut_body">設定 › 2画面 › Tandem モニター › モニターを開くボタン。Thorの中央ボタンのほか、「ボタンを選ぶ…」で好きなボタンを、押す・2回押す・長押しのどれかで使えます。2回押しなら、1回目はいつもどおりゲームに届きます。Retroid Pocketのように中央ボタンのない携帯機でも、これで開けるようになりました。</string>
+    <string name="whatsnew_0130_shortcut_short">モニターのボタン</string>
+
+    <string name="whatsnew_0130_calm_title">モニター、おだやかに</string>
+    <string name="whatsnew_0130_calm_body">目標はゲーム自身のリズム。60fpsのゲームが25に落ちたら「25 / 60、遅れ気味」と表示します。ピップの表情はめったに変わらず、変わるのは理由がしばらく続いたときだけ。気分は4秒続いてはじめて決まり、表情は最低9秒そのまま。fpsの表示は、上に重なるウィンドウではなく、下画面のトップバーの中、バッテリーの隣に移りました。</string>
+    <string name="whatsnew_0130_calm_short">おだやかなモニター</string>
 </resources>

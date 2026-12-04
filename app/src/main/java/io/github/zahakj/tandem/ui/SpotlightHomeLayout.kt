@@ -15,15 +15,15 @@ import kotlin.math.sign
 
 /**
  * Where the rail and the panel sit across a screen [width] wide and [height] tall (any unit, dp in practice), with
- * [margin] from the edges. [railLeft] false mirrors the whole layout. A wide screen gives the rail about a fifth and
- * the panel under half, leaving the art a clear band between them; a squarer one (the bottom screen) gives the panel
- * everything the rail leaves.
+ * [margin] from the edges. [railLeft] false mirrors the whole layout. The rail takes a quarter of a wide screen
+ * (a little more of a squarer one) and the panel everything it leaves: no dead band. The art shows whole above the
+ * panel's words, which sit at the bottom (SpotlightHome.kt).
  */
 class SpotlightFrame(val width: Float, val height: Float, val railLeft: Boolean, val margin: Float) {
     val wide: Boolean = width >= height * 1.2f
-    val railW: Float = width * if (wide) 0.22f else 0.27f
+    val railW: Float = width * if (wide) 0.25f else 0.29f
     val railX: Float = if (railLeft) 0f else width - railW
-    val panelW: Float = if (wide) width * 0.45f else width - railW - margin * 2f
+    val panelW: Float = width - railW - margin * if (wide) 1.6f else 2f
     val panelX: Float = if (railLeft) width - margin - panelW else margin
 
     /** The rail's share of the width, measured from the rail's side: where the art starts to show clearly. */
@@ -39,7 +39,8 @@ class SpotlightFrame(val width: Float, val height: Float, val railLeft: Boolean,
  * tall.
  */
 class SpotlightRail(val viewH: Float, val pitch: Float, val gap: Float, val tileH: Float = pitch * 0.8f) {
-    val centre: Float = viewH / 2f
+    /** Where the highlight rests: a little above the middle, so a whole cover shows above it and the next ones below. */
+    val centre: Float = viewH * ANCHOR
 
     /** The centre of the tile [d] tiles from the highlight (negative: above it). */
     fun y(d: Float): Float = centre + d * pitch + sign(d) * gap * abs(d).coerceAtMost(1f)
@@ -65,7 +66,7 @@ class SpotlightRail(val viewH: Float, val pitch: Float, val gap: Float, val tile
     }
 
     /** How many tiles fit between the centre and one edge, plus one coming in. */
-    val reach: Int get() = (centre / pitch).toInt() + 2
+    val reach: Int get() = (maxOf(centre, viewH - centre) / pitch).toInt() + 2
 
     /** The tiles worth composing at [offset]: those within [reach] of it. */
     fun visible(offset: Float, count: Int): IntRange {
@@ -89,7 +90,10 @@ class SpotlightRail(val viewH: Float, val pitch: Float, val gap: Float, val tile
 
     companion object {
         /** The highlighted tile's size against the rest. */
-        const val FOCUS = 1.22f
+        const val FOCUS = 1.5f
+
+        /** How far down the viewport the highlighted tile sits. */
+        const val ANCHOR = 0.47f
 
         /** How much of a pitch a tile takes to fade out against the viewport's edge. */
         const val EDGE_FADE = 0.12f
@@ -162,6 +166,23 @@ object SpotlightSteps {
     fun coverSize(aspect: Float?, boxW: Float, boxH: Float): Pair<Float, Float> {
         val a = (aspect ?: 0.66f).coerceIn(0.56f, 1.5f)
         return if (boxW / boxH > a) (boxH * a) to boxH else boxW to (boxW / a)
+    }
+
+    /** The shapes covers come in: a Switch case, a portrait box, a square, a landscape box. */
+    private val SHAPES = floatArrayOf(0.62f, 0.7f, 1f, 1.4f)
+
+    /**
+     * One shape for a whole group's covers, so the rail reads as one even column instead of a jumpy mix: the most
+     * common of the [aspects] known (each taken as the nearest of [SHAPES], then averaged), the taller on a tie. Null while none is
+     * known. Each cover is then cropped to it by the cover rule (GameCover), which picks the picture that fills it best.
+     */
+    fun groupShape(aspects: List<Float?>): Float? {
+        val known = aspects.filterNotNull()
+        if (known.isEmpty()) return null
+        val bucket = known.groupBy { a -> SHAPES.indices.minBy { kotlin.math.abs(SHAPES[it] - a) } }
+        val best = bucket.maxOf { it.value.size }
+        // The members' own average, so a group of Switch cases keeps the case's exact shape.
+        return bucket.filter { it.value.size == best }.minBy { it.key }.value.average().toFloat()
     }
 }
 

@@ -40,4 +40,26 @@ class ReadoutTest {
         val c = h.next(live = true, null, 34f, 20f, game, 9_000)!!
         assertFalse(c.game); assertEquals(34f, c.fps); assertFalse(c.stale)
     }
+
+    @Test fun frameGenerationShowsApartFromTheRealRate() {
+        // Peanuts+ with frame generation: 30 real, 30 made up, 60 on screen (SurfaceFlinger agrees), no target said.
+        val shown60 = FrameMath.stats(FloatArray(120) { 16.6667f }, 16.6667f)!!
+        val p = PeanutsFrames(1_000, 30f, 60f, null, null, null, null, null, generatedFps = 30f)
+        val snap = Snapshot(at = 1_000, access = true, pkg = game, frames = shown60, refreshHz = 60f, peanuts = p)
+        val r = ReadoutHold().next(snap, live = true)!!
+        assertEquals(30f, r.fps); assertTrue(r.game); assertTrue(r.fg)
+        assertEquals(30f, r.generated!!, 0.001f)
+        // It aims at 30 real frames (the display's 60 over two shown for each real one), never the refresh rate's 60.
+        assertEquals(30f, r.target!!, 0.01f)
+        assertEquals(60f, snap.shown!!, 0.001f)
+        // No game count: the display's 60 less the 30 made up.
+        val bare = snap.copy(peanuts = PeanutsFrames(1_000, null, null, null, null, null, null, null, generatedFps = 30f))
+        val r2 = ReadoutHold().next(bare, live = true)!!
+        assertEquals(30f, r2.fps, 0.01f); assertFalse(r2.game); assertTrue(r2.fg)
+        assertEquals(30f, r2.target!!, 0.01f)
+        assertEquals(30f, bare.headline!!, 0.01f)
+        // Schema 1 and 2 (no generated_fps): as before, no frame generation.
+        val r3 = ReadoutHold().next(snap.copy(peanuts = p.copy(generatedFps = null)), live = true)!!
+        assertFalse(r3.fg); assertNull(r3.generated); assertEquals(30f, r3.fps)
+    }
 }

@@ -68,6 +68,8 @@ class GameEditShot {
 
     private lateinit var raiders: Game
     private lateinit var full: Game
+    private lateinit var banner: String
+    private lateinit var two: Game
 
     private fun library() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -76,6 +78,8 @@ class GameEditShot {
         val sw = pfs.first { it.id == "switch" }
         val snes = pfs.first { it.id == "snes" }
         raiders = Game(sw, File("/sdcard/ROMs/switch/Puddle Patrol.nsp"), "Puddle Patrol", null)
+        // A Switch 2 game (its title ID starts 04) with only a square store icon: its box shows on a made-up Switch 2 case.
+        two = Game(sw, File("/sdcard/ROMs/switch/Sky Relay/Sky Relay.nup"), "Sky Relay", null, titleId = "0400AA0011220000")
         full = Game(snes, File("/sdcard/ROMs/snes/Star Drift.sfc"), "Star Drift", null)
         val video = File(dir, "art/gedit_video.mp4").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(16)) }
         val box = art("Star_Drift", 600, 600, 0xFF5B8DEF.toInt(), 0xFF1B2A55.toInt())
@@ -83,11 +87,17 @@ class GameEditShot {
         val logo = art("logo", 800, 260, 0xFFFFD45B.toInt(), 0, logo = true)
         val title = art("title_screen", 960, 720, 0xFF5BEFB0.toInt(), 0xFF123A3A.toInt())
         val shot = art("gameplay", 960, 720, 0xFFB05BEF.toInt(), 0xFF22123A.toInt())
+        // A big banner pinned to the bottom screen (the art picker's "Pinned").
+        banner = art("banner", 2560, 827, 0xFF5BC8EF.toInt(), 0xFF2A1B55.toInt())
+        val skyBox = art("Sky_Relay", 1024, 1024, 0xFFEF5B6B.toInt(), 0xFF2A1240.toInt())
+        val skyHero = art("sky_hero", 1920, 620, 0xFF5BEFC8.toInt(), 0xFF12304A.toInt())
+        val skyShot = art("sky_shot", 1920, 1080, 0xFFEFC85B.toInt(), 0xFF3A2A12.toInt())
         Store.updateAll(mapOf(
             raiders.key to { m: GameMeta -> m.copy(firstSeen = System.currentTimeMillis()) },
+            two.key to { m: GameMeta -> m.copy(box = skyBox, hero = skyHero, screenshot = skyShot) },
             full.key to { m: GameMeta ->
                 m.copy(
-                    box = box, hero = hero, logo = logo, titleScreen = title, screenshot = shot, video = video.path,
+                    box = box, hero = hero, logo = logo, titleScreen = title, screenshot = shot, video = video.path, bottomArt = banner,
                     year = 1994, genres = listOf("Shooter", "Action"), developer = "Pixel Harbor", publisher = "Moonlit Games", players = "1-2",
                     rating = 0.84f, description = "A made-up game for the screenshots: a ship, a long night and a thousand stars.",
                     lockedFields = setOf(io.github.zahakj.tandem.data.MediaKind.Box.field, MetaField.TITLE), favorite = true, playSeconds = 12 * 3600, playCount = 9,
@@ -96,7 +106,7 @@ class GameEditShot {
             },
         ))
         Libraries.all = listOf(
-            PlatformLibrary(sw, listOf(raiders), ArtIndex(emptyList(), true, emptyList())),
+            PlatformLibrary(sw, listOf(raiders, two), ArtIndex(emptyList(), true, emptyList())),
             PlatformLibrary(snes, listOf(full), ArtIndex(emptyList(), true, emptyList())),
         )
     }
@@ -118,17 +128,25 @@ class GameEditShot {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun shoot(tag: String, name: String, open: () -> Unit, menu: Boolean = false) {
+    private fun shoot(tag: String, name: String, open: () -> Unit, menu: Boolean = false, lift: Boolean = false) {
         library()
         Lang.choose(tag)
         rule.mainClock.autoAdvance = false
         open()
         rule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
-                TandemTheme { Box(Modifier.fillMaxSize()) { if (menu) GameMenu() else GameEditorOverlays() } }
+                TandemTheme {
+                    Box(Modifier.fillMaxSize()) {
+                        when {
+                            lift -> LiftMenu()
+                            menu -> GameMenu()
+                            else -> GameEditorOverlays()
+                        }
+                    }
+                }
             }
         }
-        settle()
+        settle(8000)
         save(name)
     }
 
@@ -163,4 +181,38 @@ class GameEditShot {
     })
     @Test fun noArtBoxPage() = shoot("en", "gedit-noart-box-page-en", edit({ raiders }, GameEditSection.Art, "slot:Box"))
     @Test fun yMenu() = shoot("en", "gedit-ymenu-en", { GameEditor.close(); Nav.openMenu(raiders) }, menu = true)
+
+    // The art picker: every picture, both screens previewed, Auto for the top and a banner pinned to the bottom.
+    @Test fun screenArt() = shoot("en", "gedit-screenart-en", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
+    @Test fun screenArtArabic() = shoot("ar", "gedit-screenart-ar", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
+    @Test fun screenArtFrench() = shoot("fr", "gedit-screenart-fr", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
+    @Test fun screenArtJapanese() = shoot("ja", "gedit-screenart-ja", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
+    /** A picture chosen: where to use it, with both screens showing it. */
+    @Test fun screenArtPick() = shoot("en", "gedit-screenart-pick-en", {
+        edit({ full }, GameEditSection.Art, ScreenArtUi.PICK)()
+        ScreenArtUi.chosen = io.github.zahakj.tandem.data.ArtOption(
+            File(full.meta.hero!!), io.github.zahakj.tandem.data.ArtKind.Hero, 1280, 720, io.github.zahakj.tandem.data.ArtOrigin.Source("SteamGridDb"),
+        )
+    })
+
+    /**
+     * A Switch 2 game with a small 1920 x 620 banner, a 16:9 screenshot and a square icon: Auto puts the screenshot on
+     * the bottom screen (the banner would show as a thin band), and the icon shows on a Switch 2 case.
+     */
+    @Test fun screenArtSwitch2() = shoot("en", "gedit-screenart-switch2-en", edit({ two }, GameEditSection.Art, ScreenArtUi.PAGE))
+
+    /** Y on a game's home-grid tile: Play, Favourite, the emulator (when there is a choice), Screen backgrounds, Edit. */
+    @Test fun liftMenu() = shoot("en", "gedit-lift-en", { GameEditor.close() }, lift = true)
+    @Test fun liftMenuArabic() = shoot("ar", "gedit-lift-ar", { GameEditor.close() }, lift = true)
+
+    @androidx.compose.runtime.Composable
+    private fun LiftMenu() {
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val g = full
+        val item = GridItem(
+            "game:${g.key}", TileKind.Game, g.title, g.platform.name, g.platform.name, SystemColors.of(g.platform.id), TileArt.GameBox(g), listOf(g),
+            io.github.zahakj.tandem.Selected.GameItem(g), default = false, open = {}, game = g,
+        )
+        ActionMenuHost(true, onClose = {}) { liftSpec(TileMenuTarget(item.key, null), item, ctx) }
+    }
 }

@@ -1,0 +1,123 @@
+package io.github.zahakj.tandem
+
+/**
+ * The emulators a game can be played in, as the emulator picker lists them (ui/EmulatorPicker.kt): each player's
+ * name as people say it, what choosing it does, where it came from, and whether it is the system's default or the
+ * game's own choice. Pure: the caller hands in what Peanuts Native knows of the game.
+ *
+ * Players imported from Cocoon/Daijisho (CocoonPlatforms) are named the way their file names them, which can be a
+ * mode ("Eden (Resume)") or the name of the frontend ("Eden (Cocoon)", or a typo of it). Those words become the
+ * description and the source tag instead of a second "Eden" that says nothing about how it differs.
+ */
+object PlayerChoices {
+    /** What starting the game in a player does. */
+    enum class Does {
+        /** Opens the game. */
+        Start,
+        /** Goes through a resume helper (Thor Reaper): back to the game if it is still running, else starts it. */
+        Resume,
+        /** Is handed no game: opens the emulator on its own menu. */
+        OwnMenu,
+        /** Peanuts Native, for a game it has built: plays it natively. */
+        Native,
+        /** Peanuts Native, for a Switch game it may not have prepared (or Tandem can't tell). */
+        NeedsPrepare,
+        /** Starts through Cocoon's own launcher, which works only inside Cocoon: never listed. */
+        CocoonOnly,
+    }
+
+    /** Where a player came from. */
+    enum class Source { BuiltIn, Cocoon, Yours }
+
+    data class Option(
+        val spec: LaunchSpec,
+        /** The name to show, without the frontend's name or the mode in brackets. */
+        val name: String,
+        val does: Does,
+        val source: Source,
+        /** The app it ends up in: rows of one app sit together. */
+        val app: String,
+        /** The one the game plays in when nobody chose: the system's default, or Peanuts for a game it has built. */
+        val isDefault: Boolean,
+        /** The one this game was set to. */
+        val chosen: Boolean,
+    )
+
+    /** Origin of a player that is in the user's own platforms.json and not in Tandem's (Platforms.builtIn). */
+    const val YOURS = "platforms.json"
+
+    /** "(Cocoon)", "(cacoon)", "(Daijisho)" and the like at the end of an imported player's name. */
+    private val FRONTEND = Regex("""\s*[(\[]\s*(?:c[oa]c+o+n+|kokoon|daiji?sho)\s*[)\]]\s*$""", RegexOption.IGNORE_CASE)
+    /** A mode word in brackets that the description says better. */
+    private val MODE = Regex("""\s*[(\[]\s*(?:resume|resumes|continue|quick ?resume)\s*[)\]]\s*$""", RegexOption.IGNORE_CASE)
+
+    /** [spec]'s name to show: "Eden (cacoon)" and "Eden (Resume)" are both "Eden". */
+    fun displayName(spec: LaunchSpec): String {
+        var n = spec.name.trim()
+        repeat(2) { n = n.replace(FRONTEND, "").replace(MODE, "").trim() }
+        return n.ifEmpty { spec.name }
+    }
+
+    fun source(spec: LaunchSpec): Source = when {
+        spec.origin == CocoonPlatforms.ORIGIN -> Source.Cocoon
+        spec.origin == YOURS -> Source.Yours
+        else -> Source.BuiltIn
+    }
+
+    /** The app a resume helper hands the game to ("--es target pkg/.Activity"), or null for any other player. */
+    private fun target(spec: LaunchSpec): String? =
+        spec.extras["target"]?.values?.singleOrNull()?.takeIf { '/' in it }?.substringBefore('/')
+
+    /** The app [spec] ends up in: a resume helper's target, else its own package. */
+    fun app(spec: LaunchSpec): String = target(spec) ?: spec.packageName
+
+    /** Whether [spec] goes through Cocoon's own launcher (its package is Cocoon's). */
+    fun throughCocoon(spec: LaunchSpec): Boolean = spec.packageName.contains("cocoon", ignoreCase = true)
+
+    /** What [spec] does; [plays] says whether Peanuts Native (when [spec] is one of it) plays the game as it is. */
+    fun does(spec: LaunchSpec, plays: Boolean = false): Does {
+        if (PeanutsNative.isPeanuts(spec.packageName)) return if (plays) Does.Native else Does.NeedsPrepare
+        if (throughCocoon(spec)) return Does.CocoonOnly
+        val activity = spec.component.substringAfter('/', "")
+        if (target(spec) != null || activity.contains("resume", ignoreCase = true) || MODE.containsMatchIn(spec.name)) return Does.Resume
+        if (spec.component == LaunchSpec.ANY_APP) return Does.Start
+        val handsGame = spec.game != "none" || spec.data?.contains("{") == true ||
+            spec.extras.values.any { e -> e.values.any { it.contains("{file") || it.contains("{tags") } } ||
+            spec.byExtension.isNotEmpty()
+        return if (handsGame) Does.Start else Does.OwnMenu
+    }
+
+    /**
+     * The rows of the picker for a game whose players are [players] (installed, able to take its file, in the
+     * system's order), [default] the one it plays in when nobody chose and [chosen] the name it was set to. Players
+     * that only work inside Cocoon are left out. Rows of one app follow each other, in the order the apps first appear.
+     */
+    fun options(players: List<LaunchSpec>, default: LaunchSpec?, chosen: String?, plays: (LaunchSpec) -> Boolean): List<Option> {
+        val rows = players.map { p ->
+            Option(p, displayName(p), does(p, plays(p)), source(p), app(p), p == default, chosen != null && p.name == chosen)
+        }.filter { it.does != Does.CocoonOnly }
+        val order = rows.map { it.app }.distinct()
+        return rows.sortedBy { order.indexOf(it.app) }
+    }
+
+    /**
+     * The players a Switch game may list, out of [all] (the system's, installed, in order). A Switch 2 game plays in
+     * Peanuts Native+ alone. A game kept unpacked or only as a Peanuts package ([peanutsOnly]) plays only in Peanuts,
+     * [app] (the one it belongs to) first. Every other Switch game lists every player, Peanuts too: a game Peanuts
+     * hasn't prepared is still listed, its row saying it needs preparing there.
+     */
+    fun forSwitch(all: List<LaunchSpec>, switch2: Boolean, peanutsOnly: Boolean, app: String?): List<LaunchSpec> = when {
+        switch2 -> all.filter { it.packageName == PeanutsNative.PLUS }
+        peanutsOnly -> all.filter { PeanutsNative.isPeanuts(it.packageName) }.sortedBy { if (it.packageName == app) 0 else 1 }
+        else -> all
+    }
+
+    /**
+     * Who a Switch game plays in when nobody chose, out of [ps] (from [forSwitch]): a Switch 2 game in Peanuts Native+;
+     * otherwise Peanuts is passed over unless it [plays] the game, so an unprepared game never lands there unasked.
+     */
+    fun switchDefault(ps: List<LaunchSpec>, switch2: Boolean, plays: (LaunchSpec) -> Boolean): LaunchSpec? = when {
+        switch2 -> ps.firstOrNull { it.packageName == PeanutsNative.PLUS }
+        else -> ps.firstOrNull { !PeanutsNative.isPeanuts(it.packageName) || plays(it) }
+    }
+}

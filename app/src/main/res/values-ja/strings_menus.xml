@@ -36,10 +36,22 @@
     <string name="menus_game_edit_help">アート、情報、エミュレーター、フォルダーなどをひとまとめに。ロックした項目は設定したままです。</string>
     <string name="menus_game_emulator">エミュレーター</string>
     <string name="menus_game_emulator_none">未インストール</string>
-    <string name="menus_game_emulator_help">このゲームを起動するエミュレーター。Aでインストール済みのものを全部表示します。いちばん上は機種の標準です。</string>
-    <string name="menus_game_emulator_system">機種の標準</string>
+    <string name="menus_game_emulator_help">このゲームを起動するエミュレーター。Aで動かせるものを全部、それぞれの動作つきで表示します。</string>
     <string name="menus_game_emulator_get">「機種」で%1$s用のエミュレーターを入手</string>
-    <string name="menus_game_emulator_switch">切り替えるには別のエミュレーターをインストール</string>
+    <string name="menus_emu_does_start">ゲームを起動</string>
+    <string name="menus_emu_does_resume">起動中ならその続きから</string>
+    <string name="menus_emu_does_menu">エミュレーターのメニューを開く</string>
+    <string name="menus_emu_does_native">Peanutsで準備した版で遊ぶ</string>
+    <string name="menus_emu_does_prepare">先にPeanutsで「Prepare」が必要</string>
+    <string name="menus_emu_does_switch2">Switch 2のゲームはこれだけ</string>
+    <string name="menus_emu_src_builtin">内蔵</string>
+    <string name="menus_emu_src_cocoon">Cocoonから</string>
+    <string name="menus_emu_src_yours">あなたのplatforms.json</string>
+    <string name="menus_emu_default">標準</string>
+    <string name="menus_emu_chosen">このゲーム用</string>
+    <string name="menus_emu_note_default">%1$sの標準は「機種」で変えられます</string>
+    <string name="menus_emu_note_switch2">Switch 2のゲームはPeanuts Native+でしか動きません</string>
+    <string name="menus_emu_now">%1$sは%2$sで起動します</string>
     <string name="menus_game_screen">起動する画面</string>
     <string name="menus_game_screen_top">上画面</string>
     <string name="menus_game_screen_bottom">下画面</string>
@@ -49,7 +61,8 @@
     <string name="menus_game_companion_help">このゲームを上画面で遊んでいる間に、下画面に映すものです。</string>
     <string name="menus_game_companion_help_deck">このゲームを上画面で遊んでいる間に、下画面に映すものです。デッキはゲーム用のキーボードとトラックパッドです。</string>
     <string name="menus_game_companion_system">機種の標準</string>
-    <string name="menus_game_art">アートワークを選ぶ</string>
+    <string name="menus_game_art">画面の背景</string>
+    <string name="menus_game_art_help">持っている画像を上画面と下画面で見比べて、それぞれに固定。おまかせのままでもOK。</string>
     <string name="menus_game_scrape">このゲームの情報を取得</string>
     <string name="menus_game_unhide">このゲームを再表示</string>
     <string name="menus_game_hide">このゲームを非表示にする</string>
@@ -104,6 +117,7 @@
     <string name="menus_confirm_cancel">キャンセル</string>
 
     <string name="menus_search_prompt">⌕ ゲーム、アプリ、設定</string>
+    <string name="menus_search_find_in">⌕ %1$s の中をさがす</string>
     <string name="menus_search_results">結果</string>
     <string name="menus_search_empty">何文字か入力してください</string>
     <string name="menus_search_none">「%1$s」に一致するものはありません</string>
@@ -115,6 +129,7 @@
         <item quantity="other">%1$d件以上</item>
     </plurals>
     <string name="menus_search_play">遊ぶ</string>
+    <string name="menus_search_go_to">そこへ移動</string>
     <string name="menus_search_options">オプション</string>
     <string name="menus_search_keys">キー</string>
 

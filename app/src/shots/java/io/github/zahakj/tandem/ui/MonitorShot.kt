@@ -77,6 +77,15 @@ class MonitorShot {
         return gpuBound().copy(pkg = "dev.nxnative.android.peanuts.plus", frames = stats, graph = ms, peanuts = p, verdict = v)
     }
 
+    /** Peanuts+ with frame generation: 28 real frames a second of 30, 28 made up between them, 56 on screen. */
+    private fun frameGen(): Snapshot {
+        val ms = FloatArray(120) { if (it % 13 == 0) 33.333f else 16.6667f }
+        val stats = FrameMath.stats(ms, 16.6667f)!!
+        val p = PeanutsFrames(System.currentTimeMillis(), 28.1f, 56.2f, 30f, 2.4f, 0.06f, 24.6f, null, generatedFps = 28.1f)
+        val v = Verdicts.judge(VerdictIn(true, stats, gameFps = p.realFps, gameTarget = p.targetFps, generatedFps = p.generatedFps, gameOffCadence = p.offCadence, gpuBusy = 84, gpuMhz = 615, gpuMaxMhz = 719, cores = gpuBound().cores))
+        return gpuBound().copy(pkg = "dev.nxnative.android.peanuts.plus", frames = stats, graph = ms, peanuts = p, gpuBusy = 84, gpuMhz = 615, verdict = v)
+    }
+
     private fun smooth(): Snapshot {
         val ms = FloatArray(120) { 16.6667f }
         val stats = FrameMath.stats(ms, 16.6667f)!!
@@ -114,6 +123,8 @@ class MonitorShot {
     @Test fun bottomGpuBoundArabic() = bottom("ar", "monitor-bottom-ar", gpuBound())
     @Test fun bottomPeanuts() = bottom("en", "monitor-peanuts-en", peanuts())
     @Test fun bottomPeanutsArabic() = bottom("ar", "monitor-peanuts-ar", peanuts())
+    @Test fun bottomFrameGen() = bottom("en", "monitor-fg-en", frameGen())
+    @Test fun bottomFrameGenArabic() = bottom("ar", "monitor-fg-ar", frameGen())
     @Test fun bottomNoShizuku() = bottom("en", "monitor-no-shizuku-en", Snapshot(access = false, mem = gpuBound().mem, battery = 62, verdict = Verdicts.judge(VerdictIn(false, null))))
 
     @Test fun mini() {
@@ -138,5 +149,18 @@ class MonitorShot {
         SystemUi.tab = SystemUi.MONITOR
         content { Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SystemScreen() } }
         shoot("system-monitor-en")
+    }
+
+    /** The same tab over a bright, busy wallpaper: the middle button's facts and the crash line stay readable. */
+    @Config(qualifiers = "w1920dp-h1080dp-land-mdpi")
+    @Test fun systemTabBusy() {
+        Lang.choose("en")
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        MonitorDemo.snap = gpuBound().copy(pkg = ctx.packageName)
+        io.github.zahakj.tandem.monitor.MonitorLink::class.java.getDeclaredField("binder").apply { isAccessible = true }
+            .set(io.github.zahakj.tandem.monitor.MonitorLink, android.os.Binder())
+        SystemUi.tab = SystemUi.MONITOR
+        content { Box(Modifier.fillMaxSize()) { BusyWall(); Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SystemScreen() } } }
+        shoot("system-monitor-busy-en")
     }
 }

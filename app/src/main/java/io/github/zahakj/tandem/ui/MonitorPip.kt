@@ -21,9 +21,10 @@ import androidx.compose.ui.unit.Dp
 import io.github.zahakj.tandem.monitor.PipFace
 
 /**
- * Pip on the monitor page (the same little two-screen handheld as Design.kt's Pip), with the faces the numbers call
- * for: happy on pace, focused when something is the limit, warm and sweating when the handheld runs hot, worried over
- * memory or uneven pacing, sleepy with no game timed.
+ * Pip on the monitor page (the same little two-screen handheld as Design.kt's Pip), with a face for how the game
+ * feels (MoodHold, MonitorFace.kt): happy on pace, focused a little behind, worried well behind, shaky when it
+ * hitches, warm and sweating when the handheld runs hot, sleepy with no game timed. The mood is held, so the face
+ * changes seldom and only for a reason.
  *
  * It costs nothing while it sits there: no blink, no bob, no clock. It moves only when its face changes, one small hop,
  * and not at all with Reduce motion (or battery saver).
@@ -68,6 +69,12 @@ private fun DrawScope.drawPip(face: PipFace) {
         val c = Offset(cx + side * eyeDx, eyeY)
         when (face) {
             PipFace.Sleepy -> drawLine(ink, c - Offset(eyeR, 0f), c + Offset(eyeR, 0f), strokeWidth = stroke, cap = StrokeCap.Round)
+            PipFace.Shaky -> {
+                // Eyes squeezed shut, > <: bracing through the hitches.
+                val tip = c + Offset(-side * eyeR * 0.6f, 0f)
+                drawLine(ink, c + Offset(side * eyeR * 0.8f, -eyeR * 0.75f), tip, strokeWidth = stroke, cap = StrokeCap.Round)
+                drawLine(ink, tip, c + Offset(side * eyeR * 0.8f, eyeR * 0.75f), strokeWidth = stroke, cap = StrokeCap.Round)
+            }
             PipFace.Focused -> {
                 // Narrowed eyes under brows drawn down towards the middle: concentrating.
                 drawOval(ink, c - Offset(eyeR, eyeR * 0.55f), Size(eyeR * 2, eyeR * 1.1f))
@@ -108,6 +115,16 @@ private fun DrawScope.drawPip(face: PipFace) {
                 drawLine(ink, Offset(bx + side * eyeR * 1.1f, by + eyeR * 0.35f), Offset(bx - side * eyeR * 0.9f, by - eyeR * 0.35f), strokeWidth = stroke * 0.9f, cap = StrokeCap.Round)
             }
             drawArc(ink, 205f, 130f, false, Offset(cx - w * 0.055f, eyeY + w * 0.075f), Size(w * 0.11f, w * 0.07f), style = Stroke(stroke, cap = StrokeCap.Round))
+        }
+        PipFace.Shaky -> {
+            // A wobbly mouth.
+            val y = mouthTop + w * 0.075f
+            val step = w * 0.03f
+            val wob = Path().apply {
+                moveTo(cx - step * 2, y)
+                for (i in 0 until 4) lineTo(cx - step * 2 + step * (i + 1), y + if (i % 2 == 0) -w * 0.018f else w * 0.018f)
+            }
+            drawPath(wob, ink, style = Stroke(stroke * 0.9f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
         PipFace.Sleepy -> drawArc(ink, 20f, 140f, false, Offset(cx - w * 0.045f, mouthTop + w * 0.02f), Size(w * 0.09f, w * 0.06f), style = Stroke(stroke, cap = StrokeCap.Round))
     }

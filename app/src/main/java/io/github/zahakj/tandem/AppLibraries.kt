@@ -173,11 +173,11 @@ object AppLibraries {
 
     /**
      * The app one of the apps' games starts in, out of [ps]: the one it was last played in, else the first that has it
-     * ([AppLibrary.defaultApp]); null when the user picked a player for it (Y › More › Emulator) that is still there.
+     * ([AppLibrary.defaultApp]); null when the user picked a player for it ([chosen], Y › Emulator) that is still there.
      */
-    fun playerFor(game: Game, ps: List<LaunchSpec>): LaunchSpec? {
+    fun playerFor(game: Game, ps: List<LaunchSpec>, chosen: String? = game.meta.emulator): LaunchSpec? {
         val t = tileOf(game) ?: return null
-        if (game.meta.emulator != null && ps.any { it.name == game.meta.emulator }) return null
+        if (chosen != null && ps.any { it.name == chosen }) return null
         val pkg = AppLibrary.packageOf(AppLibrary.defaultApp(t))
         return ps.firstOrNull { it.packageName == pkg } ?: t.apps.firstNotNullOfOrNull { a -> ps.firstOrNull { it.packageName == AppLibrary.packageOf(a) } }
     }

@@ -13,20 +13,22 @@ Tandem picks the app for each game on its own; you can override it per game.
 | --- | --- |
 | [Eden Duo](https://github.com/ZahakJ/eden-duo) | The Switch's first emulator: the default for every Switch game while it is installed |
 | Eden | When Eden Duo isn't installed, or when you pick it for a game |
-| [Peanuts Native](https://github.com/igawa6/peanuts-native/releases) | Only for games it has built ([below](#peanuts-native)) |
+| [Peanuts Native](https://github.com/igawa6/peanuts-native/releases) | By default only for games it has built ([below](#peanuts-native)); you can pick it for any Switch game |
 | Peanuts Native+ | A second build of Peanuts Native with more game profiles, installed beside the release under its own package. Tandem treats it like the release |
 
 For one game, Tandem decides like this:
 
-1. **A game Peanuts Native has built plays there**, unless you picked another emulator for that game. If both Peanuts apps have built it, it plays in the official Peanuts Native, the one kept up to date; a game only Peanuts Native+ has built plays there.
-2. Otherwise it plays in the emulator you picked for it (<kbd>Y</kbd> › **Edit game** › **Play** › **Emulator**), or else the system's emulator (Eden Duo, then Eden; **Settings › Library & art › Systems and emulators** changes the system's).
-3. A game Peanuts Native hasn't built never goes to Peanuts, even if you pick it.
+1. **The emulator you picked for it plays it** (<kbd>Y</kbd> › **Emulator**, or **Edit game** › **Play** › **Emulator**; see [Choosing an emulator](library.md#choosing-an-emulator)). Peanuts Native and Peanuts Native+ are in that list for every Switch game; for a game Tandem doesn't know Peanuts has prepared, the row says **Needs Prepare in Peanuts first**, and picking it opens Peanuts with the game's title ID when Tandem knows it.
+2. Otherwise, **a game Peanuts Native has built plays there**. If both Peanuts apps have built it, it plays in the official Peanuts Native, the one kept up to date; a game only Peanuts Native+ has built plays there.
+3. Otherwise the system's emulator (Eden Duo, then Eden; **Settings › Library & art › Systems and emulators** changes the system's). A game Peanuts hasn't built never goes there unless you pick it.
+
+**Switch 2 games** (title ID starting `04`, from Peanuts' library, a Peanuts package, or a `[04…]` in the file name) play only in Peanuts Native+, which is their default; the emulator list says so.
 
 **Unpacked games.** A game kept as a folder of files instead of one `.nsp` or `.xci` (`switch/Some Game/base/exefs/main`, with `updates/` beside `base/`) shows as one game, named after its folder. Nothing inside it shows as a game or a folder. Only Peanuts Native plays these, in whichever Peanuts app has built it.
 
 **Games kept only as a Peanuts package.** A game Peanuts Native keeps as its own `.nup` package with no dump beside it (`switch/Some Game/Some Game.nup`, its `<title ID>-work/` build folder next to it) shows as one game, named after the package. Its build folder never shows as a game. When the dump is in your library too, only the dump shows. These play only in Peanuts, by title ID; a Switch 2 game (title ID starting `04`) plays in Peanuts Native+.
 
-To go back to the automatic choice after picking an emulator, press <kbd>A</kbd> on **Emulator** and pick the one marked **The system's choice**, the game's default (Peanuts Native for a built game, else the system's first emulator).
+To go back to the automatic choice after picking an emulator, press <kbd>A</kbd> on **Emulator** and pick the one marked **Default**, the game's default (Peanuts Native for a built game, else the system's first emulator).
 
 <details>
 <summary>Package names</summary>

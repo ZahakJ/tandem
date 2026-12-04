@@ -72,6 +72,12 @@ data class GameMeta(
     val perf: PerfProfile? = null,
     /** A manual or guide chosen by hand (Manuals.kt): a file path. Null reads the one found by name in ROMs/manuals. */
     val manual: String? = null,
+    /**
+     * The picture pinned behind the game on the top screen, and on the bottom screen (the game's edit screen, Art ›
+     * Screen backgrounds): a file path. Null is Auto (ArtPick chooses); a pin that has gone missing is Auto again.
+     */
+    val topArt: String? = null,
+    val bottomArt: String? = null,
 )
 
 /** HowLongToBeat's averages, in seconds; 0 when nobody has logged that one yet. */

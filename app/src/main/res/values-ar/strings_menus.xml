@@ -41,10 +41,22 @@
     <string name="menus_game_edit_help">صورها وتفاصيلها ومحاكيها ومجلداتها وغيرها، في مكان واحد. التفاصيل المقفلة تبقى كما ضبطتها.</string>
     <string name="menus_game_emulator">المحاكي</string>
     <string name="menus_game_emulator_none">غير مثبّت</string>
-    <string name="menus_game_emulator_help">المحاكي الذي تبدأ فيه هذه اللعبة. الزر A يعرض كل المحاكيات المثبّتة؛ أولها اختيار المنصّة نفسها.</string>
-    <string name="menus_game_emulator_system">اختيار المنصّة</string>
+    <string name="menus_game_emulator_help">المحاكي الذي تبدأ فيه هذه اللعبة. الزر A يعرض كل محاكٍ يقدر على تشغيلها، وما يفعله كلٌّ منها.</string>
     <string name="menus_game_emulator_get">ثبّت محاكيًا لـ %1$s من «المنصّات»</string>
-    <string name="menus_game_emulator_switch">ثبّت محاكيًا آخر لتبدّل إليه</string>
+    <string name="menus_emu_does_start">يشغّل اللعبة</string>
+    <string name="menus_emu_does_resume">يكمل اللعبة إن كانت تعمل</string>
+    <string name="menus_emu_does_menu">يفتح قائمة المحاكي نفسه</string>
+    <string name="menus_emu_does_native">يشغّل النسخة المجهّزة في Peanuts</string>
+    <string name="menus_emu_does_prepare">جهّزها أولًا بزر «Prepare» في Peanuts</string>
+    <string name="menus_emu_does_switch2">لا يشغّل ألعاب Switch 2 أحدٌ سواه</string>
+    <string name="menus_emu_src_builtin">مدمج</string>
+    <string name="menus_emu_src_cocoon">من Cocoon</string>
+    <string name="menus_emu_src_yours">من ملفك platforms.json</string>
+    <string name="menus_emu_default">الافتراضي</string>
+    <string name="menus_emu_chosen">لهذه اللعبة</string>
+    <string name="menus_emu_note_default">افتراضيّ %1$s تختاره من «المنصّات»</string>
+    <string name="menus_emu_note_switch2">ألعاب Switch 2 لا تعمل إلا في Peanuts Native+</string>
+    <string name="menus_emu_now">ستبدأ %1$s في %2$s</string>
     <string name="menus_game_screen">تبدأ على</string>
     <string name="menus_game_screen_top">الشاشة العلوية</string>
     <string name="menus_game_screen_bottom">الشاشة السفلية</string>
@@ -54,7 +66,8 @@
     <string name="menus_game_companion_help">ما تعرضه الشاشة السفلية بينما تُلعب هذه اللعبة على العلوية.</string>
     <string name="menus_game_companion_help_deck">ما تعرضه الشاشة السفلية بينما تُلعب هذه اللعبة على العلوية. «لوحة اللمس» لوحة مفاتيح ولوحة تتبّع للعبة.</string>
     <string name="menus_game_companion_system">اختيار المنصّة</string>
-    <string name="menus_game_art">اختر الصور</string>
+    <string name="menus_game_art">خلفيات الشاشتين</string>
+    <string name="menus_game_art_help">كل صورها معروضة على الشاشتين العلوية والسفلية: ثبّت واحدة لكل شاشة، أو اتركهما على التلقائي.</string>
     <string name="menus_game_scrape">اجلب صور هذه اللعبة</string>
     <string name="menus_game_unhide">أظهر هذه اللعبة</string>
     <string name="menus_game_hide">أخفِ هذه اللعبة</string>
@@ -109,6 +122,7 @@
     <string name="menus_confirm_cancel">إلغاء</string>
 
     <string name="menus_search_prompt">⌕ ألعاب، تطبيقات، إعدادات</string>
+    <string name="menus_search_find_in">⌕ ابحث في %1$s</string>
     <string name="menus_search_results">النتائج</string>
     <string name="menus_search_empty">اكتب بضعة أحرف</string>
     <string name="menus_search_none">لا نتائج لـ «%1$s»</string>
@@ -130,6 +144,7 @@
         <item quantity="other">%1$d نتيجة أو أكثر</item>
     </plurals>
     <string name="menus_search_play">العب</string>
+    <string name="menus_search_go_to">خذني إليها</string>
     <string name="menus_search_options">خيارات</string>
     <string name="menus_search_keys">لوحة المفاتيح</string>
 

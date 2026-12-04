@@ -94,11 +94,16 @@ object SecondaryHome {
         cover(app, display.displayId)
     }
 
-    /** Opens [SecondaryHomeActivity] on display [displayId], without focus and without an animation. */
-    private fun cover(ctx: Context, displayId: Int, why: String = "none was alive") {
+    /**
+     * Opens [SecondaryHomeActivity] on display [displayId], without an animation. Android makes the display of a
+     * started activity the focused one, so [quiet] (an open nobody asked for, under whatever is on the top screen)
+     * has the new screen give the top back at once ([handBack]).
+     */
+    private fun cover(ctx: Context, displayId: Int, why: String = "none was alive", quiet: Boolean = false) {
         coverAt = SystemClock.elapsedRealtime()
         val intent = Intent(ctx, SecondaryHomeActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            .putExtra(EXTRA_QUIET, quiet)
         val options = ActivityOptions.makeCustomAnimation(ctx, 0, 0).setLaunchDisplayId(displayId).toBundle()
         runCatching { ctx.startActivity(intent, options) }
             .onSuccess { Log.i(TAG, "Bottom-screen home opened by Tandem ($why)") }
@@ -125,8 +130,55 @@ object SecondaryHome {
             val display = LaunchDisplay.secondary(app)?.displayId ?: return@Thread
             val owner = FocusGuard.parse(Shell.run("sh", "-c", FocusGuard.COMMAND))?.byDisplay?.get(display)
             val stock = stockBottom(app)?.packageName ?: return@Thread
-            if (owner == stock) Handler(Looper.getMainLooper()).post { cover(app, display, "Android's app list had the bottom screen") }
+            if (owner == stock) Handler(Looper.getMainLooper()).post { cover(app, display, "Android's app list had the bottom screen", quiet = true) }
         }, "tandem-bottom-check").start()
+    }
+
+    // ---- Never taking the top from a game after a restart ----
+
+    /** Marks [cover]'s quiet opens: the new screen gives the top back to the app on the top screen. */
+    internal const val EXTRA_QUIET = "io.github.zahakj.tandem.QUIET"
+    /** How long after Tandem's process started Android's own start of this screen counts as a restart, not a press. */
+    const val RESTART_MS = 10_000L
+    /** How long a restarted screen waits for Shizuku before it gives up handing the top back. */
+    private const val HAND_BACK_WAIT_MS = 3_000L
+
+    /**
+     * Whether a new [SecondaryHomeActivity] came up on its own, nobody pressing anything: a [quiet] open by Tandem, or
+     * Android starting the display's Home again ([homeIntent]) in a process only [processAgeMs] old, because the old
+     * one died (a low-memory kill mid-game). Not when Android restored it from saved state ([restored]). Plain, for tests.
+     */
+    fun cameUpOnItsOwn(restored: Boolean, homeIntent: Boolean, quiet: Boolean, processAgeMs: Long): Boolean =
+        !restored && (quiet || (homeIntent && processAgeMs in 0..RESTART_MS))
+
+    /**
+     * The task to give the top back to, from `dumpsys activity activities`: the app resumed on the top screen, unless it
+     * is Tandem itself or the system's. Null when there is none or the dump didn't give its task. Plain, for tests.
+     */
+    fun handBackTask(dump: String?, own: String): Int? {
+        val f = CompanionRestore.front(dump ?: return null, Display.DEFAULT_DISPLAY) ?: return null
+        return f.task.takeIf { it >= 0 && f.pkg != own && f.pkg !in NOT_APPS }
+    }
+
+    /**
+     * Tandem's process was killed while a game played (lmkd under memory pressure) and Android started this screen
+     * again on the bottom display. Starting it made that display the focused one, so the game lost "top": Android
+     * then ranks it below the top app (oom_adj 0 -> 50+) and the next low-memory kill takes the game. Its task is moved
+     * to the front again by its id, as it is (no pause, no new intent; REORDER_TASKS, task id through Shizuku), which
+     * makes the top display and the game the focused ones again. [stillWanted] is asked last: a touch down here meanwhile
+     * means the user wants this screen. Without Shizuku nothing happens (Peanuts' keep-alive binding, GameKeepAlive,
+     * keeps Tandem from being killed there in the first place). Safe from any thread.
+     */
+    fun handBack(ctx: Context, stillWanted: () -> Boolean) {
+        val app = ctx.applicationContext
+        Thread({
+            if (!Shell.waitReady(HAND_BACK_WAIT_MS)) { Log.i(TAG, "Bottom-screen home restarted; no Shizuku to hand the top screen back"); return@Thread }
+            val dump = Shell.run("sh", "-c", "dumpsys activity activities | grep -E 'Display #|ResumedActivity'")
+            val task = handBackTask(dump, app.packageName) ?: return@Thread
+            if (!stillWanted()) return@Thread
+            val ok = GameResume.bringBack(app, GameResume.Target(task, Display.DEFAULT_DISPLAY))
+            Log.i(TAG, "Bottom-screen home came up on its own; top screen's task $task ${if (ok) "has the focus again" else "couldn't be brought back"}")
+        }, "bottom-home-hand-back").start()
     }
 
     /** Tandem is in front again (its own bottom screen covers this one, and the library goes back up). */
@@ -273,10 +325,25 @@ class SecondaryHomeActivity : ComponentActivity() {
         SecondaryHome.attach()
         setContent { TandemTheme { SecondaryHomeScreen(this) } }
         io.github.zahakj.tandem.ui.QuietSemantics.watch(window.decorView)
+        val home = intent?.hasCategory(Intent.CATEGORY_SECONDARY_HOME) == true
+        val quiet = intent?.getBooleanExtra(SecondaryHome.EXTRA_QUIET, false) == true
+        val processAge = SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
+        // Android started this screen again by itself (Tandem's process was killed mid-game): it must not keep the
+        // top from the app on the top screen, nor answer as if Home was pressed (that brought the library up over
+        // the game, paused it, and the next low-memory kill took it).
+        if (SecondaryHome.cameUpOnItsOwn(savedInstanceState != null, home, quiet, processAge)) {
+            SecondaryHome.handBack(this) { !touched && !isFinishing }
+            return
+        }
         // Android often answers a Home press on this screen with a new instance rather than onNewIntent: with a game
         // running, that press is handled the same way.
-        if (savedInstanceState == null && intent?.hasCategory(Intent.CATEGORY_SECONDARY_HOME) == true && GameCompanion.up()) homeOverGame()
+        if (savedInstanceState == null && home && GameCompanion.up()) homeOverGame()
     }
+
+    /** Resumed at least once: before that, a Home intent is the one that started it, delivered again. */
+    private var resumedOnce = false
+    /** Touched since it came up: the user is on this screen on purpose. */
+    @Volatile private var touched = false
 
     /**
      * Home pressed down here with a game running, so an app had this screen (the companion never takes the focus):
@@ -289,6 +356,17 @@ class SecondaryHomeActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.getBooleanExtra(SecondaryHome.EXTRA_QUIET, false)) {
+            touched = false
+            SecondaryHome.handBack(this) { !touched && !isFinishing }
+            return
+        }
+        // Android 13 delivers the Home intent that starts this screen a second time, as a new intent, before the
+        // first resume. That is no Home press: after a restart mid-game it brought the library over the game.
+        if (!resumedOnce) {
+            SecondaryHome.lookAtFront(this)
+            return
+        }
         // Home pressed while this screen has the focus (an app was open down here): Home means Tandem, not this
         // panel. With a game running, the first Home brings the game and its companion back (HomeBack.kt) and a
         // second one goes to Tandem.
@@ -331,12 +409,13 @@ class SecondaryHomeActivity : ComponentActivity() {
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         // An app set to Auto, started from the library down here by touch, opens down here.
-        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) LaunchFrom.touch(bottom = true)
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) { touched = true; LaunchFrom.touch(bottom = true) }
         return super.dispatchTouchEvent(ev)
     }
 
     override fun onResume() {
         super.onResume()
+        resumedOnce = true
         SystemBars.hide(window)
         defaultHome = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(this) }.getOrDefault(true)
         SecondaryHome.shown(this)

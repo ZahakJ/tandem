@@ -52,7 +52,6 @@ class MonitorHubShot {
 
     private val host = object : HubHost {
         override fun close() = Unit
-        override fun mini() = Unit
         override fun watch() = Unit
     }
 
@@ -116,8 +115,8 @@ class MonitorHubShot {
     private fun readout(snap: Snapshot, stale: Boolean = false): io.github.zahakj.tandem.monitor.Readout? {
         val h = io.github.zahakj.tandem.monitor.ReadoutHold()
         val live = snap.frames != null || snap.peanuts != null
-        val r = h.next(live, snap.peanuts?.gameFps, snap.frames?.fps, snap.peanuts?.targetFps ?: snap.frames?.target, snap.pkg, 0)
-        return if (stale) h.next(false, null, null, null, snap.pkg, 5_000) else r
+        val r = h.next(snap, live)
+        return if (stale) h.next(false, null, null, null, snap.pkg, snap.at + 5_000) else r
     }
 
     private fun shoot(name: String, tag: String, snap: Snapshot, section: HubSection, spot: Spot, now: NowPlaying? = null, stale: Boolean = false) {
@@ -153,32 +152,22 @@ class MonitorHubShot {
         return base.copy(pkg = "dev.nxnative.android.peanuts.plus", peanuts = p, verdict = v)
     }
 
+    /** Peanuts+ with frame generation: 28 real frames of 30, 28 made up between them, 56 on screen. */
+    private fun frameGen(): Snapshot {
+        val ms = FloatArray(120) { if (it % 13 == 0) 33.333f else 16.6667f }
+        val stats = FrameMath.stats(ms, 16.6667f)!!
+        val p = io.github.zahakj.tandem.monitor.PeanutsFrames(System.currentTimeMillis(), 28.1f, 56.2f, 30f, 2.4f, 0.06f, 24.6f, null, generatedFps = 28.1f)
+        val base = playing()
+        val v = Verdicts.judge(VerdictIn(true, stats, gameFps = p.realFps, gameTarget = p.targetFps, generatedFps = p.generatedFps, gameOffCadence = p.offCadence, gpuBusy = 72, gpuMhz = 615, gpuMaxMhz = 719, cores = base.cores))
+        return base.copy(pkg = "dev.nxnative.android.peanuts.plus", frames = stats, graph = ms, peanuts = p, verdict = v)
+    }
+
+    @Test fun homeFrameGen() = shoot("home-fg", "en", frameGen(), HubSection.Home, Spot(0, 0), game().copy(pkg = "dev.nxnative.android.peanuts.plus"))
+    @Test fun homeFrameGenArabic() = shoot("home-fg", "ar", frameGen(), HubSection.Home, Spot(0, 0), game().copy(pkg = "dev.nxnative.android.peanuts.plus"))
+
     @Test fun homePeanutsArabic() = shoot("home-peanuts", "ar", peanuts(), HubSection.Home, Spot(0, 0), game().copy(pkg = "dev.nxnative.android.peanuts.plus"))
     @Test fun controls() =shoot("controls", "en", playing(), HubSection.Controls, Spot(1, 0))
     @Test fun controlsArabic() = shoot("controls", "ar", playing(), HubSection.Controls, Spot(1, 0))
     @Test fun homeStale() = shoot("home-stale", "en", playing(), HubSection.Home, Spot(1, 1), game(), stale = true)
     @Test fun homeStaleArabic() = shoot("home-stale", "ar", playing(), HubSection.Home, Spot(1, 1), game(), stale = true)
-
-    /** The frame-rate pill over a companion-coloured backdrop, at the bottom screen's top. */
-    private fun pill(tag: String) {
-        Lang.choose(tag)
-        rule.mainClock.autoAdvance = false
-        rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
-                TandemTheme {
-                    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color(0xFF3B6E5A), androidx.compose.ui.graphics.Color(0xFF1E2A4A))))) {
-                        MonitorTheme { Box(Modifier.align(androidx.compose.ui.Alignment.TopCenter)) { FpsPill(readout(playing())) {} } }
-                    }
-                }
-            }
-        }
-        repeat(4) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
-        File(dir, "hub-pill-$tag.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-
-    @Test fun pillEn() = pill("en")
-    @Test fun pillAr() = pill("ar")
 }

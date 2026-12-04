@@ -169,8 +169,8 @@
     <string name="look_wall_dim">تعتيم الصور</string>
     <string name="look_wall_dim_help">يعتّم خلفيات الصور والفيديو ليبقى النص فوقها سهل القراءة.</string>
 
-    <string name="look_games_view">عرض الألعاب</string>
-    <string name="look_games_view_help">كيف تظهر الألعاب داخل المنصّة أو المجموعة: شبكة بطاقات، أو قائمة بالتفاصيل (رائعة للمكتبات الكبيرة)، أو عرض دوّار، أو كعوب على رف، أو خراطيش في علبة.</string>
+    <string name="look_games_view">تُفتح المجلدات كـ</string>
+    <string name="look_games_view_help">كيف تُفتح المنصّة أو المجموعة في هذا التخطيط: شبكة بطاقات، أو قائمة بالتفاصيل، أو عرض دوّار، أو كعوب على رف، أو خراطيش في علبة. ولكل تخطيط اختياره الخاص.</string>
     <string name="look_games_grid_size">حجم الشبكة</string>
     <string name="look_games_grid_size_help">حجم بطاقات الألعاب داخل المنصّة، أو عدد ثابت من الأعمدة.</string>
     <string name="look_games_card_shape">شكل البطاقة</string>
@@ -218,6 +218,8 @@
 
     <string name="look_top_battery">البطارية</string>
     <string name="look_top_battery_help">اعرض نسبة البطارية بجانب الساعة.</string>
+    <string name="look_top_shortcuts">زرّا الإحصاءات و«سريعة»</string>
+    <string name="look_top_shortcuts_help">ضع الإحصاءات و«سريعة» في الشريط العلوي أيضًا، مع أن Start وR2 يفتحانهما على كل حال.</string>
     <string name="look_top_clock">الساعة</string>
     <string name="look_top_clock_help">نظام 12 ساعة، أو 24 ساعة، أو ما يستخدمه النظام، أو بلا ساعة أصلًا.</string>
     <string name="look_top_clock_system">النظام</string>
@@ -337,7 +339,7 @@
     <string name="look_layout_shelves_help">صفوف تمرّ عليها: تابِع اللعب، والمنصّات، والمجموعات، وتطبيقاتك. الرئيسية الكلاسيكية في Tandem.</string>
     <string name="look_layout_grid_help">كل منصّة ومجلد وتطبيق ولعبة كأيقونة مربعة على شبكة واحدة كثيفة تمرّ جانبيًا، مع شريط تطبيقات على شكل كبسولة. الشاشة الأخرى تعرض الأيقونة المحدّدة كبيرة، والزر X يبدّل الشاشتين.</string>
     <string name="look_layout_carousel_help">عرض دوّار: البطاقة المحدّدة كبيرة في المنتصف والبقية تلتفّ نحو الجانبين.</string>
-    <string name="look_layout_list_help">صفوف مدمجة بجانبها معاينة كبيرة. سريعة التصفّح، ورائعة للمكتبات الضخمة.</string>
+    <string name="look_layout_list_help">كل ألعابك في قائمة واحدة سريعة: صفِّ حسب المنصّة أو النوع أو العقد أو المفضّلة، ورتّب بـ L1 وR1، وX للبحث، والتفاصيل بجانبها.</string>
     <string name="look_layout_console_help">واجهة على طريقة أجهزة الألعاب المنزلية: صورة العنصر المحدّد تملأ الشاشة، وصف واحد من المربعات الكبيرة في الأسفل.</string>
     <string name="look_layout_orbit_help">من ابتكار Tandem: منصّاتك ومجموعاتك وتطبيقاتك تدور على حلقة متوهّجة من الكرات الزجاجية، والمحدّدة منها كبيرة في المقدّمة. وداخل الحلقة تقف أحدث ألعابها صفًّا من الأغلفة، وبجانبها بطاقة «تابِع». اليمين واليسار يديرانها، وL1 وR1 يقفزان بين المجموعات، والزر X يبدّل الشاشتين.</string>
     <string name="look_layout_spotlight_help">اللعبة أولًا: صورة اللعبة المحدّدة تملأ الشاشة، وسلسلة من الأغلفة تمتد على أحد الجانبين، وشعارها وقصتها ووقت لعبها على الجانب الآخر. الأعلى والأسفل يحرّكان السلسلة، وL1 وR1 يغيّران المنصّة أو المجموعة، والزر X يقرأ القصة كاملة.</string>

@@ -155,6 +155,8 @@ class HardcodedTextTest {
         "FocusGuard.kt",
         "Platforms.kt",
         "CocoonPlatforms.kt",
+        "PlayerChoices.kt",
+        "ui/EmulatorPicker.kt",
         "AcnhSave.kt",
         "Offline.kt",
         "GameCompanion.kt",

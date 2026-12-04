@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,6 +62,7 @@ import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.SizedPath
+import io.github.zahakj.tandem.StorageActions
 import io.github.zahakj.tandem.StorageKind
 import io.github.zahakj.tandem.StorageProbe
 import io.github.zahakj.tandem.StorageReport
@@ -133,6 +135,16 @@ object StoragePage {
     var version by mutableIntStateOf(0)
     var focused by mutableStateOf<StorageEntry?>(null)
     var menu by mutableStateOf<StorageEntry?>(null)
+    /** Where each row's icon is, so Y lifts the icon rather than the whole wide row (a thin strip once it fits). */
+    private val icons = HashMap<String, androidx.compose.ui.layout.LayoutCoordinates>()
+
+    fun iconAt(key: String, at: androidx.compose.ui.layout.LayoutCoordinates) { icons[key] = at }
+
+    /** Y (or a long press) on [e]: its options, lifted from its icon. */
+    fun openMenu(e: StorageEntry) {
+        icons[e.key]?.takeIf { it.isAttached }?.let { ActionMenu.focusAt(it, 0.32f) }
+        menu = e
+    }
 
     fun routeOf(v: StorageView) = "$ROUTE:${v.key}"
 
@@ -149,6 +161,7 @@ object StoragePage {
     val listings = HashMap<String, List<FileEntry>>()
 
     private fun turned() {
+        icons.clear()
         listSide = true
         landing = true
         turnedAt = android.os.SystemClock.uptimeMillis()
@@ -376,6 +389,30 @@ object StoragePage {
         Nav.focusTick++
     }
 
+    const val TANDEM_CACHE = "place:tandem"
+
+    /** The ROMs folder, relative to shared storage. */
+    fun romsRel(): String = StorageProbe.rel(Library.romsDir) ?: "ROMs"
+
+    /** Y › Show in its folder (a big file): that folder's listing with the file highlighted; B comes back here. */
+    fun showInFolder(rel: String) {
+        val v = StorageView.Folder(rel.substringBeforeLast('/', ""))
+        FocusMemory.remember(routeOf(v), "e:file:$rel")
+        push(v)
+    }
+
+    /** Y › Show in Files: the Files app (which browses ROMs) on the folder that holds [rel], with it highlighted. */
+    fun showInFiles(rel: String) {
+        val roms = romsRel()
+        val parts = rel.substring(roms.length).split('/').filter { it.isNotEmpty() }
+        if (parts.isEmpty()) return
+        var dir = Library.romsDir
+        FilesState.stack.clear()
+        for (p in parts.dropLast(1)) { dir = File(dir, p); FilesState.stack.add(dir) }
+        FocusMemory.remember("${Route.Tool("files").key}:${dir.path}", File(dir, parts.last()).path)
+        Nav.go(Route.Tool("files"))
+    }
+
     fun refusal(why: DeleteVerdict.Why): String = Tx.s(
         when (why) {
             DeleteVerdict.Why.StorageRoot -> R.string.system_disk_refuse_root
@@ -390,7 +427,7 @@ object StoragePage {
 
     fun button(b: Button): Boolean {
         return when (b) {
-            Button.Y -> { focused?.let { if (it.rel != null || it.cache != null) menu = it }; true }
+            Button.Y -> { focused?.let { openMenu(it) }; true }
             Button.X -> {
                 sort = FileOrder.next(sort)
                 Toasts.show(Tx.s(R.string.system_disk_sorted, sortLabel(sort)))
@@ -634,7 +671,7 @@ private fun places(ctx: Context, r: StorageReport?): List<StorageEntry> {
             open = { StoragePage.browse("$roms/downloaded_media") },
         ))
         add(StorageEntry(
-            "place:tandem", Tx.s(R.string.system_disk_tandem_cache), Tx.s(R.string.system_disk_place_tandem), null, Palette.Butter, Glyph.Refresh,
+            StoragePage.TANDEM_CACHE, Tx.s(R.string.system_disk_tandem_cache), Tx.s(R.string.system_disk_place_tandem), null, Palette.Butter, Glyph.Refresh,
             open = { StoragePage.clearTandemCache(ctx) },
         ))
     }
@@ -695,13 +732,14 @@ private fun StorageRow(e: StorageEntry, share: Float, modifier: Modifier, onClic
     FocusCard(
         modifier.fillMaxWidth().height(54.dp), glow = e.color, shape = RoundedCornerShape(16.dp), entry = true,
         onFocus = { StoragePage.onEntry(e); Selection.current = Selected.Home },
-        onLongPress = { StoragePage.focused = e; if (e.rel != null || e.cache != null) StoragePage.menu = e },
+        onLongPress = { StoragePage.focused = e; StoragePage.openMenu(e) },
         onClick = onClick,
     ) {
         Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 9.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             val g = e.game
-            if (g != null) Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g, Modifier.fillMaxSize()) }
-            else GlyphChip(e.glyph, e.color, 40.dp)
+            val icon = Modifier.onGloballyPositioned { StoragePage.iconAt(e.key, it) }
+            if (g != null) Box(icon.size(40.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g, Modifier.fillMaxSize()) }
+            else GlyphChip(e.glyph, e.color, 40.dp, icon)
             Column(Modifier.weight(1f).padding(start = 11.dp, end = 8.dp)) {
                 Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!e.detail.isNullOrBlank()) Text(e.detail, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -721,7 +759,10 @@ private fun StorageRow(e: StorageEntry, share: Float, modifier: Modifier, onClic
     }
 }
 
-/** Y on an entry: open it, sort the folder, delete it. */
+/**
+ * Y on any row: open it, show it in its folder or in Files, delete it (held A), sort the folder, measure again
+ * (StorageActions). Composed in the app root (App.kt), above the blurred screen: inside SystemScreen it blurred too.
+ */
 @Composable
 internal fun StorageMenu() {
     val ctx = LocalContext.current
@@ -737,31 +778,44 @@ internal fun StorageMenu() {
             e.rel != null -> rules?.check(e.rel, e.isDir)
             else -> null
         }
-        val actions = buildList {
-            if (e.open != null) add(MenuAction("open", Tx.s(R.string.system_disk_open), Glyph.FolderOpen, Palette.Mint) { close(); e.open.invoke() })
-            if (e.rel != null || e.cache != null) {
-                val refused = verdict as? DeleteVerdict.Refuse
-                add(MenuAction(
-                    "delete", Tx.s(if (e.game != null && !e.isDir) R.string.system_disk_delete_game else R.string.system_disk_delete_dots), Glyph.Trash, Palette.Peach,
-                    value = if (refused != null) Tx.s(R.string.system_disk_protected) else e.bytes?.let { size(it) },
-                    help = refused?.let { StoragePage.refusal(it.why) },
-                ) {
-                    close()
-                    if (refused != null) { Sounds.error(); Toasts.show(StoragePage.refusal(refused.why)) } else StoragePage.askDelete(ctx, e)
-                })
+        val acts = StorageActions.of(e.open != null, e.rel, e.isDir, e.cache != null, StoragePage.view is StorageView.Folder, StoragePage.romsRel())
+        val actions = acts.map { act ->
+            when (act) {
+                StorageActions.Act.Open -> MenuAction(
+                    "open", Tx.s(if (e.key == StoragePage.TANDEM_CACHE) R.string.system_disk_tandem_clear else R.string.system_disk_open),
+                    if (e.key == StoragePage.TANDEM_CACHE) Glyph.Broom else Glyph.FolderOpen, Palette.Mint,
+                ) { close(); e.open?.invoke() }
+                StorageActions.Act.ShowInFolder -> MenuAction("folder", Tx.s(R.string.system_disk_show_folder), Glyph.Folder, Palette.Sky) {
+                    close(); e.rel?.let { StoragePage.showInFolder(it) }
+                }
+                StorageActions.Act.ShowInFiles -> MenuAction("files", Tx.s(R.string.system_disk_show_files), Glyph.Search, Palette.Sky) {
+                    close(); e.rel?.let { StoragePage.showInFiles(it) }
+                }
+                StorageActions.Act.Delete -> {
+                    val refused = verdict as? DeleteVerdict.Refuse
+                    MenuAction(
+                        "delete", Tx.s(if (e.game != null && !e.isDir) R.string.system_disk_delete_game else R.string.system_disk_delete_dots), Glyph.Trash, Palette.Peach,
+                        value = if (refused != null) Tx.s(R.string.system_disk_protected) else e.bytes?.let { size(it) },
+                        help = refused?.let { StoragePage.refusal(it.why) },
+                    ) {
+                        close()
+                        if (refused != null) { Sounds.error(); Toasts.show(StoragePage.refusal(refused.why)) } else StoragePage.askDelete(ctx, e)
+                    }
+                }
+                StorageActions.Act.Sort -> MenuAction(
+                    "sort", Tx.s(R.string.system_disk_sort_by), Glyph.Sort, Palette.Sky, value = StoragePage.sortLabel(StoragePage.sort),
+                    step = { by -> StoragePage.sort = FileSort.entries[(StoragePage.sort.ordinal + by + FileSort.entries.size) % FileSort.entries.size] },
+                    choices = FileSort.entries.map { s -> MenuChoice(StoragePage.sortLabel(s), s == StoragePage.sort) { StoragePage.sort = s } },
+                ) { StoragePage.sort = FileOrder.next(StoragePage.sort) }
+                StorageActions.Act.Rescan -> MenuAction("rescan", Tx.s(R.string.system_disk_measure_again), Glyph.Refresh, Palette.Lavender) { close(); StoragePage.rescan++ }
             }
-            if (StoragePage.view is StorageView.Folder) add(MenuAction(
-                "sort", Tx.s(R.string.system_disk_sort_by), Glyph.Sort, Palette.Sky, value = StoragePage.sortLabel(StoragePage.sort),
-                step = { by -> StoragePage.sort = FileSort.entries[(StoragePage.sort.ordinal + by + FileSort.entries.size) % FileSort.entries.size] },
-                choices = FileSort.entries.map { s -> MenuChoice(StoragePage.sortLabel(s), s == StoragePage.sort) { StoragePage.sort = s } },
-            ) { StoragePage.sort = FileOrder.next(StoragePage.sort) })
-            add(MenuAction("rescan", Tx.s(R.string.system_disk_measure_again), Glyph.Refresh, Palette.Lavender) { close(); StoragePage.rescan++ })
         }
         MenuSpec("systemmenu:${e.key}", e.title, e.bytes?.let { size(it) } ?: e.detail, e.color, actions) {
             val g = e.game
             if (g != null) GameArt(g, Modifier.fillMaxSize())
-            else Box(Modifier.fillMaxSize().background(e.color.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(64.dp)) { GlyphIcon(e.glyph, e.color) }
+            // Opaque, so the screen behind doesn't show through the lifted icon; the glyph scales with it.
+            else Box(Modifier.fillMaxSize().background(Palette.Card).background(e.color.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                GlyphIcon(e.glyph, e.color, Modifier.fillMaxSize(0.6f))
             }
         }
     }

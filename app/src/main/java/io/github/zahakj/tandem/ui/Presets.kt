@@ -100,7 +100,7 @@ object Presets {
     ) {
         look {
             it.copy(
-                homeLayout = "shelves", gameView = "grid", folderPopup = false, fullscreenFolders = false, swapScreens = false,
+                homeLayout = "shelves", gameViews = mapOf("shelves" to "grid"), folderPopup = false, fullscreenFolders = false, swapScreens = false,
                 dockStyle = "bar", nowPlaying = true, homeSections = Look().homeSections,
             )
         }
@@ -143,7 +143,7 @@ object Presets {
     ) {
         look {
             it.copy(
-                homeLayout = "orbit", orbitGroups = "all", orbitContinue = true, gameView = "grid", folderPopup = false,
+                homeLayout = "orbit", orbitGroups = "all", orbitContinue = true, gameViews = emptyMap(), folderPopup = false,
                 fullscreenFolders = false, xButton = if (it.xButton == "search") "swap-grid" else it.xButton,
             )
         }
@@ -161,7 +161,7 @@ object Presets {
     ) {
         look {
             it.copy(
-                homeLayout = "list", gameView = "list", motion = AnimationStyle.Minimal.id, highlight = HighlightStyle.Outline.id,
+                homeLayout = "list", gameViews = emptyMap(), motion = AnimationStyle.Minimal.id, highlight = HighlightStyle.Outline.id,
                 music = false, splash = false, cornerHints = false, dockStyle = "minimal", dockAutoHide = true,
             )
         }

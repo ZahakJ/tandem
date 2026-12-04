@@ -152,4 +152,35 @@
     <string name="whatsnew_0120_icon_title">Pip 的大头照</string>
     <string name="whatsnew_0120_icon_body">Tandem 换了新图标：Pip 的脸部特写。启动器把图标裁成什么形状都合适，打开主题图标后还会换上主题的颜色。</string>
     <string name="whatsnew_0120_icon_short">新图标</string>
+
+    <!-- 0.13 -->
+    <string name="whatsnew_0130_tagline">让每款游戏都闪亮登场</string>
+
+    <string name="whatsnew_0130_covers_title">每个位置，都有最合适的封面</string>
+    <string name="whatsnew_0130_covers_body">网格、轮播、聚光灯、书架还是 Y 菜单卡片，每个位置都会显示这款游戏最适合它的图片，裁切填满，绝不拉伸到模糊。小图会完整地摆在它自己的模糊背景上。不再额外画上游戏盒的色条，Switch 2 的盒子扫描图也会铺满卡片。</string>
+    <string name="whatsnew_0130_covers_short">封面</string>
+
+    <string name="whatsnew_0130_console_title">主机风焕然一新</string>
+    <string name="whatsnew_0130_console_body">顶部是标签页：继续游玩、平台、合集，按 L1、R1 切换。选中的游戏大大地显示在主视觉图上，附带资料和简介，每个标签页一行。在平台上按 A，主机风就变成这个平台的专属世界：它的颜色、它的图片、它自己的标签页。按 B 返回。</string>
+    <string name="whatsnew_0130_console_short">主机风</string>
+
+    <string name="whatsnew_0130_carousel_title">轮播变成了电影院</string>
+    <string name="whatsnew_0130_carousel_body">一次只看一款游戏：图片铺满屏幕，游戏盒立在中央。按 L1、R1 换到下一卷胶片（最近玩过、全部游戏、每个平台、每个合集），按 X 把盒子转过来看背面：简介、资料、截图和游玩统计。</string>
+    <string name="whatsnew_0130_carousel_short">轮播</string>
+
+    <string name="whatsnew_0130_library_title">游戏库取代了列表</string>
+    <string name="whatsnew_0130_library_body">所有游戏排进一张紧凑的列表，可以按平台、类型、年代、评分、状态、玩过和收藏来筛选。L1、R1 换排序，L2、R2 按字母跳转，X 在当前显示的游戏里查找。旁边是选中游戏的图片、资料、简介和游玩统计。</string>
+    <string name="whatsnew_0130_library_short">游戏库</string>
+
+    <string name="whatsnew_0130_spotlight_title">聚光灯与舞台</string>
+    <string name="whatsnew_0130_spotlight_body">聚光灯的侧栏换上了大封面，名字完整显示；标志、标签、简介、资料和游玩统计直接叠在游戏图片上。在舞台上，按 X 查找本页的游戏：输入几个字母，按 A 就跳到它在那一行的位置。</string>
+    <string name="whatsnew_0130_spotlight_short">聚光灯与舞台</string>
+
+    <string name="whatsnew_0130_shortcut_title">任意按键打开监控</string>
+    <string name="whatsnew_0130_shortcut_body">设置 › 双屏 › Tandem 监控 › 打开监控的按键：可以用 Thor 的中间键，也可以通过“选一个按键…”挑任意按键，短按、双击或长按都行。双击时，第一下照常传给游戏。像 Retroid Pocket 这样没有中间键的掌机，现在也能打开它了。</string>
+    <string name="whatsnew_0130_shortcut_short">监控按键</string>
+
+    <string name="whatsnew_0130_calm_title">更淡定的监控</string>
+    <string name="whatsnew_0130_calm_body">目标就是游戏自己的节奏：60 帧的游戏掉到 25，就显示“25 / 60，掉帧”。Pip 很少换表情，只有原因持续存在才会变：心情要保持 4 秒才算数，表情至少停留 9 秒。帧率小标签现在就在下屏自己的顶栏里，紧挨着电池，不再浮在一个窗口上。</string>
+    <string name="whatsnew_0130_calm_short">淡定监控</string>
 </resources>

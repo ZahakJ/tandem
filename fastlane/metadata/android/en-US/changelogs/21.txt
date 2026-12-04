@@ -1,0 +1,7 @@
+- Covers: one rule in every view, the game's best picture cropped to fill.
+- Home layouts redrawn: Console tabs and system worlds, Carousel's cinema, Library (was List), Spotlight, Stage's Find on X.
+- Tandem Monitor opens with any button: press, double press or hold.
+- A calmer Monitor: the game's own target, Pip's face changes seldom.
+- A picker for each screen's background; an emulator picker.
+- Fix: a game keeps the top screen after Tandem restarts.
+- Switch 2 games found by the scrapers.

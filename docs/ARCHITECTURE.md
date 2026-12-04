@@ -197,11 +197,42 @@ keeps. UI: `ui/ScrapeScreen.kt`, `ui/ArtSetup.kt`, `ui/GameEditor.kt`. See [SCRA
   or `Ambient.awaitAwake`; a looping picture uses `rememberIdleLoop`, not `rememberInfiniteTransition`), `ui/QuietSemantics.kt` (no accessibility tree for services that can't read it),
   `ui/Perf.kt` (frame timing overlay, logcat tag `TandemJank`).
 
+### Covers
+
+One rule for a game's cover, on every system and in every view; new views draw `GameArt` / `GameBoxArt` /
+`GameCover` and never pick or decorate a cover themselves.
+
+- A cover fills its block edge to edge with the game's real art. Tandem draws nothing round it: no case, band,
+  logo or title (a real box scan keeps what is printed on it). Only a game with no picture at all shows its title.
+- `PlatformLibrary.coverPictures` lists every candidate with its source (`data/CoverRule.kt`, `CoverSource`): a
+  box the player picked, real box scans (`box2dfront`, `boxart`), box art (`icon`, `covers`), key art (hero, fan
+  art, title screens, screenshots). Logos, spines and videos are never covers. A box-front picture shaped nothing
+  like the system's box (a square store icon saved as a Switch front) counts as box art, not a scan.
+- `CoverRule.choose` picks per block (its shape and size in px): the source's weight (scan > box > key; the
+  player's own pick leads), how much a crop to the block keeps (each source has a floor: a 3 : 1 banner never goes
+  in a portrait card), and sharpness (free up to 1.5×, then falling steeply; near ties go to the bigger copy). So a
+  portrait card takes the box scan or a 600 × 900 grid, a square tile the square icon, a wide card key art.
+- Crop focus: a box cut down in height keeps its top (band, title), a squarish one its upper middle; key art is
+  cropped round its busiest part (`ArtPick.cropAlignment`). Decoded with Coil's FILL scale at the block's size.
+- When even the best would be blown up past 2× (only a tiny picture), it is shown whole, at most 1.5×, over a blur
+  of itself.
+- `ui/GameCover.kt` (`GameCover`, `CoverArts`: candidate sizes read from headers, the whole library in one
+  background pass). Tests: `CoverRuleTest` (every system's art at every view's block). Visual check:
+  `--tests '*CoverGridShot*' -Ptandem.shots` (systems × views, one sheet per kind of art) before and after a change.
+- Every cover lies on an opaque ground in its system's colour (`coverGround`), so a see-through picture never shows the
+  wallpaper. A row or rail takes one shape for all its covers (`SpotlightSteps.groupShape`, `Grid.rowCard`): a row of
+  Switch and Switch 2 games stands at the real case's shape (`Packaging.frontRatio`), a mixed one is even. The Shelf
+  draws each case at its shape and system marks on spines only.
+
 ## Screens and features
 
 - `ui/Screens.kt`: home, system and folder grids, collections, genres. `ui/Cards.kt`: `GameArt`, `GameCard`,
   `GroupCard`, `SystemCard`, `ShrinkText`.
-- `ui/Layouts.kt`: carousel, list and console homes, games views, `DockBar`, folder popups. `ui/LayoutPrefs.kt`:
+- `ui/Layouts.kt`: the home entries, the Console home (tabs per section, a focal game, one row per tab), the
+  coverflow, `DockBar`; `ui/ConsoleWorld.kt` (a system's world on the Console), `ui/CarouselHome.kt` (Carousel's
+  reels of games and the back of the box), `ui/LibraryHome.kt` (Library: filters, orders, Find, the details pane);
+  games views, `DockBar`, folder popups. How every home layout is designed (hierarchy, spacing, covers on wallpaper,
+  L1 / R1): [LAYOUTS.md](LAYOUTS.md). `ui/LayoutPrefs.kt`:
   grid sizes and card shapes.
 - Orbit, Tandem's own home: `ui/OrbitLayout.kt` (pure geometry: orbs along the arc for a spin offset, wrap-around,
   hit tests, flick settling, L1/R1 group jumps, the spotlight's fan; tested in `OrbitLayoutTest`) and `ui/Orbit.kt`
@@ -265,11 +296,13 @@ keeps. UI: `ui/ScrapeScreen.kt`, `ui/ArtSetup.kt`, `ui/GameEditor.kt`. See [SCRA
 - Tandem Monitor (`monitor/`, docs/guide/monitor.md): `FrameMath.kt` (SurfaceFlinger `--latency` dumps into `FrameLine`,
   frame-time stats, cadence and judder), `SysMath.kt` (one `grep -H` batch into CPU, GPU, thermal zones, power, memory,
   PSI, process ticks, Peanuts+' `ctl/frames.json`, layer and focused-app picking) and `Verdict.kt` (the one-line
-  verdict), all pure and tested; `MiddleButton.kt` (AYN's middle-button broadcast, presses, learning its key; tested).
+  verdict), all pure and tested; `MiddleButton.kt` (AYN's middle-button broadcast, presses, learning its key; tested); `Shortcut.kt` (what opens the monitor: the
+  device's button, a picked key and its gesture, `GestureKeys` deciding per key event what to keep, the device kind,
+  the Retroid suggestion, `KeyCapture` for Pick a button…; tested).
   `Sampler.kt` samples on its own thread through one persistent Shizuku `sh` (`PersistentShell`) only while a monitor
   shows. `MonitorService.kt` is the monitor's own process (`:monitor`): an overlay window on the bottom screen, the
   middle-button receiver, a crash file; `MonitorLink.kt` is Tandem's side (a binding that keeps it up, commands, the
-  shown state the companion goes black under, and the accessibility service's middle-key handling). Settings live in
+  shown state the companion goes black under, and the accessibility service's middle-key and picked-key handling). Settings live in
   `files/monitor/prefs.json` (`MonitorPrefs.kt`). UI: `ui/MonitorPanel.kt`, `ui/SystemMonitor.kt` (System's Monitor
   tab, the companion's fallback face), `ui/MonitorSettingsRows.kt`.
 - Notes: Markdown files in `ROMs/notes/<notebook>/` (`data/Notes.kt`: layout, per-game notebooks by their `.game`
@@ -317,7 +350,13 @@ keeps. UI: `ui/ScrapeScreen.kt`, `ui/ArtSetup.kt`, `ui/GameEditor.kt`. See [SCRA
   on the second display and Tandem is the default Home. It is `singleTop` (Android refuses `singleTask` for a
   secondary home), not focusable and out of Recents. It shows the app in front or Pip over a still wallpaper, and
   dims after a minute. Android's own launcher opens only when the user picks it (`openStockHome`,
-  `openStockBottom`).
+  `openStockBottom`). When lmkd kills Tandem mid-game, Android restarts this activity and hands it its Home intent
+  again before the first resume: that replayed intent is ignored, and a bottom home that came up on its own moves
+  the top screen's task back to the front by id, so the game stays on top instead of being paused and killed.
+- `GameKeepAlive.kt`: an exported, inert service (no data, no work, no permission). A game process binds
+  `io.github.zahakj.tandem/.GameKeepAlive` with `BIND_AUTO_CREATE | BIND_IMPORTANT` (Peanuts Native+ does), so Tandem
+  shares the game's oom_adj and lmkd doesn't kill it under memory pressure while the game runs. Binding it only keeps
+  Tandem alive.
 - `TandemDream.kt`: Tandem as Android's screensaver. On the Thor, controller input goes to the presentation of the
   app behind a dream, so the dream shows its own `Presentation` on the second display (`DreamBottom`) that wakes
   on any input, and every Tandem window checks `Dreaming.onKey` / `onMotion` first. `WakeGate` (`DreamWake.kt`)

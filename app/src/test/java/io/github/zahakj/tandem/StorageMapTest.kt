@@ -133,4 +133,28 @@ class StorageMapTest {
         assertEquals(DeleteVerdict.Warn(DeleteVerdict.Why.AppCache), del.check("Android/data/org.dolphinemu.dolphinemu/files/Cache", true))
         assertEquals(DeleteVerdict.Refuse(DeleteVerdict.Why.AndroidFolder), del.check("Android/data/com.retroarch/files/shaders", true))
     }
+
+    @Test fun everyRowHasActions() {
+        val a = StorageActions.Act.entries
+        val (open, folder, files, delete, sort, rescan) = listOf(a[0], a[1], a[2], a[3], a[4], a[5])
+        // A Vita installer in Download, listed in its folder: delete it, sort, measure again.
+        assertEquals(listOf(delete, sort, rescan), StorageActions.of(false, "Download/Persona 4 Golden.pkg", false, false, true, "ROMs"))
+        // The same file among the largest: show where it is too.
+        assertEquals(listOf(folder, delete, rescan), StorageActions.of(false, "Download/Persona 4 Golden.pkg", false, false, false, "ROMs"))
+        // A big file inside ROMs: Files can show it as well.
+        assertEquals(listOf(folder, files, delete, rescan), StorageActions.of(false, "ROMs/psvita/Gravity Rush.vpk", false, false, false, "ROMs"))
+        // A folder in a listing.
+        assertEquals(listOf(open, files, delete, sort, rescan), StorageActions.of(true, "ROMs/psvita", true, false, true, "roms"))
+        // A shader cache: delete (with its warning) and measure again; Files can't reach app data.
+        assertEquals(listOf(delete, rescan), StorageActions.of(false, "Android/data/x/files/shader", true, true, false, "ROMs"))
+        // Places that aren't one folder (Largest files, Tandem's cache) and the ROMs place itself.
+        assertEquals(listOf(open, rescan), StorageActions.of(true, null, false, false, false, "ROMs"))
+        assertEquals(listOf(open, delete, rescan), StorageActions.of(true, "ROMs", true, false, false, "ROMs"))
+        // Never empty: Y always has something to highlight.
+        for (opens in listOf(true, false)) for (rel in listOf(null, "", "a", "a/b")) for (dir in listOf(true, false)) for (cache in listOf(true, false)) for (inFolder in listOf(true, false)) {
+            assertTrue(StorageActions.of(opens, rel, dir, cache, inFolder, null).isNotEmpty())
+        }
+    }
+
+    private operator fun <T> List<T>.component6() = this[5]
 }

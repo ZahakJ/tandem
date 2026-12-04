@@ -140,7 +140,7 @@ object GameCompanion {
             title = game.title,
             system = game.platform.shortName,
             systemId = game.platform.id,
-            hero = (lib?.hero(game) ?: lib?.screenshot(game))?.path,
+            hero = (lib?.pinned(game, bottom = true) ?: lib?.hero(game) ?: lib?.screenshot(game))?.path,
             box = lib?.box(game)?.path,
             logo = lib?.logo(game)?.path,
             mode = mode,
@@ -156,8 +156,6 @@ object GameCompanion {
         CompanionRestore.save(ctx, info.takeUnless { Privacy.isHidden(game) })
         launchedHere = true
         open(ctx, info, display.displayId)
-        // The small frame-rate pill over it, when the player wants one (Settings › Tandem Monitor).
-        io.github.zahakj.tandem.monitor.MonitorLink.pill(ctx, true, display.displayId, info.pkg)
     }
 
     /** Starts [CompanionActivity] for [info] on display [displayId]. Without focus: the game keeps the controller. */
@@ -183,7 +181,6 @@ object GameCompanion {
             if (android.os.SystemClock.elapsedRealtime() < keptUntil) return@postDelayed
             current?.get()?.let { if (!it.isFinishing) it.finishQuietly() }
             current = null
-            app?.let { io.github.zahakj.tandem.monitor.MonitorLink.pill(it, false) }
             app?.let {
                 removeLeftover(it)
                 // Nothing to bring back after a restart any more.

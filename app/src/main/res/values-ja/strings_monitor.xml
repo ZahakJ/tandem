@@ -14,6 +14,11 @@
     <string name="monitor_hz">%1$d Hz</string>
     <string name="monitor_mini_game">ゲーム fps</string>
     <string name="monitor_mini_display">fps</string>
+    <string name="monitor_fg">FG</string>
+    <string name="monitor_fg_generated">+%1$s 生成</string>
+    <string name="monitor_fg_shown">フレーム生成込みで %1$s 表示</string>
+    <string name="monitor_counted_fg">ゲームが本当に描いたフレームだけ（生成分は除外）</string>
+    <string name="monitor_fg_graph">表示フレーム（生成分も含む）</string>
 
     <string name="monitor_verdict">診断</string>
     <string name="monitor_v_no_access">Shizuku がオフなので、フレームを計れません</string>
@@ -81,14 +86,14 @@
     <string name="monitor_explain_pacing">枚数と同じくらい、間隔のそろい方が大事です。ジャダーはフレーム時間のばらつき。ピーチ色の棒は、ほかと違う回数だけ画面に残ったフレームです。</string>
     <string name="monitor_explain_verdict">測った値から、何がゲームの足を引っ張っているか：まず熱、次にメモリ、GPU、CPU、最後にペースの乱れ。</string>
 
-    <string name="monitor_sub_help">中央ボタン、モニターの大きさとカード</string>
+    <string name="monitor_sub_help">開くボタン、大きさとカード</string>
     <string name="monitor_middle">中央ボタン</string>
     <string name="monitor_middle_help">Thor の中央ボタンで開くもの。Tandem のパネルは下の画面で何よりも上に表示されます。フレームレート、パフォーマンス、ファン、明るさ、音量がすぐそこに、本体のほかの設定はひとつ先に。もう一度押すと閉じ、長押しで下の画面を消します。root 化した Thor では、Tandem がボタンを持っている間 AYN のパネルを止めるので、一度も表示されません。ここで選び直すか、Tandem のパネルが応答しなくなればすぐに戻ります。</string>
     <string name="monitor_middle_monitor">Tandem のパネル</string>
     <string name="monitor_middle_ayn">AYN のパネル</string>
     <string name="monitor_middle_split">押す：Tandem、長押し：AYN</string>
     <string name="monitor_size">プレイ中のフレームレート</string>
-    <string name="monitor_size_help">ゲーム中、下の画面の上に半透明の小さなフレームレート表示を出します。中央ボタンでモニター全体が開きます。</string>
+    <string name="monitor_size_help">ゲーム中、下の画面のバッテリーの横（またはゲームのタグの並び）にフレームレートを出します。タップでモニター全体が開きます。</string>
     <string name="monitor_show_graph">フレーム時間のグラフ</string>
     <string name="monitor_show_gpu">GPU カード</string>
     <string name="monitor_show_cpu">CPU カード</string>
@@ -156,4 +161,36 @@
     <string name="monitor_hub_perf_high">高</string>
     <string name="monitor_note_channel">Tandem モニター</string>
     <string name="monitor_note_text">中央ボタンの準備ができています</string>
+
+    <string name="monitor_note_text_key">選んだボタンの準備ができています</string>
+    <string name="monitor_process_down_key">モニターはまだ起きていません：ボタンを押せば起きます</string>
+
+    <string name="monitor_open_with">モニターを開くボタン</string>
+    <string name="monitor_open_with_help">ゲーム中でも、どんな画面の上にでも Tandem モニターを開く方法です。Thor なら中央ボタン。ほかの携帯機では好きなボタンを選んで、押す・2回押す・長押しのどれかで開けます。オフにすると、Tandem の中からしか開きません。</string>
+    <string name="monitor_open_device">中央ボタン</string>
+    <string name="monitor_open_key">選んだボタン</string>
+    <string name="monitor_open_pick">ボタンを選ぶ…</string>
+    <string name="monitor_key">ボタン</string>
+    <string name="monitor_key_help">モニターを開くボタンです。いつでも変えられます：ここでAを押してから、新しいボタンを押してください。</string>
+    <string name="monitor_key_none">まだありません</string>
+    <string name="monitor_key_no_access">%1$s · アクセスをオンに</string>
+    <string name="monitor_key_pick">選ぶ</string>
+    <string name="monitor_key_code">キー %1$s</string>
+    <string name="monitor_key_back">戻る</string>
+    <string name="monitor_key_menu">メニュー</string>
+    <string name="monitor_key_volume_up">音量アップ</string>
+    <string name="monitor_key_volume_down">音量ダウン</string>
+    <string name="monitor_gesture">押し方</string>
+    <string name="monitor_gesture_help">押す：ボタンはモニター専用になり、ゲームには届きません。2回押す：1回目はいつもどおりすぐゲームに届き、すばやく2回目を押すとモニターが開きます（ゲームに届くのは普通の1回押しだけ）。長押し：押した分はゲームに届き、少し押し続けるとモニターが開きます。</string>
+    <string name="monitor_gesture_press">押す</string>
+    <string name="monitor_gesture_double">2回押す</string>
+    <string name="monitor_gesture_hold">長押し</string>
+    <string name="monitor_access_help">ゲーム中にボタンを見られるのは、ユーザー補助サービスだけです。Tandem のサービス（Android のユーザー補助設定の「Tandem: Controller Home button」。Aで開きます）が見るのはキー入力だけで、画面や入力した文字は一切見ません。受け取るのは選んだボタンの押し方だけで、ほかの入力はすべてそのまま通します。オフのままだと、ボタンでモニターを開けません。</string>
+    <string name="monitor_preset_value">左下ボタンを2回押す</string>
+    <string name="monitor_preset_help">Retroid は左下のボタンを2回押すと、自前のオーバーレイが開きます。Tandem モニターも同じ押し方にしましょう。1回押しはこれまでどおりに働きます。</string>
+    <string name="monitor_open_key_summary">%1$s · %2$s</string>
+    <string name="monitor_pick_title">ボタンを押してください</string>
+    <string name="monitor_pick_detail">次に押したボタンで Tandem モニターが開くようになります。ゲームで使わないボタンを選ぶか、あとで「2回押す」か「長押し」にすれば、普通に押した分はゲームに届きます。</string>
+    <string name="monitor_pick_cancel">キャンセル</string>
+    <string name="monitor_pick_done">%1$s でモニターが開くようになりました</string>
 </resources>

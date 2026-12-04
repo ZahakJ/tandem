@@ -453,7 +453,7 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
             val look = Store.settings.look
             val r = Nav.route
             if (r is Route.System || r is Route.Collection) add(
-                MenuAction("gameview", Tx.s(R.string.look_games_view), Glyph.Grid, Palette.Butter, value = GameViews.firstOrNull { it.first == look.gameView }?.second) {
+                MenuAction("gameview", Tx.s(R.string.look_games_view), Glyph.Grid, Palette.Butter, value = GameViews.firstOrNull { it.first == look.openView }?.second) {
                     StartMenu.go { LayoutSwitch.show(LayoutSwitch.Kind.Games) }
                 },
             ) else add(
@@ -563,7 +563,7 @@ private fun hiddenGlyph(item: HiddenItem): Glyph = when (item) {
 private fun hiddenArt(item: HiddenItem): (@Composable () -> Unit)? = when {
     item is HiddenItem.GameItem -> ({
         val box = remember(item.game.key) { Libraries.of(item.game)?.box(item.game) }
-        if (box != null) AsyncImage(box, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (box != null) GameCover(item.game, 40.dp)
         else Box(Modifier.size(20.dp)) { GlyphIcon(Glyph.Gamepad, Palette.Lavender) }
     })
     item is HiddenItem.Folder && item.isSystem && item.lib != null -> ({ SystemIcon(item.lib.platform, 32.dp) })

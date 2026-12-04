@@ -56,4 +56,42 @@ class ArtFitTest {
         assertFalse(ArtFit.coverZoom(1920, 1080, bottomW, bottomH) > ArtFit.SOFT)
         assertEquals(0f, ArtFit.score(key, 0, 0, bottomW, bottomH, strict = true))
     }
+
+    // What a person would pick, from what the owner saw on the Thor: a big hero for Star Fox and Octopath Traveler II
+    // (cropped, but sharp and real key art), a screenshot that fills the screen for Splatoon Raiders (whose only hero
+    // was a small banner that showed as a thin band).
+    private fun pick(vararg c: Triple<Float, Int, Int>, strict: Boolean = true) =
+        ArtFit.best(c.toList(), if (strict) bottomW else topW, if (strict) bottomH else topH, strict)
+
+    @Test fun aBigHeroBeatsAFittingScreenshotOrTitleScreen() {
+        val hero = Triple(key, 2560, 827)
+        assertEquals(2, pick(Triple(title, 1920, 1080), Triple(play, 1920, 1080), hero, Triple(box, 1024, 1024)))
+        assertEquals(0, pick(hero, Triple(title, 1280, 720), Triple(play, 1280, 720)))
+    }
+
+    @Test fun aSmallBannerLosesToArtThatFillsTheBottomScreen() {
+        val banner = Triple(key, 1920, 620)
+        assertEquals(1, pick(banner, Triple(play, 1920, 1080)))
+        assertEquals(1, pick(banner, Triple(title, 1280, 720)))
+        // Fitting 16:9 key art at a high resolution, over the banner of the same kind.
+        assertEquals(1, pick(banner, Triple(key, 1920, 1080)))
+        // The banner is still the pick when all else is a tiny screenshot.
+        assertEquals(0, pick(banner, Triple(play, 256, 224)))
+    }
+
+    @Test fun neverASmallPictureWhenABigOneOfTheSameKindIsThere() {
+        assertEquals(1, pick(Triple(key, 1280, 413), Triple(key, 2560, 827)))
+        assertEquals(0, pick(Triple(key, 2560, 827), Triple(key, 1280, 413)))
+        assertEquals(1, pick(Triple(play, 640, 480), Triple(play, 1920, 1080)))
+        assertEquals(1, pick(Triple(title, 960, 720), Triple(title, 1920, 1080)))
+        assertEquals(1, pick(Triple(box, 512, 512), Triple(box, 1024, 1024)))
+        // On the top screen too.
+        assertEquals(1, pick(Triple(key, 1920, 620), Triple(key, 2560, 827), strict = false))
+        assertEquals(1, pick(Triple(play, 640, 480), Triple(play, 1920, 1080), strict = false))
+    }
+
+    @Test fun nothingReadableIsNoPick() {
+        assertEquals(-1, pick(Triple(key, 0, 0)))
+        assertEquals(-1, pick())
+    }
 }

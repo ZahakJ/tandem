@@ -6,16 +6,17 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 
 | File | Screen | What it shows |
 | --- | --- | --- |
-| `spotlight.webp` | Top | The Spotlight home on a PC game (hero) |
+| `spotlight.webp` | Top | The Spotlight home on The Legend of Zelda: Ocarina of Time (hero; also `guide/spotlight-layout.webp`) |
 | `spotlight-bottom.webp` | Bottom | The same moment: the game's art with its details (hero) |
-| `spotlight-odyssey.webp` | Top | Spotlight on a Switch game |
-| `spotlight-expedition.webp` | Top | Spotlight on a streamed PC game |
+| `spotlight-switch.webp` | Top | Spotlight on a Switch game, two screenshots by the logo |
+| `spotlight-3ds.webp` | Top | Spotlight on a 3DS game, square covers in the rail |
+| `demo.mp4`, `demo.webp` | Top | A 40-second tour of the home layouts: Console and a system's world, Carousel, Library, Spotlight, Stage (site hero video; animated WebP for the README) |
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
 | `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front |
 | `icon-grid.webp` | Top | The Icon grid home with widgets |
-| `shelf.webp` | Top | The DS folder in Shelf view |
+| `shelf.webp` | Top | The DS folder in Shelf view (also `guide/top-bar.webp`) |
 | `case.webp` | Top | The DS folder in Case view |
-| `carousel.webp` | Top | The Switch folder in Carousel view |
+| `carousel.webp` | Top | The Switch folder in Carousel view, box scans filling their cards |
 | `stats.webp` | Top | Play stats, overview tab |
 | `home-top.webp` | Top | Home, icon grid layout, Nintendo 3DS highlighted (getting-started guide) |
 | `home-bottom-system.webp` | Bottom | The same moment: the 3DS with its game count and play time (getting-started guide) |
@@ -55,13 +56,24 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/system-memory.webp` | Top | System, the Memory tab (a render from `app/src/shots`, SystemShot) |
 | `guide/system-storage.webp` | Top | System, the Storage tab (SystemShot render) |
 | `guide/system-monitor.webp` | Top | System, the Monitor tab on demo numbers: Show on the bottom screen, Frame rate while playing, the middle button on Tandem's panel, "The monitor has never crashed" (a render from `app/src/shots`, MonitorShot) |
+| `guide/system-monitor-bottom.webp` | Bottom | System's Monitor tab, the bottom screen: memory, the apps holding the most and storage, live, each on a readable card over a bright striped wallpaper (a render from `app/src/shots`, SystemShot) |
 | `guide/monitor-bottom.webp` | Bottom | The middle button's panel during a made-up game: cover and title, Live and Cool, Pip, fps against its target (Behind), the frame-time graph, the verdict, eight cards, the Refresh rate, Performance and Fan chips, the bar (a render from `app/src/shots`, MonitorHubShot) |
 | `guide/monitor-controls.webp` | Bottom | The panel's Controls page: toggles, brightness and volume per screen, Buttons go to, Controller style (MonitorHubShot render) |
-| `guide/fps-pill.webp` | Bottom | Frame rate while playing: the fps pill, cropped to the bottom screen's top (MonitorHubShot render) |
+| `guide/console.webp` | Top | The Console home on Continue: tabs, the focal game over its art, the row, every tile one size |
+| `guide/console-world.webp` | Top | The Nintendo 3DS's world on the Console: its name, own tabs and row |
+| `guide/carousel.webp` | Top | Carousel, the cinema: one box in the middle of the Recent reel, the reels above |
+| `guide/carousel-back.webp` | Top | Carousel with the box turned round to its back |
+| `guide/library.webp` | Top | Library in Recently played order: filters, the list with when each was played, the pane |
+| `guide/spotlight-layout.webp` | Top | Spotlight: big rail cover with its whole name, the words on the art |
+| `guide/stage.webp` | Top | Stage on the 3DS page after Find landed on a game |
+| `guide/stage-find.webp` | Top | X on Stage: Find in Nintendo 3DS with "mar" typed |
+| `guide/monitor-shortcut.webp` | Top | Settings › Two screens › Tandem Monitor on a Retroid Pocket: Open the Monitor with (Your button), Button (Select, access still to switch on), Gesture (Double press) (a render from `app/src/shots`, MonitorShortcutShot) |
+| `guide/fps-pill.webp` | Bottom | Frame rate while playing: the game's art on the companion with the fps tag beside its pills (CompanionFpsShot render) |
 | `guide/monitor-peanuts-ar.webp` | Bottom | The same panel in Arabic, the game's own fps from Peanuts Native (MonitorHubShot render) |
 | `guide/wifi-list.webp` | Top | Hold A on Wi-Fi: the radar, the network you're on as a card, the search field and Sort & filter, one row per network, strongest first (a render from `app/src/shots`, RadiosShot, flattened onto the panel colour) |
 | `guide/bluetooth-list.webp` | Top | Hold A on Bluetooth: the counts, the search field and Sort & filter, connected then paired devices, a controller's battery (RadiosShot render, flattened onto the panel colour) |
-| `guide/top-bar.webp` | Top | The top bar with Stats highlighted |
+| `guide/top-bar.webp` | Top | The top bar over the DS shelf: the view chip, status and clock (no Stats or Quick chips, their default) |
+| `guide/monitor-open-with.webp` | Top | Open the Monitor with on the Thor: Middle button, Pick a button…, Off |
 | `guide/systems-emulators.webp` | Top | A system in Systems and emulators |
 | `guide/game-details-bottom.webp` | Bottom | A highlighted game's details |
 | `guide/peanuts-native-badge.webp` | Bottom | A natively built Switch game, ⚡ Native |

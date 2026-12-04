@@ -127,15 +127,18 @@ fun SystemScreen() {
             }
         }
     }
-    StorageMenu()
 }
 
 @Composable
 private fun SystemHeader(app: BuiltInApp) {
     Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp))) { TandemIconTile(app.icon, app.color) }
-        Spacer(Modifier.width(10.dp))
-        Text(app.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // The icon and name on one soft pill, so the name reads on any wallpaper (Legible.kt).
+        val l = legible()
+        Row(Modifier.background(l.surface, RoundedCornerShape(50)).padding(start = 4.dp, end = 14.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(50))) { TandemIconTile(app.icon, app.color) }
+            Spacer(Modifier.width(10.dp))
+            Text(app.title, style = MaterialTheme.typography.titleLarge, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         Spacer(Modifier.width(16.dp))
         val tabs = listOf(
             Triple(SystemUi.MEMORY, Tx.s(R.string.system_tab_memory), Glyph.Memory),
@@ -162,9 +165,7 @@ private fun SystemHeader(app: BuiltInApp) {
             }
         }
         Spacer(Modifier.weight(1f))
-        ButtonHint("L1", "", Palette.Muted)
-        Spacer(Modifier.width(6.dp))
-        ButtonHint("R1", Tx.s(R.string.system_hint_tabs), Palette.Muted)
+        TabSwitchHint(Tx.s(R.string.system_hint_tabs))
     }
 }
 
@@ -247,7 +248,12 @@ internal fun LegendLine(p: Part, total: Long, modifier: Modifier = Modifier) {
 fun SystemBottomView() {
     AnimatedContent(SystemUi.tab, label = "system-bottom", transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(160)) }) { t ->
         Box(Modifier.fillMaxSize().clearOfNowPlaying().clearOfScrapeCard().padding(18.dp)) {
-            when (t) { SystemUi.MEMORY -> MemoryBottom(); SystemUi.STORAGE -> StorageBottom(); else -> MonitorBottom() }
+            when (t) {
+                // On one card that reads on any wallpaper (Legible.kt); the Monitor tab's glance brings its own cards.
+                SystemUi.MEMORY -> LegibleSurface(Modifier.fillMaxSize(), RoundedCornerShape(22.dp), padding = 14.dp) { MemoryBottom() }
+                SystemUi.STORAGE -> LegibleSurface(Modifier.fillMaxSize(), RoundedCornerShape(22.dp), padding = 14.dp) { StorageBottom() }
+                else -> MonitorBottom()
+            }
         }
     }
 }

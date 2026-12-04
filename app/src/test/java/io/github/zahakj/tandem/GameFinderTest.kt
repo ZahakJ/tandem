@@ -322,6 +322,21 @@ class GameFinderTest {
         assertEquals("04001234ABCD0000", g.titleId)
     }
 
+    @Test fun aPackageWithoutABuildFolderTakesItsHeadersId() {
+        file("ROMs/switch/Sky Relay/Sky Relay.nup")
+        file("ROMs/switch/LANTERN ROAD/LANTERN ROAD.nup")
+        val headers = mapOf("Sky Relay.nup" to "0400AA0011220000", "LANTERN ROAD.nup" to "0100FFFF55550000")
+        val own = GameFinder(platforms, readId = { headers[it.name] }) { d ->
+            val all = d.listFiles().orEmpty().sortedBy { it.name }
+            ScanCache.Listing(d.lastModified(), all.filter { it.isFile }.map { it.name }, all.filter { it.isDirectory }.map { it.name })
+        }
+        val games = own.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch").associateBy { it.stem }
+        assertEquals("0400AA0011220000", games.getValue("Sky Relay").titleId)
+        assertEquals("0100FFFF55550000", games.getValue("LANTERN ROAD").titleId)
+        assertTrue(NupFiles.switch2(games.getValue("Sky Relay").titleId))
+        assertFalse(NupFiles.switch2(games.getValue("LANTERN ROAD").titleId))
+    }
+
     @Test fun aPackageIsTheTwinOfADumpInAnotherRoot() {
         val sw = platforms.single { it.id == "switch" }
         val dump = Game(sw, File("/a/switch/Moss Valley.nsp"), "Moss Valley", null)

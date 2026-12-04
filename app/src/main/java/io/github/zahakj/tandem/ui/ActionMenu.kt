@@ -211,7 +211,13 @@ object ActionMenu {
     }
 }
 
-/** For screen content behind Y menus: blurs it (Android 12+) while a menu is open. */
+/**
+ * True inside what [menuBackdrop] blurs (the screens in App.kt, popups that blur behind menus). A Y menu composed
+ * there blurs along with it: the dim shows and the menu is a smear. [ActionMenuHost] refuses it.
+ */
+val LocalBehindMenus = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** For screen content behind Y menus: blurs it (Android 12+) while a menu is open. Provide [LocalBehindMenus] inside. */
 fun Modifier.menuBackdrop(): Modifier = graphicsLayer {
     val d = maxOf(ActionMenu.depth.floatValue, ActionMenu.panelDepth.floatValue)
     renderEffect = if (d > 0.02f && Build.VERSION.SDK_INT >= 31) {
@@ -237,6 +243,11 @@ fun Modifier.liftOrigin(round: Float = 0.16f): Modifier {
  */
 @Composable
 fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -> MenuSpec?) {
+    // Inside the blurred screen the menu would blur with it (Storage's Y did): compose it in the app root, App.kt.
+    if (LocalBehindMenus.current) {
+        val why = "ActionMenuHost inside the blurred screen: compose it in the app root (App.kt)"
+        if (io.github.zahakj.tandem.BuildConfig.DEBUG) error(why) else android.util.Log.e("Tandem", why)
+    }
     val layer = rememberLayer(visible)
     val open by rememberUpdatedState(visible)
     var more by remember { mutableStateOf(false) }

@@ -1,12 +1,13 @@
 package io.github.zahakj.tandem.ui
 
 /*
- * L1 and R1 on Home: the previous or next group, on every layout. A group is what a home is made of: Continue (the
- * game running or last played), each system with games, each collection (Favourites, Most played, your own, the
- * genres), then the apps. Each layout shows the step its own way:
+ * L1 and R1 on Home: the next bigger move than the D-pad's, on every layout (docs/LAYOUTS.md). A group is what a
+ * home is made of: Continue (the game running or last played), each system with games, each collection (Favourites,
+ * Most played, your own, the genres), then the apps. Each layout shows the step its own way:
  *
  * - Shelves: the shelf above or below (each shelf holds a kind of group), stopping at the first and last.
- * - Carousel, List, Console: the card or row before or after (each one is a group), wrapping round.
+ * - Carousel, List, Console: the section before or after ([sectionJump]: Continue, the systems, the collections),
+ *   wrapping round; the D-pad already steps one group there. Console shows the sections as its tabs.
  * - Orbit: the ring turns one orb; L2 / R2 (on the ring) jump to the first system, collection or app instead.
  * - Spotlight and Stage: the rail or the stage of the group before or after, wrapping round.
  * - Icon grid: the shoulders zoom. The grid is laid out by hand and has no groups to page; zoom is what people know
@@ -47,7 +48,7 @@ object GroupPaging {
 
     /**
      * The first group of the section before or after [current]'s (Continue, systems, collections, apps), wrapping
-     * round: L2 / R2 on Orbit's ring. Null with only one section.
+     * round: L1 / R1 on Carousel, List and Console, L2 / R2 on Orbit's ring. Null with only one section.
      */
     fun sectionJump(keys: List<String>, current: String?, by: Int): String? {
         val starts = keys.indices.filter { it == 0 || section(keys[it]) != section(keys[it - 1]) }

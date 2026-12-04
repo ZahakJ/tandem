@@ -75,6 +75,8 @@ import io.github.zahakj.tandem.data.playStatus
 /** The shapes games come in. [aspect] is width over height; [label] is the label's place, as fractions in from each side. */
 enum class CartKind(val aspect: Float, val body: Long, val label: FloatArray) {
     SwitchCard(0.72f, 0xFF3A3B40, floatArrayOf(0.1f, 0.1f, 0.1f, 0.1f)),
+    /** A Switch 2 game card: the same shape, in red plastic, its label a little lower under a ridge (drawn, no logo). */
+    Switch2Card(0.72f, 0xFFB0141F, floatArrayOf(0.1f, 0.14f, 0.1f, 0.1f)),
     DsCard(0.95f, 0xFF4B4C52, floatArrayOf(0.1f, 0.09f, 0.1f, 0.3f)),
     ThreeDsCard(0.95f, 0xFF3D3E44, floatArrayOf(0.1f, 0.09f, 0.15f, 0.3f)),
     GameBoy(0.86f, 0xFFA7A8AE, floatArrayOf(0.12f, 0.3f, 0.12f, 0.14f)),
@@ -89,6 +91,10 @@ enum class CartKind(val aspect: Float, val body: Long, val label: FloatArray) {
     ;
 
     companion object {
+        /** [game]'s shape: its system's, a Switch 2 game's own card (NupFiles.isSwitch2). */
+        fun of(game: io.github.zahakj.tandem.Game): CartKind =
+            if (io.github.zahakj.tandem.NupFiles.isSwitch2(game)) Switch2Card else of(game.platform.id)
+
         fun of(platformId: String): CartKind = when (platformId) {
             "switch" -> SwitchCard
             "nds" -> DsCard
@@ -132,7 +138,7 @@ fun CartCaseView(
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 4.dp).caseShell()) {
         // Seven tall cartridges across, or five wide ones, sized for the shape most of the folder's games come in.
         val wide = remember(sections) {
-            val kinds = sections.flatMap { s -> s.items.mapNotNull { it.game?.let { g -> CartKind.of(g.platform.id) } } }
+            val kinds = sections.flatMap { s -> s.items.mapNotNull { it.game?.let { g -> CartKind.of(g) } } }
             kinds.count { it.aspect > 1.1f } * 2 > kinds.size
         }
         val cell = ((maxWidth - 44.dp - 14.dp * (if (wide) 4 else 6)) / (if (wide) 5 else 7)).coerceAtLeast(80.dp)
@@ -269,7 +275,7 @@ private fun Slot(route: String, item: GridItem, wanted: Boolean, aspect: Float, 
     val glint = remember { Animatable(0f) }
     LaunchedEffect(focused) { if (focused) { glint.snapTo(0f); glint.animateTo(1f, tween(650)) } else glint.snapTo(1f) }
     val game = item.game
-    val kind = game?.let { CartKind.of(it.platform.id) }
+    val kind = game?.let { CartKind.of(it) }
     Box(
         Modifier.fillMaxWidth().aspectRatio(aspect)
             .takesFocus(route, item.key, wanted)
@@ -319,7 +325,7 @@ private fun Cart(game: Game, kind: CartKind, glint: () -> Float, lift: () -> Flo
             // The label, inset where the real one sits, its corners rounded like a sticker.
             val l = kind.label
             Box(Modifier.fillMaxSize().insetBy(l[0], l[1], l[2], l[3]).clip(RoundedCornerShape(4.dp)).background(tint ?: Palette.CardHigh)) {
-                if (box != null) AsyncImage(box, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (box != null) GameCover(game, 60.dp)
                 Canvas(Modifier.fillMaxSize()) {
                     val g = glint()
                     if (g <= 0f || g >= 1f) return@Canvas
@@ -347,7 +353,7 @@ private fun DrawScope.cartBody(kind: CartKind, body: Color) {
     val outline = Path().apply {
         when (kind) {
             // Cards and Game Boy cartridges have one corner cut off.
-            CartKind.SwitchCard, CartKind.GameBoy, CartKind.GameBoyColor -> {
+            CartKind.SwitchCard, CartKind.Switch2Card, CartKind.GameBoy, CartKind.GameBoyColor -> {
                 val cut = w * 0.16f
                 moveTo(r, 0f); lineTo(w - cut, 0f); lineTo(w, cut); lineTo(w, h - r)
                 quadraticTo(w, h, w - r, h); lineTo(r, h); quadraticTo(0f, h, 0f, h - r); lineTo(0f, r); quadraticTo(0f, 0f, r, 0f)
@@ -390,6 +396,8 @@ private fun DrawScope.cartBody(kind: CartKind, body: Color) {
             drawLine(dark, Offset(w * 0.15f, y), Offset(w * 0.85f, y), 1.5f)
         }
         CartKind.ThreeDsCard -> drawRoundRect(dark, Offset(w * 0.93f, h * 0.38f), Size(w * 0.07f, h * 0.18f), CornerRadius(2f))
+        // A Switch 2 card: a ridge across its top, above the label.
+        CartKind.Switch2Card -> drawRoundRect(dark, Offset(w * 0.1f, h * 0.045f), Size(w * 0.62f, h * 0.035f), CornerRadius(2f))
         CartKind.Card -> {
             // The contacts along the bottom edge.
             val n = 8

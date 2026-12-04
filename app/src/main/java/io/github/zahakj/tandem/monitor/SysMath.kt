@@ -1,9 +1,11 @@
 package io.github.zahakj.tandem.monitor
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlin.math.abs
 
@@ -221,6 +223,11 @@ object ProcStat {
  * The game's own counters from Peanuts+ (`<app files>/ctl/frames.json`), when it writes them: its frame rate
  * (new game frames, which no one outside the game can count), the display's, pacing and why it is slow. Every field
  * is optional; a file older than [FRESH_MS] is stale (the game paused, or closed).
+ *
+ * Frame generation (Peanuts+ plus105): while it is on, the file also says `generated_fps`, the frames it made up
+ * between the game's own. display_fps counts them, game_fps doesn't. Tandem never shows a made-up frame as a real one:
+ * the headline, the verdict and "on pace" take [realFps]; the generated rate shows beside it, labelled. No field
+ * (schema 1 and 2, or frame generation off): no frame generation.
  */
 data class PeanutsFrames(
     val written: Long,
@@ -231,8 +238,25 @@ data class PeanutsFrames(
     val offCadence: Float?,
     val low1: Float?,
     val bottleneck: String?,
+    /** Schema 2: the newest game frames, for the live graph (FrameFeed.kt). Null from schema 1. */
+    val ring: PeanutsRing? = null,
+    /** Frames a second made up by frame generation; null while it is off (or from a Peanuts+ without it). */
+    val generatedFps: Float? = null,
+    /**
+     * The rate the game itself aims at, said outright (`cap_fps`: the emulator's cap, or what the game's present
+     * interval makes it), and the game's present `interval` (1: every 60 Hz beat, 2: every second). Unlike target_fps,
+     * which Peanuts+ guesses from the median frame time, these don't follow the frame rate (TargetTracker).
+     */
+    val capFps: Float? = null,
+    val interval: Int? = null,
 ) {
     fun fresh(nowMs: Long): Boolean = written > 0 && abs(nowMs - written) <= FRESH_MS
+
+    /** Frame generation is on: Peanuts+ writes generated_fps only then. */
+    val fg: Boolean get() = generatedFps != null
+
+    /** The game's real rate, never a generated frame: game_fps, else (frame generation on) display_fps less the generated ones. */
+    val realFps: Float? get() = gameFps ?: generatedFps?.let { g -> displayFps?.let { (it - g).coerceAtLeast(0f) } }
 
     companion object {
         const val FRESH_MS = 5_000L
@@ -254,30 +278,96 @@ data class PeanutsFrames(
             val bottleneck = (o["bottleneck"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() && it.length <= 40 }
             val f = PeanutsFrames(
                 written, num("game_fps"), num("display_fps"), num("target_fps"), num("judder_ms"),
-                num("off_cadence")?.let { if (it > 1f) it / 100f else it }, num("one_low_fps", "low1_fps"), bottleneck,
+                num("off_cadence")?.let { if (it > 1f) it / 100f else it }, num("one_low_fps", "low1_fps"), bottleneck, ring(o),
+                num("generated_fps"), num("cap_fps", "game_target_fps"),
+                num("interval", "present_interval")?.takeIf { it >= 1f && it <= 4f && it == Math.round(it).toFloat() }?.toInt(),
             )
-            return f.takeIf { it.gameFps != null || it.displayFps != null }
+            return f.takeIf { it.gameFps != null || it.displayFps != null || it.ring != null }
+        }
+
+        /** [shown] (a count of what the display showed, generated frames and all) with [p]'s generated frames taken out. */
+        fun real(p: PeanutsFrames?, shown: Float?): Float? {
+            shown ?: return null
+            val g = p?.generatedFps ?: return shown
+            return (shown - g).coerceAtLeast(0f)
+        }
+
+        /** How many frames show for each real one: 2 when frame generation turns 30 into 60; 1 without it. */
+        fun fgFactor(real: Float?, shown: Float?): Int {
+            if (real == null || shown == null || real <= 0.5f || shown <= real) return 1
+            return Math.round(shown / real).coerceIn(1, 4)
+        }
+
+        /**
+         * The rate real frames aim at: Peanuts+' own target, else the display cadence's [displayTarget], which with
+         * frame generation on counts shown frames, so it is divided by how many show for each real one.
+         */
+        fun realTarget(p: PeanutsFrames?, displayTarget: Float?, displayFps: Float?): Float? {
+            p?.targetFps?.takeIf { it > 0f }?.let { return it }
+            val t = displayTarget?.takeIf { it > 0f } ?: return null
+            if (p?.fg != true) return t
+            val shown = p.displayFps ?: displayFps ?: return null
+            val real = p.realFps ?: real(p, shown) ?: return null
+            return t / fgFactor(real, shown)
+        }
+
+        /** Schema 2's ring: "seq", "last_ns", "now_ns" and "frame_us" (Peanuts+ GameStats.framesJson2); null when one is missing. */
+        internal fun ring(o: JsonObject): PeanutsRing? {
+            val seq = (o["seq"] as? JsonPrimitive)?.longOrNull?.takeIf { it >= 0 } ?: return null
+            val last = (o["last_ns"] as? JsonPrimitive)?.longOrNull ?: return null
+            val now = (o["now_ns"] as? JsonPrimitive)?.longOrNull ?: return null
+            val arr = o["frame_us"] as? JsonArray ?: return null
+            val us = IntArray(arr.size) { i -> ((arr[i] as? JsonPrimitive)?.intOrNull ?: 0).coerceAtLeast(0) }
+            return PeanutsRing(seq, last, now, us)
         }
     }
 }
 
 object Layers {
     /**
-     * Which of SurfaceFlinger's layers (`dumpsys SurfaceFlinger --list`) hold [pkg]'s frames, best first: a game draws
-     * into a SurfaceView, whose BLAST child holds the buffers; then the activity's own layer; then anything else of
-     * the package. Names with a quote are skipped (they are passed to the shell in quotes).
+     * Which of SurfaceFlinger's layers (`dumpsys SurfaceFlinger --list`) may hold [pkg]'s frames, likeliest first: a
+     * game draws into a SurfaceView, whose BLAST child holds the buffers; then the SurfaceView itself (Android 11 and
+     * older name it `SurfaceView - pkg/…`); then the app's own window (NativeActivity and TextureView apps draw there);
+     * then anything else of the package. Which one really has frames is for FrameSource to find out: all are tried.
+     * Containers that never hold a buffer are left out, as are names with a quote (they go to the shell in quotes) and
+     * names of a longer package that only starts with [pkg].
      */
     fun candidates(list: String?, pkg: String): List<String> {
         list ?: return emptyList()
-        val names = list.lineSequence().map { it.trim() }.filter { pkg in it && '\'' !in it && it.isNotEmpty() }.distinct().toList()
+        val names = list.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && '\'' !in it && mentions(it, pkg) }.distinct().toList()
         fun rank(n: String): Int = when {
+            NEVER.any { it in n } || n.startsWith("Task=") -> 9
             n.startsWith("SurfaceView[") && "BLAST" in n -> 0
             n.startsWith("SurfaceView[") || n.startsWith("SurfaceView -") -> 1
             n.startsWith("$pkg/") && "#" in n -> 2
-            "Splash" in n || "Background for" in n || "Bounds for" in n || n.startsWith("ActivityRecord{") || n.startsWith("Task=") -> 9
             else -> 5
         }
         return names.sortedBy(::rank).filter { rank(it) < 9 }
+    }
+
+    /** Layers that only group or decorate others. */
+    private val NEVER = listOf("Splash", "Background for", "Bounds for", "InputSink", "Dim Layer", "Letterbox", "animation-leash", "WindowToken{", "ActivityRecord{")
+
+    /** [name] names [pkg] itself (followed by `/`, `]`, `#`, `(`, a space or the end), not a package that starts with it. */
+    internal fun mentions(name: String, pkg: String): Boolean {
+        var i = name.indexOf(pkg)
+        while (i >= 0) {
+            val after = name.getOrNull(i + pkg.length)
+            if (after == null || after in "/]#( )") return true
+            i = name.indexOf(pkg, i + 1)
+        }
+        return false
+    }
+
+    /**
+     * Whose frames to time: the package the caller asked for ([target], the companion's game) when some display really
+     * has it in front, else the [game] in front. A stale target (a companion left from another game, an emulator opened
+     * by hand) must not hide the app that is playing. Nothing known about the displays: [target] as it is.
+     */
+    fun pick(target: String?, focused: Map<Int, String>, self: String): String? {
+        if (focused.isEmpty()) return target
+        if (target != null && target in focused.values) return target
+        return game(focused, self) ?: target
     }
 
     /**

@@ -6,7 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.BiasAbsoluteAlignment
 import io.github.zahakj.tandem.Backdrop
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /*
  * Which picture fills a screen behind a game, and where to crop it.
@@ -71,16 +72,11 @@ object ArtPick {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
         val key = choiceKey(cands, w, h, strict)
         choices[key]?.let { return it }
-        var best: Backdrop? = null
-        var bestSize: Size? = null
-        var bestScore = -1f
-        for (c in cands) {
-            val s = size(c.file) ?: continue
-            val score = ArtFit.score(c.kind.weight, s.w, s.h, w, h, strict)
-            if (score > bestScore) { bestScore = score; best = c; bestSize = s }
-        }
-        val pick = best ?: return null
-        val s = bestSize ?: return null
+        val read = cands.map { size(it.file) }
+        val i = ArtFit.best(cands.indices.map { j -> Triple(cands[j].kind.weight, read[j]?.w ?: 0, read[j]?.h ?: 0) }, w, h, strict)
+        if (i < 0) return null
+        val pick = cands[i]
+        val s = read[i] ?: return null
         val choice = Choice(pick.file, pick.kind, cropAlignment(pick.file, w.toFloat() / h), s.w, s.h)
         choices[key] = choice
         return choice
@@ -137,8 +133,9 @@ object ArtPick {
             val d = abs(lum[i] - lum[i + 1]) + abs(lum[i] - lum[i + w])
             cols[x] += d; rows[y] += d
         }
-        return if (imageAspect > aspect) BiasAlignment(busiest(cols, aspect / imageAspect), 0f)
-        else BiasAlignment(0f, busiest(rows, imageAspect / aspect))
+        // Absolute: the busy side is found in the picture itself, which a right-to-left layout must not mirror.
+        return if (imageAspect > aspect) BiasAbsoluteAlignment(busiest(cols, aspect / imageAspect), 0f)
+        else BiasAbsoluteAlignment(0f, busiest(rows, imageAspect / aspect))
     }
 
     /** The bias (-1..1) of the window [frac] of [energy]'s length long holding the most detail, preferring the middle. */
@@ -188,19 +185,45 @@ object ArtFit {
 
     /**
      * How well an [sw] x [sh] picture of a kind weighing [weight] covers a [w] x [h] space: its kind, how much of it
-     * survives the crop, and how far it is enlarged. [strict] (the bottom screen) also cuts the score of one enlarged
-     * past [SOFT] in proportion, so a picture that would be blown up soft loses to a sharper kind. The crop counts
-     * gently: key art cropped to the near-square bottom screen still looks better than a screenshot that fits it.
+     * survives the crop, and how far it is enlarged.
+     *
+     * [strict] (the bottom screen) scores what the player really sees there. A picture that covers the screen within
+     * [SOFT] is shown cropped and full: its kind leads, the crop counts gently (key art cropped to the near-square
+     * screen looks better than a screenshot that fits it) and a sharper copy beats a softer one. A picture that would
+     * need more than [SOFT] is shown whole and small over a blur of itself (ContainedArt): it then scores only by how
+     * much of the screen its sharp copy fills, its kind counting far less. So a 1920 x 620 banner shown as a thin band
+     * loses to a 16:9 screenshot that fills the screen, and a small picture never wins while a big one is there.
      */
     fun score(weight: Float, sw: Int, sh: Int, w: Int, h: Int, strict: Boolean): Float {
-        if (sw <= 0 || sh <= 0 || w <= 0 || h <= 0) return 0f
+        if (sw <= 0 || sh <= 0 || w <= 0 || h <= 0 || weight <= 0f) return 0f
         val aspect = sw.toFloat() / sh
         val room = w.toFloat() / h
         val keep = minOf(aspect, room) / maxOf(aspect, room)
         val enlarge = coverZoom(sw, sh, w, h)
-        val sharp = minOf(1f, 1f / enlarge).pow(0.4f)
-        val soft = if (strict && enlarge > SOFT) SOFT / enlarge else 1f
-        return weight * keep.pow(0.35f) * sharp * soft
+        if (!strict || enlarge <= SOFT) {
+            val sharp = minOf(1f, 1f / enlarge).pow(0.4f)
+            return weight * keep.pow(0.35f) * sharp
+        }
+        val (cw, ch) = containSize(sw, sh, w, h)
+        val fill = (cw.toFloat() * ch) / (w.toFloat() * h)
+        return sqrt(weight) * fill * SHOWN_WHOLE
+    }
+
+    /** What a picture shown whole and small (past [SOFT]) is worth next to one that fills the screen. */
+    private const val SHOWN_WHOLE = 0.5f
+
+    /**
+     * The index of the best of [sizes] (each a kind's weight, then width and height in px) for a [w] x [h] space, or -1
+     * when none can be read. Ties go to the first, so the order the pictures come in (the details' own first) decides.
+     */
+    fun best(sizes: List<Triple<Float, Int, Int>>, w: Int, h: Int, strict: Boolean): Int {
+        var at = -1
+        var top = 0f
+        sizes.forEachIndexed { i, (weight, sw, sh) ->
+            val s = score(weight, sw, sh, w, h, strict)
+            if (s > top) { top = s; at = i }
+        }
+        return at
     }
 
     /** The size, in px, an [sw] x [sh] picture is drawn at whole in a [w] x [h] space: fitted, enlarged at most [SOFT]. */
@@ -211,11 +234,14 @@ object ArtFit {
     }
 }
 
-/** The pictures that could fill the screen behind [game], recomputed when its details change. */
+/**
+ * The pictures that could fill the screen behind [game] on the [bottom] screen or the top one, recomputed when its
+ * details change: the one pinned for that screen in its edit screen alone, else every candidate.
+ */
 @Composable
-fun rememberBackdrops(game: Game): List<Backdrop> {
+fun rememberBackdrops(game: Game, bottom: Boolean): List<Backdrop> {
     val meta = Store.meta
-    return remember(game.key, meta, Libraries.all) { Libraries.of(game)?.backdrops(game).orEmpty() }
+    return remember(game.key, meta, Libraries.all, bottom) { Libraries.of(game)?.screenBackdrops(game, bottom).orEmpty() }
 }
 
 /**

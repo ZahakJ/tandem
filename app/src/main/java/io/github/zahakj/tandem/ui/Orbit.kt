@@ -888,8 +888,7 @@ private fun SpotFan(
             },
             onClick = { if (game != null) Launcher.launch(ctx, game) else if (pkg != null) Dock.open(ctx, pkg) },
         ) { focused ->
-            if (game != null && box != null) CoverArt(game, box, cardW) { ready.value = true }
-            else if (game != null) GameBoxArt(game, cardW)
+            if (game != null) GameCover(game, cardW) { ready.value = true }
             else if (pkg != null) Column(
                 Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(Palette.Card, Palette.Sky, 0.2f), Palette.Card))).padding(8.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
@@ -905,15 +904,6 @@ private fun SpotFan(
             Box(Modifier.fillMaxSize().coverGlass { shade.value })
         }
     }
-}
-
-/** A cover's picture from [box], decoded at its drawn size; [onReady] once it is in (or failed, so it never stays hidden). */
-@Composable
-private fun CoverArt(game: Game, box: java.io.File, size: Dp, onReady: () -> Unit) {
-    AsyncImage(
-        rememberSizedRequest(box, tilePx(size)), game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-        onSuccess = { onReady() }, onError = { onReady() },
-    )
 }
 
 /** The spotlight for an orb with nothing to fan out (one of Tandem's apps): its art big, and what it is. */

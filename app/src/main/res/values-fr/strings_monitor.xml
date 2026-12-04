@@ -14,6 +14,11 @@
     <string name="monitor_hz">%1$d Hz</string>
     <string name="monitor_mini_game">IPS jeu</string>
     <string name="monitor_mini_display">IPS</string>
+    <string name="monitor_fg">FG</string>
+    <string name="monitor_fg_generated">+%1$s générées</string>
+    <string name="monitor_fg_shown">%1$s affichées avec la génération d’images</string>
+    <string name="monitor_counted_fg">Les vraies images du jeu, sans les générées</string>
+    <string name="monitor_fg_graph">Images affichées, générées comprises</string>
 
     <string name="monitor_verdict">Le verdict</string>
     <string name="monitor_v_no_access">Shizuku est arrêté : aucune image à chronométrer</string>
@@ -81,14 +86,14 @@
     <string name="monitor_explain_pacing">La régularité compte autant que la quantité. Les saccades disent combien les temps d’image varient ; les barres pêche sont restées un nombre de rafraîchissements différent des autres.</string>
     <string name="monitor_explain_verdict">Ce qui freine le jeu, d’après ce qui a été mesuré : la chaleur d’abord, puis la mémoire, le GPU et le CPU, puis un rythme irrégulier.</string>
 
-    <string name="monitor_sub_help">Le bouton central, la taille du moniteur et ses cartes</string>
+    <string name="monitor_sub_help">Ce qui l’ouvre, sa taille et ses cartes</string>
     <string name="monitor_middle">Bouton central</string>
     <string name="monitor_middle_help">Ce qu’ouvre le bouton central de la Thor. Le panneau de Tandem s’affiche sur l’écran du bas par-dessus tout : la fréquence d’images, les performances, le ventilo, la luminosité et le volume, et les autres réglages de la console à un pas. Rappuie pour le fermer, maintiens pour éteindre l’écran du bas. Sur une Thor rootée, le panneau d’AYN est coupé tant que celui de Tandem a le bouton : il ne s’affiche jamais, et revient dès que tu le choisis ici, ou si celui de Tandem ne répond plus.</string>
     <string name="monitor_middle_monitor">Panneau de Tandem</string>
     <string name="monitor_middle_ayn">Panneau d’AYN</string>
     <string name="monitor_middle_split">Appui : Tandem, maintien : AYN</string>
     <string name="monitor_size">Fréquence d’images en jeu</string>
-    <string name="monitor_size_help">Une petite pastille transparente avec la fréquence d’images en haut de l’écran du bas pendant une partie. Le bouton central ouvre le moniteur complet.</string>
+    <string name="monitor_size_help">La fréquence d’images sur l’écran du bas pendant la partie, à côté de la batterie ou avec les étiquettes du jeu. Touchez-la pour ouvrir le moniteur complet.</string>
     <string name="monitor_show_graph">Graphe des temps d’image</string>
     <string name="monitor_show_gpu">Carte GPU</string>
     <string name="monitor_show_cpu">Carte CPU</string>
@@ -156,4 +161,36 @@
     <string name="monitor_hub_perf_high">Élevé</string>
     <string name="monitor_note_channel">Moniteur Tandem</string>
     <string name="monitor_note_text">Prêt pour le bouton central</string>
+
+    <string name="monitor_note_text_key">Prêt pour ton bouton</string>
+    <string name="monitor_process_down_key">Le moniteur n’est pas encore lancé : ton bouton le réveille</string>
+
+    <string name="monitor_open_with">Ouvrir le moniteur avec</string>
+    <string name="monitor_open_with_help">Ce qui ouvre le Moniteur Tandem par-dessus tout, jeu compris. Sur la Thor, c’est le bouton central. Sur toute autre console, un bouton de ton choix : appui, double appui ou maintien. Désactivé : seul Tandem l’ouvre.</string>
+    <string name="monitor_open_device">Bouton central</string>
+    <string name="monitor_open_key">Ton bouton</string>
+    <string name="monitor_open_pick">Choisir un bouton…</string>
+    <string name="monitor_key">Bouton</string>
+    <string name="monitor_key_help">Le bouton qui ouvre le moniteur. Changes-en quand tu veux : A ici, puis le nouveau bouton.</string>
+    <string name="monitor_key_none">Aucun pour l’instant</string>
+    <string name="monitor_key_no_access">%1$s · accès à activer</string>
+    <string name="monitor_key_pick">Choisir</string>
+    <string name="monitor_key_code">Touche %1$s</string>
+    <string name="monitor_key_back">Retour</string>
+    <string name="monitor_key_menu">Menu</string>
+    <string name="monitor_key_volume_up">Volume +</string>
+    <string name="monitor_key_volume_down">Volume −</string>
+    <string name="monitor_gesture">Geste</string>
+    <string name="monitor_gesture_help">Appui : le bouton est au moniteur seul, les jeux ne le voient jamais. Double appui : le premier appui arrive au jeu tout de suite, comme d’habitude, et un second appui rapide ouvre le moniteur (le jeu ne voit qu’un appui ordinaire). Maintien : l’appui arrive au jeu, et le garder enfoncé un instant ouvre le moniteur.</string>
+    <string name="monitor_gesture_press">Appui</string>
+    <string name="monitor_gesture_double">Double appui</string>
+    <string name="monitor_gesture_hold">Maintien</string>
+    <string name="monitor_access_help">Pendant une partie, seul un service d’accessibilité voit les boutons. Celui de Tandem (« Tandem: Controller Home button » dans les paramètres d’accessibilité d’Android, A les ouvre) ne voit que les appuis de touches, jamais l’écran ni ce que tu tapes. Il ne garde que le geste de ton bouton et laisse passer tout le reste. Sans lui, ton bouton ne peut pas ouvrir le moniteur.</string>
+    <string name="monitor_preset_value">Double appui, en bas à gauche</string>
+    <string name="monitor_preset_help">Ta Retroid ouvre son propre panneau d’un double appui sur le bouton en bas à gauche. Fais pareil pour le Moniteur Tandem : un seul appui fait toujours ce qu’il a toujours fait.</string>
+    <string name="monitor_open_key_summary">%1$s · %2$s</string>
+    <string name="monitor_pick_title">Appuie sur un bouton</string>
+    <string name="monitor_pick_detail">Le prochain bouton pressé ouvrira le Moniteur Tandem. Prends-en un dont tes jeux peuvent se passer, ou choisis ensuite Double appui ou Maintien : son appui normal arrivera toujours au jeu.</string>
+    <string name="monitor_pick_cancel">Annuler</string>
+    <string name="monitor_pick_done">%1$s ouvre maintenant le moniteur</string>
 </resources>

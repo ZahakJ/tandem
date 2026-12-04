@@ -169,8 +169,8 @@
     <string name="look_wall_dim">Assombrir l’image</string>
     <string name="look_wall_dim_help">Assombrit les fonds d’écran image et vidéo pour que le texte par-dessus reste bien lisible.</string>
 
-    <string name="look_games_view">Affichage des jeux</string>
-    <string name="look_games_view_help">Comment les jeux s’affichent dans un système ou une collection : une grille de cartes, une liste avec les infos (idéale pour les grosses bibliothèques), un carrousel, des tranches sur une étagère, ou des cartouches dans un boîtier.</string>
+    <string name="look_games_view">Les dossiers s’ouvrent en</string>
+    <string name="look_games_view_help">Comment un système ou une collection s’ouvre avec cette disposition : grille de cartes, liste avec les infos, carrousel, tranches sur une étagère ou cartouches dans un boîtier. Chaque disposition garde le sien.</string>
     <string name="look_games_grid_size">Taille de la grille</string>
     <string name="look_games_grid_size_help">La taille des cartes de jeux dans un système, ou un nombre fixe de colonnes.</string>
     <string name="look_games_card_shape">Forme des cartes</string>
@@ -220,6 +220,8 @@
 
     <string name="look_top_battery">Batterie</string>
     <string name="look_top_battery_help">Affiche le pourcentage de batterie à côté de l’horloge.</string>
+    <string name="look_top_shortcuts">Boutons Stats et Rapide</string>
+    <string name="look_top_shortcuts_help">Ajoute Stats et Rapide dans la barre du haut. Start et R2 les ouvrent de toute façon.</string>
     <string name="look_top_clock">Horloge</string>
     <string name="look_top_clock_help">12 h, 24 h, comme le système, ou pas d’horloge du tout.</string>
     <string name="look_top_clock_system">Système</string>
@@ -345,7 +347,7 @@
     <string name="look_layout_shelves_help">Des rayons à parcourir : continuer à jouer, systèmes, collections et tes applis. L’accueil classique de Tandem.</string>
     <string name="look_layout_grid_help">Chaque système, dossier, appli et jeu en icône carrée sur une seule grille bien remplie qui défile sur le côté, avec un dock en pilule. L’autre écran montre l’icône sélectionnée en grand ; X inverse les écrans.</string>
     <string name="look_layout_carousel_help">Un carrousel : la carte sélectionnée trône en grand au milieu et les autres pivotent sur les côtés.</string>
-    <string name="look_layout_list_help">Des lignes compactes avec un grand aperçu à côté. Rapide à parcourir, parfait pour les énormes bibliothèques.</string>
+    <string name="look_layout_list_help">Tous les jeux dans une liste rapide : filtre par système, genre, décennie ou favoris, trie avec L1 et R1, X pour chercher, les détails à côté.</string>
     <string name="look_layout_console_help">Un tableau de bord façon console : le visuel de l’élément sélectionné remplit l’écran, avec une rangée de grandes vignettes en bas.</string>
     <string name="look_layout_orbit_help">La création maison de Tandem : tes systèmes, collections et applis gravitent sur un anneau lumineux de sphères de verre, celle sélectionnée en grand devant. Dans l’anneau, ses derniers jeux se dressent en rangée de jaquettes, la carte Continuer à côté. Gauche et Droite le font tourner, L1 et R1 sautent d’un groupe à l’autre, X inverse les écrans.</string>
     <string name="look_layout_spotlight_help">Le jeu d’abord : le visuel du jeu sélectionné remplit l’écran, un bandeau de jaquettes court sur un côté, et son logo, son histoire et son temps de jeu sont de l’autre. Haut et Bas font défiler le bandeau, L1 et R1 changent de système ou de collection, X lit toute l’histoire.</string>

@@ -82,7 +82,8 @@ every glyph on a contact sheet (at a Settings row's badge size and four times th
 `*GameEditShot*`, `*SystemShot*`, `*RadiosShot*` and `*MonitorShot*` draw a game's edit screen (Find art included), System's Memory
 and Storage tabs, the Wi-Fi and Bluetooth lists (with the quick tiles, the top bar and the status pill in each
 radio state), and Tandem Monitor (bottom screen, mini readout, System's tab), on demo data; `*MonitorHubShot*` draws the middle
-button's panel (the monitor in and out of a game, Controls, the fps pill) in English and Arabic. Popups over a scrolling
+button's panel (the monitor in and out of a game, Controls) in English and Arabic; `*HomeLayoutsShot*` every home layout and a system's grid on a made-up library over a bright wallpaper (English and Arabic), and the guide's Console, Spotlight and Stage pictures; `*CompanionFpsShot*` the game's companion with Frame rate while playing on; `*MonitorShortcutShot*` the Open the Monitor with rows (a Retroid with a picked button, a fresh handheld, the Thor) and the Pick a button… popup, in English and Arabic. `*LegibleShot*` (and
+the `busy` System shots) draw help, prompts and empty pages over a bright, striped stand-in for a busy wallpaper. Popups over a scrolling
 list come out with a see-through band where the list fades; flatten them onto the panel colour before publishing
 (`magick in.png -background "rgb(33,31,46)" -flatten out.png`).
 

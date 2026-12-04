@@ -94,6 +94,7 @@ object Host {
         if (alreadyHome) {
             // Second Home: back to the start (the Resume page or the first tile), the strip folded away.
             HomeExtras.recentOpen = false
+            ConsoleWorld.reset()
             FocusMemory.forget(Route.Home.key)
             ScrollMemory.put("home:icons:${io.github.zahakj.tandem.data.Store.settings.look.gridScroll}", 0, 0)
             Sounds.back()
@@ -220,25 +221,18 @@ fun PanelSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope
 /** Pip with a short message, for loading and error notes inside popups and screens. Empty pages use [EmptyNote]. */
 @Composable
 fun PipNote(title: String, detail: String, mood: Int = 0, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Pip(72.dp, mood = mood)
-        Spacer(Modifier.height(8.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(detail, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-    }
+    // On its own card (Legible.kt): it reads on any wallpaper.
+    PromptCard(title, modifier.padding(vertical = 12.dp, horizontal = 16.dp), detail = detail, mood = mood)
 }
 
 /**
  * An empty list, grid or page (UI-RULES.md): Pip, one line, and one button that does the obvious thing, so the
- * highlight always has somewhere to be. [focus] is the button's `takesFocus` on the screen's route.
+ * highlight always has somewhere to be. [focus] is the button's `takesFocus` on the screen's route. On its own card
+ * ([PromptCard]), so it reads on any wallpaper.
  */
 @Composable
 fun EmptyNote(line: String, action: String, focus: Modifier, modifier: Modifier = Modifier, mood: Int = 2, color: Color = Palette.Mint, onAction: () -> Unit) {
-    Column(modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Pip(72.dp, mood = mood)
-        Spacer(Modifier.height(8.dp))
-        Text(line, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(14.dp))
+    PromptCard(line, modifier.padding(vertical = 12.dp, horizontal = 16.dp), mood = mood) {
         PillButton(action, color, focus, onClick = onAction)
     }
 }

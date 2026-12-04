@@ -14,6 +14,11 @@
     <string name="monitor_hz">%1$d Hz</string>
     <string name="monitor_mini_game">游戏帧</string>
     <string name="monitor_mini_display">帧</string>
+    <string name="monitor_fg">补帧</string>
+    <string name="monitor_fg_generated">+%1$s 补出的帧</string>
+    <string name="monitor_fg_shown">算上补帧，屏幕显示 %1$s</string>
+    <string name="monitor_counted_fg">只算游戏真正画出的帧，补帧不计</string>
+    <string name="monitor_fg_graph">屏幕显示的帧，含补帧</string>
 
     <string name="monitor_verdict">结论</string>
     <string name="monitor_v_no_access">Shizuku 没开，没有帧可测</string>
@@ -81,14 +86,14 @@
     <string name="monitor_explain_pacing">帧的均匀和帧的多少一样重要。抖动表示帧时间的起伏；桃色的柱子是停留刷新次数和其他帧不一样的帧。</string>
     <string name="monitor_explain_verdict">根据实测，是什么拖慢了游戏：先看温度，再看内存、GPU 和 CPU，最后看节奏是否均匀。</string>
 
-    <string name="monitor_sub_help">中间键、监控大小和卡片</string>
+    <string name="monitor_sub_help">怎么打开、大小和卡片</string>
     <string name="monitor_middle">中间键</string>
     <string name="monitor_middle_help">Thor 中间键打开什么。Tandem 面板会显示在下屏最上层：帧率、性能、风扇、亮度和音量，其他掌机开关再点一步就到。再按一次关闭，长按熄灭下屏。在已 root 的 Thor 上，中间键归 Tandem 时 AYN 的面板会被停用，一次都不会出现；在这里选回 AYN，或 Tandem 面板没响应时，它会立刻回来。</string>
     <string name="monitor_middle_monitor">Tandem 面板</string>
     <string name="monitor_middle_ayn">AYN 的面板</string>
     <string name="monitor_middle_split">短按：Tandem，长按：AYN</string>
     <string name="monitor_size">游戏时显示帧率</string>
-    <string name="monitor_size_help">玩游戏时，在下屏顶部显示一个半透明的小帧率胶囊。中间键打开完整监控。</string>
+    <string name="monitor_size_help">玩游戏时，在下屏电量旁（或游戏标签旁）显示帧率。点一下打开完整监控。</string>
     <string name="monitor_show_graph">帧时间图</string>
     <string name="monitor_show_gpu">GPU 卡片</string>
     <string name="monitor_show_cpu">CPU 卡片</string>
@@ -156,4 +161,36 @@
     <string name="monitor_hub_perf_high">高</string>
     <string name="monitor_note_channel">Tandem 监控</string>
     <string name="monitor_note_text">中间键已就绪</string>
+
+    <string name="monitor_note_text_key">你选的按键已就绪</string>
+    <string name="monitor_process_down_key">监控还没启动：按一下你的按键就能唤醒它</string>
+
+    <string name="monitor_open_with">打开监控的按键</string>
+    <string name="monitor_open_with_help">用什么在任何画面上打开 Tandem 监控，游戏中也行。Thor 上是中间键。其他掌机可以自选一个按键，配上短按、双击或长按。关闭后，只能从 Tandem 里打开它。</string>
+    <string name="monitor_open_device">中间键</string>
+    <string name="monitor_open_key">自选按键</string>
+    <string name="monitor_open_pick">选一个按键…</string>
+    <string name="monitor_key">按键</string>
+    <string name="monitor_key_help">打开监控的按键。随时可以换：在这里按 A，再按新的按键。</string>
+    <string name="monitor_key_none">还没选</string>
+    <string name="monitor_key_no_access">%1$s · 请开启权限</string>
+    <string name="monitor_key_pick">选择</string>
+    <string name="monitor_key_code">按键 %1$s</string>
+    <string name="monitor_key_back">返回</string>
+    <string name="monitor_key_menu">菜单</string>
+    <string name="monitor_key_volume_up">音量 +</string>
+    <string name="monitor_key_volume_down">音量 −</string>
+    <string name="monitor_gesture">按法</string>
+    <string name="monitor_gesture_help">短按：这个键专归监控，游戏完全收不到。双击：第一下照常立刻传给游戏，紧接着再按一下就打开监控（游戏只收到一次普通按键）。长按：按键照样传给游戏，按住一会儿就打开监控。</string>
+    <string name="monitor_gesture_press">短按</string>
+    <string name="monitor_gesture_double">双击</string>
+    <string name="monitor_gesture_hold">长按</string>
+    <string name="monitor_access_help">游戏运行时，只有无障碍服务能看到按键。Tandem 的服务（Android“无障碍”设置里的“Tandem: Controller Home button”，按 A 打开）只看按键，从不看屏幕，也不看你输入的内容。它只拦下你那个按键打开监控的那一下，其他按键一律放行。不打开它，你的按键就没法打开监控。</string>
+    <string name="monitor_preset_value">双击左下键</string>
+    <string name="monitor_preset_help">Retroid 双击左下角的按键会打开它自带的悬浮窗。Tandem 监控也用同样的按法吧：单按一下照旧是原来的作用。</string>
+    <string name="monitor_open_key_summary">%1$s · %2$s</string>
+    <string name="monitor_pick_title">请按一个键</string>
+    <string name="monitor_pick_detail">接下来按下的键会用来打开 Tandem 监控。选一个游戏用不到的键；或者之后改成“双击”或“长按”，这样平时按它仍会传给游戏。</string>
+    <string name="monitor_pick_cancel">取消</string>
+    <string name="monitor_pick_done">现在按 %1$s 就能打开监控</string>
 </resources>

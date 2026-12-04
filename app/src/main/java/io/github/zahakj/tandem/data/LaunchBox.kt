@@ -64,7 +64,8 @@ data class LbGame(
 )
 
 /** What to look up: [key] identifies the caller's game, [platform] is a LaunchBox platform name. */
-data class LbQuery(val key: String, val platform: String, val titles: List<String>)
+/** A game to find on LaunchBox [platform] by any of [titles]; when it isn't there, on [fallback] (a Switch 2 game on Switch). */
+data class LbQuery(val key: String, val platform: String, val titles: List<String>, val fallback: String? = null)
 
 /**
  * Title matching keys: "The Legend of Zelda: Breath of the Wild (USA) [v1.6]" -> "legend of zelda breath of wild".
@@ -393,6 +394,9 @@ class LbIndex(private val dir: File) {
                 )
             }
         }
+        // Not found on its own platform: try its fallback (a Switch 2 game LaunchBox lists only under Switch).
+        val again = queries.filter { it.key !in out && it.fallback != null }.map { it.copy(platform = it.fallback!!, fallback = null) }
+        if (again.isNotEmpty()) find(again).forEach { (k, v) -> out.putIfAbsent(k, v) }
         return out
     }
 

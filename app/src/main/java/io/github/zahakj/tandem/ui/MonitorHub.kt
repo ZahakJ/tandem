@@ -56,6 +56,7 @@ import io.github.zahakj.tandem.monitor.HubSection
 import io.github.zahakj.tandem.monitor.HubSetting
 import io.github.zahakj.tandem.monitor.MonitorSettings
 import io.github.zahakj.tandem.monitor.NowPlaying
+import io.github.zahakj.tandem.monitor.MoodHold
 import io.github.zahakj.tandem.monitor.PipFace
 import io.github.zahakj.tandem.monitor.Readout
 import io.github.zahakj.tandem.monitor.Warmth
@@ -121,7 +122,13 @@ private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlayin
     val timing = readout != null
     val game = playing?.takeIf { timing || (it.pkg != null && it.pkg == snap.pkg) }
     val warmth = Warmth.of(hottest(snap))
-    val face = PipFace.of(timing && readout?.stale != true, snap.verdict.kind, warmth)
+    // Pip's face is held by the sampler (MoodHold: a smoothed mood that changes only on a sustained shift); a
+    // snapshot without one (the screenshots) gets this sample's.
+    val face = snap.face ?: PipFace.of(
+        timing && readout?.stale != true,
+        MoodHold.instant(readout?.fps ?: snap.headline, readout?.target ?: snap.target, snap.verdict.kind == VerdictKind.Uneven || (snap.frames?.stutters ?: 0) >= 2),
+        warmth, snap.verdict.kind == VerdictKind.Thermal,
+    )
     LaunchedEffect(game?.pkg, game?.title) { hub.game = game?.pkg?.let { it to game.title.ifBlank { it } } }
     // Fixed heights; the room left is spread between them.
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
@@ -179,14 +186,21 @@ private fun Rate(r: Readout, refreshHz: Float) {
         color = if (r.stale) Palette.Muted else Palette.Text, maxLines = 1,
     )
     Spacer(Modifier.width(10.dp))
+    // Frame generation on: the big number is real frames only; the chip says so and the made-up ones show beneath.
+    if (r.fg) { FgChip(); Spacer(Modifier.width(8.dp)) }
     Column {
         Text(
             target?.let { Tx.s(R.string.monitor_target, it.roundToInt().toString()) } ?: Tx.s(R.string.monitor_mini_display),
             style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1,
         )
+        val gen = r.generated
         Text(
-            if (r.stale) Tx.s(R.string.monitor_hub_stale) else Tx.s(if (r.game) R.string.monitor_game_fps else R.string.monitor_display_fps),
-            style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1,
+            when {
+                r.stale -> Tx.s(R.string.monitor_hub_stale)
+                gen != null -> Tx.s(R.string.monitor_fg_generated, gen.roundToInt().toString())
+                else -> Tx.s(if (r.game) R.string.monitor_game_fps else R.string.monitor_display_fps)
+            },
+            style = MaterialTheme.typography.labelMedium, color = if (gen != null && !r.stale) Palette.readable(Palette.Butter) else Palette.Muted, maxLines = 1,
         )
     }
 }
@@ -325,8 +339,9 @@ private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(color))
             Spacer(Modifier.width(8.dp))
             Text(verdict, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            // Real frames against what real frames aim at: frame generation's made-up ones never make a game look on pace.
             val fps = readout?.fps ?: snap.headline ?: 0f
-            val aim = readout?.target ?: snap.peanuts?.targetFps ?: f.target
+            val aim = readout?.target ?: snap.target ?: 0f
             val onPace = snap.verdict.kind == VerdictKind.Smooth || (aim > 0f && fps >= aim * 0.95f)
             Spacer(Modifier.width(10.dp))
             Text(
@@ -335,36 +350,9 @@ private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?) {
             )
         }
         Spacer(Modifier.height(4.dp))
-        val times = snap.graph
-        val refreshMs = if (snap.refreshHz > 0f) 1000f / snap.refreshHz else 0f
-        val bar = Palette.Accent
-        val off = Palette.Peach
-        val line = Palette.Muted
         val lowColor = Palette.Sky
-        val low = snap.peanuts?.low1 ?: snap.low1
-        Canvas(Modifier.weight(1f).fillMaxWidth().mirroredInRtl()) {
-            if (times.isEmpty()) return@Canvas
-            val target = if (f.target > 0f) 1000f / f.target else f.p50
-            val top = maxOf(target * 2.2f, f.p99 * 1.15f).coerceAtMost(250f).coerceAtLeast(20f)
-            val total = times.sum()
-            var x = size.width
-            val gap = 1.dp.toPx()
-            for (i in times.indices.reversed()) {
-                val ms = times[i]
-                val w = size.width * ms / total
-                val h = size.height * (ms / top).coerceAtMost(1f)
-                val beat = io.github.zahakj.tandem.monitor.FrameMath.offBeat(ms, refreshMs, f.cadence)
-                drawRect(if (beat) off else bar.copy(alpha = 0.75f), Offset(x - w + gap / 2, size.height - h), Size((w - gap).coerceAtLeast(gap), h))
-                x -= w
-                if (x <= 0f) break
-            }
-            val y = size.height * (1f - (target / top).coerceAtMost(1f))
-            drawLine(line, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
-            if (low != null && low > 0f) {
-                val ly = size.height * (1f - ((1000f / low) / top).coerceAtMost(1f))
-                drawLine(lowColor, Offset(0f, ly), Offset(size.width, ly), strokeWidth = 1.2.dp.toPx())
-            }
-        }
+        // The same live graph as the full panel (LiveGraph.kt): scrolling in real time, newest on the right.
+        LiveFrameGraph(snap, Modifier.weight(1f).fillMaxWidth(), bar = Palette.Accent, off = Palette.Peach, line = Palette.Muted, lowFps = snap.lowFps, lowColor = lowColor)
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("- - " + Tx.s(R.string.monitor_hub_target), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
@@ -373,10 +361,14 @@ private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?) {
             Spacer(Modifier.width(6.dp))
             Text(Tx.s(R.string.monitor_hub_low), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
             Spacer(Modifier.weight(1f))
-            Text(
-                Tx.s(R.string.monitor_judder, String.format(java.util.Locale.ROOT, "%.1f", f.stdev), (f.offCadence * 100).roundToInt()),
-                style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1,
-            )
+            // Bars of shown frames (no game ring) with frame generation on: said plainly, made-up ones among them.
+            val note = if (snap.fg && !graphIsGame(snap)) Tx.s(R.string.monitor_fg_graph) else judder(snap)?.first
+            if (note != null) {
+                Text(
+                    note, style = MaterialTheme.typography.labelSmall, color = if (snap.fg) Palette.readable(Palette.Butter) else Palette.Muted,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 10.dp),
+                )
+            }
         }
     }
 }
@@ -387,9 +379,10 @@ private class Stat(val value: String?, val extra: String?, val glyph: Glyph, val
 @Composable
 private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
     val ctx = Tx.context
-    val f = snap.frames
-    val target = snap.peanuts?.targetFps ?: f?.target
-    val low = snap.peanuts?.low1 ?: snap.low1
+    // Real frames only (frame generation's made-up ones left out): their target, 1 % low and frame time.
+    val target = snap.target
+    val low = snap.lowFps
+    val frame = frameMs(snap)
     val hot = hottest(snap)
     val core = snap.cores.mapNotNull { it.khz }.maxOrNull()
     val coreMax = snap.cores.mapNotNull { it.maxKhz }.maxOrNull()
@@ -398,8 +391,8 @@ private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
     val m = snap.mem
     val now = if (snap.at > 0) snap.at else System.currentTimeMillis()
     val first = if (timing) listOf(
-        Stat(f?.let { Tx.s(R.string.monitor_ms, String.format(java.util.Locale.ROOT, "%.1f", it.p50)) }, null, Glyph.Timer, Tx.s(R.string.monitor_hub_frame),
-            if (f != null && target != null && target > 0f) ((1000f / target) / f.p50).coerceIn(0f, 1f) else null),
+        Stat(frame?.let { Tx.s(R.string.monitor_ms, String.format(java.util.Locale.ROOT, "%.1f", it)) }, null, Glyph.Timer, Tx.s(R.string.monitor_hub_frame),
+            if (frame != null && frame > 0f && target != null && target > 0f) ((1000f / target) / frame).coerceIn(0f, 1f) else null),
         Stat(low?.roundToInt()?.toString(), null, Glyph.Gauge, Tx.s(R.string.monitor_hub_low), if (low != null && target != null && target > 0f) (low / target).coerceIn(0f, 1f) else null),
     ) else {
         val (free, total) = SystemControls.storage()
@@ -623,23 +616,3 @@ private fun Note(hub: Hub, modifier: Modifier) {
     )
 }
 
-/**
- * The small frame-rate pill while a game plays (Settings › Tandem Monitor): the rate and a dot for how it goes, see-through
- * over the companion, at the top of the bottom screen. A tap opens the whole monitor. Held readings show quieter.
- */
-@Composable
-fun FpsPill(readout: Readout?, onTap: () -> Unit) {
-    Row(
-        Modifier.padding(top = 8.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.5f)).clickable(onClick = onTap)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val live = readout != null && !readout.stale
-        val onPace = readout?.target?.let { readout.fps >= it * 0.95f } ?: true
-        Box(Modifier.size(7.dp).clip(CircleShape).background(if (!live) Palette.Muted else if (onPace) Palette.Mint else Palette.Peach))
-        Spacer(Modifier.width(7.dp))
-        Text(readout?.fps?.roundToInt()?.toString() ?: "–", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.White.copy(alpha = if (live) 1f else 0.6f), maxLines = 1)
-        Spacer(Modifier.width(4.dp))
-        Text(Tx.s(R.string.monitor_mini_display), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.7f), maxLines = 1)
-    }
-}

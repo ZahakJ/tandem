@@ -495,13 +495,16 @@ fun TopBarButtons() {
         if (n > 0) TopChip(Tx.p(R.plurals.home_top_open, n), Palette.Mint) { Panels.openSwitcher() }
         // On a system or collection opened as a page, how its games show: grid, list, carousel, shelf or case.
         if (Nav.route is Route.System || Nav.route is Route.Collection) {
-            val view = Store.settings.look.gameView
+            val view = Store.settings.look.openView
             TopChip(Tx.s(R.string.home_top_view, GameViews.firstOrNull { it.first == view }?.second ?: Tx.s(R.string.home_view_grid)), Palette.Sky) {
-                Store.updateSettings { it.copy(look = it.look.copy(gameView = nextGameView(it.look.gameView))) }
+                Store.updateSettings { it.copy(look = it.look.withView(nextGameView(it.look.openView))) }
             }
         }
-        if (Nav.route != Route.Stats) TopChip(Tx.s(R.string.home_top_stats), Palette.Butter) { Nav.go(Route.Stats) }
-        TopChip(Tx.s(R.string.home_top_quick), Palette.Lavender) { Panels.toggleQuick() }
+        // Stats and Quick only when asked for (Appearance › Top bar): Start and R2 already open them.
+        if (Store.settings.look.topShortcuts) {
+            if (Nav.route != Route.Stats) TopChip(Tx.s(R.string.home_top_stats), Palette.Butter) { Nav.go(Route.Stats) }
+            TopChip(Tx.s(R.string.home_top_quick), Palette.Lavender) { Panels.toggleQuick() }
+        }
     } }
 }
 

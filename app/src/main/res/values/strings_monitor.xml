@@ -22,6 +22,17 @@
     <!-- The mini readout's unit after the number -->
     <string name="monitor_mini_game">game fps</string>
     <string name="monitor_mini_display">fps</string>
+    <!-- Frame generation (Peanuts+): it makes up extra frames between the game's own. The big number stays the real
+         frames; the made-up ones show apart. The chip beside the number while it is on: keep it 2 or 3 letters -->
+    <string name="monitor_fg">FG</string>
+    <!-- %1$s frames a second that frame generation made up (not counted in the big number) -->
+    <string name="monitor_fg_generated">+%1$s generated</string>
+    <!-- %1$s frames a second the screen showed, the made-up ones included -->
+    <string name="monitor_fg_shown">%1$s shown with frame generation</string>
+    <!-- Under the big number while frame generation is on -->
+    <string name="monitor_counted_fg">Real frames only, none generated</string>
+    <!-- Beside the frame-time graph when its bars are the screen's frames, made-up ones among them -->
+    <string name="monitor_fg_graph">Shown frames, generated ones included</string>
 
     <!-- The one-line verdict -->
     <string name="monitor_verdict">The verdict</string>
@@ -91,6 +102,7 @@
     <string name="monitor_no_overlay">Tandem may not draw over apps yet. Allow it in Android\'s settings, or start Shizuku.</string>
     <string name="monitor_process_ok">The monitor is up and answers</string>
     <string name="monitor_process_down">The monitor isn\'t answering: AYN\'s panel takes the button</string>
+    <string name="monitor_process_down_key">The monitor isn\'t up yet: your button wakes it</string>
     <!-- %1$d a key code -->
     <string name="monitor_key_learned">Tandem knows the button (key %1$d) and keeps AYN\'s panel shut</string>
     <string name="monitor_key_unknown">Press the middle button once so Tandem learns it. Until then AYN\'s panel may flash by before Tandem closes it.</string>
@@ -103,14 +115,14 @@
     <string name="monitor_explain_verdict">What holds the game back, from what was measured: heat first, then memory, the GPU and the CPU, then uneven pacing.</string>
 
     <!-- Settings › Play & system › Tandem Monitor -->
-    <string name="monitor_sub_help">The middle button, the monitor\'s size and its cards</string>
+    <string name="monitor_sub_help">What opens it, its size and its cards</string>
     <string name="monitor_middle">Middle button</string>
     <string name="monitor_middle_help">What the Thor\'s middle button opens. Tandem\'s panel shows on the bottom screen over anything: the frame rate, performance, fan, brightness and volume, and the handheld\'s other switches a step away. Press again to close it, hold to turn the bottom screen off. On a rooted Thor, AYN\'s panel is switched off while Tandem\'s has the button, so it never shows; it comes back the moment you pick it here, or if Tandem\'s panel ever stops answering.</string>
     <string name="monitor_middle_monitor">Tandem\'s panel</string>
     <string name="monitor_middle_ayn">AYN\'s panel</string>
     <string name="monitor_middle_split">Press: Tandem, hold: AYN</string>
     <string name="monitor_size">Frame rate while playing</string>
-    <string name="monitor_size_help">A small see-through frame-rate pill at the top of the bottom screen while a game plays. The middle button opens the whole monitor.</string>
+    <string name="monitor_size_help">The frame rate on the game\'s bottom screen while it plays, beside the battery or with the game\'s tags. Tap it for the whole monitor.</string>
     <string name="monitor_show_graph">Frame-time graph</string>
     <string name="monitor_show_gpu">GPU card</string>
     <string name="monitor_show_cpu">CPU card</string>
@@ -190,4 +202,49 @@
     <!-- The notification while the middle button is Tandem's -->
     <string name="monitor_note_channel">Tandem Monitor</string>
     <string name="monitor_note_text">Ready for the middle button</string>
+
+    <!-- The notification while a picked button (not the middle button) opens the monitor -->
+    <string name="monitor_note_text_key">Ready for your button</string>
+
+    <!-- Settings › Two screens › Tandem Monitor › Open the Monitor with: what opens the panel over a game -->
+    <string name="monitor_open_with">Open the Monitor with</string>
+    <string name="monitor_open_with_help">What opens Tandem Monitor over anything, a game included. On the Thor it\'s the middle button. Any other handheld can use a button you pick, with a press, a double press or a hold. Off: only Tandem opens it.</string>
+    <!-- Options. Short: they may sit side by side on the row -->
+    <string name="monitor_open_device">Middle button</string>
+    <string name="monitor_open_key">Your button</string>
+    <string name="monitor_open_pick">Pick a button…</string>
+    <!-- The picked button's row -->
+    <string name="monitor_key">Button</string>
+    <string name="monitor_key_help">The button that opens the Monitor. Pick another any time: press A here, then the new button.</string>
+    <string name="monitor_key_none">None yet</string>
+    <!-- The picked button while Tandem's accessibility service is off: %1$s the button. A opens Android's Accessibility settings -->
+    <string name="monitor_key_no_access">%1$s · switch on access</string>
+    <!-- What A does on that row. Short -->
+    <string name="monitor_key_pick">Pick</string>
+    <!-- A key with no printed name: %1$s is Android's name for it, or its number ("Key F12", "Key 312") -->
+    <string name="monitor_key_code">Key %1$s</string>
+    <string name="monitor_key_back">Back</string>
+    <string name="monitor_key_menu">Menu</string>
+    <string name="monitor_key_volume_up">Volume up</string>
+    <string name="monitor_key_volume_down">Volume down</string>
+    <!-- How the picked button is pressed -->
+    <string name="monitor_gesture">Gesture</string>
+    <string name="monitor_gesture_help">Press: the button is the Monitor\'s alone, games never see it. Double press: the first press reaches the game at once, as always, and a quick second press opens the Monitor (the game sees one ordinary press). Hold: the press reaches the game, and keeping it down a moment opens the Monitor.</string>
+    <!-- Short: three of them side by side -->
+    <string name="monitor_gesture_press">Press</string>
+    <string name="monitor_gesture_double">Double press</string>
+    <string name="monitor_gesture_hold">Hold</string>
+    <!-- Help on the Button row while Tandem's accessibility service is off (A there opens Android's Accessibility settings) -->
+    <string name="monitor_access_help">While a game plays, only an accessibility service sees the buttons. Tandem\'s (\"Tandem: Controller Home button\" in Android\'s Accessibility settings, A opens them) sees key presses only, never the screen or anything you type. It keeps just your button\'s gesture and lets every other press through. Without it your button can\'t open the Monitor.</string>
+    <!-- On a Retroid Pocket, an option of Open the Monitor with: its own overlay opens on a double press of its bottom-left button. The help is the line on its picker card -->
+    <string name="monitor_preset_value">Double press, bottom left</string>
+    <string name="monitor_preset_help">Your Retroid opens its own overlay with a double press of the bottom-left button. Use the same for Tandem Monitor: one press of it still does what it always did.</string>
+    <!-- System › Monitor, and the row's summary: %1$s the button, %2$s the gesture ("Select · Double press") -->
+    <string name="monitor_open_key_summary">%1$s · %2$s</string>
+    <!-- The popup that waits for the button -->
+    <string name="monitor_pick_title">Press a button</string>
+    <string name="monitor_pick_detail">The next button you press opens Tandem Monitor. Pick one your games can spare, or choose Double press or Hold after, so its own press still reaches the game.</string>
+    <string name="monitor_pick_cancel">Cancel</string>
+    <!-- After picking: %1$s the button -->
+    <string name="monitor_pick_done">%1$s opens the Monitor now</string>
 </resources>

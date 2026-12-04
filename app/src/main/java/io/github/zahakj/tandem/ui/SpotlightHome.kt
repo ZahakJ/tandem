@@ -59,7 +59,6 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -74,8 +73,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.LinearGradientShader
-import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.TransformOrigin
@@ -91,17 +88,23 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.CompositionLocalProvider
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Collections
@@ -112,7 +115,6 @@ import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
-import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.playStatus
@@ -215,6 +217,8 @@ private class RailState(group: Int, index: Int, private val scope: CoroutineScop
     var group by mutableIntStateOf(group)
     /** The entry the panel shows: the highlighted one once the highlight rests (see [Selection.follow]). */
     var spot by mutableStateOf<String?>(null)
+    /** Where the panel's words begin, in px from the screen's top: the art fades into the ground from there. */
+    val wordsTopState = androidx.compose.runtime.mutableFloatStateOf(-1f)
     var focused by mutableStateOf(false)
     /** Only the art: the rail and the panel faded out. */
     var clean by mutableStateOf(false)
@@ -424,12 +428,18 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
         val railW = frame.railW.dp
         // Room either side for the bigger highlighted tile and its ring.
         val boxW = railW - 40.dp
-        val boxH = min(boxW, viewH * 0.19f)
-        val labelH = 20.dp
-        val tileH = boxH + 6.dp + labelH
-        val pitch = tileH + 14.dp
+        // Big covers: the highlighted one half as big again as the rest, its neighbours whole above and below it (the
+        // owner found a column of small ones too small to tell apart). Only the highlighted one carries its name, whole on up to two lines in the room the
+        // rail leaves round it; a tile fades at the edges by its cover alone, so a hidden name never pushes its
+        // neighbours out of sight.
+        // 0.19 of the rail: on the Thor (360 dp) the highlight is about 100 dp tall and a whole cover still shows above
+        // it and below it (at 0.21 the one above fell off the top, seen on the device).
+        val boxH = min(boxW * 0.8f, viewH * 0.19f)
+        val labelH = 38.dp
+        val tileH = boxH + 12.dp + labelH
+        val pitch = boxH + 14.dp
         val rail = with(density) {
-            remember(viewH, pitch, tileH) { SpotlightRail(viewH.toPx(), pitch.toPx(), (tileH * (SpotlightRail.FOCUS - 1f) / 2f + 4.dp).toPx(), tileH.toPx()) }
+            remember(viewH, pitch, tileH) { SpotlightRail(viewH.toPx(), pitch.toPx(), (boxH * (SpotlightRail.FOCUS - 1f) / 2f + labelH * 0.6f).toPx(), (boxH + 8.dp).toPx()) }
         }
         st.rail = rail
         val ring = animateFloatAsState(if (st.focused && !st.clean) 1f else 0f, Motion.soft(), label = "spotlight-ring")
@@ -444,16 +454,25 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
                 .railKeys(st, railLeft, ctx)
                 .focusable(interactionSource = remember { MutableInteractionSource() }),
         ) {
-            RailHeader(st, Modifier.fillMaxWidth().height(headerH).padding(horizontal = 14.dp))
+            Spacer(Modifier.height(headerH))
             RailView(st, rail, boxW, boxH, tileH, ring, Modifier.fillMaxWidth().height(viewH))
         }
 
-        Box(
-            Modifier.absoluteOffset(x = frame.panelX.dp).width(frame.panelW.dp).fillMaxHeight().padding(vertical = 14.dp)
+        // The group's name over the rail, reaching out over the art beside it, so a long name (Recently played) is whole.
+        val headerW = min(railW + 180.dp, w * 0.5f)
+        RailHeader(
+            st, railLeft = railLeft, modifier =
+            Modifier.absoluteOffset(x = if (railLeft) 0.dp else w - headerW).width(headerW).height(headerH).padding(horizontal = 14.dp)
                 .graphicsLayer { alpha = chrome.value },
-            contentAlignment = Alignment.CenterStart,
+        )
+
+        // The panel fills everything beside the rail, its words at the bottom: the art shows whole above them.
+        Box(
+            Modifier.absoluteOffset(x = frame.panelX.dp).width(frame.panelW.dp).fillMaxHeight().padding(top = headerH, bottom = 16.dp)
+                .graphicsLayer { alpha = chrome.value },
+            contentAlignment = Alignment.BottomStart,
         ) {
-            SpotPanel(st, h - 28.dp)
+            SpotPanel(st, h - headerH - 16.dp)
         }
         // Clean mode: the rail and the panel are faded out but still there; any tap brings them back instead.
         if (st.clean) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { st.clean = false } })
@@ -503,15 +522,19 @@ private fun Modifier.railKeys(st: RailState, railLeft: Boolean, ctx: android.con
 
 /** The group's name over the rail, on a dot of its colour, and where in it the highlight is. */
 @Composable
-private fun RailHeader(st: RailState, modifier: Modifier) {
+private fun RailHeader(st: RailState, modifier: Modifier, railLeft: Boolean = true) {
     val g = st.currentGroup ?: return
     // L1 and R1 either side of the group's name: they turn to the group before and after (GroupStrip.kt).
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier, verticalAlignment = Alignment.CenterVertically,
+        // Kept over the rail's side, in the reading order (R1, the next group, on the left in right to left).
+        horizontalArrangement = if (railLeft != isRtl) Arrangement.Start else Arrangement.End,
+    ) {
         if (st.groups.size > 1) { Box(Modifier.awayWhileTrying()) { ButtonHint("L1", "", Palette.Lavender) }; Spacer(Modifier.width(6.dp)) }
         Box(Modifier.size(10.dp).clip(CircleShape).background(g.color))
         Spacer(Modifier.width(8.dp))
         Text(
-            g.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.overArt(),
+            g.title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall.overArt(),
             color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.width(6.dp))
@@ -537,6 +560,10 @@ private fun RailView(st: RailState, rail: SpotlightRail, boxW: Dp, boxH: Dp, til
     LaunchedEffect(st.index, st.focused, entries) { covers[st.index]?.let { (c, round) -> ActionMenu.focusAt(c, round) } }
     // Every cover's shape ahead of the scroll, so a tile is never composed in the wrong box.
     LaunchedEffect(entries) { CoverShapes.warm(ctx, entries.mapNotNull { it.game }) }
+    // One shape for the whole group's covers (SpotlightSteps.groupShape): an even column, never a jumpy mix.
+    val shape by remember(entries) {
+        derivedStateOf { SpotlightSteps.groupShape(entries.asSequence().mapNotNull { it.game }.take(48).map { CoverShapes.of(ctx, it) }.toList()) }
+    }
     val g = st.currentGroup
     val glow = Palette.highlightFor(g?.color ?: Palette.Mint)
     val theme = Themes.live
@@ -573,7 +600,7 @@ private fun RailView(st: RailState, rail: SpotlightRail, boxW: Dp, boxH: Dp, til
     ) {
         for (i in range) {
             val e = entries.getOrNull(i) ?: continue
-            key(e.key) { RailTile(e, i, st, rail, boxW, boxH, tileH, ring, ringColor, covers) }
+            key(e.key) { RailTile(e, i, st, rail, boxW, boxH, tileH, ring, ringColor, covers, shape) }
         }
     }
 }
@@ -594,17 +621,17 @@ private fun tapRail(st: RailState, y: Float, ctx: android.content.Context, scope
     if (!st.focused) st.focusFromTouch(scope)
 }
 
-/** One tile: the cover at its own shape (an app's icon square), the ring when highlighted, the name under it. */
+/** One tile: the cover at its group's shape (an app's icon square), the ring when highlighted, the name under it. */
 @Composable
 private fun RailTile(
     e: RailEntry, i: Int, st: RailState, rail: SpotlightRail, boxW: Dp, boxH: Dp, tileH: Dp, ring: State<Float>, ringColor: Color,
-    covers: HashMap<Int, Pair<LayoutCoordinates, Float>>,
+    covers: HashMap<Int, Pair<LayoutCoordinates, Float>>, shape: Float?,
 ) {
-    val ctx = LocalContext.current
     val density = LocalDensity.current
-    val tileHpx = with(density) { tileH.toPx() }
+    // The cover is centred on its place on the rail; the name hangs under it.
+    val coverHpx = with(density) { boxH.toPx() }
     val game = e.game
-    val aspect = game?.let { CoverShapes.of(ctx, it) }
+    val aspect = if (game != null) shape else null
     val (cw, ch) = if (game != null) SpotlightSteps.coverSize(aspect, boxW.value, boxH.value) else min(boxW, boxH).value.let { it to it }
     val corner = if (game != null) 8.dp else (ch * 0.22f).dp
     val ringW = with(density) { Themes.live.highlightThickness.coerceIn(2f, 5f).dp.toPx() }
@@ -612,7 +639,7 @@ private fun RailTile(
     Column(
         Modifier.fillMaxWidth().height(tileH).graphicsLayer {
             val d = i - st.offset.value
-            translationY = rail.y(d) - tileHpx / 2f
+            translationY = rail.y(d) - coverHpx / 2f
             alpha = rail.alpha(d)
             // Applied to each draw, not through an offscreen buffer: a buffer is the tile's own size and would cut
             // the cover where it has grown past the tile, which showed as a flat top while the highlight moved.
@@ -658,10 +685,12 @@ private fun RailTile(
                 if (running) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(9.dp).clip(CircleShape).background(Palette.Mint))
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
-            e.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.labelMedium.overArt(),
-            color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+            e.title, Modifier.padding(horizontal = 4.dp).graphicsLayer { alpha = (1f - abs(i - st.offset.value) * 2f).coerceIn(0f, 1f) },
+            // Whole on two lines (Advance Wars 1+2: Re-Boot Camp), never cut to an ellipsis after a few letters.
+            style = MaterialTheme.typography.labelLarge.overArt().copy(lineHeight = 17.sp),
+            color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
         )
     }
 }
@@ -696,7 +725,7 @@ private fun SpotBackdrop(st: RailState, frame: SpotlightFrame, chrome: State<Flo
             .background(night),
     ) {
         if (mode != "dim") Crossfade(
-            shown, Modifier.fillMaxSize().spotlightFade(frame, chrome), animationSpec = Motion.fade(420), label = "spotlight-art",
+            shown, Modifier.fillMaxSize().spotlightFade(frame, chrome, st.wordsTopState), animationSpec = Motion.fade(420), label = "spotlight-art",
         ) { e -> if (e != null) BackdropArt(e, mode, motion) }
     }
 }
@@ -717,9 +746,6 @@ private fun BackdropArt(e: RailEntry, mode: String, motion: Boolean) {
     }
 }
 
-/** How much of the art the panel's words take away where they sit: the background shows through 80 to 90 %. */
-private const val WORDS_FADE = 0.8f
-
 /**
  * A game's picture filling its space, decoded no bigger than that: its key art, else a screenshot ([mode] "art"),
  * else (or with [mode] "blur") its cover blurred over the system's colour. Shared with the other screen.
@@ -736,9 +762,12 @@ internal fun SpotlightArt(game: Game, mode: String, motion: Boolean, place: Alig
         val h = constraints.maxHeight
         val px = maxOf(w, h)
         val lib = Libraries.of(game)
-        val picks = if (mode == "art" && strict) rememberBackdrops(game).filter { it.kind != io.github.zahakj.tandem.Backdrop.Kind.Box } else emptyList()
+        val picks = if (mode == "art" && strict) rememberBackdrops(game, bottom = true).filter { it.kind != io.github.zahakj.tandem.Backdrop.Kind.Box } else emptyList()
         val choice = if (picks.isNotEmpty()) rememberArtChoice(picks, w, h, strict = true) else null
-        val art = if (mode == "art" && !strict) remember(game.key, game.meta.hero, game.meta.screenshot) { lib?.hero(game) ?: lib?.screenshot(game) } else null
+        // On the top screen: the picture pinned there in the game's edit screen, else its hero or a screenshot.
+        val art = if (mode == "art" && !strict) remember(game.key, game.meta.hero, game.meta.screenshot, game.meta.topArt) {
+            lib?.pinned(game, bottom = false) ?: lib?.hero(game) ?: lib?.screenshot(game)
+        } else null
         if (choice != null) {
             if (choice.soft(w, h)) ContainedArt(choice, w, h, SystemColors.of(game.platform.id), motion, place)
             else KenBurns(rememberSizedRequest(choice.file, px), Modifier.fillMaxSize(), moving = motion, alignment = choice.align)
@@ -762,57 +791,56 @@ internal fun SpotlightArt(game: Game, mode: String, motion: Boolean, place: Alig
 }
 
 /**
- * The art's fade into the background: towards the rail (most), the bottom, and, much more, the block where the
- * panel's words sit (from just above the chips down to the bottom, the panel's width and a short ease towards the
- * centre), so the story reads over any art while the art keeps its colour everywhere else. All in one offscreen
+ * The art's fade into the background: a little under the rail, and one smooth fade down the full width from the
+ * middle of the screen into the background under the panel's words, so they read over any art while the top half
+ * shows the art whole. No block and no edge. All in one offscreen
  * layer. In clean mode ([chrome] 0) the fade lifts and the art shows whole. The masks are drawn as their inverse
  * (DstOut) at the chrome's alpha, so nothing is built while it animates.
  */
-private fun Modifier.spotlightFade(frame: SpotlightFrame, chrome: State<Float>): Modifier =
+private fun Modifier.spotlightFade(frame: SpotlightFrame, chrome: State<Float>, wordsTop: State<Float>): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
         val rail = frame.railShare.coerceIn(0.05f, 0.9f)
-        val panel = frame.panelNear.coerceIn(rail, 0.95f)
         // How much of the art shows across the screen, with the rail on the left; mirrored for a right rail.
+        // The panel starts right by the rail, so across the art is a little quieter under the rail and whole beyond it;
+        // the words get the fade below.
         val stops = if (frame.wide) listOf(
-            0f to 0.22f, rail to 0.42f, rail + (panel - rail) * 0.4f to 1f, panel - 0.02f to 0.9f, (panel + 0.12f).coerceAtMost(0.99f) to 0.5f, 1f to 0.42f,
+            0f to 0.5f, rail to 0.62f, (rail + 0.1f).coerceAtMost(0.98f) to 1f, 1f to 1f,
         ) else listOf(0f to 0.22f, rail to 0.4f, (rail + 0.12f).coerceAtMost(0.99f) to 0.42f, 1f to 0.5f)
         val across = (if (frame.railLeft) stops else stops.map { (x, a) -> 1f - x to a }.reversed())
             .map { (x, a) -> x to Color.Black.copy(alpha = 1f - a) }.toTypedArray()
         val horizontal = Brush.horizontalGradient(*across)
-        val vertical = Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.25f), 0.14f to Color.Transparent, 0.62f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))
-        val words = wordsMask(frame)
+        val soft = 150.dp.toPx()
+        // The ink the band darkens with: black under the light words of a dark theme, white under a light theme's.
+        val ink = if (Themes.live.dark) Color.Black else Color.White
+        val near = 36.dp.toPx()
         onDrawWithContent {
             drawContent()
             val c = chrome.value
             if (c > 0.001f) {
                 drawRect(horizontal, alpha = c, blendMode = BlendMode.DstOut)
+                // The art itself darkens (or, on a light theme, pales) into the theme's ground where the words begin:
+                // a long soft fall from well above them, nearly the ground by their first line, so the story and
+                // facts read on any picture. It follows the words (their top, measured), not a fixed band.
+                val h = size.height
+                val top = wordsTop.value.takeIf { it > 0f } ?: (h * 0.55f)
+                val a = ((top - soft) / h).coerceIn(0.13f, 0.96f)
+                val b = ((top - near) / h).coerceIn(a + 0.01f, 0.97f)
+                val d = ((top + near) / h).coerceIn(b + 0.01f, 0.98f)
+                val vertical = Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.2f), 0.12f to Color.Transparent,
+                    a to Color.Transparent, b to Color.Black.copy(alpha = 0.55f),
+                    d to Color.Black.copy(alpha = 0.84f), 1f to Color.Black.copy(alpha = 0.9f),
+                )
                 drawRect(vertical, alpha = c, blendMode = BlendMode.DstOut)
-                drawRect(words, alpha = c * WORDS_FADE, blendMode = BlendMode.DstOut)
+                // Then the art left there darkens (pales, on a light theme) the same way: on the device a bright
+                // picture (Super Mario 3D Land's white sky, Star Fox's orange) still showed through the fade alone.
+                val scrim = Brush.verticalGradient(
+                    a to Color.Transparent, b to ink.copy(alpha = 0.42f), d to ink.copy(alpha = 0.7f), 1f to ink.copy(alpha = 0.78f),
+                )
+                drawRect(scrim, alpha = c)
             }
         }
     }
-
-/**
- * The block under the panel's words as one mask: across, nothing until a little before the panel's near edge and
- * all of it from there to the screen's edge; down, nothing over the top of the logo and all of it from where the
- * chips start. The two ramps are multiplied (DST_IN), so the block's corners ease out both ways.
- */
-private fun CacheDrawScope.wordsMask(frame: SpotlightFrame): Brush {
-    val k = size.width / frame.width
-    // The art reaches up under the top bar: the frame's top is this far down the layer.
-    val top = size.height - frame.height * k
-    val near = (if (frame.railLeft) frame.panelX else frame.panelX + frame.panelW) * k
-    val ease = frame.width * 0.07f * k * if (frame.railLeft) -1f else 1f
-    val across = LinearGradientShader(
-        Offset(near + ease, 0f), Offset(near, 0f),
-        listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f), Color.Black), listOf(0f, 0.6f, 1f),
-    )
-    val down = LinearGradientShader(
-        Offset(0f, top + frame.height * 0.2f * k), Offset(0f, top + frame.height * 0.36f * k),
-        listOf(Color.Transparent, Color.Black),
-    )
-    return ShaderBrush(android.graphics.ComposeShader(across, down, android.graphics.PorterDuff.Mode.DST_IN))
-}
 
 /**
  * Text over the art: a soft dark shadow under light words on dark themes, a soft halo of the background around dark
@@ -829,7 +857,7 @@ private fun SpotPanel(st: RailState, maxH: Dp) {
     AnimatedContent(
         entry, Modifier.fillMaxWidth(), contentKey = { it.key },
         transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) },
-        contentAlignment = Alignment.CenterStart, label = "spotlight-panel",
+        contentAlignment = Alignment.BottomStart, label = "spotlight-panel",
     ) { e ->
         if (e.game != null) GamePanel(st, e.game, maxH) else e.item?.let { AppPanel(it) }
     }
@@ -838,8 +866,12 @@ private fun SpotPanel(st: RailState, maxH: Dp) {
 private val Spaces = Regex("""\s+""")
 
 /**
- * A game's panel: its logo (or its name), a line of facts, its story clamped to a few lines (X opens it all,
- * scrolling), what you've played of it, and the buttons. Tapping the words opens or closes the story too.
+ * A game's panel, at the bottom beside the rail. Its logo (or name) stands on the art with up to three of its
+ * screenshots beside it; under it the words sit straight on the art, which darkens (or pales, on a light theme) into
+ * the theme's ground where they begin ([spotlightFade]): chips, the story beside the details (genres, who made and
+ * released it, the players), what you've played of it, and the buttons. The buttons and the play stats keep their
+ * room first; the story and details give up lines to them, so nothing is ever cut at the bottom. X opens the whole
+ * story, scrolling; tapping the words does too.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -848,43 +880,145 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
     val running = RunningGames.list.any { it.game?.key == game.key }
     val logo = remember(game.key, Store.meta) { Libraries.of(game)?.logo(game) }
     val story = remember(meta.description) { meta.description?.replace(Spaces, " ")?.trim()?.takeIf { it.isNotEmpty() } }
+    val details = gameDetails(game)
     val expanded = st.expanded
+    val shots by produceState(emptyList<java.io.File>(), game.key, Store.meta) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { gameShots(game) }
+    }
+    val l = spotLegible()
     BoxWithConstraints(Modifier.fillMaxWidth().heightIn(max = maxH)) {
         val width = maxWidth
-        val logoH = if (expanded) 64.dp else (maxH * 0.24f).coerceIn(56.dp, 140.dp)
-        // What the story may take: the panel less the logo and about 150 dp of facts, stats and buttons.
-        val storyH = (maxH - logoH - 150.dp).coerceAtLeast(60.dp)
-        val lines = if (maxH < 380.dp) 4 else 6
-        Column(Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().pointerInput(game.key) { detectTapGestures { st.toggleStory() } }) {
-                if (logo != null) {
-                    AnimatedLogo(game, maxWidth = width * 0.85f, maxHeight = logoH, sway = false)
-                } else {
-                    Text(
-                        game.title, style = (if (expanded) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall).overArt(),
-                        color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                FactChips(game, running)
-                if (story != null) {
-                    Spacer(Modifier.height(12.dp))
-                    val body = MaterialTheme.typography.bodyLarge.overArt()
-                    if (expanded) {
-                        Box(Modifier.fillMaxWidth().heightIn(max = storyH).fadingEdges(st.story).verticalScroll(st.story)) {
-                            Text(story, style = body, color = Palette.Text)
+        val logoH = if (expanded) 48.dp else (maxH * 0.24f).coerceIn(48.dp, 110.dp)
+        // The details beside the story on a wide panel, under it on a narrow one (the bottom screen).
+        val side = width >= 420.dp && details.isNotEmpty()
+        val shotCount = if (expanded) 0 else if (width >= 640.dp) 3 else if (width >= 420.dp) 2 else 0
+        CompositionLocalProvider(LocalLegible provides l) {
+            Column(Modifier.fillMaxWidth()) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+                    Box(Modifier.weight(1f).pointerInput(game.key) { detectTapGestures { st.toggleStory() } }, contentAlignment = Alignment.BottomStart) {
+                        if (logo != null) {
+                            AnimatedLogo(game, maxWidth = if (shotCount > 0) width * 0.48f else width * 0.6f, maxHeight = logoH, sway = false)
+                        } else {
+                            Text(
+                                game.title, style = (if (expanded) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall).overArt(),
+                                color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                    } else {
-                        ClampedStory(st, story, body, lines)
+                    }
+                    ShotStrip(shots.take(shotCount))
+                }
+                Spacer(Modifier.height(12.dp))
+                // Where the words begin: the art falls into the ground from a little above here.
+                Box(Modifier.onGloballyPositioned { st.wordsTopState.floatValue = it.positionInRoot().y }) { FactChips(game, running) }
+                Spacer(Modifier.height(10.dp))
+                // The story and details take what the stats and buttons below leave, and drop lines to fit it.
+                BoxWithConstraints(
+                    Modifier.fillMaxWidth().weight(1f, fill = false).pointerInput(game.key) { detectTapGestures { st.toggleStory() } },
+                ) {
+                    val room = if (maxHeight == Dp.Infinity) 220.dp else maxHeight
+                    val lines = ((room - 4.dp) / 24.dp).toInt().coerceIn(1, 5)
+                    val fits = ((room + 7.dp) / 47.dp).toInt().coerceAtLeast(1)
+                    Column(Modifier.fillMaxWidth()) {
+                        Row(Modifier.fillMaxWidth()) {
+                            if (story != null) Box(Modifier.weight(1.65f)) {
+                                val body = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content, lineHeight = 24.sp, fontWeight = FontWeight.Medium).overArt()
+                                if (expanded) {
+                                    Box(Modifier.fillMaxWidth().heightIn(max = room).fadingEdges(st.story).verticalScroll(st.story)) {
+                                        Text(story, style = body, color = l.text)
+                                    }
+                                } else {
+                                    ClampedStory(st, story, body, lines)
+                                }
+                            } else if (!side) {
+                                Text(Tx.s(R.string.home_spotlight_no_story), style = MaterialTheme.typography.bodyMedium.overArt(), color = l.muted, maxLines = 1)
+                            } else {
+                                Box(Modifier.weight(1.65f)) {
+                                    Text(Tx.s(R.string.home_spotlight_no_story), style = MaterialTheme.typography.bodyMedium.overArt(), color = l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            if (side) {
+                                Spacer(Modifier.width(22.dp))
+                                DetailList(details.take(fits), Modifier.weight(1f))
+                            }
+                        }
+                        if (!side && details.isNotEmpty() && !expanded) {
+                            Spacer(Modifier.height(10.dp))
+                            DetailList(details.take((fits - lines / 2).coerceAtLeast(0)), Modifier.fillMaxWidth())
+                        }
                     }
                 }
+                if (!expanded) {
+                    Spacer(Modifier.height(12.dp))
+                    PlayStats(game)
+                }
+                Spacer(Modifier.height(12.dp))
+                PanelHints(Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), menu = true, story = story != null, expanded = expanded, closes = running)
             }
-            if (!expanded) {
-                Spacer(Modifier.height(14.dp))
-                PlayStats(game)
+        }
+    }
+}
+
+
+/**
+ * The colours of Spotlight's words: measured against the theme's own ground, which the art fades into under them
+ * ([spotlightFade]), so a coloured fact stays readable on dark and light themes alike.
+ */
+@Composable
+private fun spotLegible(): Legible {
+    val t = Themes.live
+    return remember(t.background, t.text, t.muted) {
+        val ground = t.background.copy(alpha = 1f)
+        Legible(ground, Contrast.readable(t.text, ground, t.text), Contrast.readable(t.muted, ground, t.text), t.text)
+    }
+}
+
+/** Up to three of the game's screenshots and title screens, the pictures that say what playing it looks like. */
+internal fun gameShots(game: Game): List<java.io.File> =
+    Libraries.of(game)?.backdrops(game).orEmpty()
+        .filter { it.kind == io.github.zahakj.tandem.Backdrop.Kind.Play || it.kind == io.github.zahakj.tandem.Backdrop.Kind.Title }
+        .map { it.file }.distinct().take(3)
+
+/** A short film strip of [shots] beside the logo, each a 16 : 9 frame on its own dark ground. */
+@Composable
+private fun ShotStrip(shots: List<java.io.File>) {
+    if (shots.isEmpty()) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (f in shots) {
+            Box(Modifier.size(116.dp, 65.dp).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep)) {
+                AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
-            Spacer(Modifier.height(14.dp))
-            PanelHints(Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), menu = true, story = story != null, expanded = expanded, closes = running)
+        }
+    }
+}
+
+/** A game's details as label and value: every genre, who made and released it, the year, the players. */
+private fun gameDetails(game: Game): List<Pair<String, String>> {
+    val m = game.meta
+    return buildList {
+        m.genres.map(Collections::tidyGenre).distinctBy { it.lowercase() }.takeIf { it.isNotEmpty() }?.let {
+            add(Tx.s(R.string.library_edit_genres) to it.joinToString(", "))
+        }
+        m.developer?.trim()?.takeIf { it.isNotEmpty() }?.let { add(Tx.s(R.string.library_edit_developer) to it) }
+        m.publisher?.trim()?.takeIf { it.isNotEmpty() && !it.equals(m.developer?.trim(), ignoreCase = true) }?.let {
+            add(Tx.s(R.string.library_edit_publisher) to it)
+        }
+        m.players?.trim()?.replace('-', '–')?.takeIf { it.isNotEmpty() }?.let {
+            // Kept left to right in an Arabic line: "1–2" has no letters to say which way it reads, and turned to "2–1".
+            add(Tx.s(R.string.library_edit_players) to "\u2066$it\u2069")
+        }
+    }
+}
+
+/** Label over value, each value up to two lines so long genre lists and studio names show whole. */
+@Composable
+private fun DetailList(details: List<Pair<String, String>>, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        for ((label, value) in details) Column {
+            Text(label, style = MaterialTheme.typography.labelSmall.overArt(), color = legible().muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                value, style = MaterialTheme.typography.titleSmall.copy(textDirection = TextDirection.Content, fontWeight = FontWeight.SemiBold).overArt(), color = legible().text,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -938,7 +1072,7 @@ private fun ClampedStory(st: RailState, story: String, style: TextStyle, lines: 
     ) {
         Text(
             story, Modifier.fillMaxWidth().graphicsLayer { translationY = -clamp.drift },
-            style = style, color = Palette.Text,
+            style = style, color = legible().text,
             onTextLayout = { t -> clamp.height = if (t.lineCount > lines) ceil(t.getLineBottom(lines - 1)).toInt() else t.size.height },
         )
     }
@@ -962,30 +1096,23 @@ private fun Modifier.storyFade(clamp: StoryClamp): Modifier =
         }
     }
 
-/** System, year, developer, genres, players: whatever is known, each on a small chip. */
+/** The short facts on chips: running, the system, the year, the rating, a favourite. The longer ones (genres, names,
+ * players) are in the details beside the story, where they show whole. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FactChips(game: Game, running: Boolean) {
     val meta = game.meta
+    val l = legible()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         @Composable
         fun chip(text: String, color: Color) = Pill(text, Palette.readable(color), Modifier.darkChip())
         if (running) chip(Tx.s(R.string.home_spotlight_running), Palette.Mint)
         chip(game.platform.shortName, SystemColors.of(game.platform.id))
         meta.year?.let { chip("$it", Palette.Butter) }
-        meta.developer?.takeIf { it.isNotBlank() }?.let { chip(it.trim(), Palette.Peach) }
-        meta.genres.take(2).forEach { chip(Collections.tidyGenre(it), Palette.Lavender) }
-        playersLabel(meta)?.let { chip(it, Palette.Sky) }
+        meta.rating?.takeIf { it > 0f }?.let { chip("★ ${"%.1f".format(it * 5)}", Palette.Peach) }
         if (meta.favorite) chip("♥", Palette.Peach)
-    }
-}
-
-private fun playersLabel(m: GameMeta): String? {
-    val p = m.players?.trim()?.replace('-', '–')?.takeIf { it.isNotEmpty() } ?: return null
-    return when {
-        p == "1" -> Tx.s(R.string.home_spotlight_one_player)
-        p.first().isDigit() -> Tx.s(R.string.home_spotlight_players, p)
-        else -> p
+        // The first two genres as chips too: the details beside the story list them all.
+        meta.genres.map(Collections::tidyGenre).distinctBy { it.lowercase() }.take(2).forEach { chip(it, Palette.Sky) }
     }
 }
 
@@ -1002,18 +1129,21 @@ private fun PlayStats(game: Game) {
         trophyChip(game)?.removePrefix("🏆 ")?.let { add(it to Tx.s(R.string.home_spotlight_achievements)) }
     }
     if (stats.isEmpty()) {
-        Text(Tx.s(R.string.home_spotlight_not_played), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Muted, maxLines = 1)
+        Text(Tx.s(R.string.home_spotlight_not_played), style = MaterialTheme.typography.titleSmall.overArt(), color = legible().muted, maxLines = 1)
         return
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         stats.forEach { (value, label) ->
             Column {
-                Text(value, style = MaterialTheme.typography.titleMedium.overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(label, style = MaterialTheme.typography.labelSmall.overArt(), color = Palette.Muted, maxLines = 1)
+                Text(value, style = MaterialTheme.typography.titleMedium.overArt(), color = legible().text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(label, style = MaterialTheme.typography.labelSmall.overArt(), color = legible().muted, maxLines = 1)
             }
         }
     }
 }
+
+/** When a game was last played, for the other layouts' words: the same as Spotlight's. */
+internal fun playedAgo(time: Long): String = ago(time)
 
 /** "3 minutes ago", "Yesterday", or "Just now". */
 private fun ago(time: Long): String {
@@ -1026,13 +1156,18 @@ private fun ago(time: Long): String {
 private fun AppPanel(item: GridItem) {
     Column(Modifier.fillMaxWidth()) {
         Text(item.title, style = MaterialTheme.typography.displaySmall.overArt(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val line = item.blurb.ifEmpty { item.type }
-        if (line.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            Text(line, style = MaterialTheme.typography.titleMedium.overArt(), color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(12.dp))
+        val l = spotLegible()
+        CompositionLocalProvider(LocalLegible provides l) {
+            Column(Modifier.fillMaxWidth()) {
+                val line = item.blurb.ifEmpty { item.type }
+                if (line.isNotEmpty()) {
+                    Text(line, style = MaterialTheme.typography.titleMedium.overArt(), color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(12.dp))
+                }
+                PanelHints(Tx.s(R.string.home_spotlight_hint_open), menu = item.kind == TileKind.App, story = false, expanded = false)
+            }
         }
-        Spacer(Modifier.height(18.dp))
-        PanelHints(Tx.s(R.string.home_spotlight_hint_open), menu = item.kind == TileKind.App, story = false, expanded = false)
     }
 }
 
@@ -1047,11 +1182,6 @@ private fun PanelHints(a: String, menu: Boolean, story: Boolean, expanded: Boole
         if (closes) ButtonHint("Y", Tx.s(R.string.home_running_hint_close), Palette.Peach)
         else if (menu) ButtonHint("Y", Tx.s(R.string.home_spotlight_hint_menu), Palette.Butter)
         if (story && SpotlightMode.ownsX) ButtonHint("X", Tx.s(if (expanded) R.string.home_spotlight_hint_less else R.string.home_spotlight_hint_more), Palette.Sky)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ButtonHint("L1", "", Palette.Lavender)
-            Spacer(Modifier.width(4.dp))
-            ButtonHint("R1", Tx.s(R.string.home_spotlight_hint_groups), Palette.Lavender)
-        }
     }
 }
 

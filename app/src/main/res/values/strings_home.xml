@@ -77,7 +77,7 @@
     <string name="home_layout_shelves">Shelves</string>
     <string name="home_layout_grid">Icon grid</string>
     <string name="home_layout_carousel">Carousel</string>
-    <string name="home_layout_list">List</string>
+    <string name="home_layout_list">Library</string>
     <string name="home_layout_console">Console</string>
     <string name="home_layout_orbit">Orbit</string>
     <string name="home_layout_spotlight">Spotlight</string>
@@ -88,6 +88,26 @@
     <string name="home_view_shelf">Shelf</string>
     <!-- Games shown as game cases standing side by side. -->
     <string name="home_view_case">Case</string>
+    <string name="home_view_world">System world</string>
+    <string name="home_world_recent">Recent</string>
+    <string name="home_world_top">Most played</string>
+    <string name="home_world_all">All games</string>
+    <string name="home_world_more">More</string>
+    <string name="home_world_options">System options</string>
+    <string name="home_world_options_line">Emulator, art and more</string>
+    <string name="home_world_page">Every game, as a page</string>
+    <string name="home_carousel_back">Back of the box</string>
+    <string name="home_carousel_front">Front</string>
+    <string name="home_carousel_players">%1$s players</string>
+    <string name="home_carousel_one_player">1 player</string>
+    <plurals name="home_library_count">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <plurals name="home_library_count_of">
+        <item quantity="one">%2$d of %3$d game</item>
+        <item quantity="other">%2$d of %3$d games</item>
+    </plurals>
     <!-- How the dock of apps looks. -->
     <string name="home_dock_style_bar">Floating bar</string>
     <string name="home_dock_style_shelf">Shelf</string>
@@ -235,9 +255,7 @@
     <string name="home_spotlight_pick">Pick your games folder</string>
     <!-- On the highlighted game while it runs. Keep the dot. -->
     <string name="home_spotlight_running">● Running</string>
-    <string name="home_spotlight_one_player">1 player</string>
     <!-- How many can play: %1$s is the number or range from the game's details ("2", "1–4"). -->
-    <string name="home_spotlight_players">%1$s players</string>
     <!-- Play stats under a game: each a value, then this label under it. -->
     <string name="home_spotlight_played">Played</string>
     <string name="home_spotlight_last_played">Last played</string>
@@ -249,6 +267,8 @@
     <string name="home_spotlight_status">Status</string>
     <string name="home_spotlight_achievements">Achievements</string>
     <string name="home_spotlight_not_played">Not played yet</string>
+    <string name="home_spotlight_no_story">No story yet: Y › Scrape this game fills it in.</string>
+    <string name="home_stage_hint_find">Find</string>
     <string name="home_spotlight_just_now">Just now</string>
     <!-- Button hints under the details. "Less" and "More" show less or more of the game's story. Short. -->
     <string name="home_spotlight_hint_resume">Resume</string>

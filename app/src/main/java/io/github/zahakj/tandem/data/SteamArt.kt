@@ -35,7 +35,7 @@ object SteamArt {
             val id = GameFiles.idIn(GameFiles.firstLine(g.file))?.takeIf { it.all(Char::isDigit) } ?: continue
             for ((kind, name) in FILES) {
                 if (Media.has(g, kind)) continue
-                val file = runCatching { Media.save(g, kind, Net.bytes("https://cdn.cloudflare.steamstatic.com/steam/apps/$id/$name")) }.getOrNull() ?: continue
+                val file = runCatching { Media.save(g, kind, Net.bytes("https://cdn.cloudflare.steamstatic.com/steam/apps/$id/$name"), "Steam") }.getOrNull() ?: continue
                 Store.update(g.key) { m -> if (kind.get(m) == null) kind.set(m, file.path) else m }
             }
         }

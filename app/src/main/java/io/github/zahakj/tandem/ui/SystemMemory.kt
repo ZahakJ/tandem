@@ -557,7 +557,8 @@ private fun MemoryBreakdown() {
         Spacer(Modifier.height(16.dp))
         Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) { for (p in parts) LegendLine(p, m.total) }
         Spacer(Modifier.weight(1f))
-        Text(Tx.s(R.string.system_mem_breakdown_note), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        // One line of help at most, on its own surface (Legible.kt).
+        HelpLine(Tx.s(R.string.system_mem_breakdown_note), Modifier.fillMaxWidth())
     }
 }
 

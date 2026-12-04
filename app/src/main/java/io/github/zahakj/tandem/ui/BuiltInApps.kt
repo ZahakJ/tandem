@@ -133,11 +133,14 @@ fun ToolScaffold(
                     .graphicsLayer { shape = RoundedCornerShape(22.dp); clip = true; shadowElevation = 14f * density; spotShadowColor = app.color },
             ) { TandemIconTile(app.icon, app.color) }
             Spacer(Modifier.height(6.dp))
-            Text(app.title, Modifier.riseIn(app.id, 0, 12.dp), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(app.blurb, Modifier.riseIn(app.id, 1, 12.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            if (subtitle != null) Pill(subtitle, app.color)
+            // The words and the hints sit on cards that read on any wallpaper (Legible.kt).
+            LegibleSurface(Modifier.fillMaxWidth(), padding = 12.dp) { l ->
+                Text(app.title, Modifier.riseIn(app.id, 0, 12.dp), style = MaterialTheme.typography.headlineSmall, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(app.blurb, Modifier.riseIn(app.id, 1, 12.dp), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                if (subtitle != null) { Spacer(Modifier.height(6.dp)); Pill(subtitle, app.color) }
+            }
             Spacer(Modifier.weight(1f))
-            hints()
+            LegibleSurface(Modifier.fillMaxWidth(), padding = 12.dp) { hints() }
         }
         Spacer(Modifier.width(8.dp))
         Box(Modifier.weight(1f).fillMaxHeight()) { content() }

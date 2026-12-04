@@ -53,7 +53,7 @@
     <string name="home_layout_shelves">シェルフ</string>
     <string name="home_layout_grid">アイコングリッド</string>
     <string name="home_layout_carousel">カルーセル</string>
-    <string name="home_layout_list">リスト</string>
+    <string name="home_layout_list">ライブラリ</string>
     <string name="home_layout_console">コンソール</string>
     <string name="home_layout_orbit">オービット</string>
     <string name="home_layout_spotlight">スポットライト</string>
@@ -62,6 +62,24 @@
     <string name="home_view_carousel">カルーセル</string>
     <string name="home_view_shelf">本棚</string>
     <string name="home_view_case">ケース</string>
+    <string name="home_view_world">機種の世界</string>
+    <string name="home_world_recent">最近</string>
+    <string name="home_world_top">よく遊ぶ</string>
+    <string name="home_world_all">すべて</string>
+    <string name="home_world_more">その他</string>
+    <string name="home_world_options">機種のオプション</string>
+    <string name="home_world_options_line">エミュレーター、アートなど</string>
+    <string name="home_world_page">全ゲームをページで</string>
+    <string name="home_carousel_back">箱のうら</string>
+    <string name="home_carousel_front">おもて</string>
+    <string name="home_carousel_players">%1$s人</string>
+    <string name="home_carousel_one_player">1人</string>
+    <plurals name="home_library_count">
+        <item quantity="other">%1$d本のゲーム</item>
+    </plurals>
+    <plurals name="home_library_count_of">
+        <item quantity="other">%3$d本中%2$d本</item>
+    </plurals>
     <string name="home_dock_style_bar">浮かぶバー</string>
     <string name="home_dock_style_shelf">棚</string>
     <string name="home_dock_style_minimal">アイコンだけ</string>
@@ -176,8 +194,6 @@
     <string name="home_spotlight_show_hidden">非表示のゲームを表示</string>
     <string name="home_spotlight_pick">ゲームのフォルダを選ぶ</string>
     <string name="home_spotlight_running">● 起動中</string>
-    <string name="home_spotlight_one_player">1人用</string>
-    <string name="home_spotlight_players">%1$s人用</string>
     <string name="home_spotlight_played">プレイ時間</string>
     <string name="home_spotlight_last_played">最後に遊んだ日</string>
     <plurals name="home_spotlight_sessions">
@@ -186,6 +202,8 @@
     <string name="home_spotlight_status">ステータス</string>
     <string name="home_spotlight_achievements">実績</string>
     <string name="home_spotlight_not_played">まだ遊んでいません</string>
+    <string name="home_spotlight_no_story">まだ紹介文がありません。Y › このゲームの情報を取得 で埋まります。</string>
+    <string name="home_stage_hint_find">さがす</string>
     <string name="home_spotlight_just_now">たった今</string>
     <string name="home_spotlight_hint_resume">再開</string>
     <string name="home_spotlight_hint_play">遊ぶ</string>

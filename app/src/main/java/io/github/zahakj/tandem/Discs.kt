@@ -167,6 +167,7 @@ object Discs {
                 emulator = m.emulator ?: p.emulator, screen = m.screen ?: p.screen, companion = m.companion ?: p.companion,
                 box = m.box ?: p.box, hero = m.hero ?: p.hero, logo = m.logo ?: p.logo, screenshot = m.screenshot ?: p.screenshot,
                 titleScreen = m.titleScreen ?: p.titleScreen, video = m.video ?: p.video, timeToBeat = m.timeToBeat ?: p.timeToBeat,
+                topArt = m.topArt ?: p.topArt, bottomArt = m.bottomArt ?: p.bottomArt,
                 favorite = m.favorite || p.favorite,
                 playCount = m.playCount + p.playCount, playSeconds = m.playSeconds + p.playSeconds,
                 lastPlayed = maxOf(m.lastPlayed, p.lastPlayed),

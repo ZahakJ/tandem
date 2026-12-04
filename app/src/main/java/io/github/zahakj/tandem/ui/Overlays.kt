@@ -143,7 +143,7 @@ private fun Scrim(
                     .onPreviewKeyEvent { !open && it.isNavKey() }
                     .trapFocus()
                     .then(if (blursBehindMenus) Modifier.menuBackdrop() else Modifier),
-            ) { content(progress) }
+            ) { androidx.compose.runtime.CompositionLocalProvider(LocalBehindMenus provides blursBehindMenus) { content(progress) } }
         }
     }
 }
@@ -320,6 +320,12 @@ fun GameMenu() {
                     Nav.closeOverlays(); RaUi.openFor(g)
                 })
             }
+            // The art picker: the picture behind the game on each screen.
+            add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Layers, Palette.Butter,
+                value = if (meta.topArt != null || meta.bottomArt != null) Tx.s(R.string.library_screenart_pinned) else null,
+                help = Tx.s(R.string.menus_game_art_help)) {
+                Nav.closeOverlays(); ScreenArtUi.open(g)
+            })
             add(MenuAction("edit", Tx.s(R.string.menus_game_edit), Glyph.Pencil, Palette.Butter,
                 value = if (noArt) Tx.s(R.string.menus_game_edit_no_art) else if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
                 help = Tx.s(R.string.menus_game_edit_help)) {
@@ -525,6 +531,37 @@ object SearchState {
     var inFilters by mutableStateOf(false)
     /** The chip whose sheet of values is open. */
     var sheet by mutableStateOf<io.github.zahakj.tandem.data.SearchFilter.Chip?>(null)
+
+    /** Find in a layout's group: only these games (by key), and A goes to the game there instead of playing it. */
+    var only by mutableStateOf<Set<String>?>(null)
+        private set
+    /** The group Find searches, named over the results. */
+    var scope by mutableStateOf<String?>(null)
+        private set
+    private var jump: ((Game) -> Unit)? = null
+
+    /**
+     * Opens search as Find for a layout's group ([games], called [name]): fresh letters and filters, the group's games
+     * only, and A on a result hands it to [goTo] (the layout highlights it) instead of starting it.
+     */
+    fun find(name: String, games: List<Game>, goTo: (Game) -> Unit) {
+        query = ""
+        filter = io.github.zahakj.tandem.data.SearchFilter()
+        only = games.mapTo(HashSet()) { it.key }
+        scope = name
+        jump = goTo
+        Nav.search = true
+    }
+
+    /** A on a result: Find goes to it, plain search plays it. */
+    fun pick(ctx: android.content.Context, g: Game) {
+        val to = jump
+        Nav.closeOverlays()
+        if (to != null) { to(g); Sounds.select() } else Launcher.launch(ctx, g)
+    }
+
+    /** Search closed: Find's group is forgotten, so X elsewhere searches everything again. */
+    fun reset() { only = null; scope = null; jump = null }
 }
 
 /** The most results shown at once; the count says how many there are in all. */
@@ -549,14 +586,15 @@ fun SearchOverlay() {
         }
         true
     }
-    LaunchedEffect(open) { if (open) { SearchState.inResults = false; SearchState.inFilters = false } }
+    LaunchedEffect(open) { if (open) { SearchState.inResults = false; SearchState.inFilters = false } else SearchState.reset() }
     val showHidden = Privacy.view
     val libs = Libraries.all
     val meta = Store.meta
-    val index = remember(libs, meta, showHidden, open) {
+    val only = SearchState.only
+    val index = remember(libs, meta, showHidden, open, only) {
         if (!open) emptyList() else {
             val tidied = HashMap<String, String>()
-            Collections.visibleGames().map { Searchable(it, normalize(it.title), Collections.filterView(it, tidied)) }
+            Collections.visibleGames().let { all -> if (only == null) all else all.filter { it.key in only } }.map { Searchable(it, normalize(it.title), Collections.filterView(it, tidied)) }
         }
     }
     // Made once per index, not on every letter typed (the filter row keys its own work on the list it gets).
@@ -567,11 +605,14 @@ fun SearchOverlay() {
         val q = normalize(query)
         val filter = SearchState.filter
         // The typed text and the filters together; with nothing typed, the filters alone browse the library.
-        val (results, total) = remember(q, index, filter) {
-            io.github.zahakj.tandem.data.SearchFilter.results(index, q, filter, SEARCH_SHOWN, { it.text }, { it.view }).let { (l, n) -> l.map { it.game } to n }
+        val finding = SearchState.only != null
+        val (results, total) = remember(q, index, filter, finding) {
+            // Find in a layout's group with nothing typed shows the whole group, by name, to browse.
+            if (finding && q.isEmpty() && !filter.active) index.map { it.game }.sortedBy { it.title.lowercase() }.let { it.take(SEARCH_SHOWN) to it.size }
+            else io.github.zahakj.tandem.data.SearchFilter.results(index, q, filter, SEARCH_SHOWN, { it.text }, { it.view }).let { (l, n) -> l.map { it.game } to n }
         }
-        // Systems, apps and settings that match too, as chips above the games (QuickFind.kt).
-        val finds = rememberQuickFinds(q)
+        // Systems, apps and settings that match too, as chips above the games (QuickFind.kt); not while finding in a group.
+        val finds = rememberQuickFinds(q).takeIf { !finding }.orEmpty()
         // The bottom screen previews the first match while typing.
         LaunchedEffect(results) {
             if (!SearchState.inResults) results.firstOrNull()?.let { Selection.current = Selected.GameItem(it) }
@@ -586,7 +627,7 @@ fun SearchOverlay() {
             Column(Modifier.width(310.dp).onFocusChanged { if (it.hasFocus) SearchState.inResults = false }) {
                 Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep).padding(12.dp)) {
                     if (query.isEmpty()) {
-                        Text(Tx.s(R.string.menus_search_prompt), style = MaterialTheme.typography.titleLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(SearchState.scope?.let { Tx.s(R.string.menus_search_find_in, it) } ?: Tx.s(R.string.menus_search_prompt), style = MaterialTheme.typography.titleLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     } else {
                         TailText("⌕ $query", Palette.Text)
                     }
@@ -655,7 +696,7 @@ fun SearchOverlay() {
                                 GameCard(
                                     g, Modifier.aspectRatio(0.8f).takesFocus("search:results", g.key, inGrid && resultTarget == g.key),
                                     onFocus = { Selection.current = Selected.GameItem(g) },
-                                    onClick = { Nav.closeOverlays(); Launcher.launch(ctx, g) }, showTitle = true,
+                                    onClick = { SearchState.pick(ctx, g) }, showTitle = true,
                                 )
                             }
                         }
@@ -665,6 +706,8 @@ fun SearchOverlay() {
                             KeepInView(grid, if (finds.isEmpty() || at < 0) at else if (at < finds.size) 0 else at - finds.size + 1)
                         }
                         Row(Modifier.padding(horizontal = 18.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            // Find: the group it searches, before the count.
+                            SearchState.scope?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp)) }
                             // How many games match in all (the grid shows the first SEARCH_SHOWN).
                             Text(Tx.p(if (total > results.size) R.plurals.menus_search_matches_more else R.plurals.menus_search_matches, total), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
                             Spacer(Modifier.weight(1f))
@@ -672,7 +715,7 @@ fun SearchOverlay() {
                                 ButtonHint("L1 R1", Tx.s(R.string.menus_search_filter_move), Palette.Sky)
                                 ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                             } else {
-                                ButtonHint("A", Tx.s(R.string.menus_search_play), Palette.Mint)
+                                ButtonHint("A", Tx.s(if (SearchState.only != null) R.string.menus_search_go_to else R.string.menus_search_play), Palette.Mint)
                                 ButtonHint("Y", Tx.s(R.string.menus_search_options), Palette.Butter)
                             }
                             ButtonHint("B", Tx.s(R.string.menus_search_keys), Palette.Lavender)
@@ -684,7 +727,8 @@ fun SearchOverlay() {
         }
     }
     // A chip's values (SearchFilters.kt), over the search.
-    SearchFilterSheet(indexViews)
+    // Library has its own while search is closed (LibraryHome.kt).
+    if (open) SearchFilterSheet(indexViews)
 }
 
 /** One line of text that always shows its end (the latest letters typed), scrolling the start out of view. */

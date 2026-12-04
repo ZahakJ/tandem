@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/screenshots/demo.webp" alt="A short tour of Tandem on the AYN Thor's top screen: moving along Continue playing, opening the Nintendo 3DS system and its folders, the Start panel, the quick settings panel with brightness, volume and device tiles, and Settings." width="820">
+  <img src="site/assets/screenshots/demo.webp" alt="A short tour of Tandem's home layouts on the AYN Thor's top screen: Console's tabs and the Nintendo 3DS's own world, Carousel turning a box round, Library changing its order, Spotlight's rail and Stage's pages." width="820">
 </p>
 
 **Tandem is a game frontend for Android handhelds with two screens, like the AYN Thor.** You pick a game on the top
@@ -34,22 +34,23 @@ Home mid-game, pick it again, and you're back where you were, not at the title s
   console photos, nine sound packs and three original background grooves (Plaza, Lagoon, Terrace).
 - **Tells you how a game really runs.** [Tandem Monitor](docs/guide/monitor.md) on the bottom screen counts the
   frames that reach the screen and says what holds a game back. On the Thor it is the middle button's panel, with
-  the handheld's own switches (performance, fan, refresh rate, controller style…) beside it, in place of AYN's.
+  the handheld's own switches (performance, fan, refresh rate, controller style…) beside it, in place of AYN's. On
+  any other handheld, a button you pick opens it over a game, with a press, a double press or a hold.
 - **Meets other Tandems.** Make a character, turn on Bump, and swap a small card over Bluetooth with any Tandem you
   pass. Everyone you meet walks around your [Plaza](docs/guide/plaza.md). Off until you turn it on.
 - **Private.** No ads, no account, no analytics. It goes online only for things you start ([details](#privacy)).
 
 <table>
   <tr>
-    <td width="61%"><img src="site/assets/screenshots/spotlight.webp" alt="The Spotlight home on the AYN Thor's top screen: one game's art fills the screen, a rail of covers on the left, its logo, story and play time on the right."></td>
-    <td><img src="site/assets/screenshots/spotlight-bottom.webp" alt="The bottom screen at the same moment: the game's art and logo, with its genres, play time and description."></td>
+    <td width="61%"><img src="site/assets/screenshots/spotlight.webp" alt="The Spotlight home on the AYN Thor's top screen: The Legend of Zelda: Ocarina of Time's art fills the screen, a rail of covers on the left, its logo, chips, story, details and play time on the art."></td>
+    <td><img src="site/assets/screenshots/spotlight-bottom.webp" alt="The bottom screen at the same moment: the game's art and logo, with its chips, play time and description."></td>
   </tr>
   <tr>
     <td><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with its games fanned out above."></td>
     <td><img src="site/assets/screenshots/ingame-art.webp" alt="The bottom screen while a game runs: its art, logo and session time."></td>
   </tr>
   <tr>
-    <td><img src="site/assets/screenshots/shelf.webp" alt="A Nintendo DS folder in Shelf view: game spines on a wooden shelf, one turned to show its cover."></td>
+    <td><img src="site/assets/screenshots/shelf.webp" alt="A Nintendo DS folder in Shelf view: Pokémon Platinum turned out to show its cover, the other games as spines on a wooden shelf."></td>
     <td><img src="site/assets/screenshots/game-bottom.webp" alt="The bottom screen for a running game: a Running badge and A Resume."></td>
   </tr>
 </table>
@@ -98,13 +99,15 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - **This week:** every Monday, a board of picks from your own library, each with the reason: a Pick of the week,
   Because you finished, Almost there and more. X re-rolls just the row you're on. Worked out on the handheld.
 - **Surprise me** (Select) spins a reel of covers and stops on a game for you.
-- Folders as a grid, bookshelf, cartridge case or carousel; smart folders with rules (rating, developer, play
+- Folders as a grid, list, bookshelf, cartridge case or carousel, each layout opening them its own way; smart folders with rules (rating, developer, play
   time…); collections, favourites and Up next. Multi-disc games are one tile.
 - Search with filters by system, genre, year, rating, status and more.
 - Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB and SteamGridDB (your keys) and
   HowLongToBeat, scraped in the background. **Get a key** opens the source's key page in the browser, and a key you
   copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
-- One edit screen per game: art, details, how it plays, where it lives. **Find art** says what it found, and what to
+- One edit screen per game: art, details, how it plays, where it lives. **Screen backgrounds** shows every picture a game
+  has, with its size and source, on both screens as they would look, and pins one to each (Auto chooses otherwise).
+  **Find art** says what it found, and what to
   try next when it found nothing ([Editing a game](docs/guide/library.md#editing-a-game)).
 
 **Progress**
@@ -116,8 +119,11 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 **Make it yours**
 
-- Eight home layouts (shelves, icon grid, carousel, list, console, Orbit, Spotlight and Stage), tried live from
-  **Start › Layout**.
+- Eight home layouts, tried live from **Start › Layout**: Shelves, an icon grid, the Carousel cinema (one game at a
+  time, X turns its box round), Library (every game in one list with filters and orders), the Console dashboard
+  (tabs, and each system opens as its own world), Orbit, Spotlight and Stage. L1 and R1 always make the next bigger
+  move: a tab, a reel, a page, an order.
+- Covers drawn by one rule everywhere: the game's best picture for the spot, cropped to fill, never blown up.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own pictures and GIFs as
   tile art, 15 widgets.
 - Real system art from the web, or Tandem's own drawn art sets.
@@ -137,8 +143,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - **Tandem Monitor** on the bottom screen: the frame rate that really reached the screen, judder, 1% lows and a
   one-line verdict (GPU-bound, thermal throttling, uneven pacing…), with Pip in the corner. On the Thor the middle
   button opens it over any game, with refresh rate, performance and fan on the page and AYN's other switches,
-  brightness and volume one press away; hold it to turn the bottom screen off. An optional fps pill sits at the top of
-  the bottom screen ([Tandem Monitor](docs/guide/monitor.md)).
+  brightness and volume one press away; hold it to turn the bottom screen off. The frame rate can also show beside the battery on the
+  game's bottom screen ([Tandem Monitor](docs/guide/monitor.md)).
 - A tour of what's new after each update, updates in one press, and a bug report without adb.
 - Settings on eight tiles with a search, and a small glyph for every row.
 - Light when idle: half a minute after your last press, Tandem stops animating and draws almost nothing.

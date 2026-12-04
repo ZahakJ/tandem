@@ -5,6 +5,8 @@ package io.github.zahakj.tandem.monitor
  * The order is the order of causes: heat cuts every clock, so it comes first; then, only while the game is behind its
  * cadence (FrameStats.behind), memory, the GPU and the CPU; then pacing for a game that keeps its rate but not its rhythm.
  * Peanuts+ knows its own bottleneck (shader compiles, say) better than any outside reading, so its word wins there.
+ * With frame generation on, every judgement is of real frames: the display's count and cadence hold made-up frames,
+ * so they are taken out (the rate) or left aside for Peanuts+' own (the target, the rhythm).
  */
 
 enum class VerdictKind {
@@ -36,9 +38,13 @@ data class VerdictIn(
     val stats: FrameStats?,
     /** No new frame for a while. */
     val stale: Boolean = false,
-    /** The game's own rate and target (Peanuts+), when known: they beat the display's. */
+    /** The game's own rate (Peanuts+), and the target the sampler holds (TargetTracker), when known: they beat the display's. */
     val gameFps: Float? = null,
     val gameTarget: Float? = null,
+    /** Frame generation's made-up frames a second (Peanuts+); null: it is off. */
+    val generatedFps: Float? = null,
+    /** Peanuts+' own share of off-cadence frames (0..1), when it says. */
+    val gameOffCadence: Float? = null,
     val gpuBusy: Int? = null,
     val gpuMhz: Int? = null,
     val gpuMaxMhz: Int? = null,
@@ -59,13 +65,16 @@ object Verdicts {
 
     fun judge(v: VerdictIn): Verdict {
         val s = v.stats
-        val fps = v.gameFps ?: s?.fps
+        val fg = v.generatedFps != null
+        // Real frames only: with frame generation on, the display's count less the made-up frames.
+        val fps = v.gameFps ?: s?.fps?.let { if (fg) (it - v.generatedFps!!).coerceAtLeast(0f) else it }
         if (s == null && v.gameFps == null) {
             return Verdict(if (!v.access) VerdictKind.NoAccess else if (v.stale) VerdictKind.Paused else VerdictKind.Waiting)
         }
         if (v.stale) return Verdict(VerdictKind.Paused)
-        val target = v.gameTarget ?: s?.target
-        val behind = if (v.gameFps != null && target != null && target > 0f) v.gameFps < target * 0.93f else s?.behind == true
+        val target = v.gameTarget?.takeIf { it > 0f } ?: s?.target?.takeIf { it > 0f }?.let { if (fg) it / PeanutsFrames.fgFactor(fps, s.fps) else it }
+        // Behind the target the sampler holds (TargetTracker: the game's beat, not the rate now), else the cadence's.
+        val behind = if (fps != null && target != null) fps < target * 0.93f else s?.behind == true
         val peanuts = v.peanutsBottleneck?.uppercase()
         if (v.thermalStatus >= 2 || peanuts == "THROTTLING" || (behind && (v.gpuThermalLevel ?: 0) > 0 && (v.gpuBusy ?: 0) >= GPU_FULL)) {
             return Verdict(VerdictKind.Thermal, mhz = v.gpuMhz, fps = fps)
@@ -85,7 +94,10 @@ object Verdicts {
             cpu(v, fps)?.let { return it }
             return Verdict(VerdictKind.Waits, fps = fps)
         }
-        if (s != null && (s.offCadence >= 0.15f || s.stutters >= 2)) return Verdict(VerdictKind.Uneven, fps = fps)
+        // The display's rhythm interleaves made-up frames with frame generation on: then only Peanuts+' own counts (a
+        // stutter on screen is one either way).
+        val offCadence = if (fg) v.gameOffCadence ?: 0f else s?.offCadence ?: 0f
+        if (offCadence >= 0.15f || (s != null && s.stutters >= 2)) return Verdict(VerdictKind.Uneven, fps = fps)
         return Verdict(VerdictKind.Smooth, fps = fps)
     }
 

@@ -43,6 +43,12 @@ class CompanionRestoreTest {
         assertNull(CompanionRestore.frontPackage(dump, displayId = 2))
     }
 
+    @Test fun findsTheTaskOfTheAppInFront() {
+        assertEquals(CompanionRestore.Front("org.example.emulator", 212), CompanionRestore.front(dump))
+        assertEquals(CompanionRestore.Front("com.android.launcher3", 3), CompanionRestore.front(dump, displayId = 4))
+        assertEquals(-1, CompanionRestore.front("topResumedActivity=ActivityRecord{1 u0 a.b/.C}")?.task)
+    }
+
     @Test fun pausedActivitiesDontCount() {
         val gameGone = dump.lineSequence().filterNot { "org.example.emulator/" in it && "Resumed" in it }.joinToString("\n")
         // Only Tandem's paused record and the game's history remain on display 0: nothing is resumed there.

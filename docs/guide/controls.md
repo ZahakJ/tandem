@@ -19,7 +19,7 @@ These work on almost every screen.
 | <kbd>Start</kbd> (hold) | Quick settings: brightness, volume, Wi-Fi, Battery saver and the like |
 | <kbd>Select</kbd> (tap) | Surprise me: a reel of covers spins for a second and lands on a game from [This week](library.md#this-week)'s board, then on one you have never played, which the list then shows. Any button stops the reel; with **Reduce motion** it just jumps there |
 | <kbd>Select</kbd> (hold), or <kbd>Select</kbd> + <kbd>Start</kbd> | Game switcher: every running game, to resume or close |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | The group before or after. On Home each layout steps through its groups (see [L1 and R1 on Home](#l1-and-r1-on-home)); inside a system, collection or genre, the previous or next one; in Settings the page before or after; in Stats the tabs. On the icon grid and inside its folders: bigger or smaller icons. Held on its own a moment, it keeps going, four steps a second |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | The next bigger move than the D-pad's. On Home each layout's pages, tabs or sections (see [L1 and R1 on Home](#l1-and-r1-on-home)); inside a system, collection or genre, bigger or smaller cards in the grid and a long jump in its other views (see [L1 and R1 in folders](#l1-and-r1-in-folders)); in Settings the page before or after; in Stats the tabs. On the icon grid: bigger or smaller icons. Held on its own a moment, it keeps going, four steps a second |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | In a list of games, the previous or next letter (or year, rating); in other long lists and grids a page up or down (on home, <kbd>R2</kbd> opens the side panel; on the icon grid <kbd>L2</kbd> shows the Recently played strip, and on its Continue card both step through your last games; on Orbit's ring and Stage's row they make the bigger jump, see [L1 and R1 on Home](#l1-and-r1-on-home)) |
 | <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> | Private mode off: turn it on at once. Private mode on: show hidden games (after your PIN), or tuck them away again. See [Private mode](privacy.md#private-mode) |
 
@@ -27,19 +27,34 @@ Every screen remembers what you had highlighted. Going back, or returning from a
 
 ### L1 and R1 on Home
 
-On every home layout the shoulders mean one thing: the **group** before or after. A group is Continue (the game running or the last ones played), each system with games, each collection, and the apps. <kbd>R1</kbd> is always the next group and <kbd>L1</kbd> the one before; in Arabic the groups run from the right, so the next one is on the left. They only ever move what is on screen: never a home under a popup, a folder or the Start panel.
+On every home layout the shoulders make the next bigger move than the D-pad. Where each group is a page of its own (Stage, Spotlight) they turn the page; where the D-pad already steps from group to group (Console) they jump a **section** (a tab); on Carousel they spin to the next reel of games and on Library they change the order. <kbd>R1</kbd> is always the next and <kbd>L1</kbd> the one before; in Arabic things run from the right, so the next one is on the left. They only ever move what is on screen: never a home under a popup, a folder or the Start panel.
 
 | Layout | <kbd>L1</kbd> / <kbd>R1</kbd> | <kbd>L2</kbd> / <kbd>R2</kbd> | Where it says so |
 | --- | --- | --- | --- |
 | Shelves | The shelf above or below (stops at the first and last) | <kbd>L2</kbd> a page up, <kbd>R2</kbd> the side panel | The other screen: **L1 R1 Rows** |
-| Carousel | The card before or after, wrapping round | As on Shelves | A row of the groups' short names (3DS, GBA, Switch…) under the cards, the one you're on filled; tap one to go there |
-| List, Console | The row or tile before or after, wrapping round (from the dock too) | As on Shelves | The group before, the one you're on and the one after, over the preview (List) or along the top (Console) |
+| Carousel | The reel before or after (Recent, All games, each system, each collection), wrapping round | As on Shelves | The reels on the strip above the boxes, the one you're on filled; tap one to go there |
+| Library | The order before or after (name, recent, most played, year, rating, added, system) | The letter before or after (by name), else ten games | **L1 Name R1** over the list |
+| Console | The tab before or after (Continue, Systems, Collections), wrapping round | As on Shelves | The tabs along the top, <kbd>L1</kbd> and <kbd>R1</kbd> either side |
 | Orbit | Turn the ring one orb | On the ring: the first system, collection or app before or after (off the ring <kbd>R2</kbd> is the side panel) | <kbd>L1</kbd> and <kbd>R1</kbd> at the ends of the ring |
 | Spotlight | The group before or after, from its top | As on Shelves | Either side of the group's name over the rail |
 | Stage | Slide to the page before or after | On the row: the letter before or after | The strip of short names along the top |
 | Icon grid | Bigger or smaller icons (the grid is yours to arrange, so it has no groups to page) | <kbd>L2</kbd> the Recently played strip; on the Continue card, the game before or after | **L1 Zoom R1** in the top corner |
 
-The other screen's button pill names the shoulders too; inside a system it names the systems either side (**L1 GBA · R1 PSX**).
+On Shelves, Orbit and the icon grid the other screen's button pill names the shoulders too (**L1 R1 Rows**, **Groups**, **Zoom**). The other layouts show them on the top screen already (the tabs, the reels, the order, the strip), so they don't repeat them below.
+
+### L1 and R1 in folders
+
+Inside a system, collection or genre, opened as a page or as a popup over the home, and inside a folder of the icon grid, only the **grid** has a zoom. The shoulders never switch to another system or genre there: <kbd>B</kbd> and pick another, as on a console. Every other view uses the shoulders to move the highlight a long way, the way that view is laid out, and the hint row (the folder's own, and the other screen's pill) says which:
+
+| View | <kbd>L1</kbd> / <kbd>R1</kbd> | Hint |
+| --- | --- | --- |
+| Grid | Bigger or smaller tiles | **Zoom** |
+| List | A page up or down (five rows) | **Page** |
+| Carousel | Five covers back or on (in Arabic, on is to the left) | **Skip 5** |
+| Shelf | The shelf above or below | **Shelf** |
+| Case | A page up or down (three rows of cartridges) | **Page** |
+
+<kbd>L2</kbd> / <kbd>R2</kbd> still jump by letter (or year, rating) in every view. Held, the jumps keep going; the zoom takes one step a press.
 
 <details>
 <summary>Button prompts and analog triggers</summary>
@@ -126,7 +141,7 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 | Plaza | Everyone you've bumped into (see [Bump and the Plaza](plaza.md)), with how many are new beside it, or "Bump is off". Not in private mode |
 | New ▸ | On the icon grid: New folder…, Smart folder…, Add to home…, Widget…. Otherwise: Widget… |
 | Sort ▸ | On the icon grid: close the gaps, or the home grid A to Z, by recently or most played, or systems first; then how games are sorted |
-| Layout | Try every home layout on the home itself (see [Switching layouts](#switching-layouts)); the one in use is named beside it. Among a system's or collection's games this row is **Games view**, the same way |
+| Layout | Try every home layout on the home itself (see [Switching layouts](#switching-layouts)); the one in use is named beside it. Among a system's or collection's games this row is **Folders open as**, the same way |
 | Edit widgets | On layouts with widgets (not the icon grid, where <kbd>Y</kbd> lifts a tile and holding <kbd>Y</kbd> moves it) |
 | Undo | For 15 minutes after a change on the icon grid, with what it takes back beside it (older steps: <kbd>Y</kbd> › **More › Undo last change**) |
 | Hidden | Only while something is hidden: see [Hidden games](privacy.md#hidden-games-folders-and-systems) |
@@ -149,7 +164,7 @@ Themes, sounds and music are in **Settings › Look & feel** and **Settings › 
 | <kbd>A</kbd> | Keep what shows (saved) |
 | <kbd>B</kbd> or <kbd>Start</kbd> | Put back the layout you had, and its size, as if nothing happened |
 
-Each layout keeps its own settings: switching to another and back finds the first as you left it. Inside a system or collection, <kbd>Start</kbd> › **Games view** does the same with Grid, List, Carousel, Shelf and Case (on Grid, <kbd>L2</kbd> / <kbd>R2</kbd> change the card size). The same choices are in **Settings › Home & layout**.
+Each layout keeps its own settings: switching to another and back finds the first as you left it. Inside a system or collection, <kbd>Start</kbd> › **Folders open as** does the same with Grid, List, Carousel, Shelf and Case, for the home layout in use (on Grid, <kbd>L2</kbd> / <kbd>R2</kbd> change the card size). The same choices are in **Settings › Home & layout**.
 
 ## The top bar
 
@@ -160,17 +175,19 @@ A bar along the top of every screen but the icon grid home (and folders opened f
 | **✦ Scraping 12/40** | While a scrape runs (**⏸ Scraping paused** while it waits) | Nothing; the progress is on the other screen |
 | **▶ 2 open** | While games are running | The game switcher |
 | **▦ Grid** (the games view) | Inside a system or collection | The next view: Grid, List, Carousel, Shelf, Case |
-| **★ Stats** | Everywhere but Stats | The Stats screen |
-| **◐ Quick** | Always | Quick settings |
+| **★ Stats** | Only with **Stats and Quick buttons** on, everywhere but Stats | The Stats screen |
+| **◐ Quick** | Only with **Stats and Quick buttons** on | Quick settings |
 | Battery, clock | As set in **Settings › Home & layout › Clock** and **Battery** | |
+
+Stats and Quick are off at first: <kbd>Start</kbd> › **Stats & trophies** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Home & layout › Dock & widgets › Stats and Quick buttons** to have them in the bar too.
 
 Press <kbd>▲</kbd> from the top of a page to reach the bar, <kbd>◀</kbd> / <kbd>▶</kbd> to move along it, and <kbd>▼</kbd> to go back to the page, onto what you had highlighted there.
 
-![The top bar over a system's games: Tandem › Nintendo 3DS on the left, the Grid, Stats and Quick chips, the battery and the clock on the right, with Stats highlighted.](../../site/assets/screenshots/guide/top-bar.webp "The top bar")
+![The top bar over a system's games: Tandem › Nintendo DS on the left, the Shelf view chip, Wi-Fi, Bluetooth, the battery and the clock on the right, over the DS games on a shelf.](../../site/assets/screenshots/guide/top-bar.webp "The top bar")
 
 ## Quick settings
 
-The switches for the device, nothing that takes you somewhere else. Hold <kbd>Start</kbd>, or choose **◐ Quick** in the top bar, or press <kbd>A</kbd> on the Battery widget.
+The switches for the device, nothing that takes you somewhere else. hold <kbd>Start</kbd>, choose **◐ Quick** in the top bar (when it is turned on), or press <kbd>A</kbd> on the Battery widget.
 
 Brightness and volume, then tiles for Wi-Fi, Bluetooth, Airplane, Controller, Discord, Battery saver, Private mode, Screensaver and Android's settings. See [Every setting › Quick settings](settings.md#quick-settings) for what each does.
 
@@ -239,10 +256,18 @@ The button between the Thor's screens opens [Tandem's panel](monitor.md#the-midd
 | Left / Right | Change a setting (brightness, volume, a choice) |
 | <kbd>B</kbd> | Back; on the monitor page, close the panel |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | The monitor page or Controls |
-| <kbd>X</kbd> | Shrink it to the fps pill |
 | <kbd>Y</kbd> | Give the controller back to the game, the panel staying up |
 
 The bar at its foot: **Controls**, **Screens** (each press steps both, bottom only, top only), **Tandem** and **Close game** (press it twice). **Settings › Two screens › Tandem Monitor › Middle button** gives the button back to AYN's panel.
+
+## A button for the Monitor
+
+Handhelds without a middle button (a Retroid Pocket, say) can open the same panel with any button:
+**Settings › Two screens › Tandem Monitor › Open the Monitor with › Pick a button…**, then press it. Choose how it
+opens the panel: a **Press** (the button becomes the Monitor's), a **Double press** (the default: the first press
+still reaches the game at once, the quick second one opens the panel) or a **Hold** (the press reaches the game,
+holding it opens the panel). It works during games through Tandem's accessibility service (the **Button** row opens it while it is off). See
+[Opening it with any button](monitor.md#opening-it-with-any-button).
 
 ## Bluetooth and USB controllers
 
@@ -333,6 +358,7 @@ Rumble stays on the handheld. While a controller plays as the built-in one, Andr
 - Play (or Resume), Close game (while it runs), Favorite, Status (Backlog, Playing, Finished, Completed, Shelved, Endless or none; see [Game status](library.md#game-status)), Add to Up next.
 - On a game from [This week](library.md#this-week)'s board: Other picks for this row, Not for me, Played it elsewhere.
 - Notes, Manual (only when the game has one; see [Manuals and guides](library.md#manuals-and-guides)), Achievements (Steam and RetroAchievements games, once signed in; see [RetroAchievements](library.md#retroachievements)).
+- **Screen backgrounds**: the art picker, every picture the game has shown on both screens, to pin one to each (see [Screen backgrounds](library.md#screen-backgrounds)). It says **Pinned** when one is.
 - **Edit game**: the game's edit screen, in five sections: **Art** (Find art and every picture), **Details**, **Play** (emulator, screens, companion app, performance), **Organize** (favorite, status, folders, pin, hide, sessions) and **Reset & delete**. It says **No art** on a game that has none yet, and opens on **Find art** for it. See [Editing a game](library.md#editing-a-game).
 - View options (sort, titles, hidden games), as <kbd>Y</kbd> on the system shows them.
 
@@ -348,7 +374,9 @@ On the icon grid (and inside its folders) <kbd>Y</kbd> doesn't open a long list.
 
 | On | The card |
 | --- | --- |
-| A tile | **Open** (Play, Resume) and **Edit**; **Close game** too while that game runs. Under them, a reminder: hold <kbd>Y</kbd> to move it |
+| A game | **Play** (or **Resume**, with **Close game** under it while it runs), **Favorite**, **Emulator** (only when it has a choice, or for a Switch 2 game: its name and what it does there; <kbd>A</kbd> opens the [emulator picker](library.md#choosing-an-emulator)), **Screen backgrounds** (the [art picker](library.md#screen-backgrounds)) and **Edit**. Under them, a reminder: hold <kbd>Y</kbd> to move it |
+| A system, collection, genre or folder | No card: <kbd>Y</kbd> opens its edit screen at once (the card would only offer Open, which <kbd>A</kbd> does, and Edit) |
+| An app or the running game | **Open** (Play, Resume) and **Edit**; **Close game** too while that game runs |
 | A widget | **Widget options…** and **Edit** |
 | An empty spot | Nothing lifts: the card opens right at the spot, with a bigger Pip. **Paste** (while carrying a tile), **New ›**, **Sort ›**, **Search**, **Edit grid ›**, **Settings** |
 | Marked tiles | What to do with them (see [Marking several tiles](#marking-several-tiles)) |
@@ -527,7 +555,7 @@ Inside a system, the shoulders and triggers move you through your games fast.
 
 | Button | What it does |
 | --- | --- |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Previous or next system |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Bigger or smaller cards in the grid; a long jump in the other views ([L1 and R1 in folders](#l1-and-r1-in-folders)) |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Jump to the previous or next letter (sorted by name), year or star rating, or a page of games for other sorts; a bubble shows where you landed |
 | <kbd>Y</kbd>, on a folder | The View menu: sort order, game titles, hidden games |
 

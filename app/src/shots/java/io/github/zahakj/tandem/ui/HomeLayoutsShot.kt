@@ -1,0 +1,314 @@
+package io.github.zahakj.tandem.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.toArgb
+import androidx.test.core.app.ApplicationProvider
+import io.github.zahakj.tandem.ArtIndex
+import io.github.zahakj.tandem.Game
+import io.github.zahakj.tandem.Lang
+import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.PlatformLibrary
+import io.github.zahakj.tandem.Platforms
+import io.github.zahakj.tandem.data.GameMeta
+import io.github.zahakj.tandem.data.Look
+import io.github.zahakj.tandem.data.Store
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/**
+ * Every home layout on a made-up but realistic library (four systems, box art of every shape, key art, logos with
+ * transparency, a see-through cover and a tiny one, stories, genres, play time), with the top bar and a bright theme
+ * wallpaper behind, in English and Arabic, at the Thor's top screen. Only with `-Ptandem.shots[=folder]`; the docs'
+ * layout pictures come from here.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w1920dp-h1080dp-land-mdpi")
+class HomeLayoutsShot {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+
+    private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
+    private val art by lazy { File(dir, "art/home").apply { mkdirs() } }
+
+    private fun png(name: String, bmp: Bitmap): String {
+        val f = File(art, "$name.png")
+        f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return f.path
+    }
+
+    /** A drawn picture: a gradient, soft shapes and (for covers) the title, at [alpha] (255 opaque). */
+    private fun picture(name: String, w: Int, h: Int, a: Int, b: Int, title: String?, alpha: Int = 255): String {
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), a, b, Shader.TileMode.CLAMP); this.alpha = alpha })
+        // Something like key art: a glowing sun, three ridges of hills going darker towards the front, a figure.
+        val p = Paint().apply { isAntiAlias = true }
+        p.shader = android.graphics.RadialGradient(w * 0.7f, h * 0.32f, minOf(w, h) * 0.45f, android.graphics.Color.argb(220, 255, 240, 200), android.graphics.Color.argb(0, 255, 240, 200), Shader.TileMode.CLAMP)
+        c.drawCircle(w * 0.7f, h * 0.32f, minOf(w, h) * 0.45f, p)
+        p.shader = null
+        for (k in 0..2) {
+            val base = h * (0.55f + k * 0.13f)
+            val path = android.graphics.Path().apply {
+                moveTo(0f, h.toFloat()); lineTo(0f, base)
+                var x = 0f
+                var up = true
+                while (x < w) { x += w * (0.12f + k * 0.04f); lineTo(x, base + (if (up) -1 else 1) * h * (0.08f - k * 0.015f)); up = !up }
+                lineTo(w.toFloat(), h.toFloat()); close()
+            }
+            p.color = android.graphics.Color.argb(90 + k * 55, 10 + k * 5, 10, 30 + k * 10)
+            c.drawPath(path, p)
+        }
+        p.color = android.graphics.Color.argb(230, 20, 16, 34)
+        c.drawCircle(w * 0.36f, h * 0.6f, minOf(w, h) * 0.05f, p)
+        c.drawRoundRect(w * 0.33f, h * 0.64f, w * 0.39f, h * 0.8f, 12f, 12f, p)
+        if (title != null) c.drawRect(0f, 0f, w.toFloat(), h * 0.09f, Paint().apply { color = android.graphics.Color.argb(200, 20, 20, 28) })
+        if (title != null) {
+            val t = Paint().apply { color = android.graphics.Color.WHITE; textSize = w / 8f; isAntiAlias = true; isFakeBoldText = true; setShadowLayer(6f, 0f, 3f, android.graphics.Color.BLACK) }
+            c.drawText(title, w * 0.07f, h * 0.24f, t)
+        }
+        return png(name, bmp)
+    }
+
+    /** A logo cut out on a transparent ground, as scrapers give them. */
+    private fun logo(name: String, title: String, color: Int): String {
+        val bmp = Bitmap.createBitmap(800, 160, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        // A logo: bold letters with a dark outline and a gold fill, as scraped wheel art looks.
+        val t = Paint().apply { textSize = 118f; isAntiAlias = true; isFakeBoldText = true; textSkewX = -0.15f }
+        val w = t.measureText(title).coerceAtMost(780f)
+        t.style = Paint.Style.STROKE; t.strokeWidth = 14f; t.color = android.graphics.Color.rgb(30, 18, 40)
+        c.drawText(title, 10f, 128f, t)
+        t.style = Paint.Style.FILL
+        t.shader = LinearGradient(0f, 40f, 0f, 140f, android.graphics.Color.rgb(255, 236, 150), android.graphics.Color.rgb(230, 140, 40), Shader.TileMode.CLAMP)
+        c.drawText(title, 10f, 128f, t)
+        return png(name, bmp)
+    }
+
+    /** A bright, busy theme wallpaper (a theme pack's kind). */
+    private fun wallpaper(): String {
+        val w = 1920; val h = 1080
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), 0xFFFFD36E.toInt(), 0xFF7FD8FF.toInt(), Shader.TileMode.CLAMP) })
+        val colors = intArrayOf(0xFFFF8FB3.toInt(), 0xFFFFFFFF.toInt(), 0xFFB8FF8F.toInt(), 0xFF6E7BFF.toInt())
+        var s = 11
+        repeat(70) { i ->
+            s = (s * 1103515245 + 12345) and 0x7fffffff
+            val x = (s % 1920).toFloat()
+            s = (s * 1103515245 + 12345) and 0x7fffffff
+            val y = (s % 1080).toFloat()
+            c.drawCircle(x, y, 30f + (i % 7) * 18f, Paint().apply { color = colors[i % colors.size]; alpha = 170; isAntiAlias = true })
+        }
+        return png("wallpaper", bmp)
+    }
+
+    private class Spec(val sys: String, val title: String, val year: Int, val dev: String, val genres: List<String>, val shape: String, val a: Int, val b: Int)
+
+    private val specs = listOf(
+        Spec("snes", "Comet Courier", 1994, "Kite Works", listOf("Platform", "Action"), "box", 0xFFEF8D5B.toInt(), 0xFF3A1B55.toInt()),
+        Spec("snes", "Lantern Bay", 1995, "Harbor Lights", listOf("Role-playing", "Adventure"), "box", 0xFF2E9BD6.toInt(), 0xFF0E2A44.toInt()),
+        Spec("snes", "Puddle Patrol", 1993, "Moonlit Games", listOf("Puzzle"), "square", 0xFF5BC8EF.toInt(), 0xFF1B3A55.toInt()),
+        Spec("snes", "Star Kite Racing", 1996, "Pixel Harbor", listOf("Racing", "Sports"), "box", 0xFFEFC85B.toInt(), 0xFF2A1B55.toInt()),
+        Spec("snes", "Owl Night", 1992, "Fern Soft", listOf("Action"), "tiny", 0xFF9B7BEF.toInt(), 0xFF12304A.toInt()),
+        Spec("snes", "Glass Garden", 1997, "Moss & Co", listOf("Simulation"), "clear", 0xFF7BEFB5.toInt(), 0xFF153A2A.toInt()),
+        Spec("snes", "Rocket Rally", 1994, "Kite Works", listOf("Racing"), "box", 0xFFEF5B7B.toInt(), 0xFF301040.toInt()),
+        Spec("gba", "Tiny Tactics", 2003, "Fern Soft", listOf("Strategy", "Role-playing"), "square", 0xFF5BEF8D.toInt(), 0xFF103A30.toInt()),
+        Spec("gba", "Sky Relay", 2004, "Pixel Harbor", listOf("Action", "Platform"), "box", 0xFF8D5BEF.toInt(), 0xFF22104A.toInt()),
+        Spec("gba", "Drift Island", 2002, "Moonlit Games", listOf("Adventure"), "wide", 0xFF5B9BEF.toInt(), 0xFF10224A.toInt()),
+        Spec("gba", "Pocket Orchard", 2005, "Moss & Co", listOf("Simulation", "Life"), "box", 0xFFC8EF5B.toInt(), 0xFF2A3A10.toInt()),
+        Spec("ps2", "Midnight Harbour", 2004, "Harbor Lights", listOf("Action", "Adventure", "Stealth"), "box", 0xFF3B4BEF.toInt(), 0xFF0A0A2A.toInt()),
+        Spec("ps2", "Velvet Speedway", 2003, "Kite Works", listOf("Racing"), "box", 0xFFEF3B5B.toInt(), 0xFF2A0A1A.toInt()),
+        Spec("ps2", "Echo Shrine", 2005, "Fern Soft", listOf("Role-playing", "Fantasy"), "box", 0xFFB55BEF.toInt(), 0xFF200A3A.toInt()),
+        Spec("ps2", "Paper Lantern", 2006, "Moonlit Games", listOf("Puzzle", "Adventure"), "clear", 0xFFEFB55B.toInt(), 0xFF3A200A.toInt()),
+        Spec("switch", "Meadow Makers", 2019, "Moss & Co", listOf("Simulation", "Life"), "case", 0xFF8DEF5B.toInt(), 0xFF1A3A10.toInt()),
+        Spec("switch", "Thunder Pass", 2021, "Pixel Harbor", listOf("Action", "Platform"), "square", 0xFFEFD35B.toInt(), 0xFF3A2A0A.toInt()),
+        Spec("switch", "Coral Quest", 2020, "Harbor Lights", listOf("Adventure", "Role-playing"), "case", 0xFF5BEFD3.toInt(), 0xFF0A3A2A.toInt()),
+        Spec("switch", "Night Bloom", 2022, "Fern Soft", listOf("Action", "Role-playing", "Open world"), "case", 0xFFEF5BB5.toInt(), 0xFF3A0A2A.toInt()),
+    )
+
+    private val story = "A small courier with a big map sets out across floating islands, delivering letters, mending bridges and " +
+        "learning why the lighthouses went dark. Every island has its own weather, its own songs and a secret or two for the patient."
+
+    private lateinit var wall: String
+
+    private fun library() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        Store.init(ctx)
+        wall = wallpaper()
+        val now = System.currentTimeMillis()
+        val games = HashMap<String, MutableList<Game>>()
+        val updates = HashMap<String, (GameMeta) -> GameMeta>()
+        specs.forEachIndexed { i, s ->
+            val p = Platforms.all(ctx).first { it.id == s.sys }
+            val g = Game(p, File("/sdcard/ROMs/${s.sys}/${s.title}.bin"), s.title, null)
+            games.getOrPut(s.sys) { mutableListOf() } += g
+            val slug = s.title.replace(' ', '-')
+            val box = when (s.shape) {
+                "square" -> picture("$slug-box", 512, 512, s.a, s.b, s.title)
+                "wide" -> picture("$slug-box", 900, 600, s.a, s.b, s.title)
+                "tiny" -> picture("$slug-box", 96, 128, s.a, s.b, null)
+                "clear" -> picture("$slug-box", 600, 840, s.a, s.b, s.title, alpha = 110)
+                "case" -> picture("$slug-box", 396, 644, s.a, s.b, s.title)
+                else -> picture("$slug-box", 600, 840, s.a, s.b, s.title)
+            }
+            val hero = picture("$slug-hero", 1280, 720, s.a, s.b, null)
+            val logo = logo("$slug-logo", s.title, android.graphics.Color.WHITE)
+            updates[g.key] = { m: GameMeta ->
+                m.copy(
+                    box = box, hero = hero, logo = logo.takeIf { i % 3 != 2 }, description = story.takeIf { i % 4 != 3 },
+                    genres = s.genres, developer = s.dev, year = s.year, players = if (i % 2 == 0) "1-2" else "1",
+                    playSeconds = if (i % 3 == 0) (3600L * (i + 1)) else 0, lastPlayed = if (i % 3 == 0) now - i * 86_400_000L else 0,
+                    playCount = if (i % 3 == 0) i + 2 else 0, favorite = i % 5 == 1,
+                )
+            }
+        }
+        Store.updateAll(updates)
+        val roms = File(dir, "art/home/roms").apply { mkdirs() }
+        Libraries.all = listOf("switch", "snes", "gba", "ps2").map { id ->
+            val p = Platforms.all(ctx).first { it.id == id }
+            PlatformLibrary(p, games.getValue(id), ArtIndex(listOf(id), false, listOf(roms), roms))
+        }
+    }
+
+    private val loading = java.util.concurrent.atomic.AtomicInteger()
+
+    private fun loader() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        coil.Coil.setImageLoader(
+            coil.ImageLoader.Builder(ctx).components { add(NoFadeHome) }.eventListener(object : coil.EventListener {
+                override fun onStart(request: coil.request.ImageRequest) { loading.incrementAndGet() }
+                override fun onSuccess(request: coil.request.ImageRequest, result: coil.request.SuccessResult) { loading.decrementAndGet() }
+                override fun onCancel(request: coil.request.ImageRequest) { loading.decrementAndGet() }
+                override fun onError(request: coil.request.ImageRequest, result: coil.request.ErrorResult) { loading.decrementAndGet() }
+            }).build(),
+        )
+    }
+
+    private fun settle(ms: Long = 3500) {
+        var quiet = 0
+        var spent = 0L
+        while (spent < 30_000) {
+            rule.mainClock.advanceTimeBy(250)
+            rule.waitForIdle()
+            Thread.sleep(120)
+            spent += 370
+            quiet = if (loading.get() == 0) quiet + 1 else 0
+            if (spent >= ms && quiet >= 3) break
+        }
+    }
+
+    private fun shoot(tag: String, name: String, wallpaper: Boolean = true, change: (Look) -> Look) {
+        library()
+        loader()
+        Lang.choose(tag)
+        Store.updateSettings { s -> s.copy(look = change(s.look.copy(wallTop = if (wallpaper) "file:$wall" else "theme"))) }
+        Nav.route = Route.Home
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
+                TandemTheme {
+                    // The window under everything is the theme's night, as on the device (Robolectric's is white).
+                    Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f))) {
+                        Wallpaper(ScreenSlot.Top, Palette.Night)
+                        val libs = Libraries.all.orEmpty()
+                        val grid = Store.settings.look.homeLayout == "grid"
+                        Box(Modifier.fillMaxSize().padding(top = if (grid) androidx.compose.ui.unit.Dp(0f) else TopBarHeight)) { HomeScreen(libs) }
+                        if (!grid) TopBar()
+                    }
+                }
+            }
+        }
+        settle()
+        val view = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        // Robolectric's offscreen layers let a fade mask (DstIn) erase the window under them as well, which a device
+        // never does; the PNG would show those parts see-through. Flattened onto the theme's night, as the window is.
+        bmp.eraseColor(Palette.Night.copy(alpha = 1f).toArgb())
+        val layer = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(layer))
+        Canvas(bmp).drawBitmap(layer, 0f, 0f, null)
+        File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun both(layout: String, extra: (Look) -> Look = { it }) {
+        shoot("en", "home-$layout-en") { extra(it.copy(homeLayout = layout)) }
+    }
+
+    @Test fun stage() = both("stage")
+    @Test fun stageArabic() = shoot("ar", "home-stage-ar") { it.copy(homeLayout = "stage") }
+    @Test fun stageLarge() = shoot("en", "home-stage-large-en") { it.copy(homeLayout = "stage", stageCovers = "l") }
+    @Test fun spotlight() = both("spotlight")
+    @Test fun spotlightArabic() = shoot("ar", "home-spotlight-ar") { it.copy(homeLayout = "spotlight") }
+    @Test fun console() = both("console")
+    // A system's world: Console opened on the Switch.
+    @Test fun consoleWorld() = shoot("en", "home-console-world-en") { ConsoleWorld.enter("switch"); it.copy(homeLayout = "console") }
+    @Test fun consoleWorldArabic() = shoot("ar", "home-console-world-ar") { ConsoleWorld.enter("snes"); it.copy(homeLayout = "console") }
+    @Test fun consoleArabic() = shoot("ar", "home-console-ar") { it.copy(homeLayout = "console") }
+    @Test fun carousel() = both("carousel")
+    // The box turned round to its back.
+    @Test fun carouselBack() = shoot("en", "home-carousel-back-en") { CarouselMode.turned = true; it.copy(homeLayout = "carousel") }
+    @Test fun carouselBackArabic() = shoot("ar", "home-carousel-back-ar") { CarouselMode.turned = true; it.copy(homeLayout = "carousel") }
+    @Test fun list() = both("list")
+    @Test fun shelves() = both("shelves")
+    @Test fun orbit() = both("orbit")
+    @Test fun grid() = both("grid")
+    /** The guide's pictures: the default Pastel Night theme, no busy wallpaper. */
+    @Test fun docsConsole() = shoot("en", "docs-console-en", wallpaper = false) { it.copy(homeLayout = "console") }
+    @Test fun docsConsoleArabic() = shoot("ar", "docs-console-ar", wallpaper = false) { it.copy(homeLayout = "console") }
+    @Test fun docsSpotlight() = shoot("en", "docs-spotlight-en", wallpaper = false) { it.copy(homeLayout = "spotlight") }
+    @Test fun docsStage() = shoot("en", "docs-stage-en", wallpaper = false) { it.copy(homeLayout = "stage") }
+
+    @Test fun systemGrid() {
+        library(); loader(); Lang.choose("en")
+        Store.updateSettings { s -> s.copy(look = s.look.copy(wallTop = "file:$wall", homeLayout = "shelves", gameView = "grid")) }
+        Nav.route = Route.System("snes")
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
+                TandemTheme {
+                    // The window under everything is the theme's night, as on the device (Robolectric's is white).
+                    Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f))) {
+                        Wallpaper(ScreenSlot.Top, Palette.Night)
+                        Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SystemScreen(Route.System("snes")) }
+                        TopBar()
+                    }
+                }
+            }
+        }
+        settle()
+        val view = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        // Robolectric's offscreen layers let a fade mask (DstIn) erase the window under them as well, which a device
+        // never does; the PNG would show those parts see-through. Flattened onto the theme's night, as the window is.
+        bmp.eraseColor(Palette.Night.copy(alpha = 1f).toArgb())
+        val layer = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(layer))
+        Canvas(bmp).drawBitmap(layer, 0f, 0f, null)
+        File(dir, "games-grid-en.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
+
+/** Every picture without Coil's cross-fade (Robolectric holds its clock still; see CoversShot). */
+private object NoFadeHome : coil.intercept.Interceptor {
+    override suspend fun intercept(chain: coil.intercept.Interceptor.Chain): coil.request.ImageResult =
+        chain.proceed(chain.request.newBuilder().crossfade(false).build())
+}

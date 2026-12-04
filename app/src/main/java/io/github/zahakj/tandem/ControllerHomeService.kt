@@ -111,6 +111,11 @@ class ControllerHomeService : AccessibilityService() {
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        // Settings waits for a button to open the monitor with (Pick a button…): the next key is that, and nothing else.
+        if (io.github.zahakj.tandem.monitor.KeyCapture.offer(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        // The button picked to open Tandem Monitor, before anything else sees it (it may be Back): kept only when its
+        // gesture says so (monitor/Shortcut.kt), so its own press still reaches the game.
+        if (io.github.zahakj.tandem.monitor.MonitorLink.onShortcutKey(this, event)) return true
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return onBack(event)
         // The Thor's middle button, when the player gave it to Tandem Monitor (monitor/MonitorLink.kt).
         if (io.github.zahakj.tandem.monitor.MonitorLink.onKey(this, event)) return true

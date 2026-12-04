@@ -120,6 +120,8 @@ class GameFinder(
     platforms: List<Platform>,
     /** A playlist's entries (Discs.read); tests hand their own. */
     private val readPlaylist: (File) -> List<String> = Discs::read,
+    /** A Peanuts package's title ID from its header (NupFiles.titleId); tests hand their own. */
+    private val readId: (File) -> String? = NupFiles::titleId,
     private val list: (File) -> ScanCache.Listing,
 ) {
     private val files = platforms.filter { it.source == null }
@@ -154,8 +156,10 @@ class GameFinder(
     /** The .nup [name] in [dir] as a game; the title ID of a build folder beside it, when it is the folder's only .nup. */
     private fun nupGame(dir: File, name: String, platform: Platform, group: String?, tag: File?): Game {
         val listing = list(dir)
-        val id = listing.dirs.firstNotNullOfOrNull(NupFiles::workId).takeIf { listing.files.count(NupFiles::isNup) == 1 }
         val f = File(dir, name)
+        // Without a build folder beside it, the package's own header says (two small reads, while scanning).
+        val id = listing.dirs.firstNotNullOfOrNull(NupFiles::workId).takeIf { listing.files.count(NupFiles::isNup) == 1 }
+            ?: readId(f)
         return Game(platform, f, cleanTitle(f.nameWithoutExtension), group, tag, titleId = id)
     }
 

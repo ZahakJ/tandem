@@ -31,9 +31,7 @@
     <string name="screens_hint_more">المزيد</string>
     <string name="screens_hint_search">بحث</string>
     <string name="screens_hint_open">فتح</string>
-    <string name="screens_switch_systems">المنصّات</string>
-    <string name="screens_switch_genres">الأنواع</string>
-    <string name="screens_switch_lists">القوائم</string>
+    <string name="screens_switch_sections">الأقسام</string>
     <string name="screens_switch_groups">المجموعات</string>
     <string name="screens_switch_rows">الصفوف</string>
     <string name="screens_fact_times_played">مرات اللعب</string>
@@ -141,6 +139,9 @@
     <string name="screens_status_no_status">بلا حالة</string>
     <string name="screens_status_progress">%1$s من ~%2$s</string>
     <string name="screens_switch_zoom">التكبير</string>
+    <string name="screens_switch_page">صفحة</string>
+    <string name="screens_switch_skip">قفز 5</string>
+    <string name="screens_switch_shelf">رفّ</string>
     <plurals name="screens_discs">
         <item quantity="zero">%1$d أقراص</item>
         <item quantity="one">قرص واحد</item>

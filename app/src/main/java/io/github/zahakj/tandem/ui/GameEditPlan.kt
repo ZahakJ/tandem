@@ -34,6 +34,9 @@ object GameEditPlan {
     /** Focus key of the Find art card. */
     const val FIND = "find"
 
+    /** Focus key of the Screen backgrounds card (the art picker, ScreenArtPage.kt). */
+    const val SCREENS = "screens"
+
     fun slotId(k: MediaKind) = "slot:${k.name}"
 
     /** True when a search can offer pictures of this kind ("Choose from results"). */
@@ -59,7 +62,7 @@ object GameEditPlan {
     /** Stays on the game's Y menu (Overlays.kt GameMenu): what you do to a game, not what you change about it. */
     val MENU: Set<String> = setOf(
         "play", "closegame", "fav", "status", "upnext", "week-reroll", "week-not", "week-elsewhere",
-        "notes", "manual", "steam", "ra", "edit", "view",
+        "notes", "manual", "steam", "ra", "art", "edit", "view",
     )
 
     private val ART = setOf("results", "logofit", "shape", "corners", "resetlook")

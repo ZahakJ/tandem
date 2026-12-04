@@ -143,8 +143,8 @@
     <string name="look_wall_dim">图片调暗</string>
     <string name="look_wall_dim_help">调暗图片和视频壁纸，让上面的文字更清楚。</string>
 
-    <string name="look_games_view">游戏视图</string>
-    <string name="look_games_view_help">平台或合集里游戏的显示方式：卡片网格、带资料的列表（游戏多时特别好用）、封面轮播、书架上的书脊，或卡带盒里的卡带。</string>
+    <string name="look_games_view">文件夹打开方式</string>
+    <string name="look_games_view_help">在这个主页布局里打开平台或合集的样子：卡片网格、带资料的列表、封面轮播、书架上的书脊，或卡带盒里的卡带。每个布局各记各的。</string>
     <string name="look_games_grid_size">网格大小</string>
     <string name="look_games_grid_size_help">平台里游戏卡片的大小，或固定列数。</string>
     <string name="look_games_card_shape">卡片形状</string>
@@ -192,6 +192,8 @@
 
     <string name="look_top_battery">电量</string>
     <string name="look_top_battery_help">在时钟旁显示电量百分比。</string>
+    <string name="look_top_shortcuts">统计和快捷按钮</string>
+    <string name="look_top_shortcuts_help">也在顶栏放上统计和快捷。按 Start 和 R2 随时都能打开。</string>
     <string name="look_top_clock">时钟</string>
     <string name="look_top_clock_help">12 小时制、24 小时制、跟随系统，或者不显示时钟。</string>
     <string name="look_top_clock_system">跟随系统</string>
@@ -296,7 +298,7 @@
     <string name="look_layout_shelves_help">一行行滚动浏览：继续游玩、平台、合集和你的应用。Tandem 的经典主页。</string>
     <string name="look_layout_grid_help">所有平台、文件夹、应用和游戏都是方形图标，排在一张横向滚动的密集网格上，配一个胶囊程序坞。另一屏放大显示选中的图标；按 X 交换屏幕。</string>
     <string name="look_layout_carousel_help">封面轮播：选中的卡片大大地立在中间，其他卡片向两侧转开。</string>
-    <string name="look_layout_list_help">紧凑的列表，旁边配一张大预览。一眼扫过，游戏再多也不怕。</string>
+    <string name="look_layout_list_help">所有游戏一张快速列表：按主机、类型、年代或收藏筛选，L1 和 R1 换排序，X 查找，详情就在旁边。</string>
     <string name="look_layout_console_help">主机风格的仪表盘：选中项的图片铺满屏幕，底部一排大图块。</string>
     <string name="look_layout_orbit_help">Tandem 独创：你的平台、合集和应用化作一颗颗玻璃光球，排在一圈发光的轨道上，选中的那颗在最前面放大。轨道中间，它最近玩的游戏封面一字排开地立着，旁边是“继续游玩”卡片。左右键转动轨道，L1 和 R1 在分组之间跳转，X 交换屏幕。</string>
     <string name="look_layout_spotlight_help">游戏优先：选中游戏的图片铺满屏幕，一侧是一列封面，另一侧是它的标志、剧情简介和游玩时长。上下键移动封面栏，L1 和 R1 切换平台或合集，X 阅读完整简介。</string>

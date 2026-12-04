@@ -73,7 +73,7 @@ Colours, wallpaper, icons, motion, the language and the calendar: how Tandem loo
 
 ## Home & layout
 
-What the home screen is made of, and how games show inside a system. The page opens with the gallery of the eight home layouts: Shelves, Icon grid, Carousel, List, Console, Orbit, Spotlight and Stage (see [Home layouts](themes.md#home-layouts)). The Home screen group shows only the rows for the layout you use.
+What the home screen is made of, and how games show inside a system. The page opens with the gallery of the eight home layouts: Shelves, Icon grid, Carousel, Library, Console, Orbit, Spotlight and Stage (see [Home layouts](themes.md#home-layouts)). The Home screen group shows only the rows for the layout you use.
 
 | Group | Setting | Default | What it does |
 | --- | --- | --- | --- |
@@ -92,8 +92,8 @@ What the home screen is made of, and how games show inside a system. The page op
 | Home screen (Stage) | Stage holds | Systems, collections, apps | Which pages L1 / R1 flip through: all three, Systems and collections, or Systems only. Continue always comes first. |
 | Home screen (Stage) | Cover size | Medium | How big the covers along the bottom are: Small, Medium or Large. |
 | Home screen (Stage) | Stage backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's colour). |
-| Home screen (Shelves, Carousel, List, Console) | Home rows | Continue · Systems · Collections | Which rows the home shows, and in what order. |
-| Home screen (Shelves, Carousel, List, Console) | System tiles | Pastel | The look of the system tiles: Pastel, Solid colour, Glass or Minimal. |
+| Home screen (Shelves, Carousel, Library, Console) | Home rows | Continue · Systems · Collections | Which rows the home shows, and in what order. |
+| Home screen (Shelves, Carousel, Library, Console) | System tiles | Pastel | The look of the system tiles: Pastel, Solid colour, Glass or Minimal. |
 | Home screen (every layout but the icon grid and Spotlight) | Open folders | Page | A system or collection opens as a Page, a Fullscreen page (the top bar slides away), or a Popup. |
 | Home screen (every layout but the icon grid) | Now playing | On | A game still open in the background shows at the top of the home screen. |
 | Around the home | How games show › | | Opens **How games show** (below). |
@@ -117,7 +117,7 @@ What the home screen is made of, and how games show inside a system. The page op
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Games view | Grid | How games show inside a system or collection: Grid, List, Carousel, Shelf (spines on a bookcase) or Case (cartridges in a case). The view chip in the top bar steps through them too. |
+| Folders open as | The layout's own | How a system or collection opens on the home layout in use: Grid, List, Carousel, Shelf (spines on a bookcase) or Case (cartridges in a case), and on Console, **System world**. Each layout keeps its own: Shelves opens folders on a shelf, Carousel in a carousel, Library in a list, Console as the system's world, the others as a grid, until you pick another. The view chip in the top bar steps through them too. |
 | Grid size | Medium | Small, Medium, Large, Huge, or a fixed 4 to 8 columns. |
 | Card shape | Rounded | Rounded, Square, Circle, Box art (tall) or Wide. |
 | Shelf look | Wood | The bookcase behind the Shelf view: Wood, Matte (the theme's colours) or Open (only a thin shelf line). |
@@ -133,6 +133,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | Dock | Choose dock apps | | Which apps sit on the dock, and their order (opens the apps drawer). |
 | Dock | Dock style | Floating bar | Floating bar, Shelf (full width) or Icons only. Every layout but Shelves. |
 | Dock | Dock on top, Auto-hide dock | Off, Off | The dock above the tiles; the dock small and faded until you move into it. |
+| Top bar | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
 | Widgets | Customize widgets | | The widget editor: add, move, resize and remove widgets. See [Widgets](widgets.md). |
 | Widgets | Widgets on the home screen | On | The widget row on the home screen. |
 | Widgets | Widgets on the grid (icon grid) | In cells | Where New › Widget… on an empty spot of the icon grid puts a new widget: In cells, or As a row. |
@@ -155,14 +156,17 @@ Which screen shows what, while you browse and while you play.
 | While playing | Bottom screen while playing | Game art | What the bottom screen shows while a game plays: Game art, Tandem companion, Screen off or Leave to emulator. 3DS and DS emulators keep their screen. A system or a game can choose its own. See [While you play](ayn-thor.md#while-you-play). |
 | While playing | Off after | Never | Minutes (1, 2, 5, 10) without a touch before the bottom screen goes dark while a game plays. |
 | While playing | Voice in clips | On | The companion's 15-second clips record your microphone as well as the game's sound. |
-| While playing | Tandem Monitor › | | Opens **Tandem Monitor** (below): the middle button and the monitor's cards. |
+| While playing | Tandem Monitor › | | Opens **Tandem Monitor** (below): what opens the monitor, and its cards. |
 
 **Two screens › Tandem Monitor**
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Middle button | Tandem's panel | What the Thor's middle button opens: Tandem's panel, AYN's panel, or a press for Tandem's and a hold for AYN's. See [The middle button](monitor.md#the-middle-button). |
-| Frame rate while playing | Off | A small see-through fps pill at the top of the bottom screen while a game plays; tap it for the whole monitor. |
+| Open the Monitor with | Middle button on the Thor, Off elsewhere | What opens the monitor over a game: the Thor's middle button, a button you pick (**Pick a button…**), or Off. See [Opening it with any button](monitor.md#opening-it-with-any-button). |
+| Button | | With a picked button: which one. A, then the new button, changes it. While Tandem's accessibility service is off it says so in peach, and A opens Android's Accessibility settings (the button needs it to work in games). |
+| Gesture | Double press | With a picked button: Press (the button is the Monitor's alone), Double press (the first press still reaches the game) or Hold. |
+| Middle button | Tandem's panel | While the middle button opens the monitor (the Thor): what it opens: Tandem's panel, AYN's panel, or a press for Tandem's and a hold for AYN's. See [The middle button](monitor.md#the-middle-button). |
+| Frame rate while playing | Off | The frame rate as a small tag in the game's bottom-screen companion, beside the battery or with the game's tags; tap it for the whole monitor. |
 | Frame-time graph, GPU card, CPU card, Heat card, Power card, Memory card | On | Which parts of the monitor show. |
 | Monitor's own cost | Off | A line with what the monitor itself costs and the middle button's last press, for checking. |
 
@@ -329,7 +333,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Updates | | This version, and where an update stands: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the preview and Update), the download's progress, or what went wrong. <kbd>A</kbd> asks GitHub at once. See [Software updates](getting-started.md#software-updates). Builds without the updater (F-Droid) show **About Tandem** (the version and licence) instead. |
-| What's new in 0.12 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
+| What's new in 0.13 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
 | Show what's new | On | After an update to a new version, the tour opens once by itself. Off, it never does; **What's new** still shows it. |
 | Check automatically | On | Look for a new Tandem once a day while it is open, say so once and show it in the Start panel. Off, only <kbd>A</kbd> on **Updates** looks. |
 | Send a bug report | | Saves `ROMs/tandem/reports/tandem-report-<date>.zip`: `report.txt` (Tandem's version, the device, Android, the settings that change behaviour, each system's game count and emulator) and `logcat.txt` (Tandem's own log lines). Redacted first: account keys and logins, passwords, tokens, e-mail and IP addresses, hidden games' names, and every folder or file name in a path except Tandem's and the systems'. Then **Share…** opens Android's share sheet; nothing is ever uploaded by itself. See [Reporting a bug](faq.md#reporting-a-bug). |
@@ -351,7 +355,7 @@ A few settings live on the screen they belong to, and Settings search (<kbd>X</k
 
 ## Quick settings
 
-The quick panel holds the switches for the device; the Start panel has the places to go. Open it by holding <kbd>Start</kbd>, or with the **◐ Quick** chip in the top bar, <kbd>A</kbd> on the Battery widget, or the top of the <kbd>R2</kbd> side panel.
+The quick panel holds the switches for the device; the Start panel has the places to go. Open it by holding <kbd>Start</kbd>, with the **◐ Quick** chip in the top bar (when it is turned on), <kbd>A</kbd> on the Battery widget, or the top of the <kbd>R2</kbd> side panel.
 
 - **Brightness and volume** sliders: <kbd>◀</kbd> / <kbd>▶</kbd> change them, <kbd>A</kbd> switches auto brightness or mutes. Changing brightness needs Shizuku, or Android's **Modify system settings** permission for Tandem.
 - **Wi-Fi**, **Bluetooth** and **Airplane**: switched in place with Shizuku, otherwise they open Android's page and say so. Wi-Fi and Bluetooth say what they're connected to (the network, the device, or how many), and look different on, connected and off. Hold <kbd>A</kbd> on Wi-Fi or Bluetooth for the list of networks or devices to connect to (see [Wi-Fi and Bluetooth lists](controls.md#wi-fi-and-bluetooth-lists)).

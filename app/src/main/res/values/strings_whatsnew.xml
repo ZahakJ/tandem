@@ -184,4 +184,39 @@
     <string name="whatsnew_0120_icon_title">Pip up close</string>
     <string name="whatsnew_0120_icon_body">Tandem has a new icon: Pip\'s face, close up. It fits whatever shape your launcher cuts icons to, and takes your theme\'s colour where themed icons are on.</string>
     <string name="whatsnew_0120_icon_short">New icon</string>
+
+    <!-- 0.13: one rule for every cover, Console redrawn, Carousel as a cinema, Library in place of List, Spotlight and
+         Stage, the Monitor on any button, and a calmer Monitor. Console, Carousel, Library, List, Spotlight, Stage,
+         Tandem Monitor, Open the Monitor with, Pick a button… and the tab names are the app's own words: use yours.
+         Thor, Retroid Pocket, Switch 2 and Pip are names; A, B, X, L1, R1, L2, R2 are buttons. A reel is a film reel:
+         the Carousel is a cinema. "25 of 60, behind" is what the Monitor shows: use its words. -->
+    <string name="whatsnew_0130_tagline">Your games, in their best light</string>
+
+    <string name="whatsnew_0130_covers_title">Every cover at its best</string>
+    <string name="whatsnew_0130_covers_body">Grid, carousel, Spotlight, shelf or Y card: each spot shows the game\'s own best picture for it, cropped to fill and never blown up blurry. A small one shows whole over a soft blur of itself. No more drawn case bands, and Switch 2 box scans fill their card.</string>
+    <string name="whatsnew_0130_covers_short">Covers</string>
+
+    <string name="whatsnew_0130_console_title">Console, redrawn</string>
+    <string name="whatsnew_0130_console_body">Tabs along the top: Continue, Systems, Collections, with L1 and R1 to step through them. The highlighted game sits big over its key art with its facts and story, one row per tab. Press A on a system and Console becomes its world: its colour, its art, its own tabs. B takes you back.</string>
+    <string name="whatsnew_0130_console_short">Console</string>
+
+    <string name="whatsnew_0130_carousel_title">Carousel goes to the movies</string>
+    <string name="whatsnew_0130_carousel_body">One game at a time: its art fills the screen, its box in the middle. L1 and R1 spin to the next reel (Recent, All games, each system, each collection), and X turns the box round to read the back: story, facts, screenshots and play stats.</string>
+    <string name="whatsnew_0130_carousel_short">Carousel</string>
+
+    <string name="whatsnew_0130_library_title">Library replaces List</string>
+    <string name="whatsnew_0130_library_body">Every game in one dense list, with filter chips for system, genre, decade, rating, status, played and favourites. L1 and R1 change the order, L2 and R2 jump by letter, and X finds among what\'s shown. The highlighted game\'s art, facts, story and play stats sit beside it.</string>
+    <string name="whatsnew_0130_library_short">Library</string>
+
+    <string name="whatsnew_0130_spotlight_title">Spotlight and Stage</string>
+    <string name="whatsnew_0130_spotlight_body">Spotlight\'s rail has big covers with whole names, and the logo, chips, story, details and play stats sit right on the game\'s art. On Stage, X finds a game on the page: type a few letters and A lands on it in the row.</string>
+    <string name="whatsnew_0130_spotlight_short">Spotlight &amp; Stage</string>
+
+    <string name="whatsnew_0130_shortcut_title">The Monitor on any button</string>
+    <string name="whatsnew_0130_shortcut_body">Settings › Two screens › Tandem Monitor › Open the Monitor with: the Thor\'s middle button, or any button you pick, with a press, a double press or a hold. A double press lets the first press through to the game. Handhelds without a middle button, a Retroid Pocket say, can open it now.</string>
+    <string name="whatsnew_0130_shortcut_short">Monitor button</string>
+
+    <string name="whatsnew_0130_calm_title">A calmer Monitor</string>
+    <string name="whatsnew_0130_calm_body">The target is the game\'s own beat: a 60 fps game that falls to 25 reads 25 of 60, behind. Pip changes face seldom, and only for a reason that lasts: a mood has to hold 4 seconds, a face stays at least 9. The fps pill now sits in the bottom screen\'s own top bar, beside the battery, no longer in a window over it.</string>
+    <string name="whatsnew_0130_calm_short">Calmer Monitor</string>
 </resources>

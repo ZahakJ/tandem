@@ -14,6 +14,11 @@
     <string name="monitor_hz">%1$d Hz</string>
     <string name="monitor_mini_game">إطار لعبة/ث</string>
     <string name="monitor_mini_display">إطار/ث</string>
+    <string name="monitor_fg">FG</string>
+    <string name="monitor_fg_generated">⁦+%1$s⁩ مولَّدة</string>
+    <string name="monitor_fg_shown">%1$s على الشاشة مع توليد الإطارات</string>
+    <string name="monitor_counted_fg">إطارات اللعبة الحقيقية وحدها، بلا المولَّدة</string>
+    <string name="monitor_fg_graph">ما ظهر على الشاشة، والمولَّدة معه</string>
 
     <string name="monitor_verdict">الخلاصة</string>
     <string name="monitor_v_no_access">Shizuku متوقف، فلا إطارات لقياسها</string>
@@ -81,14 +86,14 @@
     <string name="monitor_explain_pacing">انتظام الإطارات يهمّ بقدر كثرتها. التذبذب هو مدى تفاوت أزمنة الإطارات، والأعمدة الخوخية بقيت على الشاشة عددًا من التحديثات يختلف عن البقية.</string>
     <string name="monitor_explain_verdict">ما يعيق اللعبة، مما قيس فعلًا: الحرارة أولًا، ثم الذاكرة ومعالج الرسوم والمعالج، ثم عدم انتظام الإيقاع.</string>
 
-    <string name="monitor_sub_help">الزر الأوسط وحجم المراقب وبطاقاته</string>
+    <string name="monitor_sub_help">ما يفتحه، وحجمه، وبطاقاته</string>
     <string name="monitor_middle">الزر الأوسط</string>
     <string name="monitor_middle_help">ما يفتحه الزر الأوسط في Thor. تظهر لوحة Tandem على الشاشة السفلية فوق أي شيء: معدّل الإطارات والأداء والمروحة والسطوع ومستوى الصوت، وبقية مفاتيح الجهاز على بُعد خطوة. اضغط مرة أخرى لإغلاقها، واضغط مطوّلًا لإطفاء الشاشة السفلية. في Thor المزوّد بصلاحيات الجذر تُطفأ لوحة AYN ما دام الزر للوحة Tandem، فلا تظهر أبدًا، وتعود فور اختيارها هنا أو إن توقّفت لوحة Tandem عن الاستجابة.</string>
     <string name="monitor_middle_monitor">لوحة Tandem</string>
     <string name="monitor_middle_ayn">لوحة AYN</string>
     <string name="monitor_middle_split">ضغطة: Tandem، ضغطة مطوّلة: AYN</string>
     <string name="monitor_size">معدّل الإطارات أثناء اللعب</string>
-    <string name="monitor_size_help">قرص صغير شفاف بمعدّل الإطارات أعلى الشاشة السفلية أثناء اللعب. الزر الأوسط يفتح المراقب كاملًا.</string>
+    <string name="monitor_size_help">معدّل الإطارات على الشاشة السفلية أثناء اللعب، بجوار البطارية أو مع وسوم اللعبة. المسه لتفتح المراقب كاملًا.</string>
     <string name="monitor_show_graph">رسم أزمنة الإطارات</string>
     <string name="monitor_show_gpu">بطاقة معالج الرسوم</string>
     <string name="monitor_show_cpu">بطاقة المعالج</string>
@@ -156,4 +161,36 @@
     <string name="monitor_hub_perf_high">عالٍ</string>
     <string name="monitor_note_channel">مراقب Tandem</string>
     <string name="monitor_note_text">جاهز للزر الأوسط</string>
+
+    <string name="monitor_note_text_key">جاهز لزرّك</string>
+    <string name="monitor_process_down_key">المراقب لم يستيقظ بعد: زرّك يوقظه</string>
+
+    <string name="monitor_open_with">طريقة فتح المراقب</string>
+    <string name="monitor_open_with_help">ما يفتح مراقب Tandem فوق أي شيء، حتى في منتصف اللعب. في Thor هو الزر الأوسط. وفي أي جهاز آخر اختر زرًا بنفسك وطريقة الضغط عليه: ضغطة، أو ضغطتان، أو ضغطة مطوّلة. وإن عطّلته فلا يُفتح المراقب إلا من داخل Tandem.</string>
+    <string name="monitor_open_device">الزر الأوسط</string>
+    <string name="monitor_open_key">زرّك</string>
+    <string name="monitor_open_pick">اختر زرًا…</string>
+    <string name="monitor_key">الزر</string>
+    <string name="monitor_key_help">الزر الذي يفتح المراقب. غيّره متى شئت: اضغط A هنا، ثم اضغط الزر الجديد.</string>
+    <string name="monitor_key_none">لم تختر بعد</string>
+    <string name="monitor_key_no_access">%1$s · فعّل الإذن</string>
+    <string name="monitor_key_pick">اختر</string>
+    <string name="monitor_key_code">المفتاح %1$s</string>
+    <string name="monitor_key_back">رجوع</string>
+    <string name="monitor_key_menu">القائمة</string>
+    <string name="monitor_key_volume_up">رفع الصوت</string>
+    <string name="monitor_key_volume_down">خفض الصوت</string>
+    <string name="monitor_gesture">طريقة الضغط</string>
+    <string name="monitor_gesture_help">ضغطة: يصير الزر للمراقب وحده، ولا تراه الألعاب أبدًا. ضغطتان: تصل الضغطة الأولى إلى اللعبة فورًا كعادتها، وضغطة ثانية سريعة تفتح المراقب (فلا ترى اللعبة إلا ضغطة عادية واحدة). ضغطة مطوّلة: تصل الضغطة إلى اللعبة، وإن أبقيت الزر مضغوطًا لحظةً انفتح المراقب.</string>
+    <string name="monitor_gesture_press">ضغطة</string>
+    <string name="monitor_gesture_double">ضغطتان</string>
+    <string name="monitor_gesture_hold">ضغطة مطوّلة</string>
+    <string name="monitor_access_help">أثناء اللعب لا يرى الأزرارَ إلا خدمةُ تسهيل استخدام. وخدمة Tandem («Tandem: Controller Home button» في إعدادات تسهيل الاستخدام في Android، والزر A يفتحها) لا ترى إلا ضغطات الأزرار: لا الشاشة ولا شيئًا مما تكتبه. تأخذ من زرّك الضغطة التي تفتح المراقب فقط، وتمرّر كل ضغطة سواها كما هي. ومن دونها لا يقدر زرّك على فتح المراقب.</string>
+    <string name="monitor_preset_value">ضغطتان على الزر أسفل اليسار</string>
+    <string name="monitor_preset_help">جهاز Retroid يفتح نافذته الخاصة بضغطتين على الزر الذي في أسفل اليسار. خذ الحركة نفسها لمراقب Tandem، وتبقى الضغطة الواحدة تفعل ما اعتادت فعله.</string>
+    <string name="monitor_open_key_summary">%1$s · %2$s</string>
+    <string name="monitor_pick_title">اضغط زرًا</string>
+    <string name="monitor_pick_detail">أول زر تضغطه الآن سيفتح مراقب Tandem. اختر زرًا تستغني عنه ألعابك، أو اختر بعدها «ضغطتان» أو «ضغطة مطوّلة» لتبقى ضغطته العادية للعبة.</string>
+    <string name="monitor_pick_cancel">إلغاء</string>
+    <string name="monitor_pick_done">صار %1$s يفتح المراقب</string>
 </resources>

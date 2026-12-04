@@ -153,6 +153,10 @@ my-pack/
 | `hero_logo_scale` | Logo width over a system's hero, as a share of it (0.2 to 1) |
 | `hero_gradient` | `fade`, `strong`, `vignette` or `none` |
 
+A bright or busy wallpaper is fine: help lines, empty pages and prompts sit on a card of the pack's `card` colour,
+made opaque enough (whatever its alpha) that `text` reaches a contrast of 4.5:1 over any picture, and `muted` is
+shifted towards `text` where it would read less than that.
+
 To publish a pack, zip the folder. Use only art you made or may share, and put your name in `author`.
 
 ## Shared looks (`.tandem`)

@@ -144,8 +144,8 @@
     <string name="look_wall_dim">画像を暗く</string>
     <string name="look_wall_dim_help">画像や動画の壁紙を暗くして、上の文字を読みやすくします。</string>
 
-    <string name="look_games_view">ゲームの表示</string>
-    <string name="look_games_view_help">機種やコレクションの中のゲームの見せ方：カードのグリッド、詳細つきのリスト（大きなライブラリにぴったり）、カルーセル、本棚に並んだ背表紙、ケースに並んだカートリッジ。</string>
+    <string name="look_games_view">フォルダーの開きかた</string>
+    <string name="look_games_view_help">このホームレイアウトで機種やコレクションを開いたときの見せ方：カードのグリッド、詳細つきリスト、カルーセル、本棚の背表紙、ケースのカートリッジ。レイアウトごとに覚えます。</string>
     <string name="look_games_grid_size">グリッドの大きさ</string>
     <string name="look_games_grid_size_help">機種の中のゲームカードの大きさ、または列の数を固定します。</string>
     <string name="look_games_card_shape">カードの形</string>
@@ -193,6 +193,8 @@
 
     <string name="look_top_battery">バッテリー</string>
     <string name="look_top_battery_help">時計の横にバッテリー残量を表示します。</string>
+    <string name="look_top_shortcuts">統計とクイックのボタン</string>
+    <string name="look_top_shortcuts_help">上のバーにも統計とクイックを置きます。StartとR2でいつでも開けます。</string>
     <string name="look_top_clock">時計</string>
     <string name="look_top_clock_help">12時間表示、24時間表示、システムに合わせる、または時計なし。</string>
     <string name="look_top_clock_system">システム</string>
@@ -297,7 +299,7 @@
     <string name="look_layout_shelves_help">スクロールしていく列：つづきから、機種、コレクション、アプリ。Tandem定番のホームです。</string>
     <string name="look_layout_grid_help">機種もフォルダもアプリもゲームも、四角いアイコンにして横スクロールの1枚のグリッドにぎゅっと並べ、丸いドックを添えます。もう一方の画面には選択中のアイコンが大きく出て、Xで画面を入れ替えます。</string>
     <string name="look_layout_carousel_help">カルーセル：選択中のカードが真ん中に大きく、ほかのカードは左右へ向きを変えて並びます。</string>
-    <string name="look_layout_list_help">コンパクトな列と、その横の大きなプレビュー。ぱっと見渡せて、巨大なライブラリにぴったり。</string>
+    <string name="look_layout_list_help">全ゲームをひとつの速いリストに。機種・ジャンル・年代・お気に入りで絞り込み、L1とR1で並べ替え、Xでさがす。詳細はその横に。</string>
     <string name="look_layout_console_help">ゲーム機のようなダッシュボード：選択中のアートが画面いっぱいに広がり、下に大きなタイルが1列並びます。</string>
     <string name="look_layout_orbit_help">Tandemオリジナル：機種、コレクション、アプリがガラス玉になって光るリングをめぐり、選択中のものが手前に大きく。リングの中には最近のゲームのパッケージが並んで立ち、その横に「つづきから」カード。左右で回転、L1とR1でグループを移動、Xで画面を入れ替え。</string>
     <string name="look_layout_spotlight_help">ゲームが主役：選択中のゲームのアートが画面いっぱいに広がり、片側にパッケージの列、反対側にロゴ・ストーリー・プレイ時間。上下で列を動かし、L1とR1で機種やコレクションを切り替え、Xでストーリーを全部読めます。</string>

@@ -138,6 +138,8 @@
     <string name="system_disk_file_said">%1$s · %2$s</string>
     <string name="system_disk_options">オプション</string>
     <string name="system_disk_open">開く</string>
+    <string name="system_disk_show_folder">フォルダで表示</string>
+    <string name="system_disk_show_files">ファイルで表示</string>
     <string name="system_disk_delete_dots">削除…</string>
     <string name="system_disk_delete_game">ゲームを削除…</string>
     <string name="system_disk_protected">保護</string>

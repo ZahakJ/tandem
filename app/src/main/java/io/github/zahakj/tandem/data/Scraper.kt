@@ -516,7 +516,7 @@ object Scraper {
                     val urls = h.media(k)
                     if (urls.isNotEmpty()) offered = true
                     p.source = s.label
-                    val file = urls.take(2).firstNotNullOfOrNull { url -> download(g, k, url)?.also { if (k == MediaKind.Box) boxUrl = url } }
+                    val file = urls.take(2).firstNotNullOfOrNull { url -> download(g, k, url, s.name)?.also { if (k == MediaKind.Box) boxUrl = url } }
                     if (file != null) { saved[k] = file; break }
                 }
             }
@@ -544,11 +544,11 @@ object Scraper {
             }
         }
 
-        private suspend fun download(g: Game, k: MediaKind, url: String): File? = try {
+        private suspend fun download(g: Game, k: MediaKind, url: String, source: String? = null): File? = try {
             runInterruptible {
                 val data = Net.bytes(url, maxBytes = if (k == MediaKind.Video) 24 shl 20 else 16 shl 20)
                 p.bytes.addAndGet(data.size.toLong())
-                Media.save(g, k, data)
+                Media.save(g, k, data, source)
             }
         } catch (e: Exception) { rethrowCancel(e)
             null
@@ -618,7 +618,7 @@ object Scraper {
         }
         if (ScrapeSource.Igdb in on) {
             try {
-                val g = runInterruptible { Igdb(cfg.igdbClientId, cfg.igdbSecret).search(title, ScrapeSystems.igdb(game)) }
+                val g = runInterruptible { Igdb(cfg.igdbClientId, cfg.igdbSecret).let { it.search(title, it.platformsFor(game)) } }
                 if (g != null) {
                     g.cover?.let { out.getOrPut(MediaKind.Box) { mutableListOf() } += Candidate(MediaKind.Box, "IGDB", IgdbGame.image(it, IgdbGame.COVER), IgdbGame.image(it, "cover_big")) }
                     (g.artworks + g.screenshots).take(8).forEach {
@@ -652,7 +652,7 @@ object Scraper {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
                 val id = runInterruptible { sg.find(title)?.first }
-                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k) } }
+                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, ScrapeSystems.portraitBox(game.systemIds)) } }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
             } catch (e: Exception) { rethrowCancel(e)
@@ -666,7 +666,7 @@ object Scraper {
     suspend fun use(game: Game, c: Candidate): Boolean = withContext(Dispatchers.IO) {
         if (Privacy.isHidden(game)) return@withContext false
         val file = try {
-            runInterruptible { Media.save(game, c.kind, Net.bytes(c.url)) }
+            runInterruptible { Media.save(game, c.kind, Net.bytes(c.url), c.source) }
         } catch (e: Exception) { rethrowCancel(e)
             null
         } ?: return@withContext false
@@ -705,7 +705,7 @@ object Scraper {
      * files is cleared so the folder art shows again. Call off the main thread.
      */
     fun clearDownloaded(): Pair<Int, Long> {
-        val keep = Store.meta.values.flatMap { m -> MediaKind.entries.filter { it.field in m.lockedFields }.mapNotNull { it.get(m) } }.toSet()
+        val keep = Store.meta.values.flatMap { m -> MediaKind.entries.filter { it.field in m.lockedFields }.mapNotNull { it.get(m) } + listOfNotNull(m.topArt, m.bottomArt) }.toSet()
         val result = Media.clear(keep)
         val changes = Store.meta.filter { (_, m) -> MediaKind.entries.any { k -> k.get(m)?.let { !File(it).isFile } == true } }
             .mapValues { { m: GameMeta -> MediaKind.entries.fold(m) { acc, k -> if (k.get(acc)?.let { !File(it).isFile } == true) k.set(acc, null) else acc } } }

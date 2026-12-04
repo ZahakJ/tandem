@@ -157,4 +157,35 @@
     <string name="whatsnew_0120_icon_title">Pip عن قرب</string>
     <string name="whatsnew_0120_icon_body">لـ Tandem أيقونة جديدة: وجه Pip عن قرب. تناسب أي شكل يقصّ به المشغّل أيقوناته، وتأخذ لون سمتك حين تكون الأيقونات المنسّقة مع السمة مفعّلة.</string>
     <string name="whatsnew_0120_icon_short">أيقونة جديدة</string>
+
+    <!-- 0.13 -->
+    <string name="whatsnew_0130_tagline">ألعابك في أبهى حُللها</string>
+
+    <string name="whatsnew_0130_covers_title">لكل مكان صورته</string>
+    <string name="whatsnew_0130_covers_body">في الشبكة والدوّار و«تحت الأضواء» والرف وبطاقة Y، يعرض كل مكان أنسب صورة للعبة نفسها، مقصوصةً لتملأه، دون أن تُكبَّر حتى تفقد وضوحها. والصورة الصغيرة تظهر كاملة فوق نسخة ضبابية منها. وداعًا لأشرطة العلب المرسومة، وصور علب Switch 2 الممسوحة ضوئيًا صارت تملأ بطاقتها.</string>
+    <string name="whatsnew_0130_covers_short">الأغلفة</string>
+
+    <string name="whatsnew_0130_console_title">الكونسول بوجه جديد</string>
+    <string name="whatsnew_0130_console_body">التبويبات في الأعلى: تابِع اللعب، والمنصّات، والمجموعات، وتتنقّل بينها بزرَّي L1 وR1. واللعبة المحدّدة تظهر كبيرة فوق صورتها البارزة مع تفاصيلها وحكايتها، ولكل تبويب صف واحد. اضغط A على منصّة فيتحوّل الكونسول إلى عالمها: بلونها وصورها وتبويباتها الخاصة. وB يعيدك.</string>
+    <string name="whatsnew_0130_console_short">الكونسول</string>
+
+    <string name="whatsnew_0130_carousel_title">الدوّار صار سينما</string>
+    <string name="whatsnew_0130_carousel_body">لعبة واحدة في كل مرة: صورتها تملأ الشاشة، وعلبتها في الوسط. بزرَّي L1 وR1 تنتقل إلى البكرة التالية (الأحدث، كل الألعاب، كل منصّة، كل مجموعة)، وX يقلب العلبة لتقرأ ظهرها: الحكاية والتفاصيل ولقطات الشاشة وإحصاءات اللعب.</string>
+    <string name="whatsnew_0130_carousel_short">الدوّار</string>
+
+    <string name="whatsnew_0130_library_title">المكتبة بدل القائمة</string>
+    <string name="whatsnew_0130_library_body">كل ألعابك في قائمة واحدة متراصّة، مع تصفية سريعة بالمنصّة والنوع والعقد والتقييم والحالة واللعب والمفضّلة. L1 وR1 يغيّران الترتيب، وL2 وR2 يقفزان بين الحروف، وX يبحث فيما هو معروض. وبجانبها صورة اللعبة المحدّدة وتفاصيلها وحكايتها وإحصاءات لعبها.</string>
+    <string name="whatsnew_0130_library_short">المكتبة</string>
+
+    <string name="whatsnew_0130_spotlight_title">تحت الأضواء وعلى المسرح</string>
+    <string name="whatsnew_0130_spotlight_body">في «تحت الأضواء» صارت أغلفة السلسلة كبيرة بأسمائها كاملة، والشعار والوسوم والحكاية والتفاصيل وإحصاءات اللعب تستقر على صورة اللعبة نفسها. وعلى «المسرح» يبحث X عن لعبة في الصفحة: اكتب بضعة أحرف، وA يوصلك إليها في الصف.</string>
+    <string name="whatsnew_0130_spotlight_short">الأضواء والمسرح</string>
+
+    <string name="whatsnew_0130_shortcut_title">المراقب بأي زر</string>
+    <string name="whatsnew_0130_shortcut_body">الإعدادات › الشاشتان › مراقب Tandem › طريقة فتح المراقب: الزر الأوسط في Thor، أو أي زر تختاره، بضغطة أو ضغطتين أو ضغطة مطوّلة. ومع الضغطتين تمرّ الضغطة الأولى إلى اللعبة كعادتها. والأجهزة التي لا زر أوسط فيها، مثل Retroid Pocket، تستطيع فتحه الآن.</string>
+    <string name="whatsnew_0130_shortcut_short">زر المراقب</string>
+
+    <string name="whatsnew_0130_calm_title">مراقب أهدأ بالًا</string>
+    <string name="whatsnew_0130_calm_body">الهدف هو إيقاع اللعبة نفسها: إن كانت تجري بـ 60 إطارًا في الثانية ثم هبطت إلى 25، فستقرأ «25 من 60، متأخر». ولا يبدّل بيب وجهه إلا نادرًا، ولسبب يدوم: المزاج يثبت 4 ثوانٍ قبل أن يُحتسب، والوجه يبقى 9 ثوانٍ على الأقل. ومؤشر الإطارات صار في الشريط العلوي للشاشة السفلية نفسها، بجانب البطارية، لا في نافذة تطفو فوقها.</string>
+    <string name="whatsnew_0130_calm_short">مراقب أهدأ</string>
 </resources>

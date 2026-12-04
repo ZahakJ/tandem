@@ -17,6 +17,9 @@ object ScrapeSystems {
             ids.forEach { put(it, Sys(libretro, ss, lb, igdb, wd)) }
         // Nintendo
         add("switch", ss = 225, lb = "Nintendo Switch", igdb = 130, wd = "Q19610114")
+        // Switch 2 games live in the Switch system (Peanuts plays both); Game.systemIds puts "switch2" first for them.
+        // IGDB's id for the platform is looked up by name (Igdb.platformNamed), ScreenScraper's falls back to Switch's.
+        add("switch2", lb = "Nintendo Switch 2")
         add("n3ds", "3ds", libretro = "Nintendo - Nintendo 3DS", ss = 17, lb = "Nintendo 3DS", igdb = 37, wd = "Q203597")
         add("nds", libretro = "Nintendo - Nintendo DS", ss = 15, lb = "Nintendo DS", igdb = 20, wd = "Q170323")
         add("wiiu", ss = 18, lb = "Nintendo Wii U", igdb = 41, wd = "Q56942")
@@ -121,14 +124,27 @@ object ScrapeSystems {
     /** The entry for the first of [ids] (system id, art folder names, ROM folder names) that is known. */
     fun of(ids: List<String>): Sys? = ids.firstNotNullOfOrNull { table[it.lowercase()] }
 
-    fun launchBox(ids: List<String>): String? = of(ids)?.launchBox
-    fun igdb(ids: List<String>): Int? = of(ids)?.igdb
-    fun libretro(ids: List<String>): String? = of(ids)?.libretro
-    fun screenScraper(ids: List<String>): Int? = of(ids)?.ss
-    fun wikidata(ids: List<String>): String? = of(ids)?.wikidata
+    // Each field from the first of the ids that has one: a Switch 2 game ("switch2", "switch", …) gets LaunchBox's
+    // Switch 2 platform and Switch's ScreenScraper and IGDB ids.
+    private fun <T> first(ids: List<String>, f: (Sys) -> T?): T? = ids.firstNotNullOfOrNull { table[it.lowercase()]?.let(f) }
+    fun launchBox(ids: List<String>): String? = first(ids) { it.launchBox }
+    /** Every LaunchBox platform [ids] name, most fitting first (Nintendo Switch 2, then Nintendo Switch). */
+    fun launchBoxAll(ids: List<String>): List<String> = ids.mapNotNull { table[it.lowercase()]?.launchBox }.distinct()
+    fun igdb(ids: List<String>): Int? = first(ids) { it.igdb }
+    fun libretro(ids: List<String>): String? = first(ids) { it.libretro }
+    fun screenScraper(ids: List<String>): Int? = first(ids) { it.ss }
+    fun wikidata(ids: List<String>): String? = first(ids) { it.wikidata }
+    /** Every ScreenScraper system id Tandem knows, to tell a hit on another system from one on a system it doesn't. */
+    val screenScraperIds: Set<Int> by lazy { table.values.mapNotNull { it.ss }.toSet() }
 
     /** Systems whose heroes and logos SteamGridDB's community covers best (PC and modern consoles). */
     private val sgdbFirst = setOf("windows", "pc", "win", "winlator", "steam", "switch", "ps4", "android", "xbox360", "ps3", "wiiu")
 
     fun prefersSteamGridDb(ids: List<String>): Boolean = ids.any { it.lowercase() in sgdbFirst }
+
+    /**
+     * Systems whose box art is a tall retail case rather than a square store icon (Switch and Switch 2): SteamGridDB's
+     * 600 x 900 grids are asked before its square ones, so the cover looks like the real case.
+     */
+    fun portraitBox(ids: List<String>): Boolean = ids.any { it.lowercase() == "switch" || it.lowercase() == "switch2" }
 }

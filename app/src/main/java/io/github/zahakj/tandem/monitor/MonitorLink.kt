@@ -29,12 +29,10 @@ import io.github.zahakj.tandem.Shell
 object MonitorLink {
     var shown by mutableStateOf(false)
         private set
-    var mini by mutableStateOf(false)
-        private set
 
     /** Tandem's own copy of the monitor settings, for its Settings rows. */
     var settings by mutableStateOf(MonitorSettings())
-        private set
+        internal set
 
     @Volatile private var messenger: Messenger? = null
     @Volatile private var binder: IBinder? = null
@@ -56,7 +54,7 @@ object MonitorLink {
             messenger = null
             shown = false
             // Until it answers again the button is AYN's (it takes it back itself once it is up).
-            app?.let { a -> Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start() }
+            app?.takeIf { MonitorDevice.kind(it) == DeviceKind.Thor }?.let { a -> Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start() }
         }
 
         override fun onBindingDied(name: ComponentName?) {
@@ -81,7 +79,6 @@ object MonitorLink {
         ContextCompat.registerReceiver(a, object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
                 shown = i.getBooleanExtra(MonitorService.X_SHOWN, false)
-                mini = i.getBooleanExtra(MonitorService.X_MINI, false)
             }
         }, IntentFilter(MonitorService.ACTION_SHOWN), ContextCompat.RECEIVER_NOT_EXPORTED)
         // The panel's Tandem button: leave the game for Tandem, the way the companion's Back does.
@@ -90,7 +87,7 @@ object MonitorLink {
                 io.github.zahakj.tandem.GameCompanion.backToTandem(io.github.zahakj.tandem.GameCompanion.current() ?: c)
             }
         }, IntentFilter(MonitorService.ACTION_TO_TANDEM), ContextCompat.RECEIVER_NOT_EXPORTED)
-        if (settings.middleMode != MiddleMode.Ayn) {
+        if (Shortcuts.needsService(settings, MonitorDevice.kind(a))) {
             MonitorService.start(a)
             connect(a)
         }
@@ -138,15 +135,6 @@ object MonitorLink {
 
     fun hide(ctx: Context) = send(ctx, MonitorService.MSG_HIDE)
 
-    /**
-     * A game's companion opened ([on]) on display [display], or closed: the small frame-rate pill comes and goes with
-     * it, when the player turned it on (the monitor checks).
-     */
-    fun pill(ctx: Context, on: Boolean, display: Int = -1, pkg: String? = null) {
-        if (!settings.mini) return
-        send(ctx, MonitorService.MSG_PILL, Bundle().apply { putBoolean(MonitorService.X_SHOWN, on); putInt(MonitorService.X_DISPLAY, display); putString(MonitorService.X_PKG, pkg) })
-    }
-
     fun toggle(ctx: Context, display: Int = -1, pkg: String? = null) =
         send(ctx, MonitorService.MSG_TOGGLE, Bundle().apply { putInt(MonitorService.X_DISPLAY, display); putString(MonitorService.X_PKG, pkg) })
 
@@ -155,10 +143,12 @@ object MonitorLink {
         val s = change(MonitorPrefs.load(a))
         MonitorPrefs.save(a, s)
         settings = s
-        if (s.middleMode != MiddleMode.Ayn) MonitorService.start(a)
+        val kind = MonitorDevice.kind(a)
+        val needed = Shortcuts.needsService(s, kind)
+        if (needed) MonitorService.start(a)
         // Given back to AYN: its panel at once, whether or not the monitor's process is there to do it.
-        else Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start()
-        if (s.middleMode != MiddleMode.Ayn || bound) send(a, MonitorService.MSG_PREFS)
+        if (kind == DeviceKind.Thor && Shortcuts.middle(s, kind) == MiddleMode.Ayn) Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start()
+        if (needed || bound) send(a, MonitorService.MSG_PREFS)
     }
 
     // ---- the middle button, from the accessibility service ----
@@ -180,13 +170,13 @@ object MonitorLink {
         val code = e.keyCode
         if (code != learned) {
             // Unknown keys might be the middle button: the monitor matches them with AYN's broadcast to learn it.
-            if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0 && MiddleLearn.candidate(code) && bound) {
+            if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0 && MiddleLearn.candidate(code) && bound && MonitorDevice.kind(ctx) == DeviceKind.Thor) {
                 send(ctx, MonitorService.MSG_KEY_SEEN, Bundle().apply { putInt(MonitorService.X_CODE, code); putLong(MonitorService.X_AT, now) })
             }
             return false
         }
         if (now < passUntil) return false
-        val mode = settings.middleMode
+        val mode = Shortcuts.middle(settings, MonitorDevice.kind(ctx))
         if (mode == MiddleMode.Ayn || !healthy()) return false
         when (e.action) {
             KeyEvent.ACTION_DOWN -> { if (e.repeatCount == 0) downAt = now; return true }
@@ -212,4 +202,49 @@ object MonitorLink {
     }
 
     const val HOLD_MS = 500L
+
+    // ---- a picked button (Open the Monitor with › Pick a button…), from the accessibility service ----
+
+    private var gestures: GestureKeys? = null
+    private var gesturesFor: Pair<Int, Gesture>? = null
+    private var keyHandler: android.os.Handler? = null
+    private val holdCheck = Runnable { checkHold() }
+    @Volatile private var holdCtx: Context? = null
+
+    /**
+     * Any key the accessibility service sees, before anything else of Tandem's (on its key thread). When it is the
+     * picked button, its gesture decides (Shortcut.kt, [GestureKeys]): true keeps the event from the app in front. A key
+     * that isn't the picked button, or any key while no button is picked, goes on untouched (false).
+     */
+    fun onShortcutKey(ctx: Context, e: KeyEvent): Boolean {
+        val sc = Shortcuts.resolve(settings, MonitorDevice.kind(ctx))
+        if (!sc.keyActive || e.keyCode != sc.key) return false
+        val g = gestures.takeIf { gesturesFor == sc.key!! to sc.gesture } ?: GestureKeys(sc.gesture).also { gestures = it; gesturesFor = sc.key!! to sc.gesture }
+        val now = SystemClock.uptimeMillis()
+        val verdict = when (e.action) {
+            KeyEvent.ACTION_DOWN -> g.down(now, e.repeatCount)
+            KeyEvent.ACTION_UP -> g.up(now)
+            else -> KeyVerdict.PASS
+        }
+        if (verdict.open) openFromKey(ctx, now)
+        // Hold: look again once it has been held long enough (the key may send no repeats meanwhile).
+        val due = g.holdDue()
+        val h = keyHandler ?: android.os.Looper.myLooper()?.let { android.os.Handler(it) }?.also { keyHandler = it }
+        h?.removeCallbacks(holdCheck)
+        if (due >= 0 && h != null) { holdCtx = ctx.applicationContext; h.postAtTime(holdCheck, due) }
+        return verdict.keep
+    }
+
+    private fun checkHold() {
+        val ctx = holdCtx ?: return
+        if (gestures?.held(SystemClock.uptimeMillis()) == true) openFromKey(ctx, SystemClock.uptimeMillis())
+    }
+
+    /** The picked button's gesture: the panel opens or closes, over the game in front. */
+    private fun openFromKey(ctx: Context, now: Long) {
+        send(ctx, MonitorService.MSG_SHORTCUT, Bundle().apply {
+            putLong(MonitorService.X_AT, now)
+            putString(MonitorService.X_PKG, io.github.zahakj.tandem.GameCompanion.current()?.gamePackage)
+        })
+    }
 }

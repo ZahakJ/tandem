@@ -183,6 +183,8 @@
     <!-- Hints and the Y menu -->
     <string name="system_disk_options">Options</string>
     <string name="system_disk_open">Open</string>
+    <string name="system_disk_show_folder">Show in its folder</string>
+    <string name="system_disk_show_files">Show in Files</string>
     <string name="system_disk_delete_dots">Delete…</string>
     <string name="system_disk_delete_game">Delete game…</string>
     <string name="system_disk_protected">Protected</string>

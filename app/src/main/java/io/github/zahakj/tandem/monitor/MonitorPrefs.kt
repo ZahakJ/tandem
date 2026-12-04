@@ -16,8 +16,20 @@ import java.io.File
 data class MonitorSettings(
     /** MiddleMode's id. Tandem's panel unless the player picks AYN's, or the split, in Settings. */
     val middle: String = MiddleMode.Monitor.id,
-    /** The whole bottom screen, or the small readout in a corner. */
-    val mini: Boolean = false,
+    /**
+     * What opens the monitor (Shortcut.kt): ShortcutSource's id, or null for the device's default (the middle button on
+     * the Thor, nothing elsewhere).
+     */
+    val shortcut: String? = null,
+    /** The picked button's key code, kept while another source is chosen, so it comes back as it was. */
+    val shortcutKey: Int? = null,
+    /** Gesture's id for the picked button (double press when unset). */
+    val shortcutGesture: String? = null,
+    /**
+     * The frame rate while a game plays, as a small tag in the game's bottom-screen companion (beside its clock, or with
+     * the art's pills). Off unless turned on here: an older build's `mini` key is not read for it.
+     */
+    val fpsPill: Boolean = false,
     val graph: Boolean = true,
     val gpu: Boolean = true,
     val cpu: Boolean = true,
@@ -40,13 +52,19 @@ object MonitorPrefs {
 
     private fun file(ctx: Context) = File(dir(ctx), "prefs.json")
 
-    fun load(ctx: Context): MonitorSettings =
-        runCatching { json.decodeFromString<MonitorSettings>(file(ctx).readText()) }.getOrDefault(MonitorSettings())
+    fun load(ctx: Context): MonitorSettings = runCatching { decode(file(ctx).readText()) }.getOrDefault(MonitorSettings())
+
+    /** The settings from the file's text. Keys no longer used (an older build's `mini`) are ignored. */
+    fun decode(text: String): MonitorSettings =
+        runCatching { json.decodeFromString<MonitorSettings>(text) }.getOrDefault(MonitorSettings())
+
+    /** The file's text for [s]: only what differs from the defaults. */
+    fun encode(s: MonitorSettings): String = json.encodeToString(s)
 
     fun save(ctx: Context, s: MonitorSettings) {
         val f = file(ctx)
         val tmp = File(f.parentFile, f.name + ".tmp")
-        runCatching { tmp.writeText(json.encodeToString(s)); tmp.renameTo(f) }.onFailure { Log.w(TAG, "Monitor settings not saved", it) }
+        runCatching { tmp.writeText(encode(s)); tmp.renameTo(f) }.onFailure { Log.w(TAG, "Monitor settings not saved", it) }
     }
 
     /** The middle button's key code once learned (MiddleLearn), or null. */
@@ -72,4 +90,14 @@ object MonitorPrefs {
     fun lastPress(ctx: Context): String? = runCatching { File(dir(ctx), "middle-last.txt").readText() }.getOrNull()
 
     const val TAG = "TandemMonitor"
+}
+
+/** This handheld's [DeviceKind], read once per process (Build and whether AYN's dual-screen assistant is installed). */
+object MonitorDevice {
+    @Volatile private var known: DeviceKind? = null
+
+    fun kind(ctx: Context): DeviceKind = known ?: run {
+        val ayn = runCatching { ctx.packageManager.getPackageInfo(AynPanel.PACKAGE, 0); true }.getOrDefault(false)
+        DeviceKind.of(android.os.Build.MANUFACTURER, android.os.Build.MODEL, ayn).also { known = it }
+    }
 }

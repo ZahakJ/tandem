@@ -305,19 +305,21 @@ Make your own folders on the icon grid to group games, apps and systems however 
 - **Delete folder…** asks first. **Keep its contents** moves what was inside up a level, into the folder's place and the free spots after it; **Delete it and its subfolders** (hold <kbd>A</kbd> until its ring fills) removes the folder, the folders inside it and their shortcuts. Games and apps stay in your library either way, and Undo brings the folder back.
 - **Hiding a folder** hides everything inside it, folders inside included.
 
-**Views.** Inside a folder, <kbd>X</kbd> switches how it shows its games (also <kbd>Y</kbd> › **View as…**). Moving and selecting tiles always happen in the grid.
+**Views.** Inside a folder, <kbd>X</kbd> switches how it shows its games (also <kbd>Y</kbd> › **View as…**). Moving and selecting tiles always happen in the grid. <kbd>L1</kbd> / <kbd>R1</kbd> zoom only in the grid; in the other views they jump (see [L1 and R1 in folders](controls.md#l1-and-r1-in-folders)), and the hint row names what they do.
 
 | View | What it looks like |
 | --- | --- |
 | Grid | Tiles, as on the home grid |
 | Shelf | Spines on shelves, each in its cover's colour with the game's logo and status; the highlighted one swings round to show its cover in the cover's own proportions. Folders inside get shelves of their own. **Settings › Home & layout › How games show › Shelf look** picks a wood, matte or open bookcase |
-| Case | Each game as the real thing for its system (a Switch card, a cartridge, a disc in a sleeve) in a foam-lined case, lifting out when highlighted |
+| Case | Each game as the real thing for its system (a Switch card, a red Switch 2 card, a cartridge, a disc in a sleeve) in a foam-lined case, lifting out when highlighted |
 | Carousel | One cover at a time, the others turning away, with the name, status and play time under it |
 
 <details>
 <summary>Real packaging in Shelf and Case, and older folders</summary>
 
-Shelf and Case dress each game in its system's real packaging: a red Switch case, a white 3DS or Wii case, a blue Wii U case, black GameCube and PS2 cases, with the band and logo printed across the top and the spine. Art that isn't a real box scan gets the system's front template.
+Shelf and Case stand each game in its system's real packaging: a red Switch case, a white 3DS or Wii case, a blue Wii U case, black GameCube and PS2 cases, each at its real size and shape, with the system's band and mark on the spine. The front is always the game's own art at the case's shape (a real box scan as it is printed, else its best picture cropped to it); Tandem never draws a band, logo or title on a cover. A Switch 2 game's spine gets a black head with the mark over a **2**, and Case gives it a red Switch 2 card. Only a title ID starting 04 makes a game Switch 2 (its Peanuts package's, a `[04…]` in the file name, or Peanuts' own list); a `.nup` alone doesn't, since Peanuts packs Switch games too, and a dump without an ID is a Switch game. Spine marks are drawn in shapes and words; no logo is copied. With a SteamGridDB key, Switch and Switch 2 box art comes from its tall 600 × 900 covers first, so most games get a real cover.
+
+**Covers in every view.** A cover always fills its tile, card or case edge to edge with real art, on every system. Tandem looks at every picture the game has (a real box scan, its box art and store icon, its hero, title screen and screenshots) and shows the one that fills that shape best: a box scan or a tall 600 × 900 cover in a portrait card, the square icon in a square tile, key art in a wide card. A picture is never blown up much past its own size while a sharper one is there, so a small 256-pixel icon saved as a box front gives way to the game's 1024-pixel icon. Boxes are cropped from the top, so the printed band and the title stay; key art is cropped round its busiest part. A game with only a tiny picture shows it whole over a blur of itself rather than blown up. A box you picked yourself in **Edit game** comes first wherever it fits. Switch and Switch 2 covers stand at the real case's tall shape in Spotlight and on Shelves. A Peanuts package or unpacked dump also finds art named after its title, punctuation aside.
 
 The Shelf uses real box and spine scans first when you have them: turn on **Physical boxes and spines** in the scrape screen's Artwork (from libretro, ScreenScraper and LaunchBox). They're saved apart from your box art (`box2dfront`, `box2dside`), so nothing else changes.
 
@@ -387,13 +389,13 @@ Everything you can change about one game is on one screen: <kbd>Y</kbd> on the g
 
 | Section | What's in it |
 | --- | --- |
-| **Art** | **Find art**, then the game's pictures as tiles: box art, hero, logo, title screen, screenshot and video. Under them **Choose from results**, **Logo size and place**, and on a home-grid tile its **Shape** and **Corners** |
+| **Art** | **Find art**; **Screen backgrounds** (which picture sits behind the game on each screen, see [below](#screen-backgrounds)); then the game's pictures as tiles: box art, hero, logo, title screen, screenshot and video. Under them **Choose from results**, **Logo size and place**, and on a home-grid tile its **Shape** and **Corners** |
 | **Details** | Title, year, genres, developer, publisher, players, rating and description; **Unlock everything**; the game's **Manual** and its **Achievements** match |
 | **Play** | **Emulator**, **Build native version** (Switch games Peanuts Native can build), **Start on**, **Bottom screen while playing**, **Companion app** and **Close it with the game**, and on AYN handhelds **Performance mode**, **Fan mode** and **Refresh rate** |
 | **Organize** | Favorite, Status, Up next, Notes, Pin to home, Hide this game, Play sessions…. On a home-grid tile: Move to folder…, Also add to folder…, Take out of the folder, Sort this folder…, Remove from home |
 | **Reset & delete** | **Reset details**, **Reset play history**, **Delete game…** (Uninstall app… for an Android game) |
 
-<kbd>B</kbd> steps back one level (a choice, a picture's page, a folder list) and closes the screen from a section; <kbd>Y</kbd> closes it at once. A choice (Emulator, Start on…) lists its options with <kbd>A</kbd>, the one in use ticked; <kbd>◀</kbd> / <kbd>▶</kbd> step through them too. A long press on a row says what it means.
+<kbd>B</kbd> steps back one level (a choice, a picture's page, a folder list) and closes the screen from a section; <kbd>Y</kbd> closes it at once. A choice (Start on…) lists its options with <kbd>A</kbd>, the one in use ticked; <kbd>◀</kbd> / <kbd>▶</kbd> step through them too. **Emulator** opens the [emulator picker](#choosing-an-emulator) instead. A long press on a row says what it means.
 
 **A game with no art.** The screen opens on **Art** with **Find art** highlighted, so <kbd>Y</kbd> › **Edit game** › <kbd>A</kbd> is all it takes. Tandem scrapes that one game with your scrape settings, always for its box art, hero and logo, leaving locked pictures alone. The card is where it says how that goes, and it keeps saying it: which source it is asking (a bar runs along its foot), then what it found ("Found Box art and Hero", and the tiles fill in) or that it found nothing, and where it looked ("Nothing found for … in LaunchBox"). It also says when it found only the game's details and no pictures, or that none of your sources looks up that system's games yet. When the LaunchBox database has to be got ready first, it shows how far along that is. On such a game the Y menu's **Edit game** says **No art**. A game that has its art opens on the section you used last.
 
@@ -409,13 +411,34 @@ Offline, the card says only what is on the handheld was searched. In private mod
 
 ![Find art after a search that found nothing: the card says Nothing found in LaunchBox, with Another name…, Choose from results, Pick a picture and Set up SteamGridDB under it, and a line naming the sources still waiting for a key.](../../site/assets/screenshots/guide/game-edit-find-nothing.webp "When nothing is found")
 
-![The edit screen of a game with all its art: box art, hero, logo, title screen, screenshot and video tiles, the box art marked Yours.](../../site/assets/screenshots/guide/game-edit-art.webp "Art, with every picture")
+![The edit screen of a game with all its art: Find art, the Screen backgrounds card with both screens small, then the box art, hero and logo tiles, the box art marked Yours.](../../site/assets/screenshots/guide/game-edit-art.webp "Art, with every picture")
 
 **One picture.** <kbd>A</kbd> on a tile shows it big, says where it came from (you chose it, a scrape found it, or it is the game's art folder's) and offers:
 
 - **Choose from results** (box art, hero and logo): what every source has for this game, as a grid. <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo. The one you pick is locked, so later scrapes keep it.
 - **Pick a picture** (**Pick a video** on the video tile): one of your own, through Android's file picker. Locked too.
 - **Remove**: forgets the picture the game's details point at, and the art folder's own picture shows again if there is one. Undo puts it back. Tandem never deletes a file you put in the art folders.
+
+### Choosing an emulator
+
+<kbd>A</kbd> on a game's **Emulator** row (on its <kbd>Y</kbd> card, or **Edit game** › **Play**) lists every installed emulator that can run it. Each row has the app's icon and name, what picking it does (**Starts the game**, **Resumes a running game**, **Opens the emulator's own menu**, or for Peanuts Native **Needs Prepare in Peanuts first**), a small tag saying where it came from (**Built in**, **From Cocoon**, or **Your platforms.json**), and **Default** or **This game** on the one in use. Profiles of the same app sit together under its name. <kbd>A</kbd> picks one for this game; picking the **Default** one hands the game back to its system. The system's default itself is set on its page in **Systems and emulators**.
+
+- **Players from Cocoon.** A Cocoon or Daijisho platform file in `ROMs/platforms/` can hold several profiles of one emulator. Their names lose the bracketed extras, and the row says what each does instead: Cocoon's "Eden (Resume)" goes through Thor Reaper, which takes you back to the game if it is still running. A profile that only repeats a built-in emulator isn't listed twice, and one that starts through Cocoon's own launcher (which works only inside Cocoon) isn't listed.
+- **Switch games.** Peanuts Native and Peanuts Native+ are listed for every Switch game while installed, and start the game by its title ID (from Peanuts' library, or a `[0100…]` in the file name). Tandem only knows whether Peanuts has prepared a game when it can read Peanuts' library (with Shizuku); until then the row says **Needs Prepare in Peanuts first**, and Peanuts is never the default for it. A Switch 2 game plays in Peanuts Native+ alone, which is its default ([Switch games](switch.md)).
+
+### Screen backgrounds
+
+**Screen backgrounds** (the card under **Find art**, or <kbd>Y</kbd> on the game › **Screen backgrounds**) is the art picker: every picture Tandem has for the game, and the picture behind it on each screen. The card says what each screen does now (**Top: Auto · Bottom: Pinned**) with both screens small beside it.
+
+![The art picker: the top screen showing the hero on Auto, the bottom screen showing a pinned banner, Auto on top and Auto on bottom, and every picture as a tile with its kind, size and where it came from.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "Screen backgrounds")
+
+- At the top, the **top screen** and the **bottom screen** as they would look: the bottom one cropped the way it really is, or, for a picture too small to fill it, shown whole and smaller over a blur of itself. Each says **Auto**, **Pinned**, or **Preview** while a picture is highlighted, which they then show.
+- **Auto on top** and **Auto on bottom**: ticked while that screen chooses for itself; <kbd>A</kbd> gives a pinned screen back to Auto (Undo puts the pin back).
+- **All pictures**: everything the game has, from its details and from every art folder (several versions of one kind too), each with its kind (Hero, Banner, Fan art, Title screen, Screenshot, Box art, Box scan, Logo, Your picture), its size in pixels and where it came from (SteamGridDB, ScreenScraper, LaunchBox, IGDB, libretro, Steam, **Your file**, **Downloaded** by an older Tandem, or **Art folder** for pictures you or another front end put there). Tags say which screen a picture is pinned to and which one Auto picks now. A size in orange is too small to fill the bottom screen. The ones that can fill a screen come first, the biggest first.
+- <kbd>A</kbd> on a picture: **On the top screen**, **On the bottom screen** or **On both screens**. The pin wins over Auto until you set it back.
+- **Get more pictures**: **Find art** (as above), **Choose from the sources** (what SteamGridDB, ScreenScraper, IGDB and LaunchBox have, as you set them up), **Set up SteamGridDB** while it has no key (a free key brings big heroes, logos and tall Switch covers), and **Add from a file**: a picture on the handheld, kept in `ROMs/tandem/art/games/<system>/`, then straight to choosing its screen. Tandem also shows any picture you put in `ROMs/downloaded_media/<system>/fanart/` (named like the game's file).
+
+**How Auto chooses.** On the top screen the game's key art leads (a hero or fan art), then a title screen, then a screenshot, then the box, each counting how much of it a crop to 16:9 keeps and how sharp it stays. The bottom screen is nearly square and close to your eyes, so it is pickier about size: a big hero (SteamGridDB's 3840 × 1240, kept at 2560 × 827) still leads there, cropped to its busiest part, but a picture that would have to be blown up past 1.5× would be shown small, so it only counts by how much of the screen it fills. A small 1920 × 620 banner shows as a thin band, so a screenshot or title screen that fills the screen wins; among pictures of one kind the biggest always wins. Pins skip all this.
 
 **Details.**
 
@@ -517,7 +540,7 @@ For each game you get the total time played, the number of times you started it,
 
 ### Stats
 
-The **Stats** screen opens from <kbd>Start</kbd> › **Stats & trophies**, the **Stats** or **Trophies** app on the icon grid, or the **★ Stats** chip in the top bar. <kbd>L1</kbd> / <kbd>R1</kbd> switch its tabs:
+The **Stats** screen opens from <kbd>Start</kbd> › **Stats & trophies**, the **Stats** or **Trophies** app on the icon grid, or the **★ Stats** chip in the top bar when it is turned on. <kbd>L1</kbd> / <kbd>R1</kbd> switch its tabs:
 
 | Tab | What it shows |
 | --- | --- |

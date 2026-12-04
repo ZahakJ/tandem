@@ -66,6 +66,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -350,6 +351,19 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 st.goTo(StageLayout.letterJump(titles, st.index, if (b == Button.R2) 1 else -1, page = 8))
                 true
             }
+            // X: Find on this page, its games only; A on a result lands on it here (Overlays.kt, SearchState.find).
+            Button.X -> {
+                if (Store.settings.look.xButton == "swap") return@InterceptButtons false
+                val page = st.current ?: return@InterceptButtons false
+                val games = page.entries.mapNotNull { it.game }
+                if (games.isEmpty()) return@InterceptButtons false
+                SearchState.find(page.title, games) { g ->
+                    st.onStrip = false
+                    st.goTo(st.entries.indexOfFirst { it.key == g.key }.coerceAtLeast(0))
+                    if (!st.focused) focusStage()
+                }
+                true
+            }
             // Y and its friends act on the game, never on the group card still showing after a flip.
             Button.Y, Button.Grab -> { if (st.focused) st.entry?.let { st.select(it) }; false }
             // Select: Surprise me slides to the game's page and lands on it.
@@ -411,10 +425,10 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 val w = maxWidth
                 val stripH = 40.dp
                 val footH = 30.dp
-                val share = when (look.stageCovers) { "s" -> 0.24f; "l" -> 0.36f; else -> 0.3f }
+                val share = when (look.stageCovers) { "s" -> 0.21f; "l" -> 0.33f; else -> 0.25f }
                 val coverH = h * share
                 val coverW = coverH * when (look.cardShape) { "portrait" -> 0.72f; "landscape" -> 1.45f; else -> 1f }
-                val rowH = coverH * 1.18f + 26.dp
+                val rowH = coverH * 1.18f + 18.dp
                 val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
                 val sign = startSign
                 AnimatedContent(
@@ -471,61 +485,87 @@ private fun StagePageView(
     }
 }
 
+/** About the dock's height under the stage: the backdrop reaches behind it. */
+private val DockRoom = 96.dp
+
 /** The highlighted game's key art (or its cover blurred, or nothing but the theme), fading into the theme below and at the start. */
 @Composable
 private fun StageBackdrop(game: Game?, mode: String) {
     if (mode == "dim") return
-    AnimatedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
+    val rtl = isRtl
+    // The art reaches up under the top bar (which lies over the screen) and down behind the dock, fading out at the
+    // screen's foot, so it never stops on a hard edge against the wallpaper.
+    val under = Modifier.fillMaxSize().layout { m, c ->
+        val extra = TopBarHeight.roundToPx()
+        val below = DockRoom.roundToPx()
+        val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, c.maxHeight + extra + below))
+        layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
+    }
+    AnimatedContent(game, under, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
         if (g == null) return@AnimatedContent
         val lib = Libraries.of(g)
         if (mode == "blur") {
             val cover = remember(g.key, Store.meta) { lib?.box(g) }
             if (cover != null) AsyncImage(
-                cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }.fadeMask(0f to 1f, 0.7f to 0.5f, 1f to 0.15f),
+                cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f),
                 contentScale = ContentScale.Crop,
             )
             return@AnimatedContent
         }
         val art = remember(g.key, Store.meta) { lib?.let { it.hero(g) ?: it.screenshot(g) ?: it.box(g) } }
-        if (art != null) Box(Modifier.fillMaxSize().fadeMask(0f to 0.95f, 0.55f to 0.6f, 1f to 0.12f).fadeMaskHorizontal(0f to 0.4f, 0.5f to 1f)) {
+        // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
+        // (The ground itself eases out just above the dock, so the page never ends on an edge.)
+        if (art != null) Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.86f to 1f, 1f to 0f).background(Palette.Night.copy(alpha = 1f)))
+        if (art != null) Box(Modifier.fillMaxSize().fadeMask(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f).then(if (rtl) Modifier.fadeMaskHorizontal(0f to 1f, 0.5f to 1f, 1f to 0.4f) else Modifier.fadeMaskHorizontal(0f to 0.4f, 0.5f to 1f))) {
             KenBurns(art, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
         }
     }
 }
 
-/** The logo (or the name), a line of facts, two lines of the story and the play line, rising in on a change. */
+/**
+ * The logo (or the name), a line of facts, the story and the play line, rising in on a change. It always fits the
+ * room above the row: the story gives way first (two lines, one, none), then the logo shrinks, so the play line
+ * (how long, how lately) is never the line that gets cut.
+ */
 @Composable
 private fun StageWords(e: StageEntry?, page: StagePage) {
-    AnimatedContent(e, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "stage-words") { entry ->
-        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            val g = entry?.game
-            when {
-                g != null -> {
-                    HeroLogo(g, Modifier.riseIn(g.key, 0).widthIn(max = 380.dp), maxHeight = 64, textColor = Color.White)
-                    val m = g.meta
-                    val facts = listOfNotNull(m.year?.toString(), m.developer, m.genres.firstOrNull()?.let { Collections.tidyGenre(it) }, g.platform.shortName)
-                    if (facts.isNotEmpty()) Text(
-                        facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.onArt(),
-                        color = lerp(page.color, Color.White, 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    m.description?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                        Text(it, Modifier.riseIn(g.key, 2, 12.dp), style = MaterialTheme.typography.bodyMedium.onArt(), color = Color.White.copy(alpha = 0.9f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
+        val room = maxHeight
+        // Facts and play line about 22 dp each with 5 dp between the lines, a story line about 21; the logo keeps 34 dp
+        // before a story line is given up.
+        val storyLines = ((room.value - 54f - 34f) / 21f).toInt().coerceIn(0, 2)
+        val logoMax = (room.value - 54f - storyLines * 21f).toInt().coerceIn(26, 72)
+        AnimatedContent(e, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "stage-words") { entry ->
+            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                val g = entry?.game
+                when {
+                    g != null -> {
+                        HeroLogo(g, Modifier.riseIn(g.key, 0).widthIn(max = 380.dp), maxHeight = logoMax, textColor = Color.White, start = true)
+                        val m = g.meta
+                        val facts = listOfNotNull(m.year?.toString(), m.developer, m.genres.firstOrNull()?.let { Collections.tidyGenre(it) }, g.platform.shortName)
+                        if (facts.isNotEmpty()) Text(
+                            facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.onArt(),
+                            color = lerp(page.color, Color.White, 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        if (storyLines > 0) m.description?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                            Text(it, Modifier.riseIn(g.key, 2, 12.dp), style = MaterialTheme.typography.bodyMedium.onArt(), color = Color.White.copy(alpha = 0.9f), maxLines = storyLines, overflow = TextOverflow.Ellipsis)
+                        }
+                        val runs = RunningGames.list.any { it.game?.key == g.key }
+                        val play = listOfNotNull(
+                            Tx.s(R.string.screens_running).takeIf { runs },
+                            m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
+                            m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
+                        )
+                        if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.onArt(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    val runs = RunningGames.list.any { it.game?.key == g.key }
-                    val play = listOfNotNull(
-                        Tx.s(R.string.screens_running).takeIf { runs },
-                        m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
-                        m.lastPlayed.takeIf { it > 0 }?.let { Dates.relative(it) },
-                    )
-                    if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.onArt(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                entry?.all != null -> {
-                    Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.onArt(), color = page.color, maxLines = 1)
-                }
-                entry != null -> {
-                    Text(entry.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(entry.item?.type?.ifBlank { null } ?: Tx.s(R.string.home_orbit_app), style = MaterialTheme.typography.titleSmall.onArt(), color = page.color, maxLines = 1)
+                    entry?.all != null -> {
+                        Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.onArt(), color = page.color, maxLines = 1)
+                    }
+                    entry != null -> {
+                        Text(entry.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(entry.item?.type?.ifBlank { null } ?: Tx.s(R.string.home_orbit_app), style = MaterialTheme.typography.titleSmall.onArt(), color = page.color, maxLines = 1)
+                    }
                 }
             }
         }
@@ -567,7 +607,6 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                         .graphicsLayer {
                             transformOrigin = TransformOrigin(0.5f, 1f)
                             scaleX = grow; scaleY = grow
-                            alpha = if (on || !st.focused) 1f else 0.82f
                         }
                         .drawWithContent {
                             drawContent()
@@ -592,7 +631,13 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                             shadowElevation = (if (on) 18f else 8f) * this.density
                             ambientShadowColor = ringColor; spotShadowColor = Color.Black
                         },
-                    ) { StageCover(e, page, coverW) }
+                    ) {
+                        StageCover(e, page, coverW)
+                        // The covers beside the highlight step back under a veil of the theme's night, never by turning
+                        // see-through: the wallpaper never shows through a cover.
+                        val veil by animateFloatAsState(if (on || !st.focused) 0f else 0.22f, Motion.soft(), label = "stage-veil")
+                        if (veil > 0.005f) Box(Modifier.fillMaxSize().graphicsLayer { alpha = veil }.background(Palette.Night.copy(alpha = 1f)))
+                    }
                     if (e.game != null && e.game.key in running) {
                         Box(Modifier.align(Alignment.TopEnd).padding(7.dp).size(11.dp).clip(CircleShape).background(Palette.Mint).border(2.dp, Palette.NightDeep, CircleShape))
                     }
@@ -640,6 +685,7 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
                 Palette.Mint,
             )
             if (g != null) ButtonHint("Y", Tx.s(if (runs) R.string.common_close else R.string.screens_hint_options), if (runs) Palette.Peach else Palette.Butter)
+            if (page.games > 1) ButtonHint("X", Tx.s(R.string.home_stage_hint_find), Palette.Sky)
         }
     }
 }

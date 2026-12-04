@@ -192,7 +192,9 @@ private fun fieldGlyph(id: String): Glyph = when (id) {
 private fun stepBack(gridPage: MenuPage?) {
     when {
         ActionMenu.choosing != null -> ActionMenu.choosing = null
-        GameEditor.page != null -> { GameEditor.page = null; Nav.focusTick++ }
+        // Choosing a picture's screens: back to the art picker.
+        GameEditor.page == ScreenArtUi.PICK -> { GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ }
+        GameEditor.page != null -> { GameEditor.page = null; ScreenArtUi.hovered = null; Nav.focusTick++ }
         IconGrid.choosingFolder -> gridPage?.onBack?.invoke() ?: run { IconGrid.choosingFolder = false; IconGrid.folderPage = null }
         else -> GameEditor.close()
     }
@@ -259,10 +261,30 @@ fun GameEditHost() {
             Toasts.show(if (file != null) Tx.s(R.string.library_manual_now, file.name, gg.title) else Tx.s(R.string.library_manual_bad_file))
         }
     }
+    // A picture for the art picker: kept in Tandem's own folder, then straight to choosing its screens.
+    val pickYours = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val gg = GameEditor.editing ?: return@rememberLauncherForActivityResult
+        if (uri == null) return@rememberLauncherForActivityResult
+        saving = true
+        scope.launch {
+            val option = withContext(Dispatchers.IO) {
+                runCatching {
+                    ctx.contentResolver.openInputStream(uri)?.use { input ->
+                        val bytes = input.readBytes()
+                        if (bytes.size > 40 shl 20) null else io.github.zahakj.tandem.data.Media.saveYours(gg, bytes)
+                    }
+                }.getOrNull()?.let { f -> io.github.zahakj.tandem.data.ScreenArt.options(gg).firstOrNull { it.file == f } }
+            }
+            saving = false
+            ScreenArtUi.revision++
+            if (option == null) Toasts.show(Tx.s(R.string.library_art_bad_picture)) else ScreenArtUi.choose(option)
+        }
+    }
     val tools = remember {
         EditTools(
             pickArt = { k -> if (!saving) { pending = k; runCatching { pickArt.launch(if (k == MediaKind.Video) "video/*" else "image/*") } } },
             pickManual = { if (!saving) runCatching { pickManual.launch(Manuals.pickerTypes) }.onFailure { Toasts.show(Tx.s(R.string.library_manual_no_picker)) } },
+            pickYours = { if (!saving) runCatching { pickYours.launch("image/*") } },
         )
     }
 
@@ -278,7 +300,7 @@ fun GameEditHost() {
     val sections = GameEditPlan.arrange(rows) { it.id }
     val gridPage = tileSpec?.page?.takeIf { IconGrid.choosingFolder }
 
-    InterceptButtons(visible && GameEditor.artFor == null && TextEntry.request == null && Confirm.request == null && DeleteGame.request == null && ArtSetup.sheet == null && !ArtSetup.wizard) { b ->
+    InterceptButtons(visible && GameEditor.artFor == null && EmulatorPicker.game == null && TextEntry.request == null && Confirm.request == null && DeleteGame.request == null && ArtSetup.sheet == null && !ArtSetup.wizard) { b ->
         when (b) {
             Button.L1, Button.R1 -> {
                 val keys = sections.keys.toList()
@@ -322,8 +344,29 @@ fun GameEditHost() {
     }
 }
 
+/**
+ * The emulator row: the one [g] plays in and what it does there; A opens the emulator picker (EmulatorPicker.kt),
+ * every player that can run it in a list. Null for an Android game. Shared with a game tile's Y card (IconGrid.kt),
+ * which passes [quick] to show it only when there is a choice to make or something to say (a Switch 2 game).
+ */
+internal fun emulatorAction(g: Game, quick: Boolean = false): MenuAction? {
+    if (g.platform.isApps) return null
+    val options = EmulatorPicker.options(g)
+    val switch2 = io.github.zahakj.tandem.NupFiles.isSwitch2(g)
+    if (quick && options.size < 2 && !switch2) return null
+    val current = options.firstOrNull { it.chosen } ?: options.firstOrNull { it.isDefault }
+    return MenuAction("emu", Tx.s(R.string.menus_game_emulator), Glyph.Gamepad, Palette.Sky,
+        value = current?.name ?: Tx.s(R.string.menus_game_emulator_none),
+        sub = current?.let { EmulatorPicker.describe(it, g) },
+        help = Tx.s(R.string.menus_game_emulator_help),
+        art = current?.app?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
+    ) {
+        if (options.isEmpty()) Toasts.show(Tx.s(R.string.menus_game_emulator_get, g.platform.name)) else EmulatorPicker.open(g)
+    }
+}
+
 /** What the rows ask the host for: the system's pickers, which only a composable can start. */
-private class EditTools(val pickArt: (MediaKind) -> Unit, val pickManual: () -> Unit)
+private class EditTools(val pickArt: (MediaKind) -> Unit, val pickManual: () -> Unit, val pickYours: () -> Unit)
 
 /**
  * Every row of the screen, unsorted (GameEditPlan.arrange sorts them): built while composing, from what is known,
@@ -406,26 +449,8 @@ private fun editRows(
     }
 
     // --- Play
-    val players = g.platform.playersFor(g)
-    val current = g.platform.playerFor(g)
     val pn = io.github.zahakj.tandem.PeanutsNative
-    if (!g.platform.isApps) {
-        // The game's own default: Peanuts Native for a game it has built, else the system's first.
-        val natural = players.firstOrNull { pn.ready(g) && it.packageName == pn.appFor(g) } ?: players.firstOrNull()
-        fun setEmulator(next: io.github.zahakj.tandem.LaunchSpec) = Store.update(g.key) { it.copy(emulator = if (next == natural) null else next.name) }
-        fun switchEmulator(by: Int) = setEmulator(players[Math.floorMod(players.indexOf(current) + by, players.size)])
-        add(MenuAction("emu", Tx.s(R.string.menus_game_emulator), Glyph.Gamepad, Palette.Sky, value = current?.name ?: Tx.s(R.string.menus_game_emulator_none),
-            help = Tx.s(R.string.menus_game_emulator_help),
-            step = if (players.size > 1) ::switchEmulator else null,
-            choices = if (players.size > 1) players.map { p ->
-                MenuChoice(
-                    p.name, p == current, sub = if (p == natural) Tx.s(R.string.menus_game_emulator_system) else null,
-                    art = p.packageName.takeIf { it.isNotBlank() }?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
-                ) { setEmulator(p) }
-            } else null) {
-            Toasts.show(if (current == null) Tx.s(R.string.menus_game_emulator_get, g.platform.name) else Tx.s(R.string.menus_game_emulator_switch))
-        })
-    }
+    emulatorAction(g)?.let(::add)
     // Peanuts Native can build this Switch game to run natively (once, 5 to 40 minutes on the device).
     if (pn.buildable(g)) add(MenuAction("native", Tx.s(R.string.menus_game_native), Glyph.Bolt, Palette.Mint, help = Tx.s(R.string.menus_game_native_help)) {
         GameEditor.close(); pn.build(ctx, g)
@@ -447,7 +472,7 @@ private fun editRows(
         // What the bottom screen shows while it plays on the top one (GameCompanion.kt).
         val companion = io.github.zahakj.tandem.GameCompanion.modeFor(g)
         // PC games and streams also get the Deck, a keyboard and trackpad for the game.
-        val deck = io.github.zahakj.tandem.DeckGames.suits(g.platform.id, current?.packageName)
+        val deck = io.github.zahakj.tandem.DeckGames.suits(g.platform.id, g.platform.playerFor(g)?.packageName)
         val inherited = io.github.zahakj.tandem.GameCompanion.systemMode(g.platform)
         fun setCompanion(next: String) = Store.update(g.key) { it.copy(companion = if (next == inherited) null else next) }
         add(MenuAction("companion", Tx.s(R.string.menus_game_companion), Glyph.BottomScreen, Palette.Lavender, value = io.github.zahakj.tandem.GameCompanion.label(companion),
@@ -643,7 +668,8 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
 /** A small copy of the other screen for the game: its hero (or its system's colour) with the logo, or the name, low on the start side. */
 @Composable
 private fun OtherScreen(g: Game, art: GameArtFiles, color: Color, modifier: Modifier) {
-    val hero = art.files[MediaKind.Hero]
+    // The picture pinned to the bottom screen in the art picker, else its hero.
+    val hero = g.meta.bottomArt?.let { FileChecks.file(it) } ?: art.files[MediaKind.Hero]
     val logo = art.files[MediaKind.Logo]
     val bezel = RoundedCornerShape(12.dp)
     Box(modifier.aspectRatio(OtherScreenAspect).background(Palette.NightDeep, bezel).border(1.5.dp, Palette.Text.copy(alpha = 0.18f), bezel).padding(5.dp)) {
@@ -759,7 +785,7 @@ private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route
     val find = rememberFindState(g, art)
     val steps = findSteps(g, find, tools)
     val ids = remember(rows.map { it.id }, steps.map { it.id }) {
-        listOf(GameEditPlan.FIND) + steps.map { it.id } + GameEditPlan.SLOTS.map(GameEditPlan::slotId) + rows.map { it.id }
+        listOf(GameEditPlan.FIND) + steps.map { it.id } + GameEditPlan.SCREENS + GameEditPlan.SLOTS.map(GameEditPlan::slotId) + rows.map { it.id }
     }
     val target = rememberFocusTarget(route, ids)
     Scrolling(Tx.s(GameEditSection.Art.label), sectionColor(GameEditSection.Art), Tx.s(GameEditSection.Art.blurb)) {
@@ -767,6 +793,12 @@ private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route
             Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FindArtCard(g, find, Modifier.takesFocus(route, GameEditPlan.FIND, target == GameEditPlan.FIND))
                 if (steps.isNotEmpty()) FindSteps(steps, find.setupNote, route, target)
+                // Which picture sits behind the game on each screen: the art picker.
+                ScreenArtCard(g, Modifier.takesFocus(route, GameEditPlan.SCREENS, target == GameEditPlan.SCREENS), onFocus = { GameEditor.focusedRow = GameEditPlan.SCREENS }) {
+                    FocusMemory.forget(GameEditor.routeOf(g, GameEditSection.Art) + ":page:" + ScreenArtUi.PAGE)
+                    ScreenArtUi.hovered = null
+                    GameEditor.page = ScreenArtUi.PAGE
+                }
                 for (line in GameEditPlan.SLOTS.chunked(3)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (k in line) {
@@ -1046,6 +1078,8 @@ private fun EditPage(g: Game, art: GameArtFiles, page: String, route: String, co
     val onFocus: (MenuAction) -> Unit = { GameEditor.focusedRow = it.id }
     val close: () -> Unit = { GameEditor.page = null; Nav.focusTick++ }
     when {
+        page == ScreenArtUi.PAGE -> ScreenArtPage(g, route, color, onBack = close, addFromFile = tools.pickYours)
+        page == ScreenArtUi.PICK -> ScreenArtPick(g, route, color, onBack = { GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ })
         page.startsWith("slot:") -> {
             val k = MediaKind.entries.firstOrNull { it.name == page.removePrefix("slot:") } ?: return
             SlotPage(g, art, k, route, tools)

@@ -202,6 +202,9 @@ class MovingTile(val key: String, val folder: String?, val order: SnapshotStateL
 }
 
 object IconGrid {
+    /** Tiles whose Y opens their edit screen at once: their lift would hold only Open and Edit. */
+    private val STRAIGHT_TO_EDIT = setOf(TileKind.System, TileKind.Collection, TileKind.Genres, TileKind.Genre, TileKind.Folder)
+
     /** The icon grid is the home layout. */
     val enabled: Boolean get() = Store.settings.look.homeLayout == "grid"
 
@@ -262,6 +265,12 @@ object IconGrid {
 
     /** Opens the tile menu for [key]. */
     fun openMenu(key: String, folder: String?) {
+        // A system, list or folder tile's lift would only offer Open (which A does) and Edit: Y goes straight to Edit.
+        val item = menuData?.first?.item(key)
+        if (item != null && item.kind in STRAIGHT_TO_EDIT && !GridSelect.on(folder) && !isGapKey(key)) {
+            TileEditor.open(key, folder)
+            return
+        }
         FocusMemory.forget(MENU_ROUTE)
         choosingFolder = false
         folderPage = null
@@ -2269,11 +2278,11 @@ private fun TileMenuPanel(catalog: GridCatalog, arranged: List<String>) {
 }
 
 /**
- * Y on a tile: it lifts where it is with a short card beside it. Open and Edit, and Close game while the game runs:
- * the one thing worth having this close to hand, since it can't wait for the edit screen. Everything else is in Edit
+ * Y on a tile: it lifts where it is with a short card beside it. Open and Edit, Close game while the game runs, and on a
+ * game its quick options (gameQuickActions). Systems, lists and folders skip the card (IconGrid.openMenu). Everything else is in Edit
  * (TileEditor.kt); holding Y picks the tile up to move it.
  */
-private fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec {
+internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec {
     val widget = item.kind == TileKind.Widget
     val actions = buildList {
         val pkg = item.pkg?.takeIf { item.kind == TileKind.App }
@@ -2285,12 +2294,14 @@ private fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec 
             pkg != null -> appMenuActions(ctx, pkg, done = { IconGrid.closeMenu() }, close = { IconGrid.closeMenu() }).firstOrNull { it.id == "open" }?.let { add(it) }
             else -> add(openAction(t, item))
         }
+        // A game still open can be closed from here too, as from its game menu: right under Resume.
+        runningOf(item.game?.takeIf { item.kind == TileKind.Game || item.kind == TileKind.Now })?.let { r -> add(closeGameAction(ctx, r) { IconGrid.closeMenu() }) }
+        // A game's quick options: what people change most without opening the whole edit screen.
+        item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> addAll(gameQuickActions(g, t)) }
         if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Wand, Palette.Lavender) {
             IconGrid.closeMenu()
             TileEditor.open(t.key, t.folder)
         })
-        // A game still open can be closed from here too, as from its game menu.
-        runningOf(item.game?.takeIf { item.kind == TileKind.Game || item.kind == TileKind.Now })?.let { r -> add(closeGameAction(ctx, r) { IconGrid.closeMenu() }) }
     }
     val movable = item.kind != TileKind.Now && t.folder?.let { IconGridStore.folder(it)?.sort == FolderSort.MANUAL } != false
     return MenuSpec(
@@ -2303,6 +2314,23 @@ private fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec 
             WidgetView(w, GridWidgets.sizeFor(GridWidgets.span(t.key)), Modifier.fillMaxSize(), WidgetArea.Top, interactive = false, grid = true)
         } else LiftedTileArt(item)
     }
+}
+
+/**
+ * A game tile's quick options on Y, between Play and Edit: favourite it, the emulator it plays in (only when there is
+ * a choice), and the art picker (the pictures behind it on each screen). Everything else is in Edit.
+ */
+private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget): List<MenuAction> = buildList {
+    val meta = Store.get(g.key)
+    add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach,
+        value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
+    emulatorAction(g, quick = true)?.let(::add)
+    val pins = listOfNotNull(meta.topArt, meta.bottomArt).size
+    add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Layers, Palette.Butter,
+        value = if (pins > 0) Tx.s(R.string.library_screenart_pinned) else null, help = Tx.s(R.string.menus_game_art_help)) {
+        IconGrid.closeMenu()
+        ScreenArtUi.open(g, t)
+    })
 }
 
 /** Open (or Play, or Resume) for a tile. */
@@ -2613,6 +2641,7 @@ fun IconGridMenuHost() {
  */
 @Composable
 private fun HomeFolderPanel(catalog: GridCatalog) {
+    val ctx = LocalContext.current
     val id = IconGrid.openFolder
     val shown = rememberLatest(id)
     val visible = id != null
@@ -2685,8 +2714,11 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                     Sounds.page()
                     Toasts.show(Tx.s(R.string.grid_view_switched, FolderViews.label(next)))
                 }
-                // L1 / R1: bigger or smaller tiles in here, as on the home grid.
-                b == Button.L1 || b == Button.R1 -> if (!Buttons.repeat) IconGrid.zoomTap(if (b == Button.R1) 1 else -1)
+                // L1 / R1: bigger or smaller tiles in a grid, as on the home grid; a long jump in the other views (ShoulderJump.kt).
+                b == Button.L1 || b == Button.R1 -> {
+                    val by = if (b == Button.R1) 1 else -1
+                    if (!ShoulderJump.run(ctx, folder.view, by) && !Buttons.repeat) IconGrid.zoomTap(by)
+                }
             }
             true
         }
@@ -2710,6 +2742,8 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                 selecting -> SelectPill(fid, compact = true)
                 else -> {
                     ButtonHint("X", FolderViews.label(FolderViews.next(folder.view)), Palette.Sky); Spacer(Modifier.width(10.dp))
+                    ButtonHint("L1", "", Palette.Sky); Spacer(Modifier.width(3.dp))
+                    ButtonHint("R1", Tx.s(ShoulderJump.label(folder.view)), Palette.Sky); Spacer(Modifier.width(10.dp))
                     ButtonHint("Y", Tx.s(R.string.grid_hint_options), Palette.Butter)
                     if (!sorted && folder.view == FolderViews.GRID) { Spacer(Modifier.width(10.dp)); ButtonHint("Y", Tx.s(R.string.grid_hint_hold_move), Palette.Muted, tappable = false) }
                 }

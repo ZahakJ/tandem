@@ -47,7 +47,6 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Shell
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.ui.MonitorHub
-import io.github.zahakj.tandem.ui.FpsPill
 import io.github.zahakj.tandem.ui.MonitorTheme
 import rikka.shizuku.ShizukuProvider
 import java.util.concurrent.Executors
@@ -75,6 +74,10 @@ class MonitorService : Service(), HubHost {
     private var sampler: Sampler? = null
     private var settings = MonitorSettings()
     private val press = MiddlePress()
+    private val kind by lazy { MonitorDevice.kind(this) }
+
+    /** What the middle button does now: AYN's when a picked button (or nothing) opens the monitor instead. */
+    private fun middle(): MiddleMode = Shortcuts.middle(settings, kind)
     private val gate = PressGate()
     private var screenOn = true
     private var lastKey: Pair<Int, Long>? = null
@@ -84,16 +87,12 @@ class MonitorService : Service(), HubHost {
 
     /** What the overlay shows. */
     private var snap by mutableStateOf(Snapshot())
-    private var mini by mutableStateOf(false)
     private var lastPress by mutableStateOf<String?>(null)
     /** The game on the companion, read each time the panel opens. */
     private var playing by mutableStateOf<NowPlaying?>(null)
     /** The frame rate held steady across gaps (Readout.kt). */
     private val hold = ReadoutHold()
     private var readout by mutableStateOf<Readout?>(null)
-    /** The small frame-rate pill is wanted while a game plays (the setting, and a game's companion is up). */
-    private var pillWanted = false
-    private var pillDisplay = -1
     /** One screen off: our own black window over it (display id to view). */
     private val covers = HashMap<Int, android.view.View>()
     private var coveredLevel: Int? = null
@@ -120,7 +119,7 @@ class MonitorService : Service(), HubHost {
         runCatching { contentResolver.registerContentObserver(Settings.System.getUriFor(AynKeys.SCREENS), false, screensChanged) }
         applyScreens()
         arm()
-        Log.i(MonitorPrefs.TAG, "Monitor process up, middle button ${settings.middleMode}")
+        Log.i(MonitorPrefs.TAG, "Monitor process up, ${kind}, middle button ${middle()}, shortcut ${Shortcuts.resolve(settings, kind)}")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -145,13 +144,13 @@ class MonitorService : Service(), HubHost {
             MSG_SHOW -> show(data.getInt(X_DISPLAY, -1), data.getString(X_PKG), controller = false)
             MSG_HIDE -> hide()
             MSG_TOGGLE -> toggle(data.getInt(X_DISPLAY, -1), data.getString(X_PKG), controller = false)
-            MSG_PREFS -> { settings = MonitorPrefs.load(this); cantShow = false; mini = settings.mini; sampler?.mini = mini; overlay?.relayout(); arm() }
+            MSG_PREFS -> { settings = MonitorPrefs.load(this); cantShow = false; overlay?.relayout(); arm() }
             MSG_KEY_SEEN -> lastKey = data.getInt(X_CODE) to data.getLong(X_AT)
-            MSG_PILL -> pill(data.getBoolean(X_SHOWN), data.getInt(X_DISPLAY, -1), data.getString(X_PKG))
             MSG_PRESS -> {
                 val p = if (data.getBoolean(X_HOLD)) Press.Hold else Press.Tap
                 pressed(p, PressSource.Key, data.getLong(X_AT, SystemClock.uptimeMillis()), data.getString(X_PKG))
             }
+            MSG_SHORTCUT -> shortcut(data.getString(X_PKG))
         }
     }
 
@@ -189,7 +188,7 @@ class MonitorService : Service(), HubHost {
     private fun pressed(p: Press, source: PressSource, at: Long, pkg: String?) {
         if (!gate.accept(source, at)) return
         settings = MonitorPrefs.load(this)
-        val mode = settings.middleMode
+        val mode = middle()
         if (!mode.ours(p)) return
         val screens = runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
         when {
@@ -203,6 +202,20 @@ class MonitorService : Service(), HubHost {
                 settle(at)
             }
         }
+    }
+
+    /**
+     * The picked button's gesture (Open the Monitor with, Shortcut.kt): the panel opens or closes, as a press of the
+     * middle button does. While the Thor's bottom screen is off it comes back instead, the panel being under the cover.
+     */
+    private fun shortcut(pkg: String?) {
+        settings = MonitorPrefs.load(this)
+        if (!Shortcuts.resolve(settings, kind).keyActive) return
+        val screens = if (kind == DeviceKind.Thor) runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0) else 0
+        if (screens == 1) { worker.execute { DeviceLink.setScreens(this, 0) }; return }
+        toggle(-1, pkg, controller = true)
+        // No AYN broadcast goes with this key, so nothing to close: the panel takes the controller once it is up.
+        worker.execute { Thread.sleep(150); main.post { overlay?.takeKeys() } }
     }
 
     /**
@@ -231,7 +244,7 @@ class MonitorService : Service(), HubHost {
     /** In the foreground while the middle button is Tandem's (so Android keeps the receiver), else in the background. */
     private fun arm() {
         syncAyn()
-        val wanted = settings.middleMode != MiddleMode.Ayn || overlay != null
+        val wanted = Shortcuts.needsService(settings, kind) || overlay != null
         if (!wanted) { runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }; return }
         foreground()
     }
@@ -244,7 +257,8 @@ class MonitorService : Service(), HubHost {
      * panel can't show.
      */
     private fun syncAyn() {
-        val mode = settings.middleMode
+        if (kind != DeviceKind.Thor) return
+        val mode = middle()
         worker.execute { AynPanel.set(this, AynPanel.aynWanted(mode, !cantShow)) }
     }
 
@@ -265,51 +279,33 @@ class MonitorService : Service(), HubHost {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, Tx.s(R.string.monitor_note_channel), NotificationManager.IMPORTANCE_MIN))
         return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(Tx.s(R.string.monitor_title)).setContentText(Tx.s(R.string.monitor_note_text)).setOngoing(true).build()
+            .setContentTitle(Tx.s(R.string.monitor_title)).setContentText(Tx.s(if (middle() != MiddleMode.Ayn) R.string.monitor_note_text else R.string.monitor_note_text_key)).setOngoing(true).build()
     }
 
     // ---- the overlay ----
 
-    /** The panel goes if it is up; else it opens (over the pill, if that is showing). */
-    private fun toggle(display: Int, pkg: String?, controller: Boolean) = if (overlay != null && !mini) hide() else show(display, pkg, controller)
+    /** The panel goes if it is up; else it opens. */
+    private fun toggle(display: Int, pkg: String?, controller: Boolean) = if (overlay != null) hide() else show(display, pkg, controller)
 
-    /** The panel shrinks back to the pill. */
-    private fun toPill() {
-        mini = true
-        hub.controller = false
-        sampler?.mini = true
-        overlay?.relayout()
-        announce(true)
-    }
-
-    private fun show(display: Int, pkg: String?, controller: Boolean, asked: Boolean = false, pill: Boolean = false) {
+    private fun show(display: Int, pkg: String?, controller: Boolean, asked: Boolean = false) {
         if (!Settings.canDrawOverlays(this)) {
             if (asked) { Log.w(MonitorPrefs.TAG, "Monitor can't show: no permission to draw over apps"); cantShow = true; syncAyn(); return }
             // The shell may allow it (the middle button can come before anything in Tandem asked): once, off this thread.
             Thread({
                 Shell.waitReady(2_000)
                 Shell.run("appops", "set", packageName, "SYSTEM_ALERT_WINDOW", "allow")
-                main.post { show(display, pkg, controller, asked = true, pill = pill) }
+                main.post { show(display, pkg, controller, asked = true) }
             }, "tandem-monitor-allow").start()
             return
         }
         settings = MonitorPrefs.load(this)
-        val wasPill = overlay != null && mini
-        mini = pill
         val s = sampler ?: Sampler(this) { taken(it) }.also { sampler = it }
         s.target = pkg
-        s.mini = mini
         if (overlay == null) {
             playing = NowPlaying.read(this)
             hub.opened(controller)
             val d = displayFor(display) ?: return
             overlay = runCatching { Overlay(this, d).also { it.open() } }.onFailure { Log.w(MonitorPrefs.TAG, "Monitor window refused", it) }.getOrNull() ?: return
-            announce(true)
-        } else if (wasPill && !pill) {
-            // From the pill to the whole panel.
-            playing = NowPlaying.read(this)
-            hub.opened(controller)
-            overlay?.relayout()
             announce(true)
         } else {
             // Shown again: come back on top.
@@ -322,15 +318,11 @@ class MonitorService : Service(), HubHost {
     /** A new sample: shown as it is, and the frame rate through the hold, so a gap never blanks it. */
     private fun taken(it: Snapshot) {
         snap = it
-        val k = it.verdict.kind
-        val live = it.access && !it.stale && k != VerdictKind.Waiting && k != VerdictKind.NoAccess && k != VerdictKind.Paused
-        readout = hold.next(live, it.peanuts?.gameFps, it.frames?.fps, it.peanuts?.targetFps ?: it.frames?.target?.takeIf { t -> t > 0f } ?: it.refreshHz.takeIf { r -> r > 0f }, it.pkg, it.at)
+        readout = hold.next(it)
     }
 
     private fun hide() {
         val o = overlay ?: return
-        // The pill was up before the panel opened: closing the panel goes back to it.
-        if (pillWanted && !mini) { toPill(); return }
         val hadKeys = o.focusable
         val front = snap.pkg
         sampler?.stop()
@@ -359,7 +351,7 @@ class MonitorService : Service(), HubHost {
 
     /** Tells Tandem's companion whether the monitor covers it, so it can stop drawing underneath. */
     private fun announce(shown: Boolean) {
-        sendBroadcast(Intent(ACTION_SHOWN).setPackage(packageName).putExtra(X_SHOWN, shown).putExtra(X_MINI, mini))
+        sendBroadcast(Intent(ACTION_SHOWN).setPackage(packageName).putExtra(X_SHOWN, shown))
     }
 
     /** The bottom screen ([id] when given): a presentation display, else any that isn't the default one. */
@@ -374,8 +366,6 @@ class MonitorService : Service(), HubHost {
 
     override fun close() = hide()
 
-    override fun mini() = switchMini(true)
-
     override fun watch() {
         hub.controller = false
         hub.open(HubSection.Home)
@@ -386,7 +376,7 @@ class MonitorService : Service(), HubHost {
     private inner class KeyFrame(ctx: Context) : FrameLayout(ctx) {
         override fun dispatchKeyEvent(event: KeyEvent): Boolean {
             val pad = Pad.of(event.keyCode) ?: return super.dispatchKeyEvent(event)
-            if (!hub.controller || mini) return super.dispatchKeyEvent(event)
+            if (!hub.controller) return super.dispatchKeyEvent(event)
             if (event.action == KeyEvent.ACTION_DOWN) hub.onPad(pad)
             return true
         }
@@ -404,17 +394,14 @@ class MonitorService : Service(), HubHost {
         private val wm = wctx.getSystemService(WindowManager::class.java)
         private val owner = OverlayOwner()
         @Volatile var focused = false
-        /** The window takes the keys: the panel has the controller and isn't the mini readout. */
-        val focusable: Boolean get() = hub.controller && !mini
+        /** The window takes the keys: the panel has the controller. */
+        val focusable: Boolean get() = hub.controller
         private val compose = ComposeView(wctx).apply {
             setViewTreeLifecycleOwner(owner)
             setViewTreeSavedStateRegistryOwner(owner)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
-                MonitorTheme {
-                    if (mini) FpsPill(readout, onTap = { show(-1, null, controller = false) })
-                    else MonitorHub(hub, snap, settings, lastPress, playing = playing, readout = readout)
-                }
+                MonitorTheme { MonitorHub(hub, snap, settings, lastPress, playing = playing, readout = readout) }
             }
         }
         // Compose looks its owners up from the window's root view, which is this frame, not the ComposeView.
@@ -425,20 +412,15 @@ class MonitorService : Service(), HubHost {
         }
 
         private fun params(): WindowManager.LayoutParams {
-            val m = mini
-            // Never the controller's unless the panel was opened with it: the game keeps it. Touch outside the mini
-            // readout goes to what is under it.
+            // Never the controller's unless the panel was opened with it: the game keeps it.
             var flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
             if (!focusable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             return WindowManager.LayoutParams(
-                if (m) WindowManager.LayoutParams.WRAP_CONTENT else WindowManager.LayoutParams.MATCH_PARENT,
-                if (m) WindowManager.LayoutParams.WRAP_CONTENT else WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags,
-                if (m) PixelFormat.TRANSLUCENT else PixelFormat.OPAQUE,
+                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, flags, PixelFormat.OPAQUE,
             ).apply {
-                // The pill sits at the top middle, clear of the companion's buttons in its corners.
-                gravity = if (m) Gravity.TOP or Gravity.CENTER_HORIZONTAL else Gravity.TOP or Gravity.END
+                gravity = Gravity.TOP or Gravity.END
                 title = "Tandem Monitor"
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
                 // Laid out over the whole screen, the bars' room included.
@@ -485,22 +467,6 @@ class MonitorService : Service(), HubHost {
             runCatching { wm.removeViewImmediate(view) }
             owner.stop()
         }
-    }
-
-    private fun switchMini(on: Boolean) {
-        mini = on
-        if (on) hub.controller = false
-        sampler?.mini = on
-        overlay?.relayout()
-        announce(true)
-    }
-
-    /** The pill while a game plays (Tandem's process asks when a game's companion opens and closes). */
-    private fun pill(on: Boolean, display: Int, pkg: String?) {
-        pillWanted = on && MonitorPrefs.load(this).mini
-        pillDisplay = display
-        if (pillWanted) { if (overlay == null) show(display, pkg, controller = false, pill = true) }
-        else if (overlay != null && mini) { pillWanted = false; hide() }
     }
 
     // ---- one screen off ----
@@ -565,7 +531,6 @@ class MonitorService : Service(), HubHost {
         const val X_DISPLAY = "display"
         const val X_PKG = "pkg"
         const val X_SHOWN = "shown"
-        const val X_MINI = "mini"
         const val X_CODE = "code"
         const val X_AT = "at"
         const val X_HOLD = "hold"
@@ -577,7 +542,8 @@ class MonitorService : Service(), HubHost {
         const val MSG_PREFS = 4
         const val MSG_KEY_SEEN = 5
         const val MSG_PRESS = 6
-        const val MSG_PILL = 7
+        /** The picked button's gesture (Shortcut.kt), from Tandem's accessibility service. */
+        const val MSG_SHORTCUT = 7
         /** Sent to Tandem's process: leave the game for Tandem (the panel's Tandem button). */
         const val ACTION_TO_TANDEM = "io.github.zahakj.tandem.monitor.TO_TANDEM"
 
@@ -589,7 +555,7 @@ class MonitorService : Service(), HubHost {
          * update). Does nothing when the button is AYN's. Android allows it from those moments; a refusal is logged.
          */
         fun start(ctx: Context) {
-            if (MonitorPrefs.load(ctx).middleMode == MiddleMode.Ayn) return
+            if (!Shortcuts.needsService(MonitorPrefs.load(ctx), MonitorDevice.kind(ctx))) return
             val i = Intent(ctx, MonitorService::class.java).putExtra(X_FOREGROUND, true)
             runCatching { ContextCompat.startForegroundService(ctx, i) }.onFailure { Log.w(MonitorPrefs.TAG, "Monitor not started: ${it.javaClass.simpleName}") }
         }

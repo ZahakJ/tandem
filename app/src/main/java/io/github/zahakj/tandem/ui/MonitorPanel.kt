@@ -1,7 +1,7 @@
 package io.github.zahakj.tandem.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,14 +27,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -44,7 +43,6 @@ import androidx.compose.ui.unit.sp
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
-import io.github.zahakj.tandem.monitor.FrameMath
 import io.github.zahakj.tandem.monitor.MonitorSettings
 import io.github.zahakj.tandem.monitor.Snapshot
 import io.github.zahakj.tandem.monitor.Verdict
@@ -57,9 +55,9 @@ import kotlin.math.roundToInt
  * Tandem Monitor's panel: the bottom screen's overlay (monitor/MonitorService.kt, its own process), System's Monitor
  * tab (SystemMonitor.kt) and the companion's fallback face all draw this from one [Snapshot].
  *
- * It costs the game nothing it could see: no animation runs here, ever. It recomposes when a new snapshot arrives (one
- * a second at most, one every two in the mini readout), the graph is one Canvas drawn from that snapshot's frame times,
- * and between samples nothing draws. A screen that stays the same for hours is an OLED's enemy, so the whole panel
+ * It costs the game nothing it could see. It recomposes when a new snapshot arrives (one a second at most, one every
+ * two in the mini readout); the one thing that moves is the frame-time graph (LiveGraph.kt), which redraws its Canvas
+ * alone 30 times a second while frames come and stops when they do. A screen that stays the same for hours is an OLED's enemy, so the whole panel
  * moves by a pixel or two once every 40 s, carried by the snapshot's clock (no timer of its own).
  */
 
@@ -144,23 +142,47 @@ fun MonitorPanel(
     }
 }
 
+/**
+ * The mark that frame generation is on, beside a real frame rate: the number next to it never counts made-up frames,
+ * and the generated ones show apart, labelled.
+ */
+@Composable
+internal fun FgChip(modifier: Modifier = Modifier, small: Boolean = false) {
+    val shape = RoundedCornerShape(6.dp)
+    Box(
+        modifier.clip(shape).background(Palette.Butter.copy(alpha = 0.2f)).border(1.dp, Palette.Butter.copy(alpha = 0.7f), shape)
+            .padding(horizontal = if (small) 4.dp else 6.dp, vertical = if (small) 0.dp else 1.dp),
+    ) {
+        Text(
+            Tx.s(R.string.monitor_fg), style = (if (small) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium).copy(fontWeight = FontWeight.Bold),
+            color = Palette.readable(Palette.Butter), maxLines = 1,
+        )
+    }
+}
+
 @Composable
 private fun Headline(snap: Snapshot) {
+    // Real frames only: with frame generation on, the made-up ones show apart (the pills), never in the big number.
     val fps = snap.headline
     val game = snap.gameCounted
     val f = snap.frames
+    val fg = snap.fg
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f)) {
-            Text(
-                Tx.s(if (game) R.string.monitor_game_fps else R.string.monitor_display_fps).uppercase(Lang.locale),
-                style = MaterialTheme.typography.labelLarge, color = if (game) Palette.Mint else Palette.Sky, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    Tx.s(if (game) R.string.monitor_game_fps else R.string.monitor_display_fps).uppercase(Lang.locale),
+                    style = MaterialTheme.typography.labelLarge, color = if (game) Palette.Mint else Palette.Sky, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (fg) { Spacer(Modifier.width(8.dp)); FgChip() }
+            }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     if (fps == null || snap.stale) "–" else whole(fps),
                     style = MaterialTheme.typography.displayLarge.copy(fontSize = 56.sp, lineHeight = 58.sp, fontWeight = FontWeight.Black), maxLines = 1,
                 )
-                val target = snap.peanuts?.targetFps ?: f?.target
+                val target = snap.target
                 if (target != null && target > 0f && fps != null && !snap.stale) {
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -170,17 +192,25 @@ private fun Headline(snap: Snapshot) {
                 }
             }
             Text(
-                Tx.s(if (game) R.string.monitor_counted_game else R.string.monitor_counted_display),
+                Tx.s(if (fg) R.string.monitor_counted_fg else if (game) R.string.monitor_counted_game else R.string.monitor_counted_display),
                 style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            val low = snap.peanuts?.low1 ?: snap.low1
+            val low = snap.lowFps
             if (low != null) Pill(Tx.s(R.string.monitor_low, whole(low)), Palette.Lavender)
-            if (f != null) Pill(Tx.s(R.string.monitor_worst, whole(f.p99)), Palette.Lavender)
-            // Beside the game's own count, what the display really showed: repeats make the two differ.
-            val shown = snap.peanuts?.displayFps ?: f?.fps
-            if (game && shown != null) Pill(Tx.s(R.string.monitor_display_small, whole(shown)), Palette.Sky)
+            // The display's slowest frames: with frame generation on they are shown frames, not the game's.
+            if (f != null && !fg) Pill(Tx.s(R.string.monitor_worst, whole(f.p99)), Palette.Lavender)
+            val shown = snap.shown
+            val gen = snap.generated
+            if (gen != null) {
+                // Frame generation: its frames apart, and what showed with them.
+                Pill(Tx.s(R.string.monitor_fg_generated, whole(gen)), Palette.Butter)
+                if (shown != null) Pill(Tx.s(R.string.monitor_fg_shown, whole(shown)), Palette.Sky)
+            } else if (game && shown != null) {
+                // Beside the game's own count, what the display really showed: repeats make the two differ.
+                Pill(Tx.s(R.string.monitor_display_small, whole(shown)), Palette.Sky)
+            }
             if (snap.refreshHz > 0f) Pill(Tx.s(R.string.monitor_hz, snap.refreshHz.roundToInt()), Palette.Muted)
         }
     }
@@ -207,45 +237,53 @@ private fun VerdictLine(v: Verdict) {
 @Composable
 private fun FrameGraph(snap: Snapshot, modifier: Modifier) {
     val f = snap.frames
-    val refreshMs = if (snap.refreshHz > 0f) 1000f / snap.refreshHz else 0f
-    val ok = Palette.Mint
+    val ok = Palette.Accent
     val off = Palette.Peach
     val line = Palette.Muted
     val track = Palette.Card
     Column(modifier.clip(RoundedCornerShape(18.dp)).background(track).padding(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(Tx.s(R.string.monitor_frame_times), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp))
-            if (f != null) {
-                Text(
-                    Tx.s(R.string.monitor_judder, one(f.stdev), (f.offCadence * 100).roundToInt()),
-                    style = MaterialTheme.typography.labelMedium, color = if (f.offCadence >= 0.15f) Palette.Butter else Palette.Muted, maxLines = 1,
-                )
+            judder(snap)?.let { (text, uneven) ->
+                Text(text, style = MaterialTheme.typography.labelMedium, color = if (uneven) Palette.Butter else Palette.Muted, maxLines = 1)
             }
         }
+        if (snap.fg && !graphIsGame(snap)) Small(Tx.s(R.string.monitor_fg_graph), Palette.Butter)
         Spacer(Modifier.height(6.dp))
-        val times = snap.graph
-        Canvas(Modifier.weight(1f).fillMaxWidth().mirroredInRtl()) {
-            if (times.isEmpty()) return@Canvas
-            val target = f?.let { if (it.target > 0f) 1000f / it.target else it.p50 } ?: times.average().toFloat()
-            val top = maxOf(target * 2.2f, (f?.p99 ?: target) * 1.15f).coerceAtMost(250f).coerceAtLeast(20f)
-            val total = times.sum()
-            var x = size.width
-            val gap = 1.dp.toPx()
-            // Newest on the right edge, back in time to the left.
-            for (i in times.indices.reversed()) {
-                val ms = times[i]
-                val w = size.width * ms / total
-                val h = size.height * (ms / top).coerceAtMost(1f)
-                val beat = f != null && FrameMath.offBeat(ms, refreshMs, f.cadence)
-                drawRect(if (beat) off else ok.copy(alpha = 0.75f), Offset(x - w + gap / 2, size.height - h), Size((w - gap).coerceAtLeast(gap), h))
-                x -= w
-                if (x <= 0f) break
-            }
-            val y = size.height * (1f - (target / top).coerceAtMost(1f))
-            drawLine(line, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
-        }
+        // The same live graph as the middle button's panel (LiveGraph.kt): scrolling in real time, newest on the right.
+        LiveFrameGraph(snap, Modifier.weight(1f).fillMaxWidth(), bar = ok, off = off, line = line, lowFps = snap.lowFps, lowColor = Palette.Sky)
     }
 }
+
+/**
+ * The judder line and whether it is uneven: the display's frame times, or, with frame generation on, Peanuts+' own
+ * (the display's rhythm interleaves made-up frames). Null: nothing to say.
+ */
+internal fun judder(snap: Snapshot): Pair<String, Boolean>? {
+    if (snap.fg) {
+        val p = snap.peanuts ?: return null
+        val ms = p.judderMs ?: return null
+        val off = p.offCadence ?: 0f
+        return Tx.s(R.string.monitor_judder, one(ms), (off * 100).roundToInt()) to (off >= 0.15f)
+    }
+    val f = snap.frames ?: return null
+    return Tx.s(R.string.monitor_judder, one(f.stdev), (f.offCadence * 100).roundToInt()) to (f.offCadence >= 0.15f)
+}
+
+/**
+ * The graph's bars are the game's own frames (Peanuts+' ring): with frame generation on, those are the real ones, while
+ * the display's are shown frames, made-up ones among them. Read through derivedStateOf: only a change of source recomposes.
+ */
+@Composable
+internal fun graphIsGame(snap: Snapshot): Boolean {
+    val live = snap.live ?: return false
+    val game by remember(live) { derivedStateOf { live.window.game } }
+    return game
+}
+
+/** The real frame time (ms) to show: the display's median, or with frame generation on, the real rate's frame time. */
+internal fun frameMs(snap: Snapshot): Float? =
+    if (snap.fg) snap.headline?.takeIf { it > 0f }?.let { 1000f / it } else snap.frames?.p50
 
 @Composable
 private fun Cards(snap: Snapshot, s: MonitorSettings, modifier: Modifier, columns: Int) {
@@ -314,12 +352,11 @@ private fun cpuCard(snap: Snapshot): CardData {
 
 private fun pacingCard(snap: Snapshot): CardData {
     val f = snap.frames ?: return CardData(Tx.s(R.string.monitor_pacing), Palette.Mint, null)
+    val stutters = Tx.s(R.string.monitor_stutters, f.stutters) to (if (f.stutters > 0) Palette.Peach else Palette.Muted)
     return CardData(
-        Tx.s(R.string.monitor_pacing), Palette.Mint, Tx.s(R.string.monitor_ms, one(f.p50)), Palette.Text,
-        listOf(
-            Tx.s(R.string.monitor_held, f.held) to (if (f.held > 0) Palette.Butter else Palette.Muted),
-            Tx.s(R.string.monitor_stutters, f.stutters) to (if (f.stutters > 0) Palette.Peach else Palette.Muted),
-        ),
+        Tx.s(R.string.monitor_pacing), Palette.Mint, frameMs(snap)?.let { Tx.s(R.string.monitor_ms, one(it)) }, Palette.Text,
+        // Held frames are counted on the display's beat, which frame generation fills with made-up frames: left out then.
+        if (snap.fg) listOf(stutters) else listOf(Tx.s(R.string.monitor_held, f.held) to (if (f.held > 0) Palette.Butter else Palette.Muted), stutters),
     )
 }
 
@@ -403,7 +440,8 @@ private fun MiniReadout(snap: Snapshot, modifier: Modifier, onTap: () -> Unit) {
         Text(if (fps == null || snap.stale) "–" else whole(fps), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), maxLines = 1)
         Spacer(Modifier.width(4.dp))
         Text(Tx.s(if (snap.gameCounted) R.string.monitor_mini_game else R.string.monitor_mini_display), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
-        (snap.peanuts?.low1 ?: snap.low1)?.let {
+        if (snap.fg) { Spacer(Modifier.width(6.dp)); FgChip(small = true) }
+        snap.lowFps?.let {
             Spacer(Modifier.width(8.dp))
             Text(Tx.s(R.string.monitor_low, whole(it)), style = MaterialTheme.typography.labelMedium, color = Palette.Lavender, maxLines = 1)
         }

@@ -401,7 +401,7 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, isDefault: Boolea
                         isDefault -> Tx.s(R.string.library_system_emu_default)
                         // Quiet until highlighted: a loud "Make default" on every card drowned out the one in use.
                         installed -> Tx.s(if (focused) R.string.library_system_emu_make_default else R.string.library_system_emu_installed)
-                        else -> spec.origin?.let { Tx.s(R.string.library_system_emu_get_from, it) } ?: Tx.s(R.string.library_system_emu_get)
+                        else -> spec.origin?.takeIf { it == io.github.zahakj.tandem.CocoonPlatforms.ORIGIN }?.let { Tx.s(R.string.library_system_emu_get_from, it) } ?: Tx.s(R.string.library_system_emu_get)
                     },
                     style = MaterialTheme.typography.labelMedium, color = if (installed && !isDefault && !focused) Palette.Muted else color,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,

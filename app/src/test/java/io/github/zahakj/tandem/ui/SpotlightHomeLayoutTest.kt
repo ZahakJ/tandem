@@ -7,13 +7,13 @@ import org.junit.Test
 class SpotlightHomeLayoutTest {
     private val rail = SpotlightRail(viewH = 400f, pitch = 100f, gap = 12f)
 
-    @Test fun wideFrameLeavesTheArtABandBetweenRailAndPanel() {
+    @Test fun wideFrameGivesThePanelEverythingTheRailLeaves() {
         val f = SpotlightFrame(832f, 468f, railLeft = true, margin = 24f)
         assertTrue(f.wide)
         assertEquals(0f, f.railX, 0.01f)
-        assertEquals(832f * 0.22f, f.railW, 0.01f)
+        assertEquals(832f * 0.25f, f.railW, 0.01f)
         assertEquals(832f - 24f, f.panelX + f.panelW, 0.01f)
-        assertTrue("a clear band of art", f.panelX - (f.railX + f.railW) > 832f * 0.2f)
+        assertEquals("no dead band", f.railW + 24f * 0.6f, f.panelX, 0.01f)
     }
 
     @Test fun mirroredFrameSwapsSides() {
@@ -33,17 +33,17 @@ class SpotlightHomeLayoutTest {
         assertEquals(f.railW + 16f, f.panelX, 0.01f)
     }
 
-    @Test fun highlightIsCentredAndBiggest() {
-        assertEquals(200f, rail.y(0f), 0.01f)
+    @Test fun highlightSitsAThirdDownAndBiggest() {
+        assertEquals(400f * SpotlightRail.ANCHOR, rail.y(0f), 0.01f)
         assertEquals(SpotlightRail.FOCUS, rail.scale(0f), 0.001f)
         assertEquals(1f, rail.scale(1f), 0.001f)
         assertEquals(1f, rail.scale(-3f), 0.001f)
         assertEquals(1f, rail.alpha(0f), 0.001f)
         assertTrue(rail.alpha(1f) < 1f)
         // Neighbours make room for the bigger tile.
-        assertEquals(312f, rail.y(1f), 0.01f)
-        assertEquals(88f, rail.y(-1f), 0.01f)
-        assertEquals(412f, rail.y(2f), 0.01f)
+        assertEquals(188f + 112f, rail.y(1f), 0.01f)
+        assertEquals(188f - 112f, rail.y(-1f), 0.01f)
+        assertEquals(188f + 212f, rail.y(2f), 0.01f)
     }
 
     @Test fun tilesFadeOutPastTheEdges() {
@@ -119,10 +119,10 @@ class SpotlightHomeLayoutTest {
     }
 
     @Test fun hitFindsTheTileUnderAFinger() {
-        assertEquals(5, rail.hit(200f, 5f, 20))
-        assertEquals(6, rail.hit(312f, 5f, 20))
-        assertEquals(4, rail.hit(90f, 5f, 20))
-        assertEquals(-1, rail.hit(200f, 5f, 0))
+        assertEquals(5, rail.hit(160f, 5f, 20))
+        assertEquals(6, rail.hit(272f, 5f, 20))
+        assertEquals(4, rail.hit(48f, 5f, 20))
+        assertEquals(-1, rail.hit(160f, 5f, 0))
     }
 
     @Test fun stepsStopAtTheEnds() {
@@ -184,5 +184,15 @@ class SpotlightHomeLayoutTest {
         // Odd shapes are held to the real range of boxes; unknown is a portrait box.
         assertEquals(56f, SpotlightSteps.coverSize(0.2f, 100f, 100f).first, 0.01f)
         assertEquals(66f, SpotlightSteps.coverSize(null, 100f, 100f).first, 0.01f)
+    }
+
+    @Test fun aGroupHasOneCoverShape() {
+        assertEquals(null, SpotlightSteps.groupShape(listOf(null, null)))
+        // Mostly portrait boxes with a square and a wide one among them: all portrait.
+        assertEquals(0.6967f, SpotlightSteps.groupShape(listOf(0.71f, 0.68f, 1.02f, 0.7f, 1.38f, null))!!, 0.001f)
+        // Switch cases stay cases.
+        assertEquals(0.615f, SpotlightSteps.groupShape(listOf(0.615f, 0.615f, 1f))!!, 0.001f)
+        // A tie goes to the taller shape.
+        assertEquals(0.7f, SpotlightSteps.groupShape(listOf(0.7f, 1f))!!, 0.001f)
     }
 }

@@ -77,7 +77,7 @@
     <string name="home_layout_shelves">Rayons</string>
     <string name="home_layout_grid">Grille d’icônes</string>
     <string name="home_layout_carousel">Carrousel</string>
-    <string name="home_layout_list">Liste</string>
+    <string name="home_layout_list">Bibliothèque</string>
     <string name="home_layout_console">Console</string>
     <string name="home_layout_orbit">Orbite</string>
     <string name="home_layout_spotlight">Vedette</string>
@@ -88,6 +88,28 @@
     <string name="home_view_shelf">Étagère</string>
     <!-- Games shown as game cases standing side by side. -->
     <string name="home_view_case">Boîtier</string>
+    <string name="home_view_world">Monde du système</string>
+    <string name="home_world_recent">Récents</string>
+    <string name="home_world_top">Les plus joués</string>
+    <string name="home_world_all">Tous les jeux</string>
+    <string name="home_world_more">Plus</string>
+    <string name="home_world_options">Options du système</string>
+    <string name="home_world_options_line">Émulateur, images et plus</string>
+    <string name="home_world_page">Tous les jeux, en page</string>
+    <string name="home_carousel_back">Dos de la boîte</string>
+    <string name="home_carousel_front">Face avant</string>
+    <string name="home_carousel_players">%1$s joueurs</string>
+    <string name="home_carousel_one_player">1 joueur</string>
+    <plurals name="home_library_count">
+        <item quantity="one">%1$d jeu</item>
+        <item quantity="many">%1$d jeux</item>
+        <item quantity="other">%1$d jeux</item>
+    </plurals>
+    <plurals name="home_library_count_of">
+        <item quantity="one">%2$d sur %3$d jeu</item>
+        <item quantity="many">%2$d sur %3$d jeux</item>
+        <item quantity="other">%2$d sur %3$d jeux</item>
+    </plurals>
     <!-- How the dock of apps looks. -->
     <string name="home_dock_style_bar">Barre flottante</string>
     <string name="home_dock_style_shelf">Tablette</string>
@@ -234,9 +256,7 @@
     <string name="home_spotlight_pick">Choisis ton dossier de jeux</string>
     <!-- On the highlighted game while it runs. Keep the dot. -->
     <string name="home_spotlight_running">● Lancé</string>
-    <string name="home_spotlight_one_player">1 joueur</string>
     <!-- How many can play: %1$s is the number or range from the game's details ("2", "1–4"). -->
-    <string name="home_spotlight_players">%1$s joueurs</string>
     <!-- Play stats under a game: each a value, then this label under it. -->
     <string name="home_spotlight_played">Temps de jeu</string>
     <string name="home_spotlight_last_played">Dernière partie</string>
@@ -248,6 +268,8 @@
     <string name="home_spotlight_status">Statut</string>
     <string name="home_spotlight_achievements">Succès</string>
     <string name="home_spotlight_not_played">Jamais lancé</string>
+    <string name="home_spotlight_no_story">Pas encore d’histoire : Y › Scraper ce jeu la remplit.</string>
+    <string name="home_stage_hint_find">Trouver</string>
     <string name="home_spotlight_just_now">À l’instant</string>
     <!-- Button hints under the details. "Less" and "More" show less or more of the game's story. Short. -->
     <string name="home_spotlight_hint_resume">Reprendre</string>

@@ -143,6 +143,30 @@ object FileOrder {
     fun next(by: FileSort): FileSort = FileSort.entries[(by.ordinal + 1) % FileSort.entries.size]
 }
 
+/**
+ * What Y offers on a row of System › Storage, in order. Never empty, so Y on any row (a place, a folder, a file, a
+ * cache, a big file) opens a menu with something to highlight; a menu without rows would be only the dim.
+ */
+object StorageActions {
+    enum class Act { Open, ShowInFolder, ShowInFiles, Delete, Sort, Rescan }
+
+    /**
+     * [rel]: where the row is, relative to shared storage (null for a place that isn't one folder). [inFolder]: the
+     * list is a folder's listing (sorting applies, and a file is already shown in its folder). [roms]: the ROMs
+     * folder, relative, which the Files app browses.
+     */
+    fun of(opens: Boolean, rel: String?, isDir: Boolean, isCache: Boolean, inFolder: Boolean, roms: String?): List<Act> = buildList {
+        if (opens) add(Act.Open)
+        if (rel != null && !isCache) {
+            if (!isDir && !inFolder && rel.contains('/')) add(Act.ShowInFolder)
+            if (roms != null && !rel.equals(roms, true) && rel.startsWith("$roms/", ignoreCase = true)) add(Act.ShowInFiles)
+        }
+        if (rel != null || isCache) add(Act.Delete)
+        if (inFolder) add(Act.Sort)
+        add(Act.Rescan)
+    }
+}
+
 /** A cache folder inside an app's data (an emulator's shader cache), as `find` and `du` saw it. */
 data class CacheDir(val path: String, val bytes: Long, val modified: Long) {
     val pkg: String? get() = Regex("""/Android/data/([^/]+)/""").find("$path/")?.groupValues?.get(1)

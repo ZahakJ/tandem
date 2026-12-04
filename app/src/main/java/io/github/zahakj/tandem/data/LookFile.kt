@@ -107,7 +107,9 @@ data class SharedLook(
     val soundtrack: String? = null,
 ) {
     /** This look over [look]: the fields it has replace [look]'s, the rest stay. Call on a [sanitized] look. */
-    fun applyTo(look: Look): Look = look.copy(
+    fun applyTo(look: Look): Look = applyFields(look).let { l -> gameView?.let(l::withView) ?: l }
+
+    private fun applyFields(look: Look): Look = look.copy(
         accent = if (accent != null) accent.takeIf { it != NO_ACCENT } else look.accent,
         highlightColor = highlightColor ?: look.highlightColor,
         highlight = highlight ?: look.highlight,
@@ -133,7 +135,6 @@ data class SharedLook(
         stageGroups = stageGroups ?: look.stageGroups,
         stageCovers = stageCovers ?: look.stageCovers,
         stageBackdrop = stageBackdrop ?: look.stageBackdrop,
-        gameView = gameView ?: look.gameView,
         folderPopup = folderPopup ?: look.folderPopup,
         fullscreenFolders = fullscreenFolders ?: look.fullscreenFolders,
         cardShape = cardShape ?: look.cardShape,
@@ -200,7 +201,7 @@ data class SharedLook(
         stageGroups = stageGroups.oneOf("all", "games", "systems"),
         stageCovers = stageCovers.oneOf("s", "m", "l"),
         stageBackdrop = stageBackdrop.oneOf("art", "blur", "dim"),
-        gameView = gameView.oneOf("grid", "list", "carousel"),
+        gameView = gameView.oneOf("grid", "list", "carousel", "shelf", "case"),
         folderPopup = folderPopup,
         fullscreenFolders = fullscreenFolders,
         cardShape = cardShape.oneOf("rounded", "square", "circle", "portrait", "landscape"),
@@ -274,7 +275,7 @@ data class SharedLook(
             stageGroups = look.stageGroups,
             stageCovers = look.stageCovers,
             stageBackdrop = look.stageBackdrop,
-            gameView = look.gameView,
+            gameView = look.openView,
             folderPopup = look.folderPopup,
             fullscreenFolders = look.fullscreenFolders,
             cardShape = look.cardShape,

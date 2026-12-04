@@ -189,8 +189,7 @@ fun StatsScreen() {
                 }
             }
             Spacer(Modifier.weight(1f))
-            ButtonHint("L1", "", Palette.Muted)
-            ButtonHint("R1", Tx.s(R.string.stats_hint_switch_tab), Palette.Muted)
+            TabSwitchHint(Tx.s(R.string.stats_hint_switch_tab))
         }
         Box(Modifier.weight(1f)) {
             when (tab) {

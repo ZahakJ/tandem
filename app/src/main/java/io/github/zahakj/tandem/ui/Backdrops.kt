@@ -187,7 +187,7 @@ private const val RELEASE_VIDEO_AFTER_MS = 4_000L
 private fun HeroWallpaper(tint: Color, fallback: BackdropStyle, calm: Boolean) {
     val ctx = LocalContext.current
     val art: File? = when (val s = Selection.current) {
-        is Selected.GameItem -> Libraries.of(s.game)?.let { lib -> lib.hero(s.game) ?: lib.screenshot(s.game) ?: lib.box(s.game) }
+        is Selected.GameItem -> Libraries.of(s.game)?.let { lib -> lib.pinned(s.game, bottom = false) ?: lib.hero(s.game) ?: lib.screenshot(s.game) ?: lib.box(s.game) }
         is Selected.System -> io.github.zahakj.tandem.Collections.visible(s.library.games).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) }
         is Selected.Group -> s.games.firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } }
         else -> null

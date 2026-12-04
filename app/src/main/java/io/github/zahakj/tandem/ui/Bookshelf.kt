@@ -78,6 +78,7 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.BandMark
 import io.github.zahakj.tandem.data.BandSide
+import io.github.zahakj.tandem.data.CoverShapeCache
 import io.github.zahakj.tandem.data.PackSpec
 import io.github.zahakj.tandem.data.Packaging
 import io.github.zahakj.tandem.data.Store
@@ -146,27 +147,36 @@ object CoverColors {
 
 /**
  * The shape of each game's cover, width over height, read from the picture's header once in the background (never
- * the whole picture). A case takes it, so the cover shows whole and as it really is: tall for a Switch or PS2 box,
- * nearly square for a DS or PS1 one, wide for a Game Boy or SNES one. The shapes are kept in `cover-shapes.tsv`
- * (key, ratio, the picture's size) across launches, so a cover is never drawn in the wrong box on the first pass
- * of a session; a cover whose picture changed size is measured again. [warm] measures a whole list ahead of time.
+ * the whole picture). A case takes it, so the cover shows whole and as it really is: nearly square for a DS or PS1
+ * box, wide for a Game Boy or SNES one. A Switch or Switch 2 game's is never measured: it is always drawn as its tall
+ * case ([Packaging.frontRatio]), whatever its picture is. The shapes are kept in `cover-shapes.tsv`
+ * ([CoverShapeCache]) across launches, so a cover is never drawn in the wrong box on the first pass of a session;
+ * one whose game's cover is now another file, or the same file changed, is measured again, and so is one whose box
+ * is picked anew. [warm] measures a whole list ahead of time.
  */
 object CoverShapes {
-    // Filled on the main thread, and by [load] in the background (a state it makes is new, so no one reads it yet).
+    // By [id], filled on the main thread, and by [load] in the background (a state it makes is new, so no one reads it yet).
     private val shapes = java.util.concurrent.ConcurrentHashMap<String, androidx.compose.runtime.MutableState<Float?>>()
-    private val sizes = HashMap<String, Long>()
+    // The game's key and the picture each shape was measured from, by [id].
+    private val stamps = HashMap<String, Pair<String, CoverShapeCache.Stamp>>()
     private var saveDue = false
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
 
+    /** A shape is the game's for the box it has: picking another box measures that one. */
+    private fun id(g: Game) = g.key + "\u0000" + (g.meta.box ?: "")
+
     fun of(ctx: Context, g: Game): Float? {
+        // A Switch or Switch 2 cover always stands at the real case's shape, its best picture cropped to it (GameCover).
+        if (Packaging.casesFirst(g.platform.id)) return Packaging.frontRatio(Cases.spec(g), null, null)
         ready(ctx)
-        val known = shapes[g.key]
+        val id = id(g)
+        val known = shapes[id]
         if (known != null) return known.value
         val state = androidx.compose.runtime.mutableStateOf<Float?>(null)
-        shapes[g.key] = state
+        shapes[id] = state
         inBackground({
             val file = Libraries.of(g)?.box(g) ?: return@inBackground
-            measure(ctx, g.key, file)?.let { r -> main.post { state.value = r } }
+            measure(ctx, id, g.key, file)?.let { r -> main.post { state.value = r } }
         })
         return null
     }
@@ -174,25 +184,26 @@ object CoverShapes {
     /** Measures every unknown cover in [games] in one background pass, so the rail or shelf never meets a stranger. */
     fun warm(ctx: Context, games: List<Game>) {
         ready(ctx)
-        val todo = games.filter { shapes[it.key] == null }
+        val todo = games.filter { !Packaging.casesFirst(it.platform.id) && shapes[id(it)] == null }.distinctBy { id(it) }
         if (todo.isEmpty()) return
-        val states = todo.associate { it.key to androidx.compose.runtime.mutableStateOf<Float?>(null) }
+        val states = todo.associate { id(it) to androidx.compose.runtime.mutableStateOf<Float?>(null) }
         shapes.putAll(states)
         inBackground({
             for (g in todo) {
                 val file = Libraries.of(g)?.box(g) ?: continue
-                measure(ctx, g.key, file)?.let { r -> main.post { states.getValue(g.key).value = r } }
+                val id = id(g)
+                measure(ctx, id, g.key, file)?.let { r -> main.post { states.getValue(id).value = r } }
             }
         })
     }
 
-    /** The picture's width over height from its header, remembered with its size; null when it can't be read. */
-    private fun measure(ctx: Context, key: String, file: File): Float? {
+    /** The picture's width over height from its header, remembered with the picture; null when it can't be read. */
+    private fun measure(ctx: Context, id: String, key: String, file: File): Float? {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, o)
         if (o.outWidth <= 0 || o.outHeight <= 0) return null
         val ratio = o.outWidth.toFloat() / o.outHeight
-        synchronized(sizes) { sizes[key] = file.length() }
+        synchronized(stamps) { stamps[id] = key to CoverShapeCache.Stamp.of(file) }
         main.post { saveLater(ctx) }
         return ratio
     }
@@ -230,19 +241,22 @@ object CoverShapes {
             val f = cache(ctx)
             if (!f.isFile) return
             runCatching {
-                for (line in f.readLines()) {
-                    val parts = line.split('\t')
-                    if (parts.size != 3) continue
-                    val key = parts[0]
-                    val ratio = parts[1].toFloatOrNull() ?: continue
-                    val size = parts[2].toLongOrNull() ?: continue
-                    val game = Libraries.byKey(key) ?: continue
-                    val file = Libraries.of(game)?.box(game) ?: continue
-                    if (file.length() != size) continue
-                    synchronized(sizes) { sizes[key] = size }
+                val lines = f.readLines()
+                // A file from an older Tandem is dropped whole: its shapes were kept by the picture's size alone, and
+                // Switch 2 games' square icons outlived the change that drew them as cases.
+                if (!CoverShapeCache.current(lines)) { f.delete(); return@runCatching }
+                val games = HashMap<String, Game>()
+                val kept = CoverShapeCache.read(lines) { key ->
+                    val game = Libraries.byKey(key)?.takeIf { !Packaging.casesFirst(it.platform.id) } ?: return@read null
+                    games[key] = game
+                    Libraries.of(game)?.box(game)
+                }
+                for ((key, shape) in kept) {
+                    val id = id(games[key] ?: continue)
+                    synchronized(stamps) { stamps[id] = key to shape.second }
                     // A cover asked for meanwhile is being measured; whichever comes first fills it in.
-                    val asked = shapes.putIfAbsent(key, androidx.compose.runtime.mutableStateOf(ratio))
-                    if (asked != null) main.post { if (asked.value == null) asked.value = ratio }
+                    val asked = shapes.putIfAbsent(id, androidx.compose.runtime.mutableStateOf(shape.first))
+                    if (asked != null) main.post { if (asked.value == null) asked.value = shape.first }
                 }
             }
         } finally {
@@ -256,21 +270,18 @@ object CoverShapes {
         saveDue = true
         main.postDelayed({
             saveDue = false
-            val lines = synchronized(sizes) { shapes.mapNotNull { (k, s) -> s.value?.let { r -> sizes[k]?.let { n -> "$k\t$r\t$n" } } } }
-            inBackground({ runCatching { cache(ctx).writeText(lines.joinToString("\n")) } })
+            val lines = synchronized(stamps) {
+                shapes.mapNotNull { (id, s) -> s.value?.let { r -> stamps[id]?.let { (key, stamp) -> CoverShapeCache.line(key, r, stamp) } } }
+            }
+            inBackground({ runCatching { cache(ctx).writeText(CoverShapeCache.text(lines)) } })
         }, 1500)
     }
-
-    /** Covers as wide as a cover gets to be on a shelf: the widest real boxes are about 1.5 : 1, the tallest 0.56 : 1. */
-    fun clamp(ratio: Float?): Float = (ratio ?: DEFAULT).coerceIn(0.56f, 1.5f)
-    /** A portrait box, the most common, until the cover's own shape is known. */
-    const val DEFAULT = 0.66f
 }
 
 /**
  * What the Shelf shows of each game's real packaging, looked up off the main thread (it touches the storage and
  * reads each picture's header): the picture for its front (a scan of the real box when there is one, else the box
- * art), whether that picture is a real box already or needs the system's band round it ([Packaging.isScan]), and
+ * art), whether that picture is a real box scan, which keeps its own shape on the shelf ([Packaging.isScan]), and
  * a scan of its spine. [warm] looks up a whole folder as it opens; [recheck] looks again for scans after a scrape.
  */
 object ShelfPacks {
@@ -327,7 +338,9 @@ object ShelfPacks {
         }
         val spine = lib?.boxSpine(g) ?: saved(g, io.github.zahakj.tandem.data.MediaKind.Spine)
         val spec = Cases.spec(g)
-        val scan = Packaging.isScan(aspect, spec, fromScans = front != null) || (art != null && spec != null && banded(art, spec))
+        // A band is only looked for where one could make it a scan (never on a square icon on a Switch shelf).
+        val scan = Packaging.isScan(aspect, spec, fromScans = front != null) ||
+            (art != null && spec != null && Packaging.isScan(aspect, spec, banded = true) && banded(art, spec))
         // The spine's own pictures, unless a scan of the real spine stands in for them.
         val thumb = if (spine == null) art?.let { ShelfThumbs.load(ctx, it, 96, alpha = false) } else null
         val logo = if (spine == null) lib?.logo(g)?.let { ShelfThumbs.load(ctx, it, 192, alpha = true) } else null
@@ -394,10 +407,11 @@ internal object Cases {
     /** The packaging of [g]'s system in the user's region (their scrape region), or null for a system without one. */
     fun spec(g: Game): PackSpec? {
         val region = io.github.zahakj.tandem.data.ScrapeConfig.settings.regionPref
-        val key = g.platform.id + "/" + region.code
+        val two = io.github.zahakj.tandem.NupFiles.isSwitch2(g)
+        val key = g.platform.id + "/" + region.code + if (two) "/2" else ""
         synchronized(specs) {
             if (key in specs) return specs[key]
-            return Packaging.of(g.systemIds, region).also { specs[key] = it }
+            return Packaging.of(g.systemIds, region, two).also { specs[key] = it }
         }
     }
 
@@ -682,13 +696,11 @@ private fun Standing(
     val height = shelf.height * (Cases.height(spec) / tallest).coerceIn(0.6f, 1f)
     val size = CaseSize(spine = height * Cases.spine(spec), coverMax = shelf.coverMax, height = height)
     val spinePx = with(density) { size.spine.toPx() }
-    // The cover's shape: a real box scan's own, else the system's real cover (the art is fitted into it). A system
-    // without packaging of its own keeps its picture's shape.
-    val ratio = when {
-        spec == null -> CoverShapes.clamp(CoverShapes.of(ctx, game))
-        pack?.scan == true && pack.art != null && pack.aspect != null -> pack.aspect.coerceIn(0.56f, 1.5f)
-        else -> spec.coverRatio
-    }
+    // The cover's shape, as every view draws it (Packaging.frontRatio): a Switch case's always, else a real box scan's
+    // own, else the system's real cover (the art is fitted into it); a system without packaging keeps its picture's.
+    val ratio = Packaging.frontRatio(
+        spec, pack?.takeIf { it.scan && it.art != null }?.aspect, if (spec == null) CoverShapes.of(ctx, game) else null,
+    )
     val cover = size.height * ratio
     val coverPx = with(density) { cover.toPx() }
     // Its cover, and the 3D layers of the swing, are only there while it is open or swinging: a closed case is just its spine.
@@ -705,6 +717,10 @@ private fun Standing(
             }
             .then(if (swinging) Modifier.graphicsLayer { translationY = -8.dp.toPx() * openState.value } else Modifier),
     ) {
+        // The case swings as it is laid out above, spine then cover, in either direction: right to left, the cover
+        // came out behind the cases beside it.
+        val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
         Row(Modifier.fillMaxSize()) {
             Box(
                 Modifier.width(size.spine).fillMaxHeight().then(
@@ -725,11 +741,14 @@ private fun Standing(
                 // In a plastic case the cover sits under its clear sleeve, the plastic showing round it.
                 val plastic = spec?.plastic
                 Box(Modifier.fillMaxSize().then(if (plastic != null) Modifier.background(Color(plastic)).padding(3.dp).clip(RoundedCornerShape(2.dp)) else Modifier)) {
-                    CaseFront(game, spec, pack, size.height)
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
+                        GameCover(game, size.height)
+                    }
                 }
                 // The case's plastic: a soft sheen across the cover, strongest at the hinge.
                 Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, Color.White.copy(alpha = 0.08f)), endX = coverPx)))
             }
+        }
         }
     }
 }
@@ -895,7 +914,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSpineHead(
     val c = Offset(area.width / 2f, area.height / 2f)
     val s = minOf(area.width * 0.62f, area.height * 0.62f)
     when (spec?.mark) {
-        BandMark.Switch -> drawSwitchMark(c, s, ink, band)
+        BandMark.Switch -> if (spec.spineMark.isEmpty()) drawSwitchMark(c, s, ink, band) else {
+            // Switch 2's head: the mark with the "2" under it, and a line of the case's red under the black head.
+            val m = minOf(area.width * 0.6f, area.height * 0.4f)
+            drawSwitchMark(Offset(c.x, area.height * 0.3f), m, ink, band)
+            val style = TextStyle(color = ink, fontSize = minOf(area.width * 0.5f, area.height * 0.34f).toSp(), fontWeight = FontWeight.Black)
+            val t = texts.line(spec.spineMark, style)
+            drawText(t, topLeft = Offset((area.width - t.size.width) / 2f, area.height * 0.72f - t.size.height / 2f))
+            drawRect(ink, Offset(0f, area.height - 2.dp.toPx()), Size(area.width, 2.dp.toPx()))
+        }
         BandMark.Cube -> drawCubeMark(c, s, Color(0xFF8C7CF0))
         BandMark.Swirl -> drawSwirlMark(c, s, ink)
         else -> {
@@ -908,76 +935,6 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSpineHead(
             drawText(t, topLeft = Offset((area.width - t.size.width) / 2f, (area.height - t.size.height) / 2f))
         }
     }
-}
-
-/**
- * The front of an open case, as its real cover is laid out. A real box scan (or art shaped like one, see
- * [Packaging.isScan]) is shown as it is, its band already printed on it. Other art (a square store icon, a grid made
- * for a launcher) gets the system's front template: its band along the top (the left for a PlayStation jewel case)
- * with the system's mark and name, and the art filling the rest of the real cover's shape, cropped from its middle.
- * The ratings box isn't drawn: Tandem doesn't know a game's rating, and a wrong one would mislead.
- */
-@Composable
-private fun CaseFront(game: Game, spec: PackSpec?, pack: ShelfPacks.Pack?, h: Dp) {
-    val art = pack?.art
-    if (art == null) { GameArt(game); return }
-    val picture = @Composable { modifier: Modifier ->
-        androidx.compose.foundation.Image(rememberAsyncImagePainter(rememberSizedRequest(art, tilePx(h))), game.title, modifier, contentScale = ContentScale.Crop)
-    }
-    if (spec == null || pack?.scan != false) { picture(Modifier.fillMaxSize()); return }
-    val measurer = rememberTextMeasurer()
-    val band = Modifier.drawBehind { drawFrontBand(spec, measurer) }
-    if (spec.side == BandSide.Left) Row(Modifier.fillMaxSize()) {
-        Box(band.width(h * spec.coverRatio * spec.frontBand).fillMaxHeight())
-        picture(Modifier.weight(1f).fillMaxHeight())
-    } else if (spec.side == BandSide.Right) Row(Modifier.fillMaxSize()) {
-        picture(Modifier.weight(1f).fillMaxHeight())
-        Box(band.width(h * spec.coverRatio * spec.frontBand).fillMaxHeight())
-    } else Column(Modifier.fillMaxSize()) {
-        Box(band.fillMaxWidth().height(h * spec.frontBand))
-        picture(Modifier.fillMaxWidth().weight(1f))
-    }
-}
-
-/** A cover's band: its colour, and the system's mark and name, at the left of a top band or down a left one. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrontBand(spec: PackSpec, measurer: androidx.compose.ui.text.TextMeasurer) {
-    val band = Color(spec.band)
-    val ink = Color(spec.bandInk)
-    drawRect(band)
-    if (spec.mark == BandMark.Grid) drawGrid(size)
-    val left = spec.side == BandSide.Left
-    val right = spec.side == BandSide.Right
-    // Measured along the band: across a top band, down a side one.
-    val long = if (left || right) size.height else size.width
-    val short = if (left || right) size.width else size.height
-    val markS = short * 0.62f
-    val hasMark = spec.mark == BandMark.Switch || spec.mark == BandMark.Cube || spec.mark == BandMark.Swirl
-    val style = TextStyle(color = ink, fontSize = (short * 0.42f).toSp(), fontWeight = FontWeight.Black, letterSpacing = (short * 0.02f).toSp())
-    val t = measurer.measure(spec.wordmark, style, maxLines = 1, overflow = TextOverflow.Clip, constraints = Constraints(maxWidth = (long * 0.8f).roundToInt().coerceAtLeast(1)))
-    val pad = short * 0.3f
-    if (left) {
-        // Near the band's top, turned to read from the bottom up, as North America's PlayStation covers have it.
-        drawContext.transform.rotate(-90f, Offset.Zero)
-        drawText(t, topLeft = Offset(-(pad + t.size.width), (short - t.size.height) / 2f))
-        drawContext.transform.rotate(90f, Offset.Zero)
-        return
-    }
-    if (right) {
-        // Down the right edge from the top, reading top to bottom, as the 3DS cover has it.
-        rotate90 { drawText(t, topLeft = Offset(pad, -(short + t.size.height) / 2f)) }
-        return
-    }
-    var x = pad
-    if (hasMark) {
-        val c = Offset(x + markS / 2f, short / 2f)
-        when (spec.mark) {
-            BandMark.Switch -> drawSwitchMark(c, markS, ink, band)
-            BandMark.Cube -> drawCubeMark(c, markS, Color(0xFF8C7CF0))
-            else -> drawSwirlMark(c, markS, ink)
-        }
-        x += markS + pad * 0.6f
-    }
-    drawText(t, topLeft = Offset(x, (short - t.size.height) / 2f))
 }
 
 /** Nintendo Switch's mark, drawn: the two Joy-Con, the left an outline with its stick up top, the right solid with its stick low. */

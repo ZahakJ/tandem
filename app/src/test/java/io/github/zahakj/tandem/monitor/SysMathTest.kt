@@ -167,6 +167,44 @@ class SysMathTest {
         assertNull(PeanutsFrames.parse("not json"))
         assertTrue(PeanutsFrames.isPeanuts("dev.nxnative.android.peanuts.plus"))
         assertFalse(PeanutsFrames.isPeanuts("dev.eden.eden_emulator"))
+        // Schema 1 and 2 never say generated_fps: no frame generation, the counts as they are.
+        assertFalse(f.fg)
+        assertNull(f.generatedFps)
+        assertEquals(17.5f, f.realFps!!, 0.001f)
+        assertEquals(35f, PeanutsFrames.real(f, 35f)!!, 0.001f)
+    }
+
+    @Test fun peanutsFrameGenerationIsNeverCountedAsReal() {
+        // plus105, frame generation on: 30 real frames, 30 made up, 60 shown.
+        val f = PeanutsFrames.parse("""{"schema":2,"written":1000,"game_fps":30,"display_fps":60,"generated_fps":30,"target_fps":30}""")!!
+        assertTrue(f.fg)
+        assertEquals(30f, f.generatedFps!!, 0.001f)
+        assertEquals(30f, f.realFps!!, 0.001f)
+        // No game_fps: the display's count less the generated frames.
+        val g = PeanutsFrames.parse("""{"written":1000,"display_fps":45,"generated_fps":15}""")!!
+        assertEquals(30f, g.realFps!!, 0.001f)
+        // A SurfaceFlinger count (generated frames and all) has them taken out too, never below 0.
+        assertEquals(31f, PeanutsFrames.real(g, 46f)!!, 0.001f)
+        assertEquals(0f, PeanutsFrames.real(g, 10f)!!, 0.001f)
+        // On but making none yet: still frame generation, nothing taken out.
+        val idle = PeanutsFrames.parse("""{"written":1000,"game_fps":30,"display_fps":30,"generated_fps":0}""")!!
+        assertTrue(idle.fg)
+        assertEquals(30f, idle.realFps!!, 0.001f)
+    }
+
+    @Test fun realFramesAimAtTheRealTarget() {
+        // Peanuts+' own target wins.
+        val own = PeanutsFrames.parse("""{"written":1000,"game_fps":28,"display_fps":56,"generated_fps":28,"target_fps":30}""")!!
+        assertEquals(30f, PeanutsFrames.realTarget(own, 60f, 56f)!!, 0.001f)
+        // None: the display's cadence (60, made-up frames included) over how many show for each real one (2).
+        val none = own.copy(targetFps = null)
+        assertEquals(2, PeanutsFrames.fgFactor(28f, 56f))
+        assertEquals(30f, PeanutsFrames.realTarget(none, 60f, 56f)!!, 0.001f)
+        // Frame generation off: the display's cadence as it is.
+        assertEquals(60f, PeanutsFrames.realTarget(null, 60f, 58f)!!, 0.001f)
+        assertEquals(60f, PeanutsFrames.realTarget(own.copy(targetFps = null, generatedFps = null), 60f, 56f)!!, 0.001f)
+        assertEquals(1, PeanutsFrames.fgFactor(null, 60f))
+        assertEquals(3, PeanutsFrames.fgFactor(20f, 60f))
     }
 
     @Test fun findsTheGamesLayer() {

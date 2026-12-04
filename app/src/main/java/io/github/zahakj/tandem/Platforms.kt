@@ -64,15 +64,25 @@ data class Platform(
             return installed.sortedBy { if (it.name == preferred) 0 else 1 }
         }
 
-    /** The emulator for [game]: its own choice if that is installed (and takes this file), else the system default. */
+    /**
+     * The emulator for [game]: its own choice if that is installed (and takes this file), else [defaultPlayerFor]. A
+     * choice is kept even when it is Peanuts Native for a game Peanuts hasn't prepared: the picker said so.
+     */
     fun playerFor(game: Game): LaunchSpec? {
         val ps = playersFor(game, players)
-        // A Switch game Peanuts Native has built plays natively; one it hasn't built never goes there.
-        PeanutsNative.playerFor(game, ps)?.let { return it }
-        // A game of DroidDeck's or GameNative's library starts in the app that has it.
-        AppLibraries.playerFor(game, ps)?.let { return it }
-        val usable = ps.filter { !PeanutsNative.isPeanuts(it.packageName) || PeanutsNative.of(game, it.packageName)?.state == "ready" }
-        return usable.firstOrNull { it.name == game.meta.emulator } ?: usable.firstOrNull()
+        return game.meta.emulator?.let { name -> ps.firstOrNull { it.name == name } } ?: defaultPlayerFor(game, ps)
+    }
+
+    /**
+     * The emulator [game] plays in when nobody chose one: Peanuts Native for a Switch game it has built (Peanuts
+     * Native+ for a Switch 2 game, the only one that plays them), the app that has a game of DroidDeck's or
+     * GameNative's library, else the system's default. A Switch game Peanuts hasn't built never goes there unasked.
+     */
+    fun defaultPlayerFor(game: Game, ps: List<LaunchSpec> = playersFor(game, players)): LaunchSpec? {
+        PeanutsNative.playerFor(game, ps, chosen = null)?.let { return it }
+        AppLibraries.playerFor(game, ps, chosen = null)?.let { return it }
+        if (id == "switch") return PlayerChoices.switchDefault(ps, NupFiles.isSwitch2(game)) { PeanutsNative.plays(game, it.packageName) }
+        return ps.firstOrNull()
     }
 
     /** The players for [game], out of [all]: the ones that open its file, and for an app's game the apps that have it. */
@@ -81,13 +91,12 @@ data class Platform(
         // A multi-disc game also goes to players that take its discs but not playlists (they get disc 1, Discs.kt).
         val disc = game.discs.firstOrNull()?.let { playersFor(it.name, all) }.orEmpty()
         val both = if (disc.isEmpty()) byFile else all.filter { it in byFile || it in disc }
-        // A Switch game kept unpacked, or only as a Peanuts package, plays only in Peanuts Native: the app it belongs to first.
-        if (game.unpacked || game.nup) {
-            val app = PeanutsNative.appFor(game)
-            // A Switch 2 game (04…) plays in Peanuts Native+ alone.
-            val only = if (game.nup && app == PeanutsNative.PLUS && NupFiles.switch2(PeanutsNative.titleId(game, app))) app else null
-            return all.filter { PeanutsNative.isPeanuts(it.packageName) && (only == null || it.packageName == only) }
-                .sortedBy { if (it.packageName == app) 0 else 1 }
+        // Switch: a Switch 2 game (04…) plays in Peanuts Native+ alone; one kept unpacked or only as a Peanuts package
+        // only in Peanuts, the app it belongs to first; any other lists Peanuts beside the emulators.
+        if (id == "switch" || game.unpacked || game.nup) {
+            val peanutsOnly = game.unpacked || game.nup
+            val ps = PlayerChoices.forSwitch(if (peanutsOnly) all else both, NupFiles.isSwitch2(game), peanutsOnly, PeanutsNative.appFor(game))
+            return if (peanutsOnly) ps else AppLibraries.playersFor(game, ps)
         }
         return AppLibraries.playersFor(game, both)
     }
@@ -210,8 +219,17 @@ object Platforms {
             Log.w(TAG, "Couldn't read ${custom.path}, using the built-in systems", it)
             JSONObject(asset()).getJSONArray("platforms")
         }
-        val parsed = (0 until list.length()).mapNotNull { i ->
-            runCatching { parse(list.getJSONObject(i)) }.onFailure { Log.w(TAG, "Skipping system #$i", it) }.getOrNull()
+        fun parseAll(l: JSONArray) = (0 until l.length()).mapNotNull { i ->
+            runCatching { parse(l.getJSONObject(i)) }.onFailure { Log.w(TAG, "Skipping system #$i", it) }.getOrNull()
+        }
+        var parsed = parseAll(list)
+        // Players the user's copy adds (or renames) are marked as theirs, for the emulator picker's source tag.
+        if (custom.isFile) {
+            val ours = runCatching { parseAll(JSONObject(asset()).getJSONArray("platforms")) }.getOrDefault(emptyList())
+                .flatMap { p -> p.allPlayers.map { it.component to it.name } }.toSet()
+            if (ours.isNotEmpty()) parsed = parsed.map { p ->
+                p.copy(allPlayers = p.allPlayers.map { s -> if (s.component to s.name in ours) s else s.copy(origin = PlayerChoices.YOURS) })
+            }
         }
         builtIn = stamp to parsed
         return parsed

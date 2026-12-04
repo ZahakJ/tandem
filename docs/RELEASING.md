@@ -37,20 +37,77 @@ The release workflow stops with a clear error if any of them is missing. The sec
    fail until it has one (`WhatsNewTest`). A patch (x.Y.z) needs nothing: it shows its minor's deck.
 3. Add a changelog for F-Droid: `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`, a few plain lines, under 500 characters.
 4. Tick off what shipped in `ROADMAP.md`.
-5. For any new feature or UI/UX change, update `README.md`, the landing page (`site/index.html`) and the
-   screenshots in `site/assets/screenshots/` (retake any that no longer match; see its `README.md`). Move features
-   that were marked "coming in" into the main list.
-6. Commit, then tag and push:
+5. For any new feature or UI/UX change, update `README.md`, the landing page (`site/index.html`), the guide
+   (`docs/guide/`) and the screenshots and videos in `site/assets/screenshots/` (retake any that no longer match, on
+   the handheld, in [the public look](#whats-new); see its `README.md`). Drop what was removed or renamed. Move
+   features that were marked "coming in" into the main list. Bump the version named in the guide's What's new lines
+   (`getting-started.md`, `settings.md`).
+6. Run the checks: `./gradlew testDebugUnitTest assembleDebug lintDebug`.
+7. Write the release notes (see [The notes](#the-notes)) and take the `whatsnew-*.webp` pictures for the popup.
+8. [Test it the way players get it](#before-publishing-test-it-the-way-players-get-it).
+9. Commit, tag and publish: [with the workflow](#publishing-with-the-workflow) or
+   [by hand](#publishing-by-hand). Either way the release carries `tandem-<version>.apk`, `SHA256SUMS`, the notes
+   and the `whatsnew-*.webp` pictures.
 
-   ```sh
-   git tag v0.3.0
-   git push origin main v0.3.0
+### The notes
+
+Say what changed for players, in plain words: short sentences, what it does and where to find it, no hype. Write
+them as **bold part titles** (or `##` headings) with `-` points under each, the biggest change first and a
+**Smaller things** part last: the update popup turns every part into a card of its own. Keep a copy beside the
+release (`release-notes-<version>.md`) so the same text goes to GitHub and the F-Droid changelog is cut from it.
+
+### Publishing with the workflow
+
+Tag and push:
+
+```sh
+git tag v0.3.0
+git push origin main v0.3.0
+```
+
+The [release workflow](../.github/workflows/release.yml) checks that the tag matches `versionName`, builds the
+release APK, signs it, and creates the GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file and
+generated notes. If you drafted the release by hand first, it uploads the files to your draft instead. Then paste
+the notes over the generated ones and attach the `whatsnew-*.webp` pictures.
+
+To rebuild a release (for example after fixing a secret), run the workflow from the Actions tab with **Run workflow**
+and the tag name. It replaces the files on the existing release.
+
+### Publishing by hand
+
+Without the four secrets the workflow stops at "Check the signing secrets", so the release is built and signed
+locally instead. Tandem's own releases are made this way.
+
+1. Commit and tag (`git tag v0.3.0`), and push the commit and the tag.
+2. Put a `keystore.properties` in the project root for the build only (it is ignored by git; delete it after):
+
+   ```properties
+   storeFile=/path/to/tandem-release.jks
+   storePassword=…
+   keyAlias=tandem
+   keyPassword=…
    ```
 
-7. The [release workflow](../.github/workflows/release.yml) checks that the tag matches `versionName`, builds the release APK, signs it, and creates the GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file and generated notes. If you drafted the release by hand first, it uploads the files to your draft instead.
-8. Edit the release notes on GitHub to say what changed for players, in plain words. Write them as **bold part titles** (or `##` headings) with `-` points under each: the update popup turns every part into a card of its own.
+3. Build from a clean checkout of the tag: `./gradlew clean assembleRelease` (on Nix,
+   `nix-shell --run './gradlew clean assembleRelease'`). Check the signature before anything else:
+   `apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk` must print the fingerprint under
+   [Checking a release](#checking-a-release).
+4. Name it and sum it:
 
-To rebuild a release (for example after fixing a secret), run the workflow from the Actions tab with **Run workflow** and the tag name. It replaces the files on the existing release.
+   ```sh
+   cp app/build/outputs/apk/release/app-release.apk tandem-0.3.0.apk
+   sha256sum tandem-0.3.0.apk > SHA256SUMS
+   ```
+
+5. Create the release with the notes and the files:
+
+   ```sh
+   gh release create v0.3.0 --title "Tandem 0.3.0" --notes-file release-notes-0.3.0.md \
+     tandem-0.3.0.apk SHA256SUMS whatsnew-*.webp
+   ```
+
+6. Check the release page: the APK installs over the previous one, `sha256sum -c SHA256SUMS` passes, and Settings ›
+   Play & system › Updates on a handheld running the previous version shows the update with its cards and pictures.
 
 ## What's new
 
@@ -92,7 +149,14 @@ WebP at about 1600 px wide keeps each one well under the popup's 6 MB limit.
 
 ## Checking a release
 
-The workflow prints the signing certificate's SHA-256 fingerprint and puts it in the release notes. It never changes as long as the key doesn't, so users and tools like Obtainium and AppVerifier can confirm an APK is genuine. To check one locally:
+Every release is signed with the same certificate. Its SHA-256 fingerprint is
+
+```
+97:38:30:09:C1:82:4F:40:52:DD:04:BA:2B:81:5D:CC:78:51:27:1E:1C:B0:43:36:D5:DA:C3:E6:8F:B6:98:27
+```
+
+(`CN=Tandem, O=ZahakJ`). It never changes as long as the key doesn't, so users and tools like Obtainium and
+AppVerifier can confirm an APK is genuine. The workflow prints it in its notes too. To check one locally:
 
 ```sh
 apksigner verify --print-certs tandem-0.3.0.apk

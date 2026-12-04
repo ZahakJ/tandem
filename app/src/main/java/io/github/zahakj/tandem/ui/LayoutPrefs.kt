@@ -71,4 +71,23 @@ object Grid {
                 else -> DpSize(base, base)
             }
         }
+
+    /**
+     * [homeCard] for [game]: a Switch or Switch 2 game stands as its tall case at the row's height, at the shape
+     * every view draws its case (Packaging.frontRatio), not a square with the case inside. A wide or round card
+     * keeps its shape, the case standing inside it.
+     */
+    /**
+     * One card size for a row of [games]: the cases' shape when every game in it is a Switch case, else [homeCard], so a
+     * row never mixes tall cases with squares.
+     */
+    fun rowCard(games: List<io.github.zahakj.tandem.Game>): DpSize =
+        games.firstOrNull()?.takeIf { _ -> games.all { io.github.zahakj.tandem.data.Packaging.casesFirst(it.platform.id) } }?.let { homeCard(it) } ?: homeCard
+
+    fun homeCard(game: io.github.zahakj.tandem.Game): DpSize {
+        val card = homeCard
+        if (!io.github.zahakj.tandem.data.Packaging.casesFirst(game.platform.id) || look.cardShape in listOf("landscape", "circle")) return card
+        val ratio = io.github.zahakj.tandem.data.Packaging.frontRatio(Cases.spec(game), null, null)
+        return DpSize(card.height * ratio, card.height)
+    }
 }

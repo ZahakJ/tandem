@@ -211,6 +211,41 @@ class SystemShot {
     }
     @Test fun storageCaches() = top("en", SystemUi.STORAGE, "system-storage-caches-en") { fakeStorage(); StoragePage.stack.add(StorageView.Caches(false)) }
 
+    /**
+     * Y on a Vita installer in Download: the menu as the app root draws it, above the blurred screen (it used to be
+     * composed inside the screen and blurred with it, leaving only the dim).
+     */
+    private fun storageMenu(tag: String, name: String, largest: Boolean) {
+        fakeStorage()
+        val files = listOf("Persona 4 Golden.pkg" to 3_400L, "Gravity Rush.vpk" to 1_900L, "Tearaway.pkg" to 2_600L)
+        for ((n, m) in files) {
+            val f = File(StorageProbe.file("Download"), n)
+            f.parentFile!!.mkdirs()
+            RandomAccessFile(f, "rw").use { it.setLength(m * mb) }
+        }
+        StoragePage.stack.add(if (largest) StorageView.Largest else StorageView.Folder("Download"))
+        val rel = "Download/Persona 4 Golden.pkg"
+        StoragePage.menu = StorageEntry(
+            "file:$rel", "Persona 4 Golden.pkg", "PKG", 3_400 * mb, Palette.Sky, Glyph.Text, rel = rel, modified = System.currentTimeMillis() - 3L * 86_400_000,
+        )
+        Lang.choose(tag)
+        SystemUi.tab = SystemUi.STORAGE
+        Nav.route = Route.Tool(SystemUi.ID)
+        try {
+            content {
+                Box(Modifier.fillMaxSize().menuBackdrop()) {
+                    CompositionLocalProvider(LocalBehindMenus provides true) { Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SystemScreen() } }
+                }
+                StorageMenu()
+            }
+            shoot(name)
+        } finally { StoragePage.menu = null; Nav.route = Route.Home }
+    }
+
+    @Test fun storageMenu() = storageMenu("en", "system-storage-menu-en", largest = false)
+    @Test fun storageMenuArabic() = storageMenu("ar", "system-storage-menu-ar", largest = false)
+    @Test fun storageMenuLargest() = storageMenu("en", "system-storage-menu-largest-en", largest = true)
+
     @Config(qualifiers = "w1080dp-h1240dp-port-mdpi")
     @Test fun memoryBottomApp() = bottom("en", SystemUi.MEMORY, "system-memory-bottom-app-en") { fakeMemory(); MemoryPage.focused = "dev.eden.eden_emulator" }
 
@@ -232,4 +267,32 @@ class SystemShot {
 
     @Config(qualifiers = "w1080dp-h1240dp-port-mdpi")
     @Test fun storageBottomArabic() = bottom("ar", SystemUi.STORAGE, "system-storage-bottom-ar") { fakeStorage() }
+
+    /** The Monitor tab's bottom screen (a live glance at memory, the biggest apps and storage), over a bright, busy wallpaper. */
+    private fun monitorBottom(tag: String, name: String) {
+        fakeMemory()
+        MonitorDemo.snap = io.github.zahakj.tandem.monitor.Snapshot()
+        MonitorDemo.disk = 61 * gb to 238 * gb
+        try {
+            Lang.choose(tag)
+            SystemUi.tab = SystemUi.MONITOR
+            content { Box(Modifier.fillMaxSize()) { BusyWall(); SystemBottomView() } }
+            shoot(name)
+        } finally { MonitorDemo.snap = null; MonitorDemo.disk = null }
+    }
+
+    @Config(qualifiers = "w1080dp-h1240dp-port-mdpi")
+    @Test fun monitorBottom() = monitorBottom("en", "system-monitor-bottom-en")
+
+    @Config(qualifiers = "w1080dp-h1240dp-port-mdpi")
+    @Test fun monitorBottomArabic() = monitorBottom("ar", "system-monitor-bottom-ar")
+
+    @Config(qualifiers = "w1080dp-h1240dp-port-mdpi")
+    @Test fun memoryBottomBusy() {
+        fakeMemory(); MemoryPage.focused = null
+        Lang.choose("en")
+        SystemUi.tab = SystemUi.MEMORY
+        content { Box(Modifier.fillMaxSize()) { BusyWall(); SystemBottomView() } }
+        shoot("system-memory-bottom-busy-en")
+    }
 }

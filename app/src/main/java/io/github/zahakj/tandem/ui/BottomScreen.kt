@@ -550,42 +550,32 @@ private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLine
         // On This week's board X re-rolls the row; on Spotlight X opens the whole story, unless the X button setting
         // gave it away.
         if (onBoard) ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
-        else if (SpotlightMode.enabled && SpotlightMode.ownsX) ButtonHint("X", Tx.s(R.string.screens_hint_more), Palette.Sky) else ButtonHint("X", Tx.s(R.string.screens_hint_search), Palette.Sky)
+        else if (SpotlightMode.enabled && SpotlightMode.ownsX) ButtonHint("X", Tx.s(R.string.screens_hint_more), Palette.Sky)
+        else ButtonHint("X", Tx.s(homeX() ?: R.string.screens_hint_search), Palette.Sky)
         // The board as a popup: L1 / R1 do nothing there.
         if (!onBoard || !WeekBoardOn.popup) ListSwitchHint()
     }
 }
 
 /**
- * L1 / R1: what they turn to here. Inside a system, the systems either side by their short names ("L1 GBA  R1 PSX",
- * mirrored in right to left with the next one first); elsewhere what they step through: the systems, lists or genres,
- * on Home each layout's groups, the shelves, or the icon grid's zoom (GroupPaging.kt).
+ * L1 / R1: what they do here. Inside a system, collection or genre (a page or a popup) the same thing: Zoom in its
+ * grid, a long jump in its other views (ShoulderJump.kt). On Home each layout's pages or sections, the shelves, or the
+ * icon grid's zoom (GroupPaging.kt).
  */
 @Composable
 internal fun ListSwitchHint() {
     val route = Nav.route
-    if (route is Route.System && route.folder == null) {
-        val libs = Libraries.all
-        val ids = remember(libs, Store.meta, Privacy.view, route.platformId) {
-            libs.orEmpty().filter { Collections.visible(it.games).isNotEmpty() || it.platform.id == route.platformId }.map { it.platform.id }
-        }
-        val (before, after) = GroupPaging.around(ids, route.platformId)
-        if (before != null && after != null) {
-            fun short(id: String) = Libraries.byId(id)?.platform?.let { p -> p.shortName.ifBlank { p.name } }.orEmpty()
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                ButtonHint("L1", short(before), Palette.Lavender)
-                ButtonHint("R1", short(after), Palette.Lavender)
-            }
-            return
-        }
-    }
     val label = when (val r = route) {
-        is Route.System -> if (r.folder == null) R.string.screens_switch_systems else null
-        is Route.Collection -> if (r.id.startsWith("genre:")) R.string.screens_switch_genres else R.string.screens_switch_lists
-        Route.Home -> when (Store.settings.look.homeLayout) {
+        is Route.System -> ShoulderJump.label(Store.settings.look.openView)
+        is Route.Collection -> if (r.id == io.github.zahakj.tandem.ThisWeek.ID) null else ShoulderJump.label(Store.settings.look.openView)
+        // A system or collection open over Home: Zoom in its grid, a long jump in its other views (ShoulderJump.kt).
+        Route.Home -> if (FolderPopup.route != null) ShoulderJump.label(Store.settings.look.openView) else when (Store.settings.look.homeLayout) {
             "grid" -> R.string.screens_switch_zoom
             "shelves" -> R.string.screens_switch_rows
-            else -> R.string.screens_switch_groups
+            "orbit" -> R.string.screens_switch_groups
+            // Carousel's reels, Library's order, Console's tabs, Spotlight's and Stage's strips show L1 and R1 on the
+            // top screen already: no second hint for them here.
+            else -> null
         }
         else -> null
     }?.let { Tx.s(it) } ?: return
@@ -681,15 +671,20 @@ private fun GroupDetails(title: String, subtitle: String, games: List<Game>, col
         // The fan takes what the text leaves (up to 190 dp), so a short screen shrinks it instead of cutting the hints.
         if (icon != null) icon() else if (covers.isEmpty()) Pip(130.dp, mood = 1) else CoverFan(covers, spread = 1.4f, modifier = Modifier.fillMaxWidth().heightIn(max = 190.dp).fillMaxHeight().weight(1f, fill = false).riseIn(title).floating(title.hashCode(), bob = 5.dp))
         Spacer(Modifier.height(22.dp))
-        Text(title, Modifier.riseIn(title, 1, 16.dp), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(subtitle, style = MaterialTheme.typography.titleMedium, color = color, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        // Under a minute isn't worth a line.
-        if (played >= 60) Text(Tx.s(R.string.screens_played_in_here, formatPlayLong(played)), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(18.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            ButtonHint("A", Tx.s(R.string.screens_hint_open), color)
-            if (hasMenu) ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
-            ListSwitchHint()
+        // The words and hints on a card that reads on any wallpaper (Legible.kt).
+        LegibleSurface(Modifier.fillMaxWidth(), RoundedCornerShape(22.dp), padding = 14.dp) { l ->
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(title, Modifier.riseIn(title, 1, 16.dp), style = MaterialTheme.typography.displaySmall, color = l.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.titleMedium, color = l.accent(color), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // Under a minute isn't worth a line.
+                if (played >= 60) Text(Tx.s(R.string.screens_played_in_here, formatPlayLong(played)), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(12.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    ButtonHint("A", Tx.s(R.string.screens_hint_open), l.accent(color))
+                    if (hasMenu) ButtonHint("Y", Tx.s(R.string.screens_hint_options), l.accent(Palette.Butter))
+                    ListSwitchHint()
+                }
+            }
         }
     }
 }
@@ -760,9 +755,14 @@ private fun Greeting() {
         Column(Modifier.fillMaxSize().padding(bottom = maxHeight * 0.05f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Pip(pip, mood = if (hour in 0..5) 2 else 1)
             Spacer(Modifier.height(16.dp))
-            Text(Clock.always(now), style = MaterialTheme.typography.displaySmall, maxLines = 1)
-            Text(hello, style = MaterialTheme.typography.titleLarge, color = Palette.Peach, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (total == 0) Tx.s(R.string.screens_no_games) else Tx.p(R.plurals.screens_games_ready, total), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // On a card that reads on any wallpaper (Legible.kt).
+            LegibleSurface(Modifier.widthIn(max = 360.dp), RoundedCornerShape(20.dp), padding = 12.dp) { l ->
+                Column(Modifier.padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(Clock.always(now), style = MaterialTheme.typography.displaySmall, color = l.text, maxLines = 1)
+                    Text(hello, style = MaterialTheme.typography.titleLarge, color = l.accent(Palette.Peach, Contrast.LARGE), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (total == 0) Tx.s(R.string.screens_no_games) else Tx.p(R.plurals.screens_games_ready, total), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             if (shownLast != null) {
                 Spacer(Modifier.height(18.dp))
                 Row(
@@ -777,5 +777,16 @@ private fun Greeting() {
                 }
             }
         }
+    }
+}
+
+/** What X does on the home layout in use when it isn't search: Carousel turns the box, Stage and Library find (on the top screen's hints too). */
+private fun homeX(): Int? {
+    val look = Store.settings.look
+    if (Nav.route != Route.Home || FolderPopup.route != null || look.xButton == "swap") return null
+    return when (look.homeLayout) {
+        "carousel" -> R.string.home_carousel_back
+        "stage", "list" -> R.string.home_stage_hint_find
+        else -> null
     }
 }

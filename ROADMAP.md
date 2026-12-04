@@ -18,19 +18,21 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 - [ ] Virtual genre, developer and year folders from metadata, with no need to move files (genres done; developer and year to do)
 - [x] Game switcher: see running games, jump between them, close them
 - [x] System app: what runs and what fills your storage; close apps, clean up, delete files
-- [x] Tandem Monitor: the real frame rate, judder, 1% lows and a verdict on what holds a game back
+- [x] Tandem Monitor: the real frame rate, judder, 1% lows and a verdict on what holds a game back; opened with any button
 - [x] Android apps drawer, plus a dock
 - [x] Optional Home-screen mode, and a controller Home button that works in every app
 
 ## Milestone 3: artwork and more systems
 - [x] Scraping: LaunchBox and libretro thumbnails (no account), ScreenScraper, IGDB and SteamGridDB (your own keys), HowLongToBeat; runs in the background with progress on the bottom screen
 - [x] Per-game art picker and manual art, and Find art on the edit screen for one game at a time
+- [x] One cover rule for every view: the game's best picture for the spot, cropped to fill
+- [x] A picker for each screen's background, with every picture's kind, size and source
 - [x] Detect installed emulators automatically and offer every compatible one per system
 - [x] PS Vita (Vita3K) and Windows (GameNative, Winlator) support
 - [x] Per-game emulator and core override
 
 ## Milestone 4: make it yours
-- [x] Themes: 24 built-in themes, six home layouts (icon grid with 1 to 5 rows, shelves, carousel, list, console, and Tandem's own Orbit), card styles, theme packs (see docs/THEMES.md)
+- [x] Themes: 24 built-in themes, eight home layouts (Shelves, an icon grid with 1 to 5 rows, Carousel, Library, Console, Orbit, Spotlight and Stage), card styles, theme packs (see docs/THEMES.md)
 - [x] Bottom-screen modes: details, art, animated art, clock, video snaps, widgets, and an in-game art or companion screen
 - [x] Game manuals and guides (PDF, pictures, text) read page by page, on the bottom screen while playing too
 - [x] Single-screen mode and swappable screens (X, animated)

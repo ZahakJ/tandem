@@ -137,7 +137,10 @@ object Media {
      * (JPEG, or PNG when they have transparency); videos are saved as they are. Returns the file, or null when
      * the data isn't a usable picture or clip.
      */
-    fun save(game: Game, kind: MediaKind, data: ByteArray): File? {
+    fun save(game: Game, kind: MediaKind, data: ByteArray, source: String? = null): File? =
+        saveFile(game, kind, data)?.also { noteSource(it, source) }
+
+    private fun saveFile(game: Game, kind: MediaKind, data: ByteArray): File? {
         val (bytes, ext) = if (kind == MediaKind.Video) {
             when {
                 isMp4(data) -> data to "mp4"
@@ -164,7 +167,23 @@ object Media {
     }
 
     /** Copies a picture the user picked on the device. */
-    fun saveLocal(game: Game, kind: MediaKind, data: ByteArray): File? = save(game, kind, data)
+    fun saveLocal(game: Game, kind: MediaKind, data: ByteArray): File? = save(game, kind, data, FROM_DEVICE)
+
+    /**
+     * Saves a picture the user picked on the device for the art picker, beside the game's other art but in Tandem's
+     * own folder (ROMs/tandem/art/games/<system>/<file name>__<time>.<ext>), at up to 3840 px a side, and never as
+     * a download, so Clear downloaded media keeps it. Null when [data] isn't a picture.
+     */
+    fun saveYours(game: Game, data: ByteArray): File? {
+        val (bytes, ext) = synchronized(decodeLock) { encodeScaled(data, 3840) } ?: return null
+        val dir = ScreenArt.userDir(game).apply { mkdirs() }
+        val target = File(dir, "${game.stem}__${System.currentTimeMillis()}.$ext")
+        val tmp = File(dir, ".${target.name}.part")
+        tmp.writeBytes(bytes)
+        if (!tmp.renameTo(target)) { tmp.delete(); return null }
+        noteSource(target, FROM_DEVICE)
+        return target
+    }
 
     /**
      * Saves a picture fetched for a system (SystemArtFetch) as [dir]/[stem].<ext>, scaled to at most [maxPx] on a side
@@ -259,6 +278,39 @@ object Media {
 
     private fun record(f: File) = synchronized(lock) { manifest?.appendText(f.path + "\n") }
 
+    /** Where each saved picture came from (a source's name, or [FROM_DEVICE]), for the art picker. */
+    private val sources = HashMap<String, String>()
+    private var sourcesRead = false
+    private fun sourcesFile() = manifest?.let { File(it.parentFile, "media-sources.tsv") }
+
+    /** A picture the user picked on the device, in [sourceOf]. */
+    const val FROM_DEVICE = "device"
+
+    /** Remembers that the picture saved at [f] came from [source]. */
+    fun noteSource(f: File, source: String?) {
+        if (source.isNullOrBlank()) return
+        val clean = source.replace('\t', ' ').replace('\n', ' ')
+        synchronized(lock) {
+            if (sources[f.path] == clean) return
+            sources[f.path] = clean
+            runCatching { sourcesFile()?.appendText(f.path + "\t" + clean + "\n") }
+        }
+    }
+
+    /** Where the picture at [path] came from, when Tandem saved it and knows: a source's name, or [FROM_DEVICE]. */
+    fun sourceOf(path: String): String? = synchronized(lock) {
+        if (!sourcesRead) {
+            sourcesRead = true
+            runCatching {
+                sourcesFile()?.takeIf { it.isFile }?.forEachLine { line ->
+                    val tab = line.indexOf('\t')
+                    if (tab > 0) sources[line.substring(0, tab)] = line.substring(tab + 1)
+                }
+            }
+        }
+        sources[path]
+    }
+
     /** Files Tandem downloaded that still exist. */
     fun downloaded(): List<File> = synchronized(lock) {
         manifest?.takeIf { it.isFile }?.readLines().orEmpty().distinct().map(::File).filter { it.isFile }
@@ -351,7 +403,17 @@ object Hashes {
 // ---------------------------------------------------------------------------------------------------------------
 
 /** The names a game's system goes by: its id, its art folder names and its ROM folder names. */
-val Game.systemIds: List<String> get() = listOf(platform.id) + platform.artIds + platform.folders
+val Game.systemIds: List<String> get() =
+    (if (io.github.zahakj.tandem.NupFiles.isSwitch2(this)) listOf("switch2") else emptyList()) + listOf(platform.id) + platform.artIds + platform.folders
+
+/**
+ * The LaunchBox query for [g] by [titles]: on its own platform (Nintendo Switch 2 for a Switch 2 game), with its
+ * system's as the fallback when nothing matches there; only platforms [has] says the index holds.
+ */
+fun lbQuery(g: Game, titles: List<String>, has: (String) -> Boolean = { true }): LbQuery? {
+    val all = ScrapeSystems.launchBoxAll(g.systemIds).filter(has)
+    return all.firstOrNull()?.let { LbQuery(g.key, it, titles, all.getOrNull(1)) }
+}
 
 fun ScrapeSystems.libretro(g: Game): String? = libretro(g.systemIds)
 fun ScrapeSystems.screenScraper(g: Game): Int? = screenScraper(g.systemIds)
@@ -518,7 +580,8 @@ class ScreenScraper(private val s: ScrapeSettings) {
         } catch (e: HttpError) {
             if (e.code == 404) null else throw e
         }
-        val found = jeu ?: search(title, system) ?: return null
+        // A name match can come back on another system (a new Star Fox found the 1993 SNES game): not this game.
+        val found = jeu?.takeIf { onSystem(it, system) } ?: search(title, system) ?: return null
         return parse(found, langPref, region)
     }
 
@@ -534,11 +597,17 @@ class ScreenScraper(private val s: ScrapeSettings) {
             if (e.code == 404) null else throw e
         } ?: return null
         for (i in 0 until list.length()) {
-            val j = list.optJSONObject(i) ?: continue
+            val j = list.optJSONObject(i)?.takeIf { onSystem(it, system) } ?: continue
             val names = j.optJSONArray("noms").objects().mapNotNull { it.optString("text").takeIf(String::isNotBlank) }
             if (names.any { Match.similarity(it, title) >= 0.75f }) return j
         }
         return null
+    }
+
+    /** False when [jeu] is on a system Tandem knows other than [system]; one it doesn't know may be a newer sibling. */
+    private fun onSystem(jeu: JSONObject, system: Int): Boolean {
+        val id = jeu.optJSONObject("systeme")?.optString("id")?.toIntOrNull() ?: return true
+        return id == system || id !in ScrapeSystems.screenScraperIds
     }
 
     /** Every system ScreenScraper knows, with its media (systemesListe), as JSON text for SystemArt.ssSystems. */
@@ -660,10 +729,15 @@ class SteamGridDb(key: String) {
             ?.takeIf { Match.similarity(it.optString("name"), title) >= 0.6f }?.let { it.optInt("id") to it.optString("name") }
     }
 
-    /** Box grids (square first, then the tall ones), heroes and logos for [id], the sharpest first ([ranked]). */
-    fun candidates(id: Int, kind: MediaKind): List<Candidate> {
+    /**
+     * Box grids (square first, then the tall ones; the tall ones first for a system whose box is a tall case,
+     * [portrait]), heroes and logos for [id], the sharpest first ([ranked]).
+     */
+    fun candidates(id: Int, kind: MediaKind, portrait: Boolean = false): List<Candidate> {
+        val square = "/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false"
+        val tall = "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false"
         val paths = when (kind) {
-            MediaKind.Box -> listOf("/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false", "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false")
+            MediaKind.Box -> if (portrait) listOf(tall, square) else listOf(square, tall)
             MediaKind.Hero -> listOf("/heroes/game/$id?types=static&nsfw=false&humor=false")
             MediaKind.Logo -> listOf("/logos/game/$id?types=static&nsfw=false&humor=false")
             else -> return emptyList()

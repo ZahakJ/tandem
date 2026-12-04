@@ -53,7 +53,7 @@
     <string name="home_layout_shelves">陈列架</string>
     <string name="home_layout_grid">图标网格</string>
     <string name="home_layout_carousel">轮播</string>
-    <string name="home_layout_list">列表</string>
+    <string name="home_layout_list">游戏库</string>
     <string name="home_layout_console">主机风</string>
     <string name="home_layout_orbit">轨道</string>
     <string name="home_layout_spotlight">聚光灯</string>
@@ -62,6 +62,24 @@
     <string name="home_view_carousel">轮播</string>
     <string name="home_view_shelf">书架</string>
     <string name="home_view_case">卡带盒</string>
+    <string name="home_view_world">主机世界</string>
+    <string name="home_world_recent">最近玩过</string>
+    <string name="home_world_top">玩得最多</string>
+    <string name="home_world_all">全部游戏</string>
+    <string name="home_world_more">更多</string>
+    <string name="home_world_options">主机选项</string>
+    <string name="home_world_options_line">模拟器、图片等</string>
+    <string name="home_world_page">所有游戏，整页看</string>
+    <string name="home_carousel_back">看盒子背面</string>
+    <string name="home_carousel_front">翻回正面</string>
+    <string name="home_carousel_players">%1$s 人</string>
+    <string name="home_carousel_one_player">单人</string>
+    <plurals name="home_library_count">
+        <item quantity="other">%1$d 款游戏</item>
+    </plurals>
+    <plurals name="home_library_count_of">
+        <item quantity="other">%3$d 款中的 %2$d 款</item>
+    </plurals>
     <string name="home_dock_style_bar">悬浮栏</string>
     <string name="home_dock_style_shelf">搁板</string>
     <string name="home_dock_style_minimal">仅图标</string>
@@ -176,8 +194,6 @@
     <string name="home_spotlight_show_hidden">显示隐藏的游戏</string>
     <string name="home_spotlight_pick">选择你的游戏文件夹</string>
     <string name="home_spotlight_running">● 运行中</string>
-    <string name="home_spotlight_one_player">单人</string>
-    <string name="home_spotlight_players">%1$s 人</string>
     <string name="home_spotlight_played">已玩</string>
     <string name="home_spotlight_last_played">上次游玩</string>
     <plurals name="home_spotlight_sessions">
@@ -186,6 +202,8 @@
     <string name="home_spotlight_status">状态</string>
     <string name="home_spotlight_achievements">成就</string>
     <string name="home_spotlight_not_played">还没玩过</string>
+    <string name="home_spotlight_no_story">还没有简介：按 Y › 刮削这款游戏 就能补上。</string>
+    <string name="home_stage_hint_find">查找</string>
     <string name="home_spotlight_just_now">刚刚</string>
     <string name="home_spotlight_hint_resume">继续</string>
     <string name="home_spotlight_hint_play">开玩</string>

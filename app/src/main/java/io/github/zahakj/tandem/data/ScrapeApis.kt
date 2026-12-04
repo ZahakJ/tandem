@@ -86,8 +86,22 @@ class Igdb(private val clientId: String, private val secret: String) {
         return SystemArt.igdbLogos(query("platforms", body).toString())
     }
 
-    /** The closest game to [title] on IGDB [platform] (or any platform when null), if it's close enough. */
-    fun search(title: String, platform: Int?): IgdbGame? {
+    private val named = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    /** IGDB's id for the platform called [name] ("Nintendo Switch 2"), asked once; null when it has none. */
+    fun platformNamed(name: String): Int? = named[name] ?: runCatching {
+        query("platforms", "fields id; where name = \"${name.replace("\"", "")}\"; limit 1;").objects().firstOrNull()?.optInt("id")?.takeIf { it > 0 }
+    }.getOrNull()?.also { named[name] = it }
+
+    /** The IGDB platforms to search [game] on: a Switch 2 game's own first, then its system's. */
+    fun platformsFor(game: io.github.zahakj.tandem.Game): List<Int> =
+        listOfNotNull(
+            platformNamed("Nintendo Switch 2").takeIf { io.github.zahakj.tandem.NupFiles.isSwitch2(game) },
+            ScrapeSystems.igdb(game.systemIds),
+        ).distinct()
+
+    /** The closest game to [title] on IGDB [platforms] (or any platform when empty), if it's close enough. */
+    fun search(title: String, platforms: List<Int>): IgdbGame? {
         val clean = Library.cleanTitle(title).replace("\"", "").replace("\\", "").trim()
         if (clean.isEmpty()) return null
         val q = buildString {
@@ -95,7 +109,7 @@ class Igdb(private val clientId: String, private val secret: String) {
             append("fields name,summary,first_release_date,total_rating,genres.name,")
             append("involved_companies.company.name,involved_companies.developer,involved_companies.publisher,")
             append("cover.image_id,artworks.image_id,screenshots.image_id,multiplayer_modes.offlinemax,game_modes.name; ")
-            if (platform != null) append("where platforms = ($platform); ")
+            if (platforms.isNotEmpty()) append("where platforms = (${platforms.joinToString(",")}); ")
             append("limit 10;")
         }
         val hits = query("games", q).objects()

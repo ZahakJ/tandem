@@ -76,7 +76,7 @@ object SourceTests {
             }
             ScrapeSource.Igdb -> {
                 if (!cfg.hasIgdb) return TestResult(false, Tx.s(R.string.scrape_test_igdb_needs))
-                val g = Igdb(cfg.igdbClientId, cfg.igdbSecret).search(GAME, 130) ?: return TestResult(false, Tx.s(R.string.scrape_test_nothing_signed_in))
+                val g = Igdb(cfg.igdbClientId, cfg.igdbSecret).search(GAME, listOf(130)) ?: return TestResult(false, Tx.s(R.string.scrape_test_nothing_signed_in))
                 val pictures = g.screenshots.size + g.artworks.size + (if (g.cover != null) 1 else 0)
                 TestResult(
                     true,

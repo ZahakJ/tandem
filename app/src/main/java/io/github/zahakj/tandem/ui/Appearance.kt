@@ -472,10 +472,10 @@ fun appearanceSections(): List<SettingSection> {
         SettingSection(Tx.s(R.string.look_group_layout), en = "Layout", rows = listOf(
             choice(
                 Tx.s(R.string.look_games_view), Glyph.Grid, Palette.Butter, Tx.s(R.string.look_games_view_help),
-                GameViews, look.gameView,
+                GameViews, look.openView,
                 look = { v -> LayoutPreview("view-$v", Modifier.fillMaxSize(), rounded = false) },
                 en = "Games view",
-            ) { v -> updateLook { it.copy(gameView = v) } },
+            ) { v -> updateLook { it.withView(v) } },
             choice(
                 Tx.s(R.string.look_games_grid_size), Glyph.Grid, Palette.Butter, Tx.s(R.string.look_games_grid_size_help),
                 Grid.sizes, look.gridSize,
@@ -609,6 +609,11 @@ fun appearanceSections(): List<SettingSection> {
                 look = { v -> TopBarScene(v, look.battery) },
                 en = "Clock",
             ) { v -> updateLook { it.copy(clock = v) } },
+            toggle(
+                Tx.s(R.string.look_top_shortcuts), Glyph.Star, Palette.Butter, Tx.s(R.string.look_top_shortcuts_help), look.topShortcuts,
+                look = { _ -> TopBarScene(look.clock, look.battery) },
+                en = "Stats and Quick buttons",
+            ) { on -> updateLook { it.copy(topShortcuts = on) } },
         )),
         SettingSection(Tx.s(R.string.look_group_controls), en = "Controls", rows = listOf(
             choice(

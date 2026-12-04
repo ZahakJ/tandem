@@ -66,7 +66,6 @@ sealed interface HubItem {
 /** What the panel asks of the window that holds it (MonitorService). */
 interface HubHost {
     fun close()
-    fun mini()
     /** Gives the controller back to the game and keeps the panel up, watching. */
     fun watch()
 }
@@ -186,7 +185,7 @@ class Hub(ctx: Context, private val host: HubHost) {
             }
             Pad.A -> at()?.let(::press)
             Pad.B -> section.parent?.let(::open) ?: host.close()
-            Pad.X -> host.mini()
+            Pad.X -> Unit
             Pad.Y -> host.watch()
             Pad.L1, Pad.R1 -> {
                 val all = listOf(HubSection.Home) + sections()

@@ -52,25 +52,12 @@ import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.data.Store
 import java.io.File
 
-/** Box art, or a soft gradient with the title when a game has no art yet. */
+/** The game's cover filling the space ([GameCover]), or a soft gradient with the title when it has no art yet. */
 @Composable
 fun GameArt(game: Game, modifier: Modifier = Modifier) {
     val art = Libraries.of(game)?.box(game)
     Box(modifier.fillMaxSize()) {
-        if (art != null) {
-            AsyncImage(art, game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        } else {
-            val c = Palette.forName(game.platform.id)
-            Box(
-                Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c.copy(alpha = 0.55f), Palette.CardHigh))),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    game.title, Modifier.padding(10.dp), style = MaterialTheme.typography.titleSmall,
-                    textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        GameCover(game)
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.
         if (art != null) ThemePacks.coverFrame(game.platform.id)?.let { (_, frame) ->
             AsyncImage(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -78,6 +65,21 @@ fun GameArt(game: Game, modifier: Modifier = Modifier) {
         val meta = game.meta
         if (meta.favorite) Badge("♥", Palette.Peach, Modifier.align(Alignment.TopEnd))
         if (Privacy.isHidden(game)) Badge(HiddenMark, Palette.Muted, Modifier.align(Alignment.TopStart))
+    }
+}
+
+/** A game with no art yet: a soft gradient in its system's colour with its title. */
+@Composable
+internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier) {
+    val c = Palette.forName(game.platform.id)
+    Box(
+        modifier.background(coverGround(game)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            game.title, Modifier.padding(10.dp), style = MaterialTheme.typography.titleSmall,
+            textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

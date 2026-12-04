@@ -60,7 +60,7 @@ You can also update by hand: download the new `tandem-<version>.apk` from the [r
 
 ### What's new after an update
 
-The first time you open a new version (0.10, 0.11, 0.12…), Pip shows what it brought: a few slides on the top screen, each with the new thing running live on sample systems and a line or two about it. The bottom screen lists the slides with the one on show lit.
+The first time you open a new version (0.11, 0.12, 0.13…), Pip shows what it brought: a few slides on the top screen, each with the new thing running live on sample systems and a line or two about it. The bottom screen lists the slides with the one on show lit.
 
 - <kbd>◀</kbd> <kbd>▶</kbd>, <kbd>L1</kbd> <kbd>R1</kbd> or a swipe go back and forth (in Arabic, <kbd>◀</kbd> is the next slide); <kbd>A</kbd> is **Next**, then **Let's play!** on the last one; <kbd>B</kbd> closes it. A tap on a dot or on a name on the bottom screen goes straight there.
 - It shows once per version. A bug-fix update (0.9.1, 0.9.2) shows nothing new; if you skip versions, you see only the one you now have. A new install skips it (the welcome is your tour).
@@ -183,7 +183,7 @@ The bottom screen shows details for whatever is highlighted. The basics:
 
 The [controller reference](controls.md) lists every button.
 
-Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **▶ 2 open** while games are running (the game switcher), the games view chip inside a system, **★ Stats**, **◐ Quick** (quick settings), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.)
+Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **▶ 2 open** while games are running (the game switcher), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.)
 
 ![The Y menu on a game: Play, Favorite, Status, Add to Up next, Notes, Edit details and More….](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
 

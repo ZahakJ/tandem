@@ -25,6 +25,50 @@ object NupFiles {
     /** A Switch 2 game (its title ID starts 04): only Peanuts Native+ plays those. */
     fun switch2(titleId: String?): Boolean = titleId?.startsWith("04") == true
 
+    /** A title ID in a dump's name, as dumping tools write it: "Game [0100ABCD12340000][v0].nsp". */
+    private val NAME_ID = Regex("""\[([0-9A-Fa-f]{16})]""")
+
+    /**
+     * The base game's title ID in a file name, upper case, or null when it has none. An update's (…800) or an
+     * add-on's (…1xxx above it) stands for its base game, so its low 13 bits are cleared.
+     */
+    fun idInName(name: String): String? {
+        val id = NAME_ID.find(name)?.groupValues?.get(1)?.toULong(16) ?: return null
+        return "%016X".format((id and 0x1FFFUL.inv()).toLong())
+    }
+
+    private val switch2Known =ConcurrentHashMap<String, Boolean>()
+    @Volatile private var switch2Libs: Any? = null
+
+    /**
+     * Whether [game] is a Switch 2 game, for its case and cartridge: by its own title ID (a Peanuts package's), else by
+     * the row Peanuts Native keeps for it (an unpacked dump has no ID of its own). Only what is in memory is read, and
+     * the answer is kept until Peanuts' library is read again.
+     */
+    fun isSwitch2(game: Game): Boolean {
+        if (game.platform.id != "switch") return false
+        val libs = PeanutsNative.libraries
+        if (switch2Libs !== libs) { switch2Known.clear(); switch2Libs = libs }
+        return switch2Known.getOrPut(game.key) { isSwitch2(game.platform.id, game.titleId, game.file.path, game.title, libs) }
+    }
+
+    /**
+     * The rule behind [isSwitch2]: a game is a Switch 2 game only when its title ID starts 04. The ID is the game's
+     * own (a Peanuts package's, from its build folder or header), else a `[04…]` tag in its file's name, else the one
+     * Peanuts Native lists for it ([libs], by its file, its imported folder or its name). With none of those (a plain
+     * dump, Peanuts unread) it is a Switch game. A package (.nup) is no sign either way: Switch games are packed too.
+     */
+    internal fun isSwitch2(platformId: String, titleId: String?, path: String, title: String, libs: Map<String, Map<String, PeanutsNative.Entry>>): Boolean {
+        if (platformId != "switch") return false
+        titleId?.takeIf { it.isNotBlank() }?.let { return switch2(it) }
+        idInName(path.substringAfterLast('/'))?.let { return switch2(it) }
+        // The row a game's own file or folder has decides, in whichever app lists it; a match by name alone only
+        // counts when no app lists the file itself.
+        val row = libs.values.firstNotNullOfOrNull { lib -> PeanutsNative.match(lib, path, title, byName = false) }
+            ?: libs.values.firstNotNullOfOrNull { lib -> PeanutsNative.match(lib, path, title) }
+        return switch2(row?.titleId)
+    }
+
     private val read = ConcurrentHashMap<String, Pair<Long, String?>>()
 
     /** [file]'s title ID from its header, read once per file and size (two small reads). Null if it isn't a NUP file. */

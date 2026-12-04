@@ -15,8 +15,8 @@ import kotlin.math.roundToInt
  *   NES boxes (5.1 × 7.1 × 1.4 in):         https://www.newegg.com/p/1W7-00T2-00WZ2
  *   Game Boy / GBC / GBA boxes (5 × 5 × 1 in): https://displaygeek.com/products/video-game-case-for-game-boy-gbc-gba-virtual-boy-game-boxes-50mm-thick-uv-scratch-resistant
  *   PAL cases and spine marks:              https://en.wikipedia.org/wiki/Video_game_packaging
- * The bands (colour, side, logo) are as the retail covers print them; none of the logos are copied, each is a plain
- * mark drawn by the Shelf view (text, or a few shapes).
+ * The bands (colour, side, logo) are as the retail covers print them. The Shelf view draws them on spines only, a
+ * plain mark (text, or a few shapes), never a copied logo; a cover is always the game's real art (CoverRule).
  */
 
 /** Which edge of the front cover the system's band runs along. */
@@ -78,6 +78,9 @@ object Packaging {
         // Nintendo Switch logo at the left; the spine's head is red with the logo mark in a 22 mm square, the title
         // runs down the art, the publisher's logo at the foot. ESRB (NA) / PEGI (EU) sits in the cover's lower left.
         PackSpec("switch", 170f, 104f, 10f, RED, RED, 0xFFFFFFFF, "NINTENDO SWITCH", "", frontBand = 0.1f, spineBand = 0.13f, mark = BandMark.Switch, cover = 99f / 161f),
+        // Switch 2: the same red case and insert. Its spine on the Shelf gets its own look so the two read apart: a black
+        // head with the mark over a 2 (shapes only, no logo copied).
+        PackSpec("switch2", 170f, 104f, 10f, RED, BLACK, RED, "NINTENDO SWITCH 2", "2", frontBand = 0.1f, spineBand = 0.2f, mark = BandMark.Switch, cover = 99f / 161f),
         // 3DS: white case (135 × 122 × 12). White band across the cover's top with "NINTENDO 3DS" (the 3DS in red),
         // the same white head on the spine with the red 3DS mark, the art and title below it.
         // The 3DS front carries its logo down a white strip along the RIGHT edge ("NINTENDO 3DS", reading top to bottom),
@@ -151,11 +154,13 @@ object Packaging {
 
     /**
      * The packaging for a game whose system goes by [ids], or null for a system without a retail box of its own (a
-     * PC, an arcade, an app). Europe's DS cases are clear, and its and Japan's Genesis is the Mega Drive.
+     * PC, an arcade, an app). Europe's DS cases are clear, and its and Japan's Genesis is the Mega Drive. A Switch game
+     * that is really a Switch 2 game ([switch2], NupFiles.isSwitch2) gets the Switch 2 case.
      */
-    fun of(ids: List<String>, region: Region = Region.US): PackSpec? {
+    fun of(ids: List<String>, region: Region = Region.US, switch2: Boolean = false): PackSpec? {
         val spec = ids.asSequence().map { it.lowercase() }.firstNotNullOfOrNull { specs[it] ?: names[it]?.let(specs::get) } ?: return null
         return when {
+            switch2 && spec.key == "switch" -> specs.getValue("switch2")
             spec.key == "nds" && region == Region.EU -> PackSpec("nds", 135f, 122f, 20f, CLEAR, spec.band, spec.bandInk, spec.wordmark, spec.spineMark, frontBand = 0.1f, spineBand = 0.12f, cover = 0.88f)
             spec.key == "genesis" && (region == Region.EU || region == Region.JP) ->
                 PackSpec("genesis", 185f, 135f, 18f, BLACK, BLACK, 0xFFFFFFFF, "MEGA DRIVE", "MEGA DRIVE", frontBand = 0.1f, spineBand = 0.12f, mark = BandMark.Grid)
@@ -163,23 +168,71 @@ object Packaging {
         }
     }
 
+    /**
+     * Systems whose covers always stand at their real retail case's shape, in every view that sizes a cover by its
+     * shape (Switch, whose Switch 2 games share its system): Spotlight, Shelves, the Shelf. The picture is still the
+     * best real art cropped to it (CoverRule); nothing is drawn round it.
+     */
+    fun casesFirst(platformId: String): Boolean = platformId.lowercase() in CASE_SYSTEMS
+
+    /** True for the packaging of a [casesFirst] system. */
+    fun isCase(spec: PackSpec?): Boolean = spec?.key in CASE_SYSTEMS
+
+    private val CASE_SYSTEMS = setOf("switch", "switch2")
+
+    /**
+     * Whether a scan of the real box front comes before the box picked in a game's details ([picked], a path): it does
+     * when none is picked, or the picked one is a square store icon (from an `icon` folder, as Cocoon's edits are).
+     */
+    fun frontBeats(picked: String?): Boolean {
+        if (picked == null) return true
+        val folder = picked.replace('\\', '/').substringBeforeLast('/', "").substringAfterLast('/').lowercase()
+        return folder == "icon" || folder == "icons"
+    }
+
+    /**
+     * The shape a game's front is drawn at, width over height, in every view that draws it as its case (the Shelf's
+     * pulled-out front, a grid tile's case, Spotlight's rail). A [casesFirst] system's case is always its real cover's
+     * shape, whatever its picture measures: its best picture is cropped to it (CoverRule). Another system's
+     * real box scan ([scanAspect]) keeps its own shape, its other art takes the system's cover, and a system without
+     * packaging takes its picture's [measured] shape. Kept to the shapes real boxes come in.
+     */
+    fun frontRatio(spec: PackSpec?, scanAspect: Float?, measured: Float?): Float = when {
+        spec != null && isCase(spec) -> spec.coverRatio
+        spec == null -> (measured ?: PORTRAIT).coerceIn(0.56f, 1.5f)
+        scanAspect != null && scanAspect > 0f -> scanAspect.coerceIn(0.56f, 1.5f)
+        else -> spec.coverRatio
+    }
+
+    /** A portrait box, the most common, until a cover's own shape is known. */
+    const val PORTRAIT = 0.66f
+
     /** Every system's packaging, for the tests. */
     internal val all: Collection<PackSpec> get() = specs.values
 
     /**
      * True when a picture of [aspect] (width over height) is a real box scan for [spec], so it is shown as it is
-     * rather than given the system's band. A picture from the physical-box folder always is ([fromScans]). Otherwise
+     * rather than cropped to the system's cover shape. A picture from the physical-box folder is ([fromScans]). Otherwise
      * it has to be within 6 % of the real cover's shape: real scans are (a SteamGridDB 2 : 3 grid is 8 % off a Switch
      * box and gets its band; a square store icon is far off any keep case). A square jewel case can't tell a scan
-     * from a square icon, so square art on a PlayStation or Dreamcast shelf is taken as it is.
+     * from a square icon, so square art on a PlayStation or Dreamcast shelf is taken as it is. A picture with the band
+     * already printed on it ([banded]) is one too.
+     *
+     * A [casesFirst] system's case never takes its picture's shape, so there a picture shaped nothing like the cover
+     * isn't a scan wherever it came from: the box-front folder or a printed band only count within
+     * [CASE_SCAN_TOLERANCE] (a scan with a sliver of spine), and a square icon saved as a box front (as some Switch 2
+     * scrapes and Cocoon's edits are) goes inside the case's front like any other icon.
      */
-    fun isScan(aspect: Float?, spec: PackSpec?, fromScans: Boolean = false): Boolean {
-        if (fromScans) return true
+    fun isScan(aspect: Float?, spec: PackSpec?, fromScans: Boolean = false, banded: Boolean = false): Boolean {
         if (spec == null || aspect == null || aspect <= 0f) return true
-        return abs(aspect / spec.coverRatio - 1f) <= SCAN_TOLERANCE
+        val off = abs(aspect / spec.coverRatio - 1f)
+        if (isCase(spec)) return off <= SCAN_TOLERANCE || ((fromScans || banded) && off <= CASE_SCAN_TOLERANCE)
+        return fromScans || banded || off <= SCAN_TOLERANCE
     }
 
     const val SCAN_TOLERANCE = 0.06f
+    /** How far a Switch box scan from the box-front folder (or with its band printed) may be from the case's cover. */
+    const val CASE_SCAN_TOLERANCE = 0.25f
 
     /**
      * True when a picture ([argb], [w] by [h] pixels, a small decode) already has the system's band printed along its

@@ -71,7 +71,16 @@ object CompanionRestore {
      * resumed activity listed in that display's section (tasks are listed top to bottom). Older layouts without
      * display sections fall back to the global `topResumedActivity`. Null when nothing is resumed there.
      */
-    fun frontPackage(dump: String, displayId: Int = 0): String? {
+    fun frontPackage(dump: String, displayId: Int = 0): String? = front(dump, displayId)?.pkg
+
+    /** An app's activity resumed on a display, and the task it is in (-1 when the dump didn't say). */
+    data class Front(val pkg: String, val task: Int)
+
+    /** The record's task: "t212" at the end of "ActivityRecord{… t212}". */
+    private val recordTask = Regex("""\st(\d+)\b""")
+
+    /** [frontPackage] with the task of that activity, so it can be brought to the front by its id ([GameResume]). */
+    fun front(dump: String, displayId: Int = 0): Front? {
         var sections = false
         var inside = false
         for (raw in dump.lineSequence()) {
@@ -81,13 +90,16 @@ object CompanionRestore {
                 inside = line.removePrefix("Display #").takeWhile { it.isDigit() } == displayId.toString()
                 continue
             }
-            if (inside && resumed.containsMatchIn(line)) {
-                record.find(line)?.let { return it.groupValues[1] }
-            }
+            if (inside && resumed.containsMatchIn(line)) frontOf(line)?.let { return it }
         }
         if (sections) return null
-        return dump.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("topResumedActivity=") }
-            ?.let { record.find(it)?.groupValues?.get(1) }
+        return dump.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("topResumedActivity=") }?.let { frontOf(it) }
+    }
+
+    private fun frontOf(line: String): Front? {
+        val m = record.find(line) ?: return null
+        val task = recordTask.find(line, m.range.last)?.groupValues?.get(1)?.toIntOrNull() ?: -1
+        return Front(m.groupValues[1], task)
     }
 }
 

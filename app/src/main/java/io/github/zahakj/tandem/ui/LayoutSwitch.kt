@@ -92,7 +92,7 @@ object LayoutSwitch {
 
     fun options(): List<Pair<String, String>> = if (kind == Kind.Home) HomeLayouts else GameViews
 
-    private fun current(look: Look): String = if (kind == Kind.Home) look.homeLayout else look.gameView
+    private fun current(look: Look): String = if (kind == Kind.Home) look.homeLayout else look.openView
 
     /** The layout (or view) in use when the switcher opened. */
     fun inUse(): String? = before?.let(::current)
@@ -159,7 +159,7 @@ object LayoutSwitch {
         if (kind == Kind.Home) carryFocus(id)
         // Hidden in the frame the layout changes, then it rises in (SwapFx.arrive), as at startup.
         SwapFx.arrive(StartFlow.librarySlot())
-        Store.previewSettings { s -> s.copy(look = if (kind == Kind.Home) s.look.copy(homeLayout = id) else s.look.copy(gameView = id)) }
+        Store.previewSettings { s -> s.copy(look = if (kind == Kind.Home) s.look.copy(homeLayout = id) else s.look.withView(id)) }
     }
 
     /**
@@ -215,7 +215,7 @@ object LayoutSwitch {
 
     /** The layout and every knob the switcher can touch, as they were in [b]; anything else as it is now. */
     private fun restore(now: Look, b: Look): Look = now.copy(
-        homeLayout = b.homeLayout, gameView = b.gameView, gridAcross = b.gridAcross, gridRows = b.gridRows,
+        homeLayout = b.homeLayout, gameViews = b.gameViews, gridAcross = b.gridAcross, gridRows = b.gridRows,
         gridSize = b.gridSize, orbitGroups = b.orbitGroups, spotlightRail = b.spotlightRail, stageCovers = b.stageCovers,
     )
 

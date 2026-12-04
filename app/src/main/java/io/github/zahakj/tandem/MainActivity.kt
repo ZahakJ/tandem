@@ -642,6 +642,9 @@ class MainActivity : ComponentActivity() {
 
     /** Controller A selects and B goes back, the same as on a console; every button follows the bindings (Bindings.kt). */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // Settings waits for the button to open Tandem Monitor with (Pick a button…), when the accessibility service
+        // didn't already catch it: any key, volume too.
+        if (io.github.zahakj.tandem.monitor.KeyCapture.offer(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Volume goes straight to Android (it reaches the app in front first): nothing of Tandem's sits in its way.
         if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
             event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(event)

@@ -59,7 +59,7 @@
     <string name="home_layout_shelves">الرفوف</string>
     <string name="home_layout_grid">شبكة الأيقونات</string>
     <string name="home_layout_carousel">الدوّار</string>
-    <string name="home_layout_list">القائمة</string>
+    <string name="home_layout_list">المكتبة</string>
     <string name="home_layout_console">الكونسول</string>
     <string name="home_layout_orbit">المدار</string>
     <string name="home_layout_spotlight">تحت الأضواء</string>
@@ -68,6 +68,34 @@
     <string name="home_view_carousel">دوّار</string>
     <string name="home_view_shelf">رف</string>
     <string name="home_view_case">علبة</string>
+    <string name="home_view_world">عالم المنصّة</string>
+    <string name="home_world_recent">الأحدث</string>
+    <string name="home_world_top">الأكثر لعبًا</string>
+    <string name="home_world_all">كل الألعاب</string>
+    <string name="home_world_more">المزيد</string>
+    <string name="home_world_options">خيارات المنصّة</string>
+    <string name="home_world_options_line">المحاكي والصور وغيرها</string>
+    <string name="home_world_page">كل الألعاب في صفحة</string>
+    <string name="home_carousel_back">ظهر العلبة</string>
+    <string name="home_carousel_front">الوجه</string>
+    <string name="home_carousel_players">‏%1$s لاعبين</string>
+    <string name="home_carousel_one_player">لاعب واحد</string>
+    <plurals name="home_library_count">
+        <item quantity="zero">لا ألعاب</item>
+        <item quantity="one">لعبة واحدة</item>
+        <item quantity="two">لعبتان</item>
+        <item quantity="few">%1$d ألعاب</item>
+        <item quantity="many">%1$d لعبة</item>
+        <item quantity="other">%1$d لعبة</item>
+    </plurals>
+    <plurals name="home_library_count_of">
+        <item quantity="zero">%2$d من %3$d</item>
+        <item quantity="one">%2$d من %3$d</item>
+        <item quantity="two">%2$d من %3$d</item>
+        <item quantity="few">%2$d من %3$d</item>
+        <item quantity="many">%2$d من %3$d</item>
+        <item quantity="other">%2$d من %3$d</item>
+    </plurals>
     <string name="home_dock_style_bar">شريط عائم</string>
     <string name="home_dock_style_shelf">رف</string>
     <string name="home_dock_style_minimal">أيقونات فقط</string>
@@ -217,8 +245,6 @@
     <string name="home_spotlight_show_hidden">إظهار الألعاب المخفية</string>
     <string name="home_spotlight_pick">اختر مجلد ألعابك</string>
     <string name="home_spotlight_running">● تعمل</string>
-    <string name="home_spotlight_one_player">لاعب واحد</string>
-    <string name="home_spotlight_players">اللاعبون: %1$s</string>
     <string name="home_spotlight_played">وقت اللعب</string>
     <string name="home_spotlight_last_played">آخر مرة</string>
     <plurals name="home_spotlight_sessions">
@@ -232,6 +258,8 @@
     <string name="home_spotlight_status">الحالة</string>
     <string name="home_spotlight_achievements">الإنجازات</string>
     <string name="home_spotlight_not_played">لم تُلعب بعد</string>
+    <string name="home_spotlight_no_story">لا حكاية بعد: من Y اختر «اجلب صور هذه اللعبة» لتُكتب هنا.</string>
+    <string name="home_stage_hint_find">ابحث</string>
     <string name="home_spotlight_just_now">للتو</string>
     <string name="home_spotlight_hint_resume">استئناف</string>
     <string name="home_spotlight_hint_play">العب</string>

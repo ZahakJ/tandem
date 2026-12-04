@@ -181,25 +181,23 @@ fun AchievementsTab() {
     val ra = RetroAchievements.enabled
     val steam = SteamAchievements.enabled
     if (!ra && !steam) {
+        // One card that reads on any wallpaper (Legible.kt): the trophy, one line, one line of why, the two sign-ins.
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                PipNote(
-                    Tx.s(R.string.accounts_achievements_bring),
-                    Tx.s(R.string.accounts_achievements_bring_text),
-                    mood = 1,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FocusCard(
-                        Modifier.width(220.dp).height(44.dp).remembersFocus(route, "signin", true), glow = Palette.Butter,
-                        onFocus = { Selection.current = Selected.Home },
-                        onClick = { if (HomeStore.ra.key.isNotBlank()) { HomeStore.updateRa { it.copy(enabled = true) }; raVersion++ } else raSignIn() },
-                    ) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(if (HomeStore.ra.key.isNotBlank()) Tx.s(R.string.accounts_ra_turn_on) else "RetroAchievements", style = MaterialTheme.typography.titleSmall, color = Palette.Butter) // tx-ok: a name
-                        }
+            PromptCard(
+                Tx.s(R.string.accounts_achievements_bring),
+                detail = Tx.s(R.string.accounts_achievements_bring_text),
+                glyph = Glyph.Trophy, color = Palette.Butter, maxWidth = 520.dp,
+            ) {
+                FocusCard(
+                    Modifier.width(220.dp).height(44.dp).remembersFocus(route, "signin", true), glow = Palette.Butter,
+                    onFocus = { Selection.current = Selected.Home },
+                    onClick = { if (HomeStore.ra.key.isNotBlank()) { HomeStore.updateRa { it.copy(enabled = true) }; raVersion++ } else raSignIn() },
+                ) {
+                    Box(Modifier.fillMaxSize().background(Palette.Butter.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                        Text(if (HomeStore.ra.key.isNotBlank()) Tx.s(R.string.accounts_ra_turn_on) else "RetroAchievements", style = MaterialTheme.typography.titleSmall, color = legible().accent(Palette.Butter), maxLines = 1) // tx-ok: a name
                     }
-                    SteamSignInButton(Modifier.remembersFocus(route, "steam-signin", false))
                 }
+                SteamSignInButton(Modifier.remembersFocus(route, "steam-signin", false))
             }
         }
         return

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -285,7 +286,7 @@ private fun ArtChooserPanel() {
                         Modifier.padding(horizontal = 4.dp).height(34.dp), glow = Palette.Lavender, shape = RoundedCornerShape(17.dp),
                         onClick = { kind = k },
                     ) {
-                        Box(Modifier.fillMaxSize().background(if (on) Palette.Lavender else Palette.CardHigh).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxHeight().background(if (on) Palette.Lavender else Palette.CardHigh).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                             Text(chooserLabel(k), style = MaterialTheme.typography.titleSmall, color = if (on) Palette.NightDeep else Palette.Text)
                         }
                     }

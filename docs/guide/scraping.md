@@ -60,7 +60,7 @@ These services hand out keys to a person or a project, and their terms don't all
 
 ### SteamGridDB (free key, best for PC and Switch)
 
-Community-made covers, hero art and logos, matched by title. Great for PC and Switch games.
+Community-made covers, hero art and logos, matched by title. Great for PC and Switch games: for Switch and Switch 2 it asks for its tall 600 × 900 covers first, so the box looks like the real case.
 
 1. **Settings › Library & art › Set up sources**, <kbd>A</kbd> on **SteamGridDB**, then <kbd>A</kbd> on **Get a key**. The browser opens [steamgriddb.com/profile/preferences/api](https://www.steamgriddb.com/profile/preferences/api) on the top screen. Sign in with a Steam account.
 2. Generate an API key and copy it (touch and hold it, **Copy**).
@@ -134,7 +134,7 @@ You can scrape the whole library, one system or folder, or a single game:
 
 **Sharper art.** Tandem keeps pictures big enough for the place they fill: box art up to 1024 pixels, heroes 2560, logos 1200, title screens and screenshots 1920 (a full top screen). From SteamGridDB it takes the biggest grids and heroes first. Art downloaded by Tandem 0.11 or earlier was kept smaller (box 640, hero 1280) and isn't fetched again by itself: on such a game, **Find art** says which pictures can be sharper now (the pill says **Sharper**) and <kbd>A</kbd> fetches them again for that game. Pictures you chose yourself stay as they are. To do many games at once, scrape them in **Force all** mode.
 
-**On the bottom screen** the sharpest of a game's key art, title screen and screenshots fills it. When the best one is still too small to fill it without going soft (an old 1280 pixel banner), it is shown whole over a blurred copy of itself instead of blown up.
+**On the bottom screen** a big hero leads (cropped to its busiest part), then whatever fills the screen sharply: a 16:9 screenshot or title screen beats a small 1920 × 620 banner, which would show as a thin band, and among pictures of one kind the biggest wins. When the best one is still too small to fill it without going soft, it is shown whole over a blurred copy of itself instead of blown up. To choose yourself, pin a picture to each screen in [Screen backgrounds](library.md#screen-backgrounds).
 
 ![The scrape screen: the art kinds as tiles with a real picture from your games, ticked when on (Box art, Hero, Logo, Gameplay), with Title screen, Video and Physical box off; on the right how many games will be checked, a note on the mode and Start scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Settings › Library & art › Scrape library")
 

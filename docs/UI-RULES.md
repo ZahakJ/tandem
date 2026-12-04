@@ -2,7 +2,7 @@
 
 Tandem draws on two fixed screens: the top one is about 832×468 dp (1920×1080 px at density 369), the bottom one
 about 468×538 dp (1080×1240 px). Nothing scrolls the window, so every screen, panel and popup must fit, and nothing
-may look cut off. The helpers live in `ui/Edges.kt`.
+may look cut off. The helpers live in `ui/Edges.kt`. Home layouts also follow [LAYOUTS.md](LAYOUTS.md).
 
 ## Room for the highlight
 
@@ -42,6 +42,9 @@ around their centre without lifting, so a row of them stays in line. So:
 - Option rows (`MenuRow` in popups, `ActionRow` in Y menus) are 42 dp pills: an icon chip, the label, and the value
   as a chip (`ValueChip`). A value that Left and Right step through shows ◂ ▸ (`onSide`, `MenuAction.step`); A
   still goes to the next one. Groups of rows get a `SectionTitle`.
+- Y menus (`ActionMenuHost`) are composed in the app root (App.kt), never inside a screen: the screen is blurred
+  while a menu is open, and a menu inside it blurs too, leaving only the dim. `LocalBehindMenus` makes a debug build
+  fail fast. Every row a Y menu opens on gets at least one action, so there is always something highlighted.
 
 ## Text
 
@@ -69,6 +72,22 @@ Never lay a grey or black gradient band over art or behind text. Instead:
 4. Show unavailable things faded (`graphicsLayer { alpha = 0.35f }`), not covered.
 
 Small chips over art (`darkChip()`), the full-screen dim behind a popup and the launch transition are fine.
+
+## Text on wallpaper
+
+Screens draw straight over the wallpaper, and a theme pack's can be bright and busy. Text never sits on it bare
+(ui/Legible.kt):
+
+- Words that explain, help, or say a page is empty go on a `LegibleSurface`: a rounded card of the theme's own card
+  colour, made just opaque enough that the theme's text reaches WCAG's 4.5:1 over any backdrop from black to white.
+  Inside, use its `text` and `muted` colours, and `accent(color)` for a coloured word (`Contrast.LARGE` for big type
+  and icons). A surface inside another draws no second card.
+- Empty pages and prompts (sign in, nothing here yet, loading) use `PromptCard` (`EmptyNote` and `PipNote` are built
+  on it): an icon or Pip, one line, at most one short detail, and the buttons that do the obvious thing.
+- Help is one line (`HelpLine`), or it goes in the guide. Never a stack of explanations on a screen.
+- The L1 / R1 legend beside a tab strip is `TabSwitchHint`.
+- `Contrast` (ContrastTest) is the only place contrast is worked out: measured from the colours, never guessed from
+  `luminance() > 0.5`.
 
 ## Panels, empty pages, settings rows
 
@@ -165,6 +184,7 @@ frame overlay): each play logs whether its sample was ready and its latency.
 - [ ] Scrolled to the middle, content fades at the top bar and screen edges instead of being cut.
 - [ ] Popups: nothing off-screen, long content scrolls inside, the highlighted row stays in view.
 - [ ] No dark band over art or behind text, in light and dark themes.
+- [ ] No secondary text bare on the wallpaper: it reads over a bright, busy picture (`LegibleShot`).
 - [ ] Touch: entries are marked `entry = true`, a long press does what Y does, every hint can be tapped.
 - [ ] Details screen: fits both screen shapes (swapped screens), with a game running and a scrape running; it uses
       `Modifier.clearOfNowPlaying()` and `Modifier.clearOfScrapeCard()`, not fixed offsets.

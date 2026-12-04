@@ -145,8 +145,15 @@ object Images {
      * keys it by path alone) and what ArtPick worked out for it, so the screens show the new one, not the old.
      */
     fun forget(file: File) {
-        runCatching { app?.let { coil.Coil.imageLoader(it).memoryCache?.remove(coil.memory.MemoryCache.Key("sized:" + file.path)) } }
+        runCatching {
+            app?.let { coil.Coil.imageLoader(it).memoryCache }?.let { cache ->
+                cache.remove(coil.memory.MemoryCache.Key("sized:" + file.path))
+                // Covers are kept per block size (GameCover).
+                cache.keys.filter { it.key.startsWith("cover:" + file.path + ":") }.forEach { cache.remove(it) }
+            }
+        }
         ArtPick.forget(file.path)
+        CoverArts.forget()
     }
 
     fun install(ctx: android.content.Context) {
@@ -293,9 +300,13 @@ fun SymbolTile(glyph: Glyph, color: Color, size: Dp) {
     }
 }
 
-/** Box art for a game, or its name on its system's colour. */
+/**
+ * A game's cover filling its tile ([GameCover]: the best of its pictures for the tile's shape, cropped to it), or its
+ * name on its system's colour. [scale] Fit shows the box art whole instead (Spotlight, until the cover's shape is known).
+ */
 @Composable
 fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop) {
+    if (scale != ContentScale.Fit) { GameCover(game, size); return }
     val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
     if (box != null) {
         AsyncImage(rememberSizedRequest(box, tilePx(size)), game.title, Modifier.fillMaxSize(), contentScale = scale)

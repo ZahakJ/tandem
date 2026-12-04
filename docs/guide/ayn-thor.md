@@ -190,7 +190,7 @@ Tandem changes the modes the way the control centre does. On a handheld without 
 
 ## Tandem Monitor and the middle button
 
-The numbers AYN's panel shows come from the emulator, which can count frames it never showed. [Tandem Monitor](monitor.md) reads what the screen really got and says why a game is slow (GPU-bound, CPU-bound, thermal throttling, memory pressure, uneven pacing). The middle button opens it over any game, with AYN's switches beside it (see [The middle button](monitor.md#the-middle-button)); hold the button to turn the bottom screen off. **Frame rate while playing** (Settings › Two screens › Tandem Monitor) adds a small fps pill at the top of the bottom screen. To keep AYN's panel, pick it under **Middle button** there: it also takes over whenever Tandem's panel isn't answering.
+The numbers AYN's panel shows come from the emulator, which can count frames it never showed. [Tandem Monitor](monitor.md) reads what the screen really got and says why a game is slow (GPU-bound, CPU-bound, thermal throttling, memory pressure, uneven pacing). The middle button opens it over any game, with AYN's switches beside it (see [The middle button](monitor.md#the-middle-button)); hold the button to turn the bottom screen off. **Frame rate while playing** (Settings › Two screens › Tandem Monitor) adds the frame rate to the game's bottom screen, beside the battery. To keep AYN's panel, pick it under **Middle button** there: it also takes over whenever Tandem's panel isn't answering.
 
 ## Resume with Shizuku
 

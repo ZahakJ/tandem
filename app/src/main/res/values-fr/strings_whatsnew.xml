@@ -153,4 +153,35 @@
     <string name="whatsnew_0120_icon_title">Pip en gros plan</string>
     <string name="whatsnew_0120_icon_body">Tandem a une nouvelle icône : le visage de Pip, de tout près. Elle s’adapte à la forme que ton lanceur donne aux icônes, et prend la couleur de ton thème quand les icônes à thème sont activées.</string>
     <string name="whatsnew_0120_icon_short">Nouvelle icône</string>
+
+    <!-- 0.13 -->
+    <string name="whatsnew_0130_tagline">Tes jeux sous leur meilleur jour</string>
+
+    <string name="whatsnew_0130_covers_title">Une règle pour toutes les jaquettes</string>
+    <string name="whatsnew_0130_covers_body">Grille, carrousel, Vedette, étagère ou carte Y : chaque emplacement montre la meilleure image du jeu pour lui, recadrée pour le remplir, jamais agrandie jusqu’au flou. Une petite image s’affiche en entier sur un flou d’elle-même. Fini les bandeaux de boîtier dessinés, et les scans de boîtes Switch 2 remplissent leur carte.</string>
+    <string name="whatsnew_0130_covers_short">Jaquettes</string>
+
+    <string name="whatsnew_0130_console_title">Console, redessinée</string>
+    <string name="whatsnew_0130_console_body">Des onglets en haut : Continuer, Systèmes, Collections, et L1 et R1 pour passer de l’un à l’autre. Le jeu sélectionné s’affiche en grand sur sa bannière, avec ses infos et son histoire, une rangée par onglet. A sur un système, et Console devient son univers : sa couleur, ses visuels, ses propres onglets. B pour revenir.</string>
+    <string name="whatsnew_0130_console_short">Console</string>
+
+    <string name="whatsnew_0130_carousel_title">Le Carrousel fait son cinéma</string>
+    <string name="whatsnew_0130_carousel_body">Un jeu à la fois : son visuel remplit l’écran, sa boîte trône au milieu. L1 et R1 passent à la bobine suivante (Récents, Tous les jeux, chaque système, chaque collection), et X retourne la boîte pour lire le dos : histoire, infos, captures et stats de jeu.</string>
+    <string name="whatsnew_0130_carousel_short">Carrousel</string>
+
+    <string name="whatsnew_0130_library_title">Bibliothèque remplace Liste</string>
+    <string name="whatsnew_0130_library_body">Tous tes jeux dans une seule liste bien serrée, avec des filtres : système, genre, décennie, note, statut, joué, favoris. L1 et R1 changent l’ordre, L2 et R2 sautent de lettre en lettre, et X cherche parmi ce qui s’affiche. À côté : le visuel du jeu sélectionné, ses infos, son histoire et ses stats de jeu.</string>
+    <string name="whatsnew_0130_library_short">Bibliothèque</string>
+
+    <string name="whatsnew_0130_spotlight_title">Vedette et Scène</string>
+    <string name="whatsnew_0130_spotlight_body">Le bandeau de Vedette a de grandes jaquettes avec leurs noms en entier, et le logo, les étiquettes, l’histoire, les infos et les stats se posent directement sur le visuel du jeu. Sur Scène, X trouve un jeu de la page : tape quelques lettres, et A t’emmène droit dessus dans la rangée.</string>
+    <string name="whatsnew_0130_spotlight_short">Vedette et Scène</string>
+
+    <string name="whatsnew_0130_shortcut_title">Le moniteur sur n’importe quel bouton</string>
+    <string name="whatsnew_0130_shortcut_body">Paramètres › Deux écrans › Moniteur Tandem › Ouvrir le moniteur avec : le bouton central de la Thor, ou le bouton de ton choix (Choisir un bouton…), avec un appui, un double appui ou un maintien. Avec le double appui, le premier appui passe au jeu comme d’habitude. Les consoles sans bouton central, une Retroid Pocket par exemple, peuvent enfin l’ouvrir.</string>
+    <string name="whatsnew_0130_shortcut_short">Bouton du moniteur</string>
+
+    <string name="whatsnew_0130_calm_title">Un moniteur plus zen</string>
+    <string name="whatsnew_0130_calm_body">La cible, c’est le rythme du jeu lui-même : un jeu à 60 fps qui tombe à 25 affiche 25 sur 60, en retard. Pip change rarement de tête, et seulement pour une raison qui dure : une humeur doit tenir 4 secondes, une tête reste au moins 9 secondes. La pastille fps est maintenant dans la barre du haut de l’écran du bas, à côté de la batterie, et non plus dans une fenêtre par-dessus.</string>
+    <string name="whatsnew_0130_calm_short">Moniteur zen</string>
 </resources>

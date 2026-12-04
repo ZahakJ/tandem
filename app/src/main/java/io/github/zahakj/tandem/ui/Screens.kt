@@ -4,6 +4,8 @@ import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -182,11 +184,13 @@ fun HomeScreen(libs: List<PlatformLibrary>) {
                 }
                 "continue" -> item("continue") {
                     Section("continue", Tx.s(R.string.home_shelves_continue), Palette.Mint) {
+                        // One card size for the whole row (Grid.rowCard): an even row, never a jumpy mix of cases and squares.
+                        val card = Grid.rowCard(continuing)
                         LazyRow(Modifier.fadingEdges(rowStates.getValue("continue"), horizontal = true).focusRow(), state = rowStates.getValue("continue"), contentPadding = rowPadding, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                             items(continuing, key = { it.key }) { g ->
                                 val key = "c:${g.key}"
                                 GameCard(
-                                    g, Modifier.size(Grid.homeCard).takesFocus(route, key, key == target),
+                                    g, Modifier.size(card).takesFocus(route, key, key == target),
                                     onFocus = { Selection.current = Selected.GameItem(g) },
                                     onClick = { Launcher.launch(ctx, g) },
                                     showTitle = false,
@@ -266,14 +270,19 @@ fun HomeScreen(libs: List<PlatformLibrary>) {
 private fun EmptyLibrary(allHidden: Boolean, target: String?) {
     val ctx = LocalContext.current
     val pick = rememberGameFolderPicker()
-    Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    // On a card that reads on any wallpaper (Legible.kt).
+    val l = legible()
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 6.dp).background(l.surface, RoundedCornerShape(24.dp)).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Pip(84.dp, mood = 2)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(Tx.s(if (allHidden) R.string.home_empty_hidden else R.string.home_empty_none), style = MaterialTheme.typography.titleLarge)
+            Text(Tx.s(if (allHidden) R.string.home_empty_hidden else R.string.home_empty_none), style = MaterialTheme.typography.titleLarge, color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 Tx.s(if (allHidden) R.string.home_empty_hidden_help else R.string.home_empty_none_help),
-                style = MaterialTheme.typography.bodyMedium, color = Palette.Muted,
+                style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis,
             )
         }
         Spacer(Modifier.width(14.dp))
@@ -436,16 +445,12 @@ fun GenresScreen() {
 private fun EmptyState(empty: Empty) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { Selection.current = Selected.Home }
+    // One card that reads on any wallpaper (Legible.kt). Always something to press, so the highlight never disappears.
     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Pip(80.dp, mood = 2)
-        Spacer(Modifier.height(8.dp))
-        Text(empty.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(empty.detail, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(16.dp))
-        // Always something to press, so the highlight never disappears on an empty page.
-        PillButton(empty.action, Palette.Mint, Modifier.takesFocus("empty:${Nav.route.key}", "action", true)) { empty.run(ctx) }
-        Spacer(Modifier.height(10.dp))
-        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+        PromptCard(empty.title, detail = empty.detail) {
+            PillButton(empty.action, Palette.Mint, Modifier.takesFocus("empty:${Nav.route.key}", "action", true)) { empty.run(ctx) }
+            ButtonHint("B", Tx.s(R.string.common_back), legible().accent(Palette.Lavender))
+        }
     }
 }
 
@@ -458,10 +463,10 @@ private fun GameGrid(routeKey: String, folders: List<GroupItem>, games: List<Gam
     }
     // L2 / R2 jump by letter (or year, rating, page) through these games, in every games view.
     QuickJump.Register(routeKey, games, ordered = routeKey.removePrefix("col:") in ORDERED_COLLECTIONS)
-    when (Store.settings.look.gameView) {
+    when (Store.settings.look.openView) {
         "list" -> return GameListView(routeKey, folders, games)
         "carousel" -> return GameCarouselView(routeKey, folders, games)
-        "shelf", "case" -> return GameShelfView(routeKey, folders, games, Store.settings.look.gameView == "case")
+        "shelf", "case" -> return GameShelfView(routeKey, folders, games, Store.settings.look.openView == "case")
     }
     val keys = remember(folders, games) { folders.map { it.key } + games.map { it.key } }
     val target = rememberFocusTarget(routeKey, keys)

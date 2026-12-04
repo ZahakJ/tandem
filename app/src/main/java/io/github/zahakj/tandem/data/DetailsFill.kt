@@ -55,9 +55,7 @@ object DetailsFill {
         val wanted = Libraries.games.filter { g -> needs(g.meta) && seen[g.key] != stamp(built, g) }
         if (wanted.isEmpty()) return
         val queries = wanted.mapNotNull { g ->
-            val platform = ScrapeSystems.launchBox(g) ?: return@mapNotNull null
-            if (!index.has(platform)) return@mapNotNull null
-            LbQuery(g.key, platform, listOf(g.title, g.fileTitle, Library.cleanTitle(g.stem)).distinct())
+            lbQuery(g, listOf(g.title, g.fileTitle, Library.cleanTitle(g.stem)).distinct(), index::has)
         }
         if (queries.isEmpty()) return
         val found = index.find(queries)

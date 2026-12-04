@@ -93,8 +93,15 @@ object CocoonPlatforms {
 
     private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
-    private fun LaunchSpec.sameLaunch(o: LaunchSpec) =
-        component == o.component && action == o.action && game == o.game && data == o.data && extras == o.extras
+    /**
+     * Whether two players start the same thing the same way. Handing the game as the intent's data is the same
+     * whether it is said Tandem's way ("game": "data") or Cocoon's ("-d {file.uri}"), so Cocoon's copy of a built-in
+     * player ("Eden" in its switch.json) isn't listed twice.
+     */
+    internal fun LaunchSpec.sameLaunch(o: LaunchSpec): Boolean {
+        fun LaunchSpec.hand() = if (game == "data" && data == null || game == "none" && data == "{file.uri}") "data" to null else game to data
+        return component == o.component && action == o.action && hand() == o.hand() && extras == o.extras
+    }
 
     /** "^(.*)\\.(?:dpt|psvita)$" -> [dpt, psvita]; empty when the pattern isn't a plain extension list. */
     private fun extensionsIn(r: Regex?): List<String> {
