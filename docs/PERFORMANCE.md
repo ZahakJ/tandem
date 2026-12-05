@@ -294,6 +294,22 @@ adb shell dumpsys gfxinfo io.github.zahakj.tandem
 Watch "Janky frames", the percentiles, "Number Missed Vsync" and "Number Slow UI thread" (composition and layout).
 Add `framestats` for per-frame timings of the last 120 frames.
 
+### Where the time goes: simpleperf
+
+The release build is profileable from the shell, so Android's own `simpleperf` (on the device since Android 10) can
+sample it without a debug build. Ten seconds while you use Tandem, then the threads and the hottest functions:
+
+```sh
+adb shell simpleperf record --app io.github.zahakj.tandem -g -f 1000 --duration 10 -o /data/local/tmp/tandem.data
+adb shell simpleperf report -i /data/local/tmp/tandem.data --sort comm               # time per thread
+adb shell simpleperf report -i /data/local/tmp/tandem.data --comms RenderThread --sort dso,symbol
+adb shell simpleperf report -i /data/local/tmp/tandem.data --comms tandem-music -g callee --symbols exp
+```
+
+Use `--comms` with `io.github.zahakj.tandem` (the main thread), `RenderThread`, `DefaultDispatch` or `tandem-music`, and
+`--children` to see the time of a function with everything it calls. R8 merges identical small classes (comparators,
+lambdas), so a merged name may stand for another class with the same body.
+
 ### Frame timing overlay
 
 **Settings › Play & system › For tinkerers › Frame timing overlay** turns on JankStats for the top screen: a corner
