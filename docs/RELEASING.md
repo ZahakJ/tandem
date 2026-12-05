@@ -145,7 +145,7 @@ it. To write one:
    arriving one after another (`Modifier.arrive(i)`) and then looping (`rememberLoop`), holding a telling still
    frame with Reduce motion. A drawing in a `Canvas` comes next; a picture file is the last resort.
 3. Put its strings in `res/values/strings_whatsnew.xml` (`whatsnew_<version>_<slide>_title`, `_body`, `_short`) and
-   translate them into all four other languages (`values-ar`, `values-ja`, `values-zh-rCN`, `values-fr`, per
+   translate them into all five other languages (`values-ar`, `values-ja`, `values-zh-rCN`, `values-fr`, `values-es`, per
    [TRANSLATING.md](TRANSLATING.md) and the glossaries): the test checks every language has every string.
 4. Add the `Deck` to `Decks.all` in `ui/whatsnew/Decks.kt`, after the older ones.
 
