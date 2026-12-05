@@ -55,6 +55,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -515,8 +516,9 @@ private fun StageBackdrop(game: Game?, mode: String) {
         val art = remember(g.key, Store.meta) { lib?.let { it.hero(g) ?: it.screenshot(g) ?: it.box(g) } }
         // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
         // (The ground itself eases out just above the dock, so the page never ends on an edge.)
-        if (art != null) Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.86f to 1f, 1f to 0f).background(Palette.Night.copy(alpha = 1f)))
-        if (art != null) Box(Modifier.fillMaxSize().fadeMask(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f).then(if (rtl) Modifier.fadeMaskHorizontal(0f to 1f, 0.5f to 1f, 1f to 0.4f) else Modifier.fadeMaskHorizontal(0f to 0.4f, 0.5f to 1f))) {
+        // A gradient of the night itself, not the night under a mask: the same picture without a screen-sized layer.
+        if (art != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Palette.Night, 0.86f to Palette.Night, 1f to Palette.Night.copy(alpha = 0f))))
+        if (art != null) Box(Modifier.fillMaxSize().fadeMask(listOf(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f), if (rtl) listOf(0f to 1f, 0.5f to 1f, 1f to 0.4f) else listOf(0f to 0.4f, 0.5f to 1f))) {
             KenBurns(art, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
         }
     }

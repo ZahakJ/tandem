@@ -209,6 +209,18 @@ fun Modifier.fadeMaskHorizontal(vararg stops: Pair<Float, Float>): Modifier =
         )
     }
 
+/**
+ * [fadeMask] and [fadeMaskHorizontal] at once, in one offscreen layer. Chained, each mask is an offscreen layer of its
+ * own, as big as the art: for art filling the screen that is another screen-sized texture made and freed on the GPU
+ * every time the art changes (on a Retroid Pocket Duo, about half of Stage's draw thread while browsing).
+ */
+fun Modifier.fadeMask(vertical: List<Pair<Float, Float>>, horizontal: List<Pair<Float, Float>>): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        drawRect(Brush.verticalGradient(*vertical.map { (at, a) -> at to Color.Black.copy(alpha = a) }.toTypedArray()), blendMode = BlendMode.DstIn)
+        drawRect(Brush.horizontalGradient(*horizontal.map { (at, a) -> at to Color.Black.copy(alpha = a) }.toTypedArray()), blendMode = BlendMode.DstIn)
+    }
+
 /** The hero's fade into the background, in the user's chosen style, as a mask on the art itself. */
 fun Modifier.heroFade(style: String = Hero.gradient): Modifier = when (style) {
     "none" -> this
