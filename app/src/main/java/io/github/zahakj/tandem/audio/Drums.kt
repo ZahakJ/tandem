@@ -1,7 +1,5 @@
 package io.github.zahakj.tandem.audio
 
-import kotlin.math.exp
-
 /** Drum sounds. Patterns in songs refer to these by name. */
 enum class Drum { Kick, Snare, Clap, HatClosed, HatOpen, Shaker, Rim, TomLow, TomHigh, Crash, Wood, Riser }
 
@@ -128,7 +126,10 @@ internal class DrumVoice(private val rate: Int) {
         }
     }
 
-    private fun env(tau: Double): Float = exp(-t / (tau * rate)).toFloat()
+    /** exp(-(t / rate - [from]) / [tau]): the decays below, stepped per sample instead of an exp each time. */
+    private val decays = Decays(rate)
+    private fun decay(tau: Double, from: Double = 0.0): Double = decays.at(t, tau, from)
+    private fun env(tau: Double): Float = decay(tau).toFloat()
 
     private fun chipNoise(hz: Double, short: Boolean): Float {
         lfsrCount += hz / rate
@@ -143,11 +144,11 @@ internal class DrumVoice(private val rate: Int) {
 
     /** Swell from 0 to 1 over [attack] seconds, then decay with time constant [tau]. */
     private fun swell(sec: Double, attack: Double, tau: Double): Float =
-        if (sec < attack) (sec / attack).toFloat().let { it * it } else exp(-(sec - attack) / tau).toFloat()
+        if (sec < attack) (sec / attack).toFloat().let { it * it } else decay(tau, attack).toFloat()
 
     private fun orchestra(sec: Double): Float = when (drum) {
         Drum.Kick -> {
-            val f = kf0 + (kf1 - kf0) * exp(-sec / kpt)
+            val f = kf0 + (kf1 - kf0) * decay(kpt)
             phase += f / rate; if (phase >= 1) phase -= 1
             phase2 += f * 1.47 / rate; if (phase2 >= 1) phase2 -= 1
             val a = if (t < 150) t / 150f else 1f
@@ -161,7 +162,7 @@ internal class DrumVoice(private val rate: Int) {
         Drum.Riser -> {
             // A suspended cymbal rolled with soft mallets, swelling into the next downbeat and ringing on past it.
             val len = lenSamples.coerceAtLeast(1)
-            val a = if (t < len) (t.toDouble() / len).let { it * it * it }.toFloat() else exp(-(t - len).toDouble() / (rate * 0.7)).toFloat()
+            val a = if (t < len) (t.toDouble() / len).let { it * it * it }.toFloat() else decay(0.7, len.toDouble() / rate).toFloat()
             if (t > len + rate * 9 / 2) { active = false; 0f } else hp.hp(f1.lp(noise.next())) * a * 0.2f
         }
         Drum.Wood -> {
@@ -182,7 +183,7 @@ internal class DrumVoice(private val rate: Int) {
     private fun sampleOf(style: KitStyle, sec: Double): Float {
         return when (drum) {
             Drum.Kick -> {
-                val f = kf0 + (kf1 - kf0) * exp(-sec / kpt)
+                val f = kf0 + (kf1 - kf0) * decay(kpt)
                 phase += f / rate; if (phase >= 1) phase -= 1
                 val body = if (style == KitStyle.Chip) {
                     val tr = Wave.tri(phase).toFloat(); (kotlin.math.floor(tr * 7.5f) / 7.5f)
@@ -198,7 +199,7 @@ internal class DrumVoice(private val rate: Int) {
                 phase2 += 330.0 / rate; if (phase2 >= 1) phase2 -= 1
                 val tone = (Wave.sin1(phase) * 0.6f + Wave.sin1(phase2) * 0.4f) * env(0.05)
                 val nEnv = when (style) {
-                    KitStyle.Retro -> if (sec < 0.22) env(0.12) else env(0.12) * exp(-(sec - 0.22) / 0.01).toFloat()
+                    KitStyle.Retro -> if (sec < 0.22) env(0.12) else env(0.12) * decay(0.01, 0.22).toFloat()
                     KitStyle.LoFi -> env(0.11)
                     KitStyle.Chip -> env(0.07)
                     else -> env(0.13)
@@ -210,10 +211,10 @@ internal class DrumVoice(private val rate: Int) {
             Drum.Clap -> {
                 // Three fast bursts and a tail: the "smack" of hands.
                 val burst = when {
-                    sec < 0.01 -> exp(-sec / 0.003)
-                    sec < 0.02 -> exp(-(sec - 0.01) / 0.003)
-                    sec < 0.03 -> exp(-(sec - 0.02) / 0.003)
-                    else -> exp(-(sec - 0.03) / 0.09)
+                    sec < 0.01 -> decay(0.003)
+                    sec < 0.02 -> decay(0.003, 0.01)
+                    sec < 0.03 -> decay(0.003, 0.02)
+                    else -> decay(0.09, 0.03)
                 }.toFloat()
                 f1.bp(noise.next()) * burst * 1.4f
             }
@@ -224,7 +225,7 @@ internal class DrumVoice(private val rate: Int) {
                 hp.hp(f1.lp(nz)) * env(tau) * a * 0.55f
             }
             Drum.Shaker -> {
-                val a = if (sec < 0.012) (sec / 0.012).toFloat() else env(0.05) * exp(0.012 / 0.05).toFloat()
+                val a = if (sec < 0.012) (sec / 0.012).toFloat() else decay(0.05, 0.012).toFloat()
                 hp.hp(f1.bp(noise.next())) * a * 0.7f
             }
             Drum.Rim -> {
@@ -233,7 +234,7 @@ internal class DrumVoice(private val rate: Int) {
             }
             Drum.TomLow, Drum.TomHigh -> {
                 val base = if (drum == Drum.TomLow) (if (style == KitStyle.Light) 85.0 else 100.0) else 160.0
-                val f = base * (1 + 0.5 * exp(-sec / 0.03))
+                val f = base * (1 + 0.5 * decay(0.03))
                 phase += f / rate; if (phase >= 1) phase -= 1
                 val a = if (t < 32) t / 32f else 1f
                 val body = if (style == KitStyle.Chip) Wave.tri(phase).toFloat() else Wave.sin1(phase)
