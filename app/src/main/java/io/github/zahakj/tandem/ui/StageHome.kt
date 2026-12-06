@@ -502,24 +502,27 @@ private fun StageBackdrop(game: Game?, mode: String) {
         val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, c.maxHeight + extra + below))
         layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
     }
-    AnimatedContent(game, under, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
-        if (g == null) return@AnimatedContent
-        val lib = Libraries.of(g)
-        if (mode == "blur") {
-            val cover = remember(g.key, Store.meta) { lib?.box(g) }
-            if (cover != null) AsyncImage(
-                cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f),
-                contentScale = ContentScale.Crop,
-            )
-            return@AnimatedContent
+    // The masks sit outside the crossfade, on one layer kept for the whole page: inside it, every game shown made a
+    // new screen-sized offscreen layer on the GPU (and freed the last one), which was what made browsing stutter.
+    if (mode == "blur") {
+        Box(under.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f)) {
+            AnimatedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
+                val cover = remember(g?.key, Store.meta) { g?.let { Libraries.of(it)?.box(it) } }
+                if (cover != null) AsyncImage(cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop)
+            }
         }
-        val art = remember(g.key, Store.meta) { lib?.let { it.hero(g) ?: it.screenshot(g) ?: it.box(g) } }
-        // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
-        // (The ground itself eases out just above the dock, so the page never ends on an edge.)
-        // A gradient of the night itself, not the night under a mask: the same picture without a screen-sized layer.
-        if (art != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Palette.Night, 0.86f to Palette.Night, 1f to Palette.Night.copy(alpha = 0f))))
-        if (art != null) Box(Modifier.fillMaxSize().fadeMask(listOf(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f), if (rtl) listOf(0f to 1f, 0.5f to 1f, 1f to 0.4f) else listOf(0f to 0.4f, 0.5f to 1f))) {
-            KenBurns(art, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
+        return
+    }
+    val art = remember(game?.key, Store.meta) { game?.let { g -> Libraries.of(g)?.let { it.hero(g) ?: it.screenshot(g) ?: it.box(g) } } }
+    // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
+    // (The ground itself eases out just above the dock, so the page never ends on an edge.) It is a gradient of the
+    // night, with no layer, and it only comes and goes with art, not with each game.
+    androidx.compose.animation.AnimatedVisibility(art != null, under, enter = fadeIn(Motion.fade(420)), exit = fadeOut(Motion.fade(300)), label = "stage-ground") {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Palette.Night, 0.86f to Palette.Night, 1f to Palette.Night.copy(alpha = 0f))))
+    }
+    Box(under.fadeMask(listOf(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f), if (rtl) listOf(0f to 1f, 0.5f to 1f, 1f to 0.4f) else listOf(0f to 0.4f, 0.5f to 1f))) {
+        AnimatedContent(art, Modifier.fillMaxSize(), contentKey = { it?.path }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { a ->
+            if (a != null) KenBurns(a, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
         }
     }
 }
