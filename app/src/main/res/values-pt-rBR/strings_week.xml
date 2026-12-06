@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. This week: the board of games picked for you each week. Game titles, genres and studios in the arguments come from the library and stay as they are. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="week_title">Esta semana</string>
+    <string name="week_blurb">Jogos escolhidos para você a cada semana a partir de como você joga, e o porquê. Calculado neste portátil.</string>
+    <string name="week_none">Ainda não há o que sugerir. Jogue um pouco, ou adicione jogos, e as sugestões da semana aparecem aqui.</string>
+    <string name="week_off">As sugestões semanais estão desativadas.</string>
+    <string name="week_none_action">Configurações</string>
+    <string name="week_header_of">Semana de %1$s</string>
+    <string name="week_hint_reroll">Sortear de novo</string>
+    <string name="week_reroll_upnext">“Na vez” é a sua própria lista: X sorteia de novo as outras linhas</string>
+    <string name="week_reroll_none">Essas são todas as sugestões desta linha esta semana</string>
+    <string name="week_tag_upnext">Na vez</string>
+    <string name="week_tag_pick">Escolha da semana</string>
+    <string name="week_tag_resume">Volte a jogar</string>
+    <string name="week_tag_almost">Quase lá</string>
+    <string name="week_tag_short">Curto para hoje</string>
+    <string name="week_tag_because">Mais parecidos</string>
+    <string name="week_tag_hunt">Caça às conquistas</string>
+    <string name="week_tag_gem">Joia escondida</string>
+    <string name="week_tag_shelf">Da estante</string>
+    <string name="week_tag_new">Novo</string>
+    <string name="week_tag_genre">Seu gênero</string>
+    <string name="week_tag_explore">Algo diferente</string>
+    <string name="week_slot_upnext">Na vez</string>
+    <string name="week_slot_pick">Escolha da semana</string>
+    <string name="week_slot_resume">Continue de onde parou</string>
+    <string name="week_slot_almost">Quase lá</string>
+    <string name="week_slot_short">Curto para hoje</string>
+    <string name="week_slot_because">Porque você zerou %1$s</string>
+    <string name="week_slot_hunt">Caça às conquistas</string>
+    <string name="week_slot_gem">Joias escondidas</string>
+    <string name="week_slot_shelf">Da estante</string>
+    <string name="week_slot_new">Novos na sua biblioteca</string>
+    <string name="week_slot_genre">Mais de %1$s para você</string>
+    <string name="week_slot_explore">Algo diferente: %1$s</string>
+    <string name="week_why_taste">Você já jogou %1$s de %2$s. Este é o mais bem avaliado que você ainda não começou.</string>
+    <string name="week_why_top_rated">Um dos jogos mais bem avaliados que você tem, e você ainda não o começou.</string>
+    <string name="week_why_waiting">Na sua fila desde %1$s. Esta pode ser a semana dele.</string>
+    <string name="week_why_queued">Você colocou este em “Na vez”.</string>
+    <plurals name="week_why_left_off_days">
+        <item quantity="one">Jogado pela última vez ontem, com %2$s até agora.</item>
+        <item quantity="other">Jogado pela última vez há %1$d dias, com %2$s até agora.</item>
+    </plurals>
+    <plurals name="week_why_left_off_weeks">
+        <item quantity="one">Jogado pela última vez há uma semana, com %2$s até agora.</item>
+        <item quantity="other">Jogado pela última vez há %1$d semanas, com %2$s até agora.</item>
+    </plurals>
+    <string name="week_why_time_left">Faltam cerca de %1$s, segundo o HowLongToBeat.</string>
+    <plurals name="week_why_ach_left">
+        <item quantity="one">%1$d de %2$d conquista. O resto está ao seu alcance.</item>
+        <item quantity="other">%1$d de %2$d conquistas. O resto está ao seu alcance.</item>
+    </plurals>
+    <string name="week_why_short">O HowLongToBeat diz %1$s: uma noite pode bastar.</string>
+    <string name="week_why_studio">Do mesmo estúdio de %1$s, que você zerou: %2$s.</string>
+    <string name="week_why_series">Da mesma série de %1$s, que você zerou.</string>
+    <string name="week_why_same_genre">Você zerou %1$s. Aqui tem mais de %2$s, bem avaliado.</string>
+    <string name="week_why_gem">Nota %1$s, e fora do seu caminho de sempre.</string>
+    <string name="week_why_shelved">Você deixou este de lado em %1$s. Que tal outra chance?</string>
+    <string name="week_why_backlogged">Esperando na sua fila desde %1$s.</string>
+    <string name="week_why_untouched">Na sua biblioteca desde %1$s, e nunca começado.</string>
+    <plurals name="week_why_hunt">
+        <item quantity="one">%1$d de %2$d conquista até agora. Que tal buscar mais algumas?</item>
+        <item quantity="other">%1$d de %2$d conquistas até agora. Que tal buscar mais algumas?</item>
+    </plurals>
+    <string name="week_why_added_today">Adicionado hoje, e ainda não jogado.</string>
+    <plurals name="week_why_added">
+        <item quantity="one">Adicionado ontem, e ainda não jogado.</item>
+        <item quantity="other">Adicionado há %1$d dias, e ainda não jogado.</item>
+    </plurals>
+    <string name="week_why_your_genre">Você passou %1$s em %2$s. Aqui estão os que você ainda não jogou.</string>
+    <string name="week_why_new_genre">Uma mudança de ritmo: você raramente joga %1$s.</string>
+    <string name="week_why_genre_of_week">O gênero da semana: %1$s.</string>
+    <plurals name="week_chip_days_ago">
+        <item quantity="one">Ontem</item>
+        <item quantity="other">Há %1$d dias</item>
+    </plurals>
+    <plurals name="week_chip_weeks_ago">
+        <item quantity="one">Há uma semana</item>
+        <item quantity="other">Há %1$d semanas</item>
+    </plurals>
+    <string name="week_chip_left">Faltam %1$s</string>
+    <string name="week_chip_hltb">Cerca de %1$s</string>
+    <string name="week_chip_studio">Mesmo estúdio</string>
+    <string name="week_chip_series">Mesma série</string>
+    <string name="week_chip_genre">Mesmo gênero</string>
+    <string name="week_chip_since">Desde %1$s</string>
+    <string name="week_chip_new_today">Novo hoje</string>
+    <plurals name="week_chip_added">
+        <item quantity="one">Novo desde ontem</item>
+        <item quantity="other">Novo, %1$d dias</item>
+    </plurals>
+    <string name="week_chip_fresh">Não começado</string>
+    <string name="week_fact_left">Faltam %1$s, segundo o HowLongToBeat</string>
+    <string name="week_fact_hltb">%1$s para zerar</string>
+    <plurals name="week_fact_achievements">
+        <item quantity="one">%1$d de %2$d conquista</item>
+        <item quantity="other">%1$d de %2$d conquistas</item>
+    </plurals>
+    <string name="week_fact_genre_time">Seu tempo em %1$s: %2$s</string>
+    <string name="week_fact_played">%1$s jogados</string>
+    <string name="week_menu_reroll">Outras sugestões para esta linha</string>
+    <string name="week_menu_reroll_help">Sorteia de novo esta linha de Esta semana, um pouco mais adiante na lista. O X também faz isso.</string>
+    <string name="week_menu_not_for_me">Não é para mim</string>
+    <string name="week_menu_not_for_me_help">Tira de Esta semana e nunca mais sugere. “Redefinir sugestões” nas Configurações traz de volta.</string>
+    <string name="week_menu_not_for_me_done">%1$s não será mais sugerido</string>
+    <string name="week_menu_elsewhere">Joguei em outro lugar</string>
+    <string name="week_menu_elsewhere_help">Marca como Zerado sem uma sessão de jogo, para Esta semana seguir em frente. Mude o status quando quiser.</string>
+    <string name="week_menu_elsewhere_done">%1$s está Zerado</string>
+    <string name="week_settings_group">Esta semana</string>
+    <string name="week_settings_on">Sugestões semanais</string>
+    <string name="week_settings_on_help">Uma coleção Esta semana, onde quer que as coleções apareçam: jogos escolhidos para você a cada semana, cada um com o porquê. Calculada neste portátil a partir da sua biblioteca e do seu jeito de jogar; nada sai daqui.</string>
+    <string name="week_settings_reset">Redefinir sugestões</string>
+    <plurals name="week_settings_reset_value">
+        <item quantity="one">%1$d não é para mim</item>
+        <item quantity="other">%1$d não são para mim</item>
+    </plurals>
+    <string name="week_settings_reset_help">Esquece os jogos que você disse não serem para você, o que o quadro mostrou recentemente e os novos sorteios desta semana.</string>
+    <string name="week_settings_reset_action">Redefinir</string>
+    <string name="week_settings_reset_done">Sugestões redefinidas</string>
+</resources>
