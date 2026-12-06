@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. Words used all over Tandem: button hints, On and Off, sizes. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="common_back">Voltar</string>
+    <string name="common_close">Fechar</string>
+    <string name="common_choose">Escolher</string>
+    <string name="common_on">Ativado</string>
+    <string name="common_off">Desativado</string>
+    <string name="common_clear">Limpar</string>
+    <string name="common_size_free">%1$s livres</string>
+    <string name="common_percent">%1$d%%</string>
+    <string name="common_language">Idioma</string>
+    <string name="common_language_system">Padrão do sistema</string>
+    <string name="common_language_help">O idioma em que o Tandem fala. “Padrão do sistema” segue o do Android. Onde ainda falta tradução, o texto aparece em inglês.</string>
+    <string name="common_list_sep">", "</string>
+</resources>

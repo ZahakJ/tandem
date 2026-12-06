@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. What Tandem keeps: backups, a game's status, its logo's place, sort orders and app screens. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="data_logo_auto">Auto</string>
+    <string name="data_logo_left">Esquerda</string>
+    <string name="data_logo_centre">Centro</string>
+    <string name="data_logo_right">Direita</string>
+    <string name="data_logo_top">Topo</string>
+    <string name="data_logo_bottom">Base</string>
+    <string name="data_status_backlog">Na fila</string>
+    <string name="data_status_backlog_blurb">Para jogar um dia</string>
+    <string name="data_status_playing">Jogando</string>
+    <string name="data_status_playing_blurb">Em andamento agora</string>
+    <string name="data_status_finished">Zerado</string>
+    <string name="data_status_finished_blurb">Viu os créditos</string>
+    <string name="data_status_completed">Completo</string>
+    <string name="data_status_completed_blurb">Tudo feito, 100%</string>
+    <string name="data_status_shelved">Na gaveta</string>
+    <string name="data_status_shelved_blurb">De lado por enquanto</string>
+    <string name="data_status_endless">Sem fim</string>
+    <string name="data_status_endless_blurb">Sem final: jogado por diversão</string>
+    <string name="data_sort_name">Nome</string>
+    <string name="data_sort_recent">Jogados recentemente</string>
+    <string name="data_sort_most">Mais jogados</string>
+    <string name="data_sort_year">Ano de lançamento</string>
+    <string name="data_sort_rating">Nota</string>
+    <string name="data_sort_added">Adicionados recentemente</string>
+    <string name="data_time_minutes">%1$d min</string>
+    <string name="data_time_hours">%1$s h</string>
+    <string name="data_screen_auto">Auto</string>
+    <string name="data_screen_top">Superior</string>
+    <string name="data_screen_bottom">Inferior</string>
+    <string name="data_backup_games">Dados dos jogos</string>
+    <string name="data_backup_games_blurb">Favoritos, detalhes, tempo de jogo, sessões, diário e pastas ocultas</string>
+    <string name="data_backup_look">Aparência</string>
+    <string name="data_backup_look_blurb">Tema, cores, papéis de parede, sons e animações</string>
+    <string name="data_backup_layout">Layout e pastas</string>
+    <string name="data_backup_layout_blurb">Grade de ícones, pastas, dock e widgets</string>
+    <string name="data_backup_systems">Sistemas e emuladores</string>
+    <string name="data_backup_systems_blurb">Escolhas de emulador, pastas dos sistemas, controles e busca de arte</string>
+    <string name="data_backup_restored">Restaurado: %1$s</string>
+    <string name="data_backup_failed">%1$s: falhou (%2$s)</string>
+    <string name="data_backup_missing">%1$s não está neste backup</string>
+    <string name="data_backup_nothing">Nada para restaurar</string>
+    <string name="data_backup_cant_write_to">Não foi possível gravar em %1$s</string>
+    <string name="data_backup_cant_finish">Não foi possível concluir o backup</string>
+    <string name="data_backup_cant_read">não foi possível ler %1$s</string>
+    <string name="data_backup_cant_restore">não foi possível restaurar</string>
+    <string name="data_backup_cant_write">Não foi possível gravar %1$s</string>
+    <plurals name="data_backup_count_games">
+        <item quantity="one">%1$s jogo</item>
+        <item quantity="other">%1$s jogos</item>
+    </plurals>
+    <plurals name="data_backup_count_tiles">
+        <item quantity="one">%1$s bloco</item>
+        <item quantity="other">%1$s blocos</item>
+    </plurals>
+    <plurals name="data_backup_count_folders">
+        <item quantity="one">%1$s pasta</item>
+        <item quantity="other">%1$s pastas</item>
+    </plurals>
+    <plurals name="data_backup_count_widgets">
+        <item quantity="one">%1$s widget</item>
+        <item quantity="other">%1$s widgets</item>
+    </plurals>
+    <string name="data_backup_pick_one">Escolha pelo menos uma coisa para fazer backup</string>
+    <string name="data_backup_backing_up">Fazendo backup…</string>
+    <string name="data_backup_backed_up">Backup salvo em ROMs/tandem/backup/%1$s</string>
+    <string name="data_backup_pick_restore">Escolha pelo menos uma coisa para restaurar</string>
+    <string name="data_backup_restore_ask">Restaurar %1$s?</string>
+    <string name="data_backup_restore_text">O que o Tandem tem agora para esses itens será substituído. Antes, um backup automático de como as coisas estão hoje é salvo.</string>
+    <string name="data_backup_restore">Restaurar</string>
+    <string name="data_backup_restoring">Restaurando…</string>
+    <string name="data_backup_reason_restoring">restaurar</string>
+    <string name="data_backup_delete_ask">Excluir este backup?</string>
+    <string name="data_backup_delete_text">%1$s · %2$s. Isso não pode ser desfeito.</string>
+    <string name="data_backup_delete">Excluir</string>
+    <string name="data_backup_deleted">Backup excluído</string>
+    <string name="data_backup_delete_failed">Não foi possível excluir esse backup</string>
+    <string name="data_backup_older_title">Backup antigo</string>
+    <string name="data_backup_older">Antigo</string>
+    <string name="data_backup_automatic">Automático</string>
+    <string name="data_backup_manual">Manual</string>
+    <string name="data_backup_before">Antes de %1$s</string>
+    <string name="data_backup_back_up">Fazer backup</string>
+    <string name="data_backup_back_up_detail">Um novo backup em ROMs/tandem/backup neste dispositivo. Os antigos continuam lá.</string>
+    <string name="data_backup_keys">Chaves de contas e logins</string>
+    <string name="data_backup_keys_detail">Busca de arte, RetroAchievements e Steam. A pasta de backup pode ser lida por outros apps.</string>
+    <string name="data_backup_cancel">Cancelar</string>
+    <string name="data_backup_restore_detail">Escolha um backup e depois o que será recolocado.</string>
+    <string name="data_backup_looking">Procurando em ROMs/tandem/backup…</string>
+    <string name="data_backup_none">Nenhum backup ainda</string>
+    <string name="data_backup_none_detail">Fazer backup salva um em ROMs/tandem/backup.</string>
+    <string name="data_backup_now">Fazer backup agora</string>
+    <string name="data_backup_put_back">Recolocar a partir deste backup</string>
+    <string name="data_backup_keep_here">Mantém o que está aqui agora</string>
+    <string name="data_backup_not_in">Não está neste backup</string>
+    <string name="data_backup_has_keys">Inclui chaves de contas.</string>
+    <string name="data_backup_no_keys">As chaves de contas deste dispositivo ficam como estão.</string>
+    <string name="data_backup_just_now">agora mesmo</string>
+    <string name="data_backup_minute_ago">há um minuto</string>
+    <plurals name="data_backup_minutes_ago">
+        <item quantity="one">há %1$d minuto</item>
+        <item quantity="other">há %1$d minutos</item>
+    </plurals>
+    <string name="data_backup_hour_ago">há uma hora</string>
+    <plurals name="data_backup_hours_ago">
+        <item quantity="one">há %1$d hora</item>
+        <item quantity="other">há %1$d horas</item>
+    </plurals>
+    <string name="data_backup_yesterday">ontem</string>
+    <plurals name="data_backup_days_ago">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <string name="data_sort_system">Sistema</string>
+</resources>
