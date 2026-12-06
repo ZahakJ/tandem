@@ -6,6 +6,7 @@ import android.text.format.Formatter
 import android.util.Log
 import io.github.zahakj.tandem.AynDevice
 import io.github.zahakj.tandem.GameResume
+import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.MemoryMap
 import io.github.zahakj.tandem.MemoryProbe
 import io.github.zahakj.tandem.ProcState
@@ -58,9 +59,7 @@ object DeviceLink {
 
     /** The bottom screen: a presentation display, else any that isn't the main one. */
     private fun bottomDisplay(ctx: Context): Int? {
-        val dm = ctx.getSystemService(android.hardware.display.DisplayManager::class.java) ?: return null
-        return (dm.getDisplays(android.hardware.display.DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
-            ?: dm.displays.firstOrNull { it.displayId != android.view.Display.DEFAULT_DISPLAY })?.displayId
+        return LaunchDisplay.secondary(ctx)?.displayId
     }
 
     /**

@@ -42,6 +42,7 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.zahakj.tandem.FocusGuard
 import io.github.zahakj.tandem.GameResume
+import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.Processes
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Shell
@@ -358,8 +359,7 @@ class MonitorService : Service(), HubHost {
     private fun displayFor(id: Int): Display? {
         val dm = getSystemService(DisplayManager::class.java) ?: return null
         if (id >= 0) dm.getDisplay(id)?.let { return it }
-        return dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
-            ?: dm.displays.firstOrNull { it.displayId != Display.DEFAULT_DISPLAY } ?: dm.getDisplay(Display.DEFAULT_DISPLAY)
+        return LaunchDisplay.secondary(this) ?: dm.getDisplay(Display.DEFAULT_DISPLAY)
     }
 
     // ---- HubHost: what the panel asks ----
