@@ -14,5 +14,6 @@ class TandemApplication : Application() {
         Lang.init(this)
         Dates.init(this)
         if (getProcessName() == packageName) io.github.zahakj.tandem.monitor.MonitorLink.init(this)
+        if (getProcessName() == packageName) SelfCompile.schedule(this)
     }
 }
