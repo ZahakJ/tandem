@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem
 
 import android.app.Presentation
-import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -86,8 +85,7 @@ class TandemDream : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
     /** The dream's own window on the bottom screen, which wakes it on any key, stick move or touch. */
     private fun showBottom() {
         if (bottom != null || SystemPrefs.data.singleScreen) return
-        val display = getSystemService(DisplayManager::class.java)
-            ?.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)?.firstOrNull() ?: return
+        val display = LaunchDisplay.presentation(this) ?: return
         val screen = runCatching { DreamBottom(this, display) }.getOrNull() ?: return
         try {
             screen.show()
