@@ -712,7 +712,7 @@ internal fun ConsoleBackdrop(e: HomeEntry) {
         // into the night towards the words and the row (no band, the night is the art's own ground). A thing with no
         // art leaves the wallpaper be.
         Box(Modifier.fillMaxSize().then(if (hero != null) Modifier.background(Palette.Night.copy(alpha = 1f)) else Modifier)) {
-            if (hero != null) Box(Modifier.fillMaxSize().fadeMask(0f to 0.7f, 0.14f to 1f, 0.5f to 0.92f, 0.8f to 0.4f, 1f to 0.18f).then(if (rtl) Modifier.fadeMaskHorizontal(0f to 1f, 0.45f to 1f, 1f to 0.5f) else Modifier.fadeMaskHorizontal(0f to 0.5f, 0.55f to 1f))) {
+            if (hero != null) Box(Modifier.fillMaxSize().fadeMask(listOf(0f to 0.7f, 0.14f to 1f, 0.5f to 0.92f, 0.8f to 0.4f, 1f to 0.18f), if (rtl) listOf(0f to 1f, 0.45f to 1f, 1f to 0.5f) else listOf(0f to 0.5f, 0.55f to 1f))) {
                 KenBurns(hero, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
             }
         }

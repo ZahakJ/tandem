@@ -1495,7 +1495,7 @@ private fun GridHeroBanner(items: List<GridItem>, modifier: Modifier) {
                     contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                 )
             } else if (hero != null) {
-                Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.6f to 0.9f, 1f to 0f).fadeMaskHorizontal(0f to 0.4f, 0.55f to 1f)) {
+                Box(Modifier.fillMaxSize().fadeMask(listOf(0f to 1f, 0.6f to 0.9f, 1f to 0f), listOf(0f to 0.4f, 0.55f to 1f))) {
                     KenBurns(hero, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
                 }
             } else {
@@ -1547,7 +1547,7 @@ private fun RowDetails(items: List<GridItem>, pip: Boolean, modifier: Modifier) 
                 // The hero strip: the item's wide art, faded into the wallpaper on every side (no band, no frame).
                 if (hero != null && wide) Box(
                     Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.42f)
-                        .fadeMask(0f to 0f, 0.3f to 1f, 0.7f to 1f, 1f to 0f).fadeMaskHorizontal(0f to 0f, 0.45f to 0.85f, 1f to 0.35f),
+                        .fadeMask(listOf(0f to 0f, 0.3f to 1f, 0.7f to 1f, 1f to 0f), listOf(0f to 0f, 0.45f to 0.85f, 1f to 0.35f)),
                 ) { KenBurns(hero, Modifier.fillMaxSize(), moving = kenBurns) }
                 Row(
                     Modifier.align(Alignment.CenterStart).fillMaxWidth(if (hero != null && wide) 0.7f else 1f)
