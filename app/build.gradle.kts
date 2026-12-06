@@ -202,7 +202,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     // A frame of a video as its picture (clips in the Gallery).
     implementation("io.coil-kt:coil-video:2.7.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // Video wallpapers and video snaps (muted, looping, hardware decoded).
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     // Optional: lets Tandem check whether an emulator is still running, so it can resume instead of restart.
