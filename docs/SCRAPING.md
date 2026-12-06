@@ -101,7 +101,9 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
 - **Region / Language**: which box art and description to prefer. ScreenScraper's description and genres come in the
   language picked here; with none picked, in the device's language (when the list has it); and then in English. A
   game with no text in any of them gets none from ScreenScraper, so the next source can fill it. Only ScreenScraper
-  has texts in several languages: LaunchBox and IGDB are in English.
+  has texts in several languages: LaunchBox and IGDB are in English. SteamGridDB marks each picture with the language
+  of its text: the pictures of the first language of that order come first (then the sharpest), and the others stay
+  as a last resort.
 - **Games**: all systems, one system or one folder.
 - **Video snaps** (off by default, about 3 MB a game): from ScreenScraper, plus Steam trailers for some PC games in
   LaunchBox.

@@ -729,9 +729,9 @@ class SteamGridDb(key: String) {
 
     /**
      * Box grids (square first, then the tall ones; the tall ones first for a system whose box is a tall case,
-     * [portrait]), heroes and logos for [id], the sharpest first ([ranked]).
+     * [portrait]), heroes and logos for [id], in the order of [langs] and then the sharpest first ([ranked]).
      */
-    fun candidates(id: Int, kind: MediaKind, portrait: Boolean = false): List<Candidate> {
+    fun candidates(id: Int, kind: MediaKind, langs: List<String>, portrait: Boolean = false): List<Candidate> {
         val square = "/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false"
         val tall = "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false"
         val paths = when (kind) {
@@ -743,24 +743,29 @@ class SteamGridDb(key: String) {
         return paths.flatMap { p ->
             ranked(kind, get(p).objects().mapNotNull { o ->
                 val url = o.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"))
-            })
+                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"), o.optString("language"))
+            }, langs)
         }.take(16).map { Candidate(kind, "SteamGridDB", it.url, it.thumb, "${it.width}×${it.height}") }
     }
 
-    /** One picture SteamGridDB lists, with the size it gives. */
-    data class Image(val url: String, val thumb: String, val width: Int, val height: Int)
+    /** One picture SteamGridDB lists, with the size and the language of its text it gives. */
+    data class Image(val url: String, val thumb: String, val width: Int, val height: Int, val language: String = "")
 
     companion object {
         fun supports(kind: MediaKind) = kind == MediaKind.Box || kind == MediaKind.Hero || kind == MediaKind.Logo
 
         /**
-         * [images] (in SteamGridDB's own order, its votes) with the bigger ones first: a 3840 x 1240 hero before a
-         * 1920 x 620 one, a 1024 grid before a 512. Sizes at or past what Tandem keeps of [kind] ([MediaKind.maxPx])
-         * count as the same, so among pictures that are all big enough the votes still decide.
+         * [images] (in SteamGridDB's own order, its votes) by the position of their language in [langs], then with the
+         * bigger ones first: a 3840 x 1240 hero before a 1920 x 620 one, a 1024 grid before a 512. Sizes at or past
+         * what Tandem keeps of [kind] ([MediaKind.maxPx]) count as the same, so among pictures that are all big enough
+         * the votes still decide. A language outside [langs], or none, comes last but is still offered: a picture in
+         * another language beats no picture.
          */
-        fun ranked(kind: MediaKind, images: List<Image>): List<Image> =
-            images.sortedByDescending { minOf(maxOf(it.width, it.height), kind.maxPx) }
+        fun ranked(kind: MediaKind, images: List<Image>, langs: List<String> = emptyList()): List<Image> =
+            images.sortedWith(
+                compareBy<Image> { langs.indexOf(it.language).takeIf { i -> i >= 0 } ?: langs.size }
+                    .thenByDescending { minOf(maxOf(it.width, it.height), kind.maxPx) },
+            )
     }
 }
 
