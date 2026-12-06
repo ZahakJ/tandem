@@ -66,7 +66,29 @@ object GameShot {
             val copy = File(shared, file.name).also { file.copyTo(it, overwrite = true) }
             val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.shots", copy)
             val clip = ClipData.newUri(ctx.contentResolver, file.name, uri)
-            ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+            // As the shell, marked for no popup: SystemUI's clipboard popup never draws over the game. The shell is
+            // given the picture first, so the apps it is pasted into can read it.
+            ctx.grantUriPermission(ShellCalls.SHELL, uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (!ShellCalls.setClipQuietly(clip)) quietly { ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip) }
         }.onFailure { android.util.Log.w("Tandem", "Couldn't copy the screenshot", it) }
     }
+
+    /**
+     * The fallback when the shell couldn't put the clip there: copies, then puts Android's own clipboard popup (a thumbnail with Share and Edit, Android 13) straight away: it
+     * lands on the top screen, over the game, and Tandem's capture notice on the bottom screen already says it was
+     * copied. The popup goes on "close system dialogs", which only the shell may send (Shizuku), as soon as it is up,
+     * so it shows for a blink at most. Without the shell the copy is made as it is.
+     */
+    private fun quietly(copy: () -> Unit) {
+        copy()
+        if (!Shell.ready()) return
+        Thread({
+            // SystemUI puts the popup up a moment after the copy; asked a few times so it goes as soon as it is there.
+            for (wait in longArrayOf(120, 200, 350, 600)) {
+                Thread.sleep(wait)
+                Shell.run("am", "broadcast", "-a", "android.intent.action.CLOSE_SYSTEM_DIALOGS")
+            }
+        }, "tandem-shot-clip").start()
+    }
+
 }

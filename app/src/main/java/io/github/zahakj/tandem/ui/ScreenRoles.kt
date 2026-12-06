@@ -122,9 +122,14 @@ object ScreenRoles {
         return BottomScreen.showOn(activity)
     }
 
-    /** Games open on the main display; the activity always lives there, so nothing special is needed. */
-    @Suppress("UNUSED_PARAMETER")
-    fun gameLaunchOptions(ctx: Context): Bundle? = null
+    /**
+     * Games open on the main display, said outright with two screens: without it Android starts a new task on the
+     * screen keys last went to, which is the bottom one just after the companion opened there (or after a touch on it).
+     */
+    fun gameLaunchOptions(ctx: Context): Bundle? =
+        if (io.github.zahakj.tandem.LaunchDisplay.dualScreen(ctx))
+            android.app.ActivityOptions.makeBasic().setLaunchDisplayId(android.view.Display.DEFAULT_DISPLAY).toBundle()
+        else null
 }
 
 /**

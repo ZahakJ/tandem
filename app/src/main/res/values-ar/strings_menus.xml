@@ -66,8 +66,8 @@
     <string name="menus_game_companion_help">ما تعرضه الشاشة السفلية بينما تُلعب هذه اللعبة على العلوية.</string>
     <string name="menus_game_companion_help_deck">ما تعرضه الشاشة السفلية بينما تُلعب هذه اللعبة على العلوية. «لوحة اللمس» لوحة مفاتيح ولوحة تتبّع للعبة.</string>
     <string name="menus_game_companion_system">اختيار المنصّة</string>
-    <string name="menus_game_art">خلفيات الشاشتين</string>
-    <string name="menus_game_art_help">كل صورها معروضة على الشاشتين العلوية والسفلية: ثبّت واحدة لكل شاشة، أو اتركهما على التلقائي.</string>
+    <string name="menus_game_art">الصور</string>
+    <string name="menus_game_art_help">صورها، والصورة التي تعرضها كل شاشة: اختر بنفسك أو دع Tandem يختار.</string>
     <string name="menus_game_scrape">اجلب صور هذه اللعبة</string>
     <string name="menus_game_unhide">أظهر هذه اللعبة</string>
     <string name="menus_game_hide">أخفِ هذه اللعبة</string>

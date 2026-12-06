@@ -93,8 +93,8 @@
     <!-- Under the choice the game's system would make itself. -->
     <string name="menus_game_companion_system">The system\'s choice</string>
     <!-- Opens the art picker: the picture behind the game on each screen. -->
-    <string name="menus_game_art">Screen backgrounds</string>
-    <string name="menus_game_art_help">Every picture it has, shown on the top and bottom screens: pin one to each, or leave them on Auto.</string>
+    <string name="menus_game_art">Art</string>
+    <string name="menus_game_art_help">Its art, and what each screen shows: pick it yourself, or let Tandem choose.</string>
     <string name="menus_game_scrape">Scrape this game</string>
     <string name="menus_game_unhide">Unhide this game</string>
     <string name="menus_game_hide">Hide this game</string>

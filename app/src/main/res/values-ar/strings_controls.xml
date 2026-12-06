@@ -76,6 +76,8 @@
     <string name="controls_command_screenshot_help">لقطة شاشة للعبة التي تعمل على الشاشة الأخرى، تُحفظ في ROMs/screenshots، كما يفعل زر «لقطة شاشة» في الرفيق. تعمل ما دام Tandem في المقدّمة.</string>
     <string name="controls_command_clip">مقطع</string>
     <string name="controls_command_clip_help">مقطع مدته 15 ثانية للعبة التي تعمل على الشاشة الأخرى، أو يوقف المقطع الجاري تسجيله، كما يفعل زر «مقطع» في الرفيق. يعمل ما دام Tandem في المقدّمة.</string>
+    <string name="controls_command_story">اقرأ الحكاية</string>
+    <string name="controls_command_story_help">حكاية اللعبة المحدّدة كاملةً لتقرأها على مهلك، أينما ظهر جزء منها فقط. ضغطة على العصا اليمنى ما لم تنقلها إلى زر آخر.</string>
     <string name="controls_command_home">Home في ذراع التحكّم</string>
     <string name="controls_command_home_help">زر Home (الدليل) في ذراع التحكّم داخل Tandem: الضغطة القصيرة Home، والمطوّلة تفعل ما يقوله «الضغط مطوّلًا على Home».</string>
 

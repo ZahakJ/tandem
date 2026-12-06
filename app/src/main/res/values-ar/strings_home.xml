@@ -126,7 +126,6 @@
     </plurals>
     <string name="home_entry_continue">تابِع · %1$s</string>
     <string name="home_entry_resume">استئناف · %1$s</string>
-    <string name="home_entry_collection">مجموعة</string>
     <string name="home_empty_hidden">كل الألعاب مخفية</string>
     <string name="home_empty_none">لا ألعاب بعد</string>
     <string name="home_empty_hidden_detail">الإعدادات › اللعب والنظام › الخصوصية والمخفي › إظهار الألعاب المخفية</string>
@@ -267,6 +266,8 @@
     <string name="home_spotlight_hint_menu">القائمة</string>
     <string name="home_spotlight_hint_less">أقل</string>
     <string name="home_spotlight_hint_more">المزيد</string>
+    <string name="home_story_read">تابع القراءة</string>
+    <string name="home_story_scroll">مرّر</string>
     <string name="home_spotlight_hint_groups">المجموعات</string>
     <string name="home_spotlight_settings">تحت الأضواء</string>
     <string name="home_spotlight_rail">سلسلة الأغلفة</string>
@@ -327,6 +328,11 @@
     <string name="home_now_paused_in">● متوقفة مؤقتًا في %1$s</string>
     <string name="home_now_more">أخرى</string>
     <string name="home_now_chip">● قيد اللعب الآن</string>
+    <!-- A game running now, the same on every home (ui/LiveGame.kt): the pulse's word, its card badge, and Y's second press. -->
+    <string name="home_live_now">قيد اللعب الآن</string>
+    <string name="home_live_badge">قيد اللعب</string>
+    <string name="home_live_badge_armed">نُغلقها؟</string>
+    <string name="home_live_close_armed">مرّة ثانية ونُغلقها</string>
     <string name="home_now_tap">المس للاستئناف</string>
     <plurals name="home_top_open">
         <item quantity="zero">▶ لا شيء مفتوح</item>

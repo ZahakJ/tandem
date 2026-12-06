@@ -61,8 +61,8 @@
     <string name="menus_game_companion_help">このゲームを上画面で遊んでいる間に、下画面に映すものです。</string>
     <string name="menus_game_companion_help_deck">このゲームを上画面で遊んでいる間に、下画面に映すものです。デッキはゲーム用のキーボードとトラックパッドです。</string>
     <string name="menus_game_companion_system">機種の標準</string>
-    <string name="menus_game_art">画面の背景</string>
-    <string name="menus_game_art_help">持っている画像を上画面と下画面で見比べて、それぞれに固定。おまかせのままでもOK。</string>
+    <string name="menus_game_art">アート</string>
+    <string name="menus_game_art_help">このゲームのアートと、それぞれの画面に出す一枚。自分で選ぶか、Tandemにおまかせ。</string>
     <string name="menus_game_scrape">このゲームの情報を取得</string>
     <string name="menus_game_unhide">このゲームを再表示</string>
     <string name="menus_game_hide">このゲームを非表示にする</string>

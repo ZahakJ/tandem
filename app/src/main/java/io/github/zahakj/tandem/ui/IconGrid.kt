@@ -2298,7 +2298,7 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
         runningOf(item.game?.takeIf { item.kind == TileKind.Game || item.kind == TileKind.Now })?.let { r -> add(closeGameAction(ctx, r) { IconGrid.closeMenu() }) }
         // A game's quick options: what people change most without opening the whole edit screen.
         item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> addAll(gameQuickActions(g, t)) }
-        if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Wand, Palette.Lavender) {
+        if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Pencil, Palette.Lavender) {
             IconGrid.closeMenu()
             TileEditor.open(t.key, t.folder)
         })
@@ -2318,7 +2318,7 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
 
 /**
  * A game tile's quick options on Y, between Play and Edit: favourite it, the emulator it plays in (only when there is
- * a choice), and the art picker (the pictures behind it on each screen). Everything else is in Edit.
+ * a choice), and its pictures (the one each screen shows). Everything else is in Edit.
  */
 private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget): List<MenuAction> = buildList {
     val meta = Store.get(g.key)
@@ -2326,8 +2326,8 @@ private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget)
         value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
     emulatorAction(g, quick = true)?.let(::add)
     val pins = listOfNotNull(meta.topArt, meta.bottomArt).size
-    add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Layers, Palette.Butter,
-        value = if (pins > 0) Tx.s(R.string.library_screenart_pinned) else null, help = Tx.s(R.string.menus_game_art_help)) {
+    add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Screens, Palette.Butter,
+        value = if (pins > 0) Tx.s(R.string.library_screenart_yours) else null, help = Tx.s(R.string.menus_game_art_help)) {
         IconGrid.closeMenu()
         ScreenArtUi.open(g, t)
     })
@@ -2441,7 +2441,7 @@ internal fun tileMenuSpec(t: TileMenuTarget, item: GridItem, catalog: GridCatalo
                 }
             })
         }
-        if (FolderLooks.designable(item)) add(MenuAction("design", Tx.s(R.string.grid_menu_design), Glyph.Wand, Palette.Lavender) {
+        if (FolderLooks.designable(item)) add(MenuAction("design", Tx.s(R.string.grid_menu_design), Glyph.Theme, Palette.Lavender) {
             IconGrid.closeMenu(); FolderDesign.open(t.key)
         })
         val fid = item.folderId?.takeIf { isFolder }

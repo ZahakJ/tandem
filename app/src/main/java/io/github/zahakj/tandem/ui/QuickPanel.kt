@@ -7,8 +7,6 @@ import android.media.AudioManager
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
-import android.os.Environment
-import android.os.StatFs
 import android.provider.Settings
 import android.text.format.Formatter
 import io.github.zahakj.tandem.DiscordPresence
@@ -148,11 +146,8 @@ object SystemControls {
         return level to (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL)
     }
 
-    /** Free and total bytes on the shared storage where the games live. */
-    fun storage(): Pair<Long, Long> = runCatching {
-        val fs = StatFs(Environment.getExternalStorageDirectory().path)
-        fs.availableBytes to fs.totalBytes
-    }.getOrDefault(0L to 0L)
+    /** Free and total bytes on the shared storage where the games live: the one figure System and the Monitor show too. */
+    fun storage(): Pair<Long, Long> = io.github.zahakj.tandem.StorageProbe.volume()
 
     fun open(ctx: Context, action: String) {
         val tries = listOf(Intent(action), Intent(Settings.ACTION_SETTINGS))

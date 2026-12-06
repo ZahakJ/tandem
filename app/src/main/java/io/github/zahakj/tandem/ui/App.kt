@@ -556,6 +556,8 @@ private fun Main(resumes: Int) {
                     ?: run { Sounds.error(); Toasts.show(Tx.s(R.string.home_favourite_needs_game)) }
                 Button.Screenshot -> Capture.screenshot()
                 Button.Clip -> Capture.clip()
+                // The highlighted game's whole story, wherever it shows clipped (StoryBox.kt).
+                Button.Story -> StoryReader.openSelected()
             }
         }
     }
@@ -658,6 +660,8 @@ private fun Main(resumes: Int) {
         EmulatorPickerOverlay()
         ScrapeHost()
         HomeHost()
+        // A game's whole story (the Read button, or a tap on a clipped story): over every screen and popup above.
+        StoryReaderHost()
         // The welcome and the artwork setup can ask questions and take typed keys, so the confirm popup and the
         // keyboard are drawn above them.
         WelcomeOverlay()
@@ -674,6 +678,8 @@ private fun Main(resumes: Int) {
         PlazaArrivals()
         // Settings › Tandem Monitor › Pick a button…: waits for the next key (MonitorSettingsRows.kt).
         MonitorKeyPickOverlay()
+        // Settings › While playing › Companion apps (CompanionAppsSettings.kt).
+        CompanionAppsPickOverlay()
         ConfirmOverlay()
         TextEntryOverlay()
         // Over everything that can ask for it, the keyboard too.

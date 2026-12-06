@@ -181,7 +181,6 @@
     <string name="grid_design_no_colour">这张图里没有明显的颜色</string>
     <string name="grid_design_picture_failed">这张图片用不了</string>
     <string name="grid_design_picture_saved">已保存到 ROMs/tandem/art/folders</string>
-    <string name="grid_design_other_screen">另一屏</string>
 
     <string name="grid_form_title_new">新建智能文件夹</string>
     <string name="grid_form_title_convert">变成智能文件夹</string>

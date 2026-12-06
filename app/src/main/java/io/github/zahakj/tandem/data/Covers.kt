@@ -114,7 +114,7 @@ object Covers {
         if (ScrapeSource.SteamGridDb in cfg.active) {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
-                sg.gameId(game)?.let { id -> sg.candidates(id, MediaKind.Box, cfg.languageChain).firstNotNullOfOrNull { CoverUrl.safe(it.url) } }?.let { return it }
+                sg.gameId(game)?.let { id -> sg.candidates(id, MediaKind.Box).firstNotNullOfOrNull { CoverUrl.safe(it.url) } }?.let { return it }
             } catch (e: SourceDown) {
                 // A key SteamGridDB refuses: a miss, asked again with the other misses.
             } catch (e: IOException) { trouble = e }

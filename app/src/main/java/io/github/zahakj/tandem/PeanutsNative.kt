@@ -181,6 +181,23 @@ object PeanutsNative {
         }
     }
 
+    /**
+     * Reads Peanuts' library now, blocking (off the main thread): a game started in the first seconds after Tandem's
+     * process started (an update, a restart) found the library unread and was told Peanuts wasn't installed.
+     */
+    fun refreshNow() {
+        if (libraries.isNotEmpty() || !Shell.ready()) return
+        val read = HashMap<String, Map<String, Entry>>()
+        for (pkg in PACKAGES.filter { Emulators.installed.isEmpty() || Emulators.isInstalled(it) }) {
+            Shell.run("am", "start", "-n", ctl(pkg), "-e", "cmd", "list")
+            Thread.sleep(1500)
+            Shell.run("cat", libraryFile(pkg))?.let(::parseLibrary)?.takeIf { it.isNotEmpty() }?.let { read[pkg] = it }
+        }
+        readAt = android.os.SystemClock.elapsedRealtime()
+        // The caller reads it at once (Compose's state may be written from any thread).
+        if (read.isNotEmpty()) libraries = libraries + read
+    }
+
     /** Starts building [game] in Peanuts (5 to 40 minutes on the Thor); it shows its progress in its own app. */
     fun build(ctx: Context, game: Game) {
         val pkg = appFor(game) ?: return

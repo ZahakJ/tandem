@@ -38,7 +38,7 @@
     <string name="library_settings_systems_title">Systems &amp; launching</string>
     <string name="library_settings_systems">Systems and emulators</string>
     <plurals name="library_settings_systems_value">
-        <item quantity="one">%1$d systems</item>
+        <item quantity="one">%1$d system</item>
         <item quantity="other">%1$d systems</item>
     </plurals>
     <string name="library_settings_systems_help">Turn systems on or off, pick each system\'s emulator and which screen its games start on, and add extra folders.</string>
@@ -88,7 +88,7 @@
     <string name="library_system_no_store">Couldn\'t open a store for %1$s</string>
     <string name="library_system_start_on">Start games on</string>
     <string name="library_system_start_single">Single screen mode is on, so games stay on top for now</string>
-    <string name="library_system_start_note">A game\'s own Start on (Y › More) wins</string>
+    <string name="library_system_start_note">A game\'s own Start on (Y › Edit game) wins</string>
     <string name="library_system_bottom">Bottom screen while playing</string>
     <string name="library_system_bottom_note">For this system\'s games; a game can still have its own</string>
     <string name="library_system_folders">Folders</string>
@@ -177,7 +177,7 @@
     <string name="library_folders_copy_one">The game here is already in %1$s: the same file, so it\'s listed once, from there. Nothing is lost; take the copy out of one of the folders if you like.</string>
     <!-- %1$d is how many games, %2$s where they are listed from. -->
     <plurals name="library_folders_copy_many">
-        <item quantity="one">The %1$d games here are already in %2$s: the same files, so each is listed once, from there. Nothing is lost; take the copies out of one of the folders if you like.</item>
+        <item quantity="one">The %1$d game here is already in %2$s: the same file, so it\'s listed once, from there. Nothing is lost; take the copy out of one of the folders if you like.</item>
         <item quantity="other">The %1$d games here are already in %2$s: the same files, so each is listed once, from there. Nothing is lost; take the copies out of one of the folders if you like.</item>
     </plurals>
     <string name="library_folders_none_here">No games found here yet. Games are found in folders named for their system (3DS, GBA, PS2…), and files only one system plays (.3ds, .nsp, .gba…) are found anywhere.</string>
@@ -245,9 +245,9 @@
     <string name="library_art_locked">%1$s · your pick is locked</string>
     <string name="library_art_saving">Saving…</string>
     <string name="library_art_from_device">From this device</string>
-    <string name="library_art_automatic">Back to automatic</string>
+    <string name="library_art_automatic">Let Tandem choose</string>
     <!-- %1$s is a kind of art. -->
-    <string name="library_art_automatic_again">%1$s is automatic again</string>
+    <string name="library_art_automatic_again">%1$s: Tandem\'s pick again</string>
     <string name="library_art_updated">%1$s updated ✨</string>
     <string name="library_art_download_failed">Couldn\'t download that one, try another</string>
     <string name="library_art_looking">Looking through every source…</string>
@@ -264,7 +264,7 @@
     <!-- Clear downloaded media. %1$d is how many files, %2$s their size in MB ("12.4"). -->
     <string name="library_clear_title">Clear downloaded media?</string>
     <plurals name="library_clear_text">
-        <item quantity="one">This deletes the %1$d pictures and clips Tandem downloaded (%2$s MB). Art you picked by hand and art from other apps stays.</item>
+        <item quantity="one">This deletes the %1$d picture or clip Tandem downloaded (%2$s MB). Art you picked by hand and art from other apps stays.</item>
         <item quantity="other">This deletes the %1$d pictures and clips Tandem downloaded (%2$s MB). Art you picked by hand and art from other apps stays.</item>
     </plurals>
     <string name="library_clear_keep">Keep them</string>
@@ -533,7 +533,7 @@
     <string name="library_hidden_back_home">Back on your home grid</string>
     <string name="library_hidden_back_library">Back in your library</string>
     <plurals name="library_clear_done">
-        <item quantity="one">Cleared %1$d files, %2$s MB freed</item>
+        <item quantity="one">Cleared %1$d file, %2$s MB freed</item>
         <item quantity="other">Cleared %1$d files, %2$s MB freed</item>
     </plurals>
 
@@ -625,7 +625,7 @@
     <string name="library_gedit_organize">Organize</string>
     <string name="library_gedit_danger">Reset &amp; delete</string>
     <!-- One line under each section's name. -->
-    <string name="library_gedit_art_blurb">Its pictures, what shows on each screen, and where to get more</string>
+    <string name="library_gedit_art_blurb">Its art, and what each screen shows</string>
     <string name="library_gedit_details_blurb">A changes a field · X locks it, so scrapes keep your words</string>
     <string name="library_gedit_play_blurb">What it starts in, and where it shows while you play</string>
     <string name="library_gedit_organize_blurb">Where it shows, and how it counts</string>
@@ -671,7 +671,7 @@
     <!-- Toast with Undo. %1$s: the kind, like "Hero". -->
     <string name="library_gedit_removed">Removed: %1$s</string>
     <string name="library_gedit_logo_fit">Logo size and place</string>
-    <string name="library_gedit_logo_fit_sub">Over the hero on the other screen</string>
+    <string name="library_gedit_logo_fit_sub">Over the picture on the bottom screen</string>
     <string name="library_gedit_logo_size">Size</string>
     <string name="library_gedit_logo_place">Place</string>
     <string name="library_gedit_logo_sideways">Nudge sideways</string>
@@ -713,7 +713,7 @@
     <!-- %1$s: a source, like "SteamGridDB". -->
     <string name="library_gedit_find_setup">Set up %1$s</string>
 
-    <!-- The art picker (Art › Screen backgrounds): every picture the game has, pinned to the top or bottom screen. -->
+    <!-- The pictures on the screens (Edit game › Art): every picture the game has, and the one each screen shows. -->
     <string name="library_art_kind_hero">Hero</string>
     <string name="library_art_kind_banner">Banner</string>
     <string name="library_art_kind_fanart">Fan art</string>
@@ -728,25 +728,15 @@
     <string name="library_art_origin_yours">Your file</string>
     <string name="library_art_origin_download">Downloaded</string>
     <string name="library_art_origin_folder">Art folder</string>
-    <string name="library_screenart_title">Screen backgrounds</string>
-    <!-- %1$s and %2$s: "Auto" or "Pinned". -->
-    <string name="library_screenart_row_sub">Top: %1$s · Bottom: %2$s. See every picture on each screen</string>
-    <!-- A chip: the screen chooses its picture itself. -->
-    <string name="library_screenart_auto">Auto</string>
-    <!-- A chip: the player chose this screen's picture. -->
-    <string name="library_screenart_pinned">Pinned</string>
     <!-- A chip: the screen shows the highlighted picture, not chosen yet. -->
     <string name="library_screenart_preview">Preview</string>
     <string name="library_screenart_top">Top screen</string>
     <string name="library_screenart_bottom">Bottom screen</string>
-    <string name="library_screenart_both">Both screens</string>
-    <string name="library_screenart_auto_top">Auto on top</string>
-    <string name="library_screenart_auto_bottom">Auto on bottom</string>
     <!-- %1$d: how many pictures. -->
-    <string name="library_screenart_all">All pictures (%1$d)</string>
-    <string name="library_screenart_all_loading">All pictures</string>
-    <string name="library_screenart_none">No pictures yet. Find art, or add one from a file.</string>
-    <string name="library_screenart_more">Get more pictures</string>
+    <string name="library_screenart_all">All art (%1$d)</string>
+    <string name="library_screenart_all_loading">All art</string>
+    <string name="library_screenart_none">No art yet. Find art, or add some from a file.</string>
+    <string name="library_screenart_more">Get more art</string>
     <!-- %1$s: a folder path. -->
     <string name="library_screenart_folder_note">Tandem also shows pictures you put in %1$s</string>
     <string name="library_screenart_search">Choose from the sources</string>
@@ -755,18 +745,23 @@
     <string name="library_screenart_search_none">No online source is set up yet</string>
     <string name="library_screenart_sgdb_sub">With your free key: big heroes, logos and tall Switch covers</string>
     <string name="library_screenart_file">Add from a file</string>
-    <string name="library_screenart_file_sub">A picture on the handheld; you choose its screen next</string>
-    <!-- Tiny tags on a picture's thumbnail. -->
-    <string name="library_screenart_tag_top">Top</string>
-    <string name="library_screenart_tag_bottom">Bottom</string>
-    <string name="library_screenart_tag_auto">Auto</string>
-    <string name="library_screenart_use_title">Use this picture</string>
-    <string name="library_screenart_use_top">On the top screen</string>
-    <string name="library_screenart_use_bottom">On the bottom screen</string>
-    <string name="library_screenart_use_both">On both screens</string>
+    <string name="library_screenart_file_sub">A picture on the handheld, shown on this screen</string>
     <string name="library_screenart_small">Too small to fill the bottom screen: it shows whole and smaller, over a blur of itself</string>
-    <!-- %1$s: "Top screen", "Bottom screen" or "Both screens". -->
-    <string name="library_screenart_pinned_toast">Pinned: %1$s</string>
-    <!-- %1$s: "Top screen" or "Bottom screen". -->
-    <string name="library_screenart_auto_toast">%1$s: back to Auto</string>
+    <!-- The Art section's headings: the two screens with the picture each shows, then the game's pictures. -->
+    <string name="library_gedit_on_screens">On the screens</string>
+    <string name="library_gedit_its_pictures">Its art</string>
+    <!-- On a picture's page: the screen it shows on now. -->
+    <string name="library_gedit_on_top">On the top screen now</string>
+    <string name="library_gedit_on_bottom">On the bottom screen now</string>
+    <string name="library_gedit_on_both">On both screens now</string>
+    <!-- Who chose what a screen shows, on a chip with Pip (Tandem) or a pin (you). -->
+    <string name="library_screenart_tandem">Tandem\'s pick</string>
+    <string name="library_screenart_yours">Your pick</string>
+    <string name="library_screenart_let_tandem">Let Tandem choose</string>
+    <!-- Under Let Tandem choose: Tandem picks the sharpest picture that fits the screen. -->
+    <string name="library_screenart_let_tandem_sub">The sharpest fit</string>
+    <string name="library_screenart_use_here">Show it here</string>
+    <!-- Toasts with Undo. %1$s: "Top screen" or "Bottom screen"; %2$s: a kind of picture, like "Hero". -->
+    <string name="library_screenart_used_toast">%1$s: %2$s, your pick</string>
+    <string name="library_screenart_tandem_toast">%1$s: Tandem\'s pick again</string>
 </resources>

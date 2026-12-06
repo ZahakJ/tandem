@@ -174,6 +174,16 @@ class SysMathTest {
         assertEquals(35f, PeanutsFrames.real(f, 35f)!!, 0.001f)
     }
 
+    @Test fun peanutsGpuAndCpuTimes() {
+        // A push from a Peanuts+ that says its GPU and CPU time a frame (plus157+): kept; nonsense is not.
+        val f = PeanutsFrames.parse("""{"schema":2,"written":1000,"game_fps":30,"gpu_ms":18.6,"cpu_ms":12.9}""")!!
+        assertEquals(18.6f, f.gpuMs!!, 0.001f)
+        assertEquals(12.9f, f.cpuMs!!, 0.001f)
+        val old = PeanutsFrames.parse("""{"schema":2,"written":1000,"game_fps":30,"gpu_ms":-1}""")!!
+        assertNull(old.gpuMs)
+        assertNull(old.cpuMs)
+    }
+
     @Test fun peanutsFrameGenerationIsNeverCountedAsReal() {
         // plus105, frame generation on: 30 real frames, 30 made up, 60 shown.
         val f = PeanutsFrames.parse("""{"schema":2,"written":1000,"game_fps":30,"display_fps":60,"generated_fps":30,"target_fps":30}""")!!

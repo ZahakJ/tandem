@@ -183,4 +183,27 @@
     <string name="whatsnew_0130_calm_title">更淡定的监控</string>
     <string name="whatsnew_0130_calm_body">目标就是游戏自己的节奏：60 帧的游戏掉到 25，就显示“25 / 60，掉帧”。Pip 很少换表情，只有原因持续存在才会变：心情要保持 4 秒才算数，表情至少停留 9 秒。帧率小标签现在就在下屏自己的顶栏里，紧挨着电池，不再浮在一个窗口上。</string>
     <string name="whatsnew_0130_calm_short">淡定监控</string>
+    <!-- 0.14 -->
+    <string name="whatsnew_0140_tagline">游戏身边，一应俱全</string>
+    <string name="whatsnew_0140_companion_title">游戏助手，焕然一新</string>
+    <string name="whatsnew_0140_companion_body">玩游戏时，下屏有两个标签页：游戏和游戏助手。游戏助手里有监控、截图和笔记、你常用的几个应用，顶部还有“关闭游戏”，Pip 也在一旁陪你玩。</string>
+    <string name="whatsnew_0140_companion_short">游戏助手</string>
+    <string name="whatsnew_0140_middle_title">一个按键，真实帧率</string>
+    <string name="whatsnew_0140_middle_body">按一下中间键，在游戏的下屏和游戏助手之间切换；长按则让屏幕变暗。监控现在能测所有模拟器，GameNative 也不例外，同一帧显示两次只算一次。</string>
+    <string name="whatsnew_0140_middle_short">中间键</string>
+    <string name="whatsnew_0140_handbook_title">玩家手册</string>
+    <string name="whatsnew_0140_handbook_body">整本指南就在掌机上，用手柄翻阅，无需联网。它就在程序坞里；在任意设置上按 Y（了解更多），直接翻到这项设置所在的那一行。</string>
+    <string name="whatsnew_0140_handbook_short">玩家手册</string>
+    <string name="whatsnew_0140_console_title">回来还在原处</string>
+    <string name="whatsnew_0140_console_body">游戏还开着时回到 Tandem，主机风会直接停在它身上：“正在游玩”和计时实时跳动，A 继续、Y 关闭游戏就在大图里。</string>
+    <string name="whatsnew_0140_console_short">仍在运行</string>
+    <string name="whatsnew_0140_story_title">简介自己会滚动</string>
+    <string name="whatsnew_0140_story_body">在游戏上停一会儿，长简介会慢慢滚到结尾再回来。“阅读全文”小标签提示还有下文，按 R3 就能读完整篇，所有布局都适用。</string>
+    <string name="whatsnew_0140_story_short">长简介</string>
+    <string name="whatsnew_0140_art_title">图片，集中一处</string>
+    <string name="whatsnew_0140_art_body">“编辑游戏 › 图片”把游戏的所有图片和两块屏幕放在了一起。每块屏幕自己挑，或者交给 Tandem 来选，各处立即生效。</string>
+    <string name="whatsnew_0140_art_short">图片</string>
+    <string name="whatsnew_0140_ps4_title">你好，PS4</string>
+    <string name="whatsnew_0140_ps4_body">新增 PS4 平台，支持 Bachata S4，以及 Bloodborne 和 Gravity Rush 2 的移植版：每款游戏一个小小的快捷方式文件，资料来自 ScreenScraper。</string>
+    <string name="whatsnew_0140_ps4_short">PS4</string>
 </resources>

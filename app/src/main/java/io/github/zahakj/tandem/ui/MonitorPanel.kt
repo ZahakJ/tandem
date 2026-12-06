@@ -336,7 +336,7 @@ private fun gpuCard(snap: Snapshot): CardData {
         if ((snap.gpuThermal ?: 0) > 0) add(Tx.s(R.string.monitor_gpu_capped) to Palette.Peach)
         snap.gpuMhz?.let { mhz -> add((snap.gpuMaxMhz?.let { Tx.s(R.string.monitor_mhz_of, mhz, it) } ?: Tx.s(R.string.monitor_mhz, mhz)) to Palette.Muted) }
     }
-    return CardData(Tx.s(R.string.monitor_gpu), Palette.Lavender, busy?.let { Tx.s(R.string.common_percent, it) }, fullness((busy ?: 0) / 100f, Palette.Text), lines)
+    return CardData(Tx.s(R.string.monitor_gpu), Palette.Lavender, busy?.let { Tx.s(R.string.common_percent, it) } ?: snap.peanuts?.gpuMs?.let { Tx.s(R.string.monitor_ms, String.format(Locale.ROOT, "%.1f", it)) }, fullness((busy ?: 0) / 100f, Palette.Text), lines)
 }
 
 private fun cpuCard(snap: Snapshot): CardData {
@@ -406,9 +406,12 @@ private fun Footer(snap: Snapshot, s: MonitorSettings, lastPress: String?, onMin
         Column(Modifier.weight(1f)) {
             val who = snap.pkg
             if (who != null) Small(Tx.s(R.string.monitor_timing, who))
-            if (!snap.access) Small(Tx.s(R.string.monitor_no_shizuku), Palette.Butter)
+            if (!snap.access) Small(Tx.s(if (snap.peanuts != null) R.string.monitor_no_shell_game else R.string.monitor_no_shizuku), Palette.Butter)
             if (s.debug) {
-                Small(Tx.s(R.string.monitor_cost, snap.selfPct?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "…", snap.shellPct?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "…"))
+                fun pct(v: Float?) = v?.let { String.format(Locale.ROOT, "%.2f", it) } ?: "…"
+                // In System's Monitor tab Tandem's own process does the sampling, so its figure is all of Tandem, this screen's
+                // drawing included: the sampling is shown on its own.
+                Small(Tx.s(if (snap.inApp) R.string.monitor_cost_in_app else R.string.monitor_cost, pct(snap.samplerPct), pct(snap.selfPct), pct(snap.shellPct)))
                 lastPress?.let { Small(Tx.s(R.string.monitor_last_press, it)) }
             }
         }

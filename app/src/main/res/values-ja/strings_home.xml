@@ -95,7 +95,6 @@
     </plurals>
     <string name="home_entry_continue">つづきから · %1$s</string>
     <string name="home_entry_resume">再開 · %1$s</string>
-    <string name="home_entry_collection">コレクション</string>
     <string name="home_empty_hidden">ゲームはすべて非表示です</string>
     <string name="home_empty_none">ゲームはまだありません</string>
     <string name="home_empty_hidden_detail">設定 › プレイとシステム › プライバシーと非表示 › 非表示のゲームを表示</string>
@@ -211,6 +210,8 @@
     <string name="home_spotlight_hint_menu">メニュー</string>
     <string name="home_spotlight_hint_less">たたむ</string>
     <string name="home_spotlight_hint_more">続きを読む</string>
+    <string name="home_story_read">続きを読む</string>
+    <string name="home_story_scroll">スクロール</string>
     <string name="home_spotlight_hint_groups">グループ</string>
     <string name="home_spotlight_settings">スポットライト</string>
     <string name="home_spotlight_rail">スポットライトの列</string>
@@ -261,6 +262,11 @@
     <string name="home_now_paused_in">● %1$sで一時停止中</string>
     <string name="home_now_more">ほか</string>
     <string name="home_now_chip">● プレイ中</string>
+    <!-- A game running now, the same on every home (ui/LiveGame.kt): the pulse's word, its card badge, and Y's second press. -->
+    <string name="home_live_now">いまプレイ中</string>
+    <string name="home_live_badge">プレイ中</string>
+    <string name="home_live_badge_armed">終了する？</string>
+    <string name="home_live_close_armed">もう一度で終了</string>
     <string name="home_now_tap">タップで再開</string>
     <plurals name="home_top_open">
         <item quantity="other">▶ %1$d本起動中</item>

@@ -27,6 +27,49 @@ enum class Pad { Up, Down, Left, Right, A, B, X, Y, L1, R1, Start;
             KeyEvent.KEYCODE_BUTTON_START -> Start
             else -> null
         }
+
+        /** The key that stands for [p] (a press made from a hat or the stick). */
+        fun keyCode(p: Pad): Int = when (p) {
+            Up -> KeyEvent.KEYCODE_DPAD_UP
+            Down -> KeyEvent.KEYCODE_DPAD_DOWN
+            Left -> KeyEvent.KEYCODE_DPAD_LEFT
+            Right -> KeyEvent.KEYCODE_DPAD_RIGHT
+            A -> KeyEvent.KEYCODE_BUTTON_A
+            B -> KeyEvent.KEYCODE_BUTTON_B
+            X -> KeyEvent.KEYCODE_BUTTON_X
+            Y -> KeyEvent.KEYCODE_BUTTON_Y
+            L1 -> KeyEvent.KEYCODE_BUTTON_L1
+            R1 -> KeyEvent.KEYCODE_BUTTON_R1
+            Start -> KeyEvent.KEYCODE_BUTTON_START
+        }
+    }
+}
+
+/**
+ * The D-pad when it comes as a hat (an Xbox-style pad, AXIS_HAT_X / Y) and the left stick, as D-pad presses: a press
+ * when one is pushed past [on] in a direction it wasn't already, nothing more until it comes back under [off] (so one
+ * push is one step, and a stick resting near the middle never jitters). Plain, tested in HubNavTest.
+ */
+class StickPad(private val on: Float = 0.5f, private val off: Float = 0.3f) {
+    private var hat: Pad? = null
+    private var stick: Pad? = null
+
+    /** The presses a motion with these axes makes. */
+    fun feed(hatX: Float, hatY: Float, x: Float, y: Float): List<Pad> {
+        val out = ArrayList<Pad>(2)
+        dir(hatX, hatY, hat).let { (now, pressed) -> hat = now; pressed?.let(out::add) }
+        dir(x, y, stick).let { (now, pressed) -> stick = now; pressed?.let(out::add) }
+        return out
+    }
+
+    private fun dir(x: Float, y: Float, was: Pad?): Pair<Pad?, Pad?> {
+        val ax = kotlin.math.abs(x)
+        val ay = kotlin.math.abs(y)
+        val strong = maxOf(ax, ay)
+        if (strong < off) return null to null
+        if (strong < on) return was to null
+        val now = if (ax >= ay) (if (x > 0) Pad.Right else Pad.Left) else (if (y > 0) Pad.Down else Pad.Up)
+        return now to now.takeIf { it != was }
     }
 }
 

@@ -184,4 +184,27 @@
     <string name="whatsnew_0130_calm_title">Un moniteur plus zen</string>
     <string name="whatsnew_0130_calm_body">La cible, c’est le rythme du jeu lui-même : un jeu à 60 fps qui tombe à 25 affiche 25 sur 60, en retard. Pip change rarement de tête, et seulement pour une raison qui dure : une humeur doit tenir 4 secondes, une tête reste au moins 9 secondes. La pastille fps est maintenant dans la barre du haut de l’écran du bas, à côté de la batterie, et non plus dans une fenêtre par-dessus.</string>
     <string name="whatsnew_0130_calm_short">Moniteur zen</string>
+    <!-- 0.14 -->
+    <string name="whatsnew_0140_tagline">Tout ce qu’il faut à côté du jeu</string>
+    <string name="whatsnew_0140_companion_title">L’Acolyte, tout neuf</string>
+    <string name="whatsnew_0140_companion_body">Deux onglets sur l’écran du bas pendant la partie : Jeu et Acolyte. L’Acolyte réunit le moniteur, tes captures et tes notes, une rangée de tes quelques applis et Fermer le jeu dans son en-tête, avec Pip qui joue le jeu.</string>
+    <string name="whatsnew_0140_companion_short">Acolyte</string>
+    <string name="whatsnew_0140_middle_title">Un bouton, des fps honnêtes</string>
+    <string name="whatsnew_0140_middle_body">Un appui sur le bouton central passe de l’écran du bas du jeu à l’Acolyte ; un maintien assombrit l’écran. Le moniteur mesure maintenant tous les émulateurs, GameNative compris, et une image affichée deux fois ne compte qu’une fois.</string>
+    <string name="whatsnew_0140_middle_short">Bouton central</string>
+    <string name="whatsnew_0140_handbook_title">Le Guide, dans la poche</string>
+    <string name="whatsnew_0140_handbook_body">Tout le guide sur la console, à lire à la manette, sans internet. Il t’attend dans le dock, et Y sur n’importe quel paramètre (En savoir plus) l’ouvre pile sur sa ligne.</string>
+    <string name="whatsnew_0140_handbook_short">Guide</string>
+    <string name="whatsnew_0140_console_title">Là où tu l’as laissé</string>
+    <string name="whatsnew_0140_console_body">Reviens dans Tandem avec un jeu encore lancé : Console tombe pile dessus, en direct. En pleine partie, le temps qui défile, et A Reprendre et Y Fermer le jeu juste là, en grand.</string>
+    <string name="whatsnew_0140_console_short">Encore lancé</string>
+    <string name="whatsnew_0140_story_title">Des histoires qui défilent</string>
+    <string name="whatsnew_0140_story_body">Pose-toi sur un jeu et une longue histoire défile doucement jusqu’au bout, puis revient. Une pastille Lire la suite te dit qu’il y en a plus, et R3 la lit en entier, dans toutes les dispositions.</string>
+    <string name="whatsnew_0140_story_short">Longues histoires</string>
+    <string name="whatsnew_0140_art_title">Tous ses visuels au même endroit</string>
+    <string name="whatsnew_0140_art_body">Modifier le jeu › Visuels réunit les images d’un jeu et ses deux écrans. Choisis-en une par écran, ou laisse Tandem choisir : elle s’affiche partout aussitôt.</string>
+    <string name="whatsnew_0140_art_short">Visuels</string>
+    <string name="whatsnew_0140_ps4_title">Bienvenue, la PS4</string>
+    <string name="whatsnew_0140_ps4_body">Un nouveau système PS4 pour Bachata S4 et les portages de Bloodborne et Gravity Rush 2 : un petit fichier raccourci par jeu, et ses infos depuis ScreenScraper.</string>
+    <string name="whatsnew_0140_ps4_short">PS4</string>
 </resources>

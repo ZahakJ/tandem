@@ -21,7 +21,7 @@
     <string name="monitor_fg_graph">表示フレーム（生成分も含む）</string>
 
     <string name="monitor_verdict">診断</string>
-    <string name="monitor_v_no_access">Shizuku がオフなので、フレームを計れません</string>
+    <string name="monitor_v_no_access">このアプリのフレームを計れません：Shizuku を起動するか、Tandem に root を許可してください</string>
     <string name="monitor_v_waiting">フレームを計測中…</string>
     <string name="monitor_v_paused">新しいフレームなし：ポーズ中か、止まった画面</string>
     <string name="monitor_v_thermal">熱で性能が落ちています</string>
@@ -67,8 +67,11 @@
     <string name="monitor_pressure">メモリ待ち %1$d%%</string>
 
     <string name="monitor_timing">計測中：%1$s</string>
-    <string name="monitor_no_shizuku">フレーム、GPU、CPU には Shizuku が必要です。温度、電力、メモリはなくても表示されます。</string>
-    <string name="monitor_cost">モニター自身の負荷：Tandem %1$s%%、シェル %2$s%%（1コアあたり）</string>
+    <string name="monitor_no_shizuku">フレーム、GPU、CPU には Shizuku か root が必要です。温度、電力、メモリはなくても表示されます。</string>
+    <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
+    <string name="monitor_no_shell_game">フレームはゲーム本体から届いています。GPU と CPU の負荷には Shizuku か root が必要です。</string>
+    <string name="monitor_cost">モニター自身の負荷：計測 %1$s%%、描画込みのモニター %2$s%%、シェル %3$s%%（1コアあたり）</string>
+    <string name="monitor_cost_in_app">モニター自身の負荷：計測 %1$s%%、この画面込みの Tandem %2$s%%、シェル %3$s%%（1コアあたり）</string>
     <string name="monitor_last_press">中央ボタンの最後の入力：%1$s</string>
     <string name="monitor_mini">ミニ</string>
     <string name="monitor_close">閉じる</string>
@@ -93,7 +96,7 @@
     <string name="monitor_middle_ayn">AYN のパネル</string>
     <string name="monitor_middle_split">押す：Tandem、長押し：AYN</string>
     <string name="monitor_size">プレイ中のフレームレート</string>
-    <string name="monitor_size_help">ゲーム中、下の画面のバッテリーの横（またはゲームのタグの並び）にフレームレートを出します。タップでモニター全体が開きます。</string>
+    <string name="monitor_size_help">ゲーム中、下の画面のプレイ時間の横にフレームレートのタグを出します。タップでモニター全体が開きます。</string>
     <string name="monitor_show_graph">フレーム時間のグラフ</string>
     <string name="monitor_show_gpu">GPU カード</string>
     <string name="monitor_show_cpu">CPU カード</string>
@@ -130,6 +133,7 @@
     <string name="monitor_hub_run">今回のプレイ</string>
     <string name="monitor_hub_storage">空き容量</string>
     <string name="monitor_hub_uptime">起動から</string>
+    <string name="monitor_hub_days_hours">%1$d日%2$d時間</string>
     <string name="monitor_hub_no_game">ゲームを始めるとフレームがここに出ます</string>
     <string name="monitor_hub_top">上</string>
     <string name="monitor_hub_bottom">下</string>
@@ -193,4 +197,7 @@
     <string name="monitor_pick_detail">次に押したボタンで Tandem モニターが開くようになります。ゲームで使わないボタンを選ぶか、あとで「2回押す」か「長押し」にすれば、普通に押した分はゲームに届きます。</string>
     <string name="monitor_pick_cancel">キャンセル</string>
     <string name="monitor_pick_done">%1$s でモニターが開くようになりました</string>
+    <string name="monitor_opens_middle">中央ボタンで開くもの</string>
+    <string name="monitor_opens_key">ボタンで開くもの</string>
+    <string name="monitor_opens_help">プレイ中にボタンを押すと、下画面におともが出ます。Pip、ツール、あなたのアプリ。モニターはその中から一歩で。「モニター」を選ぶと、最初からモニターを開きます。ゲーム外ではいつもモニターです。</string>
 </resources>

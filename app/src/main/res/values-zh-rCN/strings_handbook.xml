@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="handbook_title">玩家手册</string>
+    <string name="handbook_blurb">Tandem 的完整指南，随手就能翻</string>
+    <plurals name="handbook_pages">
+        <item quantity="other">%1$d 页</item>
+    </plurals>
+    <string name="handbook_search">搜索手册</string>
+    <string name="handbook_search_none">还没有关于“%1$s”的内容，换个词试试。</string>
+    <plurals name="handbook_hits">
+        <item quantity="other">%1$d 处</item>
+    </plurals>
+    <string name="handbook_continue">从上次读到的地方继续</string>
+    <plurals name="handbook_minutes">
+        <item quantity="other">约 %1$d 分钟读完</item>
+    </plurals>
+    <string name="handbook_section_start">上手</string>
+    <string name="handbook_section_playing">游玩</string>
+    <string name="handbook_section_yours">随心定制</string>
+    <string name="handbook_section_library">游戏库</string>
+    <string name="handbook_section_device">设备</string>
+    <string name="handbook_section_more">更多</string>
+    <string name="handbook_note">说明</string>
+    <string name="handbook_tip">小贴士</string>
+    <string name="handbook_important">重要</string>
+    <string name="handbook_warning">注意</string>
+    <string name="handbook_caution">当心</string>
+    <string name="handbook_read">阅读</string>
+    <string name="handbook_search_hint">搜索</string>
+    <string name="handbook_search_type">输入</string>
+    <string name="handbook_scroll">滚动</string>
+    <string name="handbook_pick">选链接</string>
+    <string name="handbook_follow">前往</string>
+    <string name="handbook_fold">展开／收起</string>
+    <string name="handbook_show_picture">看大图</string>
+    <string name="handbook_turn">翻页</string>
+    <string name="handbook_screen_jump">整屏翻动</string>
+    <string name="handbook_contents">目录</string>
+    <string name="handbook_picture">图片</string>
+    <string name="handbook_dock_add">放进程序坞</string>
+    <string name="handbook_dock_remove">移出程序坞</string>
+    <string name="handbook_bottom_contents">下屏看目录</string>
+    <string name="handbook_bottom_picture">下屏看图片</string>
+    <string name="handbook_bottom_idle">在上屏选一页吧。阅读时，这块屏幕会显示目录，或你正读到的那张图片。</string>
+    <string name="handbook_no_picture">这里还没有图片，继续往下滚就会出现。</string>
+    <string name="handbook_no_contents">这一页很短，一口气就能读完。</string>
+    <string name="handbook_missing">这本手册里没有那一页</string>
+    <string name="handbook_no_browser">没有可以打开 %1$s 的浏览器</string>
+    <string name="handbook_learn_more">了解更多</string>
+    <string name="handbook_row_help">Tandem 的整本指南都在掌机上：从这里上手、查查某个按键，或弄清某项设置是做什么的。在任意设置上按 Y，就会跳到它的说明。玩家手册也可以放进程序坞或网格。</string>
+</resources>

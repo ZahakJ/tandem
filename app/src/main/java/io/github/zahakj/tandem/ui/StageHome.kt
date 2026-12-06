@@ -513,12 +513,12 @@ private fun StageBackdrop(game: Game?, mode: String) {
         }
         return
     }
-    val art = remember(game?.key, Store.meta) { game?.let { g -> Libraries.of(g)?.let { it.hero(g) ?: it.screenshot(g) ?: it.box(g) } } }
+    val art = remember(game?.key, Store.meta) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g) ?: it.box(g) } } }
     // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
     // (The ground itself eases out just above the dock, so the page never ends on an edge.) It is a gradient of the
     // night, with no layer, and it only comes and goes with art, not with each game.
     androidx.compose.animation.AnimatedVisibility(art != null, under, enter = fadeIn(Motion.fade(420)), exit = fadeOut(Motion.fade(300)), label = "stage-ground") {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Palette.Night, 0.86f to Palette.Night, 1f to Palette.Night.copy(alpha = 0f))))
+        Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f).let { n -> Brush.verticalGradient(0f to n, 0.86f to n, 1f to n.copy(alpha = 0f)) }))
     }
     Box(under.fadeMask(listOf(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f), if (rtl) listOf(0f to 1f, 0.5f to 1f, 1f to 0.4f) else listOf(0f to 0.4f, 0.5f to 1f))) {
         AnimatedContent(art, Modifier.fillMaxSize(), contentKey = { it?.path }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { a ->
@@ -552,8 +552,8 @@ private fun StageWords(e: StageEntry?, page: StagePage) {
                             facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.onArt(),
                             color = lerp(page.color, Color.White, 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
-                        if (storyLines > 0) m.description?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                            Text(it, Modifier.riseIn(g.key, 2, 12.dp), style = MaterialTheme.typography.bodyMedium.onArt(), color = Color.White.copy(alpha = 0.9f), maxLines = storyLines, overflow = TextOverflow.Ellipsis)
+                        if (storyLines > 0) storyLine(m.description)?.let {
+                            ClippedStory(it, MaterialTheme.typography.bodyMedium.onArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Color.White.copy(alpha = 0.9f), Modifier.riseIn(g.key, 2, 12.dp), game = g, lines = storyLines)
                         }
                         val runs = RunningGames.list.any { it.game?.key == g.key }
                         val play = listOfNotNull(

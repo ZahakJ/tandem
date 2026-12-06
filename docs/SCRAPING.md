@@ -99,11 +99,9 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
   only, from libretro, ScreenScraper and LaunchBox. They go to their own folders (`box2dfront`, `box2dside`), so the
   box art the rest of Tandem shows is never replaced, and they are not kept in the game's details.
 - **Region / Language**: which box art and description to prefer. ScreenScraper's description and genres come in the
-  language picked here; with none picked, in the device's language (when the list has it); and then in English. A
+  language picked here, then in the device's language (when the list has it), then in English. A
   game with no text in any of them gets none from ScreenScraper, so the next source can fill it. Only ScreenScraper
-  has texts in several languages: LaunchBox and IGDB are in English. SteamGridDB marks each picture with the language
-  of its text: the pictures of the first language of that order come first (then the sharpest), and the others stay
-  as a last resort.
+  has texts in several languages: LaunchBox and IGDB are in English.
 - **Games**: all systems, one system or one folder.
 - **Video snaps** (off by default, about 3 MB a game): from ScreenScraper, plus Steam trailers for some PC games in
   LaunchBox.

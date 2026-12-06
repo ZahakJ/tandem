@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="handbook_title">الدليل</string>
+    <string name="handbook_blurb">دليل Tandem كاملًا، هنا بين يديك</string>
+    <plurals name="handbook_pages">
+        <item quantity="zero">لا صفحات</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
+    <string name="handbook_search">ابحث في الدليل</string>
+    <string name="handbook_search_none">لا شيء عن «%1$s» بعد. جرّب كلمة أخرى.</string>
+    <plurals name="handbook_hits">
+        <item quantity="zero">لا نتائج</item>
+        <item quantity="one">نتيجة واحدة</item>
+        <item quantity="two">نتيجتان</item>
+        <item quantity="few">%1$d نتائج</item>
+        <item quantity="many">%1$d نتيجة</item>
+        <item quantity="other">%1$d نتيجة</item>
+    </plurals>
+    <string name="handbook_continue">تابِع من حيث توقّفت</string>
+    <plurals name="handbook_minutes">
+        <item quantity="zero">أقل من دقيقة قراءة</item>
+        <item quantity="one">دقيقة قراءة</item>
+        <item quantity="two">دقيقتا قراءة</item>
+        <item quantity="few">%1$d دقائق قراءة</item>
+        <item quantity="many">%1$d دقيقة قراءة</item>
+        <item quantity="other">%1$d دقيقة قراءة</item>
+    </plurals>
+    <string name="handbook_section_start">البداية</string>
+    <string name="handbook_section_playing">اللعب</string>
+    <string name="handbook_section_yours">على ذوقك</string>
+    <string name="handbook_section_library">المكتبة</string>
+    <string name="handbook_section_device">الجهاز</string>
+    <string name="handbook_section_more">المزيد</string>
+    <string name="handbook_note">ملاحظة</string>
+    <string name="handbook_tip">نصيحة</string>
+    <string name="handbook_important">مهم</string>
+    <string name="handbook_warning">تنبيه</string>
+    <string name="handbook_caution">انتبه</string>
+    <string name="handbook_read">اقرأ</string>
+    <string name="handbook_search_hint">بحث</string>
+    <string name="handbook_search_type">اكتب</string>
+    <string name="handbook_scroll">تمرير</string>
+    <string name="handbook_pick">اختر رابطًا</string>
+    <string name="handbook_follow">اذهب إليه</string>
+    <string name="handbook_fold">افتح أو اطوِ</string>
+    <string name="handbook_show_picture">كبّرها</string>
+    <string name="handbook_turn">قلّب الصفحات</string>
+    <string name="handbook_screen_jump">شاشة كاملة</string>
+    <string name="handbook_contents">المحتويات</string>
+    <string name="handbook_picture">الصورة</string>
+    <string name="handbook_dock_add">ثبّت في الشريط</string>
+    <string name="handbook_dock_remove">أزل من الشريط</string>
+    <string name="handbook_bottom_contents">المحتويات تحت</string>
+    <string name="handbook_bottom_picture">الصورة تحت</string>
+    <string name="handbook_bottom_idle">اختر صفحة على الشاشة العلوية. وأنت تقرأ، تعرض هذه الشاشة محتوياتها، أو الصورة التي وصلت إليها.</string>
+    <string name="handbook_no_picture">لا صورة هنا بعد. تابِع التمرير وستظهر واحدة.</string>
+    <string name="handbook_no_contents">صفحة قصيرة تُقرأ دفعة واحدة، بلا أقسام.</string>
+    <string name="handbook_missing">هذه الصفحة ليست في الدليل</string>
+    <string name="handbook_no_browser">لا يوجد متصفّح لفتح %1$s</string>
+    <string name="handbook_learn_more">اعرف المزيد</string>
+    <string name="handbook_row_help">دليل Tandem بكل صفحاته على جهازك: ابدأ من هنا، أو تعرّف إلى ما يفعله كل زر، أو اكتشف ما يغيّره أي إعداد. اضغط Y على أي إعداد ليفتح الجزء الخاص به. ويمكنك أيضًا تثبيت الدليل في شريط التطبيقات أو على الشبكة.</string>
+</resources>

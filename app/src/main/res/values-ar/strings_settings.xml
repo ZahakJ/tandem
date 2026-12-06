@@ -341,4 +341,6 @@
     <string name="settings_report_saved_detail">إنه في %1$s. لم يُرسَل شيء. شاركه لترفقه ببلاغ على GitHub أو ببريد، أو انسخه عبر USB لاحقًا.</string>
     <string name="settings_report_share">مشاركة…</string>
     <string name="settings_report_share_failed">تعذّرت المشاركة؛ ما زال الملف في ROMs/tandem/reports</string>
+    <string name="settings_sub_companion">الرفيق والالتقاط</string>
+    <string name="settings_sub_companion_help">ما يفتحه الزر الأوسط أثناء اللعب، وصف تطبيقات الرفيق، وصوتك في المقاطع، والتنبيه الذي تتركه اللقطة أو المقطع.</string>
 </resources>

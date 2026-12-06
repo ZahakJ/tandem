@@ -108,6 +108,17 @@ fun monitorSettings(): SettingSection {
                 ) { id -> set { it.copy(shortcutGesture = id) } }.copy(keywords = "press double tap hold long press gesture monitor button"),
             )
         }
+        // What it opens during a game with a companion: the companion (the Monitor one step inside it) or the Monitor.
+        if (sc.source != ShortcutSource.Off) {
+            add(
+                choice(
+                    Tx.s(if (sc.source == ShortcutSource.Device) R.string.monitor_opens_middle else R.string.monitor_opens_key), Glyph.Pip, Palette.Sky,
+                    Tx.s(R.string.monitor_opens_help),
+                    listOf(MonitorSettings.OPENS_COMPANION to Tx.s(R.string.screens_tab_companion), MonitorSettings.OPENS_MONITOR to Tx.s(R.string.screens_panel_monitor)),
+                    if (s.opensMonitor) MonitorSettings.OPENS_MONITOR else MonitorSettings.OPENS_COMPANION, en = "Middle button opens",
+                ) { id -> set { it.copy(opens = id) } }.copy(keywords = "middle button opens companion monitor first default home"),
+            )
+        }
         if (sc.source == ShortcutSource.Device) {
             add(
                 choice(

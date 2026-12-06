@@ -162,7 +162,7 @@ class RunSources(
             ScrapeSource.SteamGridDb -> {
                 val s = sgdb ?: return null
                 val id = guarded(src, sgdbGate, 0) { s.find(nameOf(game))?.first } ?: return null
-                Hit(Details()) { k -> guarded(src, sgdbGate, 0) { s.candidates(id, k, options.languages, ScrapeSystems.portraitBox(game.systemIds)) }.orEmpty().map { it.url } }
+                Hit(Details()) { k -> guarded(src, sgdbGate, 0) { s.candidates(id, k, ScrapeSystems.portraitBox(game.systemIds)) }.orEmpty().map { it.url } }
             }
             ScrapeSource.Libretro -> Hit(Details()) { k ->
                 if (!libretro.supports(k)) emptyList()

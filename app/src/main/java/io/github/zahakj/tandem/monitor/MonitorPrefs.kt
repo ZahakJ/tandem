@@ -17,6 +17,11 @@ data class MonitorSettings(
     /** MiddleMode's id. Tandem's panel unless the player picks AYN's, or the split, in Settings. */
     val middle: String = MiddleMode.Monitor.id,
     /**
+     * Where the middle button (or the Monitor shortcut) opens during a game with a companion: "companion" (Pip and the
+     * tools, the Monitor one step inside) or "monitor" (straight on the Monitor view). Out of a game it is the Monitor.
+     */
+    val opens: String = OPENS_COMPANION,
+    /**
      * What opens the monitor (Shortcut.kt): ShortcutSource's id, or null for the device's default (the middle button on
      * the Thor, nothing elsewhere).
      */
@@ -43,6 +48,14 @@ data class MonitorSettings(
     val savedFocusKeys: Int? = null,
 ) {
     val middleMode: MiddleMode get() = MiddleMode.of(middle)
+
+    /** The middle button opens the companion's Monitor view rather than the companion. */
+    val opensMonitor: Boolean get() = opens == OPENS_MONITOR
+
+    companion object {
+        const val OPENS_COMPANION = "companion"
+        const val OPENS_MONITOR = "monitor"
+    }
 }
 
 object MonitorPrefs {

@@ -491,12 +491,14 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
                     style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            val intro = remember(meta.description) { meta.description?.replace(Spaces, " ")?.trim()?.takeIf { it.isNotEmpty() } }
+            val intro = remember(meta.description) { storyLine(meta.description) }
             if (intro != null) {
-                Text(
-                    intro, Modifier.widthIn(max = textW).padding(top = 6.dp).riseIn(game.key, delayMs = 420, distance = 12.dp, fromScale = 0.97f),
-                    style = MaterialTheme.typography.bodyLarge.onArt(), color = Color.White.copy(alpha = 0.92f),
-                    maxLines = if (wide) 3 else 4, overflow = TextOverflow.Ellipsis,
+                // A few whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
+                ClippedStory(
+                    intro, MaterialTheme.typography.bodyLarge.onArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                    Color.White.copy(alpha = 0.92f),
+                    Modifier.widthIn(max = textW).padding(top = 6.dp).riseIn(game.key, delayMs = 420, distance = 12.dp, fromScale = 0.97f),
+                    game = game, lines = if (wide) 3 else 4,
                 )
             }
         }

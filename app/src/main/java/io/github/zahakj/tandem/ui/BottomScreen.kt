@@ -57,6 +57,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
@@ -113,7 +115,22 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
         // No Android bars on Tandem's bottom screen either (they follow the focused window of the display, which
         // FocusGuard keeps Tandem's own).
         io.github.zahakj.tandem.SystemBars.hide(window)
+        // Laid out over the whole screen from the first frame, bars or not: when a game closes, Android's bar can show
+        // for a moment before the bottom-screen home hides it again, and the page must not move up and back down.
+        window?.let { w ->
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(w, false)
+            w.attributes = w.attributes.apply {
+                fitInsetsTypes = 0
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+            w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
+        }
+        view?.viewTreeObserver?.addOnDrawListener { drawn++ }
     }
+
+    /** Frames drawn since it was last shown ([unpark]): the companion over it waits for a few (GameCompanion.dismissOnce). */
+    @Volatile var drawn = 0
+        private set
 
     override fun onStart() {
         super.onStart()
@@ -184,6 +201,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
         if (!parked) return isShowing
         parked = false
         window?.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+        drawn = 0
         // On a hidden (not dismissed) dialog, show() only makes its window visible again.
         show()
         io.github.zahakj.tandem.SystemBars.hide(window)
@@ -375,6 +393,9 @@ private fun Details(selected: Selected, mode: String, spotlight: Boolean, onPill
     } else if (PlazaBottom.active) {
         // The Plaza's highlighted visitor, or your own card while Me is open (PlazaScreen.kt).
         PlazaBottomView()
+    } else if (HandbookBottom.active) {
+        // The Handbook: the page's contents or the picture being read (HandbookScreen.kt).
+        HandbookBottomView()
     } else if (RadioPanel.open != null) {
         // The Wi-Fi or Bluetooth list's highlighted network or device (RadioPopups.kt).
         RadioBottomView()
@@ -434,9 +455,13 @@ private fun GameDetails(game: Game, mode: String) {
     val resumable = RunningGames.list.any { it.game?.key == game.key }
     when (mode) {
         "art" -> ArtOnly(game, resumable)
-        "both" -> ArtWithInfo(game, resumable) {
-            AnimatedLogo(game, maxWidth = 320.dp, maxHeight = 76.dp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp), textAlign = TextAlign.Center)
-            GameInfo(game, resumable, descriptionLines = 3, pinHints = false)
+        "both" -> BoxWithConstraints(Modifier.fillMaxSize()) {
+            // The same room for the logo as in the details' usual look (detailsLogoBox).
+            val logo = detailsLogoBox(maxWidth - 68.dp, maxHeight)
+            ArtWithInfo(game, resumable) {
+                AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp), textAlign = TextAlign.Center)
+                GameInfo(game, resumable, descriptionLines = 3, pinHints = false)
+            }
         }
         else -> ArtDetails(game, resumable)
     }
@@ -453,23 +478,35 @@ private fun ArtDetails(game: Game, resumable: Boolean) {
     // Where the info starts (px from the top), so the fade ends just there whatever the info's height.
     var infoTop by remember(game.key) { mutableFloatStateOf(-1f) }
     var artTop by remember { mutableFloatStateOf(0f) }
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val logo = detailsLogoBox(maxWidth - 52.dp, maxHeight)
         Box(Modifier.fillMaxSize().onPlaced { artTop = it.positionInRoot().y }.spotlightDetailsFade { infoTop - artTop }) {
             // A picture too small to cover the screen sits at the top, above the logo and the words (ContainedArt).
             SpotlightArt(game, if (look.spotlightBackdrop == "art") "art" else "blur", look.spotlightMotion, place = Alignment.TopCenter)
         }
-        if (resumable) Pill(Tx.s(R.string.screens_running), Palette.Mint, Modifier.align(Alignment.TopEnd).padding(16.dp).darkChip())
+        if (resumable) runningOf(game)?.let { LiveBadge(it, Modifier.align(Alignment.TopEnd).padding(16.dp)) }
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 26.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            AnimatedLogo(game, maxWidth = 340.dp, maxHeight = (96 * Hero.logoScale / 0.7f).dp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), textAlign = TextAlign.Center)
+            AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), textAlign = TextAlign.Center)
             Column(
                 Modifier.fillMaxWidth().onPlaced { infoTop = it.positionInRoot().y },
                 verticalArrangement = Arrangement.spacedBy(7.dp),
             ) { GameInfo(game, resumable, descriptionLines = 3, pinHints = false, onArt = true) }
         }
     }
+}
+
+/**
+ * The room a game's logo gets in its details on a screen [width] by [height] (the room beside the edges): most of the
+ * width up to 420 dp, and about a third of the height (120 to 170 dp). [AnimatedLogo] sizes it by area within that
+ * box, so a wide logo and a nearly square one weigh about the same; the story under it gives up lines first, so the
+ * logo never pushes the facts or the buttons off. The setting's logo size (Hero.logoScale) scales it as before.
+ */
+internal fun detailsLogoBox(width: Dp, height: Dp): DpSize {
+    val s = (Hero.logoScale / 0.7f).coerceIn(0.6f, 1.4f)
+    return DpSize(minOf(width * 0.86f, 420.dp), (height * 0.3f).coerceIn(120.dp, 170.dp) * s)
 }
 
 /**
@@ -530,12 +567,12 @@ private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLine
     }
     Text(playLine(meta), style = MaterialTheme.typography.titleSmall.art(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
     AchievementsStrip(game)
-    val description = meta.description?.trim()?.takeIf { it.isNotEmpty() }
+    val description = remember(meta.description) { storyLine(meta.description) }
     if (description != null) {
-        Text(
-            description, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium.art(),
-            color = if (onArt) Palette.Text else Palette.Muted,
-            maxLines = descriptionLines, overflow = TextOverflow.Ellipsis,
+        // Whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
+        ClippedStory(
+            description, MaterialTheme.typography.bodyMedium.art().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+            if (onArt) Palette.Text else Palette.Muted, Modifier.weight(1f, fill = false), game = game, lines = descriptionLines,
         )
     } else if (pinHints) {
         // No description: the space below shows the game's box and a few facts instead of a big empty gap.
@@ -545,7 +582,8 @@ private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLine
     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         ButtonHint("A", Tx.s(if (resumable) R.string.screens_hint_resume else R.string.screens_hint_play), Palette.Mint)
         // A game still open: Y closes it (twice), as on the icon grid's Resume card.
-        if (resumable) ButtonHint("Y", Tx.s(R.string.common_close), Palette.Peach) else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
+        val running = if (resumable) runningOf(game) else null
+        if (running != null) CloseHint(running, Tx.s(R.string.common_close)) else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
         // On This week's board X re-rolls the row; on Spotlight X opens the whole story, unless the X button setting
         // gave it away.
         if (onBoard) ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)

@@ -21,7 +21,7 @@
     <string name="monitor_fg_graph">屏幕显示的帧，含补帧</string>
 
     <string name="monitor_verdict">结论</string>
-    <string name="monitor_v_no_access">Shizuku 没开，没有帧可测</string>
+    <string name="monitor_v_no_access">这个应用没有帧数据：请启动 Shizuku，或允许 Tandem 使用 root</string>
     <string name="monitor_v_waiting">正在测帧…</string>
     <string name="monitor_v_paused">没有新帧：暂停了，或是静止画面</string>
     <string name="monitor_v_thermal">过热降频</string>
@@ -67,8 +67,11 @@
     <string name="monitor_pressure">等内存 %1$d%%</string>
 
     <string name="monitor_timing">正在测：%1$s</string>
-    <string name="monitor_no_shizuku">帧、GPU 和 CPU 需要 Shizuku。温度、功耗和内存不用它也能显示。</string>
-    <string name="monitor_cost">监控自身开销：Tandem %1$s%%，Shell %2$s%%（单核）</string>
+    <string name="monitor_no_shizuku">帧、GPU 和 CPU 需要 Shizuku 或 root。温度、功耗和内存不用它们也能显示。</string>
+    <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
+    <string name="monitor_no_shell_game">帧数据来自游戏本身。GPU 和 CPU 负载需要 Shizuku 或 root。</string>
+    <string name="monitor_cost">监控自身开销：采样 %1$s%%，含绘制的监控 %2$s%%，Shell %3$s%%（单核）</string>
+    <string name="monitor_cost_in_app">监控自身开销：采样 %1$s%%，含本界面的 Tandem %2$s%%，Shell %3$s%%（单核）</string>
     <string name="monitor_last_press">中间键上一次按下：%1$s</string>
     <string name="monitor_mini">迷你</string>
     <string name="monitor_close">关闭</string>
@@ -93,7 +96,7 @@
     <string name="monitor_middle_ayn">AYN 的面板</string>
     <string name="monitor_middle_split">短按：Tandem，长按：AYN</string>
     <string name="monitor_size">游戏时显示帧率</string>
-    <string name="monitor_size_help">玩游戏时，在下屏电量旁（或游戏标签旁）显示帧率。点一下打开完整监控。</string>
+    <string name="monitor_size_help">玩游戏时，在下屏的游戏时长旁显示帧率标签。点一下打开完整监控。</string>
     <string name="monitor_show_graph">帧时间图</string>
     <string name="monitor_show_gpu">GPU 卡片</string>
     <string name="monitor_show_cpu">CPU 卡片</string>
@@ -130,6 +133,7 @@
     <string name="monitor_hub_run">本次游玩</string>
     <string name="monitor_hub_storage">可用空间</string>
     <string name="monitor_hub_uptime">已开机</string>
+    <string name="monitor_hub_days_hours">%1$d天%2$d小时</string>
     <string name="monitor_hub_no_game">开始游戏，帧数据就会显示在这里</string>
     <string name="monitor_hub_top">上屏</string>
     <string name="monitor_hub_bottom">下屏</string>
@@ -193,4 +197,7 @@
     <string name="monitor_pick_detail">接下来按下的键会用来打开 Tandem 监控。选一个游戏用不到的键；或者之后改成“双击”或“长按”，这样平时按它仍会传给游戏。</string>
     <string name="monitor_pick_cancel">取消</string>
     <string name="monitor_pick_done">现在按 %1$s 就能打开监控</string>
+    <string name="monitor_opens_middle">中间键打开</string>
+    <string name="monitor_opens_key">你的按键打开</string>
+    <string name="monitor_opens_help">游戏中按下它，下屏会升起游戏助手：Pip、工具和你的应用，监控就在里面一步之遥。选“监控”则直接打开监控。不在游戏中时，总是打开监控。</string>
 </resources>

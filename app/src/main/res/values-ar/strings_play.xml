@@ -125,4 +125,16 @@
     <string name="play_shortcut_no_tag">%1$s ليس فيه سطر [%2$s]</string>
     <string name="play_hidden_tucked">الألعاب المخفية في مخبئها</string>
     <string name="play_private_offline">الوضع الخاص مفعّل، فيبقى Tandem بلا إنترنت</string>
+    <string name="play_capture_shot_title">حُفظت اللقطة</string>
+    <string name="play_capture_shot_line">ونُسخت: الصقها أينما شئت</string>
+    <string name="play_capture_clip_title">حُفظ المقطع</string>
+    <string name="play_capture_clip_line">في «المعرض»</string>
+    <string name="play_capture_clip_line_silent">في «المعرض»، بلا صوت</string>
+    <string name="play_capture_failed">تعذّر الالتقاط</string>
+    <string name="play_capture_notice_setting">تنبيه الالتقاط</string>
+    <string name="play_capture_notice_setting_help">بطاقة صغيرة على الشاشة السفلية حين تُحفظ لقطة أو مقطع، فيها صورة مصغّرة منه، ولا تغطّي اللعبة أبدًا. عند التعطيل يُحفظ كل شيء بصمت، وإن فشل الالتقاط أخبرناك بالسبب.</string>
+    <string name="play_capture_clip_starting">يبدأ…</string>
+    <string name="play_capture_clip_recording">نسجّل مقطعًا</string>
+    <string name="play_capture_clip_starting_line">%1$d ثانية · اضغط «مقطع» مجددًا لإيقافه</string>
+    <string name="play_capture_saved_short">حُفظ</string>
 </resources>

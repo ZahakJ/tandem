@@ -94,6 +94,8 @@
     <string name="controls_command_screenshot_help">Une capture du jeu en cours sur l’autre écran, enregistrée dans ROMs/screenshots, comme le bouton Capture de l’acolyte. Marche quand Tandem est au premier plan.</string>
     <string name="controls_command_clip">Clip</string>
     <string name="controls_command_clip_help">Un clip de 15 secondes du jeu en cours sur l’autre écran, ou arrête celui qui s’enregistre, comme le bouton Clip de l’acolyte. Marche quand Tandem est au premier plan.</string>
+    <string name="controls_command_story">Lire l’histoire</string>
+    <string name="controls_command_story_help">Toute l’histoire du jeu sélectionné, à lire tranquillement, partout où elle n’apparaît qu’en partie. Un clic du stick droit, sauf si tu le changes.</string>
     <string name="controls_command_home">Home de la manette</string>
     <string name="controls_command_home_help">Le bouton Home (guide) d’une manette dans Tandem : un appui, c’est Home ; un appui long fait ce que dit « Maintenir le bouton Home ».</string>
 

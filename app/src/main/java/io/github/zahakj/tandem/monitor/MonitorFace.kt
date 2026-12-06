@@ -20,6 +20,24 @@ enum class Warmth { Cool, Warm, Hot;
             celsius >= WARM_C -> Warm
             else -> Cool
         }
+
+        /** How far back below a line the heat must go before the chip steps down again. */
+        const val HYSTERESIS_C = 3f
+
+        /**
+         * [of], but sticky: from [before], it steps up at the line as [of] does and down only [HYSTERESIS_C] below
+         * it, so a zone hovering at 60 or 80 °C doesn't flip the chip every second.
+         */
+        fun held(celsius: Float?, before: Warmth?): Warmth? {
+            val now = of(celsius) ?: return null
+            if (before == null || now >= before) return now
+            val c = celsius ?: return now
+            return when (before) {
+                Hot -> if (c >= HOT_C - HYSTERESIS_C) Hot else if (c >= WARM_C - HYSTERESIS_C) Warm else Cool
+                Warm -> if (c >= WARM_C - HYSTERESIS_C) Warm else Cool
+                Cool -> now
+            }
+        }
     }
 }
 
@@ -179,7 +197,8 @@ data class NowPlaying(val title: String, val box: String?, val pkg: String?, val
         fun clock(ms: Long): String {
             val s = ms / 1000
             val h = s / 3600
-            if (h >= 24) return String.format(java.util.Locale.ROOT, "%dd %dh", h / 24, h % 24)
+            if (h >= 24) return if (io.github.zahakj.tandem.Tx.ready) io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_hub_days_hours, (h / 24).toInt(), (h % 24).toInt())
+                else String.format(java.util.Locale.ROOT, "%dd %dh", h / 24, h % 24)
             val m = (s % 3600) / 60
             val sec = s % 60
             return if (h > 0) String.format(java.util.Locale.ROOT, "%d:%02d:%02d", h, m, sec) else String.format(java.util.Locale.ROOT, "%d:%02d", m, sec)

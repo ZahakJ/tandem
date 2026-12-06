@@ -53,7 +53,6 @@ private fun DrawScope.drawPip(face: PipFace) {
     val screen = if (dark) Palette.NightDeep else Palette.Text
     val screen2 = if (dark) Palette.Night else Palette.Text.copy(alpha = 0.85f)
     val ink = if (dark) Palette.Text else Palette.Night
-    val stroke = w * 0.032f
     drawRoundRect(Palette.Lavender.copy(alpha = 0.7f), Offset(w * 0.3f, h * 0.47f), Size(w * 0.4f, h * 0.1f), CornerRadius(w * 0.05f))
     drawRoundRect(Palette.Mint, topAt, top, r)
     drawRoundRect(Palette.Sky, bottomAt, bottom, r)
@@ -61,10 +60,27 @@ private fun DrawScope.drawPip(face: PipFace) {
     drawRoundRect(screen, topAt + Offset(inset, inset), Size(top.width - 2 * inset, top.height - 2 * inset), CornerRadius(w * 0.08f))
     drawRoundRect(screen2, bottomAt + Offset(inset, inset * 0.8f), Size(bottom.width - 2 * inset, bottom.height - 1.6f * inset), CornerRadius(w * 0.07f))
 
+    drawPipFace(face, topAt, top, inset, ink, screen)
+    val padC = Offset(bottomAt.x + bottom.width * 0.27f, bottomAt.y + bottom.height * 0.52f)
+    val arm = w * 0.045f
+    drawRoundRect(Palette.Lavender, padC - Offset(arm * 1.5f, arm / 2), Size(arm * 3, arm), CornerRadius(arm / 3))
+    drawRoundRect(Palette.Lavender, padC - Offset(arm / 2, arm * 1.5f), Size(arm, arm * 3), CornerRadius(arm / 3))
+    drawCircle(Palette.Peach, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.72f, padC.y - arm * 0.6f))
+    drawCircle(Palette.Butter, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.82f, padC.y + arm * 0.6f))
+}
+
+/**
+ * Pip's face for [face] on its top screen ([topAt], [top], the screen's [inset]): the Monitor's Pip and the companion's
+ * (CompanionScreen.kt) draw the same faces. [blink] (0..1) closes open eyes for a blink.
+ */
+internal fun DrawScope.drawPipFace(face: PipFace, topAt: Offset, top: Size, inset: Float, ink: androidx.compose.ui.graphics.Color, screen: androidx.compose.ui.graphics.Color, blink: Float = 0f) {
+    val w = size.width
+    val stroke = w * 0.032f
     val eyeY = topAt.y + top.height * 0.48f
     val eyeDx = top.width * 0.2f
     val cx = w / 2
     val eyeR = w * 0.068f
+    val open = 1f - blink.coerceIn(0f, 1f) * 0.9f
     for (side in listOf(-1, 1)) {
         val c = Offset(cx + side * eyeDx, eyeY)
         when (face) {
@@ -82,10 +98,13 @@ private fun DrawScope.drawPip(face: PipFace) {
                 val by = eyeY - eyeR * 1.35f
                 drawLine(ink, Offset(c.x - side * eyeR * 0.9f, by + eyeR * 0.35f), Offset(c.x + side * eyeR * 1.1f, by - eyeR * 0.15f), strokeWidth = stroke * 0.9f, cap = StrokeCap.Round)
             }
-            else -> {
-                drawOval(ink, c - Offset(eyeR, eyeR), Size(eyeR * 2, eyeR * 2))
-                drawCircle(screen, eyeR * 0.58f, c)
-                drawCircle(ink, eyeR * 0.2f, c + Offset(eyeR * 0.22f, -eyeR * 0.24f))
+            else -> if (open < 0.5f) {
+                // Mid-blink: a closed lid.
+                drawLine(ink, c - Offset(eyeR, 0f), c + Offset(eyeR, 0f), strokeWidth = stroke, cap = StrokeCap.Round)
+            } else {
+                drawOval(ink, c - Offset(eyeR, eyeR * open), Size(eyeR * 2, eyeR * 2 * open))
+                drawCircle(screen, eyeR * 0.58f * open, c)
+                drawCircle(ink, eyeR * 0.2f * open, c + Offset(eyeR * 0.22f, -eyeR * 0.24f * open))
             }
         }
     }
@@ -128,10 +147,4 @@ private fun DrawScope.drawPip(face: PipFace) {
         }
         PipFace.Sleepy -> drawArc(ink, 20f, 140f, false, Offset(cx - w * 0.045f, mouthTop + w * 0.02f), Size(w * 0.09f, w * 0.06f), style = Stroke(stroke, cap = StrokeCap.Round))
     }
-    val padC = Offset(bottomAt.x + bottom.width * 0.27f, bottomAt.y + bottom.height * 0.52f)
-    val arm = w * 0.045f
-    drawRoundRect(Palette.Lavender, padC - Offset(arm * 1.5f, arm / 2), Size(arm * 3, arm), CornerRadius(arm / 3))
-    drawRoundRect(Palette.Lavender, padC - Offset(arm / 2, arm * 1.5f), Size(arm, arm * 3), CornerRadius(arm / 3))
-    drawCircle(Palette.Peach, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.72f, padC.y - arm * 0.6f))
-    drawCircle(Palette.Butter, w * 0.035f, Offset(bottomAt.x + bottom.width * 0.82f, padC.y + arm * 0.6f))
 }

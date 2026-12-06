@@ -927,7 +927,8 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                                         Text(story, style = body, color = l.text)
                                     }
                                 } else {
-                                    ClampedStory(st, story, body, lines)
+                                    // Its first lines; the rest scrolls by itself once the highlight rests (X or a tap opens it here).
+                                    ClippedStory(story, body, l.text, lines = lines, rest = st.nudges, paused = st.clean)
                                 }
                             } else if (!side) {
                                 Text(Tx.s(R.string.home_spotlight_no_story), style = MaterialTheme.typography.bodyMedium.overArt(), color = l.muted, maxLines = 1)
@@ -1022,79 +1023,6 @@ private fun DetailList(details: List<Pair<String, String>>, modifier: Modifier) 
         }
     }
 }
-
-/**
- * The clamped story's measures and scroll: where its [lines]-th line ends (written while the text is laid out, read
- * by the box's own layout, never observed), what that hides ([overflow], px) and how far it has scrolled ([drift], px).
- */
-private class StoryClamp {
-    var height = 0
-    var hidden = 0f
-    var overflow by mutableFloatStateOf(0f)
-    var drift by mutableFloatStateOf(0f)
-}
-
-/**
- * The story's first [lines] lines, and the rest under a fade. When the highlight rests on it and there is more, it
- * scrolls itself slowly through to the end and back ([StoryDrift]), until a button moves something ([RailState.nudge]).
- * The whole text is laid out once and moved in its own layer, so a frame of the scroll redraws only this box.
- */
-@Composable
-private fun ClampedStory(st: RailState, story: String, style: TextStyle, lines: Int) {
-    val clamp = remember(story, lines) { StoryClamp() }
-    val speed = with(LocalDensity.current) { StoryDrift.SPEED_DP.dp.toPx() }
-    val overflow = clamp.overflow
-    LaunchedEffect(clamp, overflow, st.nudges, st.clean, Themes.still) {
-        clamp.drift = 0f
-        if (overflow < 1f || st.clean || Themes.still) return@LaunchedEffect
-        var start = withFrameMillis { it }
-        while (true) {
-            // Holds where it is once Tandem has settled, and carries on from there with the next input.
-            if (Ambient.settled) {
-                val held = withFrameMillis { it } - start
-                Ambient.awaitAwake()
-                start = withFrameMillis { it } - held
-            }
-            val now = withFrameMillis { it } - start
-            clamp.drift = StoryDrift.position(now, overflow, speed)
-            val rest = StoryDrift.stillFor(now, overflow, speed)
-            if (rest > 0L) delay(rest)
-        }
-    }
-    Box(
-        Modifier.fillMaxWidth().storyFade(clamp).clipToBounds().layout { m, c ->
-            val p = m.measure(c.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-            val h = clamp.height.takeIf { it > 0 }?.coerceAtMost(p.height) ?: p.height
-            val hidden = (p.height - h).toFloat()
-            if (clamp.hidden != hidden) { clamp.hidden = hidden; clamp.overflow = hidden }
-            layout(p.width, h) { p.place(0, 0) }
-        },
-    ) {
-        Text(
-            story, Modifier.fillMaxWidth().graphicsLayer { translationY = -clamp.drift },
-            style = style, color = legible().text,
-            onTextLayout = { t -> clamp.height = if (t.lineCount > lines) ceil(t.getLineBottom(lines - 1)).toInt() else t.size.height },
-        )
-    }
-}
-
-/** The story box's edges fade where there is more of it above or below: the top once it has scrolled, the bottom until its end. */
-private fun Modifier.storyFade(clamp: StoryClamp): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithCache {
-        val top = Brush.verticalGradient(0f to Color.Black, 0.18f to Color.Transparent)
-        val bottom = Brush.verticalGradient(0.7f to Color.Transparent, 1f to Color.Black)
-        val reach = size.height * 0.18f
-        onDrawWithContent {
-            drawContent()
-            val over = clamp.overflow
-            if (over < 1f) return@onDrawWithContent
-            val d = clamp.drift
-            val a = (d / reach).coerceIn(0f, 1f)
-            val b = ((over - d) / reach).coerceIn(0f, 1f)
-            if (a > 0.001f) drawRect(top, alpha = a, blendMode = BlendMode.DstOut)
-            if (b > 0.001f) drawRect(bottom, alpha = b, blendMode = BlendMode.DstOut)
-        }
-    }
 
 /** The short facts on chips: running, the system, the year, the rating, a favourite. The longer ones (genres, names,
  * players) are in the details beside the story, where they show whole. */

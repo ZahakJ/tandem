@@ -108,14 +108,14 @@ object Dock {
 
     fun launchable(ctx: Context, pkg: String): Boolean = if (pkg.startsWith("tandem:")) builtIn(pkg) != null else launchIntent(ctx, pkg) != null
 
-    /** The pinned apps, or a starting set: Android settings, the browser and Moonlight. */
+    /** The pinned apps, or a starting set: Android settings, the browser, Moonlight and the Handbook. */
     fun pinned(ctx: Context): List<String> {
         HomeStore.settings.dock?.let { list -> return list.filter { launchable(ctx, it) } }
         val pm = ctx.packageManager
         val browser = pm.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")), PackageManager.MATCH_DEFAULT_ONLY)
             ?.activityInfo?.packageName?.takeIf { it != "android" }
             ?: pm.queryIntentActivities(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.org")), 0).firstOrNull()?.activityInfo?.packageName
-        return listOfNotNull("com.android.settings", browser, "com.limelight").distinct().filter { launchable(ctx, it) }
+        return listOfNotNull("com.android.settings", browser, "com.limelight", "tandem:handbook").distinct().filter { launchable(ctx, it) }
     }
 
     fun togglePin(ctx: Context, pkg: String) {

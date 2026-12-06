@@ -238,7 +238,6 @@
     <!-- ROMs/tandem/art/folders is a folder on the device; keep it as it is. -->
     <string name="grid_design_picture_saved">Enregistrée dans ROMs/tandem/art/folders</string>
     <!-- Under the preview of the hero, as it shows on the other screen. -->
-    <string name="grid_design_other_screen">Autre écran</string>
 
     <!-- The smart folder form (New › Smart folder…, or Y › Edit rules on one). -->
     <string name="grid_form_title_new">Nouveau dossier intelligent</string>

@@ -268,10 +268,10 @@ Hidden games are left out of everything unless **Show hidden games** is on.
 
 ## This week
 
-![The This week board as a page: the Pick of the week banner, then Pick up where you left off and Because you finished, a card in the second row highlighted.](../../site/assets/screenshots/guide/this-week.webp "This week")
-![The bottom screen for a pick: the game's art and logo, its This week chip, and the reason in large type: you finished a game, here is more of the same genre, well rated.](../../site/assets/screenshots/guide/this-week-bottom.webp "A pick on the bottom screen")
+![The This week board as a page: the Pick of the week banner, then Pick up where you left off and Because you finished, The Legend of Zelda: Breath of the Wild highlighted in the first row.](../../site/assets/screenshots/guide/this-week.webp "This week")
+![The bottom screen for a pick: The Legend of Zelda: Breath of the Wild's art and logo, its chips, This week · Pick it back up, and the reason in large type: last played 2 weeks ago, with 47 min in it so far.](../../site/assets/screenshots/guide/this-week-bottom.webp "A pick on the bottom screen")
 
-**This week** is a collection Tandem picks for you every Monday, from how you play. It sits first among the collections, with its own calendar-and-star icon, so it shows wherever collections do: a tile on the icon grid, an orb on Orbit, a group on Spotlight, the page right after Continue on Stage, and the collections row on Shelves, Carousel, List and Console. Opened, it is a board: a **Pick of the week** banner with the game's art, then a row for each kind of pick. A row's games are cards across its whole width, up to four (a longer row shows three and part of the next, and scrolls), each with the box, the reason on a chip and the game's name; a row of one or two has room for the reason in full.
+**This week** is a collection Tandem picks for you every Monday, from how you play. It sits first among the collections, with its own calendar-and-star icon, so it shows wherever collections do: a tile on the icon grid, an orb on Orbit, a group on Spotlight, the page right after Continue on Stage, a reel on Carousel, and the collections row on Shelves and Console. Opened, it is a board: a **Pick of the week** banner with the game's art, then a row for each kind of pick. A row's games are cards across its whole width, up to four (a longer row shows three and part of the next, and scrolls), each with the box, the reason on a chip and the game's name; a row of one or two has room for the reason in full.
 
 | Row | What goes in it |
 | --- | --- |
@@ -383,13 +383,13 @@ For a quick look without making a folder, [search](controls.md#search)'s filters
 
 ## Editing a game
 
-Everything you can change about one game is on one screen: <kbd>Y</kbd> on the game › **Edit game** (on the icon grid, <kbd>Y</kbd> › **Edit** on its tile). The game's box art sits big on the left with Pip beside it, and under it a small copy of the other screen with the game's hero and logo, which follows every change. On the right are five sections. <kbd>L1</kbd> / <kbd>R1</kbd> step between them, or tap one.
+Everything you can change about one game is on one screen: <kbd>Y</kbd> on the game › **Edit game** (on the icon grid, <kbd>Y</kbd> › **Edit** on its tile). The game's box art sits big on the left with Pip beside it, and under it a small copy of the bottom screen as it shows the game (its picture with the logo), which follows every change. On the right are five sections. <kbd>L1</kbd> / <kbd>R1</kbd> step between them, or tap one.
 
-![The edit screen of a game with no art yet: the Art section open, Find art highlighted and saying Box art, Hero and Logo are missing, and six empty picture tiles under it.](../../site/assets/screenshots/guide/game-edit-no-art.webp "A new game's edit screen")
+![The edit screen of a game with no art yet: the Art section open, Find art highlighted and saying Box art, Hero and Logo are missing, and six empty picture tiles under it.](../../site/assets/screenshots/guide/game-edit-no-art.webp "A new game's edit screen (an illustration with a made-up game)")
 
 | Section | What's in it |
 | --- | --- |
-| **Art** | **Find art**; **Screen backgrounds** (which picture sits behind the game on each screen, see [below](#screen-backgrounds)); then the game's pictures as tiles: box art, hero, logo, title screen, screenshot and video. Under them **Choose from results**, **Logo size and place**, and on a home-grid tile its **Shape** and **Corners** |
+| **Art** | **Find art**; **On the screens**: the top and bottom screens as they will look, with the picture each shows and who chose it (see [below](#the-pictures-on-the-screens)); then **Its art** as tiles: box art, hero, logo, title screen, screenshot and video. Under them **Choose from results**, **Logo size and place**, and on a home-grid tile its **Shape** and **Corners** |
 | **Details** | Title, year, genres, developer, publisher, players, rating and description; **Unlock everything**; the game's **Manual** and its **Achievements** match |
 | **Play** | **Emulator**, **Build native version** (Switch games Peanuts Native can build), **Start on**, **Bottom screen while playing**, **Companion app** and **Close it with the game**, and on AYN handhelds **Performance mode**, **Fan mode** and **Refresh rate** |
 | **Organize** | Favorite, Status, Up next, Notes, Pin to home, Hide this game, Play sessions…. On a home-grid tile: Move to folder…, Also add to folder…, Take out of the folder, Sort this folder…, Remove from home |
@@ -409,11 +409,11 @@ Everything you can change about one game is on one screen: <kbd>Y</kbd> on the g
 
 Offline, the card says only what is on the handheld was searched. In private mode it says Tandem stays offline.
 
-![Find art after a search that found nothing: the card says Nothing found in LaunchBox, with Another name…, Choose from results, Pick a picture and Set up SteamGridDB under it, and a line naming the sources still waiting for a key.](../../site/assets/screenshots/guide/game-edit-find-nothing.webp "When nothing is found")
+![Find art after a search that found nothing: the card says Nothing found in LaunchBox, with Another name…, Choose from results, Pick a picture and Set up SteamGridDB under it, and a line naming the sources still waiting for a key.](../../site/assets/screenshots/guide/game-edit-find-nothing.webp "When nothing is found (an illustration with a made-up game)")
 
-![The edit screen of a game with all its art: Find art, the Screen backgrounds card with both screens small, then the box art, hero and logo tiles, the box art marked Yours.](../../site/assets/screenshots/guide/game-edit-art.webp "Art, with every picture")
+![The edit screen of Mario Kart 7 on Art: Find art (All there) and Pick a picture, then On the screens: the top screen showing the hero as Tandem's pick, and the bottom screen.](../../site/assets/screenshots/guide/game-edit-art.webp "Art, with every picture")
 
-**One picture.** <kbd>A</kbd> on a tile shows it big, says where it came from (you chose it, a scrape found it, or it is the game's art folder's) and offers:
+**One picture.** <kbd>A</kbd> on a tile shows it big, says where it came from (you chose it, a scrape found it, or it is the game's art folder's) and which screen shows it now (**On the top screen now**), and offers:
 
 - **Choose from results** (box art, hero and logo): what every source has for this game, as a grid. <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo. The one you pick is locked, so later scrapes keep it.
 - **Pick a picture** (**Pick a video** on the video tile): one of your own, through Android's file picker. Locked too.
@@ -426,19 +426,26 @@ Offline, the card says only what is on the handheld was searched. In private mod
 - **Players from Cocoon.** A Cocoon or Daijisho platform file in `ROMs/platforms/` can hold several profiles of one emulator. Their names lose the bracketed extras, and the row says what each does instead: Cocoon's "Eden (Resume)" goes through Thor Reaper, which takes you back to the game if it is still running. A profile that only repeats a built-in emulator isn't listed twice, and one that starts through Cocoon's own launcher (which works only inside Cocoon) isn't listed.
 - **Switch games.** Peanuts Native and Peanuts Native+ are listed for every Switch game while installed, and start the game by its title ID (from Peanuts' library, or a `[0100…]` in the file name). Tandem only knows whether Peanuts has prepared a game when it can read Peanuts' library (with Shizuku); until then the row says **Needs Prepare in Peanuts first**, and Peanuts is never the default for it. A Switch 2 game plays in Peanuts Native+ alone, which is its default ([Switch games](switch.md)).
 
-### Screen backgrounds
+### The pictures on the screens
 
-**Screen backgrounds** (the card under **Find art**, or <kbd>Y</kbd> on the game › **Screen backgrounds**) is the art picker: every picture Tandem has for the game, and the picture behind it on each screen. The card says what each screen does now (**Top: Auto · Bottom: Pinned**) with both screens small beside it.
+A game has pictures (box art, a hero, a logo, screenshots…), and each screen shows one of them behind the game. **On the screens**, in the **Art** section (or <kbd>Y</kbd> on the game › **Art**, which opens it there), shows the **Top screen** and the **Bottom screen** as they will look, each with the picture it shows and who chose it:
 
-![The art picker: the top screen showing the hero on Auto, the bottom screen showing a pinned banner, Auto on top and Auto on bottom, and every picture as a tile with its kind, size and where it came from.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "Screen backgrounds")
+- **Tandem's pick**, with Pip's mark: Tandem chooses the sharpest picture that fits that screen (see below). This is where every game starts.
+- **Your pick**, with a pin: you chose it, and it stays until you choose again.
 
-- At the top, the **top screen** and the **bottom screen** as they would look: the bottom one cropped the way it really is, or, for a picture too small to fill it, shown whole and smaller over a blur of itself. Each says **Auto**, **Pinned**, or **Preview** while a picture is highlighted, which they then show.
-- **Auto on top** and **Auto on bottom**: ticked while that screen chooses for itself; <kbd>A</kbd> gives a pinned screen back to Auto (Undo puts the pin back).
-- **All pictures**: everything the game has, from its details and from every art folder (several versions of one kind too), each with its kind (Hero, Banner, Fan art, Title screen, Screenshot, Box art, Box scan, Logo, Your picture), its size in pixels and where it came from (SteamGridDB, ScreenScraper, LaunchBox, IGDB, libretro, Steam, **Your file**, **Downloaded** by an older Tandem, or **Art folder** for pictures you or another front end put there). Tags say which screen a picture is pinned to and which one Auto picks now. A size in orange is too small to fill the bottom screen. The ones that can fill a screen come first, the biggest first.
-- <kbd>A</kbd> on a picture: **On the top screen**, **On the bottom screen** or **On both screens**. The pin wins over Auto until you set it back.
-- **Get more pictures**: **Find art** (as above), **Choose from the sources** (what SteamGridDB, ScreenScraper, IGDB and LaunchBox have, as you set them up), **Set up SteamGridDB** while it has no key (a free key brings big heroes, logos and tall Switch covers), and **Add from a file**: a picture on the handheld, kept in `ROMs/tandem/art/games/<system>/`, then straight to choosing its screen. Tandem also shows any picture you put in `ROMs/downloaded_media/<system>/fanart/` (named like the game's file).
+<kbd>A</kbd> on a screen opens its page.
 
-**How Auto chooses.** On the top screen the game's key art leads (a hero or fan art), then a title screen, then a screenshot, then the box, each counting how much of it a crop to 16:9 keeps and how sharp it stays. The bottom screen is nearly square and close to your eyes, so it is pickier about size: a big hero (SteamGridDB's 3840 × 1240, kept at 2560 × 827) still leads there, cropped to its busiest part, but a picture that would have to be blown up past 1.5× would be shown small, so it only counts by how much of the screen it fills. A small 1920 × 620 banner shows as a thin band, so a screenshot or title screen that fills the screen wins; among pictures of one kind the biggest always wins. Pins skip all this.
+![The top screen's page for Mario Kart 7: the screen big showing the hero (Tandem's pick, 1920×1080 from LaunchBox), then All art: Let Tandem choose ticked and every picture as a tile with its kind, size and where it came from.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page")
+
+- At the top, that screen big, cropped the way it really is (the bottom one shows a picture too small to fill it whole and smaller, over a blur of itself). It shows the highlighted picture as you move, with **Preview** and what <kbd>A</kbd> will do.
+- **Let Tandem choose** comes first, showing the picture Tandem would pick. It is ticked while Tandem chooses; <kbd>A</kbd> hands the screen back to it.
+- Then **All art**: everything the game has, from its details and from every art folder (several versions of one kind too), each with its kind (Hero, Banner, Fan art, Title screen, Screenshot, Box art, Box scan, Logo, Your picture), its size in pixels and where it came from (SteamGridDB, ScreenScraper, LaunchBox, IGDB, libretro, Steam, **Your file**, **Downloaded** by an older Tandem, or **Art folder** for pictures you or another front end put there). The one on the screen is ticked, with **Tandem's pick** or **Your pick**; Pip's mark sits on the one Tandem would choose. A size in orange is too small to fill the bottom screen. The ones that can fill a screen come first, the biggest first.
+- <kbd>A</kbd> on a picture shows it on this screen at once. Undo puts back what was there. For both screens, choose it on each.
+- **Get more art**: **Find art** (as above), **Choose from the sources** (what SteamGridDB, ScreenScraper, IGDB and LaunchBox have, as you set them up), **Set up SteamGridDB** while it has no key (a free key brings big heroes, logos and tall Switch covers), and **Add from a file**: a picture on the handheld, kept in `ROMs/tandem/art/games/<system>/` and shown on this screen. Tandem also shows any picture you put in `ROMs/downloaded_media/<system>/fanart/` (named like the game's file).
+
+Changing a picture on its own page (a new hero, say) shows at once everywhere: the tiles, the screens here, and the home behind.
+
+**How Tandem chooses.** On the top screen the game's key art leads (a hero or fan art), then a title screen, then a screenshot, then the box, each counting how much of it a crop to 16:9 keeps and how sharp it stays. The bottom screen is nearly square and close to your eyes, so it is pickier about size: a big hero (SteamGridDB's 3840 × 1240, kept at 2560 × 827) still leads there, cropped to its busiest part, but a picture that would have to be blown up past 1.5× would be shown small, so it only counts by how much of the screen it fills. A small 1920 × 620 banner shows as a thin band, so a screenshot or title screen that fills the screen wins; among pictures of one kind the biggest always wins. Your pick skips all this.
 
 **Details.**
 

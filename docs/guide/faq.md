@@ -1,6 +1,6 @@
 # FAQ and troubleshooting
 
-Answers to common questions, and what to check when something doesn't work. If your problem isn't here, open an [issue](https://github.com/ZahakJ/tandem/issues/new/choose) and Pip will take a look.
+Answers to common questions, and what to check when something doesn't work. If your problem isn't here, ask in [Discussions](https://github.com/ZahakJ/tandem/discussions) or open an [issue](https://github.com/ZahakJ/tandem/issues/new/choose), and Pip will take a look.
 
 ## Questions
 

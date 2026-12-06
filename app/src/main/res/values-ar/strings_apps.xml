@@ -290,7 +290,6 @@
     <string name="apps_note_empty_line">(فارغ)</string>
 
     <string name="apps_cnotes_title">الملاحظات · %1$s</string>
-    <string name="apps_cnotes_back_game">اللعبة</string>
     <string name="apps_cnotes_empty">لا ملاحظات لهذه اللعبة بعد. ابدأ واحدة من الأسفل؛ تُحفظ في ROMs/⁠notes/⁠%1$s.</string>
     <string name="apps_cnotes_add">+ %1$s</string>
     <string name="apps_cnotes_screenshot">لقطة شاشة</string>
@@ -348,7 +347,6 @@
     <string name="apps_manual_go_to_ask">اذهب إلى صفحة (1 إلى %1$d)</string>
     <string name="apps_manual_go_to_bad">اكتب رقم صفحة من 1 إلى %1$d</string>
     <string name="apps_manual_empty_page">لا شيء في هذه الصفحة.</string>
-    <string name="apps_manual_back_game">‹ اللعبة</string>
     <string name="apps_manual_title">الكتيّب</string>
     <string name="apps_manual_smaller">أصغر</string>
     <string name="apps_manual_larger">أكبر</string>

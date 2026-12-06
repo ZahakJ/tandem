@@ -95,6 +95,9 @@ object Selection {
 enum class Button {
     X, Y, Start, Select, L1, R1, L2, R2, SidePanel, Favourite, Screenshot, Clip,
 
+    /** The highlighted game's whole story (StoryReader), wherever a story is shown clipped. */
+    Story,
+
     /** Options held on the icon grid: pick the highlighted tile up (Command.Grab). */
     Grab;
 
@@ -112,6 +115,7 @@ enum class Button {
         Favourite -> Command.Favourite
         Screenshot -> Command.Screenshot
         Clip -> Command.Clip
+        Story -> Command.Story
         Grab -> Command.Grab
     }
 }

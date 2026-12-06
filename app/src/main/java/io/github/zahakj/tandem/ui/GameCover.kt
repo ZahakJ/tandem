@@ -101,7 +101,8 @@ private fun WholeCover(art: CoverArts.Art, w: Int, h: Int, game: Game, onShown: 
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val (dw, dh) = remember(art, w, h) { CoverRule.containSize(art.width, art.height, w, h) }
-    val small = remember(art.file) { ImageRequest.Builder(ctx).data(art.file).size(96).build() }
+    val stamp = Images.stampOf(art.file.path)
+    val small = remember(art.file, stamp) { ImageRequest.Builder(ctx).data(art.file).size(96).build() }
     // Opaque under the blur: a small picture never lets the wallpaper through round it.
     Box(Modifier.fillMaxSize().background(coverGround(game))) {
         AsyncImage(small, null, Modifier.fillMaxSize().blur(24.dp, BlurredEdgeTreatment.Rectangle).graphicsLayer { alpha = 0.8f }, contentScale = ContentScale.Crop)
@@ -130,7 +131,8 @@ private fun bucket(px: Int) = ((px + 31) / 32) * 32
  * at the block's height, not shrunk to fit its width and then blown up).
  */
 private fun coverRequest(ctx: Context, file: File, w: Int, h: Int): ImageRequest {
-    val key = "cover:${file.path}:${w}x$h"
+    // The save count (Images.stampOf) in the key: a new box saved over this path is a new request, so it shows at once.
+    val key = "cover:${file.path}:${w}x$h#" + Images.stampOf(file.path)
     return ImageRequest.Builder(ctx).data(file).size(w.coerceAtLeast(1), h.coerceAtLeast(1)).scale(coil.size.Scale.FILL)
         .precision(coil.size.Precision.INEXACT).memoryCacheKey(key).crossfade(160).build()
 }

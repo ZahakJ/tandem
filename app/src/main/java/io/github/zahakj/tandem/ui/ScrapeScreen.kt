@@ -1074,7 +1074,7 @@ fun scrapingSettings(): SettingSection {
                 opens = true, keywords = "scraper download artwork media metadata covers boxart", en = "Scrape library",
             ) { ScrapeUi.open() },
             SettingRow(
-                Tx.s(R.string.scrape_sources_set_up), Tx.s(R.string.scrape_settings_sources_value, s.active.size, ScrapeSource.entries.size), Palette.Butter, Glyph.Wand,
+                Tx.s(R.string.scrape_sources_set_up), Tx.s(R.string.scrape_settings_sources_value, s.active.size, ScrapeSource.entries.size), Palette.Butter, Glyph.Sources,
                 Tx.s(R.string.scrape_settings_sources_help),
                 opens = true, keywords = "wizard onboarding accounts keys tokens api order priority launchbox igdb twitch steamgriddb screenscraper howlongtobeat",
                 en = "Set up sources",

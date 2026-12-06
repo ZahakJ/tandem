@@ -86,7 +86,7 @@ object DeleteGame {
     /** Extensions of small shortcut files whose game is installed in another app. */
     private val SHORTCUTS = setOf(
         "pcgame", "steam", "epic", "gog", "amazon", "customgame", "steamappid", "epicgame", "desktop", "lnk",
-        "dpt", "psvita", "ps3", "ps3titleid",
+        "dpt", "psvita", "ps3", "ps3titleid", "ps4", "gr2port", "bbport",
     )
 
     /** What a toast may call [g]: its title, unless private mode is keeping it hidden. */

@@ -18,6 +18,7 @@ import io.github.zahakj.tandem.monitor.FrameMath
 import io.github.zahakj.tandem.monitor.FrameWindow
 import io.github.zahakj.tandem.monitor.Playout
 import io.github.zahakj.tandem.monitor.Snapshot
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 /*
@@ -64,9 +65,8 @@ fun LiveFrameGraph(snap: Snapshot, modifier: Modifier, bar: Color, off: Color, l
     val still = remember(snap.graph) { FrameWindow.of(snap.graph) }
     if (live != null) {
         LaunchedEffect(live) {
-            var last = 0L
             while (true) {
-                val t = withFrameNanos { it }
+                withFrameNanos { }
                 val now = System.nanoTime()
                 val w = live.window
                 if (w.size == 0 || w.stopped(now)) {
@@ -75,7 +75,10 @@ fun LiveFrameGraph(snap: Snapshot, modifier: Modifier, bar: Color, off: Color, l
                     snapshotFlow { live.window }.first { it !== w && it.size > 0 && !it.stopped(System.nanoTime()) }
                     continue
                 }
-                if (t - last >= FrameFeed.FRAME_NS) { last = t; clock.longValue = now }
+                clock.longValue = now
+                // Asleep until the next step, not woken on every vsync: at 120 Hz that kept Tandem's frame clock (and the
+                // composition under it) running four times as often as the graph moves.
+                delay(FrameFeed.FRAME_NS / 1_000_000 - 4)
             }
         }
     }

@@ -82,20 +82,44 @@ object DeviceLink {
 
     /** The bottom screen's brightness as a 0..BRIGHT_STEPS level (the same curve as the top screen's). */
     fun bottomBrightness(ctx: Context): Int? = runCatching {
-        val id = bottomDisplay(ctx) ?: return null
-        val dm = displayManager() ?: return null
-        val f = (dmCall("getBrightness")?.invoke(dm, id) as? Float) ?: return null
+        val id = bottomDisplay(ctx) ?: return null.also { android.util.Log.w(MonitorPrefs.TAG, "Bottom screen brightness: no bottom display") }
+        val dm = displayManager()
+        val call = dm?.let { dmCall("getBrightness") }
+        // Android 13 on the Thor has no per-display getBrightness: the bottom panel's backlight itself, through the shell.
+        val f = (call?.invoke(dm, id) as? Float) ?: return panelBacklight()?.let { (b, max) -> if (b > 0) lastRaw = b; levelOf(b, max) }
+            ?: null.also { android.util.Log.w(MonitorPrefs.TAG, "Bottom screen brightness: no getBrightness and no backlight to read") }
         (kotlin.math.sqrt(f.coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS).roundToInt()
-    }.getOrNull()
+    }.onFailure { android.util.Log.w(MonitorPrefs.TAG, "Bottom screen brightness unread", it) }.getOrNull()
 
     fun setBottomBrightness(ctx: Context, level: Int): Boolean = runCatching {
         val id = bottomDisplay(ctx) ?: return false
-        val dm = displayManager() ?: return false
         val l = level.coerceIn(0, SystemControls.BRIGHT_STEPS) / SystemControls.BRIGHT_STEPS.toFloat()
-        val set = dmCall("setBrightness") ?: return false
-        set.invoke(dm, id, (l * l).coerceAtLeast(0.004f))
-        true
+        val dm = displayManager()
+        val set = dm?.let { dmCall("setBrightness") }
+        if (set != null && dmCall("getBrightness") != null) { set.invoke(dm, id, (l * l).coerceAtLeast(0.004f)); return true }
+        // As it is read: the panel's backlight, 0 (the hold's cover) really dark.
+        val max = panelBacklight()?.second ?: return false
+        // The level last read, put back exactly (the hold's cover going): a level is coarser than the backlight.
+        val raw = if (level <= 0) 0 else lastRaw?.takeIf { levelOf(it, max) == level } ?: (l * l * max).roundToInt().coerceIn(1, max)
+        Shell.run("sh", "-c", "echo $raw > $BOTTOM_BACKLIGHT/brightness") != null
     }.getOrDefault(false)
+
+    /** The bottom panel's backlight as last read (not 0). */
+    @Volatile private var lastRaw: Int? = null
+
+    /** The bottom panel's backlight and its maximum, through the shell; null without one. */
+    private fun panelBacklight(): Pair<Int, Int>? {
+        val out = Shell.run("sh", "-c", "cat $BOTTOM_BACKLIGHT/brightness $BOTTOM_BACKLIGHT/max_brightness") ?: return null
+        val n = out.lines().mapNotNull { it.trim().toIntOrNull() }
+        return if (n.size == 2 && n[1] > 0) n[0] to n[1] else null
+    }
+
+    /** A backlight value as the slider's level (the same square-root curve as Android's). */
+    internal fun levelOf(raw: Int, max: Int): Int =
+        (kotlin.math.sqrt((raw.toFloat() / max).coerceIn(0f, 1f)) * SystemControls.BRIGHT_STEPS).roundToInt()
+
+    /** The Thor's bottom panel (panel0 is the top one). */
+    private const val BOTTOM_BACKLIGHT = "/sys/class/backlight/panel1-backlight"
 
     /** Writes [puts] in one trip through Shizuku. True when it ran. */
     fun put(puts: List<Put>): Boolean {
@@ -124,14 +148,15 @@ object DeviceLink {
     }
 
     /** The screens: [to] 0 both, 1 top only, 2 bottom only, keeping and putting back the focus lock as AYN does. */
-    fun setScreens(ctx: Context, to: Int) {
+    fun setScreens(ctx: Context, to: Int): Boolean {
         val from = int(ctx, AynKeys.SCREENS) ?: 0
         val s = MonitorPrefs.load(ctx)
         val saved = s.savedFocus?.let { DevicePlan.SavedFocus(it, s.savedFocusKeys ?: 0) }
         val (puts, keep) = DevicePlan.screens(from, to, int(ctx, AynKeys.FOCUS) ?: 0, int(ctx, AynKeys.FOCUS_KEYS) ?: 0, saved)
-        if (!put(puts)) return
+        if (!put(puts)) return false
         MonitorPrefs.save(ctx, MonitorPrefs.load(ctx).copy(savedFocus = keep?.focus, savedFocusKeys = keep?.keys))
         Log.i(MonitorPrefs.TAG, "Screens: $from → $to")
+        return true
     }
 
     /** What Clean memory did: how many apps it closed and the memory free after. */
@@ -147,7 +172,7 @@ object DeviceLink {
         val players = runCatching { ctx.assets.open("platforms.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(KnownPlayers::packages).orEmpty()
         val close = MemoryMap.bulkClose(look.apps, players, ctx.packageName, MemoryProbe.inputs(ctx), MemoryProbe.home(ctx))
         val done = close.count { MemoryProbe.close(it.pkg) }
-        val free = MemoryProbe.meminfo()?.available?.let { Formatter.formatShortFileSize(ctx, it) }
+        val free = MemoryProbe.meminfo()?.available?.let { io.github.zahakj.tandem.Tx.numbers(Formatter.formatShortFileSize(ctx, it)) }
         return Cleaned(done, free)
     }
 

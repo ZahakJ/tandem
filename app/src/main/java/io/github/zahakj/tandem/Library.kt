@@ -115,6 +115,12 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
     fun pinned(game: Game, bottom: Boolean): File? = FileChecks.file(if (bottom) game.meta.bottomArt else game.meta.topArt)
 
     /**
+     * The game's key art as the layouts that fill the top screen behind it draw it (Console, Carousel, Stage, Continue):
+     * the picture chosen for the top screen in Edit game when there is one, else its hero, else a screenshot.
+     */
+    fun keyArt(game: Game): File? = pinned(game, bottom = false) ?: hero(game) ?: screenshot(game)
+
+    /**
      * Every picture that could be the game's cover, with what it is (data/CoverRule.kt chooses among them for each
      * block): the box picked in its details first, then from each art folder its newest picture (a scan saved by a
      * scrape that the index hasn't seen yet too), then the details' key art, title screen and screenshot, then the

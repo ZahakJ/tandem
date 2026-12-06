@@ -171,8 +171,12 @@ internal fun tandemTypography(locales: androidx.compose.ui.text.intl.LocaleList,
 /** True inside a [SwapStage], whose wallpaper sits behind the content. */
 val LocalOnStage = androidx.compose.runtime.staticCompositionLocalOf { false }
 
+/**
+ * Tandem's colours, type and direction for [content], on the theme's ground filling the window; [bare] leaves the ground
+ * out and the size to the content (a small window of its own, such as the capture notice: CaptureNotice.kt).
+ */
 @Composable
-fun TandemTheme(content: @Composable () -> Unit) {
+fun TandemTheme(bare: Boolean = false, content: @Composable () -> Unit) {
     val t = Themes.live
     val scheme = if (t.dark) {
         darkColorScheme(
@@ -200,7 +204,8 @@ fun TandemTheme(content: @Composable () -> Unit) {
         MaterialTheme(colorScheme = scheme, typography = typography) {
             // On a screen stage the wallpaper (picture, video or drawn backdrop) is already behind everything, so the
             // theme only sets colours and type; painting its background here would cover the wallpaper.
-            Surface(Modifier.fillMaxSize(), color = if (LocalOnStage.current) Color.Transparent else t.background, contentColor = t.text) {
+            if (bare) CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides t.text) { content() }
+            else Surface(Modifier.fillMaxSize(), color = if (LocalOnStage.current) Color.Transparent else t.background, contentColor = t.text) {
                 content()
             }
         }

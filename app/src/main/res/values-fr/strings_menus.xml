@@ -80,8 +80,8 @@
     <string name="menus_game_companion_help_deck">Ce qu’affiche l’écran du bas pendant que ce jeu tourne sur celui du haut. Le Deck, c’est un clavier et un pavé tactile pour le jeu.</string>
     <!-- Under the choice the game's system would make itself. -->
     <string name="menus_game_companion_system">Le choix du système</string>
-    <string name="menus_game_art">Fonds des écrans</string>
-    <string name="menus_game_art_help">Toutes ses images, montrées sur l’écran du haut et du bas : épingles-en une à chacun, ou laisse-les en Auto.</string>
+    <string name="menus_game_art">Visuels</string>
+    <string name="menus_game_art_help">Ses visuels, et celui que montre chaque écran : choisis toi-même ou laisse Tandem faire.</string>
     <string name="menus_game_scrape">Scraper ce jeu</string>
     <string name="menus_game_unhide">Réafficher ce jeu</string>
     <string name="menus_game_hide">Masquer ce jeu</string>

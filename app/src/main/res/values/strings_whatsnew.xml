@@ -219,4 +219,27 @@
     <string name="whatsnew_0130_calm_title">A calmer Monitor</string>
     <string name="whatsnew_0130_calm_body">The target is the game\'s own beat: a 60 fps game that falls to 25 reads 25 of 60, behind. Pip changes face seldom, and only for a reason that lasts: a mood has to hold 4 seconds, a face stays at least 9. The fps pill now sits in the bottom screen\'s own top bar, beside the battery, no longer in a window over it.</string>
     <string name="whatsnew_0130_calm_short">Calmer Monitor</string>
+    <!-- 0.14 -->
+    <string name="whatsnew_0140_tagline">Everything beside your game</string>
+    <string name="whatsnew_0140_companion_title">The companion, rebuilt</string>
+    <string name="whatsnew_0140_companion_body">Two tabs on the bottom screen while you play: Game and Companion. The Companion holds the Monitor, your captures and notes, a row of your few apps and Close game in its header, with Pip playing along.</string>
+    <string name="whatsnew_0140_companion_short">Companion</string>
+    <string name="whatsnew_0140_middle_title">One button, honest frames</string>
+    <string name="whatsnew_0140_middle_body">A press of the middle button swaps the game\'s bottom screen and the companion; a hold turns the screen dark. The Monitor now reads every emulator, GameNative too, and counts a frame shown twice only once.</string>
+    <string name="whatsnew_0140_middle_short">Middle button</string>
+    <string name="whatsnew_0140_handbook_title">The Handbook</string>
+    <string name="whatsnew_0140_handbook_body">The whole guide on the handheld, read with the pad, no internet needed. It sits in the dock, and Y on any setting (Learn more) opens it right on that setting\'s row.</string>
+    <string name="whatsnew_0140_handbook_short">Handbook</string>
+    <string name="whatsnew_0140_console_title">Right where you left it</string>
+    <string name="whatsnew_0140_console_body">Come back to Tandem with a game still running and Console lands on it, live: Playing now, the time counting, and A Resume and Y Close game right in the hero.</string>
+    <string name="whatsnew_0140_console_short">Still running</string>
+    <string name="whatsnew_0140_story_title">Stories that scroll</string>
+    <string name="whatsnew_0140_story_body">Rest on a game and a long story slides slowly to its end, then back. A Read more pill says there\'s more, and R3 reads it whole, on every layout.</string>
+    <string name="whatsnew_0140_story_short">Long stories</string>
+    <string name="whatsnew_0140_art_title">All its pictures, one place</string>
+    <string name="whatsnew_0140_art_body">Edit game › Art holds a game\'s pictures and both its screens. Pick one for each screen, or let Tandem choose, and it shows everywhere at once.</string>
+    <string name="whatsnew_0140_art_short">Art</string>
+    <string name="whatsnew_0140_ps4_title">Hello, PS4</string>
+    <string name="whatsnew_0140_ps4_body">A new PS4 system for Bachata S4 and the Bloodborne and Gravity Rush 2 ports: one small shortcut file per game, with its details from ScreenScraper.</string>
+    <string name="whatsnew_0140_ps4_short">PS4</string>
 </resources>

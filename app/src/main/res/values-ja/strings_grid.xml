@@ -181,7 +181,6 @@
     <string name="grid_design_no_colour">そのアートにははっきりした色がありません</string>
     <string name="grid_design_picture_failed">その画像は使えませんでした</string>
     <string name="grid_design_picture_saved">ROMs/tandem/art/foldersに保存しました</string>
-    <string name="grid_design_other_screen">もう一方の画面</string>
 
     <string name="grid_form_title_new">新しいスマートフォルダ</string>
     <string name="grid_form_title_convert">スマートフォルダにする</string>

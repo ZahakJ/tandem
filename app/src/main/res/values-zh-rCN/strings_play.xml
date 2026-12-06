@@ -114,4 +114,16 @@
     <string name="play_shortcut_no_tag">%1$s 里没有 [%2$s] 这一行</string>
     <string name="play_hidden_tucked">隐藏的游戏已藏好</string>
     <string name="play_private_offline">隐私模式已开启，所以 Tandem 保持离线</string>
+    <string name="play_capture_shot_title">截图已保存</string>
+    <string name="play_capture_shot_line">已复制：随处粘贴吧</string>
+    <string name="play_capture_clip_title">片段已保存</string>
+    <string name="play_capture_clip_line">在相册里</string>
+    <string name="play_capture_clip_line_silent">在相册里（无声音）</string>
+    <string name="play_capture_failed">没能截取</string>
+    <string name="play_capture_notice_setting">截取提示</string>
+    <string name="play_capture_notice_setting_help">截图或片段保存后，在下屏弹出一张带缩略图的小卡片，绝不挡住游戏。关闭后静静保存；截取失败时仍会告诉你原因。</string>
+    <string name="play_capture_clip_starting">准备中…</string>
+    <string name="play_capture_clip_recording">正在录制片段</string>
+    <string name="play_capture_clip_starting_line">%1$d 秒 · 再按“片段”停止</string>
+    <string name="play_capture_saved_short">已保存</string>
 </resources>

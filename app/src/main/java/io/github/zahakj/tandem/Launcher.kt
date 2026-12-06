@@ -99,6 +99,10 @@ object Launcher {
             if (!AndroidApps.isLaunchable(ctx, pkg)) return LaunchProblem.AppMissing(game)
             return Plan(game, game.platform.allPlayers.first(), null, null, bottom)
         }
+        // Peanuts' library not read yet (Tandem only just started): read it before deciding where a Switch game plays.
+        if (game.platform.id == "switch" && PeanutsNative.libraries.isEmpty() && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            PeanutsNative.refreshNow()
+        }
         val chosen = game.platform.playerFor(game)
             ?: return LaunchProblem.NoEmulator(game, game.platform.playersFor(game, game.platform.allPlayers).firstOrNull())
         if (!game.file.exists()) return LaunchProblem.FileMissing(game)
@@ -357,10 +361,15 @@ object Sessions {
 }
 
 object Shell {
-    fun ready(): Boolean = try {
-        Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
-    } catch (t: Throwable) {
-        false
+    fun ready(): Boolean {
+        val ok = try {
+            Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        } catch (t: Throwable) {
+            false
+        }
+        // Shizuku may be running with its binder in Tandem's other process only: ask that one (ShizukuPeers).
+        if (!ok) ShizukuPeers.nudge()
+        return ok
     }
 
     /** Shizuku is [ready] and runs as root (some things, like pausing other apps' processes, need that). */
@@ -390,7 +399,8 @@ object Shell {
     fun runSecret(shown: Int, vararg cmd: String): String? = exec(cmd, shown)
 
     private fun exec(cmd: Array<out String>, shown: Int): String? {
-        if (!ready()) return null
+        // No Shizuku (its link down after Tandem was killed, say): root, on a handheld whose root Tandem may use.
+        if (!ready()) return rootExec(cmd, shown)
         return try {
             // newProcess is private in Shizuku 13, but still the simplest way to run a single command.
             val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
@@ -408,6 +418,17 @@ object Shell {
             null
         }
     }
+
+    /** [exec] through `su`, when root may be asked (io.github.zahakj.tandem.monitor.RootShell); null otherwise. Blocking. */
+    private fun rootExec(cmd: Array<out String>, shown: Int): String? = runCatching {
+        if (!io.github.zahakj.tandem.monitor.RootShell.worthTrying()) return null
+        // One line for `su -c`: each argument quoted, so nothing in it is read by the shell.
+        val line = cmd.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
+        val p = ProcessBuilder("su", "-c", line).redirectErrorStream(false).start()
+        val out = p.inputStream.bufferedReader().readText()
+        if (!p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS)) { p.destroy(); return null }
+        if (p.exitValue() != 0 && out.isEmpty()) null else out
+    }.onFailure { Log.w("Tandem", "Root command failed: ${cmd.take(shown).joinToString(" ")}") }.getOrNull()
 
     /** Starts [cmd] through Shizuku and hands back the running process (its stdin, stdout), or null. */
     fun spawn(cmd: List<String>): Process? {
@@ -472,4 +493,42 @@ object Prefs {
      */
     fun hasGamesFolder(ctx: Context): Boolean =
         romsTree(ctx) != null || SystemPrefs.also { it.init(ctx) }.data.roots.isNotEmpty()
+}
+
+/**
+ * Shizuku's binder, shared between Tandem's two processes (Tandem's own and Tandem Monitor's `:monitor`).
+ *
+ * Shizuku hands its binder only to a process that starts while no other process of the app runs. When Tandem's process
+ * was restarted while `:monitor` lived on (a crash, Android reclaiming memory), Shizuku never sent it again: Tandem said
+ * "Shizuku is off" while Shizuku ran (2026-12-05). And `:monitor`, which asks Tandem's process for it, got nothing when
+ * it asked before Tandem's had it. So each process passes the binder to the other through Tandem Monitor's link
+ * (MonitorLink, MonitorService): when they connect, and whenever one finds Shizuku missing ([nudge], at most every few
+ * seconds). A binder taken from the other process is Shizuku's own; Shizuku still checks Tandem's permission itself.
+ */
+object ShizukuPeers {
+    /** Asks the other process for the binder; set by whichever link this process has. */
+    @Volatile var ask: (() -> Unit)? = null
+    @Volatile private var askedAt = 0L
+
+    fun nudge() {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - askedAt < ASK_EVERY_MS) return
+        askedAt = now
+        runCatching { ask?.invoke() }
+    }
+
+    /** This process's living Shizuku binder, to hand over. */
+    fun own(): android.os.IBinder? = runCatching { Shizuku.getBinder()?.takeIf { Shizuku.pingBinder() } }.getOrNull()
+
+    /** A binder from the other process: taken when this process has none that lives. */
+    fun take(b: android.os.IBinder?, pkg: String) {
+        if (b == null || !b.pingBinder()) return
+        if (runCatching { Shizuku.pingBinder() }.getOrDefault(false)) return
+        runCatching { Shizuku.onBinderReceived(b, pkg) }
+            .onSuccess { Log.i("Tandem", "Shizuku's binder came from Tandem's other process") }
+            .onFailure { Log.w("Tandem", "Shizuku's binder from the other process refused", it) }
+    }
+
+    private const val ASK_EVERY_MS = 5_000L
+    const val X_BINDER = "shizuku"
 }

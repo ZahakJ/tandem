@@ -31,7 +31,7 @@ class ReadoutHold(private val gameGraceMs: Long = 8_000) {
     /** The next reading from [s], live when its frames are being timed now (not waiting, paused or without access). */
     fun next(s: Snapshot): Readout? {
         val k = s.verdict.kind
-        return next(s, s.access && !s.stale && k != VerdictKind.Waiting && k != VerdictKind.NoAccess && k != VerdictKind.Paused)
+        return next(s, s.timed && !s.stale && k != VerdictKind.Waiting && k != VerdictKind.NoAccess && k != VerdictKind.Paused)
     }
 
     /**
@@ -39,7 +39,7 @@ class ReadoutHold(private val gameGraceMs: Long = 8_000) {
      * aiming at the real frames' target, else (frame generation off) the refresh rate. [live]: frames are being timed now.
      */
     fun next(s: Snapshot, live: Boolean): Readout? = next(
-        live, s.peanuts?.realFps, PeanutsFrames.real(s.peanuts, s.frames?.fps),
+        live, s.peanuts?.realFps ?: s.content, PeanutsFrames.real(s.peanuts, s.frames?.fps),
         s.target ?: s.refreshHz.takeIf { it > 0f && !s.fg }, s.pkg, s.at, s.generated,
     )
 

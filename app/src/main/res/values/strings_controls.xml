@@ -94,6 +94,8 @@
     <string name="controls_command_screenshot_help">A screenshot of the game playing on the other screen, saved to ROMs/screenshots, as the companion\'s Screenshot does. Works while Tandem is in front.</string>
     <string name="controls_command_clip">Clip</string>
     <string name="controls_command_clip_help">A 15-second clip of the game playing on the other screen, or stops the one recording, as the companion\'s Clip does. Works while Tandem is in front.</string>
+    <string name="controls_command_story">Read the story</string>
+    <string name="controls_command_story_help">The highlighted game\'s whole story, to read at your own pace, from wherever only part of it shows. A click of the right stick unless you move it.</string>
     <string name="controls_command_home">Controller Home</string>
     <string name="controls_command_home_help">A controller\'s Home (guide) button inside Tandem: a tap is Home, a hold does what Hold the Home button says.</string>
 

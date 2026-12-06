@@ -1,0 +1,173 @@
+package io.github.zahakj.tandem.ui
+
+import android.content.Intent
+import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import io.github.zahakj.tandem.CompanionActivity
+import io.github.zahakj.tandem.CompanionInfo
+import io.github.zahakj.tandem.GameCompanion
+import io.github.zahakj.tandem.Lang
+import io.github.zahakj.tandem.monitor.CoreNow
+import io.github.zahakj.tandem.monitor.FrameMath
+import io.github.zahakj.tandem.monitor.Snapshot
+import io.github.zahakj.tandem.monitor.VerdictIn
+import io.github.zahakj.tandem.monitor.Verdicts
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+
+/**
+ * The companion as it is during play (its art, then Tandem's face), with its Monitor button; then held up by the middle
+ * button (CompanionPanel): on the Monitor view (Tandem Monitor's panel, the whole screen) and back on the companion,
+ * with Monitor and Back to the game on top.
+ * The Thor's bottom screen, 1240×1080 px at 369 dpi, English and Arabic. Only with `-Ptandem.shots[=folder]`.
+ */
+abstract class CompanionPanelShot(private val tag: String) {
+    private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
+
+    private fun hero(): String {
+        val w = 1240; val h = 1080
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b)
+        val sky = android.graphics.Paint().apply { shader = android.graphics.LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF7FB7E8.toInt(), 0xFF3E6F8F.toInt(), android.graphics.Shader.TileMode.CLAMP) }
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), sky)
+        c.drawCircle(900f, 300f, 140f, android.graphics.Paint().apply { color = 0xFFFFE08A.toInt(); isAntiAlias = true })
+        c.drawRect(0f, 700f, w.toFloat(), h.toFloat(), android.graphics.Paint().apply { color = 0xFF3E8F86.toInt() })
+        val f = File(dir, "art/companion-hero-made-up.png").apply { parentFile!!.mkdirs() }
+        f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return f.path
+    }
+
+    private fun playing(): Snapshot {
+        val ms = FloatArray(120) { if (it % 7 == 0) 33.333f else 16.6667f }
+        val stats = FrameMath.stats(ms, 16.6667f)!!
+        val cores = List(8) { CoreNow(it, 0.3f, 2_496_000, null, null) }
+        val v = Verdicts.judge(VerdictIn(true, stats, gpuBusy = 72, gpuMhz = 615, gpuMaxMhz = 719, cores = cores))
+        return Snapshot(at = System.currentTimeMillis(), access = true, pkg = "dev.eden.eden_emulator", frames = stats, graph = ms, refreshHz = 60f, cores = cores, verdict = v)
+    }
+
+    private val info by lazy {
+        CompanionInfo(
+            key = "switch:puddle-hop", title = "Puddle Hop: Lily Pad Rally", system = "Switch", systemId = "switch",
+            hero = hero(), box = null, logo = null, mode = GameCompanion.ART, pkg = "dev.eden.eden_emulator",
+            start = System.currentTimeMillis() - 1_260_000,
+        )
+    }
+
+    /** A made-up installed app with a launcher icon: a coloured disc with its letter. */
+    private fun install(pkg: String, label: String, color: Int) {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val pm = org.robolectric.Shadows.shadowOf(ctx.packageManager)
+        pm.installPackage(android.content.pm.PackageInfo().apply {
+            packageName = pkg
+            applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = pkg; name = pkg; nonLocalizedLabel = label }
+        })
+        val main = android.content.ComponentName(pkg, "$pkg.Main")
+        pm.addActivityIfNotPresent(main)
+        pm.addIntentFilterForActivity(main, android.content.IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+        val b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b)
+        c.drawRoundRect(0f, 0f, 192f, 192f, 44f, 44f, android.graphics.Paint().apply { this.color = color; isAntiAlias = true })
+        c.drawText(label.take(1), 96f, 128f, android.graphics.Paint().apply { this.color = 0xFFFFFFFF.toInt(); textSize = 104f; textAlign = android.graphics.Paint.Align.CENTER; isAntiAlias = true; isFakeBoldText = true })
+        pm.setApplicationIcon(pkg, android.graphics.drawable.BitmapDrawable(ctx.resources, b))
+    }
+
+    private fun apps() {
+        install("org.ironfoxoss.ironfox", "IronFox", 0xFFE8743B.toInt())
+        install("com.discord", "Discord", 0xFF5865F2.toInt())
+        install("org.example.tunes", "Tunes", 0xFF3E8F86.toInt())
+        install("org.example.maps", "Atlas", 0xFF4C8BD9.toInt())
+        install("org.example.wiki", "Wiki", 0xFF7A7A85.toInt())
+        install("com.limelight", "Moonlight", 0xFF2F3B52.toInt())
+        install("org.example.notes", "Jotter", 0xFFD9A93C.toInt())
+        install("org.example.chat", "Signal", 0xFF3A76F0.toInt())
+        io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(companionApps = listOf("org.ironfoxoss.ironfox", "com.discord")) }
+    }
+
+    private fun intent(): Intent {
+        Lang.choose(tag)
+        MonitorDemo.snap = playing()
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        io.github.zahakj.tandem.data.HomeStore.init(ctx)
+        apps()
+        return info.putInto(Intent(ctx, CompanionActivity::class.java))
+    }
+
+    @get:Rule val rule = AndroidComposeTestRule(ActivityScenarioRule<CompanionActivity>(intent())) { r ->
+        var a: CompanionActivity? = null
+        r.scenario.onActivity { a = it }
+        a!!
+    }
+
+    @After fun tidy() { MonitorDemo.snap = null }
+
+    private fun shoot(name: String) {
+        repeat(12) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
+        val view = rule.activity.window.decorView
+        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bmp))
+        File(dir, "companion-panel-$name-$tag.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test fun shootAll() {
+        rule.mainClock.autoAdvance = false
+        val a = rule.activity
+        // Game, for a game whose emulator draws nothing on the bottom screen: its art and details, with the two tabs.
+        shoot("game")
+        // Companion: Pip, the game's header with Close game, the Monitor card, the tools and the app row.
+        rule.runOnUiThread { a.closeDemo = true; a.showCompanion() }
+        shoot("companion")
+        // The middle button: the companion held up over whatever is there, with the controller (its highlight).
+        rule.runOnUiThread {
+            a.panel.preview(over = true)
+            a.showCompanion()
+            a.nav.home()
+            // The held-up window's content, drawn in the activity (Robolectric has no overlay windows).
+            a.setContent { TandemTheme { CompanionScreen(info, a, held = true) } }
+        }
+        shoot("companion-held")
+        // On the app row (Y chooses its apps), then Close game pressed once.
+        rule.runOnUiThread { a.nav.put(io.github.zahakj.tandem.CompanionItem.App("com.discord")) }
+        shoot("companion-apps-row")
+        rule.runOnUiThread { a.nav.put(io.github.zahakj.tandem.CompanionItem.CloseGame); a.closeAsk.press(info.pkg!!) }
+        shoot("companion-close")
+        rule.runOnUiThread { a.closeAsk.cancel() }
+        // All apps, then Choose apps.
+        rule.runOnUiThread { a.picker.open(CompanionPicker.Mode.Open) }
+        shoot("all-apps")
+        rule.runOnUiThread { a.picker.close(); a.picker.open(CompanionPicker.Mode.Edit) }
+        shoot("choose-apps")
+        rule.runOnUiThread { a.picker.close() }
+        // The Monitor, one step inside: Companion, Both screens and Controls.
+        rule.runOnUiThread { a.showMonitor(keys = true) }
+        shoot("monitor")
+        // Back on the companion, with a screenshot's notice at the top of the screen.
+        rule.runOnUiThread {
+            a.monitorBack()
+            val thumb = android.graphics.BitmapFactory.decodeFile(info.hero)
+            val card = io.github.zahakj.tandem.CaptureNotice.Card(
+                io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.play_capture_shot_title),
+                io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.play_capture_shot_line), thumb, false,
+            )
+            a.showNotice(card, 600_000)
+            a.setContent { TandemTheme { CompanionScreen(info, a, held = true) } }
+        }
+        shoot("capture-notice")
+    }
+}
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w538dp-h468dp-land-369dpi")
+class CompanionPanelEnShot : CompanionPanelShot("en")
+
+@RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @Config(sdk = [34], qualifiers = "w538dp-h468dp-land-369dpi")
+class CompanionPanelArShot : CompanionPanelShot("ar")

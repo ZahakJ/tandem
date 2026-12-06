@@ -9,7 +9,7 @@ Press <kbd>Y</kbd> on any app to open it, move it, rename it or hide it.
 | Action | What it does |
 | --- | --- |
 | Open | Opens the app on its screen (shown on the right) |
-| Open on the other screen | Opens it on the other screen this once |
+| Open on the top screen / Open on the bottom screen | Opens it on the other screen this once |
 | Always open on | Default, Top screen or Bottom screen; <kbd>A</kbd> shows the three, <kbd>◀</kbd> / <kbd>▶</kbd> step through them |
 | Add to home / Remove from home | Puts the app on the icon grid, or takes it off |
 | Pin to dock / Unpin from dock | The same for the dock |
@@ -42,7 +42,7 @@ To change that:
 - **Settings › Two screens › Apps open on** sets another default (Top or Bottom) for every app.
 - **Always open on** in an app's menu overrides both.
 
-Games keep their own rules: an Android game opens on the screen set for the game (<kbd>Y</kbd> › **Start on**), else the one set in its app menu, else its system's.
+Games keep their own rules: an Android game opens on the screen set for the game (<kbd>Y</kbd> › **Edit game** › **Play** › **Start on**), else the one set in its app menu, else its system's.
 
 ### Moving an open app
 
@@ -50,7 +50,7 @@ Android brings an app that is already open back on the screen it is on, so movin
 
 - **Hold Back** for a moment (about 0.6 s) while the app is in front. It moves to the other screen and opens there from then on; hold Back again within 10 seconds to undo both. A short press is an ordinary Back.
 - On the bottom screen's own panel (shown when the library can't be, see below), tap **Move *app* here**.
-- **Open on the other screen**, or a screen you chose, moves the app over if it was open on the wrong one.
+- **Open on the top screen** (or **bottom screen**), or a screen you chose, moves the app over if it was open on the wrong one.
 
 Moving is a **swap**. An app moved up puts what was on top on the bottom screen: another app moves down, and Tandem's library shows down there, ready to use. Moved down, the app brings the library back on top.
 

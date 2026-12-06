@@ -480,6 +480,13 @@ fun systemsSettings(): SettingSection {
                 SystemPrefs.update { it.copy(clipVoice = !it.clipVoice) }
             },
             SettingRow(
+                Tx.s(R.string.play_capture_notice_setting), onOff(prefs.captureNotice), Palette.Lavender, Glyph.Image,
+                Tx.s(R.string.play_capture_notice_setting_help),
+                toggle = prefs.captureNotice, keywords = "screenshot clip saved notice toast popup notification copied", en = "Capture notice",
+            ) {
+                SystemPrefs.update { it.copy(captureNotice = !it.captureNotice) }
+            },
+            SettingRow(
                 Tx.s(R.string.library_settings_launch), onOff(prefs.launchAnimation), Palette.Lavender, Glyph.Sparkle,
                 Tx.s(R.string.library_settings_launch_help),
                 toggle = prefs.launchAnimation, keywords = "start transition zoom",

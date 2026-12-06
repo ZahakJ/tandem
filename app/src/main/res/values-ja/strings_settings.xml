@@ -280,4 +280,6 @@
     <string name="settings_report_saved_detail">%1$s にあります。何も送信していません。共有して GitHub の Issue やメールに添付するか、あとで USB でコピーしてください。</string>
     <string name="settings_report_share">共有…</string>
     <string name="settings_report_share_failed">共有できませんでした。ファイルは ROMs/tandem/reports に残っています</string>
+    <string name="settings_sub_companion">おともとキャプチャ</string>
+    <string name="settings_sub_companion_help">プレイ中に中央ボタンで開くもの、おともの列のアプリ、クリップに入れる声、スクショやクリップのお知らせ。</string>
 </resources>

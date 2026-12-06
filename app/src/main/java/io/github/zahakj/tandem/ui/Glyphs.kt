@@ -47,7 +47,11 @@ enum class Glyph {
     Theme, Sparkle, Grid, Image, Music, Volume, Gamepad, Screens, Clock, Battery, Eye, Folder, Sort, Refresh,
     Download, Save, Restore, Info, Heart, Motion, Corners, Layers, Text, Home, Swap, Highlight, Bell,
     Play, Trash, Pencil, Star, Close, Move, More, Back, Search, Plus, Forward,
-    Chart, Trophy, Key, Shield, Cartridge, Wand,
+    Chart, Trophy, Key, Shield, Cartridge,
+
+    // Who chose: Pip (Tandem chose it for you) and a pin (you chose it). One convention wherever Tandem picks
+    // something by itself and you can pick instead (the pictures on the screens, artwork); never a magic wand.
+    Pip, Pin,
 
     // Look & feel
     Drop, Glass, Handheld, Share, Globe, Calendar, Undo, TopScreen, BottomScreen, Dim, Shapes, Box, FetchArt,
@@ -74,7 +78,7 @@ enum class Glyph {
     // Play & system
     PlayCircle, Resume, CloseWindow, AskBubble, Fullscreen, Rocket, MoonBolt, Bump, Update, Wrench, Bolt, Fan, Hz,
     Sliders, Moon, WifiOff, Lock, FileIn, Export, Gift, Megaphone, Bug, GamepadSpark, FacePencil, CardEye, Fountain,
-    PersonOff, Fingerprint,
+    PersonOff, Fingerprint, Handbook,
 
     // System (memory and storage)
     Memory, Drive, Broom,
@@ -270,10 +274,10 @@ private fun GlyphPen.draw(g: Glyph) {
             pl(5f, 3f, 19f, 3f, 19f, 19f, 17f, 21f, 7f, 21f, 5f, 19f, close = true)
             r(8f, 6f, 8f, 6f, 1f); line(8.5f, 17f, 8.5f, 19f); line(11f, 17f, 11f, 19f); line(13.5f, 17f, 13.5f, 19f); line(16f, 17f, 16f, 19f)
         }
-        Glyph.Wand -> {
-            line(4f, 20f, 15f, 9f); pl(17f, 3f, 17.8f, 5.2f, 20f, 6f, 17.8f, 6.8f, 17f, 9f, 16.2f, 6.8f, 14f, 6f, 16.2f, 5.2f, close = true)
-            c(8f, 5f, 0.9f, true); c(20f, 14f, 0.9f, true)
-        }
+        // Pip, Tandem's two-screen mascot, with its face on the top screen.
+        Glyph.Pip -> { r(3.5f, 2.5f, 17f, 10.5f, 2.6f); r(5.5f, 15f, 13f, 7f, 2.2f); line(10f, 13.8f, 14f, 13.8f); c(9.2f, 7f, 1.15f, true); c(14.8f, 7f, 1.15f, true); arc(12f, 8.4f, 2.1f, 35f, 110f) }
+        // A push pin: its round head, the collar, the point.
+        Glyph.Pin -> { c(12f, 7.5f, 4.5f); pl(7f, 13.5f, 17f, 13.5f); line(12f, 13.5f, 12f, 21.5f) }
         Glyph.Play -> { pl(7f, 4.5f, 19f, 12f, 7f, 19.5f, close = true) }
         Glyph.Trash -> { line(4f, 6.5f, 20f, 6.5f); pl(9.5f, 6.5f, 9.5f, 4f, 14.5f, 4f, 14.5f, 6.5f); pl(6f, 6.5f, 7f, 20f, 17f, 20f, 18f, 6.5f); line(10.3f, 10f, 10.3f, 16.5f); line(13.7f, 10f, 13.7f, 16.5f) }
         Glyph.Pencil -> pencil()
@@ -637,6 +641,11 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             shape { m(6.5f, 13f); q(6.5f, 18f, 9.5f, 20.5f) }
             shape { m(12f, 11f); q(12f, 18f, 15f, 20f) }
             arc(12f, 13f, 2.5f, 180f, 180f); line(9.5f, 13f, 9.5f, 16f)
+        }
+        Glyph.Handbook -> { // An open book.
+            shape(close = true) { m(12f, 6.5f); q(8f, 3.8f, 3f, 4.8f); l(3f, 18.5f); q(8f, 17.6f, 12f, 20f) }
+            shape(close = true) { m(12f, 6.5f); q(16f, 3.8f, 21f, 4.8f); l(21f, 18.5f); q(16f, 17.6f, 12f, 20f) }
+            line(12f, 6.5f, 12f, 20f); line(6f, 9.5f, 9f, 10.3f); line(6f, 13f, 9f, 13.8f)
         }
         Glyph.Memory -> { // A memory stick: a board with chips and a row of pins.
             r(2.5f, 6.5f, 19f, 9.5f, 2f)

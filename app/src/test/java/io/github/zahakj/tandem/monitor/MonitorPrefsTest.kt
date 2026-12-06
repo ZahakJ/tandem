@@ -24,4 +24,13 @@ class MonitorPrefsTest {
     @Test fun middleStaysAsSaved() {
         assertEquals(MiddleMode.Ayn, MonitorPrefs.decode("""{"middle":"${MiddleMode.Ayn.id}","mini":true}""").middleMode)
     }
+
+    @Test fun theMiddleButtonOpensTheCompanionUnlessToldOtherwise() {
+        assertFalse(MonitorSettings().opensMonitor)
+        // A file from before the choice existed: the companion.
+        assertFalse(MonitorPrefs.decode("""{"middle":"monitor"}""").opensMonitor)
+        assertTrue(MonitorPrefs.decode("""{"opens":"monitor"}""").opensMonitor)
+        assertFalse(MonitorPrefs.decode(MonitorPrefs.encode(MonitorSettings())).opensMonitor)
+        assertTrue(MonitorPrefs.decode(MonitorPrefs.encode(MonitorSettings(opens = MonitorSettings.OPENS_MONITOR))).opensMonitor)
+    }
 }

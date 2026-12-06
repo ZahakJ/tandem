@@ -262,7 +262,6 @@
     <string name="grid_design_no_colour">لا لون واضح في هذه الصورة</string>
     <string name="grid_design_picture_failed">تعذّر استخدام هذه الصورة</string>
     <string name="grid_design_picture_saved">حُفظت في ROMs/tandem/art/folders</string>
-    <string name="grid_design_other_screen">الشاشة الأخرى</string>
 
     <string name="grid_form_title_new">مجلد ذكي جديد</string>
     <string name="grid_form_title_convert">حوّله إلى مجلد ذكي</string>

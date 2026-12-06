@@ -1,6 +1,8 @@
 package io.github.zahakj.tandem.monitor
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -39,12 +41,27 @@ class AynPanelTest {
         assertTrue(AynPanel.aynWanted(MiddleMode.Monitor, tandemAnswers = false))
     }
 
-    @Test fun theRootLineTurnsOnlyThePanelServiceAndRestartsTheAssistant() {
+    @Test fun theRootLinesStoreOnlyThePanelService() {
         val off = AynPanel.script(false)
         assertTrue(off.startsWith("pm disable com.odin.dualscreen.assistant/com.odin.dualscreen.assistant.services.TccServices"))
-        assertTrue("kill" in off && "pidof com.odin.dualscreen.assistant" in off)
+        assertFalse("kill" in off)
         val on = AynPanel.script(true)
         assertTrue(on.startsWith("pm default-state com.odin.dualscreen.assistant/com.odin.dualscreen.assistant.services.TccServices"))
         assertTrue("pm enable" in on)
+        assertTrue("kill" in AynPanel.RESTART && "pidof com.odin.dualscreen.assistant" in AynPanel.RESTART)
+    }
+
+    @Test fun whatRunsIsReadFromTheServiceList() {
+        // A TccServices bound before it was disabled keeps running: the stale state behind both panels opening.
+        val bound = """
+            ACTIVITY MANAGER SERVICES (dumpsys activity services)
+              User 0 active services:
+              * ServiceRecord{8a1b2c3 u0 com.odin.dualscreen.assistant/.services.TccServices}
+                intent={cmp=com.odin.dualscreen.assistant/.services.TccServices}
+        """.trimIndent()
+        assertEquals(true, AynPanel.running(bound))
+        assertEquals(false, AynPanel.running("ACTIVITY MANAGER SERVICES (dumpsys activity services)\n  (nothing)"))
+        assertNull(AynPanel.running(null))
+        assertNull(AynPanel.running(""))
     }
 }

@@ -14,8 +14,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  * with its art put in place by hand, which no art scrape ever looks at, still gets its description, genres, year,
  * credits and players this way.
  *
- * Only the local index is read: no network, ever, so hidden games are filled too, and nothing about any game is
- * logged. Fields the user edited or locked are never touched (the same [Scraper.apply] rules as a scrape, without
+ * Only the local index is read, so hidden games are filled too, and nothing about any game is sent or logged. The one
+ * download is the database itself: when the library has games on a system the index on the device was built without
+ * (a system added since), it is fetched again with that system, on Wi-Fi only and never in private mode, like the
+ * monthly refresh. Each missing system is tried once per app start, so a failing download doesn't repeat. Fields the user edited or locked are never touched (the same [Scraper.apply] rules as a scrape, without
  * replacing anything), the name is left as it is, and only the detail kinds picked in the scrape settings are filled.
  * Each game is tried once per database download (and again if its title changes), so this costs nothing once done.
  */
@@ -28,11 +30,18 @@ object DetailsFill {
     }
     private val queued = AtomicBoolean(false)
     private var file: File? = null
+    private var context: Context? = null
+
+    /** LaunchBox platforms already fetched (or tried) this app start; only ever touched on [worker]. */
+    private val extendTried = HashSet<String>()
 
     /** game key -> what it was last tried with ([stamp]); only ever touched on [worker]. */
     private var tried: HashMap<String, String>? = null
 
-    fun init(ctx: Context) { if (file == null) file = File(ctx.filesDir, "details-tried.tsv") }
+    fun init(ctx: Context) {
+        if (file == null) file = File(ctx.filesDir, "details-tried.tsv")
+        context = ctx.applicationContext
+    }
 
     /** Asks for a pass over the library in the background. Requests while one is waiting share it. */
     fun request() {
@@ -46,7 +55,10 @@ object DetailsFill {
     private fun pass() {
         val cfg = ScrapeConfig.settings
         if (!cfg.isOn(ScrapeSource.LaunchBox)) return
-        val built = LaunchBoxDb.info?.built ?: return
+        val info = LaunchBoxDb.info ?: return
+        // A system the index lacks: fetch it first; the finished download asks for another pass.
+        if (extend(info.platforms)) return
+        val built = info.built
         val index = LaunchBoxDb.index() ?: return
         val types = TYPES.filter { it in cfg.details }.toSet()
         if (MetaType.Description !in types) return
@@ -70,6 +82,28 @@ object DetailsFill {
         for (q in queries) byKey[q.key]?.let { seen[q.key] = stamp(built, it) }
         save(seen)
     }
+
+    /**
+     * Downloads the database again with the library's platforms that [have] lacks, when allowed. True when it did
+     * (the download has already queued a new pass).
+     */
+    private fun extend(have: Set<String>): Boolean {
+        val ctx = context ?: return false
+        val wanted = LaunchBoxDb.wantedPlatforms()
+        val offWifi = LaunchBoxDb.metered(ctx) || !LaunchBoxDb.online(ctx)
+        val add = platformsToAdd(wanted, have, extendTried, offWifi, io.github.zahakj.tandem.NetGate.closed)
+        if (add.isEmpty()) return false
+        extendTried += add
+        return runCatching { LaunchBoxDb.download(wanted) }
+            .onFailure { android.util.Log.w("Tandem", "LaunchBox update for new systems failed", it) }.isSuccess
+    }
+
+    /**
+     * The LaunchBox platforms to fetch: those of [wanted] (the systems the library has games on) the index lacks
+     * ([have]) and that weren't [tried] already. None off Wi-Fi ([offWifi]: metered or offline) or in private mode.
+     */
+    internal fun platformsToAdd(wanted: Set<String>, have: Set<String>, tried: Set<String>, offWifi: Boolean, privateMode: Boolean): Set<String> =
+        if (offWifi || privateMode) emptySet() else wanted - have - tried
 
     /** No description yet, and the user hasn't kept it empty on purpose. */
     private fun needs(m: GameMeta) = MetaType.Description.missing(m) && MetaField.DESCRIPTION !in m.lockedFields

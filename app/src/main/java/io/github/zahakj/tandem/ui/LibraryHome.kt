@@ -218,10 +218,11 @@ private fun LibraryPane(g: Game) {
                     )
                     Text(facts.joinParts(), style = MaterialTheme.typography.labelMedium, color = l.accent(Palette.forName(game.platform.id)), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(6.dp))
-                    Text(
-                        m.description?.trim()?.ifEmpty { null } ?: Tx.s(R.string.home_spotlight_no_story), Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content), color = l.text, overflow = TextOverflow.Ellipsis,
-                    )
+                    val story = storyLine(m.description)
+                    val body = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content)
+                    // Whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
+                    if (story != null) ClippedStory(story, body, l.text, Modifier.weight(1f), game = game)
+                    else Text(Tx.s(R.string.home_spotlight_no_story), Modifier.weight(1f), style = body, color = l.text)
                     val played = listOfNotNull(
                         m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
                         m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },

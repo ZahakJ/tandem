@@ -92,7 +92,7 @@
     <string name="screens_comp_back">Back to Tandem</string>
     <string name="screens_comp_screenshot">Screenshot</string>
     <string name="screens_comp_notes">Notes</string>
-    <string name="screens_comp_companion">Companion</string>
+    <string name="screens_comp_companion">Quick settings</string>
     <string name="screens_comp_game_screen">Game screen</string>
     <string name="screens_comp_manual">Manual</string>
     <string name="screens_comp_clip">Clip</string>
@@ -161,4 +161,27 @@
     <string name="screens_comp_ach_no_game">Tandem can\'t find this game in your library right now.</string>
     <string name="screens_comp_ach_empty">Nothing left under this filter. Nicely done!</string>
     <string name="screens_comp_ach_tap">Tap an achievement for players\' hints.</string>
+    <!-- The companion held up by the middle button (CompanionPanel): the Monitor button and the way back to the game. -->
+    <string name="screens_panel_game">Game</string>
+    <string name="screens_tab_companion">Companion</string>
+    <!-- The back chip on the companion's notes, manual and achievements: back to the companion. -->
+    <string name="screens_back_companion">‹ Companion</string>
+    <string name="screens_panel_monitor">Monitor</string>
+    <string name="screens_panel_back_screen">Back to the game\'s screen</string>
+    <string name="screens_panel_back_game">Back to the game</string>
+    <string name="screens_comp_apps">Apps</string>
+    <string name="screens_comp_choose_apps">Choose apps</string>
+    <string name="screens_comp_apps_add">Add or remove</string>
+    <string name="screens_comp_apps_open_below">Open here</string>
+    <string name="screens_comp_apps_pin">On the row</string>
+    <string name="screens_comp_apps_done">Done</string>
+    <string name="screens_comp_apps_full">The row holds %1$d apps: take one off first</string>
+    <string name="screens_comp_apps_edit_line">Up to %1$d apps on the companion\'s row. Everything else is in All apps.</string>
+    <string name="screens_comp_apps_open_line">Opens on this screen, beside the game</string>
+    <string name="screens_comp_apps_setting">Companion apps</string>
+    <string name="screens_comp_apps_setting_help">The few apps on the companion\'s row while you play (up to %1$d). They open on the bottom screen, beside the game; every other app is in All apps at the end of the row. In the companion, Y on the row chooses them too.</string>
+    <string name="screens_comp_apps_none">None</string>
+    <string name="screens_comp_tools">This game</string>
+    <string name="screens_comp_no_game">Nothing playing</string>
+    <string name="screens_comp_choose">Choose</string>
 </resources>

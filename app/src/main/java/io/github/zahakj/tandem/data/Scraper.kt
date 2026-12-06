@@ -652,7 +652,7 @@ object Scraper {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
                 val id = runInterruptible { sg.find(title)?.first }
-                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, cfg.languageChain, ScrapeSystems.portraitBox(game.systemIds)) } }
+                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, ScrapeSystems.portraitBox(game.systemIds)) } }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
             } catch (e: Exception) { rethrowCancel(e)

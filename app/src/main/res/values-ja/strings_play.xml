@@ -114,4 +114,16 @@
     <string name="play_shortcut_no_tag">%1$sに[%2$s]の行がありません</string>
     <string name="play_hidden_tucked">非表示のゲームをこっそりしまいました</string>
     <string name="play_private_offline">プライベートモードがオンなので、Tandemはオフラインのままです</string>
+    <string name="play_capture_shot_title">スクショを保存しました</string>
+    <string name="play_capture_shot_line">コピー済み：どこにでも貼り付けられます</string>
+    <string name="play_capture_clip_title">クリップを保存しました</string>
+    <string name="play_capture_clip_line">ギャラリーにあります</string>
+    <string name="play_capture_clip_line_silent">ギャラリーにあります（音声なし）</string>
+    <string name="play_capture_failed">キャプチャできませんでした</string>
+    <string name="play_capture_notice_setting">キャプチャのお知らせ</string>
+    <string name="play_capture_notice_setting_help">スクショやクリップを保存したとき、下画面に小さなカードでサムネイルつきでお知らせします。ゲームの上には出しません。オフにすると静かに保存。失敗したときは理由を伝えます。</string>
+    <string name="play_capture_clip_starting">準備中…</string>
+    <string name="play_capture_clip_recording">クリップを録画中</string>
+    <string name="play_capture_clip_starting_line">%1$d秒・もう一度「クリップ」で停止</string>
+    <string name="play_capture_saved_short">保存済み</string>
 </resources>

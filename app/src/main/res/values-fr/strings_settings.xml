@@ -364,4 +364,6 @@
     <string name="settings_report_saved_detail">Il se trouve dans %1$s. Rien n’a été envoyé. Partagez-le pour le joindre à un ticket GitHub ou à un e-mail, ou copiez-le plus tard par USB.</string>
     <string name="settings_report_share">Partager…</string>
     <string name="settings_report_share_failed">Partage impossible ; le fichier reste dans ROMs/tandem/reports</string>
+    <string name="settings_sub_companion">Acolyte et captures</string>
+    <string name="settings_sub_companion_help">Ce qu’ouvre le bouton central en jeu, la rangée d’applis de l’acolyte, ta voix dans les clips et l’avis que laisse une capture ou un clip.</string>
 </resources>

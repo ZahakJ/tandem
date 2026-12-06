@@ -334,7 +334,7 @@ private fun noteGlyph(title: String): Glyph {
     val t = title.lowercase()
     fun has(vararg w: String) = w.any { it in t }
     return when {
-        has("fix", "bug") -> Glyph.Wand
+        has("fix", "bug") -> Glyph.Wrench
         has("layout", "home", "screen") -> Glyph.Layers
         has("grid", "edit", "tile", "icon") -> Glyph.Pencil
         has("art", "theme", "look", "wallpaper") -> Glyph.Image

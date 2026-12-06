@@ -44,27 +44,9 @@ class GameEditShot {
 
     private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
 
-    /** A drawn picture: a gradient with soft circles and a few words, or (for a logo) words on a see-through ground. */
-    private fun art(name: String, w: Int, h: Int, a: Int, b: Int, logo: Boolean = false): String {
-        val f = File(dir, "art/gedit_$name.png")
-        f.parentFile!!.mkdirs()
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        if (!logo) {
-            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), a, b, Shader.TileMode.CLAMP) })
-            val p = Paint().apply { color = android.graphics.Color.argb(70, 255, 255, 255); isAntiAlias = true }
-            c.drawCircle(w * 0.7f, h * 0.3f, w * 0.25f, p)
-            c.drawCircle(w * 0.2f, h * 0.8f, w * 0.18f, p)
-        }
-        val t = Paint().apply { color = if (logo) a else android.graphics.Color.WHITE; textSize = if (logo) h * 0.42f else w / 9f; isAntiAlias = true; isFakeBoldText = true }
-        if (logo) {
-            val o = Paint(t).apply { color = android.graphics.Color.WHITE; style = Paint.Style.STROKE; strokeWidth = h * 0.05f }
-            c.drawText("STAR DRIFT", w * 0.04f, h * 0.66f, o)
-            c.drawText("STAR DRIFT", w * 0.04f, h * 0.66f, t)
-        } else c.drawText(name.replace('_', ' '), w * 0.07f, h * 0.22f, t)
-        f.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        return f.path
-    }
+    /** Made-up art that looks like a game's (ShotArt): [kind] in [a] and [b], saved for the library below. */
+    private fun art(name: String, w: Int, h: Int, a: Int, b: Int, kind: ShotArt.Kind = ShotArt.Kind.Key, title: String = "STAR DRIFT", seed: Int = 7): String =
+        ShotArt.draw(File(dir, "art/gedit_$name.png"), w, h, kind, ShotArt.Tint(b, a), title, seed)
 
     private lateinit var raiders: Game
     private lateinit var full: Game
@@ -82,16 +64,16 @@ class GameEditShot {
         two = Game(sw, File("/sdcard/ROMs/switch/Sky Relay/Sky Relay.nup"), "Sky Relay", null, titleId = "0400AA0011220000")
         full = Game(snes, File("/sdcard/ROMs/snes/Star Drift.sfc"), "Star Drift", null)
         val video = File(dir, "art/gedit_video.mp4").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(16)) }
-        val box = art("Star_Drift", 600, 600, 0xFF5B8DEF.toInt(), 0xFF1B2A55.toInt())
-        val hero = art("hero", 1280, 720, 0xFFEF8D5B.toInt(), 0xFF3A1B55.toInt())
-        val logo = art("logo", 800, 260, 0xFFFFD45B.toInt(), 0, logo = true)
-        val title = art("title_screen", 960, 720, 0xFF5BEFB0.toInt(), 0xFF123A3A.toInt())
-        val shot = art("gameplay", 960, 720, 0xFFB05BEF.toInt(), 0xFF22123A.toInt())
-        // A big banner pinned to the bottom screen (the art picker's "Pinned").
-        banner = art("banner", 2560, 827, 0xFF5BC8EF.toInt(), 0xFF2A1B55.toInt())
-        val skyBox = art("Sky_Relay", 1024, 1024, 0xFFEF5B6B.toInt(), 0xFF2A1240.toInt())
-        val skyHero = art("sky_hero", 1920, 620, 0xFF5BEFC8.toInt(), 0xFF12304A.toInt())
-        val skyShot = art("sky_shot", 1920, 1080, 0xFFEFC85B.toInt(), 0xFF3A2A12.toInt())
+        val box = art("Star_Drift", 600, 600, 0xFFFFB45B.toInt(), 0xFF1B2A6B.toInt(), ShotArt.Kind.Box)
+        val hero = art("hero", 1280, 720, 0xFFFF9A5B.toInt(), 0xFF2B1B5E.toInt(), seed = 3)
+        val logo = art("logo", 800, 260, 0xFFFFD45B.toInt(), 0xFF3A1B55.toInt(), ShotArt.Kind.Logo)
+        val title = art("title_screen", 960, 720, 0xFF5BEFB0.toInt(), 0xFF123A3A.toInt(), ShotArt.Kind.Title)
+        val shot = art("gameplay", 960, 720, 0xFFB05BEF.toInt(), 0xFF22123A.toInt(), ShotArt.Kind.Play)
+        // A wide banner chosen for the bottom screen ("Your pick").
+        banner = art("banner", 2560, 827, 0xFF5BC8EF.toInt(), 0xFF2A1B55.toInt(), seed = 11)
+        val skyBox = art("Sky_Relay", 1024, 1024, 0xFFEF5B6B.toInt(), 0xFF2A1240.toInt(), ShotArt.Kind.Box, "SKY RELAY", 5)
+        val skyHero = art("sky_hero", 1920, 620, 0xFF5BEFC8.toInt(), 0xFF12304A.toInt(), seed = 9)
+        val skyShot = art("sky_shot", 1920, 1080, 0xFFEFC85B.toInt(), 0xFF3A2A12.toInt(), ShotArt.Kind.Play, seed = 4)
         Store.updateAll(mapOf(
             raiders.key to { m: GameMeta -> m.copy(firstSeen = System.currentTimeMillis()) },
             two.key to { m: GameMeta -> m.copy(box = skyBox, hero = skyHero, screenshot = skyShot) },
@@ -161,7 +143,7 @@ class GameEditShot {
     @Test fun noArtArabic() = shoot("ar", "gedit-noart-ar", edit({ raiders }))
     @Test fun noArtJapanese() = shoot("ja", "gedit-noart-ja", edit({ raiders }))
     @Test fun noArtFrench() = shoot("fr", "gedit-noart-fr", edit({ raiders }))
-    @Test fun fullArt() = shoot("en", "gedit-full-art-en", edit({ full }, GameEditSection.Art))
+    @Test fun fullArt() = shoot("en", "gedit-full-art-en", { GameEditor.close(); ScreenArtUi.open(full) })
     @Test fun fullDetails() = shoot("en", "gedit-full-details-en", edit({ full }, GameEditSection.Details))
     @Test fun fullPlay() = shoot("en", "gedit-full-play-en", edit({ full }, GameEditSection.Play))
     @Test fun fullOrganize() = shoot("en", "gedit-full-organize-en", edit({ full }, GameEditSection.Organize))
@@ -182,24 +164,39 @@ class GameEditShot {
     @Test fun noArtBoxPage() = shoot("en", "gedit-noart-box-page-en", edit({ raiders }, GameEditSection.Art, "slot:Box"))
     @Test fun yMenu() = shoot("en", "gedit-ymenu-en", { GameEditor.close(); Nav.openMenu(raiders) }, menu = true)
 
-    // The art picker: every picture, both screens previewed, Auto for the top and a banner pinned to the bottom.
-    @Test fun screenArt() = shoot("en", "gedit-screenart-en", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
-    @Test fun screenArtArabic() = shoot("ar", "gedit-screenart-ar", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
-    @Test fun screenArtFrench() = shoot("fr", "gedit-screenart-fr", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
-    @Test fun screenArtJapanese() = shoot("ja", "gedit-screenart-ja", edit({ full }, GameEditSection.Art, ScreenArtUi.PAGE))
-    /** A picture chosen: where to use it, with both screens showing it. */
-    @Test fun screenArtPick() = shoot("en", "gedit-screenart-pick-en", {
-        edit({ full }, GameEditSection.Art, ScreenArtUi.PICK)()
-        ScreenArtUi.chosen = io.github.zahakj.tandem.data.ArtOption(
-            File(full.meta.hero!!), io.github.zahakj.tandem.data.ArtKind.Hero, 1280, 720, io.github.zahakj.tandem.data.ArtOrigin.Source("SteamGridDb"),
-        )
+    // The Art section: Find art, both screens with the picture each shows and who chose it, then the pictures.
+    @Test fun fullArtArabic() = shoot("ar", "gedit-full-art-ar", { GameEditor.close(); ScreenArtUi.open(full) })
+    @Test fun fullArtFrench() = shoot("fr", "gedit-full-art-fr", { GameEditor.close(); ScreenArtUi.open(full) })
+    @Test fun fullArtJapanese() = shoot("ja", "gedit-full-art-ja", { GameEditor.close(); ScreenArtUi.open(full) })
+    @Test fun fullArtChinese() = shoot("zh-CN", "gedit-full-art-zh", { GameEditor.close(); ScreenArtUi.open(full) })
+
+    // A screen's page: the top screen chosen by Tandem (Let Tandem choose ticked), every picture under it.
+    private val top = io.github.zahakj.tandem.data.ArtScreen.Top
+    private val bottom = io.github.zahakj.tandem.data.ArtScreen.Bottom
+    private fun screen(s: io.github.zahakj.tandem.data.ArtScreen, g: () -> Game = { full }): () -> Unit = {
+        edit(g, GameEditSection.Art)()
+        ScreenArtUi.openScreen(g(), s)
+    }
+    @Test fun screenTop() = shoot("en", "gedit-screen-top-en", screen(top))
+    @Test fun screenTopArabic() = shoot("ar", "gedit-screen-top-ar", screen(top))
+    @Test fun screenTopFrench() = shoot("fr", "gedit-screen-top-fr", screen(top))
+    @Test fun screenTopJapanese() = shoot("ja", "gedit-screen-top-ja", screen(top))
+    @Test fun screenTopChinese() = shoot("zh-CN", "gedit-screen-top-zh", screen(top))
+    /** The bottom screen with the banner chosen for it ("Your pick"), the highlight on it. */
+    @Test fun screenBottom() = shoot("en", "gedit-screen-bottom-en", screen(bottom))
+    @Test fun screenBottomArabic() = shoot("ar", "gedit-screen-bottom-ar", screen(bottom))
+    /** A picture highlighted on the bottom screen's page: the screen previews it, A shows it there. */
+    @Test fun screenBottomPreview() = shoot("en", "gedit-screen-bottom-preview-en", {
+        screen(bottom)()
+        // The highlight on the title screen: its onFocus previews it.
+        FocusMemory.remember(GameEditor.routeOf(full, GameEditSection.Art) + ":page:" + ScreenArtUi.page(bottom), "pic:" + full.meta.titleScreen)
     })
 
     /**
-     * A Switch 2 game with a small 1920 x 620 banner, a 16:9 screenshot and a square icon: Auto puts the screenshot on
-     * the bottom screen (the banner would show as a thin band), and the icon shows on a Switch 2 case.
+     * A Switch 2 game with a small 1920 x 620 banner, a 16:9 screenshot and a square icon: Tandem puts the screenshot on
+     * the bottom screen (the banner would show as a thin band).
      */
-    @Test fun screenArtSwitch2() = shoot("en", "gedit-screenart-switch2-en", edit({ two }, GameEditSection.Art, ScreenArtUi.PAGE))
+    @Test fun screenSwitch2() = shoot("en", "gedit-screen-switch2-en", screen(bottom) { two })
 
     /** Y on a game's home-grid tile: Play, Favourite, the emulator (when there is a choice), Screen backgrounds, Edit. */
     @Test fun liftMenu() = shoot("en", "gedit-lift-en", { GameEditor.close() }, lift = true)

@@ -320,9 +320,9 @@ fun GameMenu() {
                     Nav.closeOverlays(); RaUi.openFor(g)
                 })
             }
-            // The art picker: the picture behind the game on each screen.
-            add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Layers, Palette.Butter,
-                value = if (meta.topArt != null || meta.bottomArt != null) Tx.s(R.string.library_screenart_pinned) else null,
+            // Its pictures and the one each screen shows: Edit game's Art, on the screens.
+            add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Screens, Palette.Butter,
+                value = if (meta.topArt != null || meta.bottomArt != null) Tx.s(R.string.library_screenart_yours) else null,
                 help = Tx.s(R.string.menus_game_art_help)) {
                 Nav.closeOverlays(); ScreenArtUi.open(g)
             })

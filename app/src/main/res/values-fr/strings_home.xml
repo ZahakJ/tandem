@@ -134,8 +134,6 @@
     <!-- Under a game to play again: "Continue · Super Nintendo". -->
     <string name="home_entry_continue">Continuer · %1$s</string>
     <string name="home_entry_resume">Reprendre · %1$s</string>
-    <!-- What a collection is, under its name. -->
-    <string name="home_entry_collection">Collection</string>
     <!-- The home screen with nothing to show. -->
     <string name="home_empty_hidden">Tous les jeux sont masqués</string>
     <string name="home_empty_none">Pas encore de jeux</string>
@@ -278,6 +276,8 @@
     <string name="home_spotlight_hint_menu">Menu</string>
     <string name="home_spotlight_hint_less">Moins</string>
     <string name="home_spotlight_hint_more">Plus</string>
+    <string name="home_story_read">Lire la suite</string>
+    <string name="home_story_scroll">Défiler</string>
     <string name="home_spotlight_hint_groups">Groupes</string>
     <!-- Settings › Home & layout › Home screen, while Spotlight is the layout. -->
     <string name="home_spotlight_settings">Vedette</string>
@@ -344,6 +344,11 @@
     <string name="home_now_more">autres</string>
     <!-- A small chip on the bottom screen. Keep the dot. -->
     <string name="home_now_chip">● En jeu</string>
+    <!-- A game running now, the same on every home (ui/LiveGame.kt): the pulse's word, its card badge, and Y's second press. -->
+    <string name="home_live_now">En pleine partie</string>
+    <string name="home_live_badge">En jeu</string>
+    <string name="home_live_badge_armed">On ferme ?</string>
+    <string name="home_live_close_armed">Encore pour fermer</string>
     <string name="home_now_tap">Touche pour reprendre</string>
     <!-- The top bar's small buttons. Keep the symbol in front. "▶ 2 open": running games. -->
     <plurals name="home_top_open">

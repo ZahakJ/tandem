@@ -116,6 +116,8 @@ class ControllerHomeService : AccessibilityService() {
         // The button picked to open Tandem Monitor, before anything else sees it (it may be Back): kept only when its
         // gesture says so (monitor/Shortcut.kt), so its own press still reaches the game.
         if (io.github.zahakj.tandem.monitor.MonitorLink.onShortcutKey(this, event)) return true
+        // The companion held up with the controller (CompanionPanel): its buttons, before the game sees them.
+        if (event.keyCode != io.github.zahakj.tandem.monitor.MonitorLink.middleKey(this) && CompanionPanel.onServiceKey(event)) return true
         if (event.keyCode == KeyEvent.KEYCODE_BACK) return onBack(event)
         // The Thor's middle button, when the player gave it to Tandem Monitor (monitor/MonitorLink.kt).
         if (io.github.zahakj.tandem.monitor.MonitorLink.onKey(this, event)) return true

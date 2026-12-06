@@ -18,7 +18,7 @@ Tandem picks the app for each game on its own; you can override it per game.
 
 For one game, Tandem decides like this:
 
-1. **The emulator you picked for it plays it** (<kbd>Y</kbd> › **Emulator**, or **Edit game** › **Play** › **Emulator**; see [Choosing an emulator](library.md#choosing-an-emulator)). Peanuts Native and Peanuts Native+ are in that list for every Switch game; for a game Tandem doesn't know Peanuts has prepared, the row says **Needs Prepare in Peanuts first**, and picking it opens Peanuts with the game's title ID when Tandem knows it.
+1. **The emulator you picked for it plays it** (<kbd>Y</kbd> › **Edit game** › **Play** › **Emulator**; see [Choosing an emulator](library.md#choosing-an-emulator)). Peanuts Native and Peanuts Native+ are in that list for every Switch game; for a game Tandem doesn't know Peanuts has prepared, the row says **Needs Prepare in Peanuts first**, and picking it opens Peanuts with the game's title ID when Tandem knows it.
 2. Otherwise, **a game Peanuts Native has built plays there**. If both Peanuts apps have built it, it plays in the official Peanuts Native, the one kept up to date; a game only Peanuts Native+ has built plays there.
 3. Otherwise the system's emulator (Eden Duo, then Eden; **Settings › Library & art › Systems and emulators** changes the system's). A game Peanuts hasn't built never goes there unless you pick it.
 
@@ -60,8 +60,8 @@ Peanuts Native builds a Switch game from your own copy of it, once, on the handh
 | What you see | Where | What it means |
 | --- | --- | --- |
 | **⚡ Native** badge | On the bottom screen with the game, and in Spotlight's panel | Peanuts has built it: <kbd>A</kbd> plays it natively |
-| **Build native version** | <kbd>Y</kbd> on the game | Peanuts has a profile for this game and version and can build it. <kbd>A</kbd> starts the build in the fullest Peanuts app that can. Pip says "Building … natively. This takes 5 to 40 minutes; you can keep playing meanwhile" |
-| **Building natively** · `Importing · 31 %` | <kbd>Y</kbd> on the game, while it builds | The build's step and how far along it is. <kbd>A</kbd> asks Peanuts again |
+| **Build native version** | <kbd>Y</kbd> › **Edit game** › **Play** | Peanuts has a profile for this game and version and can build it. <kbd>A</kbd> starts the build in the fullest Peanuts app that can. Pip says "Building … natively. This takes 5 to 40 minutes; you can keep playing meanwhile" |
+| **Building natively** · `Importing · 31 %` | <kbd>Y</kbd> › **Edit game** › **Play**, while it builds | The build's step and how far along it is. <kbd>A</kbd> asks Peanuts again |
 | "Peanuts Native can't build this copy: …" | A message after Build | Peanuts refused, and says why (usually a game version it has no profile for) |
 
 No row shows for a game Peanuts has no profile for. Its progress also shows in Peanuts' own app.
@@ -73,7 +73,7 @@ No row shows for a game Peanuts has no profile for. Its progress also shows in P
 <details>
 <summary>How Tandem keeps up with Peanuts</summary>
 
-Tandem asks Peanuts what it has built when Tandem comes to the front, and again when you open a Switch game's <kbd>Y</kbd> menu (at most every 30 seconds).
+Tandem asks Peanuts what it has built when Tandem comes to the front (at most every 30 seconds), and at once when you press <kbd>A</kbd> on **Building natively**.
 
 A game is matched to Peanuts' library by its file, by the folder Peanuts imported it into (`switch/Some Game.nsp` becomes `switch/Some Game/Some Game.nup`), by its own folder for an unpacked game, or by its name.
 

@@ -297,6 +297,16 @@ All run in `testDebugUnitTest`:
 
 The tone is Tandem's: plain, friendly, short. Pip is the mascot's name; leave it.
 
+### The guide (the Handbook's pages)
+
+The user guide ships inside Tandem as the Handbook (`docs/guide/handbook.md`). To translate a page, copy
+`docs/guide/<page>.md` to `docs/i18n/<lang>/guide/<page>.md` (`ar`, `ja`, `zh-CN`, `fr`) and translate the words.
+Keep the links, the `<kbd>` keys and the pictures' paths as they are: a link to `settings.md#look--feel` lands on that
+page in the Handbook, and a picture's `../../site/…` path is found from the English folder too. A heading that
+other pages link to keeps its jump only while its id (the English words) stays, so keep those headings' anchors in
+mind when you rename one. A translated `README.md` names the sections and
+pages on the Handbook's home. Pages not translated yet show in English; nothing else is needed.
+
 ## Right to left
 
 Arabic lays every screen out right to left: `Lang.RTL_READY` is true (`Tx.kt`), `Lang.layoutDirection` is `Rtl` for

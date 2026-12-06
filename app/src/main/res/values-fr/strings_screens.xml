@@ -92,7 +92,7 @@
     <string name="screens_comp_back">Retour à Tandem</string>
     <string name="screens_comp_screenshot">Capture</string>
     <string name="screens_comp_notes">Notes</string>
-    <string name="screens_comp_companion">Acolyte</string>
+    <string name="screens_comp_companion">Réglages rapides</string>
     <string name="screens_comp_game_screen">Écran du jeu</string>
     <string name="screens_comp_manual">Notice</string>
     <string name="screens_comp_clip">Clip</string>
@@ -155,4 +155,26 @@
     <string name="screens_comp_ach_no_game">Tandem ne trouve pas ce jeu dans ta bibliothèque pour l’instant.</string>
     <string name="screens_comp_ach_empty">Plus rien sous ce filtre. Bien joué !</string>
     <string name="screens_comp_ach_tap">Touche un succès pour les indices des joueurs.</string>
+    <string name="screens_panel_game">Jeu</string>
+    <string name="screens_tab_companion">Acolyte</string>
+    <!-- The back chip on the companion's notes, manual and achievements: back to the companion. -->
+    <string name="screens_back_companion">‹ Acolyte</string>
+    <string name="screens_panel_monitor">Moniteur</string>
+    <string name="screens_panel_back_screen">Retour à l\'écran du jeu</string>
+    <string name="screens_panel_back_game">Retour au jeu</string>
+    <string name="screens_comp_apps">Applis</string>
+    <string name="screens_comp_choose_apps">Choisir les applis</string>
+    <string name="screens_comp_apps_add">Ajouter ou retirer</string>
+    <string name="screens_comp_apps_open_below">Ouvrir ici</string>
+    <string name="screens_comp_apps_pin">Dans la rangée</string>
+    <string name="screens_comp_apps_done">OK</string>
+    <string name="screens_comp_apps_full">La rangée tient %1$d applis : retires-en une d’abord</string>
+    <string name="screens_comp_apps_edit_line">Jusqu’à %1$d applis dans la rangée de l’acolyte. Tout le reste est dans Toutes les applis.</string>
+    <string name="screens_comp_apps_open_line">S’ouvre sur cet écran, à côté du jeu</string>
+    <string name="screens_comp_apps_setting">Applis de l’acolyte</string>
+    <string name="screens_comp_apps_setting_help">Les quelques applis de la rangée de l’acolyte pendant que tu joues (jusqu’à %1$d). Elles s’ouvrent sur l’écran du bas, à côté du jeu ; toutes les autres sont dans Toutes les applis, au bout de la rangée. Dans l’acolyte, Y sur la rangée les choisit aussi.</string>
+    <string name="screens_comp_apps_none">Aucune</string>
+    <string name="screens_comp_tools">Ce jeu</string>
+    <string name="screens_comp_no_game">Aucun jeu en cours</string>
+    <string name="screens_comp_choose">Choisir</string>
 </resources>

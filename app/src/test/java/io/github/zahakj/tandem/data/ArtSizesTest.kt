@@ -7,10 +7,7 @@ import org.junit.Test
 
 /** The sizes art is kept at, how SteamGridDB's pictures are ordered, and which saved pictures are worth fetching again. */
 class ArtSizesTest {
-    private fun img(w: Int, h: Int, tag: String = "${w}x$h", lang: String = "") =
-        SteamGridDb.Image("https://cdn/$tag.png", "https://cdn/t/$tag.png", w, h, lang)
-
-    private fun tags(images: List<SteamGridDb.Image>) = images.map { it.url.substringAfterLast('/').substringBefore('.') }
+    private fun img(w: Int, h: Int, tag: String = "${w}x$h") = SteamGridDb.Image("https://cdn/$tag.png", "https://cdn/t/$tag.png", w, h)
 
     @Test fun keptSizesCoverTheirBiggestUse() {
         // A screenshot fills the 1920 x 1080 top screen, a 3:1 hero covers its 1080 rows within 1.3x, the box is 1024.
@@ -30,21 +27,6 @@ class ArtSizesTest {
     @Test fun gridsBiggestFirstKeepingVotesAmongEqualSizes() {
         val got = SteamGridDb.ranked(MediaKind.Box, listOf(img(512, 512, "top-voted"), img(1024, 1024, "big"), img(512, 512, "next")))
         assertEquals(listOf("big", "top-voted", "next"), got.map { it.url.substringAfterLast('/').substringBefore('.') })
-    }
-
-    @Test fun theChosenLanguageComesBeforeSize() {
-        val images = listOf(img(1024, 1024, "en-big", "en"), img(512, 512, "ja-small", "ja"), img(1024, 1024, "fr-big", "fr"))
-        assertEquals(listOf("ja-small", "fr-big", "en-big"), tags(SteamGridDb.ranked(MediaKind.Box, images, listOf("ja", "fr", "en"))))
-    }
-
-    @Test fun sizeDecidesWithinOneLanguage() {
-        val images = listOf(img(512, 512, "ja-small", "ja"), img(1024, 1024, "ja-big", "ja"), img(1024, 1024, "en", "en"))
-        assertEquals(listOf("ja-big", "ja-small", "en"), tags(SteamGridDb.ranked(MediaKind.Box, images, listOf("ja", "en"))))
-    }
-
-    @Test fun otherLanguagesAndNoneComeLastButStayOffered() {
-        val images = listOf(img(1024, 1024, "ru", "ru"), img(512, 512, "none"), img(512, 512, "en", "en"))
-        assertEquals(listOf("en", "ru", "none"), tags(SteamGridDb.ranked(MediaKind.Box, images, listOf("en"))))
     }
 
     @Test fun sizesPastWhatIsKeptCountAsTheSame() {

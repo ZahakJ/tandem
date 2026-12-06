@@ -98,7 +98,7 @@ fun CompanionAchievementsPanel(info: CompanionInfo) {
     val p = progress
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TapChip(Tx.s(R.string.apps_manual_back_game), Palette.Lavender) { CompanionAchievements.hide() }
+            TapChip(Tx.s(R.string.screens_back_companion), Palette.Lavender) { CompanionAchievements.hide() }
             Text(p?.title?.ifBlank { null } ?: info.title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (game != null) TapChip(Tx.s(R.string.accounts_steam_look_again), RaColor) { again++ }
         }

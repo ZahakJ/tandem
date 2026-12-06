@@ -4,8 +4,8 @@ Small things help: a bug report, a fixed typo, one emulator entry. Most of it ne
 
 ## Easy first steps
 
-- **Report a bug or share an idea:** [open an issue](https://github.com/ZahakJ/tandem/issues/new/choose). A sentence
-  is enough.
+- **Report a bug:** [open an issue](https://github.com/ZahakJ/tandem/issues/new/choose). A sentence
+  is enough. Ideas and questions go to [Discussions](https://github.com/ZahakJ/tandem/discussions).
 - **Add an emulator:** an entry in [`app/src/main/assets/platforms.json`](app/src/main/assets/platforms.json).
   [Systems and emulators](docs/guide/platforms.md) explains the format.
 - **Translate:** strings live in `app/src/main/res/values*/`. [TRANSLATING.md](docs/TRANSLATING.md) has the how-to,
@@ -16,14 +16,16 @@ Small things help: a bug report, a fixed typo, one emulator entry. Most of it ne
 
 ## Build it
 
-JDK 17 and the Android SDK (platform 34), then:
+Open the folder in Android Studio and press Run, or with JDK 17 and the Android SDK (platform 34, build-tools 34.0.0)
+on Linux, macOS or Windows:
 
 ```sh
 ./gradlew installDebug
+./gradlew testDebugUnitTest
 ```
 
-On Nix, `nix-shell --run './gradlew installDebug'`. CI builds every pull request and attaches a debug APK, so you can
-also skip building and test that. More in [Building from source](docs/guide/building.md).
+CI builds every pull request and attaches a debug APK, so you can also skip building and test that. More, including
+Nix, in [Building from source](docs/guide/building.md).
 
 ## Where things live
 

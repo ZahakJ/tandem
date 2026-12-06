@@ -39,7 +39,7 @@ object ScrapeSystems {
         add("psx", "ps1", libretro = "Sony - PlayStation", ss = 57, lb = "Sony Playstation", igdb = 7, wd = "Q10677")
         add("ps2", libretro = "Sony - PlayStation 2", ss = 58, lb = "Sony Playstation 2", igdb = 8, wd = "Q10680")
         add("ps3", libretro = "Sony - PlayStation 3", ss = 59, lb = "Sony Playstation 3", igdb = 9, wd = "Q10683")
-        add("ps4", lb = "Sony Playstation 4", igdb = 48, wd = "Q5014725")
+        add("ps4", ss = 60, lb = "Sony Playstation 4", igdb = 48, wd = "Q5014725")
         add("psp", libretro = "Sony - PlayStation Portable", ss = 61, lb = "Sony PSP", igdb = 38, wd = "Q170325")
         add("psvita", "vita", libretro = "Sony - PlayStation Vita", ss = 62, lb = "Sony Playstation Vita", igdb = 46, wd = "Q188808")
         // Sega
@@ -136,6 +136,19 @@ object ScrapeSystems {
     fun wikidata(ids: List<String>): String? = first(ids) { it.wikidata }
     /** Every ScreenScraper system id Tandem knows, to tell a hit on another system from one on a system it doesn't. */
     val screenScraperIds: Set<Int> by lazy { table.values.mapNotNull { it.ss }.toSet() }
+
+    private val serialPattern = Regex("""[A-Z]{4}[-_]?\d{5}""")
+
+    /**
+     * The console product code (a PlayStation title id: CUSA03173, PCSA00011, BLUS-30001) [text] stands for, or null.
+     * [text] is a shortcut's first line ("[ps4_title_id] CUSA03173") or a file name that is just the code. Sources
+     * that know games by product code (ScreenScraper) are asked with it, so a file named by its title id still matches.
+     */
+    fun serial(text: String?): String? {
+        if (text.isNullOrBlank()) return null
+        val id = text.replace(Regex("""\[[^\]]*]"""), " ").trim().split(Regex("""[\s=:,;]+""")).lastOrNull { it.isNotBlank() } ?: return null
+        return id.uppercase().takeIf { serialPattern.matches(it) }
+    }
 
     /** Systems whose heroes and logos SteamGridDB's community covers best (PC and modern consoles). */
     private val sgdbFirst = setOf("windows", "pc", "win", "winlator", "steam", "switch", "ps4", "android", "xbox360", "ps3", "wiiu")

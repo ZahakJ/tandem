@@ -195,4 +195,20 @@ class SpotlightHomeLayoutTest {
         // A tie goes to the taller shape.
         assertEquals(0.7f, SpotlightSteps.groupShape(listOf(0.7f, 1f))!!, 0.001f)
     }
+
+    @Test
+    fun clippedStoryShowsWholeLines() {
+        // Five lines of 20 px.
+        val bottoms = floatArrayOf(20f, 40f, 60f, 80f, 100f)
+        val at = { i: Int -> bottoms[i] }
+        // Two lines asked for: two shown, however much room.
+        assertEquals(40, StoryDrift.wholeLines(5, at, 2, 1000))
+        // Room for 2.5 lines: two whole ones, never half a third.
+        assertEquals(40, StoryDrift.wholeLines(5, at, Int.MAX_VALUE, 50))
+        // Fewer lines than asked: all of them.
+        assertEquals(60, StoryDrift.wholeLines(3, at, 4, 1000))
+        // Less room than one line: the first, cut to the room.
+        assertEquals(12, StoryDrift.wholeLines(5, at, 3, 12))
+        assertEquals(null, StoryDrift.wholeLines(0, at, 3, 100))
+    }
 }

@@ -36,7 +36,7 @@
 
     <!-- The one-line verdict -->
     <string name="monitor_verdict">The verdict</string>
-    <string name="monitor_v_no_access">Shizuku is off, so there are no frames to time</string>
+    <string name="monitor_v_no_access">No frame data for this app: start Shizuku, or allow Tandem root</string>
     <string name="monitor_v_waiting">Timing frames…</string>
     <string name="monitor_v_paused">No new frames: paused, or a still screen</string>
     <string name="monitor_v_thermal">Thermal throttling</string>
@@ -90,9 +90,12 @@
     <!-- The footer -->
     <!-- %1$s the app's package name -->
     <string name="monitor_timing">Timing %1$s</string>
-    <string name="monitor_no_shizuku">Frames, GPU and CPU need Shizuku. Heat, power and memory show without it.</string>
-    <!-- The monitor's own cost: %1$s and %2$s percentages of one CPU core -->
-    <string name="monitor_cost">Monitor cost: Tandem %1$s%%, shell %2$s%% of one core</string>
+    <string name="monitor_no_shizuku">Frames, GPU and CPU need Shizuku or root. Heat, power and memory show without them.</string>
+    <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
+    <string name="monitor_no_shell_game">Frames come from the game itself. GPU and CPU load need Shizuku or root.</string>
+    <!-- The monitor's own cost, percentages of one CPU core: %1$s its sampling alone, %2$s its whole process (the monitor's; in the _in_app one, all of Tandem with the screen it draws), %3$s the shell -->
+    <string name="monitor_cost">Monitor cost: sampling %1$s%%, the monitor with its drawing %2$s%%, shell %3$s%% of one core</string>
+    <string name="monitor_cost_in_app">Monitor cost: sampling %1$s%%, Tandem with this screen %2$s%%, shell %3$s%% of one core</string>
     <string name="monitor_last_press">Last middle press: %1$s</string>
     <string name="monitor_mini">Mini</string>
     <string name="monitor_close">Close</string>
@@ -122,7 +125,7 @@
     <string name="monitor_middle_ayn">AYN\'s panel</string>
     <string name="monitor_middle_split">Press: Tandem, hold: AYN</string>
     <string name="monitor_size">Frame rate while playing</string>
-    <string name="monitor_size_help">The frame rate on the game\'s bottom screen while it plays, beside the battery or with the game\'s tags. Tap it for the whole monitor.</string>
+    <string name="monitor_size_help">The frame rate on the game\'s bottom screen while it plays, a tag beside its play time. Tap it for the whole monitor.</string>
     <string name="monitor_show_graph">Frame-time graph</string>
     <string name="monitor_show_gpu">GPU card</string>
     <string name="monitor_show_cpu">CPU card</string>
@@ -178,6 +181,7 @@
     <string name="monitor_hub_run">This run</string>
     <string name="monitor_hub_storage">Free space</string>
     <string name="monitor_hub_uptime">Up for</string>
+    <string name="monitor_hub_days_hours">%1$dd %2$dh</string>
     <string name="monitor_hub_no_game">Start a game and its frames show here</string>
     <string name="monitor_hub_top">Top</string>
     <string name="monitor_hub_bottom">Bottom</string>
@@ -247,4 +251,7 @@
     <string name="monitor_pick_cancel">Cancel</string>
     <!-- After picking: %1$s the button -->
     <string name="monitor_pick_done">%1$s opens the Monitor now</string>
+    <string name="monitor_opens_middle">Middle button opens</string>
+    <string name="monitor_opens_key">Your button opens</string>
+    <string name="monitor_opens_help">During a game, the button holds the companion up on the bottom screen: Pip, the tools and your apps, with the Monitor one step inside. Pick Monitor to land on the Monitor instead. Out of a game it is always the Monitor.</string>
 </resources>
