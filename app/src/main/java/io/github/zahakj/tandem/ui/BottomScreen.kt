@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.ui
 
 import android.app.Presentation
-import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.view.Display
 import android.view.WindowManager
@@ -76,6 +75,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.everPlayed
+import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Selected
@@ -266,8 +266,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
 
         /** Shows the bottom screen on the first secondary display, if the device has one. */
         fun showOn(activity: ComponentActivity): BottomScreen? {
-            val dm = activity.getSystemService(DisplayManager::class.java)
-            val display = dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull() ?: return null
+            val display = LaunchDisplay.presentation(activity) ?: return null
             val screen = runCatching { BottomScreen(activity, display) }.getOrNull() ?: return null
             return try {
                 screen.show()

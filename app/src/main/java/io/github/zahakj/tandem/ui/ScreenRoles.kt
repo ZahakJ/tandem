@@ -3,7 +3,6 @@ package io.github.zahakj.tandem.ui
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -20,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.MainActivity
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -49,8 +49,7 @@ object ScreenRoles {
     var swappedAt = 0L
         private set
 
-    private fun secondary(ctx: Context): Display? =
-        ctx.getSystemService(DisplayManager::class.java).getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
+    private fun secondary(ctx: Context): Display? = LaunchDisplay.presentation(ctx)
 
     /** The library is on the bottom screen right now. */
     val libraryOnBottom: Boolean
