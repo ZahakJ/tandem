@@ -149,7 +149,7 @@ class RunSources(
                 val s = ss ?: return null
                 val info = guarded(src, ssGate, 300) {
                     // Stay polite: ScreenScraper is run by volunteers.
-                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.language, region, nameOf(game))
+                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.languages, region, nameOf(game))
                 } ?: return null
                 Hit(info.toDetails()) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.url) }
             }
@@ -162,7 +162,7 @@ class RunSources(
             ScrapeSource.SteamGridDb -> {
                 val s = sgdb ?: return null
                 val id = guarded(src, sgdbGate, 0) { s.find(nameOf(game))?.first } ?: return null
-                Hit(Details()) { k -> guarded(src, sgdbGate, 0) { s.candidates(id, k, ScrapeSystems.portraitBox(game.systemIds)) }.orEmpty().map { it.url } }
+                Hit(Details()) { k -> guarded(src, sgdbGate, 0) { s.candidates(id, k, options.languages, ScrapeSystems.portraitBox(game.systemIds)) }.orEmpty().map { it.url } }
             }
             ScrapeSource.Libretro -> Hit(Details()) { k ->
                 if (!libretro.supports(k)) emptyList()

@@ -566,7 +566,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
     }
 
     /** Looks a game up by hash and file name, then by title. Null when ScreenScraper doesn't know it. */
-    fun lookup(game: Game, hash: Hashes.Result?, langPref: String, region: Region, title: String = game.title): SsGame? {
+    fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, title: String = game.title): SsGame? {
         val system = ScrapeSystems.screenScraper(game) ?: return null
         val q = buildString {
             append("$base/jeuInfos.php?").append(auth()).append("&romtype=rom")
@@ -582,12 +582,12 @@ class ScreenScraper(private val s: ScrapeSettings) {
         }
         // A name match can come back on another system (a new Star Fox found the 1993 SNES game): not this game.
         val found = jeu?.takeIf { onSystem(it, system) } ?: search(title, system) ?: return null
-        return parse(found, langPref, region)
+        return parse(found, langs, region)
     }
 
     /** A title search on one system (used by the setup screen's Test button). */
-    fun findByTitle(title: String, system: Int, langPref: String, region: Region): SsGame? =
-        search(title, system)?.let { parse(it, langPref, region) }
+    fun findByTitle(title: String, system: Int, langs: List<String>, region: Region): SsGame? =
+        search(title, system)?.let { parse(it, langs, region) }
 
     private fun search(title: String, system: Int): JSONObject? {
         val q = "$base/jeuRecherche.php?${auth()}&recherche=${Net.enc(title)}" + "&systemeid=$system"
@@ -635,7 +635,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
         throw IOException("ScreenScraper is busy")
     }
 
-    private fun parse(j: JSONObject, lang: String, region: Region): SsGame {
+    private fun parse(j: JSONObject, langs: List<String>, region: Region): SsGame {
         val regions = listOf(region.code, "wor", "us", "eu", "ss", "jp")
         fun byRegion(arr: JSONArray?): String? {
             val items = arr.objects()
@@ -643,20 +643,18 @@ class ScreenScraper(private val s: ScrapeSettings) {
                 ?: items.firstOrNull()?.optString("text")
         }
         fun byLang(arr: JSONArray?): String? {
-            val items = arr.objects()
-            return listOf(lang, "en").firstNotNullOfOrNull { l -> items.firstOrNull { it.optString("langue") == l }?.optString("text") }
-                ?: items.firstOrNull()?.optString("text")
+            return ScrapeLanguages.pick(arr.objects(), langs, { it.optString("langue") }, { it.optString("text") })
         }
         val genres = j.optJSONArray("genres").objects().let { all ->
             all.filter { it.optString("principale") == "1" }.ifEmpty { all }
-        }.mapNotNull { byLang(it.optJSONArray("noms"))?.trim()?.takeIf(String::isNotEmpty) }.distinct().take(3)
+        }.mapNotNull { byLang(it.optJSONArray("noms")) }.distinct().take(3)
         val media = j.optJSONArray("medias").objects().mapNotNull { m ->
             val url = m.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
             SsMedia(m.optString("type"), m.optString("region"), url, m.optString("format"), m.optString("size").toLongOrNull() ?: 0L)
         }
         return SsGame(
             name = byRegion(j.optJSONArray("noms"))?.trim()?.takeIf(String::isNotEmpty),
-            description = byLang(j.optJSONArray("synopsis"))?.trim()?.takeIf(String::isNotEmpty),
+            description = byLang(j.optJSONArray("synopsis")),
             genres = genres,
             developer = j.optJSONObject("developpeur")?.optString("text")?.trim()?.takeIf(String::isNotEmpty),
             publisher = j.optJSONObject("editeur")?.optString("text")?.trim()?.takeIf(String::isNotEmpty),
@@ -731,9 +729,9 @@ class SteamGridDb(key: String) {
 
     /**
      * Box grids (square first, then the tall ones; the tall ones first for a system whose box is a tall case,
-     * [portrait]), heroes and logos for [id], the sharpest first ([ranked]).
+     * [portrait]), heroes and logos for [id], in the order of [langs] and then the sharpest first ([ranked]).
      */
-    fun candidates(id: Int, kind: MediaKind, portrait: Boolean = false): List<Candidate> {
+    fun candidates(id: Int, kind: MediaKind, langs: List<String>, portrait: Boolean = false): List<Candidate> {
         val square = "/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false"
         val tall = "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false"
         val paths = when (kind) {
@@ -745,24 +743,29 @@ class SteamGridDb(key: String) {
         return paths.flatMap { p ->
             ranked(kind, get(p).objects().mapNotNull { o ->
                 val url = o.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"))
-            })
+                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"), o.optString("language"))
+            }, langs)
         }.take(16).map { Candidate(kind, "SteamGridDB", it.url, it.thumb, "${it.width}×${it.height}") }
     }
 
-    /** One picture SteamGridDB lists, with the size it gives. */
-    data class Image(val url: String, val thumb: String, val width: Int, val height: Int)
+    /** One picture SteamGridDB lists, with the size and the language of its text it gives. */
+    data class Image(val url: String, val thumb: String, val width: Int, val height: Int, val language: String = "")
 
     companion object {
         fun supports(kind: MediaKind) = kind == MediaKind.Box || kind == MediaKind.Hero || kind == MediaKind.Logo
 
         /**
-         * [images] (in SteamGridDB's own order, its votes) with the bigger ones first: a 3840 x 1240 hero before a
-         * 1920 x 620 one, a 1024 grid before a 512. Sizes at or past what Tandem keeps of [kind] ([MediaKind.maxPx])
-         * count as the same, so among pictures that are all big enough the votes still decide.
+         * [images] (in SteamGridDB's own order, its votes) by the position of their language in [langs], then with the
+         * bigger ones first: a 3840 x 1240 hero before a 1920 x 620 one, a 1024 grid before a 512. Sizes at or past
+         * what Tandem keeps of [kind] ([MediaKind.maxPx]) count as the same, so among pictures that are all big enough
+         * the votes still decide. A language outside [langs], or none, comes last but is still offered: a picture in
+         * another language beats no picture.
          */
-        fun ranked(kind: MediaKind, images: List<Image>): List<Image> =
-            images.sortedByDescending { minOf(maxOf(it.width, it.height), kind.maxPx) }
+        fun ranked(kind: MediaKind, images: List<Image>, langs: List<String> = emptyList()): List<Image> =
+            images.sortedWith(
+                compareBy<Image> { langs.indexOf(it.language).takeIf { i -> i >= 0 } ?: langs.size }
+                    .thenByDescending { minOf(maxOf(it.width, it.height), kind.maxPx) },
+            )
     }
 }
 

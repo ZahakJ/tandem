@@ -218,7 +218,8 @@ data class ScrapeSettings(
     val hasSteamGridDb get() = sgdbKey.isNotBlank()
     val hasIgdb get() = igdbClientId.isNotBlank() && igdbSecret.isNotBlank()
     val regionPref: Region get() = if (region.isBlank()) Region.fromLocale() else Region.of(region)
-    val languagePref: String get() = language.ifBlank { Locale.getDefault().language.takeIf { it in LANGUAGES } ?: "en" }
+    val languageChain: List<String> get() = ScrapeLanguages.chain(language, Locale.getDefault().language)
+    val languagePref: String get() = languageChain.first()
 
     val sourceOrder: List<ScrapeSource> get() = (order + ScrapeSource.defaultOrder).distinct()
 

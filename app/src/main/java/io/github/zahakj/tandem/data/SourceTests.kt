@@ -71,7 +71,7 @@ object SourceTests {
                 if (!cfg.hasScreenScraper) return TestResult(false, Tx.s(R.string.scrape_test_ss_needs))
                 val ss = ScreenScraper(cfg)
                 ss.signIn()
-                val g = ss.findByTitle(GAME, 225, cfg.languagePref, cfg.regionPref) ?: return TestResult(false, Tx.s(R.string.scrape_test_nothing_signed_in))
+                val g = ss.findByTitle(GAME, 225, cfg.languageChain, cfg.regionPref) ?: return TestResult(false, Tx.s(R.string.scrape_test_nothing_signed_in))
                 TestResult(true, if (cfg.ssUser.isNotBlank()) Tx.s(R.string.scrape_test_found_as, g.name ?: GAME, cfg.ssUser) else Tx.s(R.string.scrape_test_found, g.name ?: GAME))
             }
             ScrapeSource.Igdb -> {
@@ -87,7 +87,7 @@ object SourceTests {
             ScrapeSource.SteamGridDb -> {
                 if (!cfg.hasSteamGridDb) return TestResult(false, Tx.s(R.string.scrape_test_sgdb_needs))
                 val (id, name) = SteamGridDb(cfg.sgdbKey).find(GAME) ?: return TestResult(false, Tx.s(R.string.scrape_test_sgdb_nothing))
-                val heroes = SteamGridDb(cfg.sgdbKey).candidates(id, MediaKind.Hero).size
+                val heroes = SteamGridDb(cfg.sgdbKey).candidates(id, MediaKind.Hero, cfg.languageChain).size
                 TestResult(true, Tx.p(R.plurals.scrape_test_sgdb_found, heroes, name, heroes))
             }
             ScrapeSource.Libretro -> {
