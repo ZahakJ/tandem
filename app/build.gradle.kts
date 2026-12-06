@@ -210,7 +210,7 @@ dependencies {
     implementation("dev.rikka.shizuku:provider:13.1.5")
     // Installs the baseline profile (src/main/baseline-prof.txt) on sideloaded installs, so ART compiles the hot
     // paths (Compose, the main screens) ahead of time instead of interpreting them on the first transitions.
-    implementation("androidx.profileinstaller:profileinstaller:1.3.1")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // Frame timing overlay (Settings › Data & about › Developer): logs janky frames with the current screen.
     implementation("androidx.metrics:metrics-performance:1.0.0-beta01")
     // QR codes for Share my look's Show QR (LookScreens.kt): ZXing's encoder only, Apache-2.0 (GPL-3.0 compatible).
