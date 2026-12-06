@@ -196,8 +196,8 @@
     <string name="menus_app_move_right">Mover a la derecha</string>
     <string name="menus_app_kind_game">Juego de Android</string>
     <string name="menus_app_kind_app">App</string>
-    <string name="menus_app_game_off">%1$s salió de Android Games</string>
-    <string name="menus_app_game_on">%1$s ahora está en Android Games</string>
+    <string name="menus_app_game_off">%1$s salió de Juegos Android</string>
+    <string name="menus_app_game_on">%1$s ahora está en Juegos Android</string>
     <string name="menus_app_rename_title">Nombre para %1$s</string>
     <string name="menus_app_renamed_own">De vuelta a su propio nombre</string>
     <string name="menus_app_renamed">Renombrado a %1$s</string>

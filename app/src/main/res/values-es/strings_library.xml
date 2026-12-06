@@ -33,7 +33,7 @@
     <string name="library_settings_systems_help">Activa o desactiva sistemas, elige el emulador de cada sistema y en qué pantalla inician sus juegos, y agrega carpetas extra.</string>
     <string name="library_settings_apps">Apps de Android</string>
     <string name="library_settings_apps_value">Juegos y apps</string>
-    <string name="library_settings_apps_help">Todas las apps del dispositivo. Marca las que son juegos para que aparezcan en el sistema Android Games.</string>
+    <string name="library_settings_apps_help">Todas las apps del dispositivo. Marca las que son juegos para que aparezcan en el sistema Juegos Android.</string>
     <string name="library_settings_single">Una sola pantalla</string>
     <string name="library_settings_single_one">Activado · una pantalla</string>
     <string name="library_settings_single_help">Deja tranquila (o apagada) la segunda pantalla y usa solo la de arriba. Los juegos también inician siempre en la de arriba.</string>
@@ -357,8 +357,8 @@
     <string name="library_app_version">Versión %1$s</string>
     <string name="library_app_updated">actualizada %1$s</string>
     <string name="library_app_running">● Abierta</string>
-    <string name="library_app_in_android_games">En Android Games</string>
-    <string name="library_android_games">Android Games</string>
+    <string name="library_app_in_android_games">En Juegos Android</string>
+    <string name="library_android_games">Juegos Android</string>
     <string name="library_app_more">+%1$d más</string>
     <string name="library_app_apps">Apps</string>
     <string name="library_app_in_dock">En el dock</string>

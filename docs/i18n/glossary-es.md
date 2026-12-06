@@ -81,6 +81,7 @@ as they are there.
 | Library | Biblioteca | |
 | System (a console or platform) | Sistema | What ES-DE and RetroArch say in Spanish |
 | Game / Emulator | Juego / Emulador | |
+| Android Games (the system of installed games) | Juegos Android | Tandem's own system, not from `platforms.json`; fr/ja/ar/zh translate it too |
 | Handheld | Consola | “la consola” in Pip's text, “dispositivo” in technical help |
 | Top screen / Bottom screen / Other screen | Pantalla de arriba / Pantalla de abajo / Otra pantalla | What DS and 3DS players say |
 | Two screens (page) | Dos pantallas | |
