@@ -248,5 +248,9 @@
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- Lets simpleperf and Android Studio's profiler sample the release build from adb (docs/PERFORMANCE.md,
+             "Where the time goes"). Only the shell can attach; it costs nothing while nobody profiles. -->
+        <profileable android:shell="true" />
     </application>
 </manifest>
