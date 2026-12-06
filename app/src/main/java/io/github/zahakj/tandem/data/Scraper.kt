@@ -58,7 +58,7 @@ data class ScrapeOptions(
     val metadata: Boolean,
     val mode: ScrapeMode,
     val region: Region,
-    val language: String,
+    val languages: List<String>,
     val details: Set<MetaType> = MetaType.entries.toSet(),
     /** Lets this run replace (and unlock) fields the user set by hand. */
     val replaceLocked: Boolean = false,
@@ -199,7 +199,7 @@ object Scraper {
     }
 
     fun optionsFromSettings(): ScrapeOptions = ScrapeConfig.settings.let {
-        ScrapeOptions(it.kinds, it.metadata, it.mode, it.regionPref, it.languagePref, it.details, it.replaceLocked, it.active)
+        ScrapeOptions(it.kinds, it.metadata, it.mode, it.regionPref, it.languageChain, it.details, it.replaceLocked, it.active)
     }
 
     /**
@@ -633,7 +633,7 @@ object Scraper {
         }
         if (ScrapeSource.ScreenScraper in on) {
             try {
-                val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languagePref, cfg.regionPref, title) }
+                val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languageChain, cfg.regionPref, title) }
                 if (info != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += ScreenScraper.candidates(info, k) }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
