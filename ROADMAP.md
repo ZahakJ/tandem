@@ -47,5 +47,5 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 - [x] GitHub Actions builds and signed releases
 - [x] F-Droid metadata
 - [ ] F-Droid submission
-- [x] Translations (Arabic, Japanese, Chinese, French)
+- [x] Translations (Arabic, Japanese, Chinese, French, Spanish)
 - [x] User guide and website

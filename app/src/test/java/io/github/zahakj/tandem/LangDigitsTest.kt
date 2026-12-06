@@ -45,7 +45,7 @@ class LangDigitsTest {
     }
 
     @Test fun otherLanguagesAreUntouched() {
-        for (tag in listOf("en", "ja", "zh-CN", "fr")) {
+        for (tag in listOf("en", "ja", "zh-CN", "fr", "es")) {
             val l = Locale.forLanguageTag(tag)
             assertEquals(l, Lang.westernDigits(l))
         }

@@ -129,7 +129,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Real system art from the web, or Tandem's own drawn art sets.
 - Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music.
 - Share your look, or get one from the community gallery.
-- English, العربية (every screen mirrors), 日本語, 简体中文 and Français; Gregorian, Hijri or Chinese calendars.
+- English, العربية (every screen mirrors), 日本語, 简体中文, Français and Español; Gregorian, Hijri or Chinese calendars.
 
 **Everyday**
 

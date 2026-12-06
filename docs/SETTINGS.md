@@ -88,7 +88,7 @@ A "›" step after a page is its subpage.
 | `Settings.reduceMotion` | Look & feel › Motion › Reduce motion | toggle |
 | `ExtrasSettings.floating`, `intensity` | Look & feel › Motion › Floating titles / Motion intensity | toggle / choice |
 | `Look.swapStyle` | Look & feel › Motion › Swap animation | choice |
-| (language, own preferences + LocaleManager on Android 13+) | Look & feel › Language › Language (System default or English, العربية, 日本語, 简体中文, Français; see TRANSLATING.md) | choice |
+| (language, own preferences + LocaleManager on Android 13+) | Look & feel › Language › Language (System default or English, العربية, 日本語, 简体中文, Français, Español; see TRANSLATING.md) | choice |
 | (calendar, own preferences; `Dates.choice`) | Look & feel › Language › Calendar (Gregorian, Hijri, Chinese, Gregorian + Hijri, Gregorian + Chinese; every date shown goes through `Dates`, see TRANSLATING.md) | choice |
 | (share, `look_share` app preferences for the name, author and description) | Look & feel › Share › Share my look (its own page: save, Show QR, share to the gallery; ShareLookScreen) | link |
 | (get) | Look & feel › Share › Get a look (its own page: a file, a link, the community gallery; GetLookScreen) | link |

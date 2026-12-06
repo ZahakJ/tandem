@@ -43,6 +43,7 @@ object Lang {
         Option("ja", "日本語"),
         Option("zh-CN", "简体中文"),
         Option("fr", "Français"),
+        Option("es", "Español"),
     )
 
     /**

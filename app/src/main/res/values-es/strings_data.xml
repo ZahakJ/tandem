@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
+<resources>
+    <string name="data_logo_auto">Auto</string>
+    <string name="data_logo_left">Izquierda</string>
+    <string name="data_logo_centre">Centro</string>
+    <string name="data_logo_right">Derecha</string>
+    <string name="data_logo_top">Arriba</string>
+    <string name="data_logo_bottom">Abajo</string>
+    <string name="data_status_backlog">Pendiente</string>
+    <string name="data_status_backlog_blurb">Para jugar algún día</string>
+    <string name="data_status_playing">Jugando</string>
+    <string name="data_status_playing_blurb">En curso ahora</string>
+    <string name="data_status_finished">Terminado</string>
+    <string name="data_status_finished_blurb">Vi los créditos</string>
+    <string name="data_status_completed">Completado</string>
+    <string name="data_status_completed_blurb">Todo hecho, 100%</string>
+    <string name="data_status_shelved">Archivado</string>
+    <string name="data_status_shelved_blurb">Apartado por ahora</string>
+    <string name="data_status_endless">Sin fin</string>
+    <string name="data_status_endless_blurb">Sin final: por diversión</string>
+    <string name="data_sort_name">Nombre</string>
+    <string name="data_sort_recent">Jugados recientemente</string>
+    <string name="data_sort_most">Más jugados</string>
+    <string name="data_sort_year">Año de lanzamiento</string>
+    <string name="data_sort_rating">Valoración</string>
+    <string name="data_sort_added">Agregados recientemente</string>
+    <string name="data_time_minutes">%1$d min</string>
+    <string name="data_time_hours">%1$s h</string>
+    <string name="data_screen_auto">Auto</string>
+    <string name="data_screen_top">Arriba</string>
+    <string name="data_screen_bottom">Abajo</string>
+    <string name="data_backup_games">Datos de juegos</string>
+    <string name="data_backup_games_blurb">Favoritos, detalles, tiempo de juego, sesiones, diario y carpetas ocultas</string>
+    <string name="data_backup_look">Aspecto</string>
+    <string name="data_backup_look_blurb">Tema, colores, fondos, sonidos y movimiento</string>
+    <string name="data_backup_layout">Diseño y carpetas</string>
+    <string name="data_backup_layout_blurb">Cuadrícula de íconos, carpetas, dock y widgets</string>
+    <string name="data_backup_systems">Sistemas y emuladores</string>
+    <string name="data_backup_systems_blurb">Emuladores elegidos, carpetas de sistemas, mandos y escrapeo</string>
+    <string name="data_backup_restored">Restaurado: %1$s</string>
+    <string name="data_backup_failed">%1$s falló: %2$s</string>
+    <string name="data_backup_missing">%1$s no está en esta copia</string>
+    <string name="data_backup_nothing">Nada que restaurar</string>
+    <string name="data_backup_cant_write_to">No se pudo escribir en %1$s</string>
+    <string name="data_backup_cant_finish">No se pudo terminar la copia de seguridad</string>
+    <string name="data_backup_cant_read">no se pudo leer %1$s</string>
+    <string name="data_backup_cant_restore">no se pudo restaurar</string>
+    <string name="data_backup_cant_write">No se pudo escribir %1$s</string>
+    <plurals name="data_backup_count_games">
+        <item quantity="one">%1$s juego</item>
+        <item quantity="other">%1$s juegos</item>
+    </plurals>
+    <plurals name="data_backup_count_tiles">
+        <item quantity="one">%1$s ícono</item>
+        <item quantity="other">%1$s íconos</item>
+    </plurals>
+    <plurals name="data_backup_count_folders">
+        <item quantity="one">%1$s carpeta</item>
+        <item quantity="other">%1$s carpetas</item>
+    </plurals>
+    <plurals name="data_backup_count_widgets">
+        <item quantity="one">%1$s widget</item>
+        <item quantity="other">%1$s widgets</item>
+    </plurals>
+    <string name="data_backup_pick_one">Elige al menos una cosa para respaldar</string>
+    <string name="data_backup_backing_up">Respaldando…</string>
+    <string name="data_backup_backed_up">Copia guardada en ROMs/tandem/backup/%1$s</string>
+    <string name="data_backup_pick_restore">Elige al menos una cosa para restaurar</string>
+    <string name="data_backup_restore_ask">¿Restaurar %1$s?</string>
+    <string name="data_backup_restore_text">Lo que Tandem tiene ahora en esto se reemplaza. Antes se guarda una copia automática de cómo está todo.</string>
+    <string name="data_backup_restore">Restaurar</string>
+    <string name="data_backup_restoring">Restaurando…</string>
+    <string name="data_backup_reason_restoring">restaurar</string>
+    <string name="data_backup_delete_ask">¿Borrar esta copia de seguridad?</string>
+    <string name="data_backup_delete_text">%1$s · %2$s. Esto no se puede deshacer.</string>
+    <string name="data_backup_delete">Borrar</string>
+    <string name="data_backup_deleted">Copia de seguridad borrada</string>
+    <string name="data_backup_delete_failed">No se pudo borrar esa copia</string>
+    <string name="data_backup_older_title">Copia anterior</string>
+    <string name="data_backup_older">Anterior</string>
+    <string name="data_backup_automatic">Automática</string>
+    <string name="data_backup_manual">Manual</string>
+    <string name="data_backup_before">Antes de %1$s</string>
+    <string name="data_backup_back_up">Respaldar</string>
+    <string name="data_backup_back_up_detail">Una copia nueva en ROMs/tandem/backup en este dispositivo. Las anteriores se conservan.</string>
+    <string name="data_backup_keys">Claves de cuentas e inicios de sesión</string>
+    <string name="data_backup_keys_detail">Escrapeo, RetroAchievements y Steam. Otras apps pueden leer la carpeta de copias.</string>
+    <string name="data_backup_cancel">Cancelar</string>
+    <string name="data_backup_restore_detail">Elige una copia y luego qué restaurar.</string>
+    <string name="data_backup_looking">Buscando en ROMs/tandem/backup…</string>
+    <string name="data_backup_none">Aún no hay copias</string>
+    <string name="data_backup_none_detail">Respaldar guarda una en ROMs/tandem/backup.</string>
+    <string name="data_backup_now">Respaldar ahora</string>
+    <string name="data_backup_put_back">Restaurar desde esta copia</string>
+    <string name="data_backup_keep_here">Conserva lo que hay ahora</string>
+    <string name="data_backup_not_in">No está en esta copia</string>
+    <string name="data_backup_has_keys">Incluye claves de cuentas.</string>
+    <string name="data_backup_no_keys">Las claves de cuentas de este dispositivo quedan como están.</string>
+    <string name="data_backup_just_now">justo ahora</string>
+    <string name="data_backup_minute_ago">hace un minuto</string>
+    <plurals name="data_backup_minutes_ago">
+        <item quantity="one">hace %1$d minuto</item>
+        <item quantity="other">hace %1$d minutos</item>
+    </plurals>
+    <string name="data_backup_hour_ago">hace una hora</string>
+    <plurals name="data_backup_hours_ago">
+        <item quantity="one">hace %1$d hora</item>
+        <item quantity="other">hace %1$d horas</item>
+    </plurals>
+    <string name="data_backup_yesterday">ayer</string>
+    <plurals name="data_backup_days_ago">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
+    <string name="data_sort_system">Sistema</string>
+</resources>
