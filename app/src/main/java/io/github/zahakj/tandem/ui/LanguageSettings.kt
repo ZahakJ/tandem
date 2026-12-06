@@ -28,7 +28,7 @@ import io.github.zahakj.tandem.Tx
  */
 
 /** A greeting in each language, the picker's miniature of it. */
-private val Hello = mapOf("en" to "Hello", "ar" to "مرحبا", "ja" to "こんにちは", "zh-CN" to "你好", "fr" to "Bonjour")
+private val Hello = mapOf("en" to "Hello", "ar" to "مرحبا", "ja" to "こんにちは", "zh-CN" to "你好", "fr" to "Bonjour", "pt-BR" to "Olá")
 
 @Composable
 fun languageSettings(): SettingSection {
