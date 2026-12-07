@@ -1,7 +1,7 @@
 # Translating Tandem
 
 Tandem speaks English, and is being made ready for العربية (Arabic), 日本語 (Japanese), 简体中文 (Simplified Chinese,
-zh-CN) and Français. This page is the pattern for moving text out of the code (extraction), for translating it, and
+zh-CN), Français and Português (Brasil, pt-BR). This page is the pattern for moving text out of the code (extraction), for translating it, and
 for laying screens out right to left in Arabic. Paths are relative to `app/src/main/`.
 
 - [How it works](#how-it-works)
@@ -23,12 +23,12 @@ for laying screens out right to left in Arabic. Paths are relative to `app/src/m
 ## How it works
 
 - Every piece of text the user sees lives in `res/values/strings_<area>.xml` (English, the default) and, once
-  translated, in `res/values-ar/`, `values-ja/`, `values-zh-rCN/` and `values-fr/` under the **same file names**.
+  translated, in `res/values-ar/`, `values-ja/`, `values-zh-rCN/`, `values-fr/` and `values-pt-rBR/` under the **same file names**.
   A string that isn't translated yet shows in English.
 - Code reads it through **`Tx`** (`java/.../Tx.kt`): `Tx.s(R.string.x)`, `Tx.p(R.plurals.x, n)`. The same call works
   in composables, in click handlers, in `Toasts.show`, in Settings row builders, in services and on any thread.
 - **`Lang`** (same file) is the language: Settings › Look & feel › Language (System default, English, العربية, 日本語,
-  简体中文, Français). On Android 13 and later it is Android's own per-app language (`LocaleManager`, the same as
+  简体中文, Français, Português (Brasil)). On Android 13 and later it is Android's own per-app language (`LocaleManager`, the same as
   Android Settings › Apps › Tandem › Language, offered from `res/xml/locales_config.xml`); on Android 11 and 12 Tandem
   keeps it itself. `TandemApplication` sets it up before anything shows.
 - **Why not `stringResource`:** on Android 11 and 12 nothing makes an activity's resources follow an app language,
@@ -151,6 +151,7 @@ Gregorian with Hijri or Chinese beside it. Every date a person sees goes through
   | English (`values/`) | `one`, `other` |
   | Arabic (`values-ar/`) | `zero`, `one`, `two`, `few`, `many`, `other` (all six) |
   | French (`values-fr/`) | `one`, `other`, and `many` if you like (large round numbers: "1 000 000 de jeux") |
+  | Portuguese, Brazil (`values-pt-rBR/`) | `one`, `other`; `one` covers 0 and 1, so write it to read right for both |
   | Japanese, Chinese | `other` only |
 
 - A form may leave the number out ("One thing for you.", Arabic's `one` and `two` usually do), but may never use an
@@ -273,7 +274,7 @@ All run in `testDebugUnitTest`:
   user picks it first thing too: the first-run welcome opens on the same language cards (`ui/Welcome.kt`), English
   highlighted, and the rest of the welcome follows the pick.
 - **Android 13 and later:** Android Settings › Apps › Tandem › Language works too, and so does
-  `adb shell cmd locale set-app-locales io.github.zahakj.tandem --locales ja` (`ar`, `zh-CN`, `fr`, `en`; an empty
+  `adb shell cmd locale set-app-locales io.github.zahakj.tandem --locales ja` (`ar`, `zh-CN`, `fr`, `pt-BR`, `en`; an empty
   `--locales ""` follows the system). `adb shell cmd locale get-app-locales io.github.zahakj.tandem` shows it.
 - **Android 11 and 12:** only Tandem's own row. Tandem keeps the choice itself and sets the process's default locale,
   so dates and numbers follow too.
@@ -287,7 +288,7 @@ All run in `testDebugUnitTest`:
 ## For translators
 
 1. Copy `res/values/strings_<area>.xml` to `res/values-<lang>/strings_<area>.xml` (`values-ar`, `values-ja`,
-   `values-zh-rCN`, `values-fr`). Keep the file name.
+   `values-zh-rCN`, `values-fr`, `values-pt-rBR`). Keep the file name.
 2. Translate the text between the tags. Keep every key, every `%1$s`/`%1$d` (you may move them in the sentence), and
    the escapes above. Delete strings you don't translate yet: they show in English.
 3. Plurals: write the quantities your language needs (table above), each a full phrase.
@@ -311,8 +312,8 @@ pages on the Handbook's home. Pages not translated yet show in English; nothing 
 
 Arabic lays every screen out right to left: `Lang.RTL_READY` is true (`Tx.kt`), `Lang.layoutDirection` is `Rtl` for
 Arabic only (never for a language Tandem has no text in: Android set to Hebrew shows Tandem in English, left to
-right), `TandemTheme` provides it, and the manifest has `android:supportsRtl="true"`. English, 日本語, 简体中文 and
-Français stay exactly left to right; every change below is a no-op there. Try it with `ar` and with the debug
+right), `TandemTheme` provides it, and the manifest has `android:supportsRtl="true"`. English, 日本語, 简体中文,
+Français and Português (Brasil) stay exactly left to right; every change below is a no-op there. Try it with `ar` and with the debug
 pseudo-locale `ar-XB` (mirrored English, so a string not extracted still shows the layout).
 
 Compose mirrors `Row`, `padding(start/end)`, `Alignment.Start/End`, `Arrangement.Start`, lazy rows and grids,

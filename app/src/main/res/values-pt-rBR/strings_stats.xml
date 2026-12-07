@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. Stats and trophies. Play times ("3h 20m") are made elsewhere and passed in as %1$s. Date patterns are java.time letters, with literal words in single quotes. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="stats_tab_overview">Resumo</string>
+    <string name="stats_tab_library">Biblioteca</string>
+    <string name="stats_tab_trophies">Troféus</string>
+    <string name="stats_tab_sessions">Sessões</string>
+    <string name="stats_tab_achievements">Conquistas</string>
+    <string name="stats_hint_switch_tab">Trocar de aba</string>
+    <string name="stats_overview_empty">Jogue algo e eu faço a contagem aqui, tudo neste dispositivo</string>
+    <string name="stats_overview_go_back">Voltar</string>
+    <string name="stats_tile_total">Total jogado</string>
+    <plurals name="stats_tile_total_across">
+        <item quantity="one">em %1$d jogo</item>
+        <item quantity="other">em %1$d jogos</item>
+    </plurals>
+    <string name="stats_tile_games">Jogos jogados</string>
+    <plurals name="stats_tile_games_of">
+        <item quantity="one">de %1$d na sua biblioteca</item>
+        <item quantity="other">de %1$d na sua biblioteca</item>
+    </plurals>
+    <string name="stats_tile_streak">Sequência</string>
+    <string name="stats_tile_streak_new">Nova</string>
+    <plurals name="stats_tile_streak_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="stats_tile_streak_best">
+        <item quantity="one">recorde: %1$d dia</item>
+        <item quantity="other">recorde: %1$d dias</item>
+    </plurals>
+    <string name="stats_tile_history_starts">o histórico começa hoje</string>
+    <string name="stats_tile_sessions">Sessões</string>
+    <string name="stats_tile_sessions_short">curtas e boas</string>
+    <string name="stats_tile_sessions_average">cerca de %1$s cada</string>
+    <string name="stats_tile_said">%1$s: %2$s · %3$s</string>
+    <string name="stats_by_system">Por sistema</string>
+    <string name="stats_most_played">Mais jogados</string>
+    <plurals name="stats_mosaic_more">
+        <item quantity="one">mais %1$d</item>
+        <item quantity="other">mais %1$d</item>
+    </plurals>
+    <string name="stats_mosaic_share">%1$d%% do seu tempo de jogo</string>
+    <string name="stats_fact_morning">Você é madrugador: a maior parte do seu jogo acontece de manhã.</string>
+    <string name="stats_fact_afternoon">Aventureiro da tarde: é quando você mais joga.</string>
+    <string name="stats_fact_evening">As noites são a sua hora de jogar. Que aconchego!</string>
+    <string name="stats_fact_night">Uma verdadeira coruja. A maior parte do seu jogo é depois das 23h.</string>
+    <string name="stats_fact_private">Suas estatísticas nunca saem deste dispositivo</string>
+    <string name="stats_chart_title">Últimos 30 dias</string>
+    <string name="stats_chart_empty_new">O seu histórico de jogo começa hoje. Jogue algo e os seus dias vão se preenchendo aqui.</string>
+    <string name="stats_chart_empty">Nenhum jogo nos últimos 30 dias. A sua próxima sessão aparece aqui.</string>
+    <string name="stats_chart_nothing">Nada ainda</string>
+    <string name="stats_chart_total">%1$s no total</string>
+    <string name="stats_chart_day">%1$s · %2$s</string>
+    <string name="stats_chart_day_none">%1$s · sem jogo</string>
+    <string name="stats_today">Hoje</string>
+    <string name="stats_yesterday">Ontem</string>
+    <string name="stats_date_short">EEE, d \'de\' MMM</string>
+    <string name="stats_date_long">EEEE, d \'de\' MMMM</string>
+    <string name="stats_sessions_none_for">Nenhuma sessão de %1$s: o tempo de jogo dele pode vir de uma importação</string>
+    <string name="stats_sessions_show_all_long">Mostrar todas as sessões</string>
+    <string name="stats_sessions_empty">Toda vez que você joga, uma sessão aparece aqui</string>
+    <string name="stats_sessions_see_overview">Ver o resumo</string>
+    <string name="stats_sessions_show_all">Mostrar todas</string>
+    <string name="stats_sessions_clear_these">Limpar estas sessões</string>
+    <string name="stats_sessions_clear_all">Limpar todas as sessões</string>
+    <string name="stats_sessions_clear_these_ask">Limpar as sessões de %1$s?</string>
+    <string name="stats_sessions_clear_all_ask">Limpar todas as sessões?</string>
+    <plurals name="stats_sessions_cleared">
+        <item quantity="one">%1$d sessão limpa</item>
+        <item quantity="other">%1$d sessões limpas</item>
+    </plurals>
+    <plurals name="stats_sessions_count">
+        <item quantity="one">%1$d sessão</item>
+        <item quantity="other">%1$d sessões</item>
+    </plurals>
+    <plurals name="stats_sessions_count_for">
+        <item quantity="one">%2$s · %1$d sessão</item>
+        <item quantity="other">%2$s · %1$d sessões</item>
+    </plurals>
+    <string name="stats_sessions_hint_edit">Editar sessão</string>
+    <string name="stats_sessions_day">%1$s · %2$s</string>
+    <string name="stats_sessions_game_gone">Esse jogo não está mais na sua biblioteca</string>
+    <string name="stats_export_saved">play-stats.csv e play-sessions.csv salvos em ROMs/tandem</string>
+    <string name="stats_export_failed">Não foi possível gravar em ROMs/tandem</string>
+    <string name="stats_library_empty">Y › Status em qualquer jogo o coloca na sua fila, ou o marca como zerado. A sua biblioteca se organiza aqui</string>
+    <string name="stats_library_playing">Jogando</string>
+    <string name="stats_library_playing_latest">último: %1$s</string>
+    <string name="stats_library_playing_none">nada em andamento</string>
+    <string name="stats_library_backlog">Fila</string>
+    <string name="stats_library_backlog_left">cerca de %1$s para zerar</string>
+    <string name="stats_library_backlog_left_more">cerca de %1$s+ para zerar</string>
+    <string name="stats_library_backlog_none">jogos esperando</string>
+    <string name="stats_library_finished">Zerados</string>
+    <plurals name="stats_library_finished_year">
+        <item quantity="one">%1$d neste ano</item>
+        <item quantity="other">%1$d neste ano</item>
+    </plurals>
+    <string name="stats_library_completed">Completos</string>
+    <string name="stats_library_completed_none">partidas 100%</string>
+    <string name="stats_library_completed_share">%1$d%% dos jogos zerados</string>
+    <plurals name="stats_library_untracked">
+        <item quantity="one">%1$d jogo que você já jogou ainda não tem status. O A organiza um por um, os mais jogados primeiro.</item>
+        <item quantity="other">%1$d jogos que você já jogou ainda não têm status. O A organiza um por um, os mais jogados primeiro.</item>
+    </plurals>
+    <string name="stats_library_shelf">%1$s · %2$d</string>
+    <string name="stats_library_shelf_playing">Jogando</string>
+    <string name="stats_library_shelf_backlog">Fila</string>
+    <string name="stats_library_shelf_beaten">Zerados e completos</string>
+    <string name="stats_library_shelf_shelved">Na gaveta</string>
+    <string name="stats_library_shelf_endless">Sem fim</string>
+    <string name="stats_library_just_started">acabou de começar</string>
+    <string name="stats_ago_today">hoje</string>
+    <string name="stats_ago_yesterday">ontem</string>
+    <plurals name="stats_ago_days">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <plurals name="stats_ago_months">
+        <item quantity="one">há %1$d mês</item>
+        <item quantity="other">há %1$d meses</item>
+    </plurals>
+    <plurals name="stats_ago_years">
+        <item quantity="one">há %1$d ano</item>
+        <item quantity="other">há %1$d anos</item>
+    </plurals>
+    <string name="stats_waiting">esperando</string>
+    <string name="stats_waiting_today">esperando desde hoje</string>
+    <string name="stats_waiting_yesterday">esperando desde ontem</string>
+    <plurals name="stats_waiting_days">
+        <item quantity="one">esperando há %1$d dia</item>
+        <item quantity="other">esperando há %1$d dias</item>
+    </plurals>
+    <plurals name="stats_waiting_months">
+        <item quantity="one">esperando há %1$d mês</item>
+        <item quantity="other">esperando há %1$d meses</item>
+    </plurals>
+    <plurals name="stats_waiting_years">
+        <item quantity="one">esperando há %1$d ano</item>
+        <item quantity="other">esperando há %1$d anos</item>
+    </plurals>
+    <string name="stats_sorter_none">Todos os jogos que você já jogou têm status</string>
+    <plurals name="stats_sorter_done">
+        <item quantity="one">Tudo organizado! %1$d jogo concluído</item>
+        <item quantity="other">Tudo organizado! %1$d jogos concluídos</item>
+    </plurals>
+    <string name="stats_sorter_title">Organize seus jogos jogados</string>
+    <string name="stats_sorter_set">Definir</string>
+    <string name="stats_sorter_stop">Parar por ora</string>
+    <string name="stats_sorter_progress">%1$d de %2$d</string>
+    <string name="stats_sorter_skip">Pular este</string>
+    <string name="stats_tier_bronze">Bronze</string>
+    <string name="stats_tier_silver">Prata</string>
+    <string name="stats_tier_gold">Ouro</string>
+    <string name="stats_tier_platinum">Platina</string>
+    <string name="stats_trophy_new">🏆 Troféu de %1$s: %2$s · %3$s</string>
+    <plurals name="stats_trophy_new_more">
+        <item quantity="one">🏆 Troféu de %2$s: %3$s (e mais %1$d)</item>
+        <item quantity="other">🏆 Troféu de %2$s: %3$s (e mais %1$d)</item>
+    </plurals>
+    <string name="stats_trophies_about">Os troféus vêm do seu jogo e dos status dos seus jogos, em todos os sistemas</string>
+    <plurals name="stats_trophies_earned">
+        <item quantity="one">%1$d de %2$d troféu</item>
+        <item quantity="other">%1$d de %2$d troféus</item>
+    </plurals>
+    <plurals name="stats_trophies_finished">
+        <item quantity="one">%1$d jogo zerado</item>
+        <item quantity="other">%1$d jogos zerados</item>
+    </plurals>
+    <string name="stats_trophies_cabinet">A vitrine: jogos que você zerou</string>
+    <string name="stats_date_month">MMM \'de\' yyyy</string>
+    <string name="stats_date_earned">d \'de\' MMM \'de\' yyyy</string>
+    <string name="stats_trophy_said">%1$s: %2$s</string>
+    <string name="stats_trophy_progress_said">%1$s. %2$s até agora</string>
+    <string name="stats_trophy_earned_on">%1$s · %2$s</string>
+    <string name="stats_trophy_hours">%1$d h / %2$d h</string>
+    <string name="stats_trophy_first_play">Aperte Start</string>
+    <string name="stats_trophy_first_play_how">Jogue o seu primeiro jogo no Tandem</string>
+    <string name="stats_trophy_hour">Só mais uma fase</string>
+    <string name="stats_trophy_hour_how">Jogue por uma hora no total</string>
+    <string name="stats_trophy_ten_hours">Pegando o jeito</string>
+    <string name="stats_trophy_ten_hours_how">Jogue por 10 horas no total</string>
+    <string name="stats_trophy_hundred_hours">Centurião</string>
+    <string name="stats_trophy_hundred_hours_how">Jogue por 100 horas no total</string>
+    <string name="stats_trophy_thousand_hours">Vitalício</string>
+    <string name="stats_trophy_thousand_hours_how">Jogue por 1.000 horas no total</string>
+    <string name="stats_trophy_marathon">Maratona</string>
+    <string name="stats_trophy_marathon_how">Jogue por 3 horas seguidas</string>
+    <string name="stats_trophy_devoted">Devoto</string>
+    <string name="stats_trophy_devoted_how">Passe 25 horas em um só jogo</string>
+    <string name="stats_trophy_second_home">Segunda casa</string>
+    <string name="stats_trophy_second_home_how">Passe 100 horas em um só jogo</string>
+    <string name="stats_trophy_week">Semana ligada</string>
+    <string name="stats_trophy_week_how">Jogue 7 dias seguidos</string>
+    <string name="stats_trophy_month">Sem parar</string>
+    <string name="stats_trophy_month_how">Jogue 30 dias seguidos</string>
+    <string name="stats_trophy_regular">Frequentador</string>
+    <string name="stats_trophy_regular_how">Jogue 100 sessões</string>
+    <string name="stats_trophy_night_owl">Coruja</string>
+    <string name="stats_trophy_night_owl_how">Inicie um jogo entre 2h e 5h da madrugada</string>
+    <string name="stats_trophy_early_bird">Madrugador</string>
+    <string name="stats_trophy_early_bird_how">Inicie um jogo antes das 7h da manhã</string>
+    <string name="stats_trophy_travelled">Bem viajado</string>
+    <string name="stats_trophy_travelled_how">Jogue em 3 sistemas</string>
+    <string name="stats_trophy_globetrotter">Cidadão do mundo</string>
+    <string name="stats_trophy_globetrotter_how">Jogue em 8 sistemas</string>
+    <string name="stats_trophy_sampler">Degustador</string>
+    <string name="stats_trophy_sampler_how">Jogue 25 jogos diferentes</string>
+    <string name="stats_trophy_plans">Grandes planos</string>
+    <string name="stats_trophy_plans_how">Coloque 5 jogos na fila</string>
+    <string name="stats_trophy_credits">Sobem os créditos</string>
+    <string name="stats_trophy_credits_how">Zere um jogo</string>
+    <string name="stats_trophy_closer">Finalizador</string>
+    <string name="stats_trophy_closer_how">Zere 5 jogos</string>
+    <string name="stats_trophy_finisher">Finalizador</string>
+    <string name="stats_trophy_finisher_how">Zere 25 jogos</string>
+    <string name="stats_trophy_completionist">Completista</string>
+    <string name="stats_trophy_completionist_how">Complete um jogo em 100%</string>
+    <string name="stats_trophy_perfectionist">Perfeccionista</string>
+    <string name="stats_trophy_perfectionist_how">Complete 10 jogos em 100%</string>
+    <string name="stats_trophy_monthly">Um jogo por mês</string>
+    <string name="stats_trophy_monthly_how">Zere 12 jogos em um ano</string>
+    <string name="stats_trophy_collector">Colecionador</string>
+    <string name="stats_trophy_collector_how">Tenha 100 jogos na sua biblioteca</string>
+    <string name="stats_trophy_archivist">Arquivista</string>
+    <string name="stats_trophy_archivist_how">Tenha 500 jogos na sua biblioteca</string>
+    <string name="stats_trophy_master">Mestre do Tandem</string>
+    <string name="stats_trophy_master_how">Conquiste todos os outros troféus</string>
+    <string name="stats_date_session">EEE, d \'de\' MMM \'de\' yyyy</string>
+    <string name="stats_date_day_month">d \'de\' MMM</string>
+    <string name="stats_date_weekday">EEE</string>
+    <string name="stats_session_header">%1$s · %2$s · %3$s</string>
+    <string name="stats_session_edit_length">Editar duração</string>
+    <string name="stats_session_change_date">Mudar data e hora</string>
+    <string name="stats_session_when">%1$s, %2$s</string>
+    <string name="stats_session_merge">Unir com a próxima</string>
+    <string name="stats_session_merge_adds">+ %1$s</string>
+    <string name="stats_session_merged">Unidas em uma só sessão de %1$s</string>
+    <string name="stats_session_only_game">Só este jogo</string>
+    <string name="stats_session_delete">Excluir</string>
+    <string name="stats_session_deleted">Sessão excluída</string>
+    <string name="stats_session_length">Duração</string>
+    <string name="stats_session_one_min">1 min</string>
+    <string name="stats_session_one_day">24 h</string>
+    <string name="stats_session_ten_min">10 min</string>
+    <string name="stats_session_cancel">Cancelar</string>
+    <string name="stats_session_save">Salvar</string>
+    <string name="stats_session_length_set">Duração definida em %1$s</string>
+    <string name="stats_session_day">Dia</string>
+    <string name="stats_session_time">Hora</string>
+    <string name="stats_session_midnight">Meia-noite</string>
+    <string name="stats_session_change">Alterar</string>
+    <string name="stats_session_a_week">Uma semana</string>
+    <string name="stats_session_an_hour">Uma hora</string>
+    <string name="stats_session_moved">Movida para %1$s, %2$s</string>
+    <plurals name="stats_sessions_clear_detail">
+        <item quantity="one">%1$d sessão (%2$s) será removida, e o tempo de jogo, a contagem de partidas e a última vez jogado serão recalculados com o que sobrar. O tempo de jogo importado de outro frontend fica. Isso não pode ser desfeito.</item>
+        <item quantity="other">%1$d sessões (%2$s) serão removidas, e o tempo de jogo, a contagem de partidas e a última vez jogado serão recalculados com o que sobrar. O tempo de jogo importado de outro frontend fica. Isso não pode ser desfeito.</item>
+    </plurals>
+    <plurals name="stats_sessions_clear_detail_of">
+        <item quantity="one">%1$d sessão (%2$s) de %3$s será removida, e o tempo de jogo, a contagem de partidas e a última vez jogado serão recalculados com o que sobrar. O tempo de jogo importado de outro frontend fica. Isso não pode ser desfeito.</item>
+        <item quantity="other">%1$d sessões (%2$s) de %3$s serão removidas, e o tempo de jogo, a contagem de partidas e a última vez jogado serão recalculados com o que sobrar. O tempo de jogo importado de outro frontend fica. Isso não pode ser desfeito.</item>
+    </plurals>
+</resources>

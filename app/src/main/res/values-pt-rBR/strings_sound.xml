@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. Sound and music. The grooves' names (Plaza, Lagoon, Terrace) and the jingle's (Passby) stay as they are. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="sound_group">Som e música</string>
+    <string name="sound_group_theme_pack">Pacote de tema</string>
+    <string name="sound_pack_music">Música do pacote de tema</string>
+    <plurals name="sound_pack_music_help">
+        <item quantity="one">%1$s tem %2$d música própria. Ativada, ela toca enquanto esse for o seu tema, no lugar da música escolhida abaixo.</item>
+        <item quantity="other">%1$s tem %2$d músicas próprias. Ativadas, elas tocam enquanto esse for o seu tema, no lugar da música escolhida abaixo.</item>
+    </plurals>
+    <string name="sound_pack_sounds">Sons do pacote de tema</string>
+    <string name="sound_pack_sounds_help">%1$s tem sons de interface gravados por ele mesmo. Ativados, eles tocam enquanto esse for o seu tema, no lugar do pacote de sons escolhido abaixo (os sons que ele não tem continuam vindo desse pacote).</string>
+    <string name="sound_fallback">%1$s Usado quando os sons do próprio pacote de tema estão desativados acima.</string>
+    <string name="sound_ui">Sons da interface</string>
+    <string name="sound_ui_help">Cliques, sinos e o som de abertura enquanto você navega. %1$s</string>
+    <string name="sound_ui_off_help">Desativado, o Tandem fica em silêncio.</string>
+    <string name="sound_ui_custom_help">Personalizado: sons gravados que você tem, dos pacotes de som do Cocoon ou de um pacote de tema. Escolha-os abaixo.</string>
+    <string name="sound_ui_custom">Personalizado</string>
+    <string name="sound_custom">Sons personalizados</string>
+    <string name="sound_custom_help">%1$s. Os sons que ele não tem vêm de %2$s.</string>
+    <string name="sound_volume">Volume dos sons</string>
+    <string name="sound_volume_help">O quanto os sons da interface tocam alto, em relação ao volume do sistema.</string>
+    <string name="sound_pip_voice">Voz do Pip</string>
+    <string name="sound_pip_voice_help">O Pip balbucia um pouco quando tem algo para contar.</string>
+    <string name="sound_pip_hello">Oi! Eu sou o Pip!</string>
+    <string name="sound_music">Música</string>
+    <string name="sound_music_folder">Minhas músicas</string>
+    <string name="sound_music_help_empty">Música enquanto você navega; ela some aos poucos e para quando um jogo roda, e fica em silêncio quando outro app toca algo. “Minhas músicas” toca as suas músicas de ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); a pasta está vazia agora, então toca a trilha embutida (%1$s). As faixas do próprio Tandem: Plaza, marimba e vassourinhas; Lagoon, uma bossa de kalimba no fim da tarde; ou Terrace, violão dedilhado para a manhã.</string>
+    <plurals name="sound_music_help_found">
+        <item quantity="one">Música enquanto você navega; ela some aos poucos e para quando um jogo roda, e fica em silêncio quando outro app toca algo. “Minhas músicas” toca as suas músicas de ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); %1$d música encontrada. As faixas do próprio Tandem: Plaza, marimba e vassourinhas; Lagoon, uma bossa de kalimba no fim da tarde; ou Terrace, violão dedilhado para a manhã.</item>
+        <item quantity="other">Música enquanto você navega; ela some aos poucos e para quando um jogo roda, e fica em silêncio quando outro app toca algo. “Minhas músicas” toca as suas músicas de ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); %1$d músicas encontradas. As faixas do próprio Tandem: Plaza, marimba e vassourinhas; Lagoon, uma bossa de kalimba no fim da tarde; ou Terrace, violão dedilhado para a manhã.</item>
+    </plurals>
+    <string name="sound_music_folder_empty">Antes, adicione músicas em ROMs/tandem/music</string>
+    <string name="sound_shuffle">Embaralhar minhas músicas</string>
+    <string name="sound_shuffle_help">Toca a pasta de músicas em ordem aleatória.</string>
+    <string name="sound_music_volume">Volume da música</string>
+    <string name="sound_music_volume_help">O quanto a música toca alto.</string>
+    <string name="sound_next">Próxima música</string>
+    <string name="sound_next_none">Nada ainda</string>
+    <string name="sound_next_help">Pula para outra música. %1$s.</string>
+    <string name="sound_music_off">Ative a música primeiro</string>
+    <string name="sound_bottom_muted">O volume da tela inferior do seu portátil está em zero, e isso silencia o Tandem também: aumente no Dual screen assistant (Bottom screen › Volume).</string>
+    <string name="sound_source_pack">De %1$s, o pacote de tema</string>
+    <string name="sound_source_folder">Da sua pasta de músicas</string>
+    <string name="sound_source_builtin">Trilha embutida</string>
+    <string name="sound_now_your_music">Suas músicas</string>
+    <string name="sound_now_playing">Tocando</string>
+    <string name="sound_now_paused">Pausada</string>
+    <string name="sound_pack_modern">Moderno</string>
+    <string name="sound_pack_modern_blurb">Toques suaves e tons delicados, curtos e baixos, como um console atual. O som do próprio Tandem.</string>
+    <string name="sound_pack_playful">Divertido</string>
+    <string name="sound_pack_playful_blurb">Toques de marimba cristalinos e sinos quentes: o conjunto original e alegre do Tandem.</string>
+    <string name="sound_pack_chiptune">Chiptune</string>
+    <string name="sound_pack_chiptune_blurb">Bipes de onda quadrada e fanfarras de moedinha, como um console de 8 bits.</string>
+    <string name="sound_pack_bubbly">Borbulhante</string>
+    <string name="sound_pack_bubbly_blurb">Blups redondos de gota d’água e brilhos efervescentes.</string>
+    <string name="sound_pack_minimal">Minimalista</string>
+    <string name="sound_pack_minimal_blurb">Baixo, curto e sutil. Quase imperceptível.</string>
+    <string name="sound_pack_studio">Estúdio</string>
+    <string name="sound_pack_studio_blurb">Feltro e madeira: toques graves e quentes com um baque suave, como um teclado bem-feito.</string>
+    <string name="sound_pack_thock">Thock</string>
+    <string name="sound_pack_thock_blurb">Thocks graves e abafados, como um teclado mecânico com bons switches.</string>
+    <string name="sound_pack_glass">Vidro</string>
+    <string name="sound_pack_glass_blurb">Tons de cristal limpos e brilhantes que ressoam um pouco mais. Nítido e polido.</string>
+    <string name="sound_pack_air">Ar</string>
+    <string name="sound_pack_air_blurb">Sopros suaves e tons puros e arredondados. Calmo e espaçoso.</string>
+    <string name="sound_mood_plaza">Marimba e vassourinhas numa praça ensolarada</string>
+    <string name="sound_mood_lagoon">Uma bossa de kalimba à beira da água no fim da tarde</string>
+    <string name="sound_mood_terrace">Violão dedilhado numa manhã de sol</string>
+    <string name="sound_mood_passby">Uma fanfarra animada para boas notícias</string>
+</resources>
