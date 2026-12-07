@@ -11,7 +11,7 @@ Tandem picks the app for each game on its own; you can override it per game.
 
 | App | When Tandem uses it |
 | --- | --- |
-| [Eden Duo](https://github.com/ZahakJ/eden-duo) | The Switch's first emulator: the default for every Switch game while it is installed |
+| [Eden Duo](https://github.com/igawa6/eden-duo) | The Switch's first emulator: the default for every Switch game while it is installed |
 | Eden | When Eden Duo isn't installed, or when you pick it for a game |
 | [Peanuts Native](https://github.com/igawa6/peanuts-native/releases) | By default only for games it has built ([below](#peanuts-native)); you can pick it for any Switch game |
 | Peanuts Native+ | A second build of Peanuts Native with more game profiles, installed beside the release under its own package. Tandem treats it like the release |
@@ -37,7 +37,7 @@ To go back to the automatic choice after picking an emulator, press <kbd>A</kbd>
 
 | App | Package |
 | --- | --- |
-| Eden Duo | `io.github.zahakj.edenduo` |
+| Eden Duo | `dev.igawa6.edenduo` |
 | Eden | `dev.eden.eden_emulator` |
 | Peanuts Native | `dev.nxnative.android.peanuts` |
 | Peanuts Native+ | `dev.nxnative.android.peanuts.plus` |

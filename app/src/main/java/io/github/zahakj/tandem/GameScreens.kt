@@ -18,7 +18,7 @@ import androidx.compose.runtime.setValue
  * changes through a ContentObserver on its status, watched while the companion screen is up for one of its games.
  */
 object GameScreens {
-    const val PKG = "io.github.zahakj.edenduo"
+    const val PKG = "dev.igawa6.edenduo"
     private val control: Uri = Uri.parse("content://$PKG.control")
     private val statusUri: Uri = Uri.parse("content://$PKG.control/status")
     private const val PERMISSION = "$PKG.permission.CONTROL_COMPANION"

@@ -18,7 +18,7 @@ import java.io.File
  * account put in ([AcnhSave]), or isn't copied at all.
  */
 object SaveSync {
-    const val EDEN = "io.github.zahakj.edenduo"
+    const val EDEN = "dev.igawa6.edenduo"
     private const val DATA = "/data/media/0/Android/data"
     private const val EDEN_ROOT = "$DATA/$EDEN/files/nand/user/save/0000000000000000"
     private fun peanutsRoot(pkg: String) = "$DATA/$pkg/files/saves"

@@ -13,7 +13,7 @@ class PlayerChoicesTest {
     private val eden = LaunchSpec(
         "Eden", "dev.eden.eden_emulator/org.yuzu.yuzu_emu.activities.EmulationActivity", "android.nfc.action.TECH_DISCOVERED", "data", emptyMap(),
     )
-    private val duo = eden.copy(name = "Eden Duo", component = "io.github.zahakj.edenduo/org.yuzu.yuzu_emu.activities.EmulationActivity")
+    private val duo = eden.copy(name = "Eden Duo", component = "dev.igawa6.edenduo/org.yuzu.yuzu_emu.activities.EmulationActivity")
     private val peanuts = LaunchSpec("Peanuts Native", "${PeanutsNative.PKG}/dev.peanuts.launch.LaunchActivity", null, "none", emptyMap())
     private val plus = peanuts.copy(name = "Peanuts Native+", component = "${PeanutsNative.PLUS}/dev.peanuts.launch.LaunchActivity")
 

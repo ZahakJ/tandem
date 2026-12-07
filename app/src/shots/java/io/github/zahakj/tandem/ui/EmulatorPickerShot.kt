@@ -62,7 +62,7 @@ class EmulatorPickerShot {
 
     private fun library() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
-        listOf("io.github.zahakj.edenduo", "dev.eden.eden_emulator", "dev.thorreaper", "dev.nxnative.android.peanuts", "dev.nxnative.android.peanuts.plus")
+        listOf("dev.igawa6.edenduo", "dev.eden.eden_emulator", "dev.thorreaper", "dev.nxnative.android.peanuts", "dev.nxnative.android.peanuts.plus")
             .forEach { install(it) }
         // The owner's Cocoon file for Switch, as Cocoon writes it (trimmed to the players).
         File(Library.romsDir, "platforms").mkdirs()
