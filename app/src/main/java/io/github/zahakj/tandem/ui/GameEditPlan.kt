@@ -34,9 +34,6 @@ object GameEditPlan {
     /** Focus key of the Find art card. */
     const val FIND = "find"
 
-    /** Focus keys of the two screens in the Art section, in order (ScreenArtPage.kt; the same as their pages). */
-    val SCREENS: List<String> = io.github.zahakj.tandem.data.ArtScreen.entries.map { "screen:" + it.name }
-
     fun slotId(k: MediaKind) = "slot:${k.name}"
 
     /** True when a search can offer pictures of this kind ("Choose from results"). */

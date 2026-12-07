@@ -68,7 +68,11 @@ object CocoonPlatforms {
                 val p = out[i]
                 val fresh = imp.players.filter { new -> p.allPlayers.none { it.sameLaunch(new) } }
                     .map { new -> if (p.allPlayers.any { it.name == new.name }) new.copy(name = "${new.name} ($ORIGIN)") else new }
-                out[i] = p.copy(allPlayers = p.allPlayers + fresh)
+                    .map { new -> if (ownKind(new, p.extensions)) new.copy(owns = true) else new }
+                // A player that opens only its own kind of file (an app that plays one game from a shortcut file)
+                // brings that kind to the system, and its files go to it alone.
+                val kinds = fresh.filter { it.owns }.flatMap { extensionsIn(it.accept) }
+                out[i] = p.copy(allPlayers = p.allPlayers + fresh, extensions = p.extensions + kinds)
             } else {
                 val exts = imp.players.flatMap { extensionsIn(it.accept) }.toSet()
                 // When every player lists its extensions, those are enough; otherwise match names with the regexes.
@@ -92,6 +96,12 @@ object CocoonPlatforms {
     }
 
     private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
+
+    /** Whether [player] takes only kinds of file that none of the system's own emulators ([known]) read. */
+    private fun ownKind(player: LaunchSpec, known: Set<String>): Boolean {
+        val exts = extensionsIn(player.accept)
+        return exts.isNotEmpty() && exts.none { it in known }
+    }
 
     /**
      * Whether two players start the same thing the same way. Handing the game as the intent's data is the same

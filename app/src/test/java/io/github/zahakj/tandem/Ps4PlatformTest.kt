@@ -8,11 +8,15 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** The PS4 system: each game is a shortcut file, and its kind of file picks the app that plays it. */
+/**
+ * The PS4 system: each game is a shortcut file opened in Bachata S4. An app that plays one game from a shortcut file
+ * of its own kind is the user's to add, with a platform file in ROMs/platforms; it then gets those files alone.
+ */
 class Ps4PlatformTest {
     private val ps4: JsonObject by lazy {
         val root = Json.parseToJsonElement(File("src/main/assets/platforms.json").readText()).jsonObject
@@ -44,23 +48,19 @@ class Ps4PlatformTest {
         )
     }
 
-    private fun namesFor(file: String) = platform.playersFor(file, players).map { it.name }
+    /** A user's platform file adding an app that plays its one game from a `.moonhop` shortcut. */
+    private val moonHop = CocoonPlatforms.parseAmStart("Moon Hop", "-n org.example.moonhop/.PlayActivity -a org.example.moonhop.PLAY")!!
+        .copy(accept = Regex("^(.*)\\.(?:moonhop)$", RegexOption.IGNORE_CASE))
 
-    @Test fun theSystemTakesEveryKindOfShortcut() {
+    private val withMoonHop by lazy {
+        CocoonPlatforms.merge(listOf(platform), listOf(CocoonPlatforms.Imported("ps4", "PS4", "ps4", listOf(moonHop), null))).single()
+    }
+
+    @Test fun theSystemIsBachataAlone() {
         assertEquals(listOf("ps4"), strings(ps4, "folders"))
-        assertEquals(setOf("ps4", "gr2port", "bbport"), strings(ps4, "extensions").toSet())
-    }
-
-    @Test fun aGravityRush2ShortcutOpensOnlyGr2port() {
-        assertEquals(listOf("GR2port"), namesFor("Gravity Rush 2.gr2port"))
-    }
-
-    @Test fun aBloodborneShortcutOpensOnlyThePort() {
-        assertEquals(listOf("Bloodborne"), namesFor("Bloodborne.bbport"))
-    }
-
-    @Test fun anyOtherPs4GameGoesToBachata() {
-        assertEquals(listOf("Bachata S4"), namesFor("Bloodborne.ps4"))
+        assertEquals(setOf("ps4"), strings(ps4, "extensions").toSet())
+        assertEquals(listOf("Bachata S4"), players.map { it.name })
+        assertEquals(listOf("Bachata S4"), platform.playersFor("Moon Hop.ps4", players).map { it.name })
     }
 
     @Test fun bachataGetsTheTitleIdFromTheShortcut() {
@@ -69,9 +69,24 @@ class Ps4PlatformTest {
         assertEquals("CUSA03173", GameFiles.idIn("[ps4_title_id] CUSA03173"))
     }
 
-    @Test fun gr2portStartsTheGameNotItsLauncher() {
-        val gr2 = players.single { it.name == "GR2port" }
-        assertEquals("org.gr2port.android.PLAY", gr2.action)
-        assertTrue(gr2.owns)
+    @Test fun aShortcutOfItsOwnKindIsNotAGameUntilAnAppTakesIt() {
+        assertFalse(platform.matches("Moon Hop.moonhop"))
+        assertTrue(withMoonHop.matches("Moon Hop.moonhop"))
+        assertTrue(withMoonHop.matches("Moon Hop.ps4"))
+    }
+
+    @Test fun theAppThatTakesItsOwnKindOfFileGetsItAlone() {
+        val all = withMoonHop.allPlayers
+        assertEquals(listOf("Moon Hop"), withMoonHop.playersFor("Moon Hop.moonhop", all).map { it.name })
+        assertEquals(listOf("Bachata S4"), withMoonHop.playersFor("Moon Hop.ps4", all).map { it.name })
+        assertTrue(all.single { it.name == "Moon Hop" }.owns)
+        assertEquals("org.example.moonhop.PLAY", all.single { it.name == "Moon Hop" }.action)
+    }
+
+    @Test fun anImportedEmulatorForKnownFilesIsShared() {
+        val other = moonHop.copy(name = "Other", component = "org.example.other/.Main", accept = Regex("^(.*)\\.(?:ps4|moonhop)$"))
+        val merged = CocoonPlatforms.merge(listOf(platform), listOf(CocoonPlatforms.Imported("ps4", "PS4", "ps4", listOf(other), null))).single()
+        assertFalse(merged.allPlayers.single { it.name == "Other" }.owns)
+        assertFalse(merged.matches("Moon Hop.moonhop"))
     }
 }

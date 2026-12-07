@@ -20,7 +20,7 @@
     <string name="monitor_counted_fg">Só quadros reais, nenhum gerado</string>
     <string name="monitor_fg_graph">Quadros exibidos, inclusive os gerados</string>
     <string name="monitor_verdict">O veredito</string>
-    <string name="monitor_v_no_access">O Shizuku está desativado, então não há quadros para medir</string>
+    <string name="monitor_v_no_access">Sem dados de quadros deste app: inicie o Shizuku ou dê acesso root ao Tandem</string>
     <string name="monitor_v_waiting">Medindo os quadros…</string>
     <string name="monitor_v_paused">Sem quadros novos: pausado, ou uma tela parada</string>
     <string name="monitor_v_thermal">Limitação térmica</string>
@@ -64,8 +64,10 @@
     <string name="monitor_swap">Swap: %1$s em uso</string>
     <string name="monitor_pressure">Esperando por memória %1$d%%</string>
     <string name="monitor_timing">Medindo %1$s</string>
-    <string name="monitor_no_shizuku">Quadros, GPU e CPU precisam do Shizuku. Calor, energia e memória aparecem sem ele.</string>
-    <string name="monitor_cost">Custo do monitor: Tandem %1$s%%, shell %2$s%% de um núcleo</string>
+    <string name="monitor_no_shizuku">Quadros, GPU e CPU precisam de Shizuku ou root. Calor, energia e memória aparecem sem eles.</string>
+    <string name="monitor_no_shell_game">Os quadros vêm do próprio jogo. A carga de GPU e CPU precisa de Shizuku ou root.</string>
+    <string name="monitor_cost">Custo do Monitor: amostragem %1$s%%, o monitor com o que ele desenha %2$s%%, shell %3$s%% de um núcleo</string>
+    <string name="monitor_cost_in_app">Custo do Monitor: amostragem %1$s%%, o Tandem com esta tela %2$s%%, shell %3$s%% de um núcleo</string>
     <string name="monitor_last_press">Último toque no botão do meio: %1$s</string>
     <string name="monitor_mini">Mini</string>
     <string name="monitor_close">Fechar</string>
@@ -89,7 +91,7 @@
     <string name="monitor_middle_ayn">Painel da AYN</string>
     <string name="monitor_middle_split">Apertar: Tandem, segurar: AYN</string>
     <string name="monitor_size">Taxa de quadros ao jogar</string>
-    <string name="monitor_size_help">A taxa de quadros na tela inferior do jogo enquanto ele roda, ao lado da bateria ou com as tags do jogo. Toque nela para ver o monitor completo.</string>
+    <string name="monitor_size_help">A taxa de quadros na tela inferior do jogo enquanto ele roda, numa etiqueta ao lado do tempo de jogo. Toque nela para ver o Monitor completo.</string>
     <string name="monitor_show_graph">Gráfico de tempos de quadro</string>
     <string name="monitor_show_gpu">Cartão da GPU</string>
     <string name="monitor_show_cpu">Cartão da CPU</string>
@@ -135,6 +137,7 @@
     <string name="monitor_hub_run">Esta partida</string>
     <string name="monitor_hub_storage">Espaço livre</string>
     <string name="monitor_hub_uptime">Ligado há</string>
+    <string name="monitor_hub_days_hours">%1$dd %2$dh</string>
     <string name="monitor_hub_no_game">Inicie um jogo e os quadros dele aparecem aqui</string>
     <string name="monitor_hub_top">Superior</string>
     <string name="monitor_hub_bottom">Inferior</string>
@@ -184,4 +187,7 @@
     <string name="monitor_pick_detail">O próximo botão que você apertar abre o Tandem Monitor. Escolha um que os seus jogos dispensem, ou escolha Dois toques ou Segurar depois, para o toque normal dele continuar chegando ao jogo.</string>
     <string name="monitor_pick_cancel">Cancelar</string>
     <string name="monitor_pick_done">%1$s abre o Monitor agora</string>
+    <string name="monitor_opens_middle">O botão do meio abre</string>
+    <string name="monitor_opens_key">O seu botão abre</string>
+    <string name="monitor_opens_help">Durante um jogo, o botão traz o companheiro para a tela inferior: o Pip, as ferramentas e os seus apps, com o Monitor a um passo lá dentro. Escolha Monitor para ir direto ao Monitor. Fora de um jogo, é sempre o Monitor.</string>
 </resources>

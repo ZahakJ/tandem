@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. The Handbook: Tandem's guide read on the handheld, its search, its contents, the bottom screen while reading, and Learn more in Settings. The pages themselves are the guide's Markdown, translated in docs/i18n/<language>/guide, not here. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="handbook_title">Guia</string>
+    <string name="handbook_blurb">O guia completo do Tandem, bem aqui</string>
+    <plurals name="handbook_pages">
+        <item quantity="one">%1$d página</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
+    <string name="handbook_search">Buscar no Guia</string>
+    <string name="handbook_search_none">Nada sobre “%1$s” ainda. Tente outra palavra.</string>
+    <plurals name="handbook_hits">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <string name="handbook_continue">Continuar de onde parou</string>
+    <plurals name="handbook_minutes">
+        <item quantity="one">%1$d min de leitura</item>
+        <item quantity="other">%1$d min de leitura</item>
+    </plurals>
+    <string name="handbook_section_start">Primeiros passos</string>
+    <string name="handbook_section_playing">Jogando</string>
+    <string name="handbook_section_yours">Do seu jeito</string>
+    <string name="handbook_section_library">Biblioteca</string>
+    <string name="handbook_section_device">Dispositivo</string>
+    <string name="handbook_section_more">Mais</string>
+    <string name="handbook_note">Nota</string>
+    <string name="handbook_tip">Dica</string>
+    <string name="handbook_important">Importante</string>
+    <string name="handbook_warning">Aviso</string>
+    <string name="handbook_caution">Cuidado</string>
+    <string name="handbook_read">Ler</string>
+    <string name="handbook_search_hint">Buscar</string>
+    <string name="handbook_search_type">Digitar</string>
+    <string name="handbook_scroll">Rolar</string>
+    <string name="handbook_pick">Escolher link</string>
+    <string name="handbook_follow">Ir até lá</string>
+    <string name="handbook_fold">Abrir ou fechar</string>
+    <string name="handbook_show_picture">Ampliar</string>
+    <string name="handbook_turn">Virar páginas</string>
+    <string name="handbook_screen_jump">Uma tela por vez</string>
+    <string name="handbook_contents">Sumário</string>
+    <string name="handbook_picture">Imagem</string>
+    <string name="handbook_dock_add">Colocar no dock</string>
+    <string name="handbook_dock_remove">Tirar do dock</string>
+    <string name="handbook_bottom_contents">Sumário embaixo</string>
+    <string name="handbook_bottom_picture">Imagem embaixo</string>
+    <string name="handbook_bottom_idle">Escolha uma página lá em cima. Enquanto você lê, esta tela mostra o sumário dela, ou a imagem em que você está.</string>
+    <string name="handbook_no_picture">Nenhuma imagem aqui ainda. Continue rolando que uma aparece.</string>
+    <string name="handbook_no_contents">Esta página é uma leitura rapidinha, sem partes.</string>
+    <string name="handbook_missing">Essa página não está neste Guia</string>
+    <string name="handbook_no_browser">Nenhum navegador para abrir %1$s</string>
+    <string name="handbook_learn_more">Saiba mais</string>
+    <string name="handbook_row_help">O guia do Tandem, página por página, no seu portátil: comece por aqui, descubra o que um botão faz ou para que serve uma configuração. Y em qualquer configuração abre a parte dela. Você também pode colocar o Guia no dock ou na grade.</string>
+</resources>

@@ -365,5 +365,5 @@
     <string name="settings_report_share">Partager…</string>
     <string name="settings_report_share_failed">Partage impossible ; le fichier reste dans ROMs/tandem/reports</string>
     <string name="settings_sub_companion">Acolyte et captures</string>
-    <string name="settings_sub_companion_help">Ce qu’ouvre le bouton central en jeu, la rangée d’applis de l’acolyte, ta voix dans les clips et l’avis que laisse une capture ou un clip.</string>
+    <string name="settings_sub_companion_help">Ce qu’ouvre en jeu le bouton central (AYN Thor) ou ton bouton du moniteur, la rangée d’applis de l’acolyte, ta voix dans les clips et l’avis que laisse une capture ou un clip.</string>
 </resources>

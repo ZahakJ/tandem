@@ -158,7 +158,7 @@ Which screen shows what, while you browse and while you play.
 | Other screen | Art & video › | | Opens **Art & video** (below). |
 | While playing | Bottom screen while playing | Game art | What the bottom screen shows while a game plays: Game art, Tandem companion, Screen off or Leave to emulator. 3DS and DS emulators keep their screen. A system or a game can choose its own. See [While you play](ayn-thor.md#while-you-play). |
 | While playing | Off after | Never | Minutes (1, 2, 5, 10) without a touch before the bottom screen goes dark while a game plays. |
-| While playing | Companion & captures › | | Opens **Companion & captures** (below): what the middle button opens, the companion's apps, clips and the capture notice. |
+| While playing | Companion & captures › | | Opens **Companion & captures** (below): what the middle button (AYN Thor) or your Monitor button opens, the companion's apps, clips and the capture notice. |
 | While playing | Tandem Monitor › | | Opens **Tandem Monitor** (below): what opens the monitor, and its cards. |
 
 **Two screens › Companion & captures**

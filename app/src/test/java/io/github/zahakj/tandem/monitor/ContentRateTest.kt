@@ -6,7 +6,7 @@ import org.junit.Test
 
 class ContentRateTest {
     @Test fun repeatsShowAsTheGamesOwnRate() {
-        // Gravity Rush 2 on Bachata: 36 presents a second, each picture shown twice.
+        // A PS4 game on Bachata: 36 presents a second, each picture shown twice.
         assertEquals(18f, ContentRate.trueFps(36f, 18f))
         // Every present new (or a change missed by sampling): the presents stand.
         assertNull(ContentRate.trueFps(60f, 58f))

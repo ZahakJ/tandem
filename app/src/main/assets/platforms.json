@@ -732,9 +732,7 @@
     "ps4"
    ],
    "extensions": [
-    "ps4",
-    "gr2port",
-    "bbport"
+    "ps4"
    ],
    "players": [
     {
@@ -749,28 +747,6 @@
       "game_id": "{file.id}"
      },
      "store": "https://github.com/JICA98/Bachata-S4/releases"
-    },
-    {
-     "name": "GR2port",
-     "component": "org.gr2port.android/org.gr2port.android.SetupActivity",
-     "action": "org.gr2port.android.PLAY",
-     "game": "none",
-     "extensions": [
-      "gr2port"
-     ],
-     "own": true,
-     "store": "https://github.com/gabew100/GR2port-android/releases"
-    },
-    {
-     "name": "Bloodborne",
-     "component": "com.ducvd89.bloodborne/com.ducvd89.bloodborne.MainActivity",
-     "action": "android.intent.action.MAIN",
-     "game": "none",
-     "extensions": [
-      "bbport"
-     ],
-     "own": true,
-     "store": "https://github.com/ducvd89/Bloodborne-Android/releases"
     }
    ]
   },

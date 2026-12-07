@@ -69,6 +69,8 @@
     <string name="controls_command_screenshot_help">Uma captura de tela do jogo rodando na outra tela, salva em ROMs/screenshots, como a Captura do companheiro faz. Funciona com o Tandem em primeiro plano.</string>
     <string name="controls_command_clip">Clipe</string>
     <string name="controls_command_clip_help">Um clipe de 15 segundos do jogo rodando na outra tela, ou para o que está gravando, como o Clipe do companheiro faz. Funciona com o Tandem em primeiro plano.</string>
+    <string name="controls_command_story">Ler a história</string>
+    <string name="controls_command_story_help">A história inteira do jogo selecionado, para ler no seu ritmo, de onde quer que só apareça um pedaço dela. Um clique no analógico direito, a não ser que você mude o atalho.</string>
     <string name="controls_command_home">Home do controle</string>
     <string name="controls_command_home_help">O botão Home (guia) de um controle dentro do Tandem: um toque é Home, segurar faz o que Segurar o botão Home diz.</string>
     <string name="controls_refused_hold_chord">Segurar é um botão só</string>

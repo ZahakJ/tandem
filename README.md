@@ -186,7 +186,7 @@ Tandem detects the emulators you have installed and offers every one that fits. 
 | Nintendo 3DS · DS | Azahar · melonDS, DraStic, RetroArch |
 | Switch · Wii U · Wii and GameCube | Eden Duo, Eden, Peanuts Native · Cemu · Dolphin |
 | Game Boy, Color, Advance · NES · SNES · N64 | RetroArch cores (mGBA, Gambatte, Mesen, Snes9x, Mupen64Plus…) |
-| PlayStation · PS2 · PSP · Vita · PS4 | DuckStation · NetherSX2, ARMSX2 · PPSSPP · Vita3K · Bachata S4, GR2port, Bloodborne for Android |
+| PlayStation · PS2 · PSP · Vita · PS4 | DuckStation · NetherSX2, ARMSX2 · PPSSPP · Vita3K · Bachata S4 |
 | Dreamcast · Saturn · Genesis, Master System, Game Gear | Flycast, Redream · Yaba Sanshiro · RetroArch |
 | Arcade · Windows · DOS · ScummVM | FinalBurn Neo, MAME · GameNative, Winlator · DOSBox Pure · ScummVM |
 

@@ -1,7 +1,7 @@
 - Companion redrawn: Game and Companion tabs, the Monitor inside, your apps, Close game.
-- Middle button: a press swaps, a hold dims. Real fps for every emulator, GameNative too.
+- Middle button (AYN Thor) or your Monitor button: a press swaps; on the Thor a hold dims. Real fps for every emulator, GameNative too.
 - The Handbook: the guide, read on the handheld.
 - Console: a running game greets you with Resume and Close.
-- Long stories scroll by themselves; R3 reads them whole.
+- Long stories scroll by themselves; R3 or a tap reads them whole.
 - One art page for both screens.
-- PS4: Bachata S4, GR2port, Bloodborne.
+- PlayStation 4, with Bachata S4.

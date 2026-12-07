@@ -189,7 +189,7 @@
     <string name="whatsnew_0140_companion_body">プレイ中の下画面に「ゲーム」と「おとも」の2つのタブ。おともにはモニター、スクショやメモ、よく使うアプリの列がそろい、ヘッダーには「ゲームを終了」。ピップも一緒に遊んでいます。</string>
     <string name="whatsnew_0140_companion_short">おとも</string>
     <string name="whatsnew_0140_middle_title">ボタンひとつ、正直なfps</string>
-    <string name="whatsnew_0140_middle_body">中央ボタンを押すとゲームの下画面とおともが入れ替わり、長押しで画面が暗くなります。モニターはGameNativeも含めてどのエミュレーターも計測し、2回表示されたフレームは1回と数えます。</string>
+    <string name="whatsnew_0140_middle_body">中央ボタン（AYN Thor）か、モニター用に選んだボタンを押すと、ゲームの下画面とおともが入れ替わります。Thorでは長押しで画面が暗くなります。モニターはGameNativeも含めてどのエミュレーターも計測し、2回表示されたフレームは1回と数えます。</string>
     <string name="whatsnew_0140_middle_short">中央ボタン</string>
     <string name="whatsnew_0140_handbook_title">ガイドブック</string>
     <string name="whatsnew_0140_handbook_body">ガイドのすべてを携帯機の上で。パッドで読めて、ネット接続もいりません。ドックにいつでもあり、設定の上でY（くわしく）を押せば、その項目の行がすぐ開きます。</string>
@@ -198,12 +198,12 @@
     <string name="whatsnew_0140_console_body">ゲームを起動したままTandemに戻ると、コンソールがそのゲームでお出迎え。「いまプレイ中」と経過時間がライブで進み、A 再開とY ゲームを終了が大きく並びます。</string>
     <string name="whatsnew_0140_console_short">プレイ中のまま</string>
     <string name="whatsnew_0140_story_title">紹介文がひとりでに</string>
-    <string name="whatsnew_0140_story_body">ゲームの上で少し待つと、長い紹介文がゆっくり最後まで流れて、また戻ります。「続きを読む」が続きの合図。R3で全文が読めます。どのレイアウトでも。</string>
+    <string name="whatsnew_0140_story_body">ゲームの上で少し待つと、長い紹介文がゆっくり最後まで流れて、また戻ります。「続きを読む」が続きの合図。R3かタップで全文が読めます。どのレイアウトでも。</string>
     <string name="whatsnew_0140_story_short">長い紹介文</string>
     <string name="whatsnew_0140_art_title">アートはここにまとめて</string>
     <string name="whatsnew_0140_art_body">「ゲームを編集 › アート」に、ゲームの画像と2つの画面がまとまりました。画面ごとに選ぶか、Tandemにおまかせ。選んだ画像はすぐどこにでも反映されます。</string>
     <string name="whatsnew_0140_art_short">アート</string>
     <string name="whatsnew_0140_ps4_title">ようこそ、PS4</string>
-    <string name="whatsnew_0140_ps4_body">新しい機種PS4。Bachata S4と、BloodborneとGravity Rush 2の移植版で遊べます。ゲームごとに小さなショートカットファイルを1つ置けば、詳細はScreenScraperから。</string>
+    <string name="whatsnew_0140_ps4_body">新しい機種、PlayStation 4。Bachata S4で遊べます。ゲームごとに小さなショートカットファイルを1つ置けば、詳細はScreenScraperから。</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
 </resources>

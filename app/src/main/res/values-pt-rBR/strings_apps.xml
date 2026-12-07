@@ -243,7 +243,6 @@
     <string name="apps_note_missing_picture">Imagem ausente</string>
     <string name="apps_note_empty_line">(vazio)</string>
     <string name="apps_cnotes_title">Notas · %1$s</string>
-    <string name="apps_cnotes_back_game">Jogo</string>
     <string name="apps_cnotes_empty">Nenhuma nota para este jogo ainda. Comece uma abaixo; elas ficam em ROMs/⁠notes/⁠%1$s.</string>
     <string name="apps_cnotes_add">+ %1$s</string>
     <string name="apps_cnotes_screenshot">Captura de tela</string>
@@ -299,7 +298,6 @@
     <string name="apps_manual_go_to_ask">Ir para a página (de 1 a %1$d)</string>
     <string name="apps_manual_go_to_bad">Digite um número de página de 1 a %1$d</string>
     <string name="apps_manual_empty_page">Nada nesta página.</string>
-    <string name="apps_manual_back_game">‹ Jogo</string>
     <string name="apps_manual_title">Manual</string>
     <string name="apps_manual_smaller">Menor</string>
     <string name="apps_manual_larger">Maior</string>

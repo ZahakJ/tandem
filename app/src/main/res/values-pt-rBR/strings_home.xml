@@ -97,7 +97,6 @@
     </plurals>
     <string name="home_entry_continue">Continuar · %1$s</string>
     <string name="home_entry_resume">Retomar · %1$s</string>
-    <string name="home_entry_collection">Coleção</string>
     <string name="home_empty_hidden">Todos os jogos estão ocultos</string>
     <string name="home_empty_none">Nenhum jogo ainda</string>
     <string name="home_empty_hidden_detail">Configurações › Jogo e sistema › Privacidade e ocultos › Mostrar jogos ocultos</string>
@@ -213,6 +212,8 @@
     <string name="home_spotlight_hint_menu">Menu</string>
     <string name="home_spotlight_hint_less">Menos</string>
     <string name="home_spotlight_hint_more">Mais</string>
+    <string name="home_story_read">Ler mais</string>
+    <string name="home_story_scroll">Rolar</string>
     <string name="home_spotlight_hint_groups">Grupos</string>
     <string name="home_spotlight_settings">Destaque</string>
     <string name="home_spotlight_rail">Trilho do Destaque</string>
@@ -263,6 +264,10 @@
     <string name="home_now_paused_in">● Pausado no %1$s</string>
     <string name="home_now_more">mais</string>
     <string name="home_now_chip">● Jogando agora</string>
+    <string name="home_live_now">Jogando agora</string>
+    <string name="home_live_badge">Jogando</string>
+    <string name="home_live_badge_armed">Fechar?</string>
+    <string name="home_live_close_armed">De novo para fechar</string>
     <string name="home_now_tap">Toque para retomar</string>
     <plurals name="home_top_open">
         <item quantity="one">▶ %1$d aberto</item>

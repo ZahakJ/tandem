@@ -25,8 +25,8 @@ class Ps4ScrapeTest {
     }
 
     @Test fun namesAndOtherIdsAreNoSerial() {
-        assertNull(ScrapeSystems.serial("Gravity Rush 2"))
-        assertNull(ScrapeSystems.serial("Bloodborne"))
+        assertNull(ScrapeSystems.serial("Moon Hop 2"))
+        assertNull(ScrapeSystems.serial("Star Kite"))
         assertNull(ScrapeSystems.serial("[steam] 1594838860"))
         assertNull(ScrapeSystems.serial("0100F2C0115B6000"))
         assertNull(ScrapeSystems.serial(""))

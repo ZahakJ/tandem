@@ -72,7 +72,7 @@
     <string name="screens_comp_back">Voltar ao Tandem</string>
     <string name="screens_comp_screenshot">Captura</string>
     <string name="screens_comp_notes">Notas</string>
-    <string name="screens_comp_companion">Companheiro</string>
+    <string name="screens_comp_companion">Configurações rápidas</string>
     <string name="screens_comp_game_screen">Tela do jogo</string>
     <string name="screens_comp_manual">Manual</string>
     <string name="screens_comp_clip">Clipe</string>
@@ -125,4 +125,25 @@
     <string name="screens_comp_ach_no_game">O Tandem não encontra este jogo na sua biblioteca agora.</string>
     <string name="screens_comp_ach_empty">Nada sobrou neste filtro. Muito bem!</string>
     <string name="screens_comp_ach_tap">Toque em uma conquista para ver dicas de jogadores.</string>
+    <string name="screens_panel_game">Jogo</string>
+    <string name="screens_tab_companion">Companheiro</string>
+    <string name="screens_back_companion">‹ Companheiro</string>
+    <string name="screens_panel_monitor">Monitor</string>
+    <string name="screens_panel_back_screen">Voltar à tela do jogo</string>
+    <string name="screens_panel_back_game">Voltar ao jogo</string>
+    <string name="screens_comp_apps">Apps</string>
+    <string name="screens_comp_choose_apps">Escolher apps</string>
+    <string name="screens_comp_apps_add">Adicionar ou remover</string>
+    <string name="screens_comp_apps_open_below">Abrir aqui</string>
+    <string name="screens_comp_apps_pin">Na fileira</string>
+    <string name="screens_comp_apps_done">Pronto</string>
+    <string name="screens_comp_apps_full">Na fileira só cabem %1$d apps: tire um primeiro</string>
+    <string name="screens_comp_apps_edit_line">Até %1$d apps na fileira do companheiro. O resto fica em Todos os apps.</string>
+    <string name="screens_comp_apps_open_line">Abre nesta tela, ao lado do jogo</string>
+    <string name="screens_comp_apps_setting">Apps do companheiro</string>
+    <string name="screens_comp_apps_setting_help">Os poucos apps na fileira do companheiro enquanto você joga (até %1$d). Eles abrem na tela inferior, ao lado do jogo; todos os outros apps ficam em Todos os apps, no fim da fileira. No companheiro, Y na fileira também escolhe quais são.</string>
+    <string name="screens_comp_apps_none">Nenhum</string>
+    <string name="screens_comp_tools">Este jogo</string>
+    <string name="screens_comp_no_game">Nenhum jogo rodando</string>
+    <string name="screens_comp_choose">Escolher</string>
 </resources>

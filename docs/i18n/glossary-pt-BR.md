@@ -86,6 +86,8 @@ Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV)
 | Me (the character maker) | Eu | |
 | Plaza | Plaza | a name |
 | Companion | Companheiro | the bottom screen while a game plays |
+| Handbook | Guia | the in-app guide, capitalised as a name; « Buscar no Guia » |
+| Middle button (AYN Thor) | Botão do meio | |
 | Monitor | Monitor | |
 | Widget | Widget | |
 | Dock | Dock | |
@@ -96,6 +98,7 @@ Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV)
 | Artwork & details | Arte e detalhes | |
 | Box art | Capa | |
 | Hero | Arte principal | the wide key art; Banner stays Banner |
+| Closer / Finisher (trophies) | Zerador / Finalizador | two different trophies: never the same word |
 | Logo / Fanart / Title screen | Logo / Fanart / Tela de título | |
 | Physical box | Caixa física | |
 | Get a key | Obter chave | |

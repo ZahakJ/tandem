@@ -279,4 +279,6 @@
     <string name="settings_report_saved_detail">Ele está em %1$s. Nada foi enviado. Compartilhe para anexá-lo a um issue do GitHub ou a um e-mail, ou copie por USB depois.</string>
     <string name="settings_report_share">Compartilhar…</string>
     <string name="settings_report_share_failed">Não foi possível compartilhar; o arquivo continua em ROMs/tandem/reports</string>
+    <string name="settings_sub_companion">Companheiro e capturas</string>
+    <string name="settings_sub_companion_help">O que o botão do meio (AYN Thor) ou o seu botão do Monitor abre em um jogo, a fileira de apps do companheiro, a sua voz nos clipes e o aviso que uma captura ou clipe deixa.</string>
 </resources>

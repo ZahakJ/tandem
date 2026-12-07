@@ -115,4 +115,16 @@
     <string name="play_shortcut_no_tag">%1$s não tem uma linha [%2$s]</string>
     <string name="play_hidden_tucked">Os jogos ocultos estão guardados</string>
     <string name="play_private_offline">O modo privado está ativado, então o Tandem fica offline</string>
+    <string name="play_capture_shot_title">Captura salva</string>
+    <string name="play_capture_shot_line">Copiada: cole onde quiser</string>
+    <string name="play_capture_clip_title">Clipe salvo</string>
+    <string name="play_capture_clip_line">Na Galeria</string>
+    <string name="play_capture_clip_line_silent">Na Galeria, sem som</string>
+    <string name="play_capture_failed">Não foi possível capturar</string>
+    <string name="play_capture_notice_setting">Aviso de captura</string>
+    <string name="play_capture_notice_setting_help">Um cartãozinho na tela inferior quando uma captura ou clipe é salvo, com uma miniatura, nunca por cima do jogo. Se desativado, as capturas são salvas em silêncio; se uma falhar, você ainda fica sabendo por quê.</string>
+    <string name="play_capture_clip_starting">Começando…</string>
+    <string name="play_capture_clip_recording">Gravando um clipe</string>
+    <string name="play_capture_clip_starting_line">%1$d segundos · Clipe de novo para parar</string>
+    <string name="play_capture_saved_short">Salvo</string>
 </resources>

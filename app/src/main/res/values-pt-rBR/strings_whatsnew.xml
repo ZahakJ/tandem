@@ -138,4 +138,27 @@
     <string name="whatsnew_0130_calm_title">Um Monitor mais calmo</string>
     <string name="whatsnew_0130_calm_body">A meta é o ritmo do próprio jogo: um jogo de 60 fps que cai para 25 aparece como 25 de 60, atrasado. O Pip muda de cara poucas vezes, e só por um motivo duradouro: um humor precisa durar 4 segundos, e uma cara fica pelo menos 9. A pílula de fps agora fica na barra superior da tela inferior, ao lado da bateria, e não mais numa janela por cima.</string>
     <string name="whatsnew_0130_calm_short">Monitor calmo</string>
+
+    <string name="whatsnew_0140_tagline">Tudo ao lado do seu jogo</string>
+    <string name="whatsnew_0140_companion_title">O companheiro, refeito</string>
+    <string name="whatsnew_0140_companion_body">Duas abas na tela inferior enquanto você joga: Jogo e Companheiro. O Companheiro traz o Monitor, suas capturas e notas, uma fileira curta com os seus apps e Fechar jogo no topo, com o Pip jogando junto.</string>
+    <string name="whatsnew_0140_companion_short">Companheiro</string>
+    <string name="whatsnew_0140_middle_title">Um botão, frames honestos</string>
+    <string name="whatsnew_0140_middle_body">Um toque no botão do meio (AYN Thor), ou no botão que você escolheu para o Monitor, alterna a tela inferior entre o jogo e o companheiro; no Thor, segurar apaga a tela. O Monitor agora lê todos os emuladores, o GameNative também, e conta só uma vez um frame mostrado duas vezes.</string>
+    <string name="whatsnew_0140_middle_short">Botão do meio</string>
+    <string name="whatsnew_0140_handbook_title">O Guia</string>
+    <string name="whatsnew_0140_handbook_body">O guia inteiro no portátil, lido com o controle, sem precisar de internet. Ele fica no dock, e o Y em qualquer configuração (Saiba mais) abre o Guia direto na linha dela.</string>
+    <string name="whatsnew_0140_handbook_short">Guia</string>
+    <string name="whatsnew_0140_console_title">Do jeitinho que você deixou</string>
+    <string name="whatsnew_0140_console_body">Volte ao Tandem com um jogo ainda aberto e o Console abre direto nele, ao vivo: Jogando agora, o tempo correndo, e A Retomar e Y Fechar jogo ali mesmo na arte principal.</string>
+    <string name="whatsnew_0140_console_short">Ainda aberto</string>
+    <string name="whatsnew_0140_story_title">Histórias que rolam</string>
+    <string name="whatsnew_0140_story_body">Deixe um jogo selecionado e uma história longa desliza devagar até o fim, e depois volta. A pílula Ler mais avisa que tem mais, e o R3 ou um toque nela mostra tudo, em todos os layouts.</string>
+    <string name="whatsnew_0140_story_short">Histórias longas</string>
+    <string name="whatsnew_0140_art_title">Todas as imagens num só lugar</string>
+    <string name="whatsnew_0140_art_body">Editar jogo › Arte reúne as imagens de um jogo e as duas telas dele. Escolha uma para cada tela, ou deixe o Tandem escolher, e ela aparece em todo lugar de uma vez.</string>
+    <string name="whatsnew_0140_art_short">Arte</string>
+    <string name="whatsnew_0140_ps4_title">Olá, PS4</string>
+    <string name="whatsnew_0140_ps4_body">Um sistema novo, o PlayStation 4, com o Bachata S4: um pequeno arquivo de atalho por jogo, com os detalhes vindos do ScreenScraper.</string>
+    <string name="whatsnew_0140_ps4_short">PS4</string>
 </resources>

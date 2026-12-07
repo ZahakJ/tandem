@@ -189,7 +189,6 @@
     <string name="grid_design_no_colour">Nenhuma cor marcante nessa arte</string>
     <string name="grid_design_picture_failed">Não foi possível usar essa imagem</string>
     <string name="grid_design_picture_saved">Salvo em ROMs/tandem/art/folders</string>
-    <string name="grid_design_other_screen">Outra tela</string>
     <string name="grid_form_title_new">Nova pasta inteligente</string>
     <string name="grid_form_title_convert">Criar uma pasta inteligente</string>
     <string name="grid_form_title_edit">Editar regras</string>

@@ -217,7 +217,7 @@ class SystemShot {
      */
     private fun storageMenu(tag: String, name: String, largest: Boolean) {
         fakeStorage()
-        val files = listOf("Persona 4 Golden.pkg" to 3_400L, "Gravity Rush.vpk" to 1_900L, "Tearaway.pkg" to 2_600L)
+        val files = listOf("Persona 4 Golden.pkg" to 3_400L, "LittleBigPlanet.vpk" to 1_900L, "Tearaway.pkg" to 2_600L)
         for ((n, m) in files) {
             val f = File(StorageProbe.file("Download"), n)
             f.parentFile!!.mkdirs()

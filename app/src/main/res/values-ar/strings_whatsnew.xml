@@ -194,7 +194,7 @@
     <string name="whatsnew_0140_companion_body">تبويبان على الشاشة السفلية وأنت تلعب: «اللعبة» و«الرفيق». في الرفيق تجد المراقب ولقطاتك وملاحظاتك، وصفًّا لتطبيقاتك القليلة المفضّلة، و«أغلق اللعبة» في أعلاه، وبيب يلعب معك.</string>
     <string name="whatsnew_0140_companion_short">الرفيق</string>
     <string name="whatsnew_0140_middle_title">زر واحد وأرقام صادقة</string>
-    <string name="whatsnew_0140_middle_body">ضغطة على الزر الأوسط تبدّل بين شاشة اللعبة السفلية والرفيق، وضغطة مطوّلة تُعتّم الشاشة. والمراقب صار يقرأ كل المحاكيات، حتى GameNative، والإطار الذي يُعرض مرتين يُحسب مرة واحدة.</string>
+    <string name="whatsnew_0140_middle_body">ضغطة على الزر الأوسط (AYN Thor)، أو على الزر الذي تختاره للمراقب، تبدّل بين شاشة اللعبة السفلية والرفيق، وفي Thor تُعتّم الضغطة المطوّلة الشاشة. والمراقب صار يقرأ كل المحاكيات، حتى GameNative، والإطار الذي يُعرض مرتين يُحسب مرة واحدة.</string>
     <string name="whatsnew_0140_middle_short">الزر الأوسط</string>
     <string name="whatsnew_0140_handbook_title">الدليل بين يديك</string>
     <string name="whatsnew_0140_handbook_body">الدليل كاملًا على جهازك، تتصفّحه بأزرار التحكم ولا يحتاج إلى إنترنت. تجده في الشريط، وY على أي إعداد («اعرف المزيد») يفتحه عند سطره بالضبط.</string>
@@ -203,12 +203,12 @@
     <string name="whatsnew_0140_console_body">ارجع إلى Tandem ولعبتك ما زالت تعمل، فيستقبلك الكونسول عندها حيّة: «قيد اللعب الآن» والوقت يجري، وA للاستئناف وY لإغلاقها في الواجهة نفسها.</string>
     <string name="whatsnew_0140_console_short">ما زالت تعمل</string>
     <string name="whatsnew_0140_story_title">حكايات تنساب وحدها</string>
-    <string name="whatsnew_0140_story_body">توقّف عند لعبة، فتنساب حكايتها الطويلة على مهل حتى آخرها ثم تعود. وشارة «تابع القراءة» تخبرك أن للحكاية بقية، وR3 يعرضها كاملة في كل تخطيط.</string>
+    <string name="whatsnew_0140_story_body">توقّف عند لعبة، فتنساب حكايتها الطويلة على مهل حتى آخرها ثم تعود. وشارة «تابع القراءة» تخبرك أن للحكاية بقية، وR3 أو لمسة عليها تعرضها كاملة في كل تخطيط.</string>
     <string name="whatsnew_0140_story_short">الحكايات الطويلة</string>
     <string name="whatsnew_0140_art_title">كل صورها في مكان واحد</string>
     <string name="whatsnew_0140_art_body">«تعديل اللعبة › الصور» يجمع صور اللعبة وشاشتيها معًا. اختر صورة لكل شاشة أو دع Tandem يختار، فتظهر في كل مكان على الفور.</string>
     <string name="whatsnew_0140_art_short">الصور</string>
     <string name="whatsnew_0140_ps4_title">أهلًا بـ PS4</string>
-    <string name="whatsnew_0140_ps4_body">منصّة PS4 جديدة تعمل مع Bachata S4 ونسختَي Bloodborne وGravity Rush 2: ملف اختصار صغير لكل لعبة، وتفاصيلها من ScreenScraper.</string>
+    <string name="whatsnew_0140_ps4_body">منصّة PlayStation 4 جديدة تعمل مع Bachata S4: ملف اختصار صغير لكل لعبة، وتفاصيلها من ScreenScraper.</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
 </resources>

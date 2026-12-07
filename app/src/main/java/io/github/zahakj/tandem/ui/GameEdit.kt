@@ -794,8 +794,11 @@ private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -
 private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route: String, onFocus: (MenuAction) -> Unit, tools: EditTools) {
     val find = rememberFindState(g, art)
     val steps = findSteps(g, find, tools)
+    // A handheld with one display has no bottom screen to choose art for.
+    val ctx = LocalContext.current
+    val screens = remember { ScreenArtUi.screens(LaunchDisplay.secondary(ctx) != null) }
     val ids = remember(rows.map { it.id }, steps.map { it.id }) {
-        listOf(GameEditPlan.FIND) + steps.map { it.id } + GameEditPlan.SCREENS + GameEditPlan.SLOTS.map(GameEditPlan::slotId) + rows.map { it.id }
+        listOf(GameEditPlan.FIND) + steps.map { it.id } + screens.map(ScreenArtUi::page) + GameEditPlan.SLOTS.map(GameEditPlan::slotId) + rows.map { it.id }
     }
     val target = rememberFocusTarget(route, ids)
     Scrolling(Tx.s(GameEditSection.Art.label), sectionColor(GameEditSection.Art), Tx.s(GameEditSection.Art.blurb)) {
@@ -805,7 +808,7 @@ private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route
                 if (steps.isNotEmpty()) FindSteps(steps, find.setupNote, route, target)
                 // Each screen as it will look, with the picture it shows and who chose it; A picks for that screen.
                 SectionTitle(Tx.s(R.string.library_gedit_on_screens), Palette.Mint, Modifier.padding(top = 2.dp))
-                ScreensRow(g, art.showing, route, target) { id -> GameEditor.focusedRow = id }
+                ScreensRow(g, art.showing, route, target, screens) { id -> GameEditor.focusedRow = id }
                 // Then the game's pictures themselves, each with its page.
                 SectionTitle(Tx.s(R.string.library_gedit_its_pictures), Palette.Sky, Modifier.padding(top = 2.dp))
                 for (line in GameEditPlan.SLOTS.chunked(3)) {

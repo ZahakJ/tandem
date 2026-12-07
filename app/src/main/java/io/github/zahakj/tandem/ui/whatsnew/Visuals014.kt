@@ -577,8 +577,8 @@ internal fun ScreenArtVisual() {
 // --- 7. PS4 -----------------------------------------------------------------------------------------------------
 
 /**
- * The PS4 system: a game is a one-line shortcut file holding its title ID, its kind picking the app (Bachata S4, or a
- * port that plays its one game). The file turns into the game, with its details found on ScreenScraper.
+ * The PS4 system: a game is a one-line shortcut file holding its title ID, opened in Bachata S4. The file turns into
+ * the game, with its details found on ScreenScraper.
  */
 @Composable
 internal fun Ps4Visual() {
@@ -598,16 +598,14 @@ internal fun Ps4Visual() {
                 }
             }
             Spacer(Modifier.height(12.dp))
-            // Each kind of file and the app it opens in; file names and apps read left to right.
+            // A few games' shortcut files, and the app they open in; file names read left to right.
             LeftToRight {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(".ps4" to "Bachata S4", ".gr2port" to "GR2port", ".bbport" to "Bloodborne port").forEachIndexed { i, (ext, app) -> // tx-ok: file kinds and apps' names
-                        Column(Modifier.arrive(1 + i)) {
-                            Pill(ext, color, filled = i == 0)
-                            Spacer(Modifier.height(2.dp))
-                            FitText(app, MaterialTheme.typography.labelMedium, color = Palette.Text, minScale = 0.6f)
-                        }
+                    listOf("Moon Hop.ps4", "Star Kite.ps4", "Tide Run.ps4").forEachIndexed { i, file -> // tx-ok: made-up files
+                        Pill(file, color, Modifier.arrive(1 + i), filled = i == 0)
                     }
+                    Spacer(Modifier.height(2.dp))
+                    FitText("Bachata S4", MaterialTheme.typography.labelMedium, color = Palette.Text, minScale = 0.6f, modifier = Modifier.arrive(4)) // tx-ok: an app's name
                 }
             }
         }

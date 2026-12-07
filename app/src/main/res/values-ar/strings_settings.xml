@@ -342,5 +342,5 @@
     <string name="settings_report_share">مشاركة…</string>
     <string name="settings_report_share_failed">تعذّرت المشاركة؛ ما زال الملف في ROMs/tandem/reports</string>
     <string name="settings_sub_companion">الرفيق والالتقاط</string>
-    <string name="settings_sub_companion_help">ما يفتحه الزر الأوسط أثناء اللعب، وصف تطبيقات الرفيق، وصوتك في المقاطع، والتنبيه الذي تتركه اللقطة أو المقطع.</string>
+    <string name="settings_sub_companion_help">ما يفتحه الزر الأوسط (AYN Thor) أو زرّ المراقب الذي اخترته أثناء اللعب، وصف تطبيقات الرفيق، وصوتك في المقاطع، والتنبيه الذي تتركه اللقطة أو المقطع.</string>
 </resources>

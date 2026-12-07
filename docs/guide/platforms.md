@@ -20,7 +20,7 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | PlayStation 2 | `ps2` | `.iso` `.chd` `.cso` | ARMSX2, NetherSX2 |
 | PSP | `psp` | `.iso` `.cso` `.chd` `.pbp` | PPSSPP |
 | PS Vita | `psvita`, `vita` | `.dpt` `.psvita` | Vita3K |
-| PlayStation 4 | `ps4` | `.ps4` (Bachata S4), `.gr2port` (Gravity Rush 2 port), `.bbport` (Bloodborne port): one-line shortcut files, see [PS4 games](#ps4-games) | Bachata S4, GR2port, Bloodborne for Android |
+| PlayStation 4 | `ps4` | `.ps4` one-line shortcut files, see [PS4 games](#ps4-games) | Bachata S4 |
 | Genesis, Master System, Game Gear | `genesis`, `megadrive`, `mastersystem`, `gamegear` | `.md` `.gen` `.sms` `.gg` `.zip` | RetroArch (Genesis Plus GX, PicoDrive) |
 | Saturn, Dreamcast | `saturn`, `dreamcast` | `.chd` `.cue` `.gdi` `.cdi` | Yaba Sanshiro, Flycast, Redream, RetroArch |
 | Arcade, Neo Geo | `arcade`, `mame`, `fbneo`, `neogeo` | `.zip` `.7z` `.chd` | RetroArch (FinalBurn Neo, MAME), MAME4droid |
@@ -37,7 +37,7 @@ PS4 games stay installed in the app that plays them; Tandem gets a small text fi
 [ps4_title_id] CUSA04943
 ```
 
-The file's kind picks the app. `.ps4` opens the game in Bachata S4. `.gr2port` and `.bbport` belong to the Gravity Rush 2 and Bloodborne ports, which each play only their own game. Name the file after the game (`Gravity Rush 2.gr2port`) and its art and details (description, genres, year) are found like any other game's. ScreenScraper also matches the title ID, so a file named only `CUSA04943.ps4` can still be found there. If you downloaded the LaunchBox database before adding PS4 games, Tandem fetches it again with the PS4 on the next Wi-Fi connection and fills in their descriptions.
+A `.ps4` file opens the game in Bachata S4. Name the file after the game (`The Last Guardian.ps4`) and its art and details (description, genres, year) are found like any other game's. ScreenScraper also matches the title ID, so a file named only `CUSA04943.ps4` can still be found there. If you downloaded the LaunchBox database before adding PS4 games, Tandem fetches it again with the PS4 on the next Wi-Fi connection and fills in their descriptions.
 
 ## The Systems and emulators screen
 

@@ -86,15 +86,19 @@ object DeleteGame {
     /** Extensions of small shortcut files whose game is installed in another app. */
     private val SHORTCUTS = setOf(
         "pcgame", "steam", "epic", "gog", "amazon", "customgame", "steamappid", "epicgame", "desktop", "lnk",
-        "dpt", "psvita", "ps3", "ps3titleid", "ps4", "gr2port", "bbport",
+        "dpt", "psvita", "ps3", "ps3titleid", "ps4",
     )
 
     /** What a toast may call [g]: its title, unless private mode is keeping it hidden. */
     fun nameOf(g: Game): String = if (Privacy.enabled && Privacy.isHidden(g)) Tx.s(R.string.library_delete_hidden_name) else g.title
 
-    /** True when [g] is a stand-in for a game installed in another app (a file, not a folder game). */
+    /**
+     * True when [g] is a stand-in for a game installed in another app (a file, not a folder game): a known shortcut,
+     * or a file only one app opens, which is handed nothing from it.
+     */
     fun isShortcut(g: Game): Boolean =
-        !g.platform.isApps && !g.file.isDirectory && (g.platform.id == "windows" || g.file.extension.lowercase() in SHORTCUTS)
+        !g.platform.isApps && !g.file.isDirectory && (g.platform.id == "windows" || g.file.extension.lowercase() in SHORTCUTS ||
+            g.platform.allPlayers.any { it.owns && it.game == "none" && it.accepts(g.file.name) })
 
     /** Where a shortcut's real game lives, for the popup. */
     fun installedIn(g: Game): String = when (g.platform.id) {

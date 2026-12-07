@@ -15,7 +15,7 @@ These work on almost every screen.
 | <kbd>B</kbd> | Go back, or close a menu. On the home screen <kbd>B</kbd> never leaves Tandem: it goes back to the first tile. |
 | <kbd>X</kbd> | Search all games. A few homes use it for their own thing: the icon grid and Orbit swap the two screens, Spotlight opens the story, Carousel turns the box round, Stage and Library find a game there (see [Home layouts](themes.md#home-layouts)) |
 | <kbd>Y</kbd> | Options for the highlighted thing (see [Y menus](#y-menus)) |
-| <kbd>R3</kbd> (click the right stick) | Read the highlighted game's whole story, wherever only part of it shows (see [Long stories](#long-stories)) |
+| <kbd>R3</kbd> (click the right stick) | Read the highlighted game's whole story, wherever only part of it shows (see [Long stories](#long-stories)). No R3 on your handheld? Tap the story, or give **Read the story** another button in [Rebinding buttons](#rebinding-buttons) |
 | <kbd>Start</kbd> (tap) | The Start panel (see [The Start panel](#the-start-panel)); in Settings, close Settings |
 | <kbd>Start</kbd> (hold) | Quick settings: brightness, volume, Wi-Fi, Battery saver and the like |
 | <kbd>Select</kbd> (tap) | Surprise me: a reel of covers spins for a second and lands on a game from [This week](library.md#this-week)'s board, then on one you have never played, which the list then shows. Any button stops the reel; with **Reduce motion** it just jumps there |

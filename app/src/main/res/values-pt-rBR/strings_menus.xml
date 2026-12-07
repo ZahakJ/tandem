@@ -60,8 +60,8 @@
     <string name="menus_game_companion_help">O que a tela inferior mostra enquanto este jogo roda na superior.</string>
     <string name="menus_game_companion_help_deck">O que a tela inferior mostra enquanto este jogo roda na superior. O Deck é um teclado e trackpad para o jogo.</string>
     <string name="menus_game_companion_system">A escolha do sistema</string>
-    <string name="menus_game_art">Fundos das telas</string>
-    <string name="menus_game_art_help">Todas as imagens dele, mostradas nas telas superior e inferior: fixe uma em cada, ou deixe em Auto.</string>
+    <string name="menus_game_art">Arte</string>
+    <string name="menus_game_art_help">A arte do jogo e o que cada tela mostra: escolha você mesmo ou deixe o Tandem escolher.</string>
     <string name="menus_game_scrape">Buscar arte e detalhes</string>
     <string name="menus_game_unhide">Reexibir este jogo</string>
     <string name="menus_game_hide">Ocultar este jogo</string>

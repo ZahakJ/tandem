@@ -114,6 +114,9 @@ object ScreenArtUi {
      * one with the screens swapped. Previews of it are named for it ("Bottom screen"), never "the other screen".
      */
     fun detailsScreen(): ArtScreen = if (ScreenRoles.libraryOnBottom) ArtScreen.Top else ArtScreen.Bottom
+
+    /** The screens a game's art is chosen for: both with a second display, else the one screen there is. */
+    fun screens(twoScreens: Boolean): List<ArtScreen> = if (twoScreens) ArtScreen.entries.toList() else listOf(ArtScreen.Top)
 }
 
 /** A kind's name ("Hero", "Banner", "Screenshot"). */
@@ -208,9 +211,11 @@ internal fun ChooserChip(pinned: Boolean, modifier: Modifier = Modifier, onArt: 
  * The top screen is the wider one, side by side as they sit on the handheld's two halves.
  */
 @Composable
-internal fun ScreensRow(g: Game, showing: Showing, route: String, target: String?, onFocus: (String) -> Unit) {
+internal fun ScreensRow(
+    g: Game, showing: Showing, route: String, target: String?, screens: List<ArtScreen> = ArtScreen.entries, onFocus: (String) -> Unit,
+) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (s in ArtScreen.entries) {
+        for (s in screens) {
             val id = ScreenArtUi.page(s)
             ScreenCard(
                 g, s, showing, Modifier.weight(if (s == ArtScreen.Top) 1.4f else 1f).takesFocus(route, id, target == id),

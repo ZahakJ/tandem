@@ -281,5 +281,5 @@
     <string name="settings_report_share">分享…</string>
     <string name="settings_report_share_failed">无法分享；文件仍在 ROMs/tandem/reports</string>
     <string name="settings_sub_companion">游戏助手与截取</string>
-    <string name="settings_sub_companion_help">游戏中中间键打开什么、游戏助手那一排的应用、片段里的人声，以及截图或片段保存后的提示。</string>
+    <string name="settings_sub_companion_help">游戏中中间键（AYN Thor）或你的监控按键打开什么、游戏助手那一排的应用、片段里的人声，以及截图或片段保存后的提示。</string>
 </resources>
