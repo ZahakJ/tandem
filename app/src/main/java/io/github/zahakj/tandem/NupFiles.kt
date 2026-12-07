@@ -69,6 +69,23 @@ object NupFiles {
         return switch2(row?.titleId)
     }
 
+    /** An update or add-on tag in a dump's name: "[UPD1.41]", "[UPD]", "[DLC Extra Pack]". */
+    private val ADD_ON_TAG = Regex("""\[(?:UPD|DLC)""", RegexOption.IGNORE_CASE)
+
+    /** A Switch title ID anywhere in a name, however a dump tool sets it off: "[0100ABCD12340800]", ".0100ABCD12340800.v1048576". */
+    private val ANY_ID = Regex("""(?<![0-9A-Fa-f])(0[14][0-9A-Fa-f]{14})(?![0-9A-Fa-f])""")
+
+    /**
+     * Whether a dump's file name says it is a game's update or add-on, not a game: an update or add-on tag, or a title
+     * ID whose low 13 bits aren't zero (a base game's are; an update's is the base's plus 0x800, an add-on's the base's
+     * plus 0x1000 and its number). A name that says neither is a game.
+     */
+    fun isAddOn(name: String): Boolean {
+        if (ADD_ON_TAG.containsMatchIn(name)) return true
+        val id = ANY_ID.find(name)?.groupValues?.get(1)?.toULong(16) ?: return false
+        return id and 0x1FFFUL != 0UL
+    }
+
     private val read = ConcurrentHashMap<String, Pair<Long, String?>>()
 
     /** [file]'s title ID from its header, read once per file and size (two small reads). Null if it isn't a NUP file. */

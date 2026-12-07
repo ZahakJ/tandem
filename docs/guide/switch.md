@@ -24,6 +24,8 @@ For one game, Tandem decides like this:
 
 **Switch 2 games** (title ID starting `04`, from Peanuts' library, a Peanuts package, or a `[04…]` in the file name) play only in Peanuts Native+, which is their default; the emulator list says so.
 
+**Updates and add-ons are no games.** A Switch game's update and DLC are dumps of their own, usually in the game's folder. Tandem leaves them out: a file whose name carries an update or DLC tag (`[UPD]`, `[UPD1.41]`, `[DLC …]`) or a title ID that isn't a base game's (an update's ends `800`, an add-on's `1xxx`), and any folder named for updates or DLC (`updates/`, `dlcs/`). A file whose name says neither is a game. A game's folder left with one game isn't shown as a folder: the game is listed directly, and a folder with several games stays a folder. A folder holding only updates or DLC shows nothing, as there is no game to play.
+
 **Unpacked games.** A game kept as a folder of files instead of one `.nsp` or `.xci` (`switch/Some Game/base/exefs/main`, with `updates/` beside `base/`) shows as one game, named after its folder. Nothing inside it shows as a game or a folder. Only Peanuts Native plays these, in whichever Peanuts app has built it.
 
 **Games kept only as a Peanuts package.** A game Peanuts Native keeps as its own `.nup` package with no dump beside it (`switch/Some Game/Some Game.nup`, its `<title ID>-work/` build folder next to it) shows as one game, named after the package. Its build folder never shows as a game. When the dump is in your library too, only the dump shows. These play only in Peanuts, by title ID; a Switch 2 game (title ID starting `04`) plays in Peanuts Native+.
