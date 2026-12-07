@@ -91,12 +91,12 @@ enum class CartKind(val aspect: Float, val body: Long, val label: FloatArray) {
     ;
 
     companion object {
-        /** [game]'s shape: its system's, a Switch 2 game's own card (NupFiles.isSwitch2). */
-        fun of(game: io.github.zahakj.tandem.Game): CartKind =
-            if (io.github.zahakj.tandem.NupFiles.isSwitch2(game)) Switch2Card else of(game.platform.id)
+        /** [game]'s shape: its system's. */
+        fun of(game: io.github.zahakj.tandem.Game): CartKind = of(game.platform.id)
 
         fun of(platformId: String): CartKind = when (platformId) {
             "switch" -> SwitchCard
+            "switch2" -> Switch2Card
             "nds" -> DsCard
             "n3ds" -> ThreeDsCard
             "gb", "pokemini", "megaduck", "supervision" -> GameBoy

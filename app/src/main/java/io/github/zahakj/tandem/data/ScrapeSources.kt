@@ -404,7 +404,7 @@ object Hashes {
 
 /** The names a game's system goes by: its id, its art folder names and its ROM folder names. */
 val Game.systemIds: List<String> get() =
-    (if (io.github.zahakj.tandem.NupFiles.isSwitch2(this)) listOf("switch2") else emptyList()) + listOf(platform.id) + platform.artIds + platform.folders
+    listOf(platform.id) + platform.artIds + platform.folders
 
 /**
  * The LaunchBox query for [g] by [titles]: on its own platform (Nintendo Switch 2 for a Switch 2 game), with its

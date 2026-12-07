@@ -255,7 +255,7 @@ class GameFinder(
             else if (f in single) found += Game(platform, f, cleanTitle(f.nameWithoutExtension), group, tag)
         }
         // Peanuts Native's packages: loose ones here, or one named after its folder (below). Its build folder is no game.
-        val switch = platform.id == UNPACKED
+        val switch = platform.id in NATIVE
         if (switch) for (name in listing.files) if (looseNup(dir, name)) found += nupGame(dir, name, platform, group, tag)
         for (name in listing.dirs) {
             if (name.startsWith(".") || (switch && (NupFiles.workId(name) != null || notGames(name)))) continue
@@ -263,7 +263,7 @@ class GameFinder(
             if (f.extension.isNotEmpty() && f.extension.lowercase() in platform.extensions) {
                 // A folder named like a game file is one game (PS3 "Game.ps3" folders, for example).
                 found += Game(platform, f, cleanTitle(f.nameWithoutExtension), group, tag)
-            } else if (platform.id == UNPACKED && unpacked(f)) {
+            } else if (switch && unpacked(f)) {
                 // A Switch game kept unpacked is one game, named for its folder; its base/ and updates/ are never walked.
                 found += Game(platform, f, cleanTitle(f.name), group, tag, unpacked = true)
             } else if (depth < MAX_DEPTH && name.lowercase() !in platform.skipDirs) {
@@ -282,6 +282,9 @@ class GameFinder(
         const val MAX_DEPTH = 3
         /** The system whose games may be folders of unpacked files ([unpacked]). */
         const val UNPACKED = "switch"
+        const val SWITCH2 = "switch2"
+        /** The systems whose games may be folders of unpacked files ([unpacked]) or packages (.nup): Switch and Switch 2. */
+        val NATIVE = listOf(UNPACKED, SWITCH2)
         private const val LATER = 1_000
         /** Tandem's own folders in ROMs and frontends' usual data folders: never games, so never walked for strays. */
         val OWN_DIRS = setOf(

@@ -82,23 +82,16 @@ class PlayerChoicesTest {
 
     @Test fun aSwitchGameListsPeanutsBesideTheEmulators() {
         val all = listOf(duo, eden, peanuts, plus)
-        assertEquals(all, PlayerChoices.forSwitch(all, switch2 = false, peanutsOnly = false, app = null))
+        assertEquals(all, PlayerChoices.forSwitch(all, peanutsOnly = false, app = null))
         // Not prepared (or Tandem can't tell): listed, but never the default.
-        assertEquals(duo, PlayerChoices.switchDefault(all, false) { false })
-        assertEquals(peanuts, PlayerChoices.switchDefault(listOf(peanuts, eden), false) { it == peanuts })
-        assertEquals(eden, PlayerChoices.switchDefault(listOf(peanuts, eden), false) { false })
-    }
-
-    @Test fun aSwitch2GamePlaysInPeanutsNativePlusAlone() {
-        val all = listOf(duo, eden, peanuts, plus)
-        assertEquals(listOf(plus), PlayerChoices.forSwitch(all, switch2 = true, peanutsOnly = false, app = null))
-        assertEquals(plus, PlayerChoices.switchDefault(listOf(plus), true) { false })
-        assertNull(PlayerChoices.switchDefault(emptyList(), true) { true })
+        assertEquals(duo, PlayerChoices.switchDefault(all) { false })
+        assertEquals(peanuts, PlayerChoices.switchDefault(listOf(peanuts, eden)) { it == peanuts })
+        assertEquals(eden, PlayerChoices.switchDefault(listOf(peanuts, eden)) { false })
     }
 
     @Test fun aPeanutsPackagePlaysOnlyInPeanutsItsAppFirst() {
         val all = listOf(duo, eden, peanuts, plus)
-        assertEquals(listOf(plus, peanuts), PlayerChoices.forSwitch(all, switch2 = false, peanutsOnly = true, app = PeanutsNative.PLUS))
+        assertEquals(listOf(plus, peanuts), PlayerChoices.forSwitch(all, peanutsOnly = true, app = PeanutsNative.PLUS))
     }
 
     @Test fun readsTheTitleIdInADumpsName() {
@@ -106,7 +99,7 @@ class PlayerChoicesTest {
         // An update or an add-on stands for its base game.
         assertEquals("0100ABCD12340000", NupFiles.idInName("Puddle Patrol [0100ABCD12340800][v65536].nsp"))
         assertEquals("0100ABCD12340000", NupFiles.idInName("Puddle Patrol DLC [0100ABCD12341003].nsp"))
-        assertTrue(NupFiles.switch2(NupFiles.idInName("Sky Relay [0400AA0011220000].xci")))
+        assertEquals("0400AA0011220000", NupFiles.idInName("Sky Relay [0400AA0011220000].xci"))
         assertNull(NupFiles.idInName("Puddle Patrol.nsp"))
     }
 }

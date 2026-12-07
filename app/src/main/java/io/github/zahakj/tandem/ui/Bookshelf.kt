@@ -407,11 +407,10 @@ internal object Cases {
     /** The packaging of [g]'s system in the user's region (their scrape region), or null for a system without one. */
     fun spec(g: Game): PackSpec? {
         val region = io.github.zahakj.tandem.data.ScrapeConfig.settings.regionPref
-        val two = io.github.zahakj.tandem.NupFiles.isSwitch2(g)
-        val key = g.platform.id + "/" + region.code + if (two) "/2" else ""
+        val key = g.platform.id + "/" + region.code
         synchronized(specs) {
             if (key in specs) return specs[key]
-            return Packaging.of(g.systemIds, region, two).also { specs[key] = it }
+            return Packaging.of(g.systemIds, region).also { specs[key] = it }
         }
     }
 

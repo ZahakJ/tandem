@@ -49,7 +49,7 @@ class SwitchCoverTest {
     }
 
     @Test fun theShelfDrawsASwitch2PackageAsItsCaseWhateverItsArt() {
-        val two = Packaging.of(listOf("switch"), switch2 = true)!!
+        val two = Packaging.of(listOf("switch2", "switch"))!!
         // What the Shelf's lookup (ShelfPacks) and its case (frontRatio) make of each picture the package may have.
         for ((aspect, fromScans) in listOf(1f to true, 1f to false, 0.62f to true, 0.7f to true, 16f / 9f to true)) {
             val scan = Packaging.isScan(aspect, two, fromScans = fromScans)

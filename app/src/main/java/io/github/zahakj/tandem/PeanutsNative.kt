@@ -76,12 +76,11 @@ object PeanutsNative {
     fun appFor(game: Game): String? = appFor(libraries, game.file.path, game.title, if (game.nup) titleId(game) else null)
 
     /**
-     * [packed] is the title ID of a game kept only as a Peanuts package (.nup): with no row for it, a Switch 2 game
-     * (04…) goes to Peanuts Native+, the only one that plays them, and any other to the official app.
+     * [packed] is the title ID of a game kept only as a Peanuts package (.nup): with no row for it, it goes to the
+     * official app.
      */
     internal fun appFor(libs: Map<String, Map<String, Entry>>, path: String, title: String, packed: String? = null): String? {
         val rows = PACKAGES.mapNotNull { p -> libs[p]?.let { match(it, path, title) }?.let { p to it } }
-        if (NupFiles.switch2(packed ?: rows.firstOrNull()?.second?.titleId)) return PLUS
         return rows.firstOrNull { it.second.state == "ready" }?.first
             ?: rows.firstOrNull { it.second.state in BUILDING }?.first
             ?: rows.firstOrNull()?.first
@@ -96,12 +95,10 @@ object PeanutsNative {
         ?: if (game.nup) titleId(game) else NupFiles.idInName(game.file.name)
 
     /**
-     * Whether Peanuts app [pkg] plays [game] as it is: it has built it, keeps it as its own package, or it is a
-     * Switch 2 game in Peanuts Native+ (nothing else plays those). Otherwise it needs preparing in Peanuts first, or
-     * Tandem can't tell (no Shizuku, so Peanuts' library unread).
+     * Whether Peanuts app [pkg] plays [game] as it is: it has built it, or keeps it as its own package. Otherwise it
+     * needs preparing in Peanuts first, or Tandem can't tell (no Shizuku, so Peanuts' library unread).
      */
-    fun plays(game: Game, pkg: String): Boolean =
-        of(game, pkg)?.state == "ready" || game.nup || (pkg == PLUS && NupFiles.isSwitch2(game))
+    fun plays(game: Game, pkg: String): Boolean = of(game, pkg)?.state == "ready" || game.nup
 
     private fun titleId(game: Game): String? = game.titleId ?: NupFiles.titleId(game.file)
 

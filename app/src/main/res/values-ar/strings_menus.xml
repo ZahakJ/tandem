@@ -48,14 +48,12 @@
     <string name="menus_emu_does_menu">يفتح قائمة المحاكي نفسه</string>
     <string name="menus_emu_does_native">يشغّل النسخة المجهّزة في Peanuts</string>
     <string name="menus_emu_does_prepare">جهّزها أولًا بزر «Prepare» في Peanuts</string>
-    <string name="menus_emu_does_switch2">لا يشغّل ألعاب Switch 2 أحدٌ سواه</string>
     <string name="menus_emu_src_builtin">مدمج</string>
     <string name="menus_emu_src_cocoon">من Cocoon</string>
     <string name="menus_emu_src_yours">من ملفك platforms.json</string>
     <string name="menus_emu_default">الافتراضي</string>
     <string name="menus_emu_chosen">لهذه اللعبة</string>
     <string name="menus_emu_note_default">افتراضيّ %1$s تختاره من «المنصّات»</string>
-    <string name="menus_emu_note_switch2">ألعاب Switch 2 لا تعمل إلا في Peanuts Native+</string>
     <string name="menus_emu_now">ستبدأ %1$s في %2$s</string>
     <string name="menus_game_screen">تبدأ على</string>
     <string name="menus_game_screen_top">الشاشة العلوية</string>

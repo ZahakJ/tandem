@@ -101,23 +101,20 @@ object PlayerChoices {
     }
 
     /**
-     * The players a Switch game may list, out of [all] (the system's, installed, in order). A Switch 2 game plays in
-     * Peanuts Native+ alone. A game kept unpacked or only as a Peanuts package ([peanutsOnly]) plays only in Peanuts,
-     * [app] (the one it belongs to) first. Every other Switch game lists every player, Peanuts too: a game Peanuts
-     * hasn't prepared is still listed, its row saying it needs preparing there.
+     * The players a Switch game may list, out of [all] (the system's, installed, in order). A game kept unpacked or
+     * only as a Peanuts package ([peanutsOnly]) plays only in Peanuts, [app] (the one it belongs to) first. Every
+     * other Switch game lists every player, Peanuts too: a game Peanuts hasn't prepared is still listed, its row
+     * saying it needs preparing there.
      */
-    fun forSwitch(all: List<LaunchSpec>, switch2: Boolean, peanutsOnly: Boolean, app: String?): List<LaunchSpec> = when {
-        switch2 -> all.filter { it.packageName == PeanutsNative.PLUS }
+    fun forSwitch(all: List<LaunchSpec>, peanutsOnly: Boolean, app: String?): List<LaunchSpec> = when {
         peanutsOnly -> all.filter { PeanutsNative.isPeanuts(it.packageName) }.sortedBy { if (it.packageName == app) 0 else 1 }
         else -> all
     }
 
     /**
-     * Who a Switch game plays in when nobody chose, out of [ps] (from [forSwitch]): a Switch 2 game in Peanuts Native+;
-     * otherwise Peanuts is passed over unless it [plays] the game, so an unprepared game never lands there unasked.
+     * Who a Switch game plays in when nobody chose, out of [ps] (from [forSwitch]): Peanuts is passed over unless it
+     * [plays] the game, so an unprepared game never lands there unasked.
      */
-    fun switchDefault(ps: List<LaunchSpec>, switch2: Boolean, plays: (LaunchSpec) -> Boolean): LaunchSpec? = when {
-        switch2 -> ps.firstOrNull { it.packageName == PeanutsNative.PLUS }
-        else -> ps.firstOrNull { !PeanutsNative.isPeanuts(it.packageName) || plays(it) }
-    }
+    fun switchDefault(ps: List<LaunchSpec>, plays: (LaunchSpec) -> Boolean): LaunchSpec? =
+        ps.firstOrNull { !PeanutsNative.isPeanuts(it.packageName) || plays(it) }
 }

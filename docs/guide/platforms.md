@@ -11,6 +11,7 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | Nintendo 3DS | `n3ds`, `3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar, RetroArch (Citra) |
 | Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual, melonDS, DraStic, RetroArch |
 | Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, and Peanuts `.nup` packages with no dump beside them | Eden Duo, Eden, Peanuts Native (games it has built; see [Switch games](switch.md)) |
+| Nintendo Switch 2 | `switch2` | Banana Native `.nup` packages and unpacked dumps | Banana Native (see [Switch games](switch.md)) |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
 | Wii, GameCube | `wii`, `gc` | `.iso` `.rvz` `.wbfs` `.gcz` | Dolphin, RetroArch |
 | Nintendo 64 | `n64` | `.n64` `.z64` `.v64` `.zip` | RetroArch (Mupen64Plus-Next, ParaLLEl), Mupen64Plus FZ |

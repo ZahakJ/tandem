@@ -94,7 +94,7 @@ val TileArt.bare: TileArt get() = if (this is TileArt.Counted) base else this
 /** Colours for well-known systems (close to their own branding, a touch softer), so each icon is recognisable. */
 object SystemColors {
     private val known: Map<String, Long> = mapOf(
-        "n3ds" to 0xE8475A, "nds" to 0x7C8CF0, "switch" to 0xE8463C, "wiiu" to 0x16A3D4, "wii" to 0x47B8EA, "gc" to 0x6F5BD8,
+        "n3ds" to 0xE8475A, "nds" to 0x7C8CF0, "switch" to 0xE8463C, "switch2" to 0xC2182B, "wiiu" to 0x16A3D4, "wii" to 0x47B8EA, "gc" to 0x6F5BD8,
         "n64" to 0x2FA25A, "snes" to 0x8061C2, "nes" to 0xD2453C, "fds" to 0xE0663A, "gba" to 0x5B45D6, "gbc" to 0xF0B42A,
         "gb" to 0x86B04E, "virtualboy" to 0xC93A3A, "pokemini" to 0xF2C230, "gameandwatch" to 0xD9A23A,
         "psx" to 0x7F8FD8, "ps2" to 0x2F5FD0, "ps3" to 0x4F6BC4, "ps4" to 0x2F6FD6, "psp" to 0x4C70B8, "psvita" to 0x2A7CD6,

@@ -154,13 +154,12 @@ object Packaging {
 
     /**
      * The packaging for a game whose system goes by [ids], or null for a system without a retail box of its own (a
-     * PC, an arcade, an app). Europe's DS cases are clear, and its and Japan's Genesis is the Mega Drive. A Switch game
-     * that is really a Switch 2 game ([switch2], NupFiles.isSwitch2) gets the Switch 2 case.
+     * PC, an arcade, an app). Europe's DS cases are clear, and its and Japan's Genesis is the Mega Drive. A Switch 2
+     * game's ids start with "switch2" (Game.systemIds), so it gets the Switch 2 case.
      */
-    fun of(ids: List<String>, region: Region = Region.US, switch2: Boolean = false): PackSpec? {
+    fun of(ids: List<String>, region: Region = Region.US): PackSpec? {
         val spec = ids.asSequence().map { it.lowercase() }.firstNotNullOfOrNull { specs[it] ?: names[it]?.let(specs::get) } ?: return null
         return when {
-            switch2 && spec.key == "switch" -> specs.getValue("switch2")
             spec.key == "nds" && region == Region.EU -> PackSpec("nds", 135f, 122f, 20f, CLEAR, spec.band, spec.bandInk, spec.wordmark, spec.spineMark, frontBand = 0.1f, spineBand = 0.12f, cover = 0.88f)
             spec.key == "genesis" && (region == Region.EU || region == Region.JP) ->
                 PackSpec("genesis", 185f, 135f, 18f, BLACK, BLACK, 0xFFFFFFFF, "MEGA DRIVE", "MEGA DRIVE", frontBand = 0.1f, spineBand = 0.12f, mark = BandMark.Grid)
@@ -170,7 +169,7 @@ object Packaging {
 
     /**
      * Systems whose covers always stand at their real retail case's shape, in every view that sizes a cover by its
-     * shape (Switch, whose Switch 2 games share its system): Spotlight, Shelves, the Shelf. The picture is still the
+     * shape (Switch and Switch 2): Spotlight, Shelves, the Shelf. The picture is still the
      * best real art cropped to it (CoverRule); nothing is drawn round it.
      */
     fun casesFirst(platformId: String): Boolean = platformId.lowercase() in CASE_SYSTEMS

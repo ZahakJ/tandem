@@ -65,7 +65,6 @@
     <string name="menus_emu_does_native">Plays the version prepared in Peanuts</string>
     <!-- Peanuts Native, for a Switch game it may not have prepared. "Prepare" is the button's name in Peanuts (English). -->
     <string name="menus_emu_does_prepare">Needs Prepare in Peanuts first</string>
-    <string name="menus_emu_does_switch2">The only player for Switch 2 games</string>
     <!-- Small tags: where a player came from. -->
     <string name="menus_emu_src_builtin">Built in</string>
     <string name="menus_emu_src_cocoon">From Cocoon</string>
@@ -76,7 +75,6 @@
     <string name="menus_emu_chosen">This game</string>
     <!-- %1$s is a system's name; Systems is a page. -->
     <string name="menus_emu_note_default">The default for %1$s is set in Systems</string>
-    <string name="menus_emu_note_switch2">Switch 2 games play only in Peanuts Native+</string>
     <!-- %1$s is a game, %2$s an emulator. -->
     <string name="menus_emu_now">%1$s will start in %2$s</string>
     <!-- Which screen the game opens on. -->
