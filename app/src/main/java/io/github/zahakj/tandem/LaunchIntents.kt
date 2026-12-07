@@ -99,6 +99,10 @@ object LaunchIntents {
                 else -> intent.putExtra(key, one)
             }
         }
+        // Leave to emulator gives the bottom screen to the emulator: no player is asked to hide it.
+        if (CompanionMode.leavesScreenToEmulator(GameCompanion.modeFor(game, spec.packageName))) {
+            intent.removeExtra(GameScreens.EXTRA_COMPANION)
+        }
         return intent
     }
 
