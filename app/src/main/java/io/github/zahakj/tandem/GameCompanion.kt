@@ -455,6 +455,12 @@ object CompanionMode {
      * screens ([dual]; the setting for everyone can't take its screen away), else the setting for everyone ([default]).
      */
     fun resolve(game: String?, system: String?, dual: Boolean, default: String): String = game ?: system ?: if (dual) GameCompanion.OFF else default
+
+    /**
+     * Whether [mode] leaves the bottom screen to the emulator. Then Tandem asks it nothing about that screen: a launch
+     * extra that hides the emulator's own screen (GameScreens.EXTRA_COMPANION) is only for the styles where Tandem fills it.
+     */
+    fun leavesScreenToEmulator(mode: String): Boolean = mode == GameCompanion.OFF
 }
 
 /** The game on the top screen, as the companion shows it. Built from the launch intent, so it needs no library. */

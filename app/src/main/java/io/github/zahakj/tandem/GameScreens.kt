@@ -37,6 +37,9 @@ object GameScreens {
     /** Whether [pkg] (a running game's app) is Eden Duo. */
     fun isFor(pkg: String?): Boolean = pkg == PKG
 
+    /** The launch extra that starts Eden Duo with its companion hidden (platforms.json). */
+    const val EXTRA_COMPANION = "companion"
+
     /** Starts following the game's companion (call while the companion screen is up for an Eden Duo game). */
     fun watch(ctx: Context) {
         if (observer != null) return
