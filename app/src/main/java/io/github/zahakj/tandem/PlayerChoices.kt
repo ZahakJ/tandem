@@ -101,6 +101,15 @@ object PlayerChoices {
     }
 
     /**
+     * [all] with one of the two "Eden Duo" entries, one per build: the installed build's (the first of
+     * [GameScreens.PACKAGES] when both are), so a system never shows the same name twice.
+     */
+    fun oneEdenDuo(all: List<LaunchSpec>, installed: (String) -> Boolean = Emulators::isInstalled): List<LaunchSpec> {
+        val keep = GameScreens.installed(installed) ?: GameScreens.PACKAGES.first()
+        return all.filter { it.name != "Eden Duo" || it.packageName !in GameScreens.PACKAGES || it.packageName == keep }
+    }
+
+    /**
      * The players a Switch game may list, out of [all] (the system's, installed, in order). A Switch 2 game plays in
      * Peanuts Native+ alone. A game kept unpacked or only as a Peanuts package ([peanutsOnly]) plays only in Peanuts,
      * [app] (the one it belongs to) first. Every other Switch game lists every player, Peanuts too: a game Peanuts

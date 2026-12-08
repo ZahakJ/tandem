@@ -41,7 +41,7 @@ class FrameSourceTest {
         }
     }
 
-    private val eden = "dev.igawa6.edenduo"
+    private val eden = "io.github.zahakj.edenduo"
     private val edenAct = "$eden/org.yuzu.yuzu_emu.activities.EmulationActivity"
 
     /** `dumpsys SurfaceFlinger --list | grep edenduo` on the Thor (Android 13) while a game plays, in list order. */

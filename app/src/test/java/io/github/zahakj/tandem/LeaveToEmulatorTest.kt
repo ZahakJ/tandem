@@ -26,7 +26,7 @@ class LeaveToEmulatorTest {
         val asking = platforms.flatMap { p ->
             ((p.jsonObject["players"] as? JsonArray).orEmpty()).map { it.jsonObject }
         }.filter { (it["extras"] as? JsonObject)?.containsKey(GameScreens.EXTRA_COMPANION) == true }
-            .map { it.getValue("name").jsonPrimitive.content }
+            .map { it.getValue("name").jsonPrimitive.content }.distinct()
         assertEquals(listOf("Eden Duo"), asking)
     }
 }

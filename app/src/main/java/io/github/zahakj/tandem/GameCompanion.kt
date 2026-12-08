@@ -617,7 +617,8 @@ class CompanionActivity : ComponentActivity() {
     private fun watchGame() {
         watch?.stop()
         watch = info.value?.pkg?.takeIf { it.isNotEmpty() }?.let { GameExit.Watch(this, it).also { w -> w.start() } }
-        if (GameScreens.isFor(info.value?.pkg)) GameScreens.watch(this) else GameScreens.stop(this)
+        val pkg = info.value?.pkg
+        if (pkg != null && GameScreens.isFor(pkg)) GameScreens.watch(this, pkg) else GameScreens.stop(this)
     }
 
     override fun onStart() {

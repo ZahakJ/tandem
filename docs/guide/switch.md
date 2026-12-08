@@ -37,7 +37,7 @@ To go back to the automatic choice after picking an emulator, press <kbd>A</kbd>
 
 | App | Package |
 | --- | --- |
-| Eden Duo | `dev.igawa6.edenduo` |
+| Eden Duo | `io.github.zahakj.edenduo` or `dev.igawa6.edenduo` (the first when both are installed) |
 | Eden | `dev.eden.eden_emulator` |
 | Peanuts Native | `dev.nxnative.android.peanuts` |
 | Peanuts Native+ | `dev.nxnative.android.peanuts.plus` |
