@@ -105,7 +105,7 @@ The companion's tools, under **This game** (from the Game art style, its **Compa
 
 #### Game screen
 
-Switch games start in [Eden Duo](https://github.com/ZahakJ/eden-duo) when it is installed (Eden with per-game companions). The game opens as usual, with Tandem below. When its companion is ready (an installed package for that exact game version), a **Game screen** button puts it on the bottom screen: Animal Crossing's island map and pockets, Fire Emblem's war map and units, and so on. Its **Hide** button, top right, hands the screen back to Tandem.
+Switch games start in [Eden Duo](https://github.com/igawa6/eden-duo) when it is installed (Eden with per-game companions). The game opens as usual, with Tandem below. When its companion is ready (an installed package for that exact game version), a **Game screen** button puts it on the bottom screen: Animal Crossing's island map and pockets, Fire Emblem's war map and units, and so on. Its **Hide** button, top right, hands the screen back to Tandem.
 
 Tandem gives itself Eden Duo's control permission through Shizuku the first time. Games built by Peanuts Native draw their own companion; see [Switch games](switch.md#peanuts-native).
 

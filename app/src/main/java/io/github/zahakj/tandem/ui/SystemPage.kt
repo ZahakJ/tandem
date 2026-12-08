@@ -83,7 +83,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
     // another one the default never moves the card under the highlight.
     val players = p.players
     val default = if (p.isApps) null else players.firstOrNull()
-    val emus = if (p.isApps) emptyList() else p.allPlayers.withIndex().sortedBy { if (it.value in players) 0 else 1 }
+    val emus = if (p.isApps) emptyList() else io.github.zahakj.tandem.PlayerChoices.oneEdenDuo(p.allPlayers).withIndex().sortedBy { if (it.value in players) 0 else 1 }
     val hasSecond = Facts.run { ensure(ctx); hasSecondScreen }
     val mode = GameCompanion.systemMode(p)
     val modes = GameCompanion.choices(DeckGames.suits(p.id, default?.packageName))

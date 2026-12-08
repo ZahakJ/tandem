@@ -61,7 +61,7 @@ data class Platform(
             if (isApps) return allPlayers
             val installed = allPlayers.filter { it.component == LaunchSpec.ANY_APP || Emulators.isInstalled(it.packageName) }
             val preferred = SystemPrefs.config(id).player
-            return installed.sortedBy { if (it.name == preferred) 0 else 1 }
+            return PlayerChoices.oneEdenDuo(installed).sortedBy { if (it.name == preferred) 0 else 1 }
         }
 
     /**

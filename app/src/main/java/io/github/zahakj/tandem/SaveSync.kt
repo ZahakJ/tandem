@@ -18,9 +18,8 @@ import java.io.File
  * account put in ([AcnhSave]), or isn't copied at all.
  */
 object SaveSync {
-    const val EDEN = "io.github.zahakj.edenduo"
     private const val DATA = "/data/media/0/Android/data"
-    private const val EDEN_ROOT = "$DATA/$EDEN/files/nand/user/save/0000000000000000"
+    private fun edenRoot(pkg: String) = "$DATA/$pkg/files/nand/user/save/0000000000000000"
     private fun peanutsRoot(pkg: String) = "$DATA/$pkg/files/saves"
     private const val BACKUPS = "/data/media/0/ROMs/tandem/save-sync/backups"
     /** Eden's device saves sit in the all-zero user. */
@@ -37,18 +36,20 @@ object SaveSync {
      * copy): call off the main thread. Returns what it did for the user to see, or null when nothing changed.
      */
     fun beforeLaunch(ctx: Context, game: Game, pkg: String): String? {
-        if (game.platform.id != "switch" || (pkg != EDEN && !PeanutsNative.isPeanuts(pkg))) return null
+        if (game.platform.id != "switch" || (!GameScreens.isFor(pkg) && !PeanutsNative.isPeanuts(pkg))) return null
         // The Peanuts app the game plays in: the one starting it, or the one that has built it.
         val peanuts = if (PeanutsNative.isPeanuts(pkg)) pkg else PeanutsNative.appFor(game)?.takeIf { PeanutsNative.of(game, it)?.state == "ready" } ?: return null
         val title = PeanutsNative.of(game, peanuts)?.titleId?.takeIf { it.length == 16 } ?: return null
-        if (!Emulators.isInstalled(EDEN) || !Emulators.isInstalled(peanuts) || !Shell.ready()) return null
+        // The Eden Duo starting the game, else the one installed.
+        val eden = if (GameScreens.isFor(pkg)) pkg else GameScreens.installed() ?: return null
+        if (!Emulators.isInstalled(eden) || !Emulators.isInstalled(peanuts) || !Shell.ready()) return null
         // A game already open is brought back as it is; its save is the one in memory.
         if (RunningGames.list.any { it.game?.key == game.key }) return null
         // Starting in one Peanuts app: a newer save made in the other one (the official app and Peanuts Native+ each
         // keep their own) comes over first, so moving a game between them never loses play.
         val between = if (PeanutsNative.isPeanuts(pkg)) runCatching { fromOtherPeanuts(ctx, title, pkg) }
             .onFailure { Log.w("Tandem", "Save sync between Peanuts apps for $title failed", it) }.getOrNull() else null
-        return runCatching { sync(ctx, title, peanutsRoot(peanuts), toPeanuts = PeanutsNative.isPeanuts(pkg)) ?: between }
+        return runCatching { sync(ctx, title, edenRoot(eden), peanutsRoot(peanuts), toPeanuts = PeanutsNative.isPeanuts(pkg)) ?: between }
             .onFailure { Log.w("Tandem", "Save sync for $title failed", it) }
             .getOrElse { Tx.s(R.string.play_save_failed, it.message.toString()) }
     }
@@ -86,19 +87,19 @@ object SaveSync {
         return Tx.s(R.string.play_save_from_native)
     }
 
-    private fun sync(ctx: Context, title: String, peanutsRoot: String, toPeanuts: Boolean): String? {
+    private fun sync(ctx: Context, title: String, edenRoot: String, peanutsRoot: String, toPeanuts: Boolean): String? {
         val script = Shell.script(ctx, "save-sync.sh")
         fun sh(vararg args: String): String = Shell.su(script, *args) ?: error("root isn't available")
-        val users = sh("users", EDEN_ROOT, title).lines().map { it.trim() }.filter { it.length == 32 }
+        val users = sh("users", edenRoot, title).lines().map { it.trim() }.filter { it.length == 32 }
         val user = users.firstOrNull { it != DEVICE }
         val parts = when {
-            user != null && DEVICE in users -> listOf(Part("$EDEN_ROOT/$user/$title", "$peanutsRoot/$title"), Part("$EDEN_ROOT/$DEVICE/$title", "$peanutsRoot/${title}_device"))
-            user != null -> listOf(Part("$EDEN_ROOT/$user/$title", "$peanutsRoot/$title"))
-            DEVICE in users -> listOf(Part("$EDEN_ROOT/$DEVICE/$title", "$peanutsRoot/$title"))
+            user != null && DEVICE in users -> listOf(Part("$edenRoot/$user/$title", "$peanutsRoot/$title"), Part("$edenRoot/$DEVICE/$title", "$peanutsRoot/${title}_device"))
+            user != null -> listOf(Part("$edenRoot/$user/$title", "$peanutsRoot/$title"))
+            DEVICE in users -> listOf(Part("$edenRoot/$DEVICE/$title", "$peanutsRoot/$title"))
             // Eden has never saved this game: a Peanuts save goes to Eden's own user (Animal Crossing's to the device save).
             else -> {
-                val own = sh("users", EDEN_ROOT, ".").lines().map { it.trim() }.firstOrNull { it.length == 32 && it != DEVICE } ?: return null
-                listOf(Part("$EDEN_ROOT/${if (title == AcnhSave.TITLE) DEVICE else own}/$title", "$peanutsRoot/$title"))
+                val own = sh("users", edenRoot, ".").lines().map { it.trim() }.firstOrNull { it.length == 32 && it != DEVICE } ?: return null
+                listOf(Part("$edenRoot/${if (title == AcnhSave.TITLE) DEVICE else own}/$title", "$peanutsRoot/$title"))
             }
         }
         fun age(dir: String) = sh("age", dir).trim().toLongOrNull() ?: 0L
@@ -107,7 +108,7 @@ object SaveSync {
         val newer = if (toPeanuts) edenAge - peanutsAge else peanutsAge - edenAge
         if (newer < SAME_S || (if (toPeanuts) edenAge else peanutsAge) == 0L) return null
 
-        val edenUser = user ?: sh("users", EDEN_ROOT, ".").lines().map { it.trim() }.firstOrNull { it.length == 32 && it != DEVICE }
+        val edenUser = user ?: sh("users", edenRoot, ".").lines().map { it.trim() }.firstOrNull { it.length == 32 && it != DEVICE }
         val stageRoot = File(ctx.cacheDir, "save-sync").apply { mkdirs() }
         try {
             // Every part is staged (and its account swapped) before anything is written, so a refusal changes nothing.
