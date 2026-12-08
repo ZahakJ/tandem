@@ -11,6 +11,9 @@ import android.util.Log
  * with the controller (where a misplaced press can start the wrong game). Only the shell can send it: the receiver
  * asks for DUMP, which apps don't get.
  *
+ * With another game running it asks before closing it, as Play does: the log then says "Waiting to start", and the
+ * answer is given on the handheld.
+ *
  *     adb shell am broadcast -a io.github.zahakj.tandem.TEST_LAUNCH -n io.github.zahakj.tandem/.TestLaunch --es key 'switch/Splatoon Raiders'
  */
 class TestLaunch : BroadcastReceiver() {

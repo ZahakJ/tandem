@@ -190,6 +190,9 @@
     <string name="monitor_gesture_double">ضغطتان</string>
     <string name="monitor_gesture_hold">ضغطة مطوّلة</string>
     <string name="monitor_access_help">أثناء اللعب لا يرى الأزرارَ إلا خدمةُ تسهيل استخدام. وخدمة Tandem («Tandem: Controller Home button» في إعدادات تسهيل الاستخدام في Android، والزر A يفتحها) لا ترى إلا ضغطات الأزرار: لا الشاشة ولا شيئًا مما تكتبه. تأخذ من زرّك الضغطة التي تفتح المراقب فقط، وتمرّر كل ضغطة سواها كما هي. ومن دونها لا يقدر زرّك على فتح المراقب.</string>
+    <string name="monitor_overlay">الظهور فوق التطبيقات</string>
+    <string name="monitor_overlay_off">لا يظهر فوق التطبيقات · اسمح به</string>
+    <string name="monitor_overlay_help">زرّك يفتح الرفيق أو المراقب فوق اللعبة، لذا يحتاج Tandem إذن Android بالظهور فوق التطبيقات الأخرى. اضغط A لتفتح تلك الشاشة، وفعّل Tandem فيها. ويستطيع Shizuku أن يمنحه الإذن أيضًا.</string>
     <string name="monitor_preset_value">ضغطتان على الزر أسفل اليسار</string>
     <string name="monitor_preset_help">جهاز Retroid يفتح نافذته الخاصة بضغطتين على الزر الذي في أسفل اليسار. خذ الحركة نفسها لمراقب Tandem، وتبقى الضغطة الواحدة تفعل ما اعتادت فعله.</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>

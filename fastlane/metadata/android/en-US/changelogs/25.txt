@@ -1,0 +1,4 @@
+Tandem 0.14.2
+- Switch updates and DLC no longer show up as games, and a game's folder counts as the game.
+- Leave to emulator really leaves the bottom screen to the emulator.
+- If the panel button can't show over apps, Tandem says so and opens the setting.

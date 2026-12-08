@@ -317,6 +317,28 @@ class MonitorService : Service(), HubHost {
         ok.onFailure { Log.w(MonitorPrefs.TAG, "Monitor stays in the background: ${it.javaClass.simpleName}") }
     }
 
+    /** Said once per run of the monitor, so a press that can't open anything is never silent, and never nags in play. */
+    @Volatile private var toldNoOverlay = false
+
+    /**
+     * The button was pressed but Tandem may not draw over apps: a short message now, and a notification that opens
+     * Android's screen for the permission (a tap there, not a jump out of the game).
+     */
+    private fun noOverlayNotice() {
+        if (toldNoOverlay) return
+        toldNoOverlay = true
+        runCatching { android.widget.Toast.makeText(this, Tx.s(R.string.monitor_no_overlay), android.widget.Toast.LENGTH_LONG).show() }
+        runCatching {
+            val open = android.app.PendingIntent.getActivity(this, 0, MonitorLink.overlaySettings(this), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, Tx.s(R.string.monitor_note_channel), NotificationManager.IMPORTANCE_MIN))
+            nm.notify(NOTE + 1, Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(Tx.s(R.string.monitor_overlay)).setContentText(Tx.s(R.string.monitor_no_overlay))
+                .setStyle(Notification.BigTextStyle().bigText(Tx.s(R.string.monitor_overlay_help)))
+                .setContentIntent(open).setAutoCancel(true).build())
+        }
+    }
+
     private fun note(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, Tx.s(R.string.monitor_note_channel), NotificationManager.IMPORTANCE_MIN))
@@ -331,7 +353,7 @@ class MonitorService : Service(), HubHost {
 
     private fun show(display: Int, pkg: String?, controller: Boolean, asked: Boolean = false) {
         if (!Settings.canDrawOverlays(this)) {
-            if (asked) { Log.w(MonitorPrefs.TAG, "Monitor can't show: no permission to draw over apps"); cantShow = true; syncAyn(); return }
+            if (asked) { Log.w(MonitorPrefs.TAG, "Monitor can't show: no permission to draw over apps"); cantShow = true; syncAyn(); noOverlayNotice(); return }
             // The shell may allow it (the middle button can come before anything in Tandem asked): once, off this thread.
             Thread({
                 Shell.waitReady(2_000)

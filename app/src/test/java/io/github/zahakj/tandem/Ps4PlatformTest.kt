@@ -83,6 +83,21 @@ class Ps4PlatformTest {
         assertEquals("org.example.moonhop.PLAY", all.single { it.name == "Moon Hop" }.action)
     }
 
+    @Test fun aPlatformFileWithTwoSingleGameAppsGivesEachItsOwnFiles() {
+        // Written as a Cocoon file does: the am start line over two lines, a regex per player.
+        val first = CocoonPlatforms.parseAmStart("First", "-n org.example.first/org.example.first.SetupActivity\n -a org.example.first.PLAY")!!
+            .copy(accept = Regex("^(.*)\\.(?:firstport)$", RegexOption.IGNORE_CASE))
+        val second = CocoonPlatforms.parseAmStart("Second", "-n org.example.second/org.example.second.MainActivity\n -a android.intent.action.MAIN")!!
+            .copy(accept = Regex("^(.*)\\.(?:secondport)$", RegexOption.IGNORE_CASE))
+        val merged = CocoonPlatforms.merge(listOf(platform), listOf(CocoonPlatforms.Imported("ps4", "PS4", "ps4", listOf(first, second), null))).single()
+        assertEquals(setOf("ps4", "firstport", "secondport"), merged.extensions)
+        assertEquals(listOf("First"), merged.playersFor("A Game.firstport", merged.allPlayers).map { it.name })
+        assertEquals(listOf("Second"), merged.playersFor("Another Game.secondport", merged.allPlayers).map { it.name })
+        assertEquals("org.example.first/org.example.first.SetupActivity", merged.allPlayers.single { it.name == "First" }.component)
+        assertEquals("org.example.first.PLAY", merged.allPlayers.single { it.name == "First" }.action)
+        assertEquals("none", merged.allPlayers.single { it.name == "Second" }.game)
+    }
+
     @Test fun anImportedEmulatorForKnownFilesIsShared() {
         val other = moonHop.copy(name = "Other", component = "org.example.other/.Main", accept = Regex("^(.*)\\.(?:ps4|moonhop)$"))
         val merged = CocoonPlatforms.merge(listOf(platform), listOf(CocoonPlatforms.Imported("ps4", "PS4", "ps4", listOf(other), null))).single()

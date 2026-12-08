@@ -51,12 +51,16 @@ object Launcher {
     fun launch(ctx: Context, game: Game, bottom: Boolean? = null) {
         SystemPrefs.init(ctx)
         when (val prepared = prepare(ctx, game)) {
-            is LaunchProblem -> LaunchFx.problem = prepared
+            is LaunchProblem -> { Log.i(TAG, "Not started ${game.key}: ${prepared.javaClass.simpleName}"); LaunchFx.problem = prepared }
             is Plan -> {
                 // [bottom]: this once on the bottom (true) or top screen, whatever the game's own choice.
                 val p = if (bottom == null || bottom == prepared.bottom) prepared
                 else Plan(prepared.game, prepared.spec, prepared.intent, prepared.uri, bottom)
-                if (LaunchFx.busy || LaunchFx.closeAsk != null || checking) return
+                // Never silent: a launch that waits says why (a test launch from the shell sees only the log).
+                if (LaunchFx.busy || LaunchFx.closeAsk != null || checking) {
+                    Log.i(TAG, "Not started ${game.key}: another launch is under way or waiting for an answer")
+                    return
+                }
                 // Android apps never close anything (Tandem only brings them up), and asking may be switched off.
                 // Already running: it comes back (Launcher.open resumes it, closing nothing), so there is nothing to ask and no
                 // reason to wait for a check or the whole launch zoom.
@@ -75,7 +79,10 @@ object Launcher {
                             proceed(ctx, p)
                         }
                         closing.isEmpty() -> proceed(ctx, p)
-                        else -> LaunchFx.askToClose(ctx, p, closing)
+                        else -> {
+                            Log.i(TAG, "Waiting to start ${game.key}: asking before closing ${closing.joinToString { it.pkg }}")
+                            LaunchFx.askToClose(ctx, p, closing)
+                        }
                     }
                 }
             }

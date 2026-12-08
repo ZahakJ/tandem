@@ -190,6 +190,9 @@
     <string name="monitor_gesture_double">Double appui</string>
     <string name="monitor_gesture_hold">Maintien</string>
     <string name="monitor_access_help">Pendant une partie, seul un service d’accessibilité voit les boutons. Celui de Tandem (« Tandem: Controller Home button » dans les paramètres d’accessibilité d’Android, A les ouvre) ne voit que les appuis de touches, jamais l’écran ni ce que tu tapes. Il ne garde que le geste de ton bouton et laisse passer tout le reste. Sans lui, ton bouton ne peut pas ouvrir le moniteur.</string>
+    <string name="monitor_overlay">Affichage par-dessus les applis</string>
+    <string name="monitor_overlay_off">Ne peut pas s’afficher · autorise-le</string>
+    <string name="monitor_overlay_help">Ton bouton ouvre l’Acolyte ou le Moniteur par-dessus le jeu : Tandem a donc besoin de l’autorisation d’Android pour s’afficher par-dessus les autres applis. A ouvre cet écran : actives-y Tandem. Shizuku peut aussi l’autoriser.</string>
     <string name="monitor_preset_value">Double appui, en bas à gauche</string>
     <string name="monitor_preset_help">Ta Retroid ouvre son propre panneau d’un double appui sur le bouton en bas à gauche. Fais pareil pour le Moniteur Tandem : un seul appui fait toujours ce qu’il a toujours fait.</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>

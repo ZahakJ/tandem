@@ -180,6 +180,9 @@
     <string name="monitor_gesture_double">Dois toques</string>
     <string name="monitor_gesture_hold">Segurar</string>
     <string name="monitor_access_help">Enquanto um jogo roda, só um serviço de acessibilidade enxerga os botões. O do Tandem (“Tandem: Botão Home do controle” nas configurações de Acessibilidade do Android, o A as abre) só vê apertos de tecla, nunca a tela nem o que você digita. Ele guarda só o gesto do seu botão e deixa passar todos os outros toques. Sem ele, o seu botão não consegue abrir o Monitor.</string>
+    <string name="monitor_overlay">Mostrar sobre outros apps</string>
+    <string name="monitor_overlay_off">Não aparece sobre apps · permita</string>
+    <string name="monitor_overlay_help">O seu botão abre o Companheiro ou o Monitor por cima do jogo, então o Tandem precisa da permissão do Android para aparecer sobre outros apps. O A abre essa tela: ative o Tandem lá. O Shizuku também pode permitir.</string>
     <string name="monitor_preset_value">Dois toques, canto inferior esquerdo</string>
     <string name="monitor_preset_help">O seu Retroid abre o próprio overlay com dois toques no botão do canto inferior esquerdo. Use o mesmo para o Tandem Monitor: um toque nele continua fazendo o que sempre fez.</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>

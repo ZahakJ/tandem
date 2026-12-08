@@ -240,6 +240,10 @@
     <string name="monitor_gesture_hold">Hold</string>
     <!-- Help on the Button row while Tandem's accessibility service is off (A there opens Android's Accessibility settings) -->
     <string name="monitor_access_help">While a game plays, only an accessibility service sees the buttons. Tandem\'s (\"Tandem: Controller Home button\" in Android\'s Accessibility settings, A opens them) sees key presses only, never the screen or anything you type. It keeps just your button\'s gesture and lets every other press through. Without it your button can\'t open the Monitor.</string>
+    <!-- The row shown while Tandem may not draw over other apps: your button can't open anything. A opens Android's "Display over other apps" screen for Tandem -->
+    <string name="monitor_overlay">Show over apps</string>
+    <string name="monitor_overlay_off">Can\'t show over apps · allow it</string>
+    <string name="monitor_overlay_help">Your button opens the companion or the Monitor over the game, so Tandem needs Android\'s permission to show over other apps. A opens that screen: switch Tandem on there. Shizuku can allow it too.</string>
     <!-- On a Retroid Pocket, an option of Open the Monitor with: its own overlay opens on a double press of its bottom-left button. The help is the line on its picker card -->
     <string name="monitor_preset_value">Double press, bottom left</string>
     <string name="monitor_preset_help">Your Retroid opens its own overlay with a double press of the bottom-left button. Use the same for Tandem Monitor: one press of it still does what it always did.</string>

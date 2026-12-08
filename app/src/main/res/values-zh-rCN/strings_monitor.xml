@@ -190,6 +190,9 @@
     <string name="monitor_gesture_double">双击</string>
     <string name="monitor_gesture_hold">长按</string>
     <string name="monitor_access_help">游戏运行时，只有无障碍服务能看到按键。Tandem 的服务（Android“无障碍”设置里的“Tandem: Controller Home button”，按 A 打开）只看按键，从不看屏幕，也不看你输入的内容。它只拦下你那个按键打开监控的那一下，其他按键一律放行。不打开它，你的按键就没法打开监控。</string>
+    <string name="monitor_overlay">显示在其他应用上层</string>
+    <string name="monitor_overlay_off">不能显示在其他应用上层 · 去允许</string>
+    <string name="monitor_overlay_help">你的按键会在游戏上层打开游戏助手或监控，所以 Tandem 需要 Android 的“显示在其他应用上层”权限。按 A 打开该页面，在那里开启 Tandem。也可以用 Shizuku 授权。</string>
     <string name="monitor_preset_value">双击左下键</string>
     <string name="monitor_preset_help">Retroid 双击左下角的按键会打开它自带的悬浮窗。Tandem 监控也用同样的按法吧：单按一下照旧是原来的作用。</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>

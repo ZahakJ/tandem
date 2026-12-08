@@ -190,6 +190,9 @@
     <string name="monitor_gesture_double">2回押す</string>
     <string name="monitor_gesture_hold">長押し</string>
     <string name="monitor_access_help">ゲーム中にボタンを見られるのは、ユーザー補助サービスだけです。Tandem のサービス（Android のユーザー補助設定の「Tandem: Controller Home button」。Aで開きます）が見るのはキー入力だけで、画面や入力した文字は一切見ません。受け取るのは選んだボタンの押し方だけで、ほかの入力はすべてそのまま通します。オフのままだと、ボタンでモニターを開けません。</string>
+    <string name="monitor_overlay">他のアプリの上に表示</string>
+    <string name="monitor_overlay_off">他のアプリの上に表示できません · 許可する</string>
+    <string name="monitor_overlay_help">ボタンでゲームの上におともやモニターを開くため、Tandem には他のアプリの上に表示する Android の許可が必要です。A でその画面を開き、Tandem をオンにしてください。Shizuku でも許可できます。</string>
     <string name="monitor_preset_value">左下ボタンを2回押す</string>
     <string name="monitor_preset_help">Retroid は左下のボタンを2回押すと、自前のオーバーレイが開きます。Tandem モニターも同じ押し方にしましょう。1回押しはこれまでどおりに働きます。</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>

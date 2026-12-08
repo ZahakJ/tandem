@@ -154,6 +154,10 @@ object MonitorLink {
     /** Whether Tandem may draw over apps now (the monitor is an overlay window). */
     fun canShow(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
 
+    /** Android's "Display over other apps" screen for Tandem, where drawing over apps is allowed by hand. */
+    fun overlaySettings(ctx: Context): Intent =
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     /**
      * Allows drawing over apps through Shizuku (the shell may set the app op); true once it's allowed. Blocking: call
      * off the main thread.
