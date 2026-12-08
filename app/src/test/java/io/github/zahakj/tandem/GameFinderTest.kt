@@ -274,7 +274,8 @@ class GameFinderTest {
         assertEquals("Splatoon Raiders", raiders.stem)
         assertEquals("switch/Splatoon Raiders", raiders.key)
         assertNull(raiders.group)
-        assertEquals("Party", games.single { it.file.name == "Loose Dump" }.group)
+        // A folder left with one game is that game, so "Party" isn't shown as a folder.
+        assertNull(games.single { it.file.name == "Loose Dump" }.group)
         // Nothing inside the folder is a game or a folder of games.
         assertTrue(games.none { it.group == "Splatoon Raiders" || it.group == "base" || it.group == "updates" })
         assertFalse(games.single { it.file.name == "B.nsp" }.unpacked)
@@ -312,6 +313,56 @@ class GameFinderTest {
         assertEquals("04001234ABCD0000", comet.titleId)
         assertNull(comet.group)
         assertFalse(comet.unpacked)
+    }
+
+    @Test fun updatesAndAddOnsAreNoGames() {
+        for (name in listOf(
+            "Moss Valley [0100AAAA00000800][v1310720][UPD1.41][US].nsp", "Moss Valley [DLC Extra Pack] [0100AAAA00001001][v0].nsp",
+            "Lantern Road [UPD] [v1.4.1].nsp", "Tide.Pool.0100BBBB11110800.v917504[UPD].US.nsp",
+            "Tide Pool [0100BBBB11110800][v1048576][US].nsp", "Sky Relay [0400AA0011221000][v0].nsp",
+        )) assertTrue(name, NupFiles.isAddOn(name))
+        for (name in listOf(
+            "Moss Valley [0100AAAA00000000][v0][US].nsp", "Tide Pool [0100BBBB11110000][v0].nsp",
+            "Lantern Road [0100FFFF55550000][v0].nsp", "Puddle Patrol Deluxe Edition.xci",
+            "Sky Relay [0400AA0011220000].nsp", "Update Now.nsp",
+        )) assertFalse(name, NupFiles.isAddOn(name))
+    }
+
+    @Test fun aSwitchGamesFolderIsTheGameNotAFolder() {
+        // One folder per game, as dump tools and Switch Library Manager leave them: the game, its update and its add-on.
+        file("ROMs/switch/Moss Valley/Moss Valley [0100AAAA00000000][v0][US].nsp")
+        file("ROMs/switch/Moss Valley/Moss Valley [0100AAAA00000800][v1310720][UPD1.41][US].nsp")
+        file("ROMs/switch/Moss Valley/Moss Valley [DLC Extra Pack] [0100AAAA00001001][v0].nsp")
+        file("ROMs/switch/Puddle Patrol/Puddle Patrol Deluxe.xci")
+        // Only add-ons in a folder of their own: no game, so no folder either.
+        file("ROMs/switch/Comet Racers/dlcs/Comet Racers [Pack 1][0100CCCC22227001][v0].nsp")
+        file("ROMs/switch/Comet Racers/dlcs/Comet Racers [Pack 2][0100CCCC22227002][v0].nsp")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch")
+        assertEquals(
+            listOf("switch/Moss Valley/Moss Valley [0100AAAA00000000][v0][US].nsp", "switch/Puddle Patrol/Puddle Patrol Deluxe.xci"),
+            games.map { it.file.relativeTo(File(tmp.root, "ROMs")).path }.sorted(),
+        )
+        assertTrue(games.all { it.group == null })
+        assertEquals("Moss Valley", games.first { it.fileTitle.startsWith("Moss") }.fileTitle)
+    }
+
+    @Test fun aSwitchFolderOfSeveralGamesStaysAFolder() {
+        file("ROMs/switch/Party/A [0100AAAA00000000][v0].nsp"); file("ROMs/switch/Party/A [0100AAAA00000800][v1].nsp")
+        file("ROMs/switch/Party/B [0100BBBB00000000][v0].nsp")
+        file("ROMs/switch/Solo/C [0100CCCC00000000][v0].nsp"); file("ROMs/switch/Solo/Updates/C [0100CCCC00000800][v1].nsp")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch").associateBy { it.stem }
+        assertEquals("Party", games.getValue("A [0100AAAA00000000][v0]").group)
+        assertEquals("Party", games.getValue("B [0100BBBB00000000][v0]").group)
+        assertNull(games.getValue("C [0100CCCC00000000][v0]").group)
+        assertEquals(3, games.size)
+    }
+
+    @Test fun otherSystemsKeepTheirFoldersAndFiles() {
+        file("ROMs/n3ds/Puddle Patrol 3D/Puddle Patrol 3D.3ds")
+        file("ROMs/n3ds/Puddle Patrol 3D/Puddle Patrol 3D [UPD].3ds")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("n3ds")
+        assertEquals(2, games.size)
+        assertTrue(games.all { it.group == "Puddle Patrol 3D" })
     }
 
     @Test fun aPeanutsPackageIsFoundInAMixedFolder() {

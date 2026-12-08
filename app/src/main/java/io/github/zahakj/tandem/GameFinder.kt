@@ -240,7 +240,8 @@ class GameFinder(
     fun walk(dir: File, platform: Platform, group: String?, depth: Int, tag: File?, exclude: Set<File> = emptySet()): List<Game> {
         val found = mutableListOf<Game>()
         val listing = list(dir)
-        val files = listing.files.filter { !it.startsWith(".") && platform.matches(it) && File(dir, it) !in exclude }
+        // A Switch game's updates and add-ons sit beside it as dumps of their own: they are not games.
+        val files = listing.files.filter { !it.startsWith(".") && platform.matches(it) && File(dir, it) !in exclude && !(platform.id == UNPACKED && NupFiles.isAddOn(it)) }
         // A multi-disc game is one game: its playlist, or failing that its first disc (Discs.kt). The discs a
         // playlist lists in a subfolder are skipped there.
         val sorted = Discs.sort(dir, files, readPlaylist, ::cleanTitle)
@@ -257,7 +258,7 @@ class GameFinder(
         val switch = platform.id == UNPACKED
         if (switch) for (name in listing.files) if (looseNup(dir, name)) found += nupGame(dir, name, platform, group, tag)
         for (name in listing.dirs) {
-            if (name.startsWith(".") || (switch && NupFiles.workId(name) != null)) continue
+            if (name.startsWith(".") || (switch && (NupFiles.workId(name) != null || notGames(name)))) continue
             val f = File(dir, name)
             if (f.extension.isNotEmpty() && f.extension.lowercase() in platform.extensions) {
                 // A folder named like a game file is one game (PS3 "Game.ps3" folders, for example).
@@ -269,7 +270,9 @@ class GameFinder(
                 // A game Peanuts keeps as a package sits in a folder of its name: listed with this folder's games.
                 if (switch) packed(f, platform, group, tag)?.let { found += it }
                 // Emulators keep their own data next to the games (Azahar's nand/sdmc, for example); skip it.
-                found += walk(f, platform, group ?: name, depth + 1, tag, hidden)
+                val inside = walk(f, platform, group ?: name, depth + 1, tag, hidden)
+                // A Switch game's folder holds its updates and add-ons too, hidden above: a folder left with one game is that game.
+                found += if (platform.id == UNPACKED && inside.size == 1) listOf(inside.single().copy(group = group)) else inside
             }
         }
         return found
