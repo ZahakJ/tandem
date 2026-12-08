@@ -44,6 +44,7 @@ object Handbook {
     /** The folder of the handbook for Tandem's [locale]: "ar", "zh-CN", or "en" for English and languages without one. */
     fun langFor(locale: java.util.Locale): String = when {
         locale.language == "zh" -> "zh-CN"
+        locale.language == "pt" -> "pt-BR"
         else -> locale.language
     }
 
