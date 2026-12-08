@@ -22,7 +22,9 @@ For one game, Tandem decides like this:
 2. Otherwise, **a game Peanuts Native has built plays there**. If both Peanuts apps have built it, it plays in the official Peanuts Native, the one kept up to date; a game only Peanuts Native+ has built plays there.
 3. Otherwise the system's emulator (Eden Duo, then Eden; **Settings › Library & art › Systems and emulators** changes the system's). A game Peanuts hasn't built never goes there unless you pick it.
 
-**Switch 2 games** (title ID starting `04`, from Peanuts' library, a Peanuts package, or a `[04…]` in the file name) play only in Peanuts Native+, which is their default; the emulator list says so.
+**Switch 2 games** (title ID starting `04`, from Peanuts' library, a Peanuts package, or a `[04…]` in the file name) in the `switch` folder play only in Peanuts Native+, which is their default; the emulator list says so.
+
+**The `switch2` folder** is a system of its own, apart from the Switch. Its games play in [Banana Native](https://git.eden-emu.dev/moceure/BananaNative/releases), which opens a game at once when it has prepared it and otherwise opens its own screen to prepare it. Peanuts Native+ is listed beside it while installed, and is the default for a game it has built. The folder takes `.nup` packages and unpacked dumps (`switch2/Some Game/base/exefs/main`), not `.nsp` or `.xci`.
 
 **Updates and add-ons are no games.** A Switch game's update and DLC are dumps of their own, usually in the game's folder. Tandem leaves them out: a file whose name carries an update or DLC tag (`[UPD]`, `[UPD1.41]`, `[DLC …]`) or a title ID that isn't a base game's (an update's ends `800`, an add-on's `1xxx`), and any folder named for updates or DLC (`updates/`, `dlcs/`). A file whose name says neither is a game. A game's folder left with one game isn't shown as a folder: the game is listed directly, and a folder with several games stays a folder. A folder holding only updates or DLC shows nothing, as there is no game to play.
 
@@ -41,6 +43,7 @@ To go back to the automatic choice after picking an emulator, press <kbd>A</kbd>
 | Eden | `dev.eden.eden_emulator` |
 | Peanuts Native | `dev.nxnative.android.peanuts` |
 | Peanuts Native+ | `dev.nxnative.android.peanuts.plus` |
+| Banana Native | `dev.bananative.android` |
 
 </details>
 

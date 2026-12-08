@@ -96,7 +96,9 @@ class Igdb(private val clientId: String, private val secret: String) {
     /** The IGDB platforms to search [game] on: a Switch 2 game's own first, then its system's. */
     fun platformsFor(game: io.github.zahakj.tandem.Game): List<Int> =
         listOfNotNull(
-            platformNamed("Nintendo Switch 2").takeIf { io.github.zahakj.tandem.NupFiles.isSwitch2(game) },
+            platformNamed("Nintendo Switch 2").takeIf {
+                game.platform.id == io.github.zahakj.tandem.GameFinder.SWITCH2 || io.github.zahakj.tandem.NupFiles.isSwitch2(game)
+            },
             ScrapeSystems.igdb(game.systemIds),
         ).distinct()
 

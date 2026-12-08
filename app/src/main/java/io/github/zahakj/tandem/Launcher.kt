@@ -107,7 +107,7 @@ object Launcher {
             return Plan(game, game.platform.allPlayers.first(), null, null, bottom)
         }
         // Peanuts' library not read yet (Tandem only just started): read it before deciding where a Switch game plays.
-        if (game.platform.id == "switch" && PeanutsNative.libraries.isEmpty() && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+        if (game.platform.id in GameFinder.NATIVE && PeanutsNative.libraries.isEmpty() && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
             PeanutsNative.refreshNow()
         }
         val chosen = game.platform.playerFor(game)

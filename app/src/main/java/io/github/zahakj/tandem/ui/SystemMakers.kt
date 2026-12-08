@@ -12,7 +12,7 @@ object SystemMakers {
 
     private val byId: Map<String, String> = buildMap {
         fun make(maker: String, vararg ids: String) = ids.forEach { put(it, maker) }
-        make("Nintendo", "switch", "wiiu", "wii", "gc", "n64", "snes", "nes", "fds", "n3ds", "nds", "gba", "gbc", "gb", "virtualboy", "pokemini", "gameandwatch")
+        make("Nintendo", "switch", "switch2", "wiiu", "wii", "gc", "n64", "snes", "nes", "fds", "n3ds", "nds", "gba", "gbc", "gb", "virtualboy", "pokemini", "gameandwatch")
         make("Sony", "psx", "ps2", "ps3", "ps4", "psp", "psvita")
         make("Sega", "genesis", "mastersystem", "gamegear", "sg1000", "sega32x", "segacd", "saturn", "dreamcast", "naomi", "stv", "model3")
         make("Microsoft", "xbox", "xbox360", "msx")

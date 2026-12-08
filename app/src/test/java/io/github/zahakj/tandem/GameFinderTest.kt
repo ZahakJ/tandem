@@ -388,6 +388,47 @@ class GameFinderTest {
         assertFalse(NupFiles.switch2(games.getValue("LANTERN ROAD").titleId))
     }
 
+    // --- Switch and Switch 2 ----------------------------------------------------------------------------------------
+
+    private fun relative(games: List<Game>?) = games.orEmpty().map { it.file.relativeTo(File(tmp.root, "ROMs")).path }.sorted()
+
+    @Test fun aSwitch2FolderIsItsOwnSystem() {
+        // Banana Native's layout: packages beside their <title ID>-work folders, which are no games.
+        file("ROMs/switch2/Sky Relay.nup"); file("ROMs/switch2/0400AA0011220000-work/ondevice/job.json")
+        file("ROMs/switch2/Party/Comet Rally.nup")
+        file("ROMs/switch2/Dumps/Kite Raiders/base/exefs/main")
+        file("ROMs/switch/B.nsp")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games
+        assertEquals(listOf("switch2/Dumps/Kite Raiders", "switch2/Party/Comet Rally.nup", "switch2/Sky Relay.nup"), relative(games["switch2"]))
+        assertEquals(listOf("switch/B.nsp"), relative(games["switch"]))
+        val star = games.getValue("switch2").single { it.stem == "Sky Relay" }
+        assertEquals("switch2/Sky Relay.nup", star.key)
+        assertEquals("Sky Relay", star.fileTitle)
+        assertTrue(star.nup)
+        assertTrue(games.getValue("switch2").single { it.stem == "Kite Raiders" }.unpacked)
+    }
+
+    @Test fun aSwitch2FolderIsPickedDirectly() {
+        file("Games/switch2/Sky Relay.nup")
+        val root = File(tmp.root, "Games/switch2")
+        val games = finder.find(root, root, main = false).games
+        assertEquals(listOf("Sky Relay.nup"), games.getValue("switch2").map { it.file.name })
+        assertNull(games["switch"])
+    }
+
+    @Test fun theFolderDecidesBetweenSwitchAndSwitch2() {
+        // As with every system that shares kinds of file (.iso, .chd), the folder says which system a game is.
+        file("ROMs/switch/Comet Racers/Comet Racers.nup"); file("ROMs/switch/Comet Racers/04001234ABCD0000-work/x")
+        file("ROMs/switch2/Moss Valley/Moss Valley.nup"); file("ROMs/switch2/Moss Valley/0100AAAA00000000-work/x")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games
+        assertEquals(listOf("switch/Comet Racers/Comet Racers.nup"), relative(games["switch"]))
+        assertEquals(listOf("switch2/Moss Valley/Moss Valley.nup"), relative(games["switch2"]))
+    }
+
+    @Test fun looseSwitchFilesStayTheSwitchsWithSwitch2Known() {
+        for (e in listOf("nsp", "xci")) assertEquals(e, "switch", SystemNames.looseExtensions(platforms.filter { it.source == null })[e]?.id)
+    }
+
     @Test fun aPackageIsTheTwinOfADumpInAnotherRoot() {
         val sw = platforms.single { it.id == "switch" }
         val dump = Game(sw, File("/a/switch/Moss Valley.nsp"), "Moss Valley", null)

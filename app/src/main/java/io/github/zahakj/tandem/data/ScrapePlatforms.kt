@@ -17,9 +17,9 @@ object ScrapeSystems {
             ids.forEach { put(it, Sys(libretro, ss, lb, igdb, wd)) }
         // Nintendo
         add("switch", ss = 225, lb = "Nintendo Switch", igdb = 130, wd = "Q19610114")
-        // Switch 2 games live in the Switch system (Peanuts plays both); Game.systemIds puts "switch2" first for them.
-        // IGDB's id for the platform is looked up by name (Igdb.platformNamed), ScreenScraper's falls back to Switch's.
-        add("switch2", lb = "Nintendo Switch 2")
+        // A Switch 2 game is in the switch2 system, or in Switch's with a 04 title ID (Game.systemIds puts "switch2" first).
+        // ScreenScraper and IGDB fall back to Switch's ids; IGDB's own is looked up by name (Igdb.platformNamed).
+        add("switch2", lb = "Nintendo Switch 2", wd = "Q122761124")
         add("n3ds", "3ds", libretro = "Nintendo - Nintendo 3DS", ss = 17, lb = "Nintendo 3DS", igdb = 37, wd = "Q203597")
         add("nds", libretro = "Nintendo - Nintendo DS", ss = 15, lb = "Nintendo DS", igdb = 20, wd = "Q170323")
         add("wiiu", ss = 18, lb = "Nintendo Wii U", igdb = 41, wd = "Q56942")

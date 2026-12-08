@@ -97,6 +97,7 @@ enum class CartKind(val aspect: Float, val body: Long, val label: FloatArray) {
 
         fun of(platformId: String): CartKind = when (platformId) {
             "switch" -> SwitchCard
+            "switch2" -> Switch2Card
             "nds" -> DsCard
             "n3ds" -> ThreeDsCard
             "gb", "pokemini", "megaduck", "supervision" -> GameBoy

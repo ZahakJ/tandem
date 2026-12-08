@@ -93,7 +93,7 @@ data class Platform(
         val both = if (disc.isEmpty()) byFile else all.filter { it in byFile || it in disc }
         // Switch: a Switch 2 game (04…) plays in Peanuts Native+ alone; one kept unpacked or only as a Peanuts package
         // only in Peanuts, the app it belongs to first; any other lists Peanuts beside the emulators.
-        if (id == "switch" || game.unpacked || game.nup) {
+        if (id == "switch") {
             val peanutsOnly = game.unpacked || game.nup
             val ps = PlayerChoices.forSwitch(if (peanutsOnly) all else both, NupFiles.isSwitch2(game), peanutsOnly, PeanutsNative.appFor(game))
             return if (peanutsOnly) ps else AppLibraries.playersFor(game, ps)
