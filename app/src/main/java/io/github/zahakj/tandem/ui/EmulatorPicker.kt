@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.LaunchSpec
+import io.github.zahakj.tandem.NupFiles
 import io.github.zahakj.tandem.PeanutsNative
 import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.PlayerChoices.Does
@@ -68,7 +69,7 @@ object EmulatorPicker {
 
     /** What [o] does, in words. */
     fun describe(o: PlayerChoices.Option, g: Game): String = Tx.s(when (o.does) {
-        Does.Native -> R.string.menus_emu_does_native
+        Does.Native -> if (NupFiles.isSwitch2(g)) R.string.menus_emu_does_switch2 else R.string.menus_emu_does_native
         Does.NeedsPrepare -> R.string.menus_emu_does_prepare
         Does.Resume -> R.string.menus_emu_does_resume
         Does.OwnMenu -> R.string.menus_emu_does_menu
@@ -116,7 +117,7 @@ fun EmulatorPickerOverlay() {
                         Text(Tx.s(R.string.menus_game_emulator), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(game.title, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            Tx.s(R.string.menus_emu_note_default, game.platform.name),
+                            if (NupFiles.isSwitch2(game)) Tx.s(R.string.menus_emu_note_switch2) else Tx.s(R.string.menus_emu_note_default, game.platform.name),
                             style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }

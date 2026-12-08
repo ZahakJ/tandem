@@ -66,7 +66,7 @@ class PackagingTest {
     @Test fun aSquareIconSavedAsASwitchBoxFrontIsNoScan() {
         // Switch 2 games' box2dfront pictures are sometimes their square store icons (scrapes, Cocoon's edits), and a
         // dark icon can pass for the Switch 2 case's black band: neither is a scan, so neither sets the case's shape.
-        for (s in listOf(spec("switch"), Packaging.of(listOf("switch2", "switch"))!!)) {
+        for (s in listOf(spec("switch"), Packaging.of(listOf("switch"), switch2 = true)!!)) {
             assertFalse(Packaging.isScan(1f, s, fromScans = true))
             assertFalse(Packaging.isScan(1f, s, banded = true))
             assertFalse("a hero in the box-front folder", Packaging.isScan(16f / 9f, s, fromScans = true))
@@ -74,7 +74,7 @@ class PackagingTest {
     }
 
     @Test fun aSwitchCaseIsAlwaysItsCoversShape() {
-        val two = Packaging.of(listOf("switch2", "switch"))!!
+        val two = Packaging.of(listOf("switch"), switch2 = true)!!
         val sw = spec("switch")
         // Whatever the picture measured (a square icon, a stale shape, a scan a little off), the case keeps 99 : 161.
         for (s in listOf(sw, two)) for (measured in listOf(null, 1f, 0.7f, 1.5f)) {
@@ -126,7 +126,7 @@ class PackagingTest {
         assertFalse(Packaging.casesFirst("n3ds"))
         assertFalse(Packaging.casesFirst("ps2"))
         val sw = spec("switch")
-        val two = Packaging.of(listOf("switch2", "switch"))!!
+        val two = Packaging.of(listOf("switch"), switch2 = true)!!
         assertTrue(Packaging.isCase(sw) && Packaging.isCase(two))
         assertFalse(Packaging.isCase(spec("wii")))
         for (s in listOf(sw, two)) {
@@ -142,8 +142,8 @@ class PackagingTest {
 
     @Test fun switchAndSwitch2CasesLookApart() {
         val sw = spec("switch")
-        val two = Packaging.of(listOf("switch2", "switch"))!!
-        assertEquals("switch", Packaging.of(listOf("switch"))!!.key)
+        val two = Packaging.of(listOf("switch"), switch2 = true)!!
+        assertEquals("switch", Packaging.of(listOf("switch"), switch2 = false)!!.key)
         assertEquals(sw.coverRatio, two.coverRatio, 0.0001f)
         assertTrue(sw.band != two.band)
         assertTrue(sw.bandInk != two.bandInk)

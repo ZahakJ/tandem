@@ -353,12 +353,13 @@ fun GameEditHost() {
 /**
  * The emulator row: the one [g] plays in and what it does there; A opens the emulator picker (EmulatorPicker.kt),
  * every player that can run it in a list. Null for an Android game. Shared with a game tile's Y card (IconGrid.kt),
- * which passes [quick] to show it only when there is a choice to make.
+ * which passes [quick] to show it only when there is a choice to make or something to say (a Switch 2 game).
  */
 internal fun emulatorAction(g: Game, quick: Boolean = false): MenuAction? {
     if (g.platform.isApps) return null
     val options = EmulatorPicker.options(g)
-    if (quick && options.size < 2) return null
+    val switch2 = io.github.zahakj.tandem.NupFiles.isSwitch2(g)
+    if (quick && options.size < 2 && !switch2) return null
     val current = options.firstOrNull { it.chosen } ?: options.firstOrNull { it.isDefault }
     return MenuAction("emu", Tx.s(R.string.menus_game_emulator), Glyph.Gamepad, Palette.Sky,
         value = current?.name ?: Tx.s(R.string.menus_game_emulator_none),

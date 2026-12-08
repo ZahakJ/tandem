@@ -42,12 +42,14 @@
     <string name="menus_emu_does_menu">Abre o menu do próprio emulador</string>
     <string name="menus_emu_does_native">Roda a versão preparada no Peanuts</string>
     <string name="menus_emu_does_prepare">Antes, precisa de Prepare no Peanuts</string>
+    <string name="menus_emu_does_switch2">O único emulador que roda jogos de Switch 2</string>
     <string name="menus_emu_src_builtin">Embutido</string>
     <string name="menus_emu_src_cocoon">Do Cocoon</string>
     <string name="menus_emu_src_yours">Seu platforms.json</string>
     <string name="menus_emu_default">Padrão</string>
     <string name="menus_emu_chosen">Este jogo</string>
     <string name="menus_emu_note_default">O padrão de %1$s é definido em Sistemas</string>
+    <string name="menus_emu_note_switch2">Jogos de Switch 2 rodam só no Peanuts Native+</string>
     <string name="menus_emu_now">%1$s vai iniciar no %2$s</string>
     <string name="menus_game_screen">Iniciar na</string>
     <string name="menus_game_screen_top">Tela superior</string>

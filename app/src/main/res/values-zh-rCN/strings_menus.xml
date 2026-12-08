@@ -42,12 +42,14 @@
     <string name="menus_emu_does_menu">打开模拟器自己的菜单</string>
     <string name="menus_emu_does_native">运行在 Peanuts 里准备好的版本</string>
     <string name="menus_emu_does_prepare">需先在 Peanuts 里点“Prepare”</string>
+    <string name="menus_emu_does_switch2">Switch 2 游戏只能用它</string>
     <string name="menus_emu_src_builtin">内置</string>
     <string name="menus_emu_src_cocoon">来自 Cocoon</string>
     <string name="menus_emu_src_yours">你的 platforms.json</string>
     <string name="menus_emu_default">默认</string>
     <string name="menus_emu_chosen">本游戏专用</string>
     <string name="menus_emu_note_default">%1$s 的默认模拟器在“平台”里设置</string>
+    <string name="menus_emu_note_switch2">Switch 2 游戏只能在 Peanuts Native+ 里运行</string>
     <string name="menus_emu_now">%1$s 将用 %2$s 启动</string>
     <string name="menus_game_screen">启动屏幕</string>
     <string name="menus_game_screen_top">上屏</string>

@@ -67,7 +67,9 @@ object LaunchBoxDb {
     /** LaunchBox platforms of the systems the user has games for. */
     fun wantedPlatforms(): Set<String> =
         Libraries.all.orEmpty().filter { it.games.isNotEmpty() }.flatMap { lib ->
-            ScrapeSystems.launchBoxAll(lib.games.first().systemIds)
+            // A Switch library with Switch 2 games wants LaunchBox's Switch 2 platform too.
+            (listOf(lib.games.first()) + listOfNotNull(lib.games.firstOrNull { io.github.zahakj.tandem.NupFiles.isSwitch2(it) }))
+                .flatMap { ScrapeSystems.launchBoxAll(it.systemIds) }
         }.toSet()
 
     /** True when the index is missing, or misses one of [platforms]. */

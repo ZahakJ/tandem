@@ -58,14 +58,14 @@ class ScreenArtTest {
 
     @Test fun aSwitch2GameGetsItsOwnCase() {
         val switch = Packaging.of(listOf("switch"))!!
-        val two = Packaging.of(listOf("switch2", "switch"))!!
+        val two = Packaging.of(listOf("switch"), switch2 = true)!!
         assertEquals("switch", switch.key)
         assertEquals("switch2", two.key)
         // The same tall case, its own band.
         assertEquals(switch.coverRatio, two.coverRatio, 0.0001f)
         assert(switch.band != two.band)
-        // A Switch 2 game's ids name its own system first; a Switch game's never do.
-        assertEquals("switch", Packaging.of(listOf("switch", "switch"))!!.key)
+        // Only a Switch game can be a Switch 2 game.
+        assertEquals("n3ds", Packaging.of(listOf("n3ds"), switch2 = true)!!.key)
         assert(ScrapeSystems.portraitBox(listOf("switch")))
         assert(!ScrapeSystems.portraitBox(listOf("snes")))
     }

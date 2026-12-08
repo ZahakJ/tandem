@@ -13,6 +13,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.io.File
 
@@ -23,10 +24,25 @@ class Switch2SystemTest {
             .getValue("platforms").jsonArray.map { it.jsonObject }.single { it.getValue("id").jsonPrimitive.content == "switch2" }
     }
 
-    @Test fun playsInBananaNativeByItsFilePath() {
-        val player = switch2.getValue("players").jsonArray.map { it.jsonObject }.single()
-        assertEquals("dev.bananative.android/dev.bananative.android.Launch", player.getValue("component").jsonPrimitive.content)
-        assertEquals("extra-path:game", player.getValue("game").jsonPrimitive.content)
+    @Test fun playsInBananaNativeByItsFilePathWithPeanutsNativePlusBeside() {
+        val players = switch2.getValue("players").jsonArray.map { it.jsonObject }
+        val banana = players.first()
+        assertEquals("dev.bananative.android/dev.bananative.android.Launch", banana.getValue("component").jsonPrimitive.content)
+        assertEquals("extra-path:game", banana.getValue("game").jsonPrimitive.content)
+        assertEquals(
+            listOf(PeanutsNative.PLUS),
+            players.drop(1).map { it.getValue("component").jsonPrimitive.content.substringBefore('/') },
+        )
+    }
+
+    @Test fun onlyPeanutsNativePlusRowsForTheGamesOwnFileCount() {
+        val path = "/storage/emulated/0/ROMs/switch2/Sky Relay.nup"
+        val row = PeanutsNative.Entry("0400AA0011220000", "Sky Relay", "ready", false)
+        val own = mapOf(path to row)
+        val namesake = mapOf("/storage/emulated/0/ROMs/switch/Sky Relay.nsp" to row)
+        assertEquals(row, PeanutsNative.switch2Row(mapOf(PeanutsNative.PLUS to own), PeanutsNative.PLUS, path, "Sky Relay"))
+        assertNull(PeanutsNative.switch2Row(mapOf(PeanutsNative.PKG to own), PeanutsNative.PKG, path, "Sky Relay"))
+        assertNull(PeanutsNative.switch2Row(mapOf(PeanutsNative.PLUS to namesake), PeanutsNative.PLUS, path, "Sky Relay"))
     }
 
     @Test fun itsArtAlsoGoesBySwitch() {
@@ -41,10 +57,5 @@ class Switch2SystemTest {
         assertNotEquals(SystemColors.of("switch"), SystemColors.of("switch2"))
         assertEquals("Nintendo", SystemMakers.of("switch2"))
         assertEquals("switch2", Packaging.of(listOf("switch2", "switch2", "switch"))!!.key)
-    }
-
-    @Test fun titleKeysMatchArtNamedByTitle() {
-        assertEquals("the legend of kites ocarina of wind", ArtIndex.titleKey("The Legend of Kites: Ocarina of Wind"))
-        assertEquals("fire emblem three houses", ArtIndex.titleKey("Fire Emblem: Three Houses"))
     }
 }

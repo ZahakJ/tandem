@@ -57,13 +57,14 @@ class PeanutsNativeTest {
         assertNull(PeanutsNative.appFor(emptyMap(), path, "Splatoon Raiders"))
     }
 
-    @Test fun aPackageOnlyGameGoesToTheOfficialAppUnlessAnotherListsIt() {
+    @Test fun aPackageOnlyGameGoesToTheAppForItsTitleId() {
         val path = "/storage/emulated/0/ROMs/switch/Comet Racers/Comet Racers.nup"
-        // No row for it: the official app.
+        // No row for it: a Switch 2 game goes to Peanuts Native+, any other to the official app.
+        assertEquals(PeanutsNative.PLUS, PeanutsNative.appFor(emptyMap(), path, "Comet Racers", "04001234ABCD0000"))
         assertEquals(PeanutsNative.PKG, PeanutsNative.appFor(emptyMap(), path, "Comet Racers", "0100EEEE44440000"))
-        // Listed by Peanuts Native+ alone: that one.
-        val row = mapOf(path to PeanutsNative.Entry("0100EEEE44440000", "Comet Racers", "ready", false))
-        assertEquals(PeanutsNative.PLUS, PeanutsNative.appFor(mapOf(PeanutsNative.PLUS to row), path, "Comet Racers"))
+        // A Switch 2 game listed by the official app still goes to Peanuts Native+.
+        val row = mapOf(path to PeanutsNative.Entry("04001234ABCD0000", "Comet Racers", "ready", false))
+        assertEquals(PeanutsNative.PLUS, PeanutsNative.appFor(mapOf(PeanutsNative.PKG to row), path, "Comet Racers"))
     }
 
     @Test fun readsTheTitleIdFromAPackageHeader() {

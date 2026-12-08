@@ -58,12 +58,14 @@
     <string name="menus_emu_does_menu">Ouvre le menu de l’émulateur</string>
     <string name="menus_emu_does_native">Joue la version préparée dans Peanuts</string>
     <string name="menus_emu_does_prepare">À préparer d’abord dans Peanuts (Prepare)</string>
+    <string name="menus_emu_does_switch2">Le seul qui fait tourner les jeux Switch 2</string>
     <string name="menus_emu_src_builtin">Intégré</string>
     <string name="menus_emu_src_cocoon">Venu de Cocoon</string>
     <string name="menus_emu_src_yours">Ton platforms.json</string>
     <string name="menus_emu_default">Par défaut</string>
     <string name="menus_emu_chosen">Ce jeu</string>
     <string name="menus_emu_note_default">L’émulateur par défaut de %1$s se règle dans Systèmes</string>
+    <string name="menus_emu_note_switch2">Les jeux Switch 2 ne tournent que dans Peanuts Native+</string>
     <string name="menus_emu_now">%1$s se lancera dans %2$s</string>
     <!-- Which screen the game opens on. -->
     <string name="menus_game_screen">Démarrer sur</string>

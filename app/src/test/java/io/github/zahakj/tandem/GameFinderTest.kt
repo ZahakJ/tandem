@@ -384,6 +384,8 @@ class GameFinderTest {
         val games = own.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch").associateBy { it.stem }
         assertEquals("0400AA0011220000", games.getValue("Sky Relay").titleId)
         assertEquals("0100FFFF55550000", games.getValue("LANTERN ROAD").titleId)
+        assertTrue(NupFiles.switch2(games.getValue("Sky Relay").titleId))
+        assertFalse(NupFiles.switch2(games.getValue("LANTERN ROAD").titleId))
     }
 
     // --- Switch and Switch 2 ----------------------------------------------------------------------------------------

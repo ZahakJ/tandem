@@ -43,12 +43,14 @@
     <string name="menus_emu_does_menu">エミュレーターのメニューを開く</string>
     <string name="menus_emu_does_native">Peanutsで準備した版で遊ぶ</string>
     <string name="menus_emu_does_prepare">先にPeanutsで「Prepare」が必要</string>
+    <string name="menus_emu_does_switch2">Switch 2のゲームはこれだけ</string>
     <string name="menus_emu_src_builtin">内蔵</string>
     <string name="menus_emu_src_cocoon">Cocoonから</string>
     <string name="menus_emu_src_yours">あなたのplatforms.json</string>
     <string name="menus_emu_default">標準</string>
     <string name="menus_emu_chosen">このゲーム用</string>
     <string name="menus_emu_note_default">%1$sの標準は「機種」で変えられます</string>
+    <string name="menus_emu_note_switch2">Switch 2のゲームはPeanuts Native+でしか動きません</string>
     <string name="menus_emu_now">%1$sは%2$sで起動します</string>
     <string name="menus_game_screen">起動する画面</string>
     <string name="menus_game_screen_top">上画面</string>

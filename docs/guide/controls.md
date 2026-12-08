@@ -397,7 +397,7 @@ On the icon grid (and inside its folders) <kbd>Y</kbd> doesn't open a long list.
 
 | On | The card |
 | --- | --- |
-| A game | **Play** (or **Resume**, with **Close game** under it while it runs), **Favorite**, **Emulator** (only when it has a choice; <kbd>A</kbd> opens the [emulator picker](library.md#choosing-an-emulator)), **Art** ([the pictures on the screens](library.md#the-pictures-on-the-screens)) and **Edit**. Under them, a reminder: hold <kbd>Y</kbd> to move it |
+| A game | **Play** (or **Resume**, with **Close game** under it while it runs), **Favorite**, **Emulator** (only when it has a choice, or for a Switch 2 game: its name and what it does there; <kbd>A</kbd> opens the [emulator picker](library.md#choosing-an-emulator)), **Art** ([the pictures on the screens](library.md#the-pictures-on-the-screens)) and **Edit**. Under them, a reminder: hold <kbd>Y</kbd> to move it |
 | A system, collection, genre or folder | No card: <kbd>Y</kbd> opens its edit screen at once (the card would only offer Open, which <kbd>A</kbd> does, and Edit) |
 | An app or the running game | **Open** (Play, Resume) and **Edit**; **Close game** too while that game runs |
 | A widget | **Widget options…** and **Edit** |
