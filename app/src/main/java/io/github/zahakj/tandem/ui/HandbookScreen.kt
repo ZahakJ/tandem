@@ -229,9 +229,9 @@ object HandbookUi {
      * found by that id among its page's rows, else a page of the guide about it, else the Settings page's own part.
      */
     fun learn(en: String, pageId: String?, group: String? = null) {
-        val lang = Handbook.langFor(Lang.locale)
         Thread({
-            val page = Handbook.page("settings", lang)
+            // Found on the English page: a translation has the same blocks and rows in the same places.
+            val page = Handbook.page("settings", "en")
             // The row by its id, among its own page's rows (a short page's under its label in Every setting).
             val sub = pageId?.let { SettingsPlan.sub(it) }
             val link = Topics[en] ?: HbLink.Page("settings", page?.settingAnchor(en, pageId?.let { SettingsCategories.titleEn(sub?.parent ?: it) }, sub?.title, group))
@@ -705,8 +705,11 @@ private fun PageView(slug: String, lang: String, active: Boolean) {
     }
     // Jumps: a heading, a setting's row, or (empty) the top; a place to come back to.
     LaunchedEffect(reader) {
-        snapshotFlow { HandbookUi.pending }.collect { anchor ->
-            if (anchor == null) return@collect
+        // Links name headings by their English ids, so a translated page looks them up in the English one.
+        val english = if (page.lang == "en") null else withContext(Dispatchers.IO) { Handbook.page(slug, "en") }
+        snapshotFlow { HandbookUi.pending }.collect { asked ->
+            if (asked == null) return@collect
+            val anchor = english?.let { page.localAnchor(asked, it) } ?: asked
             HandbookUi.pending = null
             HandbookUi.pendingPlace = null
             val at = if (anchor.isEmpty()) 0 else reader.item(anchor)

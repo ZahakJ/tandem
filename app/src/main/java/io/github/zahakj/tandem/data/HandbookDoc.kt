@@ -78,6 +78,16 @@ class HbPage(
 ) {
     val rtl: Boolean get() = lang == "ar"
 
+    /**
+     * [anchor] on this page, a translation of [english]: links and Learn more name headings by their English ids, so
+     * one of those is the heading in the same place here. Any other anchor (this page's own, a row) stays as it is.
+     */
+    fun localAnchor(anchor: String, english: HbPage): String {
+        if (anchor in ids) return anchor
+        val at = english.ids.indexOf(anchor)
+        return if (at < 0) anchor else ids.elementAtOrNull(at) ?: anchor
+    }
+
     /** The heading [id] is under, or null. */
     fun heading(id: String): HbHeading? = headings.firstOrNull { it.id == id }
 }
