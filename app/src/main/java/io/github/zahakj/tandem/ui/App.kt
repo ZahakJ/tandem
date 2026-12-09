@@ -658,6 +658,8 @@ private fun Main(resumes: Int) {
         DeleteGameOverlay()
         // A game's Emulator row (its Y card or Edit) opens the picker over both.
         EmulatorPickerOverlay()
+        // Other app… opens over the picker and over a system's page.
+        OtherAppPickerOverlay()
         ScrapeHost()
         HomeHost()
         // A game's whole story (the Read button, or a tap on a clipped story): over every screen and popup above.

@@ -37,7 +37,6 @@
     <string name="menus_game_emulator">エミュレーター</string>
     <string name="menus_game_emulator_none">未インストール</string>
     <string name="menus_game_emulator_help">このゲームを起動するエミュレーター。Aで動かせるものを全部、それぞれの動作つきで表示します。</string>
-    <string name="menus_game_emulator_get">「機種」で%1$s用のエミュレーターを入手</string>
     <string name="menus_emu_does_start">ゲームを起動</string>
     <string name="menus_emu_does_resume">起動中ならその続きから</string>
     <string name="menus_emu_does_menu">エミュレーターのメニューを開く</string>

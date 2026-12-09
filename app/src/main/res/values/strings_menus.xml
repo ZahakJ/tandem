@@ -54,7 +54,6 @@
     <string name="menus_game_emulator_none">Not installed</string>
     <string name="menus_game_emulator_help">The emulator this game starts in. A lists every one that can run it, and what each does.</string>
     <!-- %1$s is a system's name ("Nintendo Switch"); Systems is a page. -->
-    <string name="menus_game_emulator_get">Get an emulator for %1$s in Systems</string>
     <!-- The emulator picker (A on a game's Emulator row). Under each player's name: what choosing it does. -->
     <string name="menus_emu_does_start">Starts the game</string>
     <!-- A Cocoon profile that goes through a resume helper (Thor Reaper). -->
@@ -81,6 +80,12 @@
     <string name="menus_emu_peanuts_custom">Peanuts Native (custom build)</string>
     <!-- %1$s is a game, %2$s an emulator. -->
     <string name="menus_emu_now">%1$s will start in %2$s</string>
+    <string name="menus_emu_other">Other app…</string>
+    <string name="menus_emu_other_does">A port, or an emulator not on this list</string>
+    <string name="menus_emu_other_title">Play in another app</string>
+    <string name="menus_emu_other_note">It gets the game if it opens files; if not, it just opens</string>
+    <string name="menus_emu_src_other">Other app</string>
+    <string name="menus_emu_does_app">Opens the app, without the game\'s file</string>
     <!-- Which screen the game opens on. -->
     <string name="menus_game_screen">Start on</string>
     <string name="menus_game_screen_top">Top screen</string>

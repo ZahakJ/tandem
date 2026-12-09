@@ -59,10 +59,14 @@ data class Platform(
     val players: List<LaunchSpec>
         get() {
             if (isApps) return allPlayers
-            val installed = allPlayers.filter { it.component == LaunchSpec.ANY_APP || Emulators.isInstalled(it.packageName) }
+            val installed = listed.filter { it.component == LaunchSpec.ANY_APP || Emulators.isInstalled(it.packageName) }
             val preferred = SystemPrefs.config(id).player
             return PlayerChoices.oneEdenDuo(installed).sortedBy { if (it.name == preferred) 0 else 1 }
         }
+
+    /** [allPlayers] and the app the system was set to play in, when it is one of the user's ([OtherApps]). */
+    val listed: List<LaunchSpec>
+        get() = if (isApps) allPlayers else OtherApps.with(allPlayers, SystemPrefs.config(id).player)
 
     /**
      * The emulator for [game]: its own choice if that is installed (and takes this file), else [defaultPlayerFor]. A
@@ -85,8 +89,14 @@ data class Platform(
         return ps.firstOrNull()
     }
 
-    /** The players for [game], out of [all]: the ones that open its file, and for an app's game the apps that have it. */
-    fun playersFor(game: Game, all: List<LaunchSpec> = players): List<LaunchSpec> {
+    /**
+     * The players for [game], out of [all]: the ones that open its file, and for an app's game the apps that have it.
+     * An app the game itself was set to play in ([OtherApps]) comes last.
+     */
+    fun playersFor(game: Game, all: List<LaunchSpec> = players): List<LaunchSpec> =
+        if (isApps) byFile(game, all) else OtherApps.with(byFile(game, all), game.meta.emulator)
+
+    private fun byFile(game: Game, all: List<LaunchSpec>): List<LaunchSpec> {
         val byFile = playersFor(game.file.name, all)
         // A multi-disc game also goes to players that take its discs but not playlists (they get disc 1, Discs.kt).
         val disc = game.discs.firstOrNull()?.let { playersFor(it.name, all) }.orEmpty()
@@ -192,6 +202,7 @@ object Platforms {
         ScanCache.init(ctx)
         AppLibraries.init(ctx)
         Emulators.refresh(ctx)
+        OtherApps.init(ctx)
         // A launch shim is a helper app with no icon of its own that only starts an emulator. Installed packages
         // without a launcher entry are treated as one, and imported players that go through them are skipped.
         val shims = HashMap<String, Boolean>()

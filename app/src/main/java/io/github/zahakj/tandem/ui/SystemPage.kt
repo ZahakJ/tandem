@@ -57,6 +57,7 @@ import io.github.zahakj.tandem.Emulators
 import io.github.zahakj.tandem.GameCompanion
 import io.github.zahakj.tandem.LaunchSpec
 import io.github.zahakj.tandem.Library
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -83,7 +84,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
     // another one the default never moves the card under the highlight.
     val players = p.players
     val default = if (p.isApps) null else players.firstOrNull()
-    val emus = if (p.isApps) emptyList() else io.github.zahakj.tandem.PlayerChoices.oneEdenDuo(p.allPlayers).withIndex().sortedBy { if (it.value in players) 0 else 1 }
+    val emus = if (p.isApps) emptyList() else io.github.zahakj.tandem.PlayerChoices.oneEdenDuo(p.listed).withIndex().sortedBy { if (it.value in players) 0 else 1 }
     val hasSecond = Facts.run { ensure(ctx); hasSecondScreen }
     val mode = GameCompanion.systemMode(p)
     val modes = GameCompanion.choices(DeckGames.suits(p.id, default?.packageName))
@@ -97,6 +98,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
 
     val keys = buildList {
         emus.forEach { add("emu:${it.index}") }
+        if (!p.isApps) add(OTHER_APP)
         add("show")
         if (hasSecond) {
             add("screen:top"); add("screen:bottom")
@@ -145,17 +147,19 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                             key(i) {
                                 EmulatorCard(spec, installed = spec in players, isDefault = spec == default, Modifier.width(cell).focusAs("emu:$i")) {
                                     when {
-                                        spec == default -> Toasts.show(Tx.s(R.string.library_system_already_plays, spec.name, p.shortName))
+                                        spec == default -> Toasts.show(Tx.s(R.string.library_system_already_plays, PlayerChoices.label(spec), p.shortName))
                                         spec in players -> {
                                             SystemPrefs.updateSystem(p.id) { it.copy(player = spec.name) }
                                             Sounds.confirm()
-                                            Toasts.show(Tx.s(R.string.library_system_now_plays, spec.name, p.shortName))
+                                            Toasts.show(Tx.s(R.string.library_system_now_plays, PlayerChoices.label(spec), p.shortName))
                                         }
-                                        else -> if (!Emulators.openStore(ctx, spec)) Toasts.show(Tx.s(R.string.library_system_no_store, spec.name))
+                                        else -> if (!Emulators.openStore(ctx, spec)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
                                     }
                                 }
                             }
                         }
+                        // Any app of the user's as the system's default: a port, or an emulator not listed (OtherAppPicker.kt).
+                        OtherAppCard(Modifier.width(cell).focusAs(OTHER_APP)) { Sounds.toggle(); OtherAppPicker.open(p) }
                     }
                 }
             }
@@ -395,7 +399,7 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, isDefault: Boolea
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f).padding(end = if (isDefault) 18.dp else 0.dp)) {
-                Text(spec.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(PlayerChoices.label(spec), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     when {
                         isDefault -> Tx.s(R.string.library_system_emu_default)
@@ -406,6 +410,23 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, isDefault: Boolea
                     style = MaterialTheme.typography.labelMedium, color = if (installed && !isDefault && !focused) Palette.Muted else color,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
+            }
+        }
+    }
+}
+
+private const val OTHER_APP = "emu:other"
+
+/** The card after the emulators: picks any app of the user's to play the system's games in. */
+@Composable
+private fun OtherAppCard(modifier: Modifier, onClick: () -> Unit) {
+    ChoiceCard(Palette.Sky, false, modifier.height(84.dp), onClick) { _ ->
+        Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlyphChip(Glyph.Plus, Palette.Sky, size = 44.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(Tx.s(R.string.menus_emu_other), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(Tx.s(R.string.menus_emu_other_does), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

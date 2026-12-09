@@ -36,7 +36,6 @@
     <string name="menus_game_emulator">Emulador</string>
     <string name="menus_game_emulator_none">Não instalado</string>
     <string name="menus_game_emulator_help">O emulador em que este jogo inicia. O A lista todos os que podem rodá-lo e o que cada um faz.</string>
-    <string name="menus_game_emulator_get">Obtenha um emulador para %1$s em Sistemas</string>
     <string name="menus_emu_does_start">Inicia o jogo</string>
     <string name="menus_emu_does_resume">Retoma um jogo em execução</string>
     <string name="menus_emu_does_menu">Abre o menu do próprio emulador</string>
@@ -52,6 +51,12 @@
     <string name="menus_emu_note_switch2">Jogos de Switch 2 rodam só numa versão personalizada do Peanuts Native</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native (versão personalizada)</string>
     <string name="menus_emu_now">%1$s vai iniciar no %2$s</string>
+    <string name="menus_emu_other">Outro app…</string>
+    <string name="menus_emu_other_does">Um port, ou um emulador que não está nesta lista</string>
+    <string name="menus_emu_other_title">Jogar em outro app</string>
+    <string name="menus_emu_other_note">Recebe o jogo se abrir arquivos; se não, só abre</string>
+    <string name="menus_emu_src_other">Outro app</string>
+    <string name="menus_emu_does_app">Abre o app, sem o arquivo do jogo</string>
     <string name="menus_game_screen">Iniciar na</string>
     <string name="menus_game_screen_top">Tela superior</string>
     <string name="menus_game_screen_bottom">Tela inferior</string>

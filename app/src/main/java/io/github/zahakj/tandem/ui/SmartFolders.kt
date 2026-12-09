@@ -102,9 +102,10 @@ object SmartFolders {
     fun systemName(id: String, short: Boolean = false): String =
         Libraries.byId(id)?.platform?.let { if (short) it.shortName else it.name } ?: id
 
-    /** An emulator app's name from platforms.json ("RetroArch", not one of its cores), else its package. */
+    /** An emulator app's name from platforms.json ("RetroArch", not one of its cores), else the app's own (one picked as Other app…). */
     fun emulatorName(pkg: String): String =
-        Libraries.all.orEmpty().firstNotNullOfOrNull { lib -> lib.platform.allPlayers.firstOrNull { it.packageName == pkg }?.let { p -> appName(PlayerChoices.label(p)) } } ?: pkg
+        Libraries.all.orEmpty().firstNotNullOfOrNull { lib -> lib.platform.allPlayers.firstOrNull { it.packageName == pkg }?.let { p -> appName(PlayerChoices.label(p)) } }
+            ?: io.github.zahakj.tandem.OtherApps.label(pkg)
 
     /** "RetroArch · mGBA" -> "RetroArch". */
     fun appName(playerName: String): String = playerName.substringBefore(" · ").trim()

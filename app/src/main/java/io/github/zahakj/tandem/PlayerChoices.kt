@@ -18,6 +18,8 @@ object PlayerChoices {
         Resume,
         /** Is handed no game: opens the emulator on its own menu. */
         OwnMenu,
+        /** An app the user picked that opens no files (a port): opens from its icon, with its own data. */
+        OwnApp,
         /** Peanuts Native, for a game it has built: plays it natively. */
         Native,
         /** Peanuts Native, for a Switch game it may not have prepared (or Tandem can't tell). */
@@ -26,8 +28,8 @@ object PlayerChoices {
         CocoonOnly,
     }
 
-    /** Where a player came from. */
-    enum class Source { BuiltIn, Cocoon, Yours }
+    /** Where a player came from: [Other] is an app the user picked from their apps ([OtherApps]). */
+    enum class Source { BuiltIn, Cocoon, Yours, Other }
 
     data class Option(
         val spec: LaunchSpec,
@@ -57,9 +59,15 @@ object PlayerChoices {
      */
     const val CUSTOM_PEANUTS = "Peanuts Native+" // tx-ok: an id, never shown
 
-    /** [spec]'s name as people see it: the custom Peanuts Native build goes by a generic name, others by their own. */
-    fun label(spec: LaunchSpec): String =
-        if (spec.packageName == PeanutsNative.PLUS && spec.name.trim() == CUSTOM_PEANUTS) customPeanuts() else spec.name
+    /**
+     * [spec]'s name as people see it: the custom Peanuts Native build goes by a generic name, an app the user picked
+     * by the app's own, others by their own.
+     */
+    fun label(spec: LaunchSpec): String = when {
+        OtherApps.isOther(spec) -> OtherApps.label(spec.packageName)
+        spec.packageName == PeanutsNative.PLUS && spec.name.trim() == CUSTOM_PEANUTS -> customPeanuts()
+        else -> spec.name
+    }
 
     private fun customPeanuts(): String =
         if (Tx.ready) Tx.s(R.string.menus_emu_peanuts_custom) else "Peanuts Native (custom build)" // tx-ok: no resources (tests)
@@ -72,6 +80,7 @@ object PlayerChoices {
     }
 
     fun source(spec: LaunchSpec): Source = when {
+        OtherApps.isOther(spec) -> Source.Other
         spec.origin == CocoonPlatforms.ORIGIN -> Source.Cocoon
         spec.origin == YOURS -> Source.Yours
         else -> Source.BuiltIn
@@ -87,8 +96,12 @@ object PlayerChoices {
     /** Whether [spec] goes through Cocoon's own launcher (its package is Cocoon's). */
     fun throughCocoon(spec: LaunchSpec): Boolean = spec.packageName.contains("cocoon", ignoreCase = true)
 
-    /** What [spec] does; [plays] says whether Peanuts Native (when [spec] is one of it) plays the game as it is. */
+    /**
+     * What [spec] does. [plays] says whether Peanuts Native (when [spec] is one of it) plays the game as it is, and
+     * whether an app the user picked opens the game's file (else it opens on its own, like a port).
+     */
     fun does(spec: LaunchSpec, plays: Boolean = false): Does {
+        if (OtherApps.isOther(spec)) return if (plays) Does.Start else Does.OwnApp
         if (PeanutsNative.isPeanuts(spec.packageName)) return if (plays) Does.Native else Does.NeedsPrepare
         if (throughCocoon(spec)) return Does.CocoonOnly
         val activity = spec.component.substringAfter('/', "")
