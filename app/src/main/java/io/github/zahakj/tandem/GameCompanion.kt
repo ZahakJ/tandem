@@ -87,8 +87,14 @@ object GameCompanion {
      * emulator does use the second screen picks "Leave to emulator" in the system's options (or a game's).
      */
     private val dualSystems = setOf("n3ds", "nds")
-    // Peanuts Native (nxnative) runs the game's companion on the second screen itself.
-    private val dualApps = listOf("azahar", "citra", "lime3ds", "borked3ds", "mandarine", "melonds", "drastic", "nxnative")
+    /*
+     * Peanuts Native (nxnative) runs the game's companion on the second screen itself. Cemu Plus draws the GamePad
+     * there; GBA DS, PPSSPP Duo and RetroDS draw maps, menus or controls of their own.
+     */
+    private val dualApps = listOf(
+        "azahar", "citra", "lime3ds", "borked3ds", "mandarine", "melonds", "drastic", "nxnative",
+        "cemuplus", "gbads", "ppssppduo", "retrods",
+    )
 
     fun usesBothScreens(platformId: String, pkg: String?): Boolean =
         platformId in dualSystems || pkg?.lowercase()?.let { p -> dualApps.any { it in p } } == true
