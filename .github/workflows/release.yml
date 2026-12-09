@@ -1,79 +1,67 @@
-# Builds a signed release APK when a version tag is pushed, and attaches it to
-# the GitHub Release for that tag (creating the release if it doesn't exist).
+# Builds, signs and publishes a release when a version tag is pushed. The run's
+# summary and a build provenance attestation record what was published.
 #
 #   git tag v0.3.0 && git push origin v0.3.0
 #
-# The tag must match versionName in app/build.gradle.kts (v0.3.0 <-> "0.3.0"),
-# so a release can't go out with the wrong version inside it.
+# The tag must match versionName in app/build.gradle.kts (v0.3.0 <-> "0.3.0").
 #
-# Signing needs four repository secrets; docs/RELEASING.md explains how to
-# create them:
+# Signing needs four repository secrets (docs/RELEASING.md):
+# TANDEM_KEYSTORE_BASE64, TANDEM_KEYSTORE_PASSWORD, TANDEM_KEY_ALIAS and
+# TANDEM_KEY_PASSWORD.
 #
-#   TANDEM_KEYSTORE_BASE64    the release keystore (.jks), base64-encoded
-#   TANDEM_KEYSTORE_PASSWORD  the keystore's password
-#   TANDEM_KEY_ALIAS          the key's alias inside the keystore
-#   TANDEM_KEY_PASSWORD       the key's password
+# Discord's SDK is proprietary and never in the repository. The build fetches it
+# from a private repository, with the secret DISCORD_SDK_TOKEN (read-only access
+# to that one repository) and the variables DISCORD_SDK_REPO and DISCORD_APP_ID,
+# which belong to whoever owns the repository. The file and its SHA-256 are in
+# .github/discord-sdk.env, so changing the SDK is a commit. A fork without the
+# SDK sets the variable NO_DISCORD to "true" and builds without it; the
+# repository it was forked from can't.
 #
-# The APK is built unsigned by Gradle and signed here with apksigner, so the
-# signing setup lives in one place and the Gradle build never sees a secret.
+# Actions are pinned to a commit, because a tag can be moved to other code.
 name: release
 
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Existing tag to (re)build, e.g. v0.3.0"
-        required: true
 
 permissions:
-  contents: write # create the release and upload the APK
+  contents: read
 
 concurrency:
-  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  group: release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
+    # Runs the build scripts and their dependencies, so it gets no write access and no signing key. The
+    # SDK's read token is only in the step that downloads it, before any build script runs.
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      # Only a fork can leave Discord out: a variable is changed without a commit, so it can't be allowed to
+      # take the SDK out of the original repository's releases unseen.
+      NO_DISCORD: ${{ github.event.repository.fork && vars.NO_DISCORD == 'true' && 'true' || 'false' }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - name: Check the tag matches the app version
+        id: version
         run: |
           version=$(sed -n 's/^ *versionName *= *"\(.*\)"/\1/p' app/build.gradle.kts)
-          if [ "v${version}" != "${TAG}" ]; then
-            echo "::error::Tag ${TAG} doesn't match versionName \"${version}\" in app/build.gradle.kts"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} doesn't match versionName \"${version}\" in app/build.gradle.kts"
             exit 1
           fi
-          echo "VERSION=${version}" >> "$GITHUB_ENV"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-      - name: Check the signing secrets are set
-        env:
-          KEYSTORE: ${{ secrets.TANDEM_KEYSTORE_BASE64 }}
-          STORE_PASS: ${{ secrets.TANDEM_KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.TANDEM_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.TANDEM_KEY_PASSWORD }}
-        run: |
-          missing=""
-          [ -n "$KEYSTORE" ] || missing="$missing TANDEM_KEYSTORE_BASE64"
-          [ -n "$STORE_PASS" ] || missing="$missing TANDEM_KEYSTORE_PASSWORD"
-          [ -n "$ALIAS" ] || missing="$missing TANDEM_KEY_ALIAS"
-          [ -n "$KEY_PASS" ] || missing="$missing TANDEM_KEY_PASSWORD"
-          if [ -n "$missing" ]; then
-            echo "::error::Missing repository secrets:${missing}. See docs/RELEASING.md."
-            exit 1
-          fi
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
 
-      - uses: gradle/actions/wrapper-validation@v6
-
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "17"
@@ -82,60 +70,183 @@ jobs:
       - name: Install cwebp
         run: sudo apt-get update -q && sudo apt-get install -y -q webp
 
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
-          # The NDK builds the controller passthrough helper (app/src/padlink).
-          packages: "platforms;android-34 build-tools;34.0.0 ndk;27.2.12479018"
+          packages: "platforms;android-34 build-tools;34.0.0"
 
-      # Release builds read the cache but never write it.
-      - uses: gradle/actions/setup-gradle@v6
+      # The build takes the newest NDK and CMake in the SDK (app/build.gradle.kts, newestInSdk), and the
+      # runner ships newer ones that change with its image. Removing them leaves exactly these two: the NDK
+      # builds the controller passthrough helper (app/src/padlink), CMake the Discord bridge.
+      - name: Install one NDK and one CMake
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          sudo rm -rf "$sdk/ndk" "$sdk/cmake"
+          sdkmanager "ndk;29.0.14206865" "cmake;3.22.1" > /dev/null
+
+      - name: Fetch Discord's SDK
+        if: env.NO_DISCORD != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
+          SDK_REPO: ${{ vars.DISCORD_SDK_REPO }}
+          APP_ID: ${{ vars.DISCORD_APP_ID }}
+        run: |
+          fail() { echo "::error::$1 See docs/RELEASING.md."; exit 1; }
+          # Read as text, never run as a script.
+          setting() { grep -m1 "^$1=" .github/discord-sdk.env | cut -d= -f2-; }
+          SDK_ASSET=$(setting DISCORD_SDK_ASSET)
+          SDK_SHA256=$(setting DISCORD_SDK_SHA256)
+          [ -n "$GH_TOKEN" ] || fail "The secret DISCORD_SDK_TOKEN is not set."
+          [[ "$SDK_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || fail "The variable DISCORD_SDK_REPO is not set or not owner/name."
+          [[ "$SDK_ASSET" =~ ^[A-Za-z0-9._-]+$ ]] || fail "DISCORD_SDK_ASSET in .github/discord-sdk.env is not a file name."
+          [[ "$SDK_SHA256" =~ ^[0-9a-f]{64}$ ]] || fail "DISCORD_SDK_SHA256 in .github/discord-sdk.env is not a lowercase SHA-256."
+          [[ "$APP_ID" =~ ^[0-9]+$ ]] || fail "The variable DISCORD_APP_ID is not set or not a number."
+          echo "DISCORD_APP_ID=$APP_ID" >> "$GITHUB_ENV"
+          mkdir -p third_party/discord
+          gh release download --repo "$SDK_REPO" --pattern "$SDK_ASSET" --output third_party/discord/discord_partner_sdk.aar
+          echo "${SDK_SHA256}  third_party/discord/discord_partner_sdk.aar" | sha256sum -c -
+
+      # No cache: nothing from an earlier run goes into a release.
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
         with:
-          cache-read-only: true
+          cache-disabled: true
 
-      # Release builds stop without Discord's SDK (app/build.gradle.kts), which the repository never carries:
-      # this workflow can only build a release once the SDK is provided to it. Tandem's own releases are built by
-      # hand with it (docs/RELEASING.md).
+      # Without the SDK a release build stops (app/build.gradle.kts), so an update never takes
+      # Discord status away from someone who connected it.
       - name: Build
-        run: ./gradlew --no-daemon --stacktrace assembleRelease
+        run: |
+          if [ "$NO_DISCORD" = "true" ]; then flag=-Ptandem.noDiscord; else flag="-Pdiscord.appId=$DISCORD_APP_ID"; fi
+          ./gradlew --no-daemon --stacktrace assembleRelease "$flag"
+          if [ "$NO_DISCORD" != "true" ]; then
+            unzip -l app/build/outputs/apk/release/app-release-unsigned.apk | grep -q libdiscord_partner_sdk.so \
+              || { echo "::error::The APK has no Discord SDK in it"; exit 1; }
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    # The only job that sees the key. It runs no code from the repository.
+    name: Sign
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    outputs:
+      certificate: ${{ steps.sign.outputs.certificate }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
 
       - name: Sign
+        id: sign
         env:
+          VERSION: ${{ needs.build.outputs.version }}
           KEYSTORE: ${{ secrets.TANDEM_KEYSTORE_BASE64 }}
           STORE_PASS: ${{ secrets.TANDEM_KEYSTORE_PASSWORD }}
           ALIAS: ${{ secrets.TANDEM_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.TANDEM_KEY_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$STORE_PASS" ] || [ -z "$ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::A signing secret is missing. See docs/RELEASING.md."
+            exit 1
+          fi
           tools="$ANDROID_HOME/build-tools/34.0.0"
           ks="$RUNNER_TEMP/release.jks"
           echo "$KEYSTORE" | base64 --decode > "$ks"
           mkdir -p out
           apk="out/tandem-${VERSION}.apk"
-          "$tools/zipalign" -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-          # Passwords go through the environment, never the command line, so
-          # they can't show up in a process listing or the log.
+          "$tools/zipalign" -p -f 4 app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          # Passwords go through the environment, never the command line.
           "$tools/apksigner" sign \
             --ks "$ks" --ks-key-alias "$ALIAS" \
             --ks-pass env:STORE_PASS --key-pass env:KEY_PASS \
             --out "$apk" "$RUNNER_TEMP/aligned.apk"
           rm -f "$ks"
-          "$tools/apksigner" verify --verbose --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
+          "$tools/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt"
+          echo "certificate=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -n1)" >> "$GITHUB_OUTPUT"
           (cd out && sha256sum "tandem-${VERSION}.apk" > SHA256SUMS)
-          # The certificate fingerprint lets people check the APK with tools
-          # like AppVerifier, and Obtainium shows it on first install.
-          echo "CERT_SHA256=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -n1)" >> "$GITHUB_ENV"
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: signed
+          path: |
+            out/*.apk
+            out/SHA256SUMS
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Attest and publish
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release and upload the files
+      id-token: write # sign the attestation
+      attestations: write # store it
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      CERTIFICATE: ${{ needs.sign.outputs.certificate }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed
+          path: out
+
+      - name: Attest where the files came from
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*
+
+      # With assets, gh uploads them to a draft and publishes it afterwards, which
+      # immutable releases require. It fails if the release already exists.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           notes="$RUNNER_TEMP/notes.md"
           {
-            echo "Install \`tandem-${VERSION}.apk\` on Android 11 or newer. Updates install over earlier releases and keep your data."
+            echo "Install \`tandem-${VERSION}.apk\` on Android 11 or newer."
             echo
-            echo "Signing certificate SHA-256: \`${CERT_SHA256}\`"
+            echo "Signing certificate SHA-256: \`${CERTIFICATE}\`"
+            echo
+            echo "The workflow that built this file recorded where it came from: this repository, this tag and this commit. GitHub signed that record, so you can check it. It shows where the file was built, not that the code is safe."
+            echo
+            echo "To check it:"
+            echo
+            echo '```sh'
+            echo "gh attestation verify tandem-${VERSION}.apk -R ${GITHUB_REPOSITORY} \\"
+            echo "  --signer-workflow ${GITHUB_REPOSITORY}/.github/workflows/release.yml \\"
+            echo "  --source-ref refs/tags/${GITHUB_REF_NAME} --deny-self-hosted-runners"
+            echo '```'
+            echo
+            echo "What this proves, and what it doesn't: [Checking a release](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/RELEASING.md#checking-a-release)."
           } > "$notes"
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" out/* --clobber
-          else
-            gh release create "$TAG" out/* --title "Tandem ${VERSION}" --notes-file "$notes" --generate-notes --verify-tag
-          fi
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
+            --title "Tandem ${VERSION}" --notes-file "$notes" --generate-notes --verify-tag
+
+      - name: Summarise
+        env:
+          ATTESTATION: ${{ steps.attest.outputs.attestation-url }}
+        run: |
+          {
+            echo "## Tandem ${VERSION}"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Tag | \`${GITHUB_REF_NAME}\` |"
+            echo "| Commit | \`${GITHUB_SHA}\` |"
+            echo "| Signing certificate SHA-256 | \`${CERTIFICATE}\` |"
+            echo "| Attestation | ${ATTESTATION} |"
+            echo "| Release | ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${GITHUB_REF_NAME} |"
+            echo
+            echo "| File | SHA-256 |"
+            echo "| --- | --- |"
+            (cd out && sha256sum -- * | while read -r sum file; do echo "| \`${file}\` | \`${sum}\` |"; done)
+          } >> "$GITHUB_STEP_SUMMARY"

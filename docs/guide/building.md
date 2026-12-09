@@ -6,7 +6,7 @@ Build the Tandem APK on Linux, macOS or Windows, with Android Studio or the Grad
 
 - **JDK 17 or 21.** Android Studio comes with one that works; on the command line, any JDK 17 or 21 (Temurin, for example).
 - **Android SDK** with platform 34 (`platforms;android-34`) and build-tools 34.0.0 (`build-tools;34.0.0`).
-- **Android NDK** (optional, any recent one; CI uses 27.2.12479018) for the controller passthrough helper. Without it Tandem builds without that feature.
+- **Android NDK** (optional, any recent one; CI uses 29.0.14206865) for the controller passthrough helper. Without it Tandem builds without that feature.
 - Git.
 
 Gradle comes with the repository (`./gradlew`, or `gradlew.bat` on Windows); the first build downloads Gradle 8.9 and everything else it needs.
@@ -46,7 +46,7 @@ sdk.dir=/home/you/Android/Sdk
 Install the SDK packages (skip the NDK if you don't need controller passthrough):
 
 ```sh
-sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;29.0.14206865"
 ```
 
 and build:
@@ -118,7 +118,7 @@ The optional Discord status ([Privacy](privacy.md#discord-status)) uses Discord'
    discord.appId=123456789012345678
    ```
 
-4. Install the Android NDK and CMake 3.22.1 (**SDK Manager › SDK Tools**, or `sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"`), and build as usual. Without an NDK the build leaves Discord out and says so.
+4. Install the Android NDK and CMake 3.22.1 (**SDK Manager › SDK Tools**, or `sdkmanager "ndk;29.0.14206865" "cmake;3.22.1"`), and build as usual. Without an NDK the build leaves Discord out and says so.
 
 <details>
 <summary>What the build adds with the Discord SDK</summary>

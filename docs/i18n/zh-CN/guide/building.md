@@ -6,7 +6,7 @@
 
 - **JDK 17 或 21。** Android Studio 自带的就能用；命令行下，任意 JDK 17 或 21 都行（比如 Temurin）。
 - **Android SDK**，带 platform 34（`platforms;android-34`）和 build-tools 34.0.0（`build-tools;34.0.0`）。
-- **Android NDK**（可选，任意较新的版本都行；CI 用的是 27.2.12479018），用于手柄直通助手。没有它也能构建，只是 Tandem 会少了这个功能。
+- **Android NDK**（可选，任意较新的版本都行；CI 用的是 29.0.14206865），用于手柄直通助手。没有它也能构建，只是 Tandem 会少了这个功能。
 - Git。
 
 Gradle 随仓库提供（`./gradlew`，Windows 上是 `gradlew.bat`）；第一次构建时会自动下载 Gradle 8.9 和其他所需的东西。
@@ -46,7 +46,7 @@ sdk.dir=/home/you/Android/Sdk
 安装 SDK 组件（不需要手柄直通的话可以跳过 NDK）：
 
 ```sh
-sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;29.0.14206865"
 ```
 
 然后构建：
@@ -118,7 +118,7 @@ adb logcat -s Tandem
    discord.appId=123456789012345678
    ```
 
-4. 安装 Android NDK 和 CMake 3.22.1（**SDK Manager › SDK Tools**，或者 `sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"`），然后照常构建。没有 NDK 时，构建会跳过 Discord 并给出提示。
+4. 安装 Android NDK 和 CMake 3.22.1（**SDK Manager › SDK Tools**，或者 `sdkmanager "ndk;29.0.14206865" "cmake;3.22.1"`），然后照常构建。没有 NDK 时，构建会跳过 Discord 并给出提示。
 
 <details>
 <summary>带上 Discord SDK 后，构建会多出什么</summary>

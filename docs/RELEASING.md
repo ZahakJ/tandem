@@ -1,6 +1,98 @@
 # Releasing
 
-How a Tandem release is cut: the signing key, the four repository secrets the release workflow needs, the steps for each version, and the F-Droid listing. This is the maintainer's runbook.
+How a Tandem release is cut: setting up the release workflow, the signing key, the repository secrets it needs, the steps for each version, and the F-Droid listing. This is the maintainer's runbook.
+
+## Setting up the release workflow
+
+Once this is set up, pushing a version tag (for example `v0.15.0`) makes GitHub build the APK, sign it and publish the release by itself. You do it once, and it takes about 30 minutes.
+
+In the commands below, replace `REPO` with your repository (for example `ZahakJ/tandem`) and `SDK_REPO` with the private repository for Discord's SDK that you create in step 3 (for example `ZahakJ/discord-sdk`).
+
+**Before you start, check that you have:**
+
+1. **The signing key (a `.jks` file).** It is the key you sign every release with, and it has to be the same one every time, or Android refuses the update. If you don't remember where it is, search with `find ~ -name '*.jks' 2>/dev/null`. If you can't find it, stop here and don't create another one (see [The signing key](#the-signing-key)).
+2. **The key's password**, the one you typed when you created it (the file and the key share it). Check it, and see the **alias**, with `keytool -list -keystore path/to/file.jks`: it asks for the password and lists the alias. If it lists, the password is right; note the alias.
+3. **Your Discord application's ID**, a number made only of digits. Open the [Discord Developer Portal](https://discord.com/developers/applications), open Tandem's application and copy its **Application ID**.
+4. **Discord's SDK file (`discord_partner_sdk.aar`).** If you already build with Discord, it is the file you put in `third_party/discord/`. If you don't have it, download the C++ package from the Developer Portal (in the application, the Social SDK page under **Games**) and take `lib/release/discord_partner_sdk.aar` from inside the zip. Its version shows with `unzip -p discord_partner_sdk.aar jni/arm64-v8a/libdiscord_partner_sdk.so | strings | grep "Slayer SDK"`: the line ends in `version X.Y.Z`.
+5. **A terminal** open in your clone of the repository.
+
+### Step 1. Install `gh` and sign in
+
+`gh` is GitHub's command-line program. It stores the secrets and variables below. Install it with GitHub's own guide for your system: <https://github.com/cli/cli#installation>. Then:
+
+```sh
+gh auth login
+```
+
+Choose **GitHub.com**, **HTTPS** and **Login with a web browser**, copy the code it shows and paste it on the page that opens. To check, `gh auth status` says `Logged in to github.com`.
+
+### Step 2. Store the signing key
+
+A *secret* is a value kept in the repository's settings: the workflow can use it, but nobody can read it afterwards. Run the commands below. The last three ask for the value; paste it (the text doesn't show) and press Enter.
+
+```sh
+base64 < path/to/file.jks | gh secret set TANDEM_KEYSTORE_BASE64 -R REPO
+gh secret set TANDEM_KEYSTORE_PASSWORD -R REPO   # paste the password
+gh secret set TANDEM_KEY_PASSWORD -R REPO        # paste the same password
+gh secret set TANDEM_KEY_ALIAS -R REPO           # paste the alias
+```
+
+The first line turns the file into text, so it fits in a secret. Each command answers `✓ Set Actions secret ...`. To see them, open the repository on GitHub › **Settings** › **Secrets and variables** › **Actions**: the four names are there.
+
+### Step 3. Keep Discord's SDK in a private repository
+
+The SDK is proprietary and can't be in a public repository, so the workflow downloads it from a **private** repository of yours. Replace `X.Y.Z` with the version from step 4 of "Before you start"; it has to be the one in `.github/discord-sdk.env`.
+
+```sh
+gh repo create SDK_REPO --private
+gh api -X PUT repos/SDK_REPO/contents/README.md -f message="docs: describe the repository" \
+  -f content="$(printf 'Private copy of the Discord Social SDK, used by CI. Do not make this repository public.\n' | base64)"
+cp path/to/discord_partner_sdk.aar discord_partner_sdk-X.Y.Z.aar
+gh release create sdk --repo SDK_REPO --title "Discord Social SDK" \
+  --notes "Private copy for CI" discord_partner_sdk-X.Y.Z.aar
+```
+
+The second command adds a README because GitHub doesn't accept a release in an empty repository. The last one prints the release's address.
+
+### Step 4. Give the workflow a read-only key to that repository
+
+It is a token: a password that only lets someone **read** that repository. On GitHub, click your picture (top right) › **Settings** › **Developer settings** (the last item in the left menu) › **Personal access tokens** › **Fine-grained tokens** › **Generate new token**. Fill in:
+
+- **Token name**: `tandem-sdk-read`.
+- **Expiration**: the validity you prefer.
+- **Resource owner**: the account that owns the repository.
+- **Repository access**: **Only select repositories**, and choose the SDK repository.
+- Under **Select repository permissions**, set **Contents** to **Read-only**.
+
+Click **Generate token** and **copy the token right away**, because it is shown only once. Then:
+
+```sh
+gh secret set DISCORD_SDK_TOKEN -R REPO   # paste the token
+```
+
+When the token expires, the release stops at the step "Fetch Discord's SDK". Make a new one and run this command again.
+
+### Step 5. Say which repository and which application
+
+```sh
+gh variable set DISCORD_SDK_REPO -R REPO --body SDK_REPO
+gh variable set DISCORD_APP_ID -R REPO --body THE_APPLICATION_ID
+shasum -a 256 discord_partner_sdk-X.Y.Z.aar
+```
+
+Compare the last command's output with `DISCORD_SDK_SHA256` in `.github/discord-sdk.env`. If they differ, change the value in the file and commit. If your SDK's version is another one, change `DISCORD_SDK_ASSET` too.
+
+### Step 6. Publish a version
+
+Follow [Cutting a release](#cutting-a-release). At the end, push the tag:
+
+```sh
+git tag vX.Y.Z && git push origin main vX.Y.Z
+```
+
+### Step 7. Check the result
+
+In the repository, open the **Actions** tab and click the `release` run. In about 10 minutes it turns green, and its summary lists what was published. The release shows under **Releases**, with the APK and `SHA256SUMS`. If a step turns red, click it: the message says what is missing (a secret, a variable, or a hash that doesn't match).
 
 ## The signing key
 
@@ -29,6 +121,14 @@ In the repository, **Settings › Secrets and variables › Actions › New repo
 | `TANDEM_KEY_PASSWORD` | The key password (the same as the keystore password for PKCS12) |
 
 The release workflow stops with a clear error if any of them is missing. The secrets are only available to workflows on this repository, never to pull requests from forks.
+
+### Discord's SDK
+
+Release APKs carry Discord status, and its SDK is proprietary, so it can't be in the repository or in a public release. The workflow fetches it from a private repository that holds the `.aar` as a release asset ([setting it up](#setting-up-the-release-workflow)). The secret `DISCORD_SDK_TOKEN` and the variables `DISCORD_SDK_REPO` and `DISCORD_APP_ID` belong to whoever owns the repository.
+
+Which SDK it is lives in [.github/discord-sdk.env](../.github/discord-sdk.env), in the repository, so changing it is a commit that shows in the history: the asset's file name (`DISCORD_SDK_ASSET`) and its SHA-256 (`DISCORD_SDK_SHA256`, from `shasum -a 256`), which the workflow checks before building. To move to a new SDK version, upload the `.aar` to the private repository's release and change the file name and the SHA-256 in one commit.
+
+A fork that has no SDK sets the variable `NO_DISCORD` to `true`, and the workflow builds without Discord. This only works in a fork: in the original repository the variable is ignored, and a build without the SDK stops.
 
 ## Cutting a release
 
@@ -65,16 +165,17 @@ git tag v0.3.0
 git push origin main v0.3.0
 ```
 
-The [release workflow](../.github/workflows/release.yml) checks that the tag matches `versionName`, builds the
-release APK, signs it, and creates the GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file and
-generated notes. If you drafted the release by hand first, it uploads the files to your draft instead. Then paste
-the notes over the generated ones and attach the `whatsnew-*.webp` pictures.
+The [release workflow](../.github/workflows/release.yml) runs in three jobs. The first checks that the tag matches
+`versionName` and builds the release APK, with no access to the signing key. The second signs it and is the only job
+that sees the key. The third records a [build provenance attestation](#checking-a-release) for the files, creates
+the GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file, the certificate fingerprint and generated notes,
+and writes the file names and SHA-256 sums into the run's summary. Then paste the notes over the generated ones and
+attach the `whatsnew-*.webp` pictures.
 
-The workflow has no Discord SDK, and a release build without it stops (see step 3 under [Publishing by
-hand](#publishing-by-hand)), so it builds a release only once the SDK is provided to it.
-
-To rebuild a release (for example after fixing a secret), run the workflow from the Actions tab with **Run workflow**
-and the tag name. It replaces the files on the existing release.
+The workflow never replaces files on an existing release: if the release already exists, it stops. To rebuild one
+(for example after fixing a secret), delete the release and the tag, then push the tag again. Settings › General › Releases can
+also turn on release immutability; the `whatsnew-*.webp` pictures are attached after publishing, so leave it off
+unless they are attached some other way.
 
 ### Publishing by hand
 
@@ -179,6 +280,19 @@ AppVerifier can confirm an APK is genuine. The workflow prints it in its notes t
 apksigner verify --print-certs tandem-0.3.0.apk
 sha256sum -c SHA256SUMS
 ```
+
+An APK built by the workflow also has an attestation: a record, signed by GitHub and kept in a public log, of the
+workflow, the tag and the commit that produced the file. A file built anywhere else has none. To check it:
+
+```sh
+gh attestation verify tandem-0.3.0.apk -R ZahakJ/tandem \
+  --signer-workflow ZahakJ/tandem/.github/workflows/release.yml \
+  --source-ref refs/tags/v0.3.0 --deny-self-hosted-runners
+```
+
+The attestation says where the file was built, and the commit it names can be read in the repository. It doesn't
+vouch for the code itself. The release notes repeat the command, but notes can be edited after publishing, so this
+page is the reference.
 
 To see how a release looks to players (the Start panel row, the popup, Settings › Play & system › Updates), build a Tandem that thinks it is
 older: `./gradlew assembleDebug -PupdateFrom=0.6.0`. It checks for updates as if it were 0.6.0, so the latest release
