@@ -38,7 +38,7 @@
     <string name="screens_fact_not_yet">ليس بعد</string>
     <string name="screens_fact_play_time">وقت اللعب</string>
     <string name="screens_fact_time_to_beat">مدة الإنهاء</string>
-    <string name="screens_ttb_main">%1$s للقصة</string>
+    <string name="screens_ttb_main">%1$s للحكاية</string>
     <string name="screens_ttb_extras">%1$s مع الإضافات</string>
     <string name="screens_ttb_100">%1$s لـ 100%%</string>
     <string name="screens_fact_last_played">آخر مرة</string>

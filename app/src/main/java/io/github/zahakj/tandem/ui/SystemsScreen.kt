@@ -58,6 +58,7 @@ import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.Platform
 import io.github.zahakj.tandem.Platforms
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.data.Store
@@ -345,7 +346,7 @@ private fun SystemTile(e: SystemEntry, art: Dp, modifier: Modifier, onFocus: () 
                     Spacer(Modifier.width(5.dp))
                 }
                 Text(
-                    if (e.games.isEmpty()) default?.name ?: Tx.s(R.string.library_systems_no_games) else Tx.p(R.plurals.library_games, e.games.size),
+                    if (e.games.isEmpty()) default?.let(PlayerChoices::label) ?: Tx.s(R.string.library_systems_no_games) else Tx.p(R.plurals.library_games, e.games.size),
                     Modifier.weight(1f, fill = false),
                     style = MaterialTheme.typography.labelMedium, color = if (e.games.isEmpty()) Palette.Muted else Palette.Text.copy(alpha = 0.85f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,

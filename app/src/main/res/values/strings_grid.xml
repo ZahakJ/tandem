@@ -339,7 +339,7 @@
     <string name="grid_size_small">Small</string>
 
     <!-- What each collection is, on the other screen. "Y › …" names menu items as they are written there. -->
-    <string name="grid_blurb_fav">Games you\'ve hearted. Y › Add to favorites on any game</string>
+    <string name="grid_blurb_fav">Games you\'ve hearted. Y › Favorite on any game</string>
     <string name="grid_blurb_most">Your most played games, by time played</string>
     <string name="grid_blurb_added">The newest games in your library</string>
     <string name="grid_blurb_continue">Pick up where you left off</string>

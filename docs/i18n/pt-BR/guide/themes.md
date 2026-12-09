@@ -2,7 +2,7 @@
 
 Como mudar a cara do Tandem: temas, layouts do início, a grade de ícones, pacotes de tema, compartilhamento de visuais, papéis de parede, e sons e música. Está tudo no app **Temas** na grade do início e em **Configurações › Aparência**, **Configurações › Início e layout** e **Configurações › Som e música**. Toda mudança vale na hora, com uma transição suave e curta.
 
-## Built-in themes
+## Temas embutidos
 
 O Tandem vem com três temas próprios; todo o resto vem de [pacotes de tema](#theme-packs).
 
@@ -29,7 +29,7 @@ Quando a cor de destaque que você escolhe ficaria difícil de ver no tema, o Ta
 
 </details>
 
-## Art sets
+## Conjuntos de arte
 
 Não é preciso pacote para ter sistemas bonitos: o Tandem desenha um **ícone**, uma **arte principal** (a imagem grande na outra tela) e um **logo** (o título sobre a arte principal) combinando para cada sistema que conhece, em um de quatro estilos. Escolha um em **Configurações › Aparência › Ícones de sistemas › Conjunto de arte**; o seletor mostra cada conjunto nos seus próprios sistemas, com a arte principal e o logo em cima e os ícones embaixo.
 
@@ -59,7 +59,7 @@ Toda imagem é desenho do próprio Tandem: uma silhueta do *tipo* de aparelho (u
 
 </details>
 
-## Home layouts
+## Layouts iniciais
 
 A galeria de layouts no topo de **Configurações › Início e layout** escolhe a cara da sua tela inicial. Experimente todos: voltar é um toque só. Mais rápido ainda, <kbd>Start</kbd> › **Layout** testa cada um ao vivo sobre o seu início, com o tamanho ao lado, e <kbd>B</kbd> recoloca o que você tinha (veja [Como trocar de layout](controls.md#switching-layouts)).
 
@@ -76,7 +76,7 @@ A galeria de layouts no topo de **Configurações › Início e layout** escolhe
 
 **Dentro de um sistema ou coleção**, os jogos aparecem como grade, lista, carrossel, lombadas em uma estante (**Estante**) ou cartuchos em um estojo (**Estojo**). Cada layout do início os abre do seu jeito (Prateleiras em uma estante, Carrossel em um carrossel, Biblioteca em uma lista, Console como o [mundo](#console) do sistema, os outros como grade) e lembra o que você escolher para ele em **Pastas abrem como**, ou passe por eles com o botão de exibição na barra superior (**▦ Grade**; ao lado de **Ordenar** no cabeçalho quando as pastas abrem como pop-ups). Você também escolhe o tamanho da grade, o formato do cartão (arredondado, quadrado, círculo, capa alta ou largo) e se os títulos aparecem.
 
-### The icon grid
+### Grade de ícones
 
 A grade de ícones é o início mais parecido com o menu de um console: blocos grandes que você mesmo arruma.
 
@@ -97,7 +97,7 @@ A arte do jogo cobre a tela inteira: a arte principal, se houver, senão uma tel
 
 </details>
 
-### Orbit
+### Órbita
 
 A Órbita é o início próprio do Tandem: seus sistemas, depois suas coleções, depois os apps do Tandem andam em um anel de ícones redondos na parte de baixo da tela superior, como planetas vistos um pouco de cima.
 
@@ -130,7 +130,7 @@ A Órbita é o início próprio do Tandem: seus sistemas, depois suas coleções
 
 </details>
 
-### Spotlight
+### Destaque
 
 O Destaque é o início tranquilo, com o jogo em primeiro lugar: a arte do jogo selecionado enche a tela, e um trilho de capas permite escolher o próximo.
 
@@ -169,7 +169,7 @@ O Destaque é o início tranquilo, com o jogo em primeiro lugar: a arte do jogo 
 
 </details>
 
-### Stage
+### Palco
 
 O Palco é horizontal nos dois sentidos: cada grupo é uma página própria, e cada página é uma fileira de capas.
 
@@ -198,7 +198,7 @@ O Palco é horizontal nos dois sentidos: cada grupo é uma página própria, e c
 
 **Configurações do Palco.** Três linhas em **Configurações › Início e layout › Tela inicial** o moldam enquanto o Palco está em uso: **O que o Palco leva** (sistemas, coleções e apps; sistemas e coleções; ou só sistemas), **Tamanho das capas** (pequeno, médio, grande; <kbd>L2</kbd> / <kbd>R2</kbd> enquanto experimenta layouts pelo <kbd>Start</kbd>) e **Fundo do Palco** (a arte, a capa desfocada, ou a cor do tema). Pelo toque, arraste para o lado para virar a página, toque em uma capa para selecioná-la e de novo para jogar, e toque em um nome da faixa para ir até lá. Com **Reduzir animações** as páginas se dissolvem uma na outra em vez de deslizar.
 
-### Carousel
+### Carrossel
 
 O Carrossel é o cinema: um jogo por vez. A arte principal enche a tela, a caixa fica no meio de um rolo giratório de caixas, e o logo e as informações ficam embaixo.
 
@@ -210,7 +210,7 @@ O Carrossel é o cinema: um jogo por vez. A arte principal enche a tela, a caixa
 
 ![O Carrossel com a caixa virada: o nome, as informações, a história, uma captura de tela e o tempo de jogo no verso, e X Frente.](../../site/assets/screenshots/guide/carousel-back.webp "O verso da caixa")
 
-### Library
+### Biblioteca
 
 A Biblioteca é a exibição avançada, para coleções grandes: todos os jogos em uma lista, filtrada e ordenada do seu jeito. (Este layout do início já se chamou Lista; **Lista** continua sendo uma das exibições dentro de um sistema ou coleção.)
 
@@ -239,7 +239,7 @@ O Console é um painel. Abas no topo nomeiam as seções do início: **Continuar
 
 ![O Console em Continuar: as abas no topo, o logo, as informações e a história de Donkey Kong Bananza sobre a arte, uma fileira de jogos recentes, todas as capas do mesmo tamanho, e o dock.](../../site/assets/screenshots/guide/console.webp "Console")
 
-### Folder design
+### Design de pasta
 
 Dê a qualquer pasta, sistema, coleção ou gênero da grade de ícones um visual próprio: <kbd>Y</kbd> nele › **Editar** › **Aparência**, depois **Arte**, **Cor**, **Arte principal** ou **Logo**. Cada um abre o estúdio de arte direto naquela página; **Formato**, **Cantos** e **Moldura da capa** mudam ali mesmo na tela de edição (veja [Controles](controls.md#the-edit-screen)).
 
@@ -275,7 +275,7 @@ Capas, mosaicos e imagens sempre aparecem inteiros dentro do bloco, sobre a cor 
 
 </details>
 
-## Theme packs
+## Pacotes de tema
 
 Um pacote de tema é uma pasta com um `theme.json` e, se quiser, papéis de parede e arte para cada sistema (ícone, arte principal e logo). O Tandem lê pacotes de `ROMs/tandem/themes/`, e também entende os pacotes feitos para alguns outros launchers de Android, lendo-os no lugar sem alterá-los.
 
@@ -297,7 +297,7 @@ Um tema do Cocoon traz os pacotes de música e de sons para os quais aponta em `
 
 Vai fazer o seu próprio pacote? [O formato de tema](../../../THEMES.md) documenta cada chave do `theme.json` e a estrutura de pastas.
 
-## Sharing looks
+## Compartilhar visuais
 
 O seu visual é tudo o que está acima junto: o tema e as cores dele, a sua cor de destaque e o cursor, as imagens de
 papel de parede, os ícones de sistemas e coleções, o layout do início, as animações e o pacote de sons.
@@ -352,13 +352,13 @@ um tema comum. O formato está em [o formato de tema](../../../THEMES.md#shared-
 
 </details>
 
-## Wallpapers
+## Papéis de parede
 
 Para usar o seu próprio papel de parede, copie imagens ou vídeos para `ROMs/tandem/wallpapers/`. Eles aparecem em **Configurações › Aparência › Papel de parede** para qualquer das telas, ao lado dos fundos animados e de **Arte do jogo (desfocada)**.
 
 Os vídeos tocam sem som e em repetição, e param sempre que o Tandem não está na tela, então nunca rodam enquanto você joga.
 
-## Sounds and music
+## Som e música
 
 **Configurações › Som e música** define como o Tandem soa: primeiro o áudio do próprio pacote de tema, depois os sons da interface e a música.
 

@@ -327,7 +327,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | Open the Plaza | | Everyone you've bumped into. |
 | Blocked people | None | How many are blocked; hold <kbd>A</kbd> to unblock everyone. |
 | Clear Plaza | | Forgets everyone you've met (hold <kbd>A</kbd>). Your card, blocks and pass count stay. |
-| Bump ID | | Your key's safety number, the same Concord would show; <kbd>A</kbd> shows it whole. |
+| Bump ID | | Your key's safety number; <kbd>A</kbd> shows it whole. |
 
 **Play & system › Privacy & hidden**
 

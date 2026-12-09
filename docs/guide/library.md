@@ -257,7 +257,7 @@ Collections are lists Tandem builds from what it knows, without moving any files
 | Collection | What is in it |
 | --- | --- |
 | Continue playing | The 15 games you played most recently, newest first (a game counts as played as soon as you start it). Shown as its own row at the top of home, with a game still running first. |
-| Favorites | Games you marked with <kbd>Y</kbd> › **Add to favorites**. |
+| Favorites | Games you marked with <kbd>Y</kbd> › **Favorite**. |
 | Most played | Games with recorded play time, most first. |
 | Recently added | The 30 newest games, by when Tandem first saw them. |
 | Never played | Games you have never started from Tandem. |
@@ -321,7 +321,7 @@ Shelf and Case stand each game in its system's real packaging: a red Switch case
 
 **Covers in every view.** A cover always fills its tile, card or case edge to edge with real art, on every system. Tandem looks at every picture the game has (a real box scan, its box art and store icon, its hero, title screen and screenshots) and shows the one that fills that shape best: a box scan or a tall 600 × 900 cover in a portrait card, the square icon in a square tile, key art in a wide card. A picture is never blown up much past its own size while a sharper one is there, so a small 256-pixel icon saved as a box front gives way to the game's 1024-pixel icon. Boxes are cropped from the top, so the printed band and the title stay; key art is cropped round its busiest part. A game with only a tiny picture shows it whole over a blur of itself rather than blown up. A box you picked yourself in **Edit game** comes first wherever it fits. Switch and Switch 2 covers stand at the real case's tall shape in Spotlight and on Shelves. A Peanuts package or unpacked dump also finds art named after its title, punctuation aside.
 
-The Shelf uses real box and spine scans first when you have them: turn on **Physical boxes and spines** in the scrape screen's Artwork (from libretro, ScreenScraper and LaunchBox). They're saved apart from your box art (`box2dfront`, `box2dside`), so nothing else changes.
+The Shelf uses real box and spine scans first when you have them: turn on the **Physical box** tile in the scrape screen's Artwork (from libretro, ScreenScraper and LaunchBox). They're saved apart from your box art (`box2dfront`, `box2dside`), so nothing else changes.
 
 Folders made before shortcuts existed keep their contents off the home grid, as they were.
 
@@ -424,7 +424,7 @@ Offline, the card says only what is on the handheld was searched. In private mod
 <kbd>A</kbd> on a game's **Emulator** row (on its <kbd>Y</kbd> card, or **Edit game** › **Play**) lists every installed emulator that can run it. Each row has the app's icon and name, what picking it does (**Starts the game**, **Resumes a running game**, **Opens the emulator's own menu**, or for Peanuts Native **Needs Prepare in Peanuts first**), a small tag saying where it came from (**Built in**, **From Cocoon**, or **Your platforms.json**), and **Default** or **This game** on the one in use. Profiles of the same app sit together under its name. <kbd>A</kbd> picks one for this game; picking the **Default** one hands the game back to its system. The system's default itself is set on its page in **Systems and emulators**.
 
 - **Players from Cocoon.** A Cocoon or Daijisho platform file in `ROMs/platforms/` can hold several profiles of one emulator. Their names lose the bracketed extras, and the row says what each does instead: Cocoon's "Eden (Resume)" goes through Thor Reaper, which takes you back to the game if it is still running. A profile that only repeats a built-in emulator isn't listed twice, and one that starts through Cocoon's own launcher (which works only inside Cocoon) isn't listed. A profile whose app opens only its own kind of file, one no built-in emulator of the system reads, brings that kind to the system: those files become games and open in that app alone.
-- **Switch games.** Peanuts Native and Peanuts Native+ are listed for every Switch game while installed, and start the game by its title ID (from Peanuts' library, or a `[0100…]` in the file name). Tandem only knows whether Peanuts has prepared a game when it can read Peanuts' library (with Shizuku); until then the row says **Needs Prepare in Peanuts first**, and Peanuts is never the default for it. A Switch 2 game plays in Peanuts Native+ alone, which is its default. The `switch2` system plays in Banana Native, with Peanuts Native+ beside it ([Switch games](switch.md)).
+- **Switch games.** Peanuts Native and its custom build are listed for every Switch game while installed, and start the game by its title ID (from Peanuts' library, or a `[0100…]` in the file name). Tandem only knows whether Peanuts has prepared a game when it can read Peanuts' library (with Shizuku); until then the row says **Needs Prepare in Peanuts first**, and Peanuts is never the default for it. A Switch 2 game plays in the custom build alone, which is its default. The `switch2` system plays in Banana Native, with the custom build beside it ([Switch games](switch.md)).
 
 ### The pictures on the screens
 

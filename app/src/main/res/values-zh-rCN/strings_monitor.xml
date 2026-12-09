@@ -85,7 +85,7 @@
     <string name="monitor_last_crash">监控上次崩溃：%1$s，%2$s</string>
     <string name="monitor_no_crash">监控从没崩溃过</string>
     <string name="monitor_explain_display">每秒有多少帧真正送到了屏幕，读自 Android 自己的显示记录，任何应用都没法数错。</string>
-    <string name="monitor_explain_game">游戏新画了多少帧。只有游戏自己知道（Peanuts+ 会告诉 Tandem）：同一帧显示两次，这里只算一次。</string>
+    <string name="monitor_explain_game">游戏新画了多少帧。只有游戏自己知道（模拟器会告诉 Tandem）：同一帧显示两次，这里只算一次。</string>
     <string name="monitor_explain_pacing">帧的均匀和帧的多少一样重要。抖动表示帧时间的起伏；桃色的柱子是停留刷新次数和其他帧不一样的帧。</string>
     <string name="monitor_explain_verdict">根据实测，是什么拖慢了游戏：先看温度，再看内存、GPU 和 CPU，最后看节奏是否均匀。</string>
 

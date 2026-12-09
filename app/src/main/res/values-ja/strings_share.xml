@@ -7,7 +7,7 @@
     <string name="share_get_title">スタイルをもらう</string>
     <string name="share_get_row_help">ほかの人のスタイルを試せます。ファイル、リンク、コミュニティギャラリーから。</string>
 
-    <string name="share_about_heading">あなたのスタイル</string>
+    <string name="share_about_heading">わたしのスタイル</string>
     <string name="share_about_note">名前をつけて、よければサインも</string>
     <string name="share_name">名前</string>
     <string name="share_author">作った人</string>

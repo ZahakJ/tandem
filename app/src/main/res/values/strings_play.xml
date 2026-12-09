@@ -139,6 +139,11 @@
     <string name="play_peanuts_see_app">see its app</string>
     <!-- Carrying a Switch save between Eden Duo and Peanuts (apps' names). %1$s what went wrong. -->
     <string name="play_save_failed">Couldn\'t bring the save across: %1$s. Both saves are as they were</string>
+    <!-- Why a save couldn't be carried across, in play_save_failed's %1$s. -->
+    <string name="play_save_why_root">root isn\'t available</string>
+    <string name="play_save_why_read">couldn\'t read the save</string>
+    <string name="play_save_why_copy">the copy failed</string>
+    <string name="play_save_why_user">Eden Duo has no user yet</string>
     <string name="play_save_from_eden">Carried on from your Eden Duo save</string>
     <string name="play_save_from_native">Carried on from your native save</string>
     <string name="play_cant_see_running">Can\'t check for running games without Shizuku</string>

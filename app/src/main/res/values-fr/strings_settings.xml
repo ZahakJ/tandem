@@ -351,13 +351,13 @@
     <string name="settings_sub_sort">Tri et disques</string>
     <string name="settings_sub_sort_help">L’ordre dans lequel les jeux s’affichent, et les playlists des jeux sur plusieurs disques.</string>
     <string name="settings_library_favs_first">Favoris en premier</string>
-    <string name="settings_library_favs_first_help">Vos favoris ouvrent chaque liste, dans l’ordre choisi, puis le reste. Un jeu ajouté aux favoris pendant qu’une liste est ouverte bouge la prochaine fois que vous l’ouvrez : rien ne saute sous vos yeux.</string>
+    <string name="settings_library_favs_first_help">Tes favoris ouvrent chaque liste, dans l’ordre choisi, puis le reste. Un jeu ajouté aux favoris pendant qu’une liste est ouverte bouge la prochaine fois que tu l’ouvres : rien ne saute sous tes yeux.</string>
     <string name="settings_library_articles">Ignorer « Le » et « The »</string>
     <string name="settings_library_articles_help">Le tri par nom saute un The, A ou An initial : The Legend of Zelda se range à L. Aussi Le, La, Les et L’ en français, Der, Die et Das en allemand, El, La, Los et Las en espagnol (langue de Tandem ou de l’appareil), et ال au début d’un titre arabe.</string>
     <string name="settings_report">Envoyer un rapport de bug</string>
     <string name="settings_report_value">Rien n’est envoyé tout seul</string>
     <string name="settings_report_action">Enregistrer</string>
-    <string name="settings_report_help">Enregistre un zip dans ROMs/tandem/reports avec la version de Tandem, votre appareil et sa version d’Android, les réglages utiles et le journal de Tandem lui-même. Clés de compte, mots de passe, e-mails, adresses IP, noms des jeux masqués et noms de vos dossiers et fichiers en sont retirés d’abord. Ensuite, à vous de voir : le partager (dans un ticket GitHub ou un e-mail), ou le laisser où il est.</string>
+    <string name="settings_report_help">Enregistre un zip dans ROMs/tandem/reports avec la version de Tandem, ton appareil et sa version d’Android, les réglages utiles et le journal de Tandem lui-même. Clés de compte, mots de passe, e-mails, adresses IP, noms des jeux masqués et noms de tes dossiers et fichiers en sont retirés d’abord. Ensuite, à toi de voir : le partager (dans un ticket GitHub ou un e-mail), ou le laisser où il est.</string>
     <string name="settings_report_making">Enregistrement du rapport…</string>
     <string name="settings_report_failed">Impossible d’enregistrer le rapport</string>
     <string name="settings_report_saved">Rapport enregistré</string>

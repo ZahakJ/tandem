@@ -105,6 +105,10 @@
     <string name="play_peanuts_cant">Peanuts Native 无法构建这个版本：%1$s</string>
     <string name="play_peanuts_see_app">请查看它的应用</string>
     <string name="play_save_failed">没能把存档带过去：%1$s。两边的存档都保持原样</string>
+    <string name="play_save_why_root">没有 root 权限</string>
+    <string name="play_save_why_read">读不出存档</string>
+    <string name="play_save_why_copy">复制失败</string>
+    <string name="play_save_why_user">Eden Duo 里还没有用户</string>
     <string name="play_save_from_eden">已从你的 Eden Duo 存档接着玩</string>
     <string name="play_save_from_native">已从你的原生存档接着玩</string>
     <string name="play_cant_see_running">没有 Shizuku，无法检查运行中的游戏</string>

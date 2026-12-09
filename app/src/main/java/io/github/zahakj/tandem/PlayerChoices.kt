@@ -51,9 +51,22 @@ object PlayerChoices {
     /** A mode word in brackets that the description says better. */
     private val MODE = Regex("""\s*[(\[]\s*(?:resume|resumes|continue|quick ?resume)\s*[)\]]\s*$""", RegexOption.IGNORE_CASE)
 
+    /**
+     * The custom Peanuts Native build's name in platforms.json. It stays the name a game's choice is kept under,
+     * but people see [label]'s generic one instead.
+     */
+    const val CUSTOM_PEANUTS = "Peanuts Native+" // tx-ok: an id, never shown
+
+    /** [spec]'s name as people see it: the custom Peanuts Native build goes by a generic name, others by their own. */
+    fun label(spec: LaunchSpec): String =
+        if (spec.packageName == PeanutsNative.PLUS && spec.name.trim() == CUSTOM_PEANUTS) customPeanuts() else spec.name
+
+    private fun customPeanuts(): String =
+        if (Tx.ready) Tx.s(R.string.menus_emu_peanuts_custom) else "Peanuts Native (custom build)" // tx-ok: no resources (tests)
+
     /** [spec]'s name to show: "Eden (cacoon)" and "Eden (Resume)" are both "Eden". */
     fun displayName(spec: LaunchSpec): String {
-        var n = spec.name.trim()
+        var n = label(spec).trim()
         repeat(2) { n = n.replace(FRONTEND, "").replace(MODE, "").trim() }
         return n.ifEmpty { spec.name }
     }
@@ -111,9 +124,9 @@ object PlayerChoices {
 
     /**
      * The players a Switch game may list, out of [all] (the system's, installed, in order). A Switch 2 game plays in
-     * Peanuts Native+ alone. A game kept unpacked or only as a Peanuts package ([peanutsOnly]) plays only in Peanuts,
-     * [app] (the one it belongs to) first. Every other Switch game lists every player, Peanuts too: a game Peanuts
-     * hasn't prepared is still listed, its row saying it needs preparing there.
+     * the custom Peanuts Native build alone. A game kept unpacked or only as a Peanuts package ([peanutsOnly]) plays
+     * only in Peanuts, [app] (the one it belongs to) first. Every other Switch game lists every player, Peanuts too: a
+     * game Peanuts hasn't prepared is still listed, its row saying it needs preparing there.
      */
     fun forSwitch(all: List<LaunchSpec>, switch2: Boolean, peanutsOnly: Boolean, app: String?): List<LaunchSpec> = when {
         switch2 -> all.filter { it.packageName == PeanutsNative.PLUS }
@@ -122,8 +135,9 @@ object PlayerChoices {
     }
 
     /**
-     * Who a Switch game plays in when nobody chose, out of [ps] (from [forSwitch]): a Switch 2 game in Peanuts Native+;
-     * otherwise Peanuts is passed over unless it [plays] the game, so an unprepared game never lands there unasked.
+     * Who a Switch game plays in when nobody chose, out of [ps] (from [forSwitch]): a Switch 2 game in the custom
+     * Peanuts Native build; otherwise Peanuts is passed over unless it [plays] the game, so an unprepared game never
+     * lands there unasked.
      */
     fun switchDefault(ps: List<LaunchSpec>, switch2: Boolean, plays: (LaunchSpec) -> Boolean): LaunchSpec? = when {
         switch2 -> ps.firstOrNull { it.packageName == PeanutsNative.PLUS }

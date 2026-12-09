@@ -2,6 +2,7 @@ package io.github.zahakj.tandem.ui
 
 import io.github.zahakj.tandem.data.HandbookMd
 import io.github.zahakj.tandem.data.HbBlock
+import io.github.zahakj.tandem.data.HbPage
 import io.github.zahakj.tandem.data.rowIds
 import io.github.zahakj.tandem.data.rowOf
 import io.github.zahakj.tandem.data.settingAnchor
@@ -67,6 +68,33 @@ class LearnMoreTest {
             found.size > 1 && found.count { it.group?.startsWith(HandbookMd.fold(r.group)) == true } != 1
         }
         assertEquals(emptyList<Placed>(), unclear)
+    }
+
+    /** Every translation of Every setting (docs/i18n/<language>/guide/settings.md), by language. */
+    private val translations: Map<String, HbPage> by lazy {
+        val i18n = file("docs/i18n")
+        i18n.listFiles().orEmpty().mapNotNull { d -> File(d, "guide/settings.md").takeIf { it.isFile }?.let { d.name to HandbookMd.parse(it.readText(), "settings", d.name, "docs/i18n/${d.name}/guide") } }.toMap()
+    }
+
+    @Test fun everyTranslationsLearnMoreLandsOnTheSameRow() {
+        // Learn more finds the row on the English page; a translation shows the row in the same place, with the same note.
+        val lost = ArrayList<String>()
+        for ((lang, tr) in translations) for (r in rows) {
+            val (p, s) = place(r.page)
+            val anchor = page.settingAnchor(r.id, p, s, r.group) ?: continue
+            val en = page.rowOf(anchor)!!
+            val at = tr.rowOf(tr.localAnchor(anchor, page))
+            val same = at == en && (tr.blocks[en.first] as HbBlock.Table).ids.getOrNull(en.second) == (page.blocks[en.first] as HbBlock.Table).ids.getOrNull(en.second)
+            if (!same) lost += "$lang: ${r.page} › ${r.group} › ${r.id}"
+        }
+        // And the rows Every setting doesn't list land on their own page's heading.
+        for (lang in file("docs/i18n").listFiles().orEmpty().filter { File(it, "guide").isDirectory }.map { it.name }) for ((id, link) in HandbookUi.Topics) {
+            val anchor = link.anchor ?: continue
+            val en = HandbookMd.parse(file("docs/guide/${link.slug}.md").readText(), link.slug)
+            val f = file("docs/i18n/$lang/guide").resolve("${link.slug}.md").takeIf { it.isFile } ?: continue
+            if (HandbookMd.parse(f.readText(), link.slug, lang, "docs/i18n/$lang/guide").let { it.localAnchor(anchor, en) !in it.ids }) lost += "$lang: $id (${link.slug}#$anchor)"
+        }
+        assertTrue("Learn more lands elsewhere in a translation for: ${lost.joinToString()}", lost.isEmpty())
     }
 
     @Test fun aRowsNoteTakesThePlaceOfItsWords() {

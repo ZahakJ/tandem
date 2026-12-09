@@ -397,7 +397,7 @@ internal fun GlyphsVisual() {
 // --- 6. Switch: one save ----------------------------------------------------------------------------------------
 
 /**
- * The two Peanuts apps side by side, a game built in both. Its save hops over from Peanuts Native+ to the official
+ * The two Peanuts apps side by side, a game built in both. Its save hops over from the custom build to the official
  * Peanuts Native, which plays it, and Pip says it carried on.
  */
 @Composable
@@ -405,7 +405,7 @@ internal fun SwitchVisual() {
     val t = rememberLoop(5200, still = 0.85f)
     Box(Modifier.fillMaxSize()) {
         // The two apps, each with the game built in it.
-        val apps = listOf("Peanuts Native", "Peanuts Native+") // tx-ok: app names
+        val apps = listOf("Peanuts Native", Tx.s(R.string.menus_emu_peanuts_custom)) // tx-ok: an app's name
         apps.forEachIndexed { i, name ->
             val lit = i == 0 && t.value > 0.5f
             val tint = if (i == 0) Palette.Mint else Palette.Lavender
@@ -436,7 +436,7 @@ internal fun SwitchVisual() {
                 }
             }
         }
-        // The save, hopping from Peanuts Native+ to Peanuts Native.
+        // The save, hopping from the custom build to Peanuts Native.
         Canvas(Modifier.fillMaxSize().mirroredInRtl().arrive(2)) {
             val p = seg(t.value, 0.12f, 0.46f)
             val on = seg(t.value, 0.06f, 0.12f) * (1f - seg(t.value, 0.46f, 0.52f))

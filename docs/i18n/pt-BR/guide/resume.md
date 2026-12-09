@@ -8,7 +8,7 @@ Saia de um jogo, navegue um pouco e volte exatamente para onde estava.
 
 Aperte <kbd>Home</kbd> no meio do jogo, dê uma olhada e escolha o mesmo jogo: se ele ainda estiver aberto no emulador, o Tandem traz o emulador de volta para a frente, como você deixou.
 
-- Um jogo destacado que ainda está aberto mostra o selo **● Rodando**, e a dica do <kbd>A</kbd> diz **Retomar**.
+- Um jogo destacado que ainda está aberto mostra o selo **● Em execução**, e a dica do <kbd>A</kbd> diz **Retomar**.
 - Retomar é rápido: um zoom curto em vez da animação inteira de início, e sem a pergunta de fechar o jogo, já que nada é fechado.
 - Retomar conta no tempo de jogo, mas não como uma nova partida.
 
@@ -37,7 +37,7 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando e o Tandem autorizad
 
 | Recurso | Sem o Shizuku |
 | --- | --- |
-| [Retomar](#what-resume-does), o selo **● Rodando**, o seletor de jogos | Os jogos começam do zero |
+| [Retomar](#what-resume-does), o selo **● Em execução**, o seletor de jogos | Os jogos começam do zero |
 | **Fechar o jogo anterior**, **Perguntar antes de fechar um jogo**, **Fechar jogo** no companheiro | O Tandem nunca fecha jogos |
 | A **captura** do companheiro e a **+ Captura** nas [Notas](notes.md) | Sem capturas pela tela inferior |
 | O **clipe** do companheiro começar sem pedir permissão | O Android pede o microfone e a captura de tela |
@@ -49,8 +49,8 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando e o Tandem autorizad
 | Dar a si mesmo o acesso a notificações e ao Não perturbe | Você permite nas configurações do Android |
 | Instalar uma atualização do Tandem sem perguntar | O Android pede confirmação |
 | Dar a si mesmo a permissão de controle do Eden Duo, para o botão **Tela do jogo** | O Tandem não consegue se conceder |
-| [Peanuts Native](switch.md#peanuts-native): jogos de Switch nativos e a criação da versão nativa | Os jogos de Switch rodam no Eden Duo ou no Eden |
-| O **fechar depois** de um app companheiro | O app continua aberto |
+| [Peanuts Native](switch.md#peanuts-native): jogos de Switch nativos e **Compilar versão nativa** | Os jogos de Switch rodam no Eden Duo ou no Eden |
+| O **Fechar junto com o jogo** de um app companheiro | O app continua aberto |
 | **Offline para jogos ocultos** ([modo privado](privacy.md#private-mode)) | Indisponível |
 | **Pausar jogos ao dormir** (precisa do Shizuku **como root**) | Os jogos continuam rodando com a tela apagada |
 | A [sincronização de saves do Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (precisa de root) | Cada app guarda o próprio save |
@@ -62,7 +62,7 @@ Uma configuração única, mais um reinício rápido do Shizuku depois de cada v
 1. Instale o Shizuku e abra-o.
 2. Inicie-o. Sem root, use a opção de início por depuração sem fio e siga o pareamento (o Wi-Fi é preciso para iniciar, não para continuar rodando).
 3. Autorize o Tandem: na tela de configuração do Tandem (passo **Retomar jogos**), se o Shizuku já estiver rodando, ou depois, na lista de apps autorizados do Shizuku.
-4. **Configurações › Jogo e sistema › Jogando › Retomar jogos abertos** mostra **Pronto** quando funcionar.
+4. **Configurações › Jogo e sistema › Jogando › Retomar jogos em execução** mostra **Pronto** quando funcionar.
 
 > [!IMPORTANT]
 > Na maioria dos aparelhos o Shizuku não sobrevive a um reinício: inicie-o de novo depois de reiniciar.
@@ -109,13 +109,13 @@ O Tandem só pergunta sobre jogos que ele mesmo abriu, pois só esses podem ter 
 
 - Um emulador que você abriu por conta própria, ou reiniciou depois que o Tandem abriu um jogo nele, é fechado em silêncio: o menu ou as configurações não têm nada a salvar.
 - Quando o arquivo do jogo foi apagado depois, a pergunta nomeia o emulador, para nunca citar um jogo que não existe.
-- No modo privado, um jogo oculto aparece apenas como um jogo oculto ainda aberto.
+- No modo privado, um jogo oculto aparece apenas como **Um jogo oculto ainda está em execução**.
 
 </details>
 
 ## Solução de problemas
 
-**O selo nunca aparece.** Se **Retomar jogos abertos** disser **Permitir no Shizuku**, o Shizuku não está rodando ou o Tandem não está autorizado nele.
+**O selo nunca aparece.** Se **Retomar jogos em execução** disser **Permitir no Shizuku**, o Shizuku não está rodando ou o Tandem não está autorizado nele.
 
 **O jogo reiniciou mesmo assim.** O Android pode ter fechado o emulador em segundo plano para liberar memória, ou o emulador encerra quando você sai; procure nas configurações dele uma opção de pausar em segundo plano.
 

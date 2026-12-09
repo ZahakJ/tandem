@@ -62,7 +62,7 @@
     <string name="whatsnew_0100_tagline">選んで、回して、すっきり整理</string>
 
     <string name="whatsnew_0100_week_title">今週のおすすめ、届きました</string>
-    <string name="whatsnew_0100_week_body">毎週月曜、あなたのライブラリからゲームを選んだボードが届きます。「前回の続きから」「クリアまであと少し」「今夜サクッと」と理由つき。Xで段を引き直し、Yで「興味なし」。</string>
+    <string name="whatsnew_0100_week_body">毎週月曜、ライブラリから選んだゲームのボードが届きます。「前回の続きから」「クリアまであと少し」「今夜サクッと」と理由つき。Xで段を引き直し、Yで「興味なし」。</string>
     <string name="whatsnew_0100_week_short">今週のおすすめ</string>
 
     <string name="whatsnew_0100_surprise_title">おまかせは、くるくるリールで</string>
@@ -74,7 +74,7 @@
     <string name="whatsnew_0100_discs_short">複数ディスク</string>
 
     <string name="whatsnew_0100_smart_title">並び順、かしこく</string>
-    <string name="whatsnew_0100_smart_body">名前は「The」を除いて並び、お気に入りを先頭にもできます。スマートフォルダには評価、開発元、販売元、プレイ時間、最後に遊んだ日の条件と、「すべて」「どれか」が加わりました。</string>
+    <string name="whatsnew_0100_smart_body">名前は「The」を除いて並び、お気に入りを先頭にもできます。スマートフォルダには評価、開発元、発売元、プレイ時間、最後に遊んだ日の条件と、「すべて」「どれか」が加わりました。</string>
     <string name="whatsnew_0100_smart_short">並び順と条件</string>
 
     <string name="whatsnew_0100_search_title">検索に絞り込み</string>

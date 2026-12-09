@@ -106,6 +106,10 @@
     <string name="play_peanuts_cant">O Peanuts Native não consegue compilar esta cópia: %1$s</string>
     <string name="play_peanuts_see_app">veja o app dele</string>
     <string name="play_save_failed">Não foi possível passar o save: %1$s. Os dois saves continuam como estavam</string>
+    <string name="play_save_why_root">o root não está disponível</string>
+    <string name="play_save_why_read">não deu para ler o save</string>
+    <string name="play_save_why_copy">a cópia falhou</string>
+    <string name="play_save_why_user">o Eden Duo ainda não tem usuário</string>
     <string name="play_save_from_eden">Continuado a partir do seu save do Eden Duo</string>
     <string name="play_save_from_native">Continuado a partir do seu save nativo</string>
     <string name="play_cant_see_running">Não dá para verificar jogos em execução sem o Shizuku</string>

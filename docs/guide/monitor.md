@@ -22,7 +22,7 @@ game how it's doing; it reads what Android's display really showed.
   the game's fps when it is clearly lower than the presents. A still screen shows the display's count.
 
 ![The monitor in Arabic for a made-up Peanuts Native game, laid out right to left: the game's own frames, 26 of 30 a second, marked Behind, with the same chips, graph and cards.](../../site/assets/screenshots/guide/monitor-peanuts-ar.webp "Game fps from Peanuts Native, in Arabic (an illustration)")
-- **Frame generation** (Peanuts+): the frames it makes up between the game's own never count as real. The big number
+- **Frame generation** (in the custom Peanuts Native build): the frames it makes up between the game's own never count as real. The big number
   stays the game's real frames, with an **FG** chip beside it; the made-up ones show apart (**+28 generated**, **56
   shown with frame generation**), and the target, 1% low, "On pace" and the verdict all judge the real frames.
 - **of 60** after the big number is the rate the game aims at: its beat, not how fast it manages right now. A
@@ -46,8 +46,8 @@ the usual time).
 
 The target comes from the game, not from the frame rate of the moment:
 
-1. **Said outright.** When the emulator reports the game's cap or present interval (Peanuts+' `frames.json` fields
-   `cap_fps` or `interval`: interval 1 is 60, 2 is 30), that is the target, at once.
+1. **Said outright.** When the emulator reports the game's cap or present interval (the custom Peanuts Native build's
+   `frames.json` fields `cap_fps` or `interval`: interval 1 is 60, 2 is 30), that is the target, at once.
 2. **Otherwise held, and it rises easily but falls hard.** It starts at the screen's rate up to 60 (what Switch games
    and most Android games aim at). A game that runs faster than its target for 2 seconds proves a higher one: 52 fps
    means it aims at 60. The target falls only to a **lock**: real frames sitting on a lower rate, within 5 % of it on
@@ -68,7 +68,7 @@ One line under the number says what holds the game back, checked in this order:
 | --- | --- |
 | **Thermal throttling** | Android says the handheld is hot, or the GPU's top clocks are cut for heat. Cooling it down (fan to Sport) helps more than any setting. |
 | **Memory pressure** | Apps are waiting for memory, or almost none is free. Close what you left open (System › Memory). |
-| **Building shaders** | Peanuts+ is compiling shaders. It passes. |
+| **Building shaders** | The emulator is compiling shaders. It passes. |
 | **GPU-bound at 680 MHz** | The GPU is busy 90 % of the time or more. A lower resolution or effects in the game help. **Its clock held at…** means the GPU runs well below its top speed: try a faster performance mode. |
 | **CPU-bound (one thread), core 7** | One core is full while the rest idle: the game's main thread. |
 | **CPU-bound (all cores)** | Every core is busy. |
@@ -102,7 +102,7 @@ monitor and Controls and <kbd>Y</kbd> hands the controller back to the game whil
 
 During a game the bottom screen has two places, with two tabs at its top:
 
-- **Game**: the game's own bottom screen where the emulator draws one (Peanuts+' second screen, a 3DS or DS
+- **Game**: the game's own bottom screen where the emulator draws one (the custom Peanuts Native build's second screen, a 3DS or DS
   emulator), else the game's art and details.
 - **Companion**: the game's own header (Pip playing along, the game's name, how long you've played and **Close
   game**), **This game** (the Monitor, Screenshot, Clip, Notes, the manual and achievements when the game has them,
@@ -142,7 +142,7 @@ button again (or <kbd>B</kbd>, **Close**) puts the bottom screen back as it was 
 
 **Settings › Two screens › Companion & captures › Middle button opens** can make it land on the Monitor instead.
 
-Over Peanuts+ (plus158 and later) the companion can put the game's second screen away while an app you opened is on
+Over a recent custom Peanuts Native build the companion can put the game's second screen away while an app you opened is on
 the bottom screen, and **Game** brings it back. An app opened from the companion shows on the bottom screen while the
 game keeps the controller; touch the app to type in it. Whenever the companion goes or lets go, the game gets the
 controller back; left alone with the controller for 90 seconds, the companion hands it back by itself.
@@ -184,7 +184,7 @@ So a game that drops from 60 to 25 and stays there changes Pip's face once, a fe
 between 54 and 58 never does.
 
 The frame rate never blinks out: when frames stop for a moment (a pause, a loading screen, a still menu) the last
-reading stays, greyed, marked *last seen*, for as long as the game is in front. When Peanuts+ stops reporting the
+reading stays, greyed, marked *last seen*, for as long as the game is in front. When the emulator stops reporting the
 game's own count, its last figure stays a few seconds before the display's count takes over.
 
 Under the header, three chips (each outlined, with a cycle mark) change at a press of <kbd>A</kbd> (or a tap): **Refresh rate** (60 or 120 Hz, AYN's "60 FPS mode"), **Performance** (Standard, Performance, High) and **Fan** (Off, Quiet, Smart, Sport, as far as the performance mode allows). A small status line on top has the time, the network's speed and the battery.
@@ -345,7 +345,7 @@ The monitor is built so a game can't feel it:
 | --- | --- |
 | Display fps, frame times, judder | `dumpsys SurfaceFlinger --latency` for the game's layer: the present time of each frame. Any app or emulator works: Tandem lists the app's layers (`dumpsys SurfaceFlinger --list`), dumps them all once and keeps the one whose frames keep coming (a SurfaceView's BLAST layer for most emulators, the app's own window for NativeActivity and TextureView apps), and looks again when its frames stop or a new surface appears |
 | Which app | the companion's game when it is really in front on some screen, else the app in front on the top screen (`dumpsys window displays`), checked again whenever no layer has frames |
-| Game fps | Peanuts Native's `Android/data/<package>/files/ctl/frames.json`, when it writes one (fields `written`, `game_fps`, `display_fps`, `target_fps`, `judder_ms`, `off_cadence`, `one_low_fps`, `bottleneck`, and `cap_fps` or `interval` for [the target](#the-target) when a build writes them; `target_fps` is Peanuts+' own guess from the frame times, so it only stands in when there are no frame times) |
+| Game fps | Peanuts Native's `Android/data/<package>/files/ctl/frames.json`, when it writes one (fields `written`, `game_fps`, `display_fps`, `target_fps`, `judder_ms`, `off_cadence`, `one_low_fps`, `bottleneck`, and `cap_fps` or `interval` for [the target](#the-target) when a build writes them; `target_fps` is the emulator's own guess from the frame times, so it only stands in when there are no frame times) |
 | Graph, with Peanuts Native | the same file's schema 2: `seq` (frames counted), `last_ns` and `now_ns` (CLOCK_MONOTONIC), `frame_us` (the newest 120 frame times, µs); schema 1 still works, with the display's frames in the graph |
 | GPU busy and clock | `/sys/class/kgsl/kgsl-3d0/` `gpu_busy_percentage`, `gpuclk`, `max_gpuclk`, `thermal_pwrlevel` |
 | CPU load and clocks | `/proc/stat`, `cpu*/cpufreq/scaling_cur_freq` and `scaling_max_freq` |
@@ -354,7 +354,7 @@ The monitor is built so a game can't feel it:
 | Power | the battery's `current_now` × `voltage_now`, or Android's BatteryManager where those files can't be read; with neither, the card shows the battery level instead |
 | Memory | `/proc/meminfo` and `/proc/pressure/memory` |
 
-Frames never wait on Shizuku alone. Peanuts Native+ (plus157 and later) hands the same text straight to Tandem over the
+Frames never wait on Shizuku alone. A recent custom Peanuts Native build hands the same text straight to Tandem over the
 service it binds while a game runs, with `gpu_ms` and `cpu_ms` (its GPU and CPU time a frame) added, so its games are
 timed with no shell at all; the GPU card then shows the GPU's time a frame. Any other app is timed through a shell:
 Shizuku's, else root (`su`, asked for once; a refusal is kept for a day). With neither, the panel says plainly that

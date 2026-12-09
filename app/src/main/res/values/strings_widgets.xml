@@ -208,7 +208,7 @@
     <string name="widgets_continue_empty">Nothing played yet</string>
     <string name="widgets_continue_empty_detail">Your latest games land here</string>
     <string name="widgets_favorites_empty">No favorites yet</string>
-    <string name="widgets_favorites_empty_detail">Press Y on a game › Add to favorites</string>
+    <string name="widgets_favorites_empty_detail">Press Y on a game › Favorite</string>
     <!-- The badge on a game added this week. -->
     <string name="widgets_recent_new">New</string>
     <string name="widgets_no_games">No games yet</string>

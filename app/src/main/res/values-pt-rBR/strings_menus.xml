@@ -49,7 +49,8 @@
     <string name="menus_emu_default">Padrão</string>
     <string name="menus_emu_chosen">Este jogo</string>
     <string name="menus_emu_note_default">O padrão de %1$s é definido em Sistemas</string>
-    <string name="menus_emu_note_switch2">Jogos de Switch 2 rodam só no Peanuts Native+</string>
+    <string name="menus_emu_note_switch2">Jogos de Switch 2 rodam só numa versão personalizada do Peanuts Native</string>
+    <string name="menus_emu_peanuts_custom">Peanuts Native (versão personalizada)</string>
     <string name="menus_emu_now">%1$s vai iniciar no %2$s</string>
     <string name="menus_game_screen">Iniciar na</string>
     <string name="menus_game_screen_top">Tela superior</string>

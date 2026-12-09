@@ -302,10 +302,13 @@ The tone is Tandem's: plain, friendly, short. Pip is the mascot's name; leave it
 
 The user guide ships inside Tandem as the Handbook (`docs/guide/handbook.md`). To translate a page, copy
 `docs/guide/<page>.md` to `docs/i18n/<lang>/guide/<page>.md` (`ar`, `ja`, `zh-CN`, `fr`) and translate the words.
-Keep the links, the `<kbd>` keys and the pictures' paths as they are: a link to `settings.md#look--feel` lands on that
-page in the Handbook, and a picture's `../../site/…` path is found from the English folder too. A heading that
-other pages link to keeps its jump only while its id (the English words) stays, so keep those headings' anchors in
-mind when you rename one. A translated `README.md` names the sections and
+Keep the links, the `<kbd>` keys, the `<!-- row: … -->` notes and the pictures' paths as they are: a link to
+`settings.md#look--feel` lands on that page in the Handbook, and a picture's `../../site/…` path is found from the
+English folder too. Only a link out of the guide (`../SETTINGS.md`) climbs two more folders (`../../../SETTINGS.md`).
+Translate the headings, and keep every block where the English has it: the same headings in the same order, the
+same paragraphs, lists, tables (with their rows), quotes, folds and pictures. Links and Learn more keep the English
+ids, and the Handbook shows the heading or settings row in the same place of the translation
+(`HandbookTranslationTest` names any page whose shape differs). A translated `README.md` names the sections and
 pages on the Handbook's home. Pages not translated yet show in English; nothing else is needed.
 
 ## Right to left

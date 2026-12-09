@@ -199,7 +199,7 @@
     <string name="plaza_settings_cleared">الساحة فارغة من جديد.</string>
     <string name="plaza_settings_id">معرّف «صدفة»</string>
     <string name="plaza_settings_id_none">لم يُصنع بعد</string>
-    <string name="plaza_settings_id_help">رقم الأمان لمفتاح «صدفة» الخاص بك: %1$s. هو نفسه الذي سيعرضه Concord، والمفتاح لا يغادر هذا الجهاز أبدًا.</string>
+    <string name="plaza_settings_id_help">رقم الأمان لمفتاح «صدفة» الخاص بك: %1$s. المفتاح لا يغادر هذا الجهاز أبدًا.</string>
     <string name="plaza_settings_id_help_none">يُصنع مفتاح «صدفة» على هذا الجهاز أول مرة تشغّلها فيها.</string>
     <string name="plaza_settings_id_action">اعرض</string>
     <string name="plaza_settings_id_toast">رقم الأمان: %1$s</string>

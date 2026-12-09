@@ -11,14 +11,14 @@ pedida.
 ## Como começar
 
 1. Abra a **Plaza**: o bloco dela na grade de ícones (uma dupla de amigos), <kbd>Start</kbd> › **Plaza**, ou
-   **Configurações › Jogo e sistema › Esbarrão** para abrir a Plaza. Na primeira vez abre o **Eu**, o criador de
+   **Configurações › Jogo e sistema › Esbarrão › Abrir a Plaza**. Na primeira vez abre o **Eu**, o criador de
    personagem.
 2. Faça o seu (abaixo). O Pip guia você em três passos curtos.
-3. Ative **Configurações › Jogo e sistema › Esbarrão**. O Tandem primeiro diz para que o Bluetooth é usado,
+3. Ative **Configurações › Jogo e sistema › Esbarrão › Esbarrão**. O Tandem primeiro diz para que o Bluetooth é usado,
    depois o Android pede **Dispositivos por perto**. É a única permissão do Esbarrão; ele nunca pede a sua
    localização.
 4. Leve o portátil para a rua. Quando outro Tandem com o Esbarrão ligado chega ao alcance, vocês trocam cartões, você
-   ouve o toque **Passby** e vê o aviso de que esbarrou em alguém.
+   ouve o toque **Passby** e vê "Você esbarrou em …!".
 
 O Esbarrão precisa do Android 12 ou mais novo (o Android 11 exigiria a permissão de localização só para procurar
 dispositivos Bluetooth, o que o Tandem não pede) e de Bluetooth LE. Qualquer aparelho assim com o Tandem pode
@@ -112,23 +112,23 @@ Dois Tandems se acham por Bluetooth LE e trocam cartões em cerca de um segundo:
 - **Limites.** No máximo doze trocas por hora, por mais cheio que esteja, e um código já encontrado não é conectado de
   novo.
 
-**Esbarrão durante o jogo** (Configurações › Jogo e sistema › Esbarrão) continua com um jogo na frente, com uma
-notificação, e escuta menos: 6 segundos a cada um minuto e meio. Desligado (o padrão), o Esbarrão pausa sempre que o
+**Esbarrão ao jogar** (Configurações › Jogo e sistema › Esbarrão) continua esbarrando com um jogo na frente, com uma
+notificação ("Esbarrão ativado"), e escuta menos: 6 segundos a cada um minuto e meio. Desligado (o padrão), o Esbarrão pausa sempre que o
 Tandem não está na frente: em jogos e outros apps. Com a tela apagada ele sempre pausa, com ou sem essa opção, para o código aleatório nunca envelhecer enquanto o portátil dorme.
 
 ## Bateria
 
 Anunciar no ritmo mais lento do Bluetooth LE custa muito pouco; as janelas curtas de escuta são a maior parte, e uma
 troca é um ou dois segundos de rádio. Com o Esbarrão ligado e o Tandem na frente, espere um consumo extra pequeno,
-parecido com o de um relógio conectado; durante o jogo, um pouco mais. Deixe a opção de jogo desligada, ou o
+parecido com o de um relógio conectado; com o Esbarrão ao jogar ativado, um pouco mais durante os jogos. Deixe o Esbarrão ao jogar desligado, ou o
 Esbarrão desligado, quando a bateria importar.
 
 ## Privacidade e segurança
 
 - **O que sai**: o seu cartão, só para Tandems ao alcance do Bluetooth e só com o Esbarrão ligado: personagem, nome,
   saudação, título do jogo favorito (se escolheu), título do último jogado (só se você compartilhar), quantos Tandems
-  você encontrou e a chave pública que o assina. **Configurações › Jogo e sistema › Esbarrão** mostra exatamente o que
-  os outros veem.
+  você encontrou e a chave pública que o assina. **Configurações › Jogo e sistema › Esbarrão › O que
+  os outros veem** mostra exatamente o que eles veem.
 - **O que nunca sai**: a sua localização (o Tandem não a pede), contas, nada que você digitou, a biblioteca, o tempo
   de jogo, arquivos, jogos ocultos. Nada vai para a internet.
 - **O modo privado** pausa o Esbarrão e fecha a Plaza.
@@ -141,25 +141,22 @@ Esbarrão desligado, quando a bateria importar.
 Mais em [Privacidade e busca de arte](privacy.md#bump).
 
 <details>
-<summary>Para os curiosos: a identidade e o chat no futuro</summary>
+<summary>Para os curiosos: a identidade</summary>
 
-A sua identidade no Esbarrão é um par de chaves Ed25519 feito de 32 bytes aleatórios. Ela tem exatamente o formato de
-uma conta [Concord](https://github.com/ZahakJ/concord): a mesma semente de 32 bytes dá a mesma chave nos dois, o
-número de segurança no ID do Esbarrão é o do Concord (base32 dos primeiros 20 bytes do SHA-256 da chave, em grupos de
-quatro), e o PeerID libp2p da chave (começando em `12D3KooW`) é o endereço que o Concord chamaria. A ideia é que
-encontrar alguém na Plaza vire o jeito de começar um chat depois, pelo Concord, sem ninguém trocar de chave. Os
-cartões já reservam espaço para isso (extensões tipadas, assinadas junto), para que venha sem mudar nada do que você
-tem.
+A sua identidade no Esbarrão é um par de chaves Ed25519 feito de 32 bytes aleatórios, e ela nunca sai do portátil. O
+número de segurança em **ID do Esbarrão** é o base32 dos primeiros 20 bytes do SHA-256 da chave, em grupos de quatro, e o
+PeerID libp2p da chave começa em `12D3KooW`. Os cartões já reservam espaço para mais (extensões tipadas, assinadas
+junto), para que coisas novas venham sem mudar nada do que você tem.
 
 </details>
 
 ## Solução de problemas
 
-- **A Plaza diz que precisa da permissão de Bluetooth**: desligue e ligue o Esbarrão para ver a explicação e a
+- **A Plaza diz "Requer a permissão do Bluetooth"**: desligue e ligue o Esbarrão para ver a explicação e a
   pergunta do Android, ou permita **Dispositivos por perto** para o Tandem nas configurações do Android.
-- **Aviso de que encontra, mas não pode ser encontrado**: o Bluetooth deste portátil não consegue anunciar. Ele ainda
+- **"Esbarrando (encontra, mas não é encontrado)"**: o Bluetooth deste portátil não consegue anunciar. Ele ainda
   acha os Tandems que conseguem.
-- **Ninguém aparece**: os dois portáteis precisam do Esbarrão ligado, do Tandem na frente (ou da opção durante o
-  jogo), do Bluetooth ligado e do modo privado desligado. Fiquem a poucos metros por meio minuto.
+- **Ninguém aparece**: os dois portáteis precisam do Esbarrão ligado, do Tandem na frente (ou do Esbarrão ao
+  jogar), do Bluetooth ligado e do modo privado desligado. Fiquem a poucos metros por meio minuto.
 - **A mesma pessoa aparece duas vezes**: ela reinstalou o Tandem ou limpou os dados, o que cria uma chave nova;
   oculte a antiga.

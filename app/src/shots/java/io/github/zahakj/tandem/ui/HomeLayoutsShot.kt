@@ -245,7 +245,7 @@ class HomeLayoutsShot {
     private fun runCoral(): io.github.zahakj.tandem.Game {
         val g = Libraries.all.orEmpty().flatMap { it.games }.first { it.title == "Coral Quest" }
         Store.updateAll(mapOf(g.key to { m: GameMeta -> m.copy(lastPlayed = System.currentTimeMillis() - 60_000, playSeconds = 3600L * 14) }))
-        val r = io.github.zahakj.tandem.RunningGame("dev.nxnative.android.peanuts.plus", "Peanuts+", g, System.currentTimeMillis() - 42 * 60_000L - 13_000L)
+        val r = io.github.zahakj.tandem.RunningGame("dev.nxnative.android.peanuts.plus", "Peanuts Native", g, System.currentTimeMillis() - 42 * 60_000L - 13_000L)
         val f = io.github.zahakj.tandem.RunningGames::class.java.getDeclaredField("list\$delegate").apply { isAccessible = true }
         @Suppress("UNCHECKED_CAST")
         (f.get(io.github.zahakj.tandem.RunningGames) as androidx.compose.runtime.MutableState<List<io.github.zahakj.tandem.RunningGame>>).value = listOf(r)

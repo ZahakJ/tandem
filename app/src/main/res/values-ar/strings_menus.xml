@@ -17,9 +17,9 @@
     <string name="menus_game_upnext_add">أضف إلى «على الدور»</string>
     <string name="menus_game_unpin_home">أزل من الرئيسية</string>
     <string name="menus_game_pin_home">ثبّت في الرئيسية</string>
-    <string name="menus_game_native">ابنِ نسخة أصلية</string>
-    <string name="menus_game_native_help">يعيد Peanuts Native بناءها لتعمل بلا محاكي، مرة واحدة فقط (من 5 إلى 40 دقيقة). بعدها يشغّلها «العب» تشغيلًا أصليًا.</string>
-    <string name="menus_game_native_building">جارٍ البناء الأصلي</string>
+    <string name="menus_game_native">ابنِ نسخة مُحسَّنة</string>
+    <string name="menus_game_native_help">يعيد Peanuts Native بناءها لتعمل بلا محاكي، مرة واحدة فقط (من 5 إلى 40 دقيقة). بعدها يشغّلها «العب» تشغيلًا مُحسَّنًا.</string>
+    <string name="menus_game_native_building">جارٍ بناء النسخة المُحسَّنة</string>
     <string name="menus_game_notes">الملاحظات</string>
     <string name="menus_game_notes_help">ملاحظات هذه اللعبة، في ROMs/notes.</string>
     <string name="menus_game_manual">الكتيّب</string>
@@ -55,7 +55,8 @@
     <string name="menus_emu_default">الافتراضي</string>
     <string name="menus_emu_chosen">لهذه اللعبة</string>
     <string name="menus_emu_note_default">افتراضيّ %1$s تختاره من «المنصّات»</string>
-    <string name="menus_emu_note_switch2">ألعاب Switch 2 لا تعمل إلا في Peanuts Native+</string>
+    <string name="menus_emu_note_switch2">ألعاب Switch 2 لا تعمل إلا في نسخة مخصّصة من Peanuts Native</string>
+    <string name="menus_emu_peanuts_custom">Peanuts Native (نسخة مخصّصة)</string>
     <string name="menus_emu_now">ستبدأ %1$s في %2$s</string>
     <string name="menus_game_screen">تبدأ على</string>
     <string name="menus_game_screen_top">الشاشة العلوية</string>
@@ -149,7 +150,7 @@
     <string name="menus_search_keys">لوحة المفاتيح</string>
 
     <string name="menus_keyboard_space">مسافة</string>
-    <string name="menus_keyboard_done">تم</string>
+    <string name="menus_keyboard_done">تمّ</string>
     <string name="menus_keyboard_type">اكتب</string>
     <string name="menus_keyboard_delete">حذف</string>
     <string name="menus_keyboard_cancel">إلغاء</string>
@@ -257,7 +258,7 @@
     <string name="menus_app_icon_packs_none">لا توجد حزم أيقونات. وحزم السمات التي فيها أيقونات منصّات تعرضها هنا</string>
     <string name="menus_app_icon_packs">من حزم أيقوناتك</string>
     <string name="menus_pick_picture">الصورة</string>
-    <string name="menus_search_filter_system">الجهاز</string>
+    <string name="menus_search_filter_system">المنصّة</string>
     <string name="menus_search_filter_genre">النوع</string>
     <string name="menus_search_filter_year">السنة</string>
     <string name="menus_search_filter_rating">التقييم</string>

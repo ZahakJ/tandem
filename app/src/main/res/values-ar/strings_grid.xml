@@ -119,7 +119,7 @@
     </plurals>
     <string name="grid_sel_hint_mark">تحديد</string>
     <string name="grid_sel_hint_actions">إجراءات</string>
-    <string name="grid_sel_hint_done">تم</string>
+    <string name="grid_sel_hint_done">تمّ</string>
     <string name="grid_sel_move_here">انقل إلى هنا</string>
     <string name="grid_sel_move_here_sub">من هذا المكان فصاعدًا، بترتيبها الحالي</string>
     <string name="grid_sel_move_to_folder">نقل إلى مجلد…</string>
@@ -670,12 +670,12 @@
         <item quantity="other">في آخر %1$d يوم</item>
     </plurals>
     <plurals name="grid_form_last_not_within">
-        <item quantity="zero">ليس اليوم</item>
-        <item quantity="one">ليس اليوم</item>
-        <item quantity="two">ليس منذ يومين</item>
-        <item quantity="few">ليس منذ %1$d أيام</item>
-        <item quantity="many">ليس منذ %1$d يومًا</item>
-        <item quantity="other">ليس منذ %1$d يوم</item>
+        <item quantity="zero">لم تُلعب اليوم</item>
+        <item quantity="one">لم تُلعب اليوم</item>
+        <item quantity="two">لم تُلعب منذ يومين</item>
+        <item quantity="few">لم تُلعب منذ %1$d أيام</item>
+        <item quantity="many">لم تُلعب منذ %1$d يومًا</item>
+        <item quantity="other">لم تُلعب منذ %1$d يوم</item>
     </plurals>
     <string name="grid_form_last_never">أبدًا</string>
     <plurals name="grid_smart_more_hours">

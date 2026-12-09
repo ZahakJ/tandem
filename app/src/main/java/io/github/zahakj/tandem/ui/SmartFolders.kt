@@ -5,6 +5,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.data.FolderScreens
 import io.github.zahakj.tandem.data.HomeFolder
@@ -103,7 +104,7 @@ object SmartFolders {
 
     /** An emulator app's name from platforms.json ("RetroArch", not one of its cores), else its package. */
     fun emulatorName(pkg: String): String =
-        Libraries.all.orEmpty().firstNotNullOfOrNull { lib -> lib.platform.allPlayers.firstOrNull { it.packageName == pkg }?.name?.let(::appName) } ?: pkg
+        Libraries.all.orEmpty().firstNotNullOfOrNull { lib -> lib.platform.allPlayers.firstOrNull { it.packageName == pkg }?.let { p -> appName(PlayerChoices.label(p)) } } ?: pkg
 
     /** "RetroArch · mGBA" -> "RetroArch". */
     fun appName(playerName: String): String = playerName.substringBefore(" · ").trim()

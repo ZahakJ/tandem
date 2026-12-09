@@ -81,7 +81,7 @@
     <string name="monitor_last_crash">Última falha do monitor: %1$s, %2$s</string>
     <string name="monitor_no_crash">O monitor nunca falhou</string>
     <string name="monitor_explain_display">Quantos quadros chegaram à tela a cada segundo, lidos do registro de tela do próprio Android. Nenhum app consegue contar isso errado.</string>
-    <string name="monitor_explain_game">Quantos quadros novos o jogo fez. Só o jogo sabe (o Peanuts+ avisa o Tandem): um quadro exibido duas vezes conta uma só aqui.</string>
+    <string name="monitor_explain_game">Quantos quadros novos o jogo fez. Só o jogo sabe (o emulador avisa o Tandem): um quadro exibido duas vezes conta uma só aqui.</string>
     <string name="monitor_explain_pacing">Quadros constantes importam tanto quanto muitos quadros. Judder é o quanto os tempos de quadro oscilam; as barras cor de pêssego ficaram um número diferente de atualizações do que as demais.</string>
     <string name="monitor_explain_verdict">O que segura o jogo, a partir do que foi medido: primeiro o calor, depois a memória, a GPU e a CPU, e por fim o ritmo irregular.</string>
     <string name="monitor_sub_help">O que o abre, o tamanho e os cartões</string>

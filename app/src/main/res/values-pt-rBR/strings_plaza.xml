@@ -165,7 +165,7 @@
     <string name="plaza_settings_cleared">A Plaza está vazia de novo.</string>
     <string name="plaza_settings_id">ID do Esbarrão</string>
     <string name="plaza_settings_id_none">Ainda não criado</string>
-    <string name="plaza_settings_id_help">O número de segurança da sua chave do Esbarrão: %1$s. É o mesmo que o Concord mostraria, e a chave nunca sai deste portátil.</string>
+    <string name="plaza_settings_id_help">O número de segurança da sua chave do Esbarrão: %1$s. A chave nunca sai deste portátil.</string>
     <string name="plaza_settings_id_help_none">A sua chave do Esbarrão é criada neste portátil na primeira vez que você ativa o Esbarrão.</string>
     <string name="plaza_settings_id_action">Mostrar</string>
     <string name="plaza_settings_id_toast">Número de segurança: %1$s</string>

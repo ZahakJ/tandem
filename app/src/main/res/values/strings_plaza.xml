@@ -203,7 +203,7 @@
     <string name="plaza_settings_id">Bump ID</string>
     <string name="plaza_settings_id_none">Not made yet</string>
     <!-- %1$s is a safety number: groups of letters and digits, keep it as it is. -->
-    <string name="plaza_settings_id_help">The safety number of your Bump key: %1$s. It\'s the same one Concord would show, and the key never leaves this handheld.</string>
+    <string name="plaza_settings_id_help">The safety number of your Bump key: %1$s. The key never leaves this handheld.</string>
     <string name="plaza_settings_id_help_none">Your Bump key is made on this handheld the first time you turn Bump on.</string>
     <string name="plaza_settings_id_action">Show</string>
     <!-- %1$s is the safety number. -->

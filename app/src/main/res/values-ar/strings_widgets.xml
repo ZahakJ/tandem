@@ -320,7 +320,7 @@
     <string name="widgets_ed_add_tile">أضف أداة</string>
     <string name="widgets_ed_moving">◀ ▶  A تم</string>
     <string name="widgets_ed_choose">اختيار</string>
-    <string name="widgets_ed_done">تم</string>
+    <string name="widgets_ed_done">تمّ</string>
     <string name="widgets_ed_size">الحجم</string>
     <string name="widgets_ed_size_help">الخلايا التي تشغلها على الشبكة</string>
     <string name="widgets_ed_show_on">تظهر على</string>

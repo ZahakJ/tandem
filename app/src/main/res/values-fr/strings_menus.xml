@@ -65,7 +65,8 @@
     <string name="menus_emu_default">Par défaut</string>
     <string name="menus_emu_chosen">Ce jeu</string>
     <string name="menus_emu_note_default">L’émulateur par défaut de %1$s se règle dans Systèmes</string>
-    <string name="menus_emu_note_switch2">Les jeux Switch 2 ne tournent que dans Peanuts Native+</string>
+    <string name="menus_emu_note_switch2">Les jeux Switch 2 ne tournent que dans une version personnalisée de Peanuts Native</string>
+    <string name="menus_emu_peanuts_custom">Peanuts Native (version personnalisée)</string>
     <string name="menus_emu_now">%1$s se lancera dans %2$s</string>
     <!-- Which screen the game opens on. -->
     <string name="menus_game_screen">Démarrer sur</string>

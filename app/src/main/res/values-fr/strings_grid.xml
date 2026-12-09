@@ -647,9 +647,9 @@
     <string name="grid_form_publisher">Éditeur contient</string>
     <string name="grid_form_publisher_help">Les jeux dont l’éditeur contient ce texte, majuscules ou non : « Square », « SEGA ». Les jeux sans éditeur sont écartés.</string>
     <string name="grid_form_played_more">Joué plus de</string>
-    <string name="grid_form_played_more_help">Les jeux auxquels vous avez joué plus longtemps que ça, toutes sessions comprises.</string>
+    <string name="grid_form_played_more_help">Les jeux auxquels tu as joué plus longtemps que ça, toutes sessions comprises.</string>
     <string name="grid_form_played_less">Joué moins de</string>
-    <string name="grid_form_played_less_help">Les jeux auxquels vous avez joué moins longtemps que ça, toutes sessions comprises ; ceux jamais lancés comptent aussi.</string>
+    <string name="grid_form_played_less_help">Les jeux auxquels tu as joué moins longtemps que ça, toutes sessions comprises ; ceux jamais lancés comptent aussi.</string>
     <plurals name="grid_form_hours">
         <item quantity="one">%1$d heure</item>
         <item quantity="other">%1$d heures</item>

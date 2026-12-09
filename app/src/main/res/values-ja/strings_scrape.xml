@@ -249,10 +249,10 @@
     <string name="scrape_lb_none_of_yours">ライブラリにある機種は、どれもLaunchBoxのデータベースにありません</string>
     <string name="scrape_lb_download_title">LaunchBoxのデータベースをダウンロードしますか？</string>
     <plurals name="scrape_lb_download_text">
-        <item quantity="other">約%1$d MBです。Tandemはあなたの%2$d機種の分だけ残して、この端末の中でゲームを調べます。</item>
+        <item quantity="other">約%1$d MBです。Tandemはライブラリにある%2$d機種の分だけ残して、この端末の中でゲームを調べます。</item>
     </plurals>
     <plurals name="scrape_lb_download_text_metered">
-        <item quantity="other">約%1$d MBで、今は従量制の接続です。Wi-Fiのほうがおすすめです。Tandemはあなたの%2$d機種の分だけ残して、この端末の中でゲームを調べます。</item>
+        <item quantity="other">約%1$d MBで、今は従量制の接続です。Wi-Fiのほうがおすすめです。Tandemはライブラリにある%2$d機種の分だけ残して、この端末の中でゲームを調べます。</item>
     </plurals>
     <string name="scrape_lb_download">ダウンロード</string>
     <string name="scrape_lb_downloading">LaunchBoxのデータベースをダウンロード中…</string>
@@ -392,7 +392,7 @@
         <item quantity="other">「%1$s」（%2$s）を画像%3$d枚つきで発見（この端末内）</item>
     </plurals>
     <plurals name="scrape_test_lb_games">
-        <item quantity="other">あなたの機種のゲーム%1$s本（この端末内）</item>
+        <item quantity="other">ライブラリにある機種のゲーム%1$s本（この端末内）</item>
     </plurals>
     <string name="scrape_test_ss_needs">開発者IDと開発者パスワードが必要です</string>
     <string name="scrape_test_nothing_signed_in">ログインはできましたが、検索では何も見つかりませんでした</string>

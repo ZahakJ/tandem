@@ -10,8 +10,8 @@
 
     <!-- Settings › Controls › Controller Home button. -->
     <string name="controls_home_button">Bouton Home des manettes</string>
-    <!-- "Tandem: Controller Home button" is the name Android shows in its Accessibility settings (strings.xml). -->
-    <string name="controls_home_button_help">En mode X-input, beaucoup de manettes envoient leur bouton Home (guide) comme un bouton qu’Android ignore. Dans Tandem, il fait toujours office de Home. Pour qu’il marche aussi dans les jeux et les autres applis, active « Tandem: Controller Home button » dans les paramètres d’accessibilité d’Android (A les ouvre ; si l’option est grisée, autorise d’abord les paramètres restreints dans les infos sur l’appli de Tandem). Tandem ne regarde alors que ce bouton-là, et seulement sur les manettes externes : les commandes intégrées ne sont jamais touchées.</string>
+    <!-- "Tandem: Controller Home button" (controller_home_label, strings.xml) is the name Android shows in its Accessibility settings. -->
+    <string name="controls_home_button_help">En mode X-input, beaucoup de manettes envoient leur bouton Home (guide) comme un bouton qu’Android ignore. Dans Tandem, il fait toujours office de Home. Pour qu’il marche aussi dans les jeux et les autres applis, active « Tandem : bouton Home des manettes » dans les paramètres d’accessibilité d’Android (A les ouvre ; si l’option est grisée, autorise d’abord les paramètres restreints dans les infos sur l’appli de Tandem). Tandem ne regarde alors que ce bouton-là, et seulement sur les manettes externes : les commandes intégrées ne sont jamais touchées.</string>
     <!-- What A does on a row that opens another screen. Short. -->
     <string name="controls_open">Ouvrir</string>
     <string name="controls_hold_home">Maintenir le bouton Home</string>

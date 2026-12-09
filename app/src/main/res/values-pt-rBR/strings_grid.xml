@@ -273,7 +273,7 @@
     <string name="grid_size_medium">Médio</string>
     <string name="grid_size_smallish">Meio pequeno</string>
     <string name="grid_size_small">Pequeno</string>
-    <string name="grid_blurb_fav">Jogos que você marcou com coração. Y › Adicionar aos favoritos em qualquer jogo</string>
+    <string name="grid_blurb_fav">Jogos que você marcou com coração. Y › Favoritar em qualquer jogo</string>
     <string name="grid_blurb_most">Os seus jogos mais jogados, por tempo de jogo</string>
     <string name="grid_blurb_added">Os jogos mais novos da sua biblioteca</string>
     <string name="grid_blurb_continue">Continue de onde parou</string>

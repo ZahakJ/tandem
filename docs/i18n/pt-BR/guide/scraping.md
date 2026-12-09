@@ -97,7 +97,7 @@ Quanto tempo um jogo leva: história principal, principal + extras e 100%, mostr
 
 Um só aviso reúne todas as fontes: ative e desative, adicione chaves, teste e escolha a ordem em que são consultadas.
 
-**Configurações › Biblioteca e arte › Configurar fontes** abre o aviso **Configuração de arte e detalhes** (as boas-vindas da primeira abertura têm as mesmas fontes no passo Arte e detalhes). As mesmas fontes também são linhas próprias em **Fontes, em ordem** na página Biblioteca e arte, e na tela de busca.
+**Configurações › Biblioteca e arte › Configurar fontes** abre o aviso **Configuração de arte e detalhes** (as boas-vindas da primeira abertura têm as mesmas fontes no passo Arte e detalhes). As mesmas fontes também estão na tela de busca, em **Fontes**.
 
 | Na lista | O que faz |
 | --- | --- |
@@ -145,7 +145,7 @@ As opções da tela de busca:
 | Jogos, Pasta | Todos os sistemas | Quais jogos: <kbd>A</kbd> abre uma grade dos seus sistemas com os ícones, depois das pastas daquele sistema |
 | Modo | O que falta | Os três lado a lado; <kbd>◀</kbd> / <kbd>▶</kbd> passa entre eles. **O básico que falta**: só jogos sem capa ou sem descrição, e só essas duas coisas. **O que falta**: o que você escolheu e o jogo ainda não tem. **Forçar tudo**: baixa de novo tudo o que você escolheu e substitui |
 | Substituir campos travados | Desativado | Tudo o que você editou ou escolheu à mão fica travado; ativado, uma busca também pode substituir |
-| Arte | Capa, Arte principal, Logo, Captura de tela do jogo | Um bloco para cada tipo, mostrando um exemplo de um dos seus jogos; <kbd>A</kbd> alterna: Capa, Arte principal / fanart, Logo, Tela de título, Captura de tela do jogo, Vídeo (cerca de 3 MB por jogo) e **Caixas físicas** (digitalizações reais da caixa e da lombada para a visão Estante, guardadas à parte das suas capas) |
+| Arte | Capa, Arte principal, Logo, Captura de tela do jogo | Um bloco para cada tipo, mostrando um exemplo de um dos seus jogos; <kbd>A</kbd> alterna: Capa, Arte principal / fanart, Logo, Tela de título, Captura de tela do jogo, Vídeo (cerca de 3 MB por jogo) e **Caixa física** (digitalizações reais da caixa e da lombada para a visão Estante, guardadas à parte das suas capas) |
 | Detalhes do jogo | Ativado | Uma chave geral e depois uma etiqueta para cada: Nome, Descrição, Gêneros, Desenvolvedora e distribuidora, Ano de lançamento, Jogadores, Nota e Tempo para zerar (HowLongToBeat) |
 | Região e idioma | do seu dispositivo | Qual capa e descrição preferir: as quatro regiões lado a lado, os idiomas em uma grade |
 | Fontes | | As fontes na ordem em que são consultadas, com o estado de cada uma. <kbd>A</kbd> abre **Configurar fontes**, o único lugar para configurá-las e mudar a ordem |

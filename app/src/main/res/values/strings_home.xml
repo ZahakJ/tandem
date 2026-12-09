@@ -203,7 +203,7 @@
     <string name="home_none_smart_edit">Edit rules</string>
     <string name="home_none_favorites">No favorites yet</string>
     <!-- "Add to favorites" names a menu item, as written there. -->
-    <string name="home_none_favorites_detail">Press Y on a game and pick Add to favorites.</string>
+    <string name="home_none_favorites_detail">Press Y on a game and pick Favorite.</string>
     <string name="home_none_played">Nothing played yet</string>
     <string name="home_none_played_detail">Games you play show up here.</string>
     <string name="home_none_played_system_detail">Games you play on this system show up here, most played first.</string>

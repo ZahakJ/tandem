@@ -22,7 +22,7 @@ jogo como ele está indo; ele lê o que a tela do Android realmente mostrou.
   o fps do jogo quando é claramente menor que as apresentações. Uma tela parada mostra a contagem da tela.
 
 ![O monitor em árabe para um jogo fictício do Peanuts Native, disposto da direita para a esquerda: os quadros do próprio jogo, 26 de 30 por segundo, marcado como Atrasado, com as mesmas etiquetas, gráfico e cartões.](../../site/assets/screenshots/guide/monitor-peanuts-ar.webp "FPS do jogo vindo do Peanuts Native, em árabe (uma ilustração)")
-- **Geração de quadros** (Peanuts+): os quadros que ela inventa entre os do próprio jogo nunca contam como reais. O número grande
+- **Geração de quadros** (na versão personalizada do Peanuts Native): os quadros que ela inventa entre os do próprio jogo nunca contam como reais. O número grande
   continua sendo os quadros reais do jogo, com uma etiqueta **FG** ao lado; os inventados aparecem à parte (**+28 gerados**, **56
   exibidos com geração de quadros**), e a meta, o 1% piores, “No ritmo” e o veredito julgam sempre os quadros reais.
 - **de 60** depois do número grande é a taxa que o jogo busca: o ritmo dele, não a velocidade que ele consegue agora. Um
@@ -47,7 +47,7 @@ do tempo habitual).
 A meta vem do jogo, não da taxa de quadros do momento:
 
 1. **Dita com todas as letras.** Quando o emulador informa o limite do jogo ou o intervalo de apresentação (os campos `cap_fps` ou
-   `interval` do `frames.json` do Peanuts+: intervalo 1 é 60, 2 é 30), essa é a meta, na hora.
+   `interval` do `frames.json` da versão personalizada do Peanuts Native: intervalo 1 é 60, 2 é 30), essa é a meta, na hora.
 2. **Senão, ela é mantida, sobe fácil e desce difícil.** Começa na taxa da tela até 60 (o que os jogos de Switch
    e a maioria dos jogos de Android buscam). Um jogo que roda acima da meta por 2 segundos prova que ela é maior: 52 fps
    significa que ele busca 60. A meta só cai para uma **trava**: quadros reais parados em uma taxa menor, a até 5% dela na
@@ -68,7 +68,7 @@ Uma linha abaixo do número diz o que segura o jogo, verificado nesta ordem:
 | --- | --- |
 | **Limitação térmica** | O Android diz que o portátil está quente, ou os clocks máximos da GPU foram cortados pelo calor. Esfriar (ventoinha em Esportivo) ajuda mais que qualquer configuração. |
 | **Pressão de memória** | Apps estão esperando memória, ou quase não há memória livre. Feche o que você deixou aberto (Sistema › Memória). |
-| **Compilando shaders** | O Peanuts+ está compilando shaders. Passa. |
+| **Compilando shaders** | O emulador está compilando shaders. Passa. |
 | **Limitado pela GPU a 680 MHz** | A GPU está ocupada 90% do tempo ou mais. Uma resolução ou efeitos menores no jogo ajudam. **Com o clock preso em…** significa que a GPU roda bem abaixo da velocidade máxima: tente um modo de desempenho mais rápido. |
 | **Limitado pela CPU (uma thread), núcleo 7** | Um núcleo está cheio enquanto os outros ficam ociosos: a thread principal do jogo. |
 | **Limitado pela CPU (todos os núcleos)** | Todos os núcleos estão ocupados. |
@@ -101,7 +101,7 @@ monitor e Controles, e <kbd>Y</kbd> devolve o controle ao jogo com o painel aind
 
 Durante um jogo, a tela inferior tem dois lugares, com duas abas no alto:
 
-- **Jogo**: a tela inferior do próprio jogo, quando o emulador desenha uma (a segunda tela do Peanuts+, um emulador de
+- **Jogo**: a tela inferior do próprio jogo, quando o emulador desenha uma (a segunda tela da versão personalizada do Peanuts Native, um emulador de
   3DS ou DS); senão, a arte e os detalhes do jogo.
 - **Companheiro**: o cabeçalho do próprio jogo (o Pip jogando junto, o nome do jogo, há quanto tempo você joga e **Fechar
   jogo**), **Este jogo** (o Monitor, Captura, Clipe, Notas, o manual e as conquistas quando o jogo os tem,
@@ -134,14 +134,14 @@ meio de novo (ou <kbd>B</kbd>, **Fechar**) deixa a tela inferior como estava e d
 - **As Notas** são digitadas com o teclado abaixo da nota (nunca um editor em tela cheia), criadas só quando você aperta Pronto
   e percorridas com o direcional e o <kbd>A</kbd>; <kbd>B</kbd> sobe um nível.
 - **O Pip** mora ali: um balanço, uma respiração, uma piscada de vez em quando, notas musicais quando o jogo roda bem. A cara dele é a do
-  Monitor ([O humor do Pip](#pips-mood)): concentrado, preocupado, trêmulo ou com calor quando o jogo está assim. Ele custa algumas formas na
+  Monitor ([O humor do Pip](#pips-mood)): concentrado, preocupado, trêmulo ou morno quando o jogo está assim. Ele custa algumas formas na
   tela inferior, descansa quando a tela escurece e fica parado com Reduzir animações.
 
 ![A aba Companheiro com Pokémon Emerald rodando: o Pip, o nome do jogo, o tempo e Fechar jogo, o cartão do Monitor; em Este jogo, Captura, Clipe, Notas e Conquistas; em Apps, Todos os apps e Escolher; e brilho, volume e Wi-Fi embaixo.](../../site/assets/screenshots/guide/companion-panel-game.webp "O companheiro")
 
 **Configurações › Duas telas › Companheiro e capturas › O botão do meio abre** pode fazê-lo ir direto ao Monitor.
 
-Sobre o Peanuts+ (plus158 em diante), o companheiro pode guardar a segunda tela do jogo enquanto um app que você abriu está na
+Sobre uma versão personalizada recente do Peanuts Native, o companheiro pode guardar a segunda tela do jogo enquanto um app que você abriu está na
 tela inferior, e **Jogo** a traz de volta. Um app aberto pelo companheiro aparece na tela inferior enquanto o
 jogo fica com o controle; toque no app para digitar nele. Sempre que o companheiro sai ou solta o controle, o jogo o recebe
 de volta; deixado parado com o controle por 90 segundos, o companheiro o devolve sozinho.
@@ -166,7 +166,7 @@ O Pip muda de cara poucas vezes, e só por um motivo. A cara dele é um de quatr
 | Preocupado | **Sofrendo** | Bem atrasado: abaixo de 80% da meta |
 | Trêmulo (olhos fechados, boca tremida) | **Engasgando** | Não muito atrasado, mas dando trancos (engasgos, ou uma cadência fora do ritmo) em metade dos últimos segundos ou mais |
 
-E mais dois: **com calor** e suando quando o portátil esquenta (80 °C, ou o Android diz que está limitando; ele esfria
+E mais dois: **morno** e suando quando o portátil esquenta (80 °C, ou o Android diz que está limitando; ele esfria
 abaixo de 76 °C), e **sonolento** sem jogo.
 
 A regra que o mantém calmo:
@@ -183,7 +183,7 @@ Assim, um jogo que cai de 60 para 25 e fica lá muda a cara do Pip uma vez, algu
 entre 54 e 58 nunca muda.
 
 A taxa de quadros nunca some de repente: quando os quadros param por um instante (uma pausa, uma tela de carregamento, um menu parado), a última
-leitura fica, acinzentada, marcada como *visto por último*, enquanto o jogo estiver em primeiro plano. Quando o Peanuts+ para de informar a
+leitura fica, acinzentada, marcada como *visto por último*, enquanto o jogo estiver em primeiro plano. Quando o emulador para de informar a
 contagem do próprio jogo, o último número fica alguns segundos antes de a contagem da tela assumir.
 
 Abaixo do cabeçalho, três etiquetas (cada uma contornada, com um símbolo de ciclo) mudam com um toque em <kbd>A</kbd> (ou um toque na tela): **Taxa de atualização** (60 ou 120 Hz, o “modo 60 FPS” da AYN), **Desempenho** (Padrão, Desempenho, Alto) e **Ventoinha** (Desligado, Silencioso, Inteligente, Esportivo, até onde o modo de desempenho permitir). Uma pequena linha de status no alto tem a hora, a velocidade da rede e a bateria.
@@ -344,7 +344,7 @@ O monitor é feito para um jogo não senti-lo:
 | --- | --- |
 | FPS da tela, tempos de quadro, judder | `dumpsys SurfaceFlinger --latency` da camada do jogo: o momento de apresentação de cada quadro. Qualquer app ou emulador serve: o Tandem lista as camadas do app (`dumpsys SurfaceFlinger --list`), despeja todas uma vez e fica com aquela cujos quadros continuam chegando (a camada BLAST de uma SurfaceView na maioria dos emuladores, a janela do próprio app em apps NativeActivity e TextureView), e procura de novo quando os quadros dela param ou surge uma superfície nova |
 | Qual app | o jogo do companheiro quando ele está mesmo em primeiro plano em alguma tela; senão, o app em primeiro plano na tela superior (`dumpsys window displays`), verificado de novo sempre que nenhuma camada tem quadros |
-| FPS do jogo | o `Android/data/<package>/files/ctl/frames.json` do Peanuts Native, quando ele grava um (campos `written`, `game_fps`, `display_fps`, `target_fps`, `judder_ms`, `off_cadence`, `one_low_fps`, `bottleneck`, e `cap_fps` ou `interval` para [a meta](#the-target) quando uma versão os grava; `target_fps` é o palpite do próprio Peanuts+ a partir dos tempos de quadro, então só vale quando não há tempos de quadro) |
+| FPS do jogo | o `Android/data/<package>/files/ctl/frames.json` do Peanuts Native, quando ele grava um (campos `written`, `game_fps`, `display_fps`, `target_fps`, `judder_ms`, `off_cadence`, `one_low_fps`, `bottleneck`, e `cap_fps` ou `interval` para [a meta](#the-target) quando uma versão os grava; `target_fps` é o palpite do próprio emulador a partir dos tempos de quadro, então só vale quando não há tempos de quadro) |
 | Gráfico, com o Peanuts Native | o esquema 2 do mesmo arquivo: `seq` (quadros contados), `last_ns` e `now_ns` (CLOCK_MONOTONIC), `frame_us` (os 120 tempos de quadro mais novos, µs); o esquema 1 ainda funciona, com os quadros da tela no gráfico |
 | Ocupação e clock da GPU | `/sys/class/kgsl/kgsl-3d0/` `gpu_busy_percentage`, `gpuclk`, `max_gpuclk`, `thermal_pwrlevel` |
 | Carga e clocks da CPU | `/proc/stat`, `cpu*/cpufreq/scaling_cur_freq` e `scaling_max_freq` |
@@ -353,7 +353,7 @@ O monitor é feito para um jogo não senti-lo:
 | Energia | `current_now` × `voltage_now` da bateria, ou o BatteryManager do Android quando esses arquivos não podem ser lidos; sem nenhum dos dois, o cartão mostra o nível da bateria |
 | Memória | `/proc/meminfo` e `/proc/pressure/memory` |
 
-Os quadros nunca dependem só do Shizuku. O Peanuts Native+ (plus157 em diante) entrega o mesmo texto direto ao Tandem pelo
+Os quadros nunca dependem só do Shizuku. Uma versão personalizada recente do Peanuts Native entrega o mesmo texto direto ao Tandem pelo
 serviço que ele vincula enquanto um jogo roda, com `gpu_ms` e `cpu_ms` (o tempo de GPU e de CPU por quadro) a mais, então os jogos dele são
 medidos sem shell nenhum; o cartão da GPU então mostra o tempo de GPU por quadro. Qualquer outro app é medido por um shell:
 o do Shizuku, senão root (`su`, pedido uma vez; uma recusa é lembrada por um dia). Sem nenhum dos dois, o painel diz claramente que

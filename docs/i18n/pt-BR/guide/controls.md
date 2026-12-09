@@ -387,7 +387,7 @@ A vibração fica no portátil. Enquanto um controle joga como o embutido, o And
 
 **Em um sistema, coleção ou gênero:** Abrir, Verificar jogos de novo, Buscar arte e detalhes, Ocultar este sistema (ou Ocultar esta pasta; Reexibir depois de oculto), Ordenar por, Títulos dos jogos, Mostrar jogos ocultos. <kbd>A</kbd> em um sistema em **Sistemas e emuladores** abre o emulador, a tela de início e a **Tela inferior ao jogar** dele (veja [Sistemas e emuladores](platforms.md#the-systems-and-emulators-screen)).
 
-**Em um app** (dock, Todos os apps, apps Android): Abrir, Abrir na outra tela, Mover para a esquerda e para a direita (dock), Sempre abrir na, Adicionar ao início, Fixar no dock ou Desafixar do dock, Renomear, Escolher ícone. **Mais…**: Tratar como jogo, Ocultar da gaveta, Informações do app, Desinstalar… Veja [Apps Android](apps.md).
+**Em um app** (dock, Todos os apps, apps Android): Abrir, Abrir na tela superior ou Abrir na tela inferior (a que ele não estiver usando), Mover para a esquerda e para a direita (dock), Sempre abrir na, Adicionar ao início, Fixar no dock ou Desafixar do dock, Renomear, Escolher ícone. **Mais…**: Tratar como jogo, Ocultar da gaveta, Informações do app, Desinstalar… Veja [Apps Android](apps.md).
 
 Em **Todos os apps**, <kbd>X</kbd> busca. Segurar Voltar por um momento com um app na frente o leva para a outra tela ([Apps Android](apps.md#moving-an-open-app)).
 
@@ -530,7 +530,7 @@ Quando o número de linhas muda (<kbd>L1</kbd> / <kbd>R1</kbd>, ou telas trocada
 
 Um widget na grade cobre 1×1, 2×1, 1×2 ou 2×2 células (colunas × linhas); nada mais entra nas células que ele cobre. O direcional entra e sai dele como em qualquer ícone.
 
-<kbd>Y</kbd> nele: **Opções do widget…** e **Editar** (**Aparência › Redimensionar**, as ações próprias em **Conteúdo**, **Remover › Remover widget**). Segure <kbd>Y</kbd> para movê-lo; enquanto move, <kbd>Y</kbd> muda o tamanho. Um widget nunca ocupa duas páginas em uma grade em páginas.
+<kbd>Y</kbd> nele: **Opções do widget…** e **Editar**, tudo na página **Opções** (**Redimensionar**, as ações próprias, **Remover widget**). Segure <kbd>Y</kbd> para movê-lo; enquanto move, <kbd>Y</kbd> muda o tamanho. Um widget nunca ocupa duas páginas em uma grade em páginas.
 
 ### Cantos
 

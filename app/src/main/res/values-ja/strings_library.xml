@@ -505,14 +505,14 @@
     <string name="library_gedit_from_none">まだありません。</string>
     <string name="library_gedit_from_yours">自分で選んだので、取得しても変わりません。</string>
     <string name="library_gedit_from_scrape">取得で見つけたもの。「アートを探す」で置き換わることがあります。</string>
-    <string name="library_gedit_from_folder">ゲームのアートフォルダーにあったもの。</string>
+    <string name="library_gedit_from_folder">ゲームのアートフォルダにあったもの。</string>
     <string name="library_gedit_results">候補から選ぶ</string>
     <string name="library_gedit_results_sub">全取得元のパッケージ、キービジュアル、ロゴ</string>
     <string name="library_gedit_results_slot_sub">各取得元にあるもの</string>
     <string name="library_gedit_pick">画像を選ぶ</string>
     <string name="library_gedit_pick_video">動画を選ぶ</string>
     <string name="library_gedit_remove">外す</string>
-    <string name="library_gedit_remove_sub">アートフォルダーにあればそれに戻ります</string>
+    <string name="library_gedit_remove_sub">アートフォルダにあればそれに戻ります</string>
     <string name="library_gedit_removed">外しました：%1$s</string>
     <string name="library_gedit_logo_fit">ロゴの大きさと位置</string>
     <string name="library_gedit_logo_fit_sub">下画面の画像の上</string>

@@ -36,7 +36,7 @@ Com a grade de ícones como início, os widgets também podem ficar na própria 
 
 1. Aperte <kbd>A</kbd> (ou <kbd>Y</kbd>) em um espaço vazio e escolha **Novo ›** › **Widget…**.
 2. Um widget na grade cobre 1×1, 2×1, 1×2 ou 2×2 células; pequeno, médio, alto e largo são desenhados assim.
-3. <kbd>Y</kbd> nele dá **Opções do widget…** (as mesmas de cima) e **Editar**: **Visual › Redimensionar** (<kbd>A</kbd> lista os tamanhos, com o atual marcado), as ações próprias em **Conteúdo** e **Remover › Remover widget**. Segure <kbd>Y</kbd> para mover; enquanto move, <kbd>Y</kbd> muda para o próximo tamanho que couber.
+3. <kbd>Y</kbd> nele dá **Opções do widget…** (as mesmas de cima) e **Editar**, que reúne tudo na página **Opções** (um widget tem pouco para páginas próprias de **Aparência** e **Organizar**): **Redimensionar** (<kbd>A</kbd> lista os tamanhos, com o atual marcado), as ações próprias e **Remover widget**. Segure <kbd>Y</kbd> para mover; enquanto move, <kbd>Y</kbd> muda para o próximo tamanho que couber.
 
 **Configurações › Início e layout › Dock e widgets › Widgets na grade** escolhe onde **Novo › Widget…** em um espaço vazio coloca um widget novo: **Em células** (o padrão) ou **Como linha**, na linha de widgets ao fim de uma grade vertical. Os já colocados ficam onde estão.
 
@@ -65,7 +65,7 @@ Todos os widgets do Tandem e o que <kbd>A</kbd> faz em cada um.
 
 **Por toque**, na tela inferior: toque em um jogo para jogar, toque no 🎲 para sortear outro.
 
-## Android widgets
+## Widgets do Android
 
 Widgets de outros apps (previsão do tempo, calendário, tocador de música, lista de tarefas) ficam junto dos do Tandem: no início, na tela inferior e nas células da grade, no mesmo cartão, com a mesma moldura e o mesmo cursor.
 

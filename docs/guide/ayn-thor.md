@@ -61,12 +61,12 @@ Games started on the bottom screen never get it.
 #### The Monitor in the companion
 
 During play the bottom screen has two tabs: **Game** (the emulator's own bottom screen when it draws one, as
-Peanuts+, 3DS and DS emulators do, else the game's art and details) and **Companion** (Pip, the tools, your apps and
+a custom Peanuts Native build, 3DS and DS emulators do, else the game's art and details) and **Companion** (Pip, the tools, your apps and
 the [Monitor](monitor.md)). The middle button opens the companion from anywhere, over the emulator's screen too, with
 the controller: the D-pad moves, <kbd>A</kbd> presses, <kbd>Y</kbd> on the game's header closes the game (twice) and
 on the app row chooses its apps (as its **Choose** tile does). The Monitor is its card; its **Companion** button (or <kbd>B</kbd>) comes back.
 <kbd>B</kbd> on the companion, or the middle button again, gives the game the controller and the bottom screen back.
-Apps from the companion (Discord, say) open on the bottom screen; over Peanuts+ its second screen steps aside for them
+Apps from the companion (Discord, say) open on the bottom screen; over a custom Peanuts Native build its second screen steps aside for them
 until you pick **Game** again. See [the middle button](monitor.md#the-middle-button).
 
 ![The Companion tab while Pokémon Emerald runs: Pip, the game's name, its time and Close game, the Monitor card; under This game, Screenshot, Clip, Notes and Achievements; under Apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../../site/assets/screenshots/guide/companion-panel-game.webp "The companion")
@@ -227,11 +227,11 @@ The essentials; the full table is in the [controller reference](controls.md).
 | D-pad or left stick | Move |
 | <kbd>A</kbd> | Open or play |
 | <kbd>B</kbd> | Back |
-| <kbd>X</kbd> | Search |
+| <kbd>X</kbd> | Search (a few home layouts use it for their own thing) |
 | <kbd>Y</kbd> | Options |
 | <kbd>Start</kbd> | The Start panel (Settings is in it) |
-| <kbd>Select</kbd> | A random unplayed game |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Flip between systems |
+| <kbd>Select</kbd> | Surprise me: a game from This week, or one you have never played. Hold it for the game switcher |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | On Home, the layout's pages, tabs or sections; inside a system, bigger or smaller cards |
 
 Tandem follows whatever Android reports as A and B; if they feel swapped, check the device's controller layout option.
 

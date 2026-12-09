@@ -105,6 +105,10 @@
     <string name="play_peanuts_cant">Peanuts Nativeはこのコピーをビルドできません：%1$s</string>
     <string name="play_peanuts_see_app">アプリを確認してください</string>
     <string name="play_save_failed">セーブデータを引き継げませんでした：%1$s。どちらのセーブもそのままです</string>
+    <string name="play_save_why_root">rootが使えません</string>
+    <string name="play_save_why_read">セーブデータを読めません</string>
+    <string name="play_save_why_copy">コピーに失敗</string>
+    <string name="play_save_why_user">Eden Duoにユーザーがまだいません</string>
     <string name="play_save_from_eden">Eden Duoのセーブから続けました</string>
     <string name="play_save_from_native">ネイティブ版のセーブから続けました</string>
     <string name="play_cant_see_running">Shizukuがないと、起動中のゲームを確認できません</string>

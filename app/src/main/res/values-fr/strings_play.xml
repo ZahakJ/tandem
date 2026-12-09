@@ -139,6 +139,10 @@
     <string name="play_peanuts_see_app">voir son appli</string>
     <!-- Carrying a Switch save between Eden Duo and Peanuts (apps' names). %1$s what went wrong. -->
     <string name="play_save_failed">Impossible de transférer la sauvegarde : %1$s. Les deux sauvegardes sont intactes</string>
+    <string name="play_save_why_root">l\'accès root n\'est pas disponible</string>
+    <string name="play_save_why_read">impossible de lire la sauvegarde</string>
+    <string name="play_save_why_copy">la copie a échoué</string>
+    <string name="play_save_why_user">Eden Duo n\'a pas encore d\'utilisateur</string>
     <string name="play_save_from_eden">Reprise depuis ta sauvegarde Eden Duo</string>
     <string name="play_save_from_native">Reprise depuis ta sauvegarde native</string>
     <string name="play_cant_see_running">Impossible de repérer les jeux lancés sans Shizuku</string>

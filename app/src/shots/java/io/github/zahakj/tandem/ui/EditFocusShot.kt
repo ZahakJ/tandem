@@ -106,7 +106,9 @@ class EditFocusShot {
         GameEditor.section = GameEditSection.Art
         settle()
         val section = GameEditor.routeOf(target, GameEditSection.Art) + ":section"
-        val cards = GameEditPlan.SCREENS + GameEditPlan.SLOTS.map(GameEditPlan::slotId)
+        // The screens the Art section shows here (one without a second display), then the pictures.
+        val screens = ScreenArtUi.screens(io.github.zahakj.tandem.LaunchDisplay.secondary(ApplicationProvider.getApplicationContext()) != null).map(ScreenArtUi::page)
+        val cards = screens + GameEditPlan.SLOTS.map(GameEditPlan::slotId)
         for (p in cards) {
             // The highlight on the card, then A opens its page, as on the Thor.
             FocusMemory.remember(section, p)

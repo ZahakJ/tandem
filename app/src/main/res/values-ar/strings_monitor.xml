@@ -85,7 +85,7 @@
     <string name="monitor_last_crash">آخر تعطّل للمراقب: %1$s، %2$s</string>
     <string name="monitor_no_crash">لم يتعطّل المراقب قط</string>
     <string name="monitor_explain_display">كم إطارًا وصل إلى الشاشة كل ثانية، من سجلّ العرض في Android نفسه. لا يمكن لأي تطبيق أن يخطئ في عدّها.</string>
-    <string name="monitor_explain_game">كم إطارًا جديدًا صنعته اللعبة. وحدها اللعبة تعرف ذلك (يخبر به Peanuts+ ‏Tandem): الإطار المعروض مرتين يُعدّ هنا مرة واحدة.</string>
+    <string name="monitor_explain_game">كم إطارًا جديدًا صنعته اللعبة. وحدها اللعبة تعرف ذلك (ومحاكيها يُخبر به Tandem): الإطار المعروض مرتين يُعدّ هنا مرة واحدة.</string>
     <string name="monitor_explain_pacing">انتظام الإطارات يهمّ بقدر كثرتها. التذبذب هو مدى تفاوت أزمنة الإطارات، والأعمدة الخوخية بقيت على الشاشة عددًا من التحديثات يختلف عن البقية.</string>
     <string name="monitor_explain_verdict">ما يعيق اللعبة، مما قيس فعلًا: الحرارة أولًا، ثم الذاكرة ومعالج الرسوم والمعالج، ثم عدم انتظام الإيقاع.</string>
 

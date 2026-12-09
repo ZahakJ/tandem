@@ -49,7 +49,8 @@
     <string name="menus_emu_default">默认</string>
     <string name="menus_emu_chosen">本游戏专用</string>
     <string name="menus_emu_note_default">%1$s 的默认模拟器在“平台”里设置</string>
-    <string name="menus_emu_note_switch2">Switch 2 游戏只能在 Peanuts Native+ 里运行</string>
+    <string name="menus_emu_note_switch2">Switch 2 游戏只能在 Peanuts Native 定制版里运行</string>
+    <string name="menus_emu_peanuts_custom">Peanuts Native（定制版）</string>
     <string name="menus_emu_now">%1$s 将用 %2$s 启动</string>
     <string name="menus_game_screen">启动屏幕</string>
     <string name="menus_game_screen_top">上屏</string>

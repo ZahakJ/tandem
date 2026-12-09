@@ -273,7 +273,7 @@
     <string name="settings_report">不具合を報告</string>
     <string name="settings_report_value">自動送信はしません</string>
     <string name="settings_report_action">保存</string>
-    <string name="settings_report_help">Tandem のバージョン、端末と Android のバージョン、関係する設定、Tandem 自身のログを zip にして ROMs/tandem/reports に保存します。アカウントのキー、パスワード、メールアドレス、IP アドレス、隠したゲームの名前、フォルダーやファイルの名前は先に取り除きます。あとは共有するか（GitHub の Issue やメールへ）、そのまま置いておくか選べます。</string>
+    <string name="settings_report_help">Tandem のバージョン、端末と Android のバージョン、関係する設定、Tandem 自身のログを zip にして ROMs/tandem/reports に保存します。アカウントのキー、パスワード、メールアドレス、IP アドレス、隠したゲームの名前、フォルダやファイルの名前は先に取り除きます。あとは共有するか（GitHub の Issue やメールへ）、そのまま置いておくか選べます。</string>
     <string name="settings_report_making">不具合レポートを保存中…</string>
     <string name="settings_report_failed">不具合レポートを保存できませんでした</string>
     <string name="settings_report_saved">不具合レポートを保存しました</string>

@@ -327,7 +327,7 @@ O que acontece quando você inicia um jogo, além de privacidade, os seus dados 
 | Abrir a Plaza | | Todo mundo em quem você já esbarrou. |
 | Pessoas bloqueadas | Nenhuma | Quantas estão bloqueadas; segure <kbd>A</kbd> para desbloquear todas. |
 | Limpar a Plaza | | Esquece todo mundo que você conheceu (segure <kbd>A</kbd>). O seu cartão, os bloqueios e a contagem de encontros ficam. |
-| ID do Esbarrão | | O número de segurança da sua chave, o mesmo que o Concord mostraria; <kbd>A</kbd> o mostra inteiro. |
+| ID do Esbarrão | | O número de segurança da sua chave; <kbd>A</kbd> o mostra inteiro. |
 
 **Jogo e sistema › Privacidade e ocultos**
 

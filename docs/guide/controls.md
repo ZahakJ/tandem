@@ -387,7 +387,7 @@ Rumble stays on the handheld. While a controller plays as the built-in one, Andr
 
 **On a system, collection or genre:** Open, Rescan games, Scrape these games, Hide this system (or Hide this folder; Unhide once hidden), Sort by, Game titles, Show hidden games. <kbd>A</kbd> on a system in **Systems and emulators** opens its emulator, start screen and **Bottom screen while playing** (see [Systems and emulators](platforms.md#the-systems-and-emulators-screen)).
 
-**On an app** (dock, All apps, Android apps): Open, Open on the other screen, Move left and right (dock), Always open on, Add to home, Pin to dock or Unpin, Rename, Choose icon. **More…**: Treat as game, Hide from drawer, App info, Uninstall… See [Android apps](apps.md).
+**On an app** (dock, All apps, Android apps): Open, Open on the top screen or Open on the bottom screen (whichever it isn't on), Move left and right (dock), Always open on, Add to home, Pin to dock or Unpin, Rename, Choose icon. **More…**: Treat as game, Hide from drawer, App info, Uninstall… See [Android apps](apps.md).
 
 In **All apps**, <kbd>X</kbd> searches. Holding Back for a moment while an app is in front moves it to the other screen ([Android apps](apps.md#moving-an-open-app)).
 
@@ -530,7 +530,7 @@ When the number of rows changes (<kbd>L1</kbd> / <kbd>R1</kbd>, or swapped scree
 
 A widget on the grid covers 1×1, 2×1, 1×2 or 2×2 cells (columns × rows); nothing else goes in the cells it covers. The D-pad moves onto and off it like any icon.
 
-<kbd>Y</kbd> on it: **Widget options…** and **Edit** (**Look › Resize**, its own actions under **Contents**, **Remove › Remove widget**). Hold <kbd>Y</kbd> to move it; while moving, <kbd>Y</kbd> changes its size. A widget never spans two pages on a paged grid.
+<kbd>Y</kbd> on it: **Widget options…** and **Edit**, all on its **Options** page (**Resize**, its own actions, **Remove widget**). Hold <kbd>Y</kbd> to move it; while moving, <kbd>Y</kbd> changes its size. A widget never spans two pages on a paged grid.
 
 ### Corners
 

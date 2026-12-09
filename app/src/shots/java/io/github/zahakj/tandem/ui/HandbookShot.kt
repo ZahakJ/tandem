@@ -29,6 +29,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.data.Handbook
 import io.github.zahakj.tandem.data.HbLink
+import io.github.zahakj.tandem.data.findRow
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
 import org.junit.Rule
@@ -96,8 +97,11 @@ class HandbookShot {
 
     private fun home(tag: String) = top(tag, "home") { Handbook.Places.set("controls", Handbook.Place(6, 0)) }
     private fun pageTop(tag: String) = top(tag, "page") { HandbookUi.open(HbLink.Page("settings", "")) }
-    private fun pageTable(tag: String) = top(tag, "table") { HandbookUi.open(HbLink.Page("settings", "row:Swap A and B")) }
-    private fun pagePictures(tag: String) = top(tag, "pictures") { HandbookUi.open(HbLink.Page("settings", "row:Reset look")) }
+    /** Every setting's row [id] as Learn more names it ("row:<block>:<row>"), found on the English page. */
+    private fun row(id: String): String = Handbook.page("settings", "en")!!.findRow(id)!!.let { (b, r) -> "row:$b:$r" }
+
+    private fun pageTable(tag: String) = top(tag, "table") { HandbookUi.open(HbLink.Page("settings", row("Swap A and B"))) }
+    private fun pagePictures(tag: String) = top(tag, "pictures") { HandbookUi.open(HbLink.Page("settings", row("Reset look"))) }
     private fun search(tag: String) = top(tag, "search") { HandbookUi.search(start = false); HandbookUi.query = "swap screens" }
     private fun contents(tag: String) = top(tag, "contents") { HandbookUi.open(HbLink.Page("controls", "")); HandbookUi.contents = true }
 
@@ -158,10 +162,14 @@ class HandbookShot {
     private fun bottom(tag: String, picture: Boolean) {
         setUp(tag)
         val page = Handbook.page("settings", Handbook.langFor(Lang.locale))!!
-        HandbookUi.open(HbLink.Page("settings", "row:Reset look"))
+        HandbookUi.open(HbLink.Page("settings", row("Reset look")))
         HandbookUi.page = page
-        HandbookUi.heading = page.headings.firstOrNull { it.text == "Look & feel" }?.id
-        HandbookUi.picture = (page.blocks.firstNotNullOf { (it as? io.github.zahakj.tandem.data.HbBlock.Shots)?.images?.firstOrNull { im -> im.alt.startsWith("Settings in Arabic") } })
+        // Found on the English page (a translation keeps its ids and pictures, not its words).
+        val en = Handbook.page("settings", "en")!!
+        fun shots(p: io.github.zahakj.tandem.data.HbPage) = p.blocks.flatMap { (it as? io.github.zahakj.tandem.data.HbBlock.Shots)?.images.orEmpty() }
+        val asset = shots(en).first { it.alt.startsWith("Settings in Arabic") }.asset
+        HandbookUi.heading = en.headings.firstOrNull { it.text == "Look & feel" }?.id?.let { page.localAnchor(it, en) }
+        HandbookUi.picture = shots(page).first { it.asset == asset }
         HandbookUi.bottomPicture = picture
         content { HandbookBottomView() }
         shoot("handbook-bottom-${if (picture) "picture" else "contents"}-$tag")

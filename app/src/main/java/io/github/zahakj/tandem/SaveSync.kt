@@ -45,7 +45,7 @@ object SaveSync {
         if (!Emulators.isInstalled(eden) || !Emulators.isInstalled(peanuts) || !Shell.ready()) return null
         // A game already open is brought back as it is; its save is the one in memory.
         if (RunningGames.list.any { it.game?.key == game.key }) return null
-        // Starting in one Peanuts app: a newer save made in the other one (the official app and Peanuts Native+ each
+        // Starting in one Peanuts app: a newer save made in the other one (the official app and the custom build each
         // keep their own) comes over first, so moving a game between them never loses play.
         val between = if (PeanutsNative.isPeanuts(pkg)) runCatching { fromOtherPeanuts(ctx, title, pkg) }
             .onFailure { Log.w("Tandem", "Save sync between Peanuts apps for $title failed", it) }.getOrNull() else null
@@ -62,7 +62,7 @@ object SaveSync {
     private fun fromOtherPeanuts(ctx: Context, title: String, pkg: String): String? {
         val other = PeanutsNative.PACKAGES.firstOrNull { it != pkg && Emulators.isInstalled(it) } ?: return null
         val script = Shell.script(ctx, "save-sync.sh")
-        fun sh(vararg args: String): String = Shell.su(script, *args) ?: error("root isn't available")
+        fun sh(vararg args: String): String = Shell.su(script, *args) ?: error(Tx.s(R.string.play_save_why_root))
         fun age(dir: String) = sh("age", dir).trim().toLongOrNull() ?: 0L
         val stageRoot = File(ctx.cacheDir, "save-sync").apply { mkdirs() }
         var copied = false
@@ -74,9 +74,9 @@ object SaveSync {
                 if (srcAge == 0L || srcAge - age(dst) < SAME_S) continue
                 val stage = File(stageRoot, "$part-peanuts")
                 sh("stage", src, stage.path, ctx.cacheDir.path)
-                check(stage.isDirectory) { "couldn't read the save" }
+                check(stage.isDirectory) { Tx.s(R.string.play_save_why_read) }
                 val said = sh("install", stage.path, dst, "$BACKUPS/$title/peanuts", "work")
-                check("synced" in said) { said.trim().ifEmpty { "the copy failed" } }
+                check("synced" in said) { said.trim().ifEmpty { Tx.s(R.string.play_save_why_copy) } }
                 copied = true
             }
         } finally {
@@ -89,7 +89,7 @@ object SaveSync {
 
     private fun sync(ctx: Context, title: String, edenRoot: String, peanutsRoot: String, toPeanuts: Boolean): String? {
         val script = Shell.script(ctx, "save-sync.sh")
-        fun sh(vararg args: String): String = Shell.su(script, *args) ?: error("root isn't available")
+        fun sh(vararg args: String): String = Shell.su(script, *args) ?: error(Tx.s(R.string.play_save_why_root))
         val users = sh("users", edenRoot, title).lines().map { it.trim() }.filter { it.length == 32 }
         val user = users.firstOrNull { it != DEVICE }
         val parts = when {
@@ -117,9 +117,9 @@ object SaveSync {
                 val src = if (toPeanuts) p.eden else p.peanuts
                 if (age(src) == 0L) return@mapIndexed null
                 sh("stage", src, stage.path, ctx.cacheDir.path)
-                check(stage.isDirectory) { "couldn't read the save" }
+                check(stage.isDirectory) { Tx.s(R.string.play_save_why_read) }
                 if (title == AcnhSave.TITLE && File(stage, "main.dat").isFile) {
-                    val eden = edenUser ?: error("Eden has no user")
+                    val eden = edenUser ?: error(Tx.s(R.string.play_save_why_user))
                     if (toPeanuts) AcnhSave.swapUser(stage, eden, PEANUTS_USER) else AcnhSave.swapUser(stage, PEANUTS_USER, eden)
                 }
                 p to stage
@@ -128,7 +128,7 @@ object SaveSync {
                 val dst = if (toPeanuts) p.peanuts else p.eden
                 val app = if (toPeanuts) "peanuts" else "eden"
                 val said = sh("install", stage.path, dst, "$BACKUPS/$title/$app", if (toPeanuts) "work" else "-")
-                check("synced" in said) { said.trim().ifEmpty { "the copy failed" } }
+                check("synced" in said) { said.trim().ifEmpty { Tx.s(R.string.play_save_why_copy) } }
             }
         } finally {
             stageRoot.listFiles()?.filter { it.name.startsWith(title) }?.forEach { it.deleteRecursively() }

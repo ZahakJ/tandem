@@ -63,8 +63,8 @@ object PeanutsNative {
         else libraries[pkg]?.let { match(it, game.file.path, game.title) }
 
     /**
-     * [pkg]'s row for a game of the Switch 2 system: only Peanuts Native+ plays those, and only a row for the game's
-     * own file or folder counts, since a match by name could be the Switch game of the same name.
+     * [pkg]'s row for a game of the Switch 2 system: only the custom build ([PLUS]) plays those, and only a row for
+     * the game's own file or folder counts, since a match by name could be the Switch game of the same name.
      */
     internal fun switch2Row(libs: Map<String, Map<String, Entry>>, pkg: String, path: String, title: String): Entry? =
         libs[pkg]?.takeIf { pkg == PLUS }?.let { match(it, path, title, byName = false) }
@@ -88,7 +88,7 @@ object PeanutsNative {
 
     /**
      * [packed] is the title ID of a game kept only as a Peanuts package (.nup): with no row for it, a Switch 2 game
-     * (04…) goes to Peanuts Native+, the only one that plays them, and any other to the official app.
+     * (04…) goes to the custom build ([PLUS]), the only one that plays them, and any other to the official app.
      */
     internal fun appFor(libs: Map<String, Map<String, Entry>>, path: String, title: String, packed: String? = null): String? {
         val rows = PACKAGES.mapNotNull { p -> libs[p]?.let { match(it, path, title) }?.let { p to it } }
@@ -108,7 +108,7 @@ object PeanutsNative {
 
     /**
      * Whether Peanuts app [pkg] plays [game] as it is: it has built it, keeps it as its own package, or it is a
-     * Switch 2 game in Peanuts Native+ (nothing else plays those). Otherwise it needs preparing in Peanuts first, or
+     * Switch 2 game in the custom build (nothing else plays those). Otherwise it needs preparing in Peanuts first, or
      * Tandem can't tell (no Shizuku, so Peanuts' library unread).
      */
     fun plays(game: Game, pkg: String): Boolean =

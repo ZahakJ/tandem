@@ -11,6 +11,7 @@ O Tandem conhece 104 sistemas de fábrica e oferece cada emulador instalado que 
 | Nintendo 3DS | `n3ds`, `3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar, RetroArch (Citra) |
 | Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual, melonDS, DraStic, RetroArch |
 | Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, e pacotes Peanuts `.nup` sem dump ao lado | Eden Duo, Eden, Peanuts Native (jogos que ele construiu; veja [Jogos de Switch](switch.md)) |
+| Nintendo Switch 2 | `switch2` | Pacotes `.nup` do Banana Native e dumps descompactados | Banana Native (veja [Jogos de Switch](switch.md)) |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
 | Wii, GameCube | `wii`, `gc` | `.iso` `.rvz` `.wbfs` `.gcz` | Dolphin, RetroArch |
 | Nintendo 64 | `n64` | `.n64` `.z64` `.v64` `.zip` | RetroArch (Mupen64Plus-Next, ParaLLEl), Mupen64Plus FZ |
@@ -43,26 +44,26 @@ Um arquivo `.ps4` abre o jogo no Bachata S4. Dê ao arquivo o nome do jogo (`The
 
 É onde você escolhe o emulador de cada sistema, liga ou desliga sistemas e adiciona pastas, sem mexer em arquivo.
 
-**Configurações › Biblioteca e arte › Sistemas e emuladores** mostra todos os sistemas em uma grade de blocos, cada um com a imagem (do seu pacote de ícones, como no início, ou o desenho do aparelho feito pelo Tandem), o nome e quantos jogos tem, com o ícone do emulador ao lado. O canto avisa quando não há emulador, quando está desligado ou quando abre na tela inferior.
+**Configurações › Biblioteca e arte › Sistemas e emuladores** mostra todos os sistemas em uma grade de blocos, cada um com a imagem (do seu pacote de ícones, como no início, ou o desenho do aparelho feito pelo Tandem), o nome e quantos jogos tem, com o ícone do emulador ao lado. O canto diz **Sem emulador**, **Off** ou **Inferior** quando for o caso.
 
-- **Abas.** Três abas no alto os separam, cada uma com a contagem: os da sua biblioteca (com jogos), os desligados e outros sistemas (nenhum jogo achado ainda; adicione uma pasta para começar). <kbd>L1</kbd> / <kbd>R1</kbd> passam entre elas.
+- **Abas.** Três abas no alto os separam, cada uma com a contagem: **Na sua biblioteca** (sistemas com jogos), **Desativados** e **Mais sistemas** (nenhum jogo achado ainda; adicione uma pasta para começar). <kbd>L1</kbd> / <kbd>R1</kbd> passam entre elas.
 - **Ordem.** Os com mais jogos vêm primeiro; empatados vão por fabricante, para os de um mesmo ficarem juntos.
 - **Busca.** <kbd>X</kbd> (ou o campo de busca) procura por nome, nome curto ou fabricante: "sega", "gba", "Sony".
 
-![Sistemas e emuladores: o campo de busca e as abas acima de uma grade de blocos de sistemas, cada um com imagem, nome, contagem e ícone do emulador.](../../site/assets/screenshots/guide/systems-emulators.webp "Sistemas e emuladores")
+![Sistemas e emuladores: o campo de busca e as abas Na sua biblioteca, Desativados e Mais sistemas com as contagens, acima de uma grade de blocos de sistemas (3DS, DS, Switch, PC, Wii U, depois Game Boy, GBA, GBC e Vita), cada um com imagem, nome, contagem de jogos e ícone do emulador.](../../site/assets/screenshots/guide/systems-emulators.webp "Sistemas e emuladores")
 
 <kbd>A</kbd> em um sistema abre a página dele, com a imagem sobre a arte principal:
 
 | Parte | O que faz |
 | --- | --- |
-| Mostrar na biblioteca | Uma chave: ligada (padrão) ou desligada. Um sistema desligado some da biblioteca, com os jogos, e fica na aba dos desligados até você religar |
-| Emuladores | Todo emulador capaz de rodar o sistema, em cartões com o ícone, instalados primeiro: **Padrão** (marcado) no que está em uso, instalado em outro (<kbd>A</kbd> o torna padrão), e a opção de obter no que não está instalado (abre o Obtainium para um lançamento no GitHub, se você o tiver, senão a Play Store) |
-| Iniciar jogos na | **Tela superior** (padrão) ou **Tela inferior**, dois cartões com um desenho das telas. O **Iniciar na** do próprio jogo (<kbd>Y</kbd> › **Editar jogo** › **Jogar**) vence |
-| Tela inferior durante o jogo | O que a tela inferior mostra enquanto os jogos do sistema rodam, um cartão por opção: arte do jogo, companheiro do Tandem, tela apagada, deixar para o emulador (e o Deck em jogos de PC). Segue **Configurações › Duas telas** até você escolher; 3DS e DS usam por padrão deixar para o emulador |
-| Pastas | As pastas do sistema que existem, em cartões: embutida nos nomes usuais, adicionada nas suas (<kbd>A</kbd> a remove, com Desfazer). Os nomes usuais que ainda não existem dividem um cartão |
+| Mostrar na biblioteca | Uma chave: ligada (padrão) ou desligada. Um sistema desligado some da biblioteca, com os jogos, e espera em **Desativados** até você religar |
+| Emuladores | Todo emulador capaz de rodar o sistema, em cartões com o ícone, instalados primeiro: **Padrão** (marcado) no que está em uso, **Instalado** em outro (<kbd>A</kbd> o torna padrão), **Obter** no que não está instalado (abre o Obtainium para um lançamento no GitHub, se você o tiver, senão a Play Store) |
+| Iniciar jogos na | **Tela superior** (padrão) ou **Tela inferior**, dois cartões com um desenho das telas, para os jogos deste sistema. O **Iniciar na** do próprio jogo (<kbd>Y</kbd> › **Editar jogo** › **Jogar**) vence |
+| Tela inferior ao jogar | O que a tela inferior mostra enquanto os jogos do sistema rodam, um cartão por opção: Arte do jogo, Companheiro do Tandem, Tela apagada, Deixar com o emulador (e o Deck em jogos de PC). Segue **Configurações › Duas telas › Ao jogar** até você escolher; 3DS e DS usam por padrão Deixar com o emulador |
+| Pastas | As pastas do sistema que existem, em cartões: **Embutida** nos nomes usuais, **Adicionada** numa que você adicionou (<kbd>A</kbd> a tira, com Desfazer). Os nomes usuais que ainda não existem dividem um cartão **Também procura em** |
 | Adicionar uma pasta… | Escolhe mais uma pasta só com jogos deste sistema, em qualquer lugar do aparelho ou do cartão SD |
 
-<kbd>B</kbd> volta ao bloco que você abriu (na nova aba, se acabou de desligar o sistema). Com uma tela só, as duas opções de tela ficam de fora.
+<kbd>B</kbd> volta ao bloco que você abriu (na nova aba, se acabou de desligar o sistema). Com uma tela só, Iniciar jogos na e Tela inferior ao jogar ficam de fora.
 
 Um jogo ainda pode usar um emulador diferente do sistema: <kbd>Y</kbd> nele › **Editar jogo** › **Jogar** › **Emulador**.
 

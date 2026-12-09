@@ -97,7 +97,7 @@ How long a game takes: main story, main + extras and 100 %, shown on the bottom 
 
 One popup holds every source: turn them on and off, add keys, test them and choose the order they're asked in.
 
-**Settings › Library & art › Set up sources** opens the **Artwork & details setup** popup (the first-run welcome has the same sources as its Artwork & details step). The same sources are also rows of their own under **Sources, in order** on the Library & art page, and in the scrape screen.
+**Settings › Library & art › Set up sources** opens the **Artwork & details setup** popup (the first-run welcome has the same sources as its Artwork & details step). The same sources are also in the scrape screen, under **Sources**.
 
 | In the list | What it does |
 | --- | --- |
@@ -145,7 +145,7 @@ The scrape screen's options:
 | Games, Folder | All systems | Which games: <kbd>A</kbd> opens a grid of your systems with their icons, then of that system's folders |
 | Mode | Missing selected | The three side by side; <kbd>◀</kbd> / <kbd>▶</kbd> moves between them. **Missing basics**: only games without box art or a description, and only those two. **Missing selected**: what you picked that a game doesn't have yet. **Force all**: fetch everything you picked again and replace it |
 | Replace locked fields | Off | Anything you edited or picked by hand is locked; on, a scrape may replace it too |
-| Artwork | Box art, Hero, Logo, Gameplay screenshot | A tile for each kind, showing it from one of your games; <kbd>A</kbd> switches it: Box art, Hero / fanart, Logo, Title screen, Gameplay screenshot, Video snap (about 3 MB a game), and **Physical boxes** (real box and spine scans for the Shelf view, kept apart from your box art) |
+| Artwork | Box art, Hero, Logo, Gameplay screenshot | A tile for each kind, showing it from one of your games; <kbd>A</kbd> switches it: Box art, Hero / fanart, Logo, Title screen, Gameplay screenshot, Video snap (about 3 MB a game), and **Physical box** (real box and spine scans for the Shelf view, kept apart from your box art) |
 | Game details | On | A switch, then a chip for each: Name, Description, Genres, Developer & publisher, Release year, Players, Rating and Time to beat (HowLongToBeat) |
 | Region & language | from your device | Which box art and description to prefer: the four regions side by side, the languages in a grid |
 | Sources | | The sources in the order they are asked, with each one's state. <kbd>A</kbd> opens **Set up sources**, the one place to set them up and change their order |
@@ -228,7 +228,7 @@ Find what you're seeing in the left column; the right one says why and what to d
 | What you see | Why, and what to do |
 | --- | --- |
 | "Private mode keeps Tandem offline: no scraping or art lookups" | Private mode is on, and it keeps Tandem offline. Turn it off in **Settings › Play & system › Privacy & hidden › Private mode** (it asks for your PIN), scrape, and turn it back on |
-| **Start scraping** greyed, "Turn on at least one source below" | Every source is off or missing its key. Turn on LaunchBox or libretro, or add a key |
+| **Start scraping** greyed, "Turn on at least one source under Sources" | Every source is off or missing its key. Turn on LaunchBox or libretro, or add a key |
 | Switch, Wii U or PC games get nothing | With no keys, only LaunchBox and libretro are asked, and libretro has nothing for those systems. If you chose **Skip LaunchBox**, or its download failed, nothing was left to ask: download LaunchBox (above) and scrape again, or add a SteamGridDB key |
 | A source never seems to be asked | It has no key (**Needs a key**), so it is skipped. Add the key on its card and **Test** |
 | "LaunchBox needs its database" | You skipped the download. **Settings › Library & art › Set up sources › LaunchBox › Download** |

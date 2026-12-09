@@ -30,7 +30,7 @@ Uma vez por dia, com o Tandem aberto, ele pergunta ao GitHub o número do últim
 - uma mensagem avisa uma vez (**O Tandem 0.6.1 chegou · abra o Start para atualizar**), nunca por cima de um jogo;
 - uma linha discreta **O Tandem 0.6.1 chegou** fica no painel do Start até você atualizar.
 
-![O painel do Start com a linha avisando do Tandem 0.6.1, A para atualizar.](../../site/assets/screenshots/guide/update-start-row.webp "Uma versão nova no painel do Start")
+![O painel do Start com a linha O Tandem 0.6.1 chegou, A para atualizar.](../../site/assets/screenshots/guide/update-start-row.webp "Uma versão nova no painel do Start")
 
 Para atualizar:
 
@@ -40,11 +40,11 @@ Para atualizar:
 
 O Tandem reinicia na versão nova com os seus dados como estavam.
 
-![O aviso de atualização: a versão nova, as notas e os botões Atualizar e Agora não.](../../site/assets/screenshots/guide/update-popup.webp "Uma versão nova, pronta para instalar")
+![O aviso de atualização: O Tandem 0.6.1 chegou, as notas da versão e os botões Atualizar e Agora não.](../../site/assets/screenshots/guide/update-popup.webp "Uma versão nova, pronta para instalar")
 
 **Verificar na mão.** Em **Configurações › Jogo e sistema › Atualizações**, <kbd>A</kbd> em **Atualizações** pergunta ao GitHub na hora e mostra a situação: *Atualizado*, *0.6.1 disponível* (<kbd>A</kbd> abre as notas e o Atualizar), o andamento do download ou o que deu errado.
 
-![Configurações › Jogo e sistema › Atualizações: o Guia, a linha Atualizações destacada, as novidades, a verificação automática e o relatório de bug.](../../site/assets/screenshots/guide/about-updates.webp "Atualizações nas Configurações")
+![Configurações › Jogo e sistema › Atualizações: Guia, Atualizações (0.13.1 · Atualizado, destacada, com o que faz ao lado), Novidades da 0.13, Mostrar as novidades, Verificar automaticamente e Enviar um relatório de bug.](../../site/assets/screenshots/guide/about-updates.webp "Atualizações nas Configurações")
 
 <details>
 <summary>Como o download é conferido e como desligar a verificação automática</summary>
@@ -126,14 +126,14 @@ Depois da primeira verificação, o Pip guia você por algumas escolhas. Todo pa
    - **Minimalista**: uma lista compacta, sem música.
 
    **Configurações › Início e layout** tem os oito layouts a qualquer hora, e **Start › Layout** os experimenta ao vivo no seu próprio início.
-3. **Achei as suas coisas do Cocoon** (só quando há arquivos do Cocoon no dispositivo): **Trazer a minha configuração do Cocoon** copia o início, o dock e o tema do Cocoon do backup mais novo, ou você pode usar o pacote de tema dele.
-4. **Arte e detalhes**: as fontes de arte, primeiro as que não pedem conta. Baixar o LaunchBox (105 MB, por Wi-Fi) traz o índice do LaunchBox para ter arte sem conta; <kbd>A</kbd> em uma fonte mostra como configurá-la. Pode pular: veja [Buscar a arte](#get-artwork).
+3. **Achei as suas coisas do Cocoon** (só quando há arquivos do Cocoon no dispositivo): **Trazer a minha configuração do Cocoon** copia o início, o dock e o tema do Cocoon do backup mais novo, ou **Vestir** o pacote de tema dele.
+4. **Arte e detalhes**: as fontes de arte, primeiro as que não pedem conta. **Obter o LaunchBox (105 MB, Wi-Fi)** baixa o índice do LaunchBox para ter arte sem conta; <kbd>A</kbd> em uma fonte mostra como configurá-la. Pode pular: veja [Buscar a arte](#get-artwork).
 5. **Continue de onde parou**: permita o Tandem no Shizuku para [retomar](resume.md), ou **Pular por ora**.
 6. **Tornar o Tandem a sua tela inicial?** Assim o <kbd>Home</kbd> sempre traz você de volta ao Tandem. O Android pede confirmação.
 7. **Tudo pronto. Vamos jogar!** Os quatro botões que vale conhecer: <kbd>Y</kbd> opções, <kbd>X</kbd> busca (ou troca as telas no início), <kbd>Start</kbd> o painel do Start (segure para as configurações rápidas), <kbd>Select</kbd> surpreenda-me (segure para o seletor de jogos).
 
-![O passo do início nas boas-vindas, com quatro inícios lado a lado.](../../site/assets/screenshots/guide/welcome-home.webp "As boas-vindas: escolher um início")
-![O passo de Arte e detalhes: seis fontes, algumas prontas sem conta e outras pedindo chave.](../../site/assets/screenshots/guide/welcome-art.webp "As boas-vindas: fontes de arte")
+![O passo do início nas boas-vindas: Qual início tem a sua cara?, com quatro inícios desenhados lado a lado.](../../site/assets/screenshots/guide/welcome-home.webp "As boas-vindas: escolher um início")
+![O passo de Arte e detalhes nas boas-vindas: seis blocos de fontes, LaunchBox e libretro prontos sem conta, os outros pedindo uma chave ou desativados, e Próximo.](../../site/assets/screenshots/guide/welcome-art.webp "As boas-vindas: fontes de arte")
 
 ## Buscar a arte
 
@@ -166,7 +166,7 @@ A tela superior é a sua biblioteca. A aparência do início depende do layout e
 - **Sistemas**, um cartão por sistema com pelo menos um jogo.
 - **Coleções**: primeiro [Esta semana](library.md#this-week), depois Jogando, Na fila, Zerado, Favoritos, Mais jogados, Adicionados recentemente, Nunca jogados e Gêneros. Uma coleção aparece quando tem algo dentro.
 
-![A tela superior: o início como grade de ícones de sistemas, com o Nintendo 3DS destacado e o dock embaixo.](../../site/assets/screenshots/home-top.webp "Tela superior: o início, aqui no layout de grade de ícones")
+![A tela superior: o início do Tandem como grade de ícones de sistemas, com o Nintendo 3DS destacado e um dock com os apps do Tandem embaixo.](../../site/assets/screenshots/home-top.webp "Tela superior: o início, aqui no layout de grade de ícones")
 ![A tela inferior no mesmo momento: um ícone grande do Nintendo 3DS com o número de jogos e o tempo de jogo.](../../site/assets/screenshots/home-bottom-system.webp "Tela inferior: detalhes do que está destacado")
 
 A tela inferior mostra detalhes do que estiver destacado. O básico:
@@ -184,7 +184,7 @@ A [referência dos botões](controls.md) lista todos.
 
 No alto da maioria das telas fica a **barra superior**: onde você está, um aviso **✦ Buscando…** enquanto uma busca roda, **▶ 2 abertos** enquanto há jogos abertos (o seletor de jogos), o botão de visualização dentro de um sistema (e **★ Estatísticas** e **◐ Rápido**, se você ativar), a bateria e o relógio. Aperte <kbd>▲</kbd> para chegar até ela e <kbd>▼</kbd> para voltar à página. (A grade de ícones não tem barra superior: os ícones ficam com a tela inteira.)
 
-![O menu do Y em um jogo: jogar, favoritar, status, Próximos, notas, arte, editar e opções de exibição.](../../site/assets/screenshots/guide/game-menu.webp "Y em um jogo")
+![O menu do Y em Mario Kart 7: Jogar, Favoritar, Status, Adicionar aos Próximos, Notas, Arte, Editar jogo e Opções de exibição.](../../site/assets/screenshots/guide/game-menu.webp "Y em um jogo")
 
 Para jogar, destaque um jogo e aperte <kbd>A</kbd>. O Tandem o inicia no emulador do sistema. Quando você volta ao Tandem (com o <kbd>Home</kbd> ou fechando o emulador), o seu lugar na biblioteca está como você deixou.
 

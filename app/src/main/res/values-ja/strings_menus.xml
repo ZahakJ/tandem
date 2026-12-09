@@ -33,7 +33,7 @@
     <plurals name="menus_game_edit_locked">
         <item quantity="other">%1$d個ロック中</item>
     </plurals>
-    <string name="menus_game_edit_help">アート、情報、エミュレーター、フォルダーなどをひとまとめに。ロックした項目は設定したままです。</string>
+    <string name="menus_game_edit_help">アート、情報、エミュレーター、フォルダなどをひとまとめに。ロックした項目は設定したままです。</string>
     <string name="menus_game_emulator">エミュレーター</string>
     <string name="menus_game_emulator_none">未インストール</string>
     <string name="menus_game_emulator_help">このゲームを起動するエミュレーター。Aで動かせるものを全部、それぞれの動作つきで表示します。</string>
@@ -46,11 +46,12 @@
     <string name="menus_emu_does_switch2">Switch 2のゲームはこれだけ</string>
     <string name="menus_emu_src_builtin">内蔵</string>
     <string name="menus_emu_src_cocoon">Cocoonから</string>
-    <string name="menus_emu_src_yours">あなたのplatforms.json</string>
+    <string name="menus_emu_src_yours">自分のplatforms.json</string>
     <string name="menus_emu_default">標準</string>
     <string name="menus_emu_chosen">このゲーム用</string>
     <string name="menus_emu_note_default">%1$sの標準は「機種」で変えられます</string>
-    <string name="menus_emu_note_switch2">Switch 2のゲームはPeanuts Native+でしか動きません</string>
+    <string name="menus_emu_note_switch2">Switch 2のゲームはPeanuts Nativeのカスタム版でしか動きません</string>
+    <string name="menus_emu_peanuts_custom">Peanuts Native（カスタム版）</string>
     <string name="menus_emu_now">%1$sは%2$sで起動します</string>
     <string name="menus_game_screen">起動する画面</string>
     <string name="menus_game_screen_top">上画面</string>

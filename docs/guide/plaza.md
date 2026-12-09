@@ -138,14 +138,12 @@ off, when the battery matters.
 More in [Privacy and scraping](privacy.md#bump).
 
 <details>
-<summary>For the curious: the identity, and chat later</summary>
+<summary>For the curious: the identity</summary>
 
-Your Bump identity is an Ed25519 keypair made from 32 random bytes. It is laid out exactly as a
-[Concord](https://github.com/ZahakJ/concord) account: the same 32-byte account seed gives the same key in both, the
-safety number under **Bump ID** is Concord's (base32 of the first 20 bytes of the key's SHA-256, in groups of four),
-and the key's libp2p PeerID (starting `12D3KooW`) is the address Concord would dial. Meeting someone on the Plaza is
-meant to become the way to start a chat with them later, through Concord, without anyone moving to a new key. Cards
-carry room for that (typed extensions, signed with the rest) so it can come without changing anything you have.
+Your Bump identity is an Ed25519 keypair made from 32 random bytes, and it never leaves the handheld. The safety
+number under **Bump ID** is the base32 of the first 20 bytes of the key's SHA-256, in groups of four, and the key's
+libp2p PeerID starts `12D3KooW`. Cards carry room for more (typed extensions, signed with the rest), so new things
+can come without changing anything you have.
 
 </details>
 

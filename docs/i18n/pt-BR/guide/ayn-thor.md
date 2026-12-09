@@ -61,12 +61,12 @@ Jogos iniciados na tela inferior nunca a recebem.
 #### O Monitor no companheiro
 
 Durante o jogo, a tela inferior tem duas abas: **Jogo** (a tela inferior do próprio emulador quando ele desenha uma, como
-fazem o Peanuts+ e os emuladores de 3DS e DS; senão, a arte e os detalhes do jogo) e **Companheiro** (o Pip, as ferramentas, seus apps e
+fazem a versão personalizada do Peanuts Native e os emuladores de 3DS e DS; senão, a arte e os detalhes do jogo) e **Companheiro** (o Pip, as ferramentas, seus apps e
 o [Monitor](monitor.md)). O botão do meio abre o companheiro de qualquer lugar, inclusive sobre a tela do emulador, com
 o controle: o direcional move, <kbd>A</kbd> aperta, <kbd>Y</kbd> no cabeçalho do jogo fecha o jogo (duas vezes) e
 na fileira de apps escolhe os apps dela (como faz o bloco **Escolher**). O Monitor é o cartão dele; o botão **Companheiro** (ou <kbd>B</kbd>) volta.
 <kbd>B</kbd> no companheiro, ou o botão do meio de novo, devolve ao jogo o controle e a tela inferior.
-Apps abertos pelo companheiro (o Discord, por exemplo) abrem na tela inferior; sobre o Peanuts+, a segunda tela dele dá lugar a eles
+Apps abertos pelo companheiro (o Discord, por exemplo) abrem na tela inferior; sobre a versão personalizada do Peanuts Native, a segunda tela dela dá lugar a eles
 até você escolher **Jogo** de novo. Veja [o botão do meio](monitor.md#the-middle-button).
 
 ![A aba Companheiro com Pokémon Emerald rodando: o Pip, o nome do jogo, o tempo e Fechar jogo, o cartão do Monitor; em Este jogo, Captura, Clipe, Notas e Conquistas; em Apps, Todos os apps e Escolher; e brilho, volume e Wi-Fi embaixo.](../../site/assets/screenshots/guide/companion-panel-game.webp "O companheiro")
@@ -105,7 +105,7 @@ As ferramentas do companheiro, em **Este jogo** (no estilo Arte do jogo, a aba *
 
 #### Tela do jogo
 
-Jogos de Switch abrem no [Eden Duo](https://github.com/ZahakJ/eden-duo) quando ele está instalado (o Eden com companheiros por jogo). O jogo abre como sempre, com o Tandem embaixo. Quando o companheiro dele está pronto (um pacote instalado para aquela versão exata do jogo), um botão **Tela do jogo** o coloca na tela inferior: o mapa da ilha e os bolsos do Animal Crossing, o mapa de guerra e as unidades do Fire Emblem, e assim por diante. O botão **Ocultar** dele, no alto à direita, devolve a tela ao Tandem.
+Jogos de Switch abrem no [Eden Duo](https://github.com/igawa6/eden-duo) quando ele está instalado (o Eden com companheiros por jogo). O jogo abre como sempre, com o Tandem embaixo. Quando o companheiro dele está pronto (um pacote instalado para aquela versão exata do jogo), um botão **Tela do jogo** o coloca na tela inferior: o mapa da ilha e os bolsos do Animal Crossing, o mapa de guerra e as unidades do Fire Emblem, e assim por diante. O botão **Ocultar** dele, no alto à direita, devolve a tela ao Tandem.
 
 O Tandem concede a si mesmo a permissão de controle do Eden Duo pelo Shizuku na primeira vez. Jogos criados pelo Peanuts Native desenham o próprio companheiro; veja [Jogos de Switch](switch.md#peanuts-native).
 
@@ -227,11 +227,11 @@ O essencial; a tabela completa está na [referência do controle](controls.md).
 | Direcional ou analógico esquerdo | Mover |
 | <kbd>A</kbd> | Abrir ou jogar |
 | <kbd>B</kbd> | Voltar |
-| <kbd>X</kbd> | Buscar |
+| <kbd>X</kbd> | Buscar (alguns layouts do início usam para outra coisa) |
 | <kbd>Y</kbd> | Opções |
 | <kbd>Start</kbd> | O painel do Start (as Configurações ficam nele) |
-| <kbd>Select</kbd> | Um jogo aleatório ainda não jogado |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Passar de um sistema a outro |
+| <kbd>Select</kbd> | Surpreenda-me: um jogo de Esta semana, ou um que você nunca jogou. Segure para o seletor de jogos |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | No início, as páginas, abas ou seções do layout; dentro de um sistema, cards maiores ou menores |
 
 O Tandem segue o que o Android informa como A e B; se parecerem trocados, confira a opção de layout do controle no aparelho.
 

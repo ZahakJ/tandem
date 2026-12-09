@@ -85,7 +85,7 @@
     <string name="monitor_last_crash">モニターの最後のクラッシュ：%1$s、%2$s</string>
     <string name="monitor_no_crash">モニターは一度もクラッシュしていません</string>
     <string name="monitor_explain_display">毎秒、何枚のフレームが画面に届いたか。Android 自身の表示ログから読むので、どのアプリにも数え間違えようがありません。</string>
-    <string name="monitor_explain_game">ゲームが新しく作ったフレームの数。知っているのはゲームだけです（Peanuts+ が Tandem に伝えます）。二度表示されたフレームも、ここでは一回と数えます。</string>
+    <string name="monitor_explain_game">ゲームが新しく作ったフレームの数。知っているのはゲームだけです（エミュレーターが Tandem に伝えます）。二度表示されたフレームも、ここでは一回と数えます。</string>
     <string name="monitor_explain_pacing">枚数と同じくらい、間隔のそろい方が大事です。ジャダーはフレーム時間のばらつき。ピーチ色の棒は、ほかと違う回数だけ画面に残ったフレームです。</string>
     <string name="monitor_explain_verdict">測った値から、何がゲームの足を引っ張っているか：まず熱、次にメモリ、GPU、CPU、最後にペースの乱れ。</string>
 
@@ -202,5 +202,5 @@
     <string name="monitor_pick_done">%1$s でモニターが開くようになりました</string>
     <string name="monitor_opens_middle">中央ボタンで開くもの</string>
     <string name="monitor_opens_key">ボタンで開くもの</string>
-    <string name="monitor_opens_help">プレイ中にボタンを押すと、下画面におともが出ます。Pip、ツール、あなたのアプリ。モニターはその中から一歩で。「モニター」を選ぶと、最初からモニターを開きます。ゲーム外ではいつもモニターです。</string>
+    <string name="monitor_opens_help">プレイ中にボタンを押すと、下画面におともが出ます。Pip、ツール、アプリ。モニターはその中から一歩で。「モニター」を選ぶと、最初からモニターを開きます。ゲーム外ではいつもモニターです。</string>
 </resources>

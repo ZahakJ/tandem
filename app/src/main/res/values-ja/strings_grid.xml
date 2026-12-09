@@ -524,8 +524,8 @@
     <string name="grid_form_stars_at_most">★%1$s以下</string>
     <string name="grid_form_developer">開発元に含む</string>
     <string name="grid_form_developer_help">開発元にこの文字を含むゲーム（大文字小文字は区別しません）。例：「Capcom」「Nintendo」。開発元のないゲームは入りません。</string>
-    <string name="grid_form_publisher">販売元に含む</string>
-    <string name="grid_form_publisher_help">販売元にこの文字を含むゲーム（大文字小文字は区別しません）。例：「Square」「SEGA」。販売元のないゲームは入りません。</string>
+    <string name="grid_form_publisher">発売元に含む</string>
+    <string name="grid_form_publisher_help">発売元にこの文字を含むゲーム（大文字小文字は区別しません）。例：「Square」「SEGA」。発売元のないゲームは入りません。</string>
     <string name="grid_form_played_more">プレイ時間（以上）</string>
     <string name="grid_form_played_more_help">全セッションの合計でこれより長く遊んだゲーム。</string>
     <string name="grid_form_played_less">プレイ時間（未満）</string>

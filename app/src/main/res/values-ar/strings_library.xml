@@ -232,7 +232,7 @@
     <string name="library_edit_hint_edit">تعديل</string>
     <string name="library_edit_hint_lock">قفل / فتح</string>
 
-    <string name="library_art_from_picture">تم تحديث %1$s من صورتك</string>
+    <string name="library_art_from_picture">تمّ تحديث %1$s من صورتك</string>
     <string name="library_art_bad_picture">تعذّر استخدام هذه الصورة</string>
     <string name="library_art_none">لا شيء</string>
     <string name="library_art_title">اختر الصور</string>
@@ -241,7 +241,7 @@
     <string name="library_art_from_device">من هذا الجهاز</string>
     <string name="library_art_automatic">دع Tandem يختار</string>
     <string name="library_art_automatic_again">%1$s: عاد الاختيار إلى Tandem</string>
-    <string name="library_art_updated">تم تحديث %1$s ✨</string>
+    <string name="library_art_updated">تمّ تحديث %1$s ✨</string>
     <string name="library_art_download_failed">تعذّر تنزيل هذه، جرّب غيرها</string>
     <string name="library_art_looking">أبحث في كل المصادر…</string>
     <string name="library_art_nothing">لم أجد شيئًا على الإنترنت لهذه اللعبة. أضف حساب ScreenScraper أو SteamGridDB في الإعدادات لتجد المزيد.</string>
@@ -272,7 +272,7 @@
     <string name="library_manual_pictures">مجلد صور</string>
 
     <string name="library_extras_companion_badge">▣ تطبيق مرافق</string>
-    <string name="library_extras_native_badge">⚡ أصلية</string>
+    <string name="library_extras_native_badge">⚡ مُحسَّنة</string>
     <string name="library_extras_title">إضافات</string>
     <string name="library_extras_none">لا شيء</string>
     <string name="library_extras_app_closes">%1$s · يُغلق بعد اللعبة</string>

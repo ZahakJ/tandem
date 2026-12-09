@@ -74,8 +74,8 @@ data class Platform(
     }
 
     /**
-     * The emulator [game] plays in when nobody chose one: Peanuts Native for a Switch game it has built (Peanuts
-     * Native+ for a Switch 2 game, the only one that plays them), the app that has a game of DroidDeck's or
+     * The emulator [game] plays in when nobody chose one: Peanuts Native for a Switch game it has built (its custom
+     * build for a Switch 2 game, the only one that plays them), the app that has a game of DroidDeck's or
      * GameNative's library, else the system's default. A Switch game Peanuts hasn't built never goes there unasked.
      */
     fun defaultPlayerFor(game: Game, ps: List<LaunchSpec> = playersFor(game, players)): LaunchSpec? {
@@ -91,7 +91,7 @@ data class Platform(
         // A multi-disc game also goes to players that take its discs but not playlists (they get disc 1, Discs.kt).
         val disc = game.discs.firstOrNull()?.let { playersFor(it.name, all) }.orEmpty()
         val both = if (disc.isEmpty()) byFile else all.filter { it in byFile || it in disc }
-        // Switch: a Switch 2 game (04…) plays in Peanuts Native+ alone; one kept unpacked or only as a Peanuts package
+        // Switch: a Switch 2 game (04…) plays in the custom Peanuts build alone; one kept unpacked or only as a Peanuts package
         // only in Peanuts, the app it belongs to first; any other lists Peanuts beside the emulators.
         if (id == "switch") {
             val peanutsOnly = game.unpacked || game.nup

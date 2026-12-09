@@ -181,7 +181,7 @@
     <string name="plaza_settings_cleared">La Place est de nouveau vide.</string>
     <string name="plaza_settings_id">ID Bump</string>
     <string name="plaza_settings_id_none">Pas encore créé</string>
-    <string name="plaza_settings_id_help">Le numéro de sécurité de ta clé Bump : %1$s. C’est le même que celui qu’afficherait Concord, et la clé ne quitte jamais cette console.</string>
+    <string name="plaza_settings_id_help">Le numéro de sécurité de ta clé Bump : %1$s. La clé ne quitte jamais cette console.</string>
     <string name="plaza_settings_id_help_none">Ta clé Bump est créée sur cette console la première fois que tu actives Bump.</string>
     <string name="plaza_settings_id_action">Voir</string>
     <string name="plaza_settings_id_toast">Numéro de sécurité : %1$s</string>

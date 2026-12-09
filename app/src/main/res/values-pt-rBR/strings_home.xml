@@ -152,7 +152,7 @@
     <string name="home_none_smart_detail">Nada na sua biblioteca se encaixa nas regras desta pasta.</string>
     <string name="home_none_smart_edit">Editar regras</string>
     <string name="home_none_favorites">Nenhum favorito ainda</string>
-    <string name="home_none_favorites_detail">Aperte o Y em um jogo e escolha Adicionar aos favoritos.</string>
+    <string name="home_none_favorites_detail">Aperte o Y em um jogo e escolha Favoritar.</string>
     <string name="home_none_played">Nada jogado ainda</string>
     <string name="home_none_played_detail">Os jogos que você joga aparecem aqui.</string>
     <string name="home_none_played_system_detail">Os jogos que você joga neste sistema aparecem aqui, os mais jogados primeiro.</string>

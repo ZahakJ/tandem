@@ -76,7 +76,9 @@
     <string name="menus_emu_chosen">This game</string>
     <!-- %1$s is a system's name; Systems is a page. -->
     <string name="menus_emu_note_default">The default for %1$s is set in Systems</string>
-    <string name="menus_emu_note_switch2">Switch 2 games play only in Peanuts Native+</string>
+    <string name="menus_emu_note_switch2">Switch 2 games play only in a custom build of Peanuts Native</string>
+    <!-- The custom build of Peanuts Native, installed beside the official app under its own package. Peanuts Native is a name. -->
+    <string name="menus_emu_peanuts_custom">Peanuts Native (custom build)</string>
     <!-- %1$s is a game, %2$s an emulator. -->
     <string name="menus_emu_now">%1$s will start in %2$s</string>
     <!-- Which screen the game opens on. -->

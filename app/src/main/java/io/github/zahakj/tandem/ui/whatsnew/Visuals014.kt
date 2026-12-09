@@ -275,7 +275,7 @@ internal fun MiddleVisual() {
             Spacer(Modifier.height(8.dp))
             // Every emulator is timed now.
             Column(Modifier.arrive(4), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf("Peanuts+", "Bachata", "GameNative", "RetroArch").forEach { emu -> // tx-ok: emulators' names
+                listOf("Peanuts Native", "Bachata", "GameNative", "RetroArch").forEach { emu -> // tx-ok: emulators' names
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(7.dp).clip(CircleShape).background(Palette.Mint))
                         Spacer(Modifier.width(6.dp))

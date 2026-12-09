@@ -163,7 +163,7 @@
     <string name="widgets_continue_empty">Nada jogado ainda</string>
     <string name="widgets_continue_empty_detail">Seus jogos mais recentes aparecem aqui</string>
     <string name="widgets_favorites_empty">Nenhum favorito ainda</string>
-    <string name="widgets_favorites_empty_detail">Aperte o Y em um jogo › Adicionar aos favoritos</string>
+    <string name="widgets_favorites_empty_detail">Aperte o Y em um jogo › Favoritar</string>
     <string name="widgets_recent_new">Novo</string>
     <string name="widgets_no_games">Nenhum jogo ainda</string>
     <string name="widgets_recent_empty_detail">Escolha a sua pasta de jogos em Configurações › Biblioteca e arte › Pastas de jogos</string>

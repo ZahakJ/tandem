@@ -257,7 +257,7 @@ Coleções são listas que o Tandem monta com o que sabe, sem mover nenhum arqui
 | Coleção | O que tem nela |
 | --- | --- |
 | Continuar jogando | Os 15 jogos que você jogou mais recentemente, do mais novo ao mais antigo (um jogo conta como jogado assim que você o inicia). Aparece como uma linha própria no alto do início, com um jogo ainda aberto primeiro. |
-| Favoritos | Jogos que você marcou com <kbd>Y</kbd> › **Adicionar aos favoritos**. |
+| Favoritos | Jogos que você marcou com <kbd>Y</kbd> › **Favoritar**. |
 | Mais jogados | Jogos com tempo de jogo registrado, do maior para o menor. |
 | Adicionados recentemente | Os 30 jogos mais novos, pela data em que o Tandem os viu pela primeira vez. |
 | Nunca jogados | Jogos que você nunca iniciou pelo Tandem. |
@@ -424,7 +424,7 @@ Sem internet, o cartão diz que só o que está no portátil foi pesquisado. No 
 <kbd>A</kbd> na linha **Emulador** de um jogo (no cartão do <kbd>Y</kbd>, ou em **Editar jogo** › **Jogar**) lista todos os emuladores instalados que podem rodá-lo. Cada linha tem o ícone e o nome do app, o que acontece ao escolhê-lo (**Inicia o jogo**, **Retoma um jogo em execução**, **Abre o menu do próprio emulador** ou, no Peanuts Native, **Antes, precisa de Prepare no Peanuts**), um selo pequeno dizendo de onde veio (**Embutido**, **Do Cocoon** ou **Seu platforms.json**), e **Padrão** ou **Este jogo** no que está em uso. Perfis do mesmo app ficam juntos sob o nome dele. <kbd>A</kbd> escolhe um para esse jogo; escolher o **Padrão** devolve o jogo ao sistema. O padrão do sistema em si é definido na página dele em **Sistemas e emuladores**.
 
 - **Players do Cocoon.** Um arquivo de plataforma do Cocoon ou do Daijisho em `ROMs/platforms/` pode ter vários perfis de um emulador. Os nomes perdem os extras entre parênteses, e a linha diz o que cada um faz: o "Eden (Resume)" do Cocoon passa pelo Thor Reaper, que leva você de volta ao jogo se ele ainda estiver rodando. Um perfil que só repete um emulador embutido não é listado duas vezes, e um que começa pelo launcher do próprio Cocoon (que só funciona dentro do Cocoon) não é listado. Um perfil cujo app abre só um tipo próprio de arquivo, que nenhum emulador embutido do sistema lê, traz esse tipo para o sistema: esses arquivos viram jogos e abrem só nesse app.
-- **Jogos de Switch.** O Peanuts Native e o Peanuts Native+ aparecem em todo jogo de Switch enquanto instalados, e iniciam o jogo pelo title ID (da biblioteca do Peanuts, ou um `[0100…]` no nome do arquivo). O Tandem só sabe se o Peanuts preparou um jogo quando consegue ler a biblioteca do Peanuts (com o Shizuku); até lá a linha diz **Antes, precisa de Prepare no Peanuts**, e o Peanuts nunca é o padrão para ele. Um jogo de Switch 2 só roda no Peanuts Native+, que é o padrão dele ([Jogos de Switch](switch.md)).
+- **Jogos de Switch.** O Peanuts Native e a versão personalizada dele aparecem em todo jogo de Switch enquanto instalados, e iniciam o jogo pelo title ID (da biblioteca do Peanuts, ou um `[0100…]` no nome do arquivo). O Tandem só sabe se o Peanuts preparou um jogo quando consegue ler a biblioteca do Peanuts (com o Shizuku); até lá a linha diz **Antes, precisa de Prepare no Peanuts**, e o Peanuts nunca é o padrão para ele. Um jogo de Switch 2 só roda na versão personalizada, que é o padrão dele. O sistema `switch2` roda no Banana Native, com a versão personalizada do Peanuts Native ao lado ([Jogos de Switch](switch.md)).
 
 ### As imagens nas telas
 

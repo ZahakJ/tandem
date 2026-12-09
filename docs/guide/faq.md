@@ -164,7 +164,7 @@ Leave Tandem with <kbd>Home</kbd> and come back; it claims the second screen eac
 
 ### A game closed by itself while I played
 
-Heavy games (Switch games above all) can leave Android short of memory, and it then closes apps in the background, Tandem among them, and starts them again. Before 0.13 Tandem could come back on the top screen and push the game behind it, and Android then closed the game too. Now Tandem leaves the game in front when it restarts. An emulator can also keep Tandem from being closed at all by binding its **GameKeepAlive** service while a game runs (Peanuts Native+ does; developers, see [ARCHITECTURE.md](../ARCHITECTURE.md)). If a game still closes, free memory first: **System › Memory** shows what else is running.
+Heavy games (Switch games above all) can leave Android short of memory, and it then closes apps in the background, Tandem among them, and starts them again. Before 0.13 Tandem could come back on the top screen and push the game behind it, and Android then closed the game too. Now Tandem leaves the game in front when it restarts. An emulator can also keep Tandem from being closed at all by binding its **GameKeepAlive** service while a game runs (a custom Peanuts Native build does; developers, see [ARCHITECTURE.md](../ARCHITECTURE.md)). If a game still closes, free memory first: **System › Memory** shows what else is running.
 
 ### My play time looks wrong
 

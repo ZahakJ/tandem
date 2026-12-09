@@ -41,6 +41,7 @@ import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.LaunchSpec
 import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.data.FolderScreens
 import io.github.zahakj.tandem.data.HomeFolder
@@ -162,7 +163,7 @@ private class FormChoices(
             val years = games.mapNotNullTo(sortedSetOf()) { it.meta.year }.toList()
             val emulators = libs.filter { !it.platform.isApps && it.platform.id in counts }.flatMap { it.platform.players }
                 .filter { it.component != LaunchSpec.ANY_APP && it.packageName.isNotBlank() }
-                .distinctBy { it.packageName }.map { it.packageName to SmartFolders.appName(it.name) }.sortedBy { it.second.lowercase() }
+                .distinctBy { it.packageName }.map { it.packageName to SmartFolders.appName(PlayerChoices.label(it)) }.sortedBy { it.second.lowercase() }
             return FormChoices(systems, Collections.genreNames(), years, emulators)
         }
     }

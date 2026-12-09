@@ -85,7 +85,7 @@
     <string name="monitor_last_crash">Dernier plantage du moniteur : %1$s, %2$s</string>
     <string name="monitor_no_crash">Le moniteur n’a jamais planté</string>
     <string name="monitor_explain_display">Combien d’images arrivent à l’écran chaque seconde, lu dans le journal d’affichage d’Android lui-même. Aucune appli ne peut se tromper en les comptant.</string>
-    <string name="monitor_explain_game">Combien de nouvelles images le jeu fabrique. Lui seul le sait (Peanuts+ le dit à Tandem) : une image montrée deux fois ne compte qu’une fois ici.</string>
+    <string name="monitor_explain_game">Combien de nouvelles images le jeu fabrique. Lui seul le sait (son émulateur le dit à Tandem) : une image montrée deux fois ne compte qu’une fois ici.</string>
     <string name="monitor_explain_pacing">La régularité compte autant que la quantité. Les saccades disent combien les temps d’image varient ; les barres pêche sont restées un nombre de rafraîchissements différent des autres.</string>
     <string name="monitor_explain_verdict">Ce qui freine le jeu, d’après ce qui a été mesuré : la chaleur d’abord, puis la mémoire, le GPU et le CPU, puis un rythme irrégulier.</string>
 
@@ -96,7 +96,7 @@
     <string name="monitor_middle_ayn">Panneau d’AYN</string>
     <string name="monitor_middle_split">Appui : Tandem, maintien : AYN</string>
     <string name="monitor_size">Fréquence d’images en jeu</string>
-    <string name="monitor_size_help">La fréquence d’images sur l’écran du bas pendant la partie, une étiquette à côté du temps de jeu. Touchez-la pour ouvrir le moniteur complet.</string>
+    <string name="monitor_size_help">La fréquence d’images sur l’écran du bas pendant la partie, une étiquette à côté du temps de jeu. Touche-la pour ouvrir le moniteur complet.</string>
     <string name="monitor_show_graph">Graphe des temps d’image</string>
     <string name="monitor_show_gpu">Carte GPU</string>
     <string name="monitor_show_cpu">Carte CPU</string>
@@ -189,7 +189,7 @@
     <string name="monitor_gesture_press">Appui</string>
     <string name="monitor_gesture_double">Double appui</string>
     <string name="monitor_gesture_hold">Maintien</string>
-    <string name="monitor_access_help">Pendant une partie, seul un service d’accessibilité voit les boutons. Celui de Tandem (« Tandem: Controller Home button » dans les paramètres d’accessibilité d’Android, A les ouvre) ne voit que les appuis de touches, jamais l’écran ni ce que tu tapes. Il ne garde que le geste de ton bouton et laisse passer tout le reste. Sans lui, ton bouton ne peut pas ouvrir le moniteur.</string>
+    <string name="monitor_access_help">Pendant une partie, seul un service d’accessibilité voit les boutons. Celui de Tandem (« Tandem : bouton Home des manettes » dans les paramètres d’accessibilité d’Android, A les ouvre) ne voit que les appuis de touches, jamais l’écran ni ce que tu tapes. Il ne garde que le geste de ton bouton et laisse passer tout le reste. Sans lui, ton bouton ne peut pas ouvrir le moniteur.</string>
     <string name="monitor_overlay">Affichage par-dessus les applis</string>
     <string name="monitor_overlay_off">Ne peut pas s’afficher · autorise-le</string>
     <string name="monitor_overlay_help">Ton bouton ouvre l’Acolyte ou le Moniteur par-dessus le jeu : Tandem a donc besoin de l’autorisation d’Android pour s’afficher par-dessus les autres applis. A ouvre cet écran : actives-y Tandem. Shizuku peut aussi l’autoriser.</string>

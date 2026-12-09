@@ -393,7 +393,7 @@
     <string name="home_setup_step_one_first">الخطوة 1 أولًا، ثم هذه</string>
     <string name="home_setup_shizuku">استئناف الألعاب (اختياري)</string>
     <string name="home_setup_shizuku_detail">اسمح لي في Shizuku، لأعيد اللعبة إلى حيث تركتها تمامًا.</string>
-    <string name="home_setup_done">تم ✓</string>
+    <string name="home_setup_done">تمّ ✓</string>
     <string name="home_setup_todo">إعداد</string>
 
     <string name="home_dock_removed">أُزيل من الشريط</string>

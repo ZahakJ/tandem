@@ -284,7 +284,7 @@
     <string name="apps_note_type">اكتب</string>
     <string name="apps_note_type_or_draw">اكتب، أو ارسم (Y)</string>
     <string name="apps_note_draw">ارسم</string>
-    <string name="apps_note_done">تم</string>
+    <string name="apps_note_done">تمّ</string>
     <string name="apps_note_cancel">إلغاء</string>
     <string name="apps_note_missing_picture">صورة مفقودة</string>
     <string name="apps_note_empty_line">(فارغ)</string>
@@ -319,7 +319,7 @@
     <string name="apps_sketch_whole">الصورة كاملة</string>
     <string name="apps_sketch_clear">مسح</string>
     <string name="apps_sketch_discard">تجاهل</string>
-    <string name="apps_sketch_done">تم</string>
+    <string name="apps_sketch_done">تمّ</string>
     <string name="apps_sketch_lift">ارفع</string>
     <string name="apps_sketch_tool">الأداة</string>
     <string name="apps_sketch_ink">الحبر</string>

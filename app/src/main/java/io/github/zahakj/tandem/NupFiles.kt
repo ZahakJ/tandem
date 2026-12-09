@@ -22,7 +22,7 @@ object NupFiles {
     /** The title ID a build folder's name gives, upper case; null for any other folder. */
     fun workId(dirName: String): String? = WORK.matchEntire(dirName)?.groupValues?.get(1)?.uppercase()
 
-    /** A Switch 2 game (its title ID starts 04): only Peanuts Native+ plays those. */
+    /** A Switch 2 game (its title ID starts 04): only the custom Peanuts Native build plays those. */
     fun switch2(titleId: String?): Boolean = titleId?.startsWith("04") == true
 
     /** A title ID in a dump's name, as dumping tools write it: "Game [0100ABCD12340000][v0].nsp". */

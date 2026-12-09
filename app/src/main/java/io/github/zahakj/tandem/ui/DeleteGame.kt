@@ -35,6 +35,7 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.PlatformLibrary
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -103,7 +104,8 @@ object DeleteGame {
     /** Where a shortcut's real game lives, for the popup. */
     fun installedIn(g: Game): String = when (g.platform.id) {
         "windows" -> Tx.s(R.string.library_delete_pc_apps)
-        else -> g.platform.playerFor(g)?.name ?: g.platform.allPlayers.firstOrNull()?.name ?: Tx.s(R.string.library_delete_its_emulator)
+        else -> g.platform.playerFor(g)?.let(PlayerChoices::label)
+            ?: g.platform.allPlayers.firstOrNull()?.let(PlayerChoices::label) ?: Tx.s(R.string.library_delete_its_emulator)
     }
 
     /** From the game menu. Refuses a game that is running (offering to close it) or a hidden game that isn't showing. */
