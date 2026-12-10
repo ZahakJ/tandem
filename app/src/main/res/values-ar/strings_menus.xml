@@ -42,7 +42,6 @@
     <string name="menus_game_emulator">المحاكي</string>
     <string name="menus_game_emulator_none">غير مثبّت</string>
     <string name="menus_game_emulator_help">المحاكي الذي تبدأ فيه هذه اللعبة. الزر A يعرض كل محاكٍ يقدر على تشغيلها، وما يفعله كلٌّ منها.</string>
-    <string name="menus_game_emulator_get">ثبّت محاكيًا لـ %1$s من «المنصّات»</string>
     <string name="menus_emu_does_start">يشغّل اللعبة</string>
     <string name="menus_emu_does_resume">يكمل اللعبة إن كانت تعمل</string>
     <string name="menus_emu_does_menu">يفتح قائمة المحاكي نفسه</string>

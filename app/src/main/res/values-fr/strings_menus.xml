@@ -52,7 +52,6 @@
     <string name="menus_game_emulator_none">Pas installé</string>
     <string name="menus_game_emulator_help">L’émulateur dans lequel ce jeu se lance. A les liste tous, avec ce que fait chacun.</string>
     <!-- %1$s is a system's name ("Nintendo Switch"); Systems is a page. -->
-    <string name="menus_game_emulator_get">Trouve un émulateur pour %1$s dans Systèmes</string>
     <string name="menus_emu_does_start">Lance le jeu</string>
     <string name="menus_emu_does_resume">Reprend une partie en cours</string>
     <string name="menus_emu_does_menu">Ouvre le menu de l’émulateur</string>

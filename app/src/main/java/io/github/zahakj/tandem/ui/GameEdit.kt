@@ -367,7 +367,8 @@ internal fun emulatorAction(g: Game, quick: Boolean = false): MenuAction? {
         help = Tx.s(R.string.menus_game_emulator_help),
         art = current?.app?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
     ) {
-        if (options.isEmpty()) Toasts.show(Tx.s(R.string.menus_game_emulator_get, g.platform.name)) else EmulatorPicker.open(g)
+        // Opens even with no emulator installed: its last row, Other app…, plays the game in any app.
+        EmulatorPicker.open(g)
     }
 }
 

@@ -36,7 +36,6 @@
     <string name="menus_game_emulator">模拟器</string>
     <string name="menus_game_emulator_none">未安装</string>
     <string name="menus_game_emulator_help">这款游戏用哪个模拟器启动。按 A 列出所有能运行它的模拟器，以及各自的作用。</string>
-    <string name="menus_game_emulator_get">去“平台”里为 %1$s 获取模拟器</string>
     <string name="menus_emu_does_start">启动游戏</string>
     <string name="menus_emu_does_resume">游戏还开着就接着玩</string>
     <string name="menus_emu_does_menu">打开模拟器自己的菜单</string>

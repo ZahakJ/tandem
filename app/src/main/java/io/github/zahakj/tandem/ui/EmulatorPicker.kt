@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.LaunchSpec
 import io.github.zahakj.tandem.NupFiles
+import io.github.zahakj.tandem.OtherApps
 import io.github.zahakj.tandem.PeanutsNative
 import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.PlayerChoices.Does
@@ -64,7 +65,9 @@ object EmulatorPicker {
     /** The picker's rows for [g]. */
     fun options(g: Game): List<PlayerChoices.Option> {
         val ps = g.platform.playersFor(g)
-        return PlayerChoices.options(ps, g.platform.defaultPlayerFor(g, ps), g.meta.emulator) { PeanutsNative.plays(g, it.packageName) }
+        return PlayerChoices.options(ps, g.platform.defaultPlayerFor(g, ps), g.meta.emulator) {
+            if (OtherApps.isOther(it)) OtherApps.takesFile(it.packageName, g) else PeanutsNative.plays(g, it.packageName)
+        }
     }
 
     /** What [o] does, in words. */
@@ -73,6 +76,7 @@ object EmulatorPicker {
         Does.NeedsPrepare -> R.string.menus_emu_does_prepare
         Does.Resume -> R.string.menus_emu_does_resume
         Does.OwnMenu -> R.string.menus_emu_does_menu
+        Does.OwnApp -> R.string.menus_emu_does_app
         Does.Start, Does.CocoonOnly -> R.string.menus_emu_does_start
     })
 
@@ -80,6 +84,7 @@ object EmulatorPicker {
         Source.BuiltIn -> R.string.menus_emu_src_builtin
         Source.Cocoon -> R.string.menus_emu_src_cocoon
         Source.Yours -> R.string.menus_emu_src_yours
+        Source.Other -> R.string.menus_emu_src_other
     })
 
     /** Makes [o] [g]'s emulator; the default one clears the game's own choice, so it follows the system again. */
@@ -101,7 +106,7 @@ fun EmulatorPickerOverlay() {
         val game = g ?: return@OverlayPanel
         val rows = remember(game, game.meta.emulator, io.github.zahakj.tandem.Lang.revision.intValue) { EmulatorPicker.options(game) }
         val current = rows.firstOrNull { it.chosen } ?: rows.firstOrNull { it.isDefault }
-        val keys = rows.indices.map { "e:$it" }
+        val keys = rows.indices.map { "e:$it" } + OTHER
         remember(open) {
             val at = rows.indexOf(current)
             if (open != null && at >= 0) FocusMemory.remember(EmulatorPicker.ROUTE, "e:$at")
@@ -156,6 +161,16 @@ fun EmulatorPickerOverlay() {
                             }
                         }
                     }
+                    // Any app of the user's, for a port or an emulator this list doesn't have (OtherAppPicker.kt).
+                    item(key = OTHER) {
+                        Box(Modifier.padding(top = 10.dp)) {
+                            OtherAppRow(color, Modifier.takesFocus(EmulatorPicker.ROUTE, OTHER, target == OTHER)) {
+                                Sounds.toggle()
+                                EmulatorPicker.close()
+                                OtherAppPicker.open(game)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -196,6 +211,30 @@ private fun EmulatorRow(o: PlayerChoices.Option, does: String, on: Boolean, colo
                 o.isDefault -> { Spacer(Modifier.width(8.dp)); ValueChip(Tx.s(R.string.menus_emu_default), Palette.Mint, maxWidth = 120.dp) }
             }
             if (on) { Spacer(Modifier.width(8.dp)); TickBadge(true, color, size = 20.dp) }
+        }
+    }
+}
+
+private const val OTHER = "e:other"
+
+/** The last row: opens the user's apps, to play the game in one this list doesn't have. */
+@Composable
+private fun OtherAppRow(color: Color, modifier: Modifier, onClick: () -> Unit) {
+    FocusCard(modifier.fillMaxWidth().height(62.dp), glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onClick = onClick) {
+        Row(
+            Modifier.fillMaxSize().background(startGradient(listOf(color.copy(alpha = 0.08f), color.copy(alpha = 0.02f)), isRtl))
+                .padding(start = rowIconInset, end = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlyphChip(Glyph.Plus, color, 40.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(Tx.s(R.string.menus_emu_other), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    Tx.s(R.string.menus_emu_other_does), style = MaterialTheme.typography.labelMedium, color = Palette.Muted,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

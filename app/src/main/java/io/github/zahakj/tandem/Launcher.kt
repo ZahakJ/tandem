@@ -121,7 +121,8 @@ object Launcher {
         val shared = disc ?: game.file
         val uri = documentUri(ctx, shared) ?: Uri.fromFile(shared)
         val intent = try {
-            LaunchIntents.build(spec, game, uri, file)
+            if (OtherApps.isOther(spec)) OtherApps.intent(ctx, spec.packageName, uri, file) ?: return LaunchProblem.WontOpen(game, spec, null)
+            else LaunchIntents.build(spec, game, uri, file)
         } catch (e: BadShortcutException) {
             return LaunchProblem.BadShortcut(game, e.message.orEmpty())
         } catch (e: IllegalArgumentException) {
@@ -278,7 +279,7 @@ object Launcher {
      * Tandem access to (the ROMs folder, or one added in Systems); access to that can be passed on, unlike a plain
      * file path.
      */
-    private fun documentUri(ctx: Context, file: File): Uri? {
+    internal fun documentUri(ctx: Context, file: File): Uri? {
         // Folders added with the folder picker come with their own access.
         for ((path, tree) in SystemPrefs.data.trees) {
             if (!file.path.startsWith("$path/")) continue
