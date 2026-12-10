@@ -51,6 +51,12 @@
     <string name="menus_emu_note_switch2">Switch 2 游戏只能在 Peanuts Native 定制版里运行</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native（定制版）</string>
     <string name="menus_emu_now">%1$s 将用 %2$s 启动</string>
+    <string name="menus_emu_other">其他应用…</string>
+    <string name="menus_emu_other_does">移植版，或列表里没有的模拟器</string>
+    <string name="menus_emu_other_title">用其他应用玩</string>
+    <string name="menus_emu_other_note">能打开文件的应用会收到游戏，否则直接打开</string>
+    <string name="menus_emu_src_other">你的应用</string>
+    <string name="menus_emu_does_app">只打开应用，不带游戏文件</string>
     <string name="menus_game_screen">启动屏幕</string>
     <string name="menus_game_screen_top">上屏</string>
     <string name="menus_game_screen_bottom">下屏</string>

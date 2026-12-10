@@ -57,6 +57,12 @@
     <string name="menus_emu_note_switch2">ألعاب Switch 2 لا تعمل إلا في نسخة مخصّصة من Peanuts Native</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native (نسخة مخصّصة)</string>
     <string name="menus_emu_now">ستبدأ %1$s في %2$s</string>
+    <string name="menus_emu_other">تطبيق آخر…</string>
+    <string name="menus_emu_other_does">نسخة أندرويد للعبة، أو محاكٍ غير موجود هنا</string>
+    <string name="menus_emu_other_title">العب في تطبيق آخر</string>
+    <string name="menus_emu_other_note">إن كان يفتح الملفات تصله اللعبة، وإلا فيُفتح وحده</string>
+    <string name="menus_emu_src_other">من تطبيقاتك</string>
+    <string name="menus_emu_does_app">يفتح التطبيق دون ملف اللعبة</string>
     <string name="menus_game_screen">تبدأ على</string>
     <string name="menus_game_screen_top">الشاشة العلوية</string>
     <string name="menus_game_screen_bottom">الشاشة السفلية</string>

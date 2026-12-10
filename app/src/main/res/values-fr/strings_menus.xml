@@ -67,6 +67,12 @@
     <string name="menus_emu_note_switch2">Les jeux Switch 2 ne tournent que dans une version personnalisée de Peanuts Native</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native (version personnalisée)</string>
     <string name="menus_emu_now">%1$s se lancera dans %2$s</string>
+    <string name="menus_emu_other">Autre appli…</string>
+    <string name="menus_emu_other_does">Un portage, ou un émulateur absent de la liste</string>
+    <string name="menus_emu_other_title">Jouer dans une autre appli</string>
+    <string name="menus_emu_other_note">Elle reçoit le jeu si elle sait ouvrir les fichiers, sinon elle s’ouvre telle quelle</string>
+    <string name="menus_emu_src_other">Une de tes applis</string>
+    <string name="menus_emu_does_app">Ouvre l’appli, sans le fichier du jeu</string>
     <!-- Which screen the game opens on. -->
     <string name="menus_game_screen">Démarrer sur</string>
     <string name="menus_game_screen_top">Écran du haut</string>

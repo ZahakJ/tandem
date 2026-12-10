@@ -52,6 +52,12 @@
     <string name="menus_emu_note_switch2">Switch 2のゲームはPeanuts Nativeのカスタム版でしか動きません</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native（カスタム版）</string>
     <string name="menus_emu_now">%1$sは%2$sで起動します</string>
+    <string name="menus_emu_other">ほかのアプリ…</string>
+    <string name="menus_emu_other_does">移植版や、ここにないエミュレーター</string>
+    <string name="menus_emu_other_title">ほかのアプリで遊ぶ</string>
+    <string name="menus_emu_other_note">ファイルを開けるアプリならゲームを渡し、そうでなければアプリだけ開きます</string>
+    <string name="menus_emu_src_other">自分のアプリ</string>
+    <string name="menus_emu_does_app">ゲームのファイルなしでアプリを開く</string>
     <string name="menus_game_screen">起動する画面</string>
     <string name="menus_game_screen_top">上画面</string>
     <string name="menus_game_screen_bottom">下画面</string>
