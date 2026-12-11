@@ -13,6 +13,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -316,7 +320,7 @@ private fun ArtStep(next: () -> Unit) {
     // No-account sources first, so the easy path reads first.
     val tiles = listOf(
         ScrapeSource.LaunchBox, ScrapeSource.Libretro, ScrapeSource.Igdb,
-        ScrapeSource.SteamGridDb, ScrapeSource.ScreenScraper, ScrapeSource.Hltb,
+        ScrapeSource.SteamGridDb, ScrapeSource.ScreenScraper, ScrapeSource.Hltb, ScrapeSource.Iidb,
     )
     val lbReady = LaunchBoxDb.info != null || LaunchBoxDb.progress != null
     val buttons = listOfNotNull("lb".takeIf { !lbReady }, "next")
@@ -327,7 +331,12 @@ private fun ArtStep(next: () -> Unit) {
     )
     // The same tiles as the setup list, without the order (that is the list's business) or the two lines on what
     // each gives, so the step fits under its title.
-    SourceGrid(tiles, columns = 3, tileHeight = 92.dp, route = route, target = target, compact = true)
+    BoxWithConstraints {
+        val columns = if (maxWidth >= 600.dp) 4 else 3
+        Box(Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {
+            SourceGrid(tiles, columns = columns, tileHeight = 92.dp, route = route, target = target, compact = true)
+        }
+    }
     Spacer(Modifier.height(12.dp))
     Row(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if ("lb" in buttons) {

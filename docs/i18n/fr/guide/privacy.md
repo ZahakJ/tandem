@@ -40,6 +40,7 @@ Voici exactement ce que reçoit chaque service. Chaque source peut être désact
 | Miniatures libretro | Activé par défaut, sans compte | La liste du dossier d’un système, une fois par semaine ; puis des noms d’images formés à partir du nom de fichier ou du titre de ton jeu. |
 | ScreenScraper | Seulement avec tes propres identifiants | Ton identifiant et ton ID de développeur, et pour chaque jeu son nom de fichier, sa taille, son système et sa somme de contrôle (pour les fichiers jusqu’à 64 Mo), ou son titre quand le fichier n’est pas reconnu. |
 | IGDB | Seulement avec ton propre client ID et secret Twitch | Ton client ID et ton secret (à Twitch, pour un jeton de courte durée), puis le titre et le système du jeu. |
+| iiDB | Seulement avec ta propre clé API | Titre du jeu, système et région préférée. La clé est envoyée uniquement à l’API iiDB et reste hors des sauvegardes. |
 | SteamGridDB | Seulement avec ta propre clé API | Ta clé API et le titre du jeu. |
 | HowLongToBeat | Désactivé tant que tu ne l’actives pas | Le titre du jeu. |
 | Visuels des systèmes : Wikidata et Wikimedia Commons | Quand tu récupères les visuels des systèmes ; sans compte | Wikidata : les identifiants Wikidata de tes systèmes, en une requête. Commons : les noms de fichiers renvoyés par Wikidata. Puis les images, par leur adresse. |

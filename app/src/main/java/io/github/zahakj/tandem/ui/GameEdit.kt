@@ -890,7 +890,7 @@ private fun rememberFindState(g: Game, art: GameArtFiles): FindState {
     val busy = run != null && !run.finished && (run.scope as? io.github.zahakj.tandem.data.ScrapeScope.One)?.key == g.key
     val result = FindArt.results[g.key]
     val cfg = io.github.zahakj.tandem.data.ScrapeConfig.settings
-    val unset = listOf(ScrapeSource.SteamGridDb, ScrapeSource.Igdb, ScrapeSource.ScreenScraper).filter { !cfg.configured(it) }
+    val unset = listOf(ScrapeSource.SteamGridDb, ScrapeSource.Igdb, ScrapeSource.ScreenScraper, ScrapeSource.Iidb).filter { !cfg.configured(it) }
     val hidden = Privacy.isHidden(g)
     val privateMode = io.github.zahakj.tandem.NetGate.closed
     val name = FindArt.names[g.key] ?: g.title

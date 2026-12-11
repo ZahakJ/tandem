@@ -58,6 +58,12 @@ Ces services donnent des clés à une personne ou à un projet, et leurs conditi
 
 </details>
 
+### iiDB （clé API personnelle）
+
+Ouvre **Paramètres › Bibliothèque et illustrations › Configurer les sources › iiDB**. Choisis **Obtenir une clé**, connecte-toi à iiSU et colle la clé iiDB de ton profil. Pour la supprimer, enregistre le champ vide.
+
+iiDB télécharge les jaquettes, fonds, logos et captures des jeux reconnus. Les titres ambigus sont ignorés. L’ordre des sources et les images verrouillées sont respectés.
+
 ### SteamGridDB (clé gratuite, idéal pour PC et Switch)
 
 Des jaquettes, bannières et logos faits par la communauté, associés par titre. Top pour les jeux PC et Switch : pour Switch et Switch 2, il demande d’abord ses jaquettes hautes en 600 × 900, pour que la boîte ressemble au vrai boîtier.

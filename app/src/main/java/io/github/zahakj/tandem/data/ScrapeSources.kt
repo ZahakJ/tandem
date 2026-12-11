@@ -24,7 +24,7 @@ import java.util.zip.CRC32
 // Network
 // ---------------------------------------------------------------------------------------------------------------
 
-class HttpError(val code: Int, val body: String) : IOException("HTTP $code")
+class HttpError(val code: Int, val body: String, val retryAfter: String? = null) : IOException("HTTP $code")
 
 /** Plain HTTPS GETs and POSTs. Every caller runs on Dispatchers.IO; nothing here touches the main thread. */
 object Net {
@@ -34,14 +34,14 @@ object Net {
     fun post(url: String, body: String, headers: Map<String, String> = emptyMap(), contentType: String = "application/json"): String =
         String(bytes(url, headers + ("Content-Type" to contentType), 8 shl 20, body.toByteArray()))
 
-    fun bytes(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 16 shl 20, post: ByteArray? = null): ByteArray {
+    fun bytes(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 16 shl 20, post: ByteArray? = null, followRedirects: Boolean = true): ByteArray {
         // Private mode: nothing leaves the device (Offline.kt).
         io.github.zahakj.tandem.NetGate.check()
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 12_000
             c.readTimeout = 25_000
-            c.instanceFollowRedirects = true
+            c.instanceFollowRedirects = followRedirects
             c.setRequestProperty("User-Agent", AGENT)
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (post != null) {
@@ -53,7 +53,7 @@ object Net {
             val code = c.responseCode
             if (code !in 200..299) {
                 val body = runCatching { c.errorStream?.bufferedReader()?.use { it.readText().take(300) } }.getOrNull().orEmpty()
-                throw HttpError(code, body)
+                throw HttpError(code, body, c.getHeaderField("Retry-After"))
             }
             val out = ByteArrayOutputStream()
             c.inputStream.use { input ->

@@ -54,6 +54,11 @@ object SourceTests {
     private fun test(ctx: Context, s: ScrapeSource): TestResult {
         val cfg = ScrapeConfig.settings
         return when (s) {
+            ScrapeSource.Iidb -> {
+                val client = IidbKey.client() ?: return TestResult(false, Tx.s(R.string.scrape_iidb_key_error))
+                client.verify()
+                TestResult(true, Tx.s(R.string.scrape_iidb_connected))
+            }
             ScrapeSource.LaunchBox -> {
                 val info = LaunchBoxDb.info ?: return TestResult(false, Tx.s(R.string.scrape_test_lb_not_downloaded))
                 val index = LaunchBoxDb.index() ?: return TestResult(false, Tx.s(R.string.scrape_test_lb_not_downloaded))

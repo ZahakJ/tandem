@@ -151,7 +151,8 @@ enum class ScrapeSource(
     Hltb(
         "HowLongToBeat", R.string.scrape_source_hltb_gives,
         emptySet(), setOf(MetaType.TimeToBeat),
-    );
+    ),
+    Iidb("iiDB", R.string.scrape_iidb_gives, IidbClient.supported.keys, emptySet());
 
     val label: String get() = brand ?: Tx.s(R.string.scrape_source_libretro)
 
@@ -159,7 +160,7 @@ enum class ScrapeSource(
     val gives: String get() = Tx.s(givesRes)
 
     companion object {
-        val defaultOrder = listOf(ScreenScraper, LaunchBox, Igdb, SteamGridDb, Libretro, Hltb)
+        val defaultOrder = listOf(ScreenScraper, LaunchBox, Igdb, SteamGridDb, Libretro, Hltb, Iidb)
     }
 }
 
@@ -228,6 +229,7 @@ data class ScrapeSettings(
     /** True when [s] has what it needs to be asked (keys entered). LaunchBox also needs its download. */
     fun configured(s: ScrapeSource): Boolean = when (s) {
         ScrapeSource.ScreenScraper -> hasScreenScraper
+        ScrapeSource.Iidb -> IidbKey.present
         ScrapeSource.Igdb -> hasIgdb
         ScrapeSource.SteamGridDb -> hasSteamGridDb
         ScrapeSource.LaunchBox, ScrapeSource.Libretro, ScrapeSource.Hltb -> true
@@ -265,6 +267,7 @@ object ScrapeConfig {
         val f = File(ctx.filesDir, "scraping.json")
         file = f
         settings = runCatching { json.decodeFromString<ScrapeSettings>(f.readText()) }.getOrDefault(ScrapeSettings())
+        IidbKey.init(ctx)
         Media.init(ctx)
         LaunchBoxDb.init(ctx)
     }

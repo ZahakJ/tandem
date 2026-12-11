@@ -343,6 +343,10 @@ object Scraper {
                 }
                 val sources = RunSources(
                     order = src, options = o, libretro = libretro, ss = ss, ssThreads = ssThreads, launchBox = launchBox,
+                    iidb = if (ScrapeSource.Iidb in src) runCatching { IidbKey.client() }.getOrElse {
+                        p.note(Tx.s(R.string.scrape_iidb_key_error))
+                        null
+                    } else null,
                     igdb = igdb, sgdb = if (ScrapeSource.SteamGridDb in src && cfg.hasSteamGridDb) SteamGridDb(cfg.sgdbKey) else null,
                     hltb = if (ScrapeSource.Hltb in src) Hltb() else null, note = p::note,
                 )
@@ -492,7 +496,7 @@ object Scraper {
                 waitWhileBackgrounded()
                 if (s != ScrapeSource.Hltb && sources.covers(s, g)) p.asked += s
                 p.source = s.label
-                return sources.lookup(s, g).also { hits[s] = it }
+                return sources.lookup(s, g, kinds).also { hits[s] = it }
             }
 
             // Details: each field from the first source that has it.
@@ -657,6 +661,17 @@ object Scraper {
                 notes += e.message.orEmpty()
             } catch (e: Exception) { rethrowCancel(e)
                 notes += Tx.s(R.string.scrape_note_sgdb_short)
+            }
+        }
+        if (ScrapeSource.Iidb in on) {
+            try {
+                val art = runInterruptible { IidbKey.client()?.artwork(title, game.platform.title, cfg.regionPref, kinds) }
+                art.orEmpty().forEach { (kind, urls) ->
+                    out.getOrPut(kind) { mutableListOf() } += urls.map { Candidate(kind, "iiDB", it, it) }
+                }
+            } catch (e: Exception) {
+                rethrowCancel(e)
+                notes += (e as? SourceDown)?.message ?: Tx.s(R.string.scrape_iidb_unavailable)
             }
         }
         Gallery(out.mapValues { (_, v) -> v.distinctBy { it.url } }, notes)
