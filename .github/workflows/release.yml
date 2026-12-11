@@ -15,8 +15,9 @@
 # TANDEM_KEYSTORE_PASSWORD, TANDEM_KEY_ALIAS and TANDEM_KEY_PASSWORD.
 #
 # Discord's SDK is proprietary and never in the repository. The build fetches it
-# from a private repository, with the environment secret DISCORD_SDK_TOKEN
-# (read-only access to that one repository) and the environment variables
+# from a private repository, with the environment secret DISCORD_SDK_DEPLOY_KEY
+# (a read-only deploy key of that repository, which clones it) or DISCORD_SDK_TOKEN
+# (a read-only token, which downloads the release asset), and the environment variables
 # DISCORD_SDK_REPO and DISCORD_APP_ID, which belong to whoever owns the
 # repository. The file and its SHA-256 are in
 # .github/discord-sdk.env, so changing the SDK is a commit. A fork without the
@@ -41,7 +42,7 @@ concurrency:
 jobs:
   build:
     # Runs the build scripts and their dependencies, so it gets no write access and no signing key. The
-    # SDK's read token is only in the step that downloads it, before any build script runs.
+    # SDK's read key is only in the step that downloads it, before any build script runs.
     name: Build
     environment: release
     runs-on: ubuntu-latest
@@ -94,6 +95,7 @@ jobs:
       - name: Fetch Discord's SDK
         if: env.NO_DISCORD != 'true'
         env:
+          DEPLOY_KEY: ${{ secrets.DISCORD_SDK_DEPLOY_KEY }}
           GH_TOKEN: ${{ secrets.DISCORD_SDK_TOKEN }}
           SDK_REPO: ${{ vars.DISCORD_SDK_REPO }}
           APP_ID: ${{ vars.DISCORD_APP_ID }}
@@ -103,14 +105,25 @@ jobs:
           setting() { grep -m1 "^$1=" .github/discord-sdk.env | cut -d= -f2-; }
           SDK_ASSET=$(setting DISCORD_SDK_ASSET)
           SDK_SHA256=$(setting DISCORD_SDK_SHA256)
-          [ -n "$GH_TOKEN" ] || fail "The secret DISCORD_SDK_TOKEN is not set."
+          [ -n "$DEPLOY_KEY$GH_TOKEN" ] || fail "Neither DISCORD_SDK_DEPLOY_KEY nor DISCORD_SDK_TOKEN is set."
           [[ "$SDK_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]] || fail "The variable DISCORD_SDK_REPO is not set or not owner/name."
           [[ "$SDK_ASSET" =~ ^[A-Za-z0-9._-]+$ ]] || fail "DISCORD_SDK_ASSET in .github/discord-sdk.env is not a file name."
           [[ "$SDK_SHA256" =~ ^[0-9a-f]{64}$ ]] || fail "DISCORD_SDK_SHA256 in .github/discord-sdk.env is not a lowercase SHA-256."
           [[ "$APP_ID" =~ ^[0-9]+$ ]] || fail "The variable DISCORD_APP_ID is not set or not a number."
           echo "DISCORD_APP_ID=$APP_ID" >> "$GITHUB_ENV"
           mkdir -p third_party/discord
-          gh release download --repo "$SDK_REPO" --pattern "$SDK_ASSET" --output third_party/discord/discord_partner_sdk.aar
+          if [ -n "$DEPLOY_KEY" ]; then
+            # The key and GitHub's published host key sit in a temporary folder, removed in this step.
+            k=$(mktemp -d)
+            printf '%s\n' "$DEPLOY_KEY" > "$k/key" && chmod 600 "$k/key"
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$k/hosts"
+            GIT_SSH_COMMAND="ssh -i $k/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$k/hosts -o StrictHostKeyChecking=yes" \
+              git clone -q --depth 1 "git@github.com:$SDK_REPO.git" "$k/repo"
+            cp "$k/repo/$SDK_ASSET" third_party/discord/discord_partner_sdk.aar
+            rm -rf "$k"
+          else
+            gh release download --repo "$SDK_REPO" --pattern "$SDK_ASSET" --output third_party/discord/discord_partner_sdk.aar
+          fi
           echo "${SDK_SHA256}  third_party/discord/discord_partner_sdk.aar" | sha256sum -c -
 
       # No cache: nothing from an earlier run goes into a release.

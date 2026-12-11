@@ -58,7 +58,18 @@ The second command adds a README because GitHub doesn't accept a release in an e
 
 ### Step 4. Give the workflow a read-only key to that repository
 
-It is a token: a password that only lets someone **read** that repository. On GitHub, click your picture (top right) › **Settings** › **Developer settings** (the last item in the left menu) › **Personal access tokens** › **Fine-grained tokens** › **Generate new token**. Fill in:
+The simplest is a deploy key: an SSH key that can only **read** that repository, and never expires. It reads the repository's files, not its releases, so the SDK goes in as a file too (`X.Y.Z` as in step 3):
+
+```sh
+ssh-keygen -q -t ed25519 -N '' -C tandem-release-ci -f sdk-key
+gh api repos/SDK_REPO/keys -f title=tandem-release-ci -F read_only=true -f key="$(cat sdk-key.pub)"
+gh secret set DISCORD_SDK_DEPLOY_KEY --env release -R REPO < sdk-key
+rm sdk-key sdk-key.pub
+gh repo clone SDK_REPO sdk && cp path/to/discord_partner_sdk.aar sdk/discord_partner_sdk-X.Y.Z.aar
+git -C sdk add . && git -C sdk commit -m "sdk: discord partner sdk X.Y.Z" && git -C sdk push && rm -rf sdk
+```
+
+Or a token: a password that only lets someone **read** that repository, and that expires. On GitHub, click your picture (top right) › **Settings** › **Developer settings** (the last item in the left menu) › **Personal access tokens** › **Fine-grained tokens** › **Generate new token**. Fill in:
 
 - **Token name**: `tandem-sdk-read`.
 - **Expiration**: the validity you prefer.
@@ -126,7 +137,7 @@ The release workflow stops with a clear error if any of them is missing. Being e
 
 ### Discord's SDK
 
-Release APKs carry Discord status, and its SDK is proprietary, so it can't be in the repository or in a public release. The workflow fetches it from a private repository that holds the `.aar` as a release asset ([setting it up](#setting-up-the-release-workflow)). The secret `DISCORD_SDK_TOKEN` and the variables `DISCORD_SDK_REPO` and `DISCORD_APP_ID`, all in the `release` environment, belong to whoever owns the repository.
+Release APKs carry Discord status, and its SDK is proprietary, so it can't be in the repository or in a public release. The workflow fetches it from a private repository that holds the `.aar` as a file or a release asset ([setting it up](#setting-up-the-release-workflow)). The secret `DISCORD_SDK_DEPLOY_KEY` (or `DISCORD_SDK_TOKEN`) and the variables `DISCORD_SDK_REPO` and `DISCORD_APP_ID`, all in the `release` environment, belong to whoever owns the repository.
 
 Which SDK it is lives in [.github/discord-sdk.env](../.github/discord-sdk.env), in the repository, so changing it is a commit that shows in the history: the asset's file name (`DISCORD_SDK_ASSET`) and its SHA-256 (`DISCORD_SDK_SHA256`, from `shasum -a 256`), which the workflow checks before building. To move to a new SDK version, upload the `.aar` to the private repository's release and change the file name and the SHA-256 in one commit.
 
