@@ -14,7 +14,8 @@ let
     cmakeVersions = [ "3.22.1" ];
   }).androidsdk;
 in pkgs.mkShell {
-  packages = [ sdk pkgs.jdk17 pkgs.android-tools ];
+  # libwebp: cwebp makes the Handbook's pictures smaller (app/build.gradle.kts, packHandbook).
+  packages = [ sdk pkgs.jdk17 pkgs.android-tools pkgs.libwebp ];
   ANDROID_HOME = "${sdk}/libexec/android-sdk";
   # The aapt2 that Gradle downloads is a generic Linux binary; use the one from the Nix SDK instead.
   GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${sdk}/libexec/android-sdk/build-tools/34.0.0/aapt2";

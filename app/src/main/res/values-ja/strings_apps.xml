@@ -244,7 +244,6 @@
     <string name="apps_note_empty_line">（空）</string>
 
     <string name="apps_cnotes_title">メモ · %1$s</string>
-    <string name="apps_cnotes_back_game">ゲーム</string>
     <string name="apps_cnotes_empty">このゲームのメモはまだありません。下から始めてください。ROMs/⁠notes/⁠%1$sに保存されます。</string>
     <string name="apps_cnotes_add">＋%1$s</string>
     <string name="apps_cnotes_screenshot">スクショ</string>
@@ -302,7 +301,6 @@
     <string name="apps_manual_go_to_ask">ページへ移動（1〜%1$d）</string>
     <string name="apps_manual_go_to_bad">1〜%1$dのページ番号を入力してください</string>
     <string name="apps_manual_empty_page">このページには何もありません。</string>
-    <string name="apps_manual_back_game">‹ ゲーム</string>
     <string name="apps_manual_title">説明書</string>
     <string name="apps_manual_smaller">小さく</string>
     <string name="apps_manual_larger">大きく</string>

@@ -99,6 +99,10 @@ object LaunchIntents {
                 else -> intent.putExtra(key, one)
             }
         }
+        // Leave to emulator gives the bottom screen to the emulator: no player is asked to hide it.
+        if (CompanionMode.leavesScreenToEmulator(GameCompanion.modeFor(game, spec.packageName))) {
+            intent.removeExtra(GameScreens.EXTRA_COMPANION)
+        }
         return intent
     }
 
@@ -168,12 +172,23 @@ object GameFiles {
 
 /** Which screen a game starts on. The Thor's bottom screen is the device's second display. */
 object LaunchDisplay {
+    /*
+     * The first presentation display that is not the default one: the Pocket DS flags both of its panels as
+     * presentation displays, so the default one would otherwise be picked as the bottom screen.
+     */
+    fun presentation(ctx: Context): Display? =
+        ctx.getSystemService(DisplayManager::class.java)
+            ?.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION)
+            ?.let { firstNonDefault(it.asList(), Display::getDisplayId) }
+
     /** The second screen, if there is one: a presentation display first, else any non-default display. */
-    fun secondary(ctx: Context): Display? {
-        val dm = ctx.getSystemService(DisplayManager::class.java) ?: return null
-        return dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
-            ?: dm.displays.firstOrNull { it.displayId != Display.DEFAULT_DISPLAY }
-    }
+    fun secondary(ctx: Context): Display? =
+        presentation(ctx)
+            ?: ctx.getSystemService(DisplayManager::class.java)?.displays?.let { firstNonDefault(it.asList(), Display::getDisplayId) }
+
+    /** The first of [displays] that is not the default one, whatever it is flagged as. */
+    internal fun <T> firstNonDefault(displays: List<T>, idOf: (T) -> Int): T? =
+        displays.firstOrNull { idOf(it) != Display.DEFAULT_DISPLAY }
 
     /** True when games may use the second screen: there is one, and single screen mode is off. */
     fun dualScreen(ctx: Context): Boolean = !SystemPrefs.data.singleScreen && secondary(ctx) != null

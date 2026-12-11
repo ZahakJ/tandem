@@ -154,7 +154,7 @@ class LaunchBoxTest {
     @Test fun missingDetailsCountWhenArtIsThere() {
         val allArt: (MediaKind) -> Boolean = { true }
         val bare = GameMeta()
-        val selected = ScrapeOptions(kinds = MediaKind.entries.toSet(), metadata = true, mode = ScrapeMode.Missing, region = Region.US, language = "en")
+        val selected = ScrapeOptions(kinds = MediaKind.entries.toSet(), metadata = true, mode = ScrapeMode.Missing, region = Region.US, languages = listOf("en"))
         val (kinds, types) = selected.needs(bare, allArt)
         assertTrue(kinds.isEmpty())
         assertTrue(MetaType.Description in types && MetaType.Genres in types && MetaType.Year in types)

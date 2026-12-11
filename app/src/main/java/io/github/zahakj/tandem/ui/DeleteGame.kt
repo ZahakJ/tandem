@@ -35,6 +35,7 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.PlatformLibrary
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -86,20 +87,25 @@ object DeleteGame {
     /** Extensions of small shortcut files whose game is installed in another app. */
     private val SHORTCUTS = setOf(
         "pcgame", "steam", "epic", "gog", "amazon", "customgame", "steamappid", "epicgame", "desktop", "lnk",
-        "dpt", "psvita", "ps3", "ps3titleid",
+        "dpt", "psvita", "ps3", "ps3titleid", "ps4",
     )
 
     /** What a toast may call [g]: its title, unless private mode is keeping it hidden. */
     fun nameOf(g: Game): String = if (Privacy.enabled && Privacy.isHidden(g)) Tx.s(R.string.library_delete_hidden_name) else g.title
 
-    /** True when [g] is a stand-in for a game installed in another app (a file, not a folder game). */
+    /**
+     * True when [g] is a stand-in for a game installed in another app (a file, not a folder game): a known shortcut,
+     * or a file only one app opens, which is handed nothing from it.
+     */
     fun isShortcut(g: Game): Boolean =
-        !g.platform.isApps && !g.file.isDirectory && (g.platform.id == "windows" || g.file.extension.lowercase() in SHORTCUTS)
+        !g.platform.isApps && !g.file.isDirectory && (g.platform.id == "windows" || g.file.extension.lowercase() in SHORTCUTS ||
+            g.platform.allPlayers.any { it.owns && it.game == "none" && it.accepts(g.file.name) })
 
     /** Where a shortcut's real game lives, for the popup. */
     fun installedIn(g: Game): String = when (g.platform.id) {
         "windows" -> Tx.s(R.string.library_delete_pc_apps)
-        else -> g.platform.playerFor(g)?.name ?: g.platform.allPlayers.firstOrNull()?.name ?: Tx.s(R.string.library_delete_its_emulator)
+        else -> g.platform.playerFor(g)?.let(PlayerChoices::label)
+            ?: g.platform.allPlayers.firstOrNull()?.let(PlayerChoices::label) ?: Tx.s(R.string.library_delete_its_emulator)
     }
 
     /** From the game menu. Refuses a game that is running (offering to close it) or a hidden game that isn't showing. */

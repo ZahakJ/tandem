@@ -87,6 +87,8 @@ object BuiltInApps {
         BuiltInApp(SystemUi.ID, R.string.system_app_title, R.string.system_app_blurb, TIcon.System, Color(0xFF3FA7C9), onHome = false) { SystemUi.open(SystemUi.tab) },
         // Tandem Pass's Plaza (PlazaScreen.kt): everyone you passed; Me first while there is no Me.
         BuiltInApp(PlazaUi.ID, R.string.plaza_app_title, R.string.plaza_app_blurb, TIcon.Plaza, Color(0xFFEF7F7A)) { PlazaUi.open() },
+        // The Handbook: the guide, read here (HandbookScreen.kt). Off the home grid until put there; in the dock of a new Tandem.
+        BuiltInApp(HandbookUi.ID, R.string.handbook_title, R.string.handbook_blurb, TIcon.Handbook, Color(0xFFE0789F), onHome = false) { HandbookUi.open() },
         BuiltInApp("settings", R.string.apps_settings_title, R.string.apps_settings_blurb, TIcon.Gear, Color(0xFF8A94B8), onHome = false) { Nav.go(Route.Settings) },
     )
 
@@ -105,6 +107,7 @@ fun ToolScreen(route: Route.Tool) {
         "pad" -> ControllerTestScreen()
         SystemUi.ID -> SystemScreen()
         PlazaUi.ID -> PlazaScreen()
+        HandbookUi.ID -> HandbookScreen()
         MeEditor.ROUTE_ID -> MeEditorScreen()
         else -> PipNote(Tx.s(R.string.apps_gone_title), Tx.s(R.string.apps_gone), mood = 2)
     }

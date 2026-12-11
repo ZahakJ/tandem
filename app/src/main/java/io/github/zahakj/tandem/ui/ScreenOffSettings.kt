@@ -28,6 +28,8 @@ fun screenOffSettings(): SettingSection {
             },
         ) { mode -> HomeStore.updateSettings { it.copy(companion = mode.takeIf { m -> m != GameCompanion.ART }) } }
             .copy(keywords = "screen off dark black oled battery companion game art leave to emulator bottom screen while playing dim"),
+        // The companion's app row (CompanionShelf.kt): the same choice as Y on the row.
+        companionAppsRow(),
         choice(
             Tx.s(R.string.screens_off_after), Glyph.Clock, Palette.Lavender, Tx.s(R.string.screens_off_after_help),
             ScreenOff.OFF_AFTER_MINUTES.map { it.toString() to ScreenOff.offAfterLabel(it) }, s.companionOffAfter.toString(),

@@ -209,6 +209,9 @@ object StoragePage {
     suspend fun run(ctx: Context) {
         if (still) return
         if (report == null) report = withContext(Dispatchers.IO) { StorageProbe.load(ctx) }
+        // Free space as it is now (the Monitor and the side panel read the same), not as it was at the last scan.
+        val (free, total) = withContext(Dispatchers.IO) { StorageProbe.volume() }
+        if (total > 0) report = report?.copy(free = free, total = total)
         withContext(Dispatchers.IO) {
             val r = StorageProbe.deleteRules(ctx)
             val s = StorageProbe.rules(ctx)

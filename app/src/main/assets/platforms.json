@@ -50,6 +50,13 @@
      "store": "https://github.com/azahar-emu/azahar/releases"
     },
     {
+     "name": "Azahar RF",
+     "component": "io.github.rfandango.azahar/org.citra.citra_emu.activities.EmulationActivity",
+     "action": "android.intent.action.VIEW",
+     "game": "data",
+     "store": "https://github.com/rfandango/azahar-rf/releases"
+    },
+    {
      "name": "RetroArch · Citra",
      "core": "citra"
     }
@@ -127,7 +134,18 @@
      "extras": {
       "companion": "hidden"
      },
-     "store": "https://github.com/ZahakJ/eden-duo",
+     "store": "https://github.com/igawa6/eden-duo",
+     "note": "Eden with game companions on the second screen; Tandem shows them on demand"
+    },
+    {
+     "name": "Eden Duo",
+     "component": "dev.igawa6.edenduo/org.yuzu.yuzu_emu.activities.EmulationActivity",
+     "action": "android.nfc.action.TECH_DISCOVERED",
+     "game": "data",
+     "extras": {
+      "companion": "hidden"
+     },
+     "store": "https://github.com/igawa6/eden-duo",
      "note": "Eden with game companions on the second screen; Tandem shows them on demand"
     },
     {
@@ -154,6 +172,35 @@
    ]
   },
   {
+   "id": "switch2",
+   "name": "Nintendo Switch 2",
+   "short": "Switch 2",
+   "folders": [
+    "switch2"
+   ],
+   "extensions": [],
+   "art": [
+    "switch2",
+    "switch"
+   ],
+   "players": [
+    {
+     "name": "Banana Native",
+     "component": "dev.bananative.android/dev.bananative.android.Launch",
+     "action": "",
+     "game": "extra-path:game",
+     "store": "https://git.eden-emu.dev/moceure/BananaNative/releases",
+     "note": "Switch 2 games run natively from a .nup package or an unpacked dump; starts at once when the game is prepared, else opens Banana Native to prepare it"
+    },
+    {
+     "name": "Peanuts Native+",
+     "component": "dev.nxnative.android.peanuts.plus/dev.peanuts.launch.LaunchActivity",
+     "game": "none",
+     "note": "A build of Peanuts Native with more game profiles; a Switch 2 game it has built plays there (PeanutsNative.kt)"
+    }
+   ]
+  },
+  {
    "id": "wiiu",
    "name": "Nintendo Wii U",
    "short": "Wii U",
@@ -175,6 +222,13 @@
      "game": "data",
      "store": "https://github.com/SSimco/Cemu/releases",
      "note": "verify store page"
+    },
+    {
+     "name": "Cemu Plus",
+     "component": "info.cemu.cemuplus/info.cemu.cemu.emulation.EmulationActivity",
+     "action": "android.intent.action.VIEW",
+     "game": "data",
+     "store": "https://github.com/danielcamilo1/cemu-plus/releases"
     }
    ]
   },
@@ -325,6 +379,13 @@
     {
      "name": "RetroArch · Mesen-S",
      "core": "mesen-s"
+    },
+    {
+     "name": "RetroDS",
+     "component": "io.github.iosue_iulianus.retrods/io.github.iosue_iulianus.retrods.LauncherActivity",
+     "action": "android.intent.action.VIEW",
+     "game": "data",
+     "store": "https://github.com/iosue-iulianus/retro-ds/releases"
     }
    ]
   },
@@ -416,6 +477,13 @@
     {
      "name": "RetroArch · VBA-M",
      "core": "vbam"
+    },
+    {
+     "name": "GBA DS",
+     "component": "io.github.kyannon.gbads/io.github.kyannon.gbads.LauncherActivity",
+     "action": "android.intent.action.VIEW",
+     "game": "data",
+     "store": "https://github.com/kyannon/gba-ds/releases"
     }
    ]
   },
@@ -614,6 +682,13 @@
      "game": "data",
      "store": "https://github.com/ARMSX2/ARMSX1/releases",
      "note": "verify"
+    },
+    {
+     "name": "RetroDS",
+     "component": "io.github.iosue_iulianus.retrods/io.github.iosue_iulianus.retrods.LauncherActivity",
+     "action": "android.intent.action.VIEW",
+     "game": "data",
+     "store": "https://github.com/iosue-iulianus/retro-ds/releases"
     }
    ]
   },
@@ -725,6 +800,32 @@
    ]
   },
   {
+   "id": "ps4",
+   "name": "PlayStation 4",
+   "short": "PS4",
+   "folders": [
+    "ps4"
+   ],
+   "extensions": [
+    "ps4"
+   ],
+   "players": [
+    {
+     "name": "Bachata S4",
+     "component": "com.bachatas4.android.github/com.bachatas4.android.DirectLaunchActivity",
+     "action": "android.intent.action.MAIN",
+     "game": "none",
+     "extensions": [
+      "ps4"
+     ],
+     "extras": {
+      "game_id": "{file.id}"
+     },
+     "store": "https://github.com/JICA98/Bachata-S4/releases"
+    }
+   ]
+  },
+  {
    "id": "psp",
    "name": "PlayStation Portable",
    "short": "PSP",
@@ -764,6 +865,16 @@
     {
      "name": "RetroArch · PPSSPP",
      "core": "ppsspp"
+    },
+    {
+     "name": "PPSSPP Duo",
+     "component": "org.ppsspp.ppssppduo/org.ppsspp.ppsspp.PpssppActivity",
+     "action": "android.intent.action.VIEW",
+     "game": "data",
+     "categories": [
+      "android.intent.category.DEFAULT"
+     ],
+     "store": "https://github.com/mkaflowski/PPSSPP-Duo/releases"
     }
    ]
   },

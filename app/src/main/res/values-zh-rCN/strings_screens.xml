@@ -68,7 +68,7 @@
     <string name="screens_comp_back">回到 Tandem</string>
     <string name="screens_comp_screenshot">截图</string>
     <string name="screens_comp_notes">笔记</string>
-    <string name="screens_comp_companion">游戏助手</string>
+    <string name="screens_comp_companion">快捷设置</string>
     <string name="screens_comp_game_screen">游戏画面</string>
     <string name="screens_comp_manual">说明书</string>
     <string name="screens_comp_clip">片段</string>
@@ -118,4 +118,26 @@
     <string name="screens_comp_ach_no_game">Tandem 现在在你的游戏库里找不到这款游戏。</string>
     <string name="screens_comp_ach_empty">这个筛选下已经全部搞定，干得漂亮！</string>
     <string name="screens_comp_ach_tap">点一个成就，看看玩家的提示。</string>
+    <string name="screens_panel_game">游戏</string>
+    <string name="screens_tab_companion">游戏助手</string>
+    <!-- The back chip on the companion's notes, manual and achievements: back to the companion. -->
+    <string name="screens_back_companion">‹ 游戏助手</string>
+    <string name="screens_panel_monitor">监控</string>
+    <string name="screens_panel_back_screen">回到游戏的下屏</string>
+    <string name="screens_panel_back_game">回到游戏</string>
+    <string name="screens_comp_apps">应用</string>
+    <string name="screens_comp_choose_apps">选择应用</string>
+    <string name="screens_comp_apps_add">添加或移除</string>
+    <string name="screens_comp_apps_open_below">在这里打开</string>
+    <string name="screens_comp_apps_pin">放进这一排</string>
+    <string name="screens_comp_apps_done">完成</string>
+    <string name="screens_comp_apps_full">这一排最多放%1$d个应用：先移除一个</string>
+    <string name="screens_comp_apps_edit_line">游戏助手这一排最多%1$d个应用，其余的都在“所有应用”里。</string>
+    <string name="screens_comp_apps_open_line">在这块屏幕上打开，就在游戏旁边</string>
+    <string name="screens_comp_apps_setting">游戏助手的应用</string>
+    <string name="screens_comp_apps_setting_help">玩游戏时游戏助手那一排的几个应用（最多%1$d个）。它们在下屏、游戏旁边打开；其他应用都在这一排末尾的“所有应用”里。在游戏助手里，对着这一排按 Y 也能选。</string>
+    <string name="screens_comp_apps_none">无</string>
+    <string name="screens_comp_tools">这款游戏</string>
+    <string name="screens_comp_no_game">没有正在玩的游戏</string>
+    <string name="screens_comp_choose">选择</string>
 </resources>

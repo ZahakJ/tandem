@@ -243,7 +243,6 @@
     <string name="apps_note_empty_line">（空）</string>
 
     <string name="apps_cnotes_title">笔记 · %1$s</string>
-    <string name="apps_cnotes_back_game">游戏</string>
     <string name="apps_cnotes_empty">这款游戏还没有笔记。在下面新建一条；笔记保存在 ROMs/⁠notes/⁠%1$s。</string>
     <string name="apps_cnotes_add">+ %1$s</string>
     <string name="apps_cnotes_screenshot">截图</string>
@@ -301,7 +300,6 @@
     <string name="apps_manual_go_to_ask">跳到页码（1 到 %1$d）</string>
     <string name="apps_manual_go_to_bad">请输入 1 到 %1$d 之间的页码</string>
     <string name="apps_manual_empty_page">这一页什么都没有。</string>
-    <string name="apps_manual_back_game">‹ 游戏</string>
     <string name="apps_manual_title">说明书</string>
     <string name="apps_manual_smaller">缩小</string>
     <string name="apps_manual_larger">放大</string>

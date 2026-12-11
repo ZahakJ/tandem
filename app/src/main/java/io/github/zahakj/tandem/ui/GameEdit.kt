@@ -108,6 +108,8 @@ internal class GameArtFiles(
     val files: Map<MediaKind, File>, val fromMeta: Set<MediaKind>, val locked: Set<MediaKind>,
     /** Downloads an older Tandem shrank to its smaller sizes (MediaKind.shrunkBefore), not your own: Find art gets them sharper. */
     val shrunk: Set<MediaKind> = emptySet(),
+    /** What each screen shows for the game, and who chose it (ScreenArtPage.kt). */
+    val showing: Showing = Showing.NONE,
 ) {
     val present: Set<MediaKind> get() = files.keys
 
@@ -137,7 +139,7 @@ internal fun gameArtFiles(g: Game): GameArtFiles {
         runCatching { android.graphics.BitmapFactory.decodeFile(f.path, o) }
         k.shrunkBefore(o.outWidth, o.outHeight)
     }.toSet()
-    return GameArtFiles(files, fromMeta, locked, shrunk)
+    return GameArtFiles(files, fromMeta, locked, shrunk, showingOf(g))
 }
 
 /** The rows of the home grid's tile edit screen that a game tile keeps here (tileMenuSpec), all in Organize. */
@@ -181,7 +183,7 @@ private fun fieldGlyph(id: String): Glyph = when (id) {
     MetaField.TITLE -> Glyph.Pencil
     MetaField.YEAR -> Glyph.Calendar
     MetaField.GENRES -> Glyph.Tag
-    MetaField.DEVELOPER -> Glyph.Wand
+    MetaField.DEVELOPER -> Glyph.Person
     MetaField.PUBLISHER -> Glyph.Cartridge
     MetaField.PLAYERS -> Glyph.Gamepad
     MetaField.RATING -> Glyph.Star
@@ -192,9 +194,7 @@ private fun fieldGlyph(id: String): Glyph = when (id) {
 private fun stepBack(gridPage: MenuPage?) {
     when {
         ActionMenu.choosing != null -> ActionMenu.choosing = null
-        // Choosing a picture's screens: back to the art picker.
-        GameEditor.page == ScreenArtUi.PICK -> { Sounds.hushLanding(); GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ }
-        GameEditor.page != null -> { Sounds.hushLanding(); GameEditor.page = null; ScreenArtUi.hovered = null; Nav.focusTick++ }
+        GameEditor.page != null -> { Sounds.hushLanding(); GameEditor.page = null; ScreenArtUi.hovered = null; ScreenArtUi.tandemHovered = false; Nav.focusTick++ }
         IconGrid.choosingFolder -> gridPage?.onBack?.invoke() ?: run { IconGrid.choosingFolder = false; IconGrid.folderPage = null }
         else -> GameEditor.close()
     }
@@ -216,7 +216,7 @@ fun GameEditHost() {
     val g = shown
     val meta = g?.meta
     // Also after Find art: a picture saved over one at the same path leaves the details as they were.
-    val art by produceState(GameArtFiles.EMPTY, g?.key, meta, g?.let { FindArt.results[it.key] }) {
+    val art by produceState(GameArtFiles.EMPTY, g?.key, meta, g?.let { FindArt.results[it.key] }, Libraries.all, ScreenArtUi.revision) {
         val gg = g ?: return@produceState
         value = withContext(Dispatchers.IO) { gameArtFiles(gg) }
     }
@@ -261,7 +261,7 @@ fun GameEditHost() {
             Toasts.show(if (file != null) Tx.s(R.string.library_manual_now, file.name, gg.title) else Tx.s(R.string.library_manual_bad_file))
         }
     }
-    // A picture for the art picker: kept in Tandem's own folder, then straight to choosing its screens.
+    // A picture for a screen (its page's Add from a file): kept in Tandem's own folder, then shown on that screen.
     val pickYours = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val gg = GameEditor.editing ?: return@rememberLauncherForActivityResult
         if (uri == null) return@rememberLauncherForActivityResult
@@ -277,7 +277,13 @@ fun GameEditHost() {
             }
             saving = false
             ScreenArtUi.revision++
-            if (option == null) Toasts.show(Tx.s(R.string.library_art_bad_picture)) else ScreenArtUi.choose(option)
+            val screen = ScreenArtUi.screenOf(GameEditor.page) ?: io.github.zahakj.tandem.data.ArtScreen.Top
+            if (option == null) Toasts.show(Tx.s(R.string.library_art_bad_picture)) else {
+                ScreenArtUi.use(gg, screen, option)
+                // The highlight on the new picture, ticked on the screen.
+                FocusMemory.remember(GameEditor.routeOf(gg, GameEditSection.Art) + ":page:" + ScreenArtUi.page(screen), "pic:" + option.file.path)
+                Nav.focusTick++
+            }
         }
     }
     val tools = remember {
@@ -361,7 +367,8 @@ internal fun emulatorAction(g: Game, quick: Boolean = false): MenuAction? {
         help = Tx.s(R.string.menus_game_emulator_help),
         art = current?.app?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
     ) {
-        if (options.isEmpty()) Toasts.show(Tx.s(R.string.menus_game_emulator_get, g.platform.name)) else EmulatorPicker.open(g)
+        // Opens even with no emulator installed: its last row, Other app…, plays the game in any app.
+        EmulatorPicker.open(g)
     }
 }
 
@@ -614,11 +621,11 @@ private fun Tabs(sections: List<GameEditSection>) {
 }
 
 /** The bottom screen's shape: 1240 by 1080, a little wider than tall. */
-private const val OtherScreenAspect = 1240f / 1080f
+private val OtherScreenAspect = aspectOf(io.github.zahakj.tandem.data.ArtScreen.Bottom)
 
 /**
  * The game as it is now: its box art big with Pip beside it (worried over a row that takes something away, excited
- * on Art), its name and system, and a small copy of what the other screen shows for it (the hero with the logo). It
+ * on Art), its name and system, and a small copy of the bottom screen as it shows the game (its picture with the logo). It
  * all shrinks together to fit the panel's height.
  */
 @Composable
@@ -658,24 +665,28 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
             Spacer(Modifier.weight(1f).heightIn(min = 14.dp))
             OtherScreen(g, art, color, Modifier.width(screenFull * scale))
             Text(
-                Tx.s(R.string.grid_design_other_screen), Modifier.padding(top = 5.dp), style = MaterialTheme.typography.labelSmall,
+                ScreenArtUi.screenName(ScreenArtUi.detailsScreen()), Modifier.padding(top = 5.dp), style = MaterialTheme.typography.labelSmall,
                 color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-/** A small copy of the other screen for the game: its hero (or its system's colour) with the logo, or the name, low on the start side. */
+/**
+ * A small copy of the bottom screen for the game: the picture it shows there (ScreenArtPage.kt's Showing, the same one
+ * the Art section's Bottom screen card shows, cropped the same way) or its system's colour, with the logo, or the name,
+ * low on the start side.
+ */
 @Composable
 private fun OtherScreen(g: Game, art: GameArtFiles, color: Color, modifier: Modifier) {
-    // The picture pinned to the bottom screen in the art picker, else its hero.
-    val hero = g.meta.bottomArt?.let { FileChecks.file(it) } ?: art.files[MediaKind.Hero]
+    val details = ScreenArtUi.detailsScreen()
+    val shown = art.showing.of(details)
     val logo = art.files[MediaKind.Logo]
     val bezel = RoundedCornerShape(12.dp)
     Box(modifier.aspectRatio(OtherScreenAspect).background(Palette.NightDeep, bezel).border(1.5.dp, Palette.Text.copy(alpha = 0.18f), bezel).padding(5.dp)) {
         BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))) {
             val side = minOf(maxWidth, maxHeight)
-            if (hero != null) AsyncImage(rememberSizedRequest(hero, 480), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            if (shown != null) ScreenPicture(shown.file, shown.width, shown.height, 1240, 1080, strict = details == io.github.zahakj.tandem.data.ArtScreen.Bottom)
             else ColorSweep(color, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.BottomStart) {
                 if (logo != null) LogoFitted(g, logo, Modifier.fillMaxWidth(0.6f).heightIn(max = side * 0.34f))
@@ -784,8 +795,11 @@ private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -
 private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route: String, onFocus: (MenuAction) -> Unit, tools: EditTools) {
     val find = rememberFindState(g, art)
     val steps = findSteps(g, find, tools)
+    // A handheld with one display has no bottom screen to choose art for.
+    val ctx = LocalContext.current
+    val screens = remember { ScreenArtUi.screens(LaunchDisplay.secondary(ctx) != null) }
     val ids = remember(rows.map { it.id }, steps.map { it.id }) {
-        listOf(GameEditPlan.FIND) + steps.map { it.id } + GameEditPlan.SCREENS + GameEditPlan.SLOTS.map(GameEditPlan::slotId) + rows.map { it.id }
+        listOf(GameEditPlan.FIND) + steps.map { it.id } + screens.map(ScreenArtUi::page) + GameEditPlan.SLOTS.map(GameEditPlan::slotId) + rows.map { it.id }
     }
     val target = rememberFocusTarget(route, ids)
     Scrolling(Tx.s(GameEditSection.Art.label), sectionColor(GameEditSection.Art), Tx.s(GameEditSection.Art.blurb)) {
@@ -793,12 +807,11 @@ private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route
             Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FindArtCard(g, find, Modifier.takesFocus(route, GameEditPlan.FIND, target == GameEditPlan.FIND))
                 if (steps.isNotEmpty()) FindSteps(steps, find.setupNote, route, target)
-                // Which picture sits behind the game on each screen: the art picker.
-                ScreenArtCard(g, Modifier.takesFocus(route, GameEditPlan.SCREENS, target == GameEditPlan.SCREENS), onFocus = { GameEditor.focusedRow = GameEditPlan.SCREENS }) {
-                    FocusMemory.forget(GameEditor.routeOf(g, GameEditSection.Art) + ":page:" + ScreenArtUi.PAGE)
-                    ScreenArtUi.hovered = null
-                    Sounds.hushLanding(); GameEditor.page = ScreenArtUi.PAGE
-                }
+                // Each screen as it will look, with the picture it shows and who chose it; A picks for that screen.
+                SectionTitle(Tx.s(R.string.library_gedit_on_screens), Palette.Mint, Modifier.padding(top = 2.dp))
+                ScreensRow(g, art.showing, route, target, screens) { id -> GameEditor.focusedRow = id }
+                // Then the game's pictures themselves, each with its page.
+                SectionTitle(Tx.s(R.string.library_gedit_its_pictures), Palette.Sky, Modifier.padding(top = 2.dp))
                 for (line in GameEditPlan.SLOTS.chunked(3)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         for (k in line) {
@@ -1078,8 +1091,7 @@ private fun EditPage(g: Game, art: GameArtFiles, page: String, route: String, co
     val onFocus: (MenuAction) -> Unit = { GameEditor.focusedRow = it.id }
     val close: () -> Unit = { Sounds.hushLanding(); GameEditor.page = null; Nav.focusTick++ }
     when {
-        page == ScreenArtUi.PAGE -> ScreenArtPage(g, route, color, onBack = close, addFromFile = tools.pickYours)
-        page == ScreenArtUi.PICK -> ScreenArtPick(g, route, color, onBack = { Sounds.hushLanding(); GameEditor.page = ScreenArtUi.PAGE; Nav.focusTick++ })
+        ScreenArtUi.screenOf(page) != null -> ScreenPage(g, ScreenArtUi.screenOf(page)!!, route, color, onBack = close, addFromFile = tools.pickYours)
         page.startsWith("slot:") -> {
             val k = MediaKind.entries.firstOrNull { it.name == page.removePrefix("slot:") } ?: return
             SlotPage(g, art, k, route, tools)
@@ -1179,6 +1191,20 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
                         Sides.ltr(file.name), Modifier.padding(top = 3.dp), style = MaterialTheme.typography.labelSmall, color = Palette.Muted,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
+                    // Where this picture shows now, so a hero changed here is plainly the one on a screen.
+                    val on = file?.let { art.showing.screensOf(it) }.orEmpty()
+                    if (on.isNotEmpty()) Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        GlyphIcon(Glyph.Screens, Palette.Mint, Modifier.size(14.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            Tx.s(when {
+                                on.size == 2 -> R.string.library_gedit_on_both
+                                on.first() == io.github.zahakj.tandem.data.ArtScreen.Top -> R.string.library_gedit_on_top
+                                else -> R.string.library_gedit_on_bottom
+                            }),
+                            style = MaterialTheme.typography.labelMedium, color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             LiftRows(route, rows, { GameEditor.focusedRow = it.id })

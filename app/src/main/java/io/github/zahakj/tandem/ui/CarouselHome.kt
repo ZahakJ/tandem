@@ -197,7 +197,7 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
 /** The highlighted game's key art across the whole screen, up under the top bar, fading into the night at the bottom. */
 @Composable
 private fun CarouselBackdrop(game: Game) {
-    val hero = remember(game.key, Store.meta) { Libraries.of(game)?.let { it.hero(game) ?: it.screenshot(game) } }
+    val hero = remember(game.key, Store.meta) { Libraries.of(game)?.keyArt(game) }
     AnimatedContent(
         hero, Modifier.fillMaxSize().underTopBar(), transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "carousel-bg",
     ) { art ->
@@ -263,11 +263,11 @@ private fun BoxBack(game: Game, modifier: Modifier) {
                 )
                 if (facts.isNotEmpty()) Text(facts.joinParts(), style = MaterialTheme.typography.labelMedium, color = l.accent(Palette.forName(game.platform.id)), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    m.description?.trim()?.ifEmpty { null } ?: Tx.s(R.string.home_spotlight_no_story),
-                    Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
-                    color = l.text, overflow = TextOverflow.Ellipsis,
-                )
+                val story = storyLine(m.description)
+                val body = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content)
+                // Whole lines; the rest scrolls by itself while the back is up, and R3 or a tap reads it all.
+                if (story != null) ClippedStory(story, body, l.text, Modifier.weight(1f), game = game)
+                else Text(Tx.s(R.string.home_spotlight_no_story), Modifier.weight(1f), style = body, color = l.text)
                 Spacer(Modifier.height(6.dp))
                 val played = listOfNotNull(
                     m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },

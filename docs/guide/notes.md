@@ -7,7 +7,7 @@ Notes are for writing things down while you play: what a glyph means, where the 
 There are three ways in, depending on where you are.
 
 - **From a game:** <kbd>Y</kbd> › **Notes** on any game opens that game's notebook.
-- **While playing:** tap **Notes** on the bottom screen (both the Game art and the Tandem companion styles). It shows the game's notebook there, by touch, while the game keeps the controller. See [While playing](#while-playing).
+- **While playing:** tap **Notes** among the companion's tools on the bottom screen (from the game's art, its **Companion** tab first). It shows the game's notebook there, by touch, while the game keeps the controller. See [While playing](#while-playing).
 - **The Notes app** on the home grid lists every notebook: **General** first, then the game you're playing, then every game with notes (latest first), then notebooks of your own.
 
 ## A note
@@ -83,7 +83,7 @@ On the bottom screen, **Notes** shows the game's notes by touch, so the game kee
 - **+ Screenshot** makes a new note holding a screenshot of the game, taken at that moment; inside a note, **+ Screenshot** adds one to it. Tap the screenshot to circle the clue or crop it. This needs [Shizuku](resume.md), like the companion's Screenshot button.
 - **+ Note**, **+ Checklist**, **+ Glossary** and **+ Sketch** start notes; inside a note, **+ Text**, **+ Item**, **+ Entry** and **+ Sketch** add to it.
 - **Tap** text to edit it, a checklist item to tick it, a picture to draw on it. In a glossary, tap a symbol to draw it and a meaning to type it (hold a cell for the other). Hold any part for **Up**, **Down**, **Delete** and more.
-- Tap the note's name to rename it. **‹** steps back; **‹ Game** goes back to the art or companion.
+- Tap the note's name to rename it. **‹** steps back; **‹ Companion** goes back to the companion.
 
 > [!NOTE]
 > Typing brings up Android's keyboard, which needs the controller for as long as it is up. Once you're done, Tandem hands the controller back to the game (with Shizuku; without it, touch the game's screen).

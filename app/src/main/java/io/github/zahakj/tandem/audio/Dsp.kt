@@ -411,3 +411,36 @@ internal object Tape {
         return y / (1f + drive * 0.8f)
     }
 }
+
+/**
+ * exp(-(t / rate - from) / tau) for a sample counter t that moves on by one each sample, stepped by one multiplication
+ * instead of an exp per sample (an exp is about as costly as the rest of a drum hit). It holds a few curves at once,
+ * since a drum hit mixes up to three. Each value depends only on (t, tau, from), so a held one is never stale, and it
+ * is worked out afresh every 1024 samples so rounding never builds up.
+ */
+internal class Decays(private val rate: Int, size: Int = 4) {
+    private val tau = DoubleArray(size) { Double.NaN }
+    private val from = DoubleArray(size)
+    private val step = DoubleArray(size)
+    private val value = DoubleArray(size)
+    private val at = IntArray(size) { Int.MIN_VALUE }
+    private var next = 0
+
+    fun at(t: Int, tauSec: Double, fromSec: Double = 0.0): Double {
+        for (j in tau.indices) {
+            if (tau[j] != tauSec || from[j] != fromSec) continue
+            if (at[j] == t) return value[j]
+            if (at[j] == t - 1 && (t and 1023) != 0) { value[j] *= step[j]; at[j] = t; return value[j] }
+            return fresh(j, t)
+        }
+        val j = next
+        next = (next + 1) % tau.size
+        tau[j] = tauSec; from[j] = fromSec; step[j] = exp(-1.0 / (tauSec * rate))
+        return fresh(j, t)
+    }
+
+    private fun fresh(j: Int, t: Int): Double {
+        value[j] = exp(-(t.toDouble() / rate - from[j]) / tau[j]); at[j] = t
+        return value[j]
+    }
+}

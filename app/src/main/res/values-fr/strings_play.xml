@@ -139,6 +139,10 @@
     <string name="play_peanuts_see_app">voir son appli</string>
     <!-- Carrying a Switch save between Eden Duo and Peanuts (apps' names). %1$s what went wrong. -->
     <string name="play_save_failed">Impossible de transférer la sauvegarde : %1$s. Les deux sauvegardes sont intactes</string>
+    <string name="play_save_why_root">l\'accès root n\'est pas disponible</string>
+    <string name="play_save_why_read">impossible de lire la sauvegarde</string>
+    <string name="play_save_why_copy">la copie a échoué</string>
+    <string name="play_save_why_user">Eden Duo n\'a pas encore d\'utilisateur</string>
     <string name="play_save_from_eden">Reprise depuis ta sauvegarde Eden Duo</string>
     <string name="play_save_from_native">Reprise depuis ta sauvegarde native</string>
     <string name="play_cant_see_running">Impossible de repérer les jeux lancés sans Shizuku</string>
@@ -154,4 +158,16 @@
     <string name="play_hidden_tucked">Les jeux masqués sont rangés en douce</string>
     <!-- Why something online didn't happen, wherever a failure is shown. -->
     <string name="play_private_offline">Le mode privé est activé : Tandem reste hors ligne</string>
+    <string name="play_capture_shot_title">Capture enregistrée</string>
+    <string name="play_capture_shot_line">Copiée : colle-la où tu veux</string>
+    <string name="play_capture_clip_title">Clip enregistré</string>
+    <string name="play_capture_clip_line">Dans la Galerie</string>
+    <string name="play_capture_clip_line_silent">Dans la Galerie, sans le son</string>
+    <string name="play_capture_failed">Capture impossible</string>
+    <string name="play_capture_notice_setting">Avis de capture</string>
+    <string name="play_capture_notice_setting_help">Une petite carte sur l’écran du bas quand une capture ou un clip est enregistré, avec son aperçu, jamais par-dessus le jeu. Désactivé, tout s’enregistre en silence ; une capture ratée dit quand même pourquoi.</string>
+    <string name="play_capture_clip_starting">Ça démarre…</string>
+    <string name="play_capture_clip_recording">Clip en cours</string>
+    <string name="play_capture_clip_starting_line">%1$d secondes · Clip à nouveau pour arrêter</string>
+    <string name="play_capture_saved_short">Enregistré</string>
 </resources>

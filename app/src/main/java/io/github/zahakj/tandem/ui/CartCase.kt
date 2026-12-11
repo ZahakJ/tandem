@@ -97,6 +97,7 @@ enum class CartKind(val aspect: Float, val body: Long, val label: FloatArray) {
 
         fun of(platformId: String): CartKind = when (platformId) {
             "switch" -> SwitchCard
+            "switch2" -> Switch2Card
             "nds" -> DsCard
             "n3ds" -> ThreeDsCard
             "gb", "pokemini", "megaduck", "supervision" -> GameBoy
@@ -106,7 +107,7 @@ enum class CartKind(val aspect: Float, val body: Long, val label: FloatArray) {
             "snes" -> Snes
             "nes", "fds", "atari2600", "atari7800", "atari5200", "colecovision", "intellivision", "mastersystem", "sg1000" -> Nes
             "genesis", "sega32x", "pcengine", "supergrafx", "atarijaguar", "neogeo" -> Mega
-            "psx", "ps2", "ps3", "psp", "gc", "wii", "wiiu", "dreamcast", "saturn", "segacd", "pcenginecd", "neogeocd", "pcfx", "3do",
+            "psx", "ps2", "ps3", "ps4", "psp", "gc", "wii", "wiiu", "dreamcast", "saturn", "segacd", "pcenginecd", "neogeocd", "pcfx", "3do",
             "cdimono1", "xbox", "xbox360", "naomi" -> Disc
             else -> Card
         }

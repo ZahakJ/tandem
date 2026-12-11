@@ -249,6 +249,9 @@ data class PeanutsFrames(
      */
     val capFps: Float? = null,
     val interval: Int? = null,
+    /** The game's GPU time a frame and its emulator's CPU time a frame (ms), when it says (`gpu_ms`, `cpu_ms`). */
+    val gpuMs: Float? = null,
+    val cpuMs: Float? = null,
 ) {
     fun fresh(nowMs: Long): Boolean = written > 0 && abs(nowMs - written) <= FRESH_MS
 
@@ -281,6 +284,7 @@ data class PeanutsFrames(
                 num("off_cadence")?.let { if (it > 1f) it / 100f else it }, num("one_low_fps", "low1_fps"), bottleneck, ring(o),
                 num("generated_fps"), num("cap_fps", "game_target_fps"),
                 num("interval", "present_interval")?.takeIf { it >= 1f && it <= 4f && it == Math.round(it).toFloat() }?.toInt(),
+                num("gpu_ms")?.takeIf { it in 0.05f..1000f }, num("cpu_ms")?.takeIf { it in 0.05f..1000f },
             )
             return f.takeIf { it.gameFps != null || it.displayFps != null || it.ring != null }
         }
@@ -325,28 +329,57 @@ data class PeanutsFrames(
 
 object Layers {
     /**
-     * Which of SurfaceFlinger's layers (`dumpsys SurfaceFlinger --list`) may hold [pkg]'s frames, likeliest first: a
-     * game draws into a SurfaceView, whose BLAST child holds the buffers; then the SurfaceView itself (Android 11 and
-     * older name it `SurfaceView - pkg/…`); then the app's own window (NativeActivity and TextureView apps draw there);
-     * then anything else of the package. Which one really has frames is for FrameSource to find out: all are tried.
-     * Containers that never hold a buffer are left out, as are names with a quote (they go to the shell in quotes) and
-     * names of a longer package that only starts with [pkg].
+     * Which of SurfaceFlinger's layers (`dumpsys SurfaceFlinger --list`, whole and in its order) may hold [pkg]'s
+     * frames, likeliest first: a game draws into a SurfaceView, whose BLAST child holds the buffers; then the
+     * SurfaceView itself (Android 11 and older name it `SurfaceView - pkg/…`); then the app's own window (NativeActivity
+     * and TextureView apps draw there); then layers the app made under its window with names of its own (GameNative's
+     * `gndrm-scanout#N`, a Winlator window: [owned]); then anything else of the package. Which one really has frames
+     * is for FrameSource to find out: all are tried. Containers that never hold a buffer are left out, as are names
+     * with a quote (they go to the shell in quotes) and names of a longer package that only starts with [pkg].
      */
     fun candidates(list: String?, pkg: String): List<String> {
         list ?: return emptyList()
-        val names = list.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && '\'' !in it && mentions(it, pkg) }.distinct().toList()
+        val lines = list.lineSequence().map { it.trim() }.filter { it.isNotEmpty() && '\'' !in it }.toList()
+        val own = lines.filter { mentions(it, pkg) }
+        val names = (own + owned(lines, pkg)).distinct()
         fun rank(n: String): Int = when {
-            NEVER.any { it in n } || n.startsWith("Task=") -> 9
+            NEVER.any { n.contains(it, ignoreCase = true) } || n.startsWith("Task=") -> 9
             n.startsWith("SurfaceView[") && "BLAST" in n -> 0
             n.startsWith("SurfaceView[") || n.startsWith("SurfaceView -") -> 1
             n.startsWith("$pkg/") && "#" in n -> 2
+            !mentions(n, pkg) -> if ("cursor" in n.lowercase()) 9 else 3
             else -> 5
         }
         return names.sortedBy(::rank).filter { rank(it) < 9 }
     }
 
+    /**
+     * Layers listed inside [pkg]'s part of the hierarchy that don't carry its name: `--list` walks the tree depth
+     * first, so a layer an app makes under its own window (ASurfaceControl_createFromWindow) is listed after the app's
+     * layers and before the next task, window token or display area. Names that look like another app's (a dot or a
+     * slash: a wallpaper, another activity) and nameless layers are not taken.
+     */
+    internal fun owned(lines: List<String>, pkg: String): List<String> {
+        val out = ArrayList<String>()
+        var inside = false
+        for (l in lines) {
+            when {
+                mentions(l, pkg) -> inside = true
+                BOUNDARY.containsMatchIn(l) -> inside = false
+                inside && !l.startsWith("#") && '.' !in l && '/' !in l && '#' in l -> out += l
+            }
+        }
+        return out
+    }
+
+    /** Where one app's part of the list ends: the next task, activity, window token, display or display area. */
+    private val BOUNDARY = Regex("^(Task=|Display |DefaultTaskDisplayArea|ImeContainer|Input Consumer|[A-Za-z]+:\\d+:\\d+#)|ActivityRecord|WindowToken\\{")
+
+    /** [name] is one of [pkg]'s own windows (not a SurfaceView, not a layer it made with a name of its own). */
+    fun isWindow(name: String, pkg: String): Boolean = !name.startsWith("SurfaceView") && "$pkg/" in name && mentions(name, pkg)
+
     /** Layers that only group or decorate others. */
-    private val NEVER = listOf("Splash", "Background for", "Bounds for", "InputSink", "Dim Layer", "Letterbox", "animation-leash", "WindowToken{", "ActivityRecord{")
+    private val NEVER = listOf("Splash", "BackgroundColorLayer", "Background for", "Bounds for", "InputSink", "Dim Layer", "Letterbox", "animation-leash", "WindowToken{", "ActivityRecord{")
 
     /** [name] names [pkg] itself (followed by `/`, `]`, `#`, `(`, a space or the end), not a package that starts with it. */
     internal fun mentions(name: String, pkg: String): Boolean {

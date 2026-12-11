@@ -142,7 +142,7 @@ class StorageMapTest {
         // The same file among the largest: show where it is too.
         assertEquals(listOf(folder, delete, rescan), StorageActions.of(false, "Download/Persona 4 Golden.pkg", false, false, false, "ROMs"))
         // A big file inside ROMs: Files can show it as well.
-        assertEquals(listOf(folder, files, delete, rescan), StorageActions.of(false, "ROMs/psvita/Gravity Rush.vpk", false, false, false, "ROMs"))
+        assertEquals(listOf(folder, files, delete, rescan), StorageActions.of(false, "ROMs/psvita/Tearaway.vpk", false, false, false, "ROMs"))
         // A folder in a listing.
         assertEquals(listOf(open, files, delete, sort, rescan), StorageActions.of(true, "ROMs/psvita", true, false, true, "roms"))
         // A shader cache: delete (with its warning) and measure again; Files can't reach app data.

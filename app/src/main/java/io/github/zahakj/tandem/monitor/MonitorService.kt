@@ -32,16 +32,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.setViewTreeLifecycleOwner
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.zahakj.tandem.FocusGuard
 import io.github.zahakj.tandem.GameResume
+import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.Processes
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Shell
@@ -95,9 +90,17 @@ class MonitorService : Service(), HubHost {
     private var readout by mutableStateOf<Readout?>(null)
     /** One screen off: our own black window over it (display id to view). */
     private val covers = HashMap<Int, android.view.View>()
+    /**
+     * The bottom screen is "off" as Tandem's black cover alone: holding the button with no shell (Shizuku down, no
+     * root) can't switch AYN's screen mode, so the cover goes up without it, and the next press takes it away.
+     */
+    private var coverOnly = false
     private var coveredLevel: Int? = null
 
     private val messenger = Messenger(Handler(Looper.getMainLooper()) { m -> handle(m); true })
+
+    /** Tandem's process, for Shizuku's binder (ShizukuPeers). */
+    @Volatile private var peer: Messenger? = null
 
     override fun onBind(intent: Intent?): IBinder = messenger.binder
 
@@ -113,6 +116,8 @@ class MonitorService : Service(), HubHost {
         }
         // Shizuku's binder arrives by itself only in the process that holds its provider: ask for it here.
         runCatching { ShizukuProvider.requestBinderForNonProviderProcess(this) }
+        // And from Tandem's process over its link, when that one has it and this one hasn't (ShizukuPeers).
+        io.github.zahakj.tandem.ShizukuPeers.ask = { peer?.let { runCatching { it.send(Message.obtain(null, MSG_ASK)) } } }
         settings = MonitorPrefs.load(this)
         ContextCompat.registerReceiver(this, middle, IntentFilter().apply { addAction(MIDDLE_ACTION) }, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, screen, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -151,6 +156,14 @@ class MonitorService : Service(), HubHost {
                 pressed(p, PressSource.Key, data.getLong(X_AT, SystemClock.uptimeMillis()), data.getString(X_PKG))
             }
             MSG_SHORTCUT -> shortcut(data.getString(X_PKG))
+            MSG_HELLO -> {
+                // Tandem's process, connected: where to answer, and its Shizuku binder when it has one (ShizukuPeers).
+                io.github.zahakj.tandem.ShizukuPeers.take(data.getBinder(io.github.zahakj.tandem.ShizukuPeers.X_BINDER), packageName)
+                peer = m.replyTo
+                io.github.zahakj.tandem.ShizukuPeers.own()?.let { b ->
+                    runCatching { peer?.send(Message.obtain(null, MSG_SHIZUKU).apply { this.data = Bundle().apply { putBinder(io.github.zahakj.tandem.ShizukuPeers.X_BINDER, b) } }) }
+                }
+            }
         }
     }
 
@@ -191,14 +204,17 @@ class MonitorService : Service(), HubHost {
         val mode = middle()
         if (!mode.ours(p)) return
         val screens = runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
-        when {
-            p == Press.Hold -> {
+        // The screen's state now (Off; else the companion or this panel decide open or close themselves): MiddleMachine.
+        val now = if (screens == 1 || coverOnly) Bottom.Off else if (overlay != null) Bottom.Companion else Bottom.Base
+        when (MiddleMachine.act(p, now)) {
+            BottomAct.ScreenOn -> if (coverOnly) { coverOnly = false; applyScreens() } else worker.execute { DeviceLink.setScreens(this, 0) }
+            BottomAct.ScreenOff -> {
+                // The companion held up goes too (its watchdog sees the screen off), the panel here at once.
                 if (overlay != null) hide()
-                if (screens != 1) worker.execute { DeviceLink.setScreens(this, 1) }
+                worker.execute { if (!DeviceLink.setScreens(this, 1)) main.post { coverOnly = true; applyScreens() } }
             }
-            screens == 1 -> worker.execute { DeviceLink.setScreens(this, 0) }
-            else -> {
-                toggle(-1, pkg, controller = true)
+            else -> viaCompanion { held ->
+                if (!held) toggle(-1, pkg, controller = true)
                 settle(at)
             }
         }
@@ -212,10 +228,34 @@ class MonitorService : Service(), HubHost {
         settings = MonitorPrefs.load(this)
         if (!Shortcuts.resolve(settings, kind).keyActive) return
         val screens = if (kind == DeviceKind.Thor) runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0) else 0
+        if (coverOnly) { coverOnly = false; applyScreens(); return }
         if (screens == 1) { worker.execute { DeviceLink.setScreens(this, 0) }; return }
-        toggle(-1, pkg, controller = true)
-        // No AYN broadcast goes with this key, so nothing to close: the panel takes the controller once it is up.
-        worker.execute { Thread.sleep(150); main.post { overlay?.takeKeys() } }
+        viaCompanion { held ->
+            if (held) return@viaCompanion
+            toggle(-1, pkg, controller = true)
+            // No AYN broadcast goes with this key, so nothing to close: the panel takes the controller once it is up.
+            worker.execute { Thread.sleep(150); main.post { overlay?.takeKeys() } }
+        }
+    }
+
+    /**
+     * A press for the panel goes to the game's companion first (Tandem's process, GameCompanion.panelPress): on a
+     * second screen it holds itself up on its Monitor view, so the Monitor and the companion are one place. [done] runs
+     * on the main thread with true when it did; false (no game, one screen, Tandem's process not answering in time,
+     * or this panel already up) leaves the press to this window. Tandem's process answers within milliseconds.
+     */
+    private fun viaCompanion(done: (Boolean) -> Unit) {
+        if (overlay != null) { done(false); return }
+        val once = java.util.concurrent.atomic.AtomicBoolean(false)
+        val finish = { held: Boolean -> if (once.compareAndSet(false, true)) done(held) }
+        main.postDelayed({ finish(false) }, COMPANION_WAIT_MS)
+        runCatching {
+            sendOrderedBroadcast(
+                Intent(ACTION_PANEL).setPackage(packageName).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).putExtra(X_AT, SystemClock.uptimeMillis()), null,
+                object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) = finish(resultCode == PANEL_HELD) },
+                main, 0, null, null,
+            )
+        }.onFailure { finish(false) }
     }
 
     /**
@@ -227,7 +267,7 @@ class MonitorService : Service(), HubHost {
         worker.execute {
             val wait = at + AynPanel.DEBOUNCE_MS + 60 - SystemClock.uptimeMillis()
             if (wait > 0) Thread.sleep(wait)
-            if (broadcastAt >= at - 1_000) AynPanel.closeIfOpen(this)
+            if (broadcastAt >= at - 1_000) AynPanel.closeIfOpen(this, AynPanel.aynWanted(middle(), !cantShow))
             Thread.sleep(150)
             main.post { overlay?.takeKeys() }
         }
@@ -259,7 +299,9 @@ class MonitorService : Service(), HubHost {
     private fun syncAyn() {
         if (kind != DeviceKind.Thor) return
         val mode = middle()
-        worker.execute { AynPanel.set(this, AynPanel.aynWanted(mode, !cantShow)) }
+        val ayn = AynPanel.aynWanted(mode, !cantShow)
+        // Shizuku reaches a process that has just started a moment later: wait for it rather than leave AYN's panel as it is.
+        worker.execute { if (Shell.waitReady(30_000)) AynPanel.set(this, ayn) else Log.w(MonitorPrefs.TAG, "No Shizuku: AYN's panel service left as it is") }
     }
 
     /** One screen went off or came back (the Screens chip, a held middle button). */
@@ -273,6 +315,28 @@ class MonitorService : Service(), HubHost {
             else startForeground(NOTE, note())
         }
         ok.onFailure { Log.w(MonitorPrefs.TAG, "Monitor stays in the background: ${it.javaClass.simpleName}") }
+    }
+
+    /** Said once per run of the monitor, so a press that can't open anything is never silent, and never nags in play. */
+    @Volatile private var toldNoOverlay = false
+
+    /**
+     * The button was pressed but Tandem may not draw over apps: a short message now, and a notification that opens
+     * Android's screen for the permission (a tap there, not a jump out of the game).
+     */
+    private fun noOverlayNotice() {
+        if (toldNoOverlay) return
+        toldNoOverlay = true
+        runCatching { android.widget.Toast.makeText(this, Tx.s(R.string.monitor_no_overlay), android.widget.Toast.LENGTH_LONG).show() }
+        runCatching {
+            val open = android.app.PendingIntent.getActivity(this, 0, MonitorLink.overlaySettings(this), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, Tx.s(R.string.monitor_note_channel), NotificationManager.IMPORTANCE_MIN))
+            nm.notify(NOTE + 1, Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(Tx.s(R.string.monitor_overlay)).setContentText(Tx.s(R.string.monitor_no_overlay))
+                .setStyle(Notification.BigTextStyle().bigText(Tx.s(R.string.monitor_overlay_help)))
+                .setContentIntent(open).setAutoCancel(true).build())
+        }
     }
 
     private fun note(): Notification {
@@ -289,7 +353,7 @@ class MonitorService : Service(), HubHost {
 
     private fun show(display: Int, pkg: String?, controller: Boolean, asked: Boolean = false) {
         if (!Settings.canDrawOverlays(this)) {
-            if (asked) { Log.w(MonitorPrefs.TAG, "Monitor can't show: no permission to draw over apps"); cantShow = true; syncAyn(); return }
+            if (asked) { Log.w(MonitorPrefs.TAG, "Monitor can't show: no permission to draw over apps"); cantShow = true; syncAyn(); noOverlayNotice(); return }
             // The shell may allow it (the middle button can come before anything in Tandem asked): once, off this thread.
             Thread({
                 Shell.waitReady(2_000)
@@ -343,10 +407,13 @@ class MonitorService : Service(), HubHost {
      */
     private fun handBack(pkg: String?) {
         Thread.sleep(120)
-        val focus = FocusGuard.parse(Shell.run("sh", "-c", FocusGuard.COMMAND)) ?: return
-        if (focus.top == null || focus.top == Display.DEFAULT_DISPLAY) return
-        val front = pkg ?: focus.byDisplay[Display.DEFAULT_DISPLAY] ?: return
-        GameResume.target(Processes.snapshot(maxAgeMs = 0)?.tasks, front)?.let { GameResume.bringBack(this, it) }
+        val focus = FocusGuard.parse(Shell.run("sh", "-c", FocusGuard.COMMAND))
+        if (focus != null && focus.top == Display.DEFAULT_DISPLAY) return
+        // Moving a task that is already in front doesn't bring its screen up on Android 13: a touch on a window of
+        // Tandem's there does (FocusCatcher), and the app under it has the keys again.
+        val front = pkg ?: focus?.byDisplay?.get(Display.DEFAULT_DISPLAY)
+        front?.let { p -> GameResume.target(Processes.snapshot(maxAgeMs = 0)?.tasks, p)?.let { GameResume.bringBack(this, it) } }
+        io.github.zahakj.tandem.FocusCatcher.focus(this, Display.DEFAULT_DISPLAY)
     }
 
     /** Tells Tandem's companion whether the monitor covers it, so it can stop drawing underneath. */
@@ -358,8 +425,7 @@ class MonitorService : Service(), HubHost {
     private fun displayFor(id: Int): Display? {
         val dm = getSystemService(DisplayManager::class.java) ?: return null
         if (id >= 0) dm.getDisplay(id)?.let { return it }
-        return dm.getDisplays(DisplayManager.DISPLAY_CATEGORY_PRESENTATION).firstOrNull()
-            ?: dm.displays.firstOrNull { it.displayId != Display.DEFAULT_DISPLAY } ?: dm.getDisplay(Display.DEFAULT_DISPLAY)
+        return LaunchDisplay.secondary(this) ?: dm.getDisplay(Display.DEFAULT_DISPLAY)
     }
 
     // ---- HubHost: what the panel asks ----
@@ -458,9 +524,11 @@ class MonitorService : Service(), HubHost {
          * plays. A touch on the panel's top corner (an empty spot) through the shell moves them here, as a finger would.
          */
         fun takeKeys() {
-            if (!focusable || focused) return
+            // Focused on its own screen isn't enough: that screen must be the one keys go to, which a touch does.
+            if (!focusable) return
             val id = displayId
-            worker.execute { Shell.run("input", "-d", id.toString(), "tap", "4", "4") }
+            // No shell: an activity started on that screen brings it up instead.
+            worker.execute { if (Shell.run("input", "-d", id.toString(), "tap", "4", "4") == null) io.github.zahakj.tandem.FocusTrampoline.start(this@MonitorService, id) }
         }
 
         fun close() {
@@ -478,7 +546,7 @@ class MonitorService : Service(), HubHost {
      * on restarted AYN's assistant, which flickered the screen and could bring the keyboard up.
      */
     private fun applyScreens() {
-        val mode = runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
+        val mode = if (coverOnly) 1 else runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
         val bottom = displayFor(-1)?.displayId?.takeIf { it != Display.DEFAULT_DISPLAY }
         val want = when (mode) { 1 -> bottom; 2 -> Display.DEFAULT_DISPLAY; else -> null }
         for (id in covers.keys.toList()) if (id != want) {
@@ -544,8 +612,17 @@ class MonitorService : Service(), HubHost {
         const val MSG_PRESS = 6
         /** The picked button's gesture (Shortcut.kt), from Tandem's accessibility service. */
         const val MSG_SHORTCUT = 7
+        /** Tandem's process says where to answer, with its Shizuku binder (ShizukuPeers); [MSG_SHIZUKU] answers with this one's. */
+        const val MSG_HELLO = 8
+        const val MSG_SHIZUKU = 9
+        /** To Tandem's process: send [MSG_HELLO] again (this process found Shizuku missing). */
+        const val MSG_ASK = 10
         /** Sent to Tandem's process: leave the game for Tandem (the panel's Tandem button). */
         const val ACTION_TO_TANDEM = "io.github.zahakj.tandem.monitor.TO_TANDEM"
+        /** A press for the panel, offered to the game's companion first ([viaCompanion]); [PANEL_HELD] when it took it. */
+        const val ACTION_PANEL = "io.github.zahakj.tandem.monitor.PANEL"
+        const val PANEL_HELD = 1
+        const val COMPANION_WAIT_MS = 700L
 
         private const val CHANNEL = "tandem-monitor"
         private const val NOTE = 7312
@@ -562,19 +639,3 @@ class MonitorService : Service(), HubHost {
     }
 }
 
-/** A lifecycle for a window that belongs to no activity: started while it shows. */
-private class OverlayOwner : LifecycleOwner, SavedStateRegistryOwner {
-    private val registry = LifecycleRegistry(this)
-    private val saved = SavedStateRegistryController.create(this)
-    override val lifecycle: Lifecycle get() = registry
-    override val savedStateRegistry: SavedStateRegistry get() = saved.savedStateRegistry
-
-    fun start() {
-        if (registry.currentState == Lifecycle.State.INITIALIZED) saved.performRestore(null)
-        registry.currentState = Lifecycle.State.RESUMED
-    }
-
-    fun stop() {
-        if (registry.currentState != Lifecycle.State.INITIALIZED) registry.currentState = Lifecycle.State.DESTROYED
-    }
-}

@@ -18,10 +18,17 @@ import androidx.compose.runtime.setValue
  * changes through a ContentObserver on its status, watched while the companion screen is up for one of its games.
  */
 object GameScreens {
-    const val PKG = "io.github.zahakj.edenduo"
-    private val control: Uri = Uri.parse("content://$PKG.control")
-    private val statusUri: Uri = Uri.parse("content://$PKG.control/status")
-    private const val PERMISSION = "$PKG.permission.CONTROL_COMPANION"
+    /** The two builds of Eden Duo, the one with the control provider first: it wins when both are installed. */
+    val PACKAGES = listOf("io.github.zahakj.edenduo", "dev.igawa6.edenduo")
+
+    /** The Eden Duo in use, or null with neither build [isInstalled]. */
+    fun installed(isInstalled: (String) -> Boolean = Emulators::isInstalled): String? = PACKAGES.firstOrNull(isInstalled)
+
+    private fun control(pkg: String): Uri = Uri.parse("content://$pkg.control")
+    private fun permission(pkg: String) = "$pkg.permission.CONTROL_COMPANION"
+
+    /** The build whose game is being followed. */
+    private var watched: String? = null
 
     /** The running game has a companion ready to show (booted, installed, for this build). */
     var available by mutableStateOf(false)
@@ -31,26 +38,32 @@ object GameScreens {
     var shown by mutableStateOf(false)
         private set
 
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private var observer: ContentObserver? = null
 
     /** Whether [pkg] (a running game's app) is Eden Duo. */
-    fun isFor(pkg: String?): Boolean = pkg == PKG
+    fun isFor(pkg: String?): Boolean = pkg in PACKAGES
+
+    /** The launch extra that starts Eden Duo with its companion hidden (platforms.json). */
+    const val EXTRA_COMPANION = "companion"
 
     /** Starts following the game's companion (call while the companion screen is up for an Eden Duo game). */
-    fun watch(ctx: Context) {
-        if (observer != null) return
+    fun watch(ctx: Context, pkg: String) {
+        if (observer != null && watched == pkg) return
+        stop(ctx)
+        watched = pkg
         val app = ctx.applicationContext
         val o = object : ContentObserver(main) {
             override fun onChange(selfChange: Boolean) = refresh(app)
         }
-        runCatching { app.contentResolver.registerContentObserver(statusUri, false, o) }.onSuccess { observer = o }
+        runCatching { app.contentResolver.registerContentObserver(Uri.withAppendedPath(control(pkg), "status"), false, o) }.onSuccess { observer = o }
         refresh(app)
     }
 
     fun stop(ctx: Context) {
         observer?.let { o -> runCatching { ctx.applicationContext.contentResolver.unregisterContentObserver(o) } }
         observer = null
+        watched = null
         available = false
         shown = false
     }
@@ -63,10 +76,11 @@ object GameScreens {
     private fun refresh(app: Context) = command(app, "status")
 
     private fun command(app: Context, method: String) {
+        val pkg = watched ?: return
         Thread({
-            if (!allowed(app)) return@Thread
-            val b = runCatching { app.contentResolver.call(control, method, null, null) }.getOrNull()
-            main.post { apply(b) }
+            if (!allowed(app, pkg)) return@Thread
+            val b = runCatching { app.contentResolver.call(control(pkg), method, null, null) }.getOrNull()
+            main.post { if (watched == pkg) apply(b) }
         }, "tandem-game-screen").start()
     }
 
@@ -76,9 +90,10 @@ object GameScreens {
     }
 
     /** Eden Duo's control permission: asked once, granted through Shizuku so no dialog interrupts the game. Blocking. */
-    private fun allowed(app: Context): Boolean {
-        if (app.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED) return true
-        if (Shell.ready()) Shell.run("pm", "grant", app.packageName, PERMISSION)
-        return app.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
+    private fun allowed(app: Context, pkg: String): Boolean {
+        val permission = permission(pkg)
+        if (app.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return true
+        if (Shell.ready()) Shell.run("pm", "grant", app.packageName, permission)
+        return app.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     }
 }

@@ -40,14 +40,21 @@ import java.util.concurrent.TimeUnit
  *    finished children: every grep and dumpsys) from /proc/<sh>/stat, as a percentage of one core over the last
  *    minute ([Snapshot.selfPct], [Snapshot.shellPct]).
  *
- * Without Shizuku the same files are read directly where Android lets an app (memory, some temperatures, the
- * battery): no frames, no GPU, no CPU load, and the panel says why.
+ * Frames never depend on Shizuku alone. In order:
+ *  - The game's own, handed to Tandem over GameKeepAlive's binder (GameFeed.kt: Peanuts+), with no shell at all.
+ *  - Any app's, from SurfaceFlinger, through a shell: Shizuku's, else root's (`su`, RootShell.kt).
+ *  - Neither: the panel says plainly that there are no frames to time, and why.
+ * Without a shell the same files are read directly where Android lets an app (memory, some temperatures, the battery,
+ * the clocks): no GPU load and no CPU load.
  */
 
 /** Everything the monitor shows at one moment. Immutable: the screen gets a new one per sample. */
 data class Snapshot(
     val at: Long = 0,
+    /** A privileged shell (Shizuku, else root): any app's frames, the GPU and the CPU load can be read. */
     val access: Boolean = false,
+    /** Where the frames come from: [VIA_GAME] (the game hands them over, GameFeed.kt), the shell's way, or null (none). */
+    val via: String? = null,
     val pkg: String? = null,
     val frames: FrameStats? = null,
     /** The 1 % low over the last 20 s (the headline's stretch is too short for it). */
@@ -57,6 +64,8 @@ data class Snapshot(
     val refreshHz: Float = 0f,
     val stale: Boolean = false,
     val peanuts: PeanutsFrames? = null,
+    /** The game's real frames a second counted from its picture (ContentRate.kt), where it repeats presents. */
+    val content: Float? = null,
     val gpuBusy: Int? = null,
     val gpuMhz: Int? = null,
     val gpuMaxMhz: Int? = null,
@@ -76,8 +85,12 @@ data class Snapshot(
     val verdict: Verdict = Verdict(VerdictKind.Waiting),
     /** The last minute's display (or game) rate, one value a sample; NaN where there was none. */
     val history: FloatArray = FloatArray(0),
+    /** Its process's cost (Tandem's whole app when [inApp], drawing included), the sampling thread's alone, the shell's. */
     val selfPct: Float? = null,
+    val samplerPct: Float? = null,
     val shellPct: Float? = null,
+    /** Sampled inside Tandem's own process (System's Monitor tab), not the monitor's. */
+    val inApp: Boolean = false,
     /** The target, held (TargetTracker); null: worked out from this snapshot alone (the screenshots). */
     val aim: Float? = null,
     /** Pip's face, held (MoodHold); null: from this snapshot alone. */
@@ -90,14 +103,20 @@ data class Snapshot(
     /** Frames a second frame generation made up; null while it is off. */
     val generated: Float? get() = peanuts?.generatedFps
     /** The rate to lead with, real frames only: the game's own when Peanuts+ says it, else the display's less any generated frames. */
-    val headline: Float? get() = peanuts?.realFps ?: PeanutsFrames.real(peanuts, frames?.fps)
-    val gameCounted: Boolean get() = peanuts?.realFps != null
+    val headline: Float? get() = peanuts?.realFps ?: content ?: PeanutsFrames.real(peanuts, frames?.fps)
+    val gameCounted: Boolean get() = peanuts?.realFps != null || content != null
     /** What the display showed, generated frames and all. */
     val shown: Float? get() = peanuts?.displayFps ?: frames?.fps
     /** The rate real frames aim at: held by the sampler (TargetTracker), else from this snapshot (PeanutsFrames.realTarget). */
     val target: Float? get() = aim ?: PeanutsFrames.realTarget(peanuts, frames?.target, frames?.fps)
     /** The 1 % low of real frames: Peanuts+' own, else the display's, but not while generated frames fill it. */
     val lowFps: Float? get() = peanuts?.low1 ?: low1?.takeUnless { fg }
+    /** Frames can be timed: the game hands its own over, or a privileged shell reads the display's. */
+    val timed: Boolean get() = access || peanuts != null
+
+    companion object {
+        const val VIA_GAME = "game"
+    }
 }
 
 /** The live graph's newest [FrameWindow], set on the main thread several times a second while the graph shows. */
@@ -114,9 +133,19 @@ class PersistentShell {
 
     val alive: Boolean get() = proc != null
 
+    /** How the open shell runs: through Shizuku, or as root (`su`, RootShell); null while none is open. */
+    @Volatile var via: String? = null
+        private set
+
+    /** A shell is open, or could be opened now (Shizuku, else root): what timing any app's frames needs. Blocking. */
+    @Synchronized
+    fun ensure(): Boolean = open()
+
     private fun open(): Boolean {
         if (proc != null) return true
-        val p = Shell.spawn(listOf("sh")) ?: return false
+        val shizuku = Shell.spawn(listOf("sh"))
+        val p = shizuku ?: RootShell.spawn() ?: return false
+        via = if (shizuku != null) VIA_SHIZUKU else VIA_ROOT
         proc = p
         input = OutputStreamWriter(p.outputStream)
         output = p.inputStream.bufferedReader()
@@ -153,6 +182,7 @@ class PersistentShell {
     fun close() {
         val p = proc ?: return
         proc = null
+        via = null
         runCatching { input?.close() }
         input = null
         output = null
@@ -161,7 +191,11 @@ class PersistentShell {
 
     fun shutdown() { close(); watchdog.shutdownNow() }
 
-    companion object { const val END = "__tandem_monitor_end__" }
+    companion object {
+        const val END = "__tandem_monitor_end__"
+        const val VIA_SHIZUKU = "shizuku"
+        const val VIA_ROOT = "root"
+    }
 }
 
 /**
@@ -170,6 +204,7 @@ class PersistentShell {
  */
 class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
     private val app = ctx.applicationContext
+    init { RootShell.init(app) }
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var running = false
     @Volatile private var thread: Thread? = null
@@ -207,6 +242,9 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
     private val history = ArrayDeque<Float>()
     private val selfTicks = ArrayDeque<Pair<Long, Long>>()
     private val shellTicks = ArrayDeque<Pair<Long, Long>>()
+    private val samplerTicks = ArrayDeque<Pair<Long, Long>>()
+    /** In Tandem's own process (System's Monitor tab) rather than the monitor's: its cost there is all of Tandem's. */
+    private val inApp = android.app.Application.getProcessName() == ctx.packageName
     /** The game's target, held (Target.kt), and Pip's face, held (MonitorFace.kt): both for [aimPkg]. */
     private val aim = TargetTracker()
     private val moods = MoodHold()
@@ -226,10 +264,17 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
         running = false
         thread?.interrupt()
         thread = null
+        content.stop()
     }
+
+    /** The game's picture counted (ContentRate.kt) while the full view samples a game that counts nothing itself. */
+    private val content = ContentRate(app)
+    @Volatile private var gameScreenId: Long? = null
 
     private fun loop() {
         android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+        // A new thread: its own clock starts again.
+        samplerTicks.clear()
         try {
             prepare()
             var nextSample = 0L
@@ -273,14 +318,16 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
      */
     private fun feed() {
         val pkg = feedPkg ?: return
-        if (!Shell.ready()) return
         val up = SystemClock.uptimeMillis()
-        if (PeanutsFrames.isPeanuts(pkg)) {
-            val text = shell.run("IFS= read -r l < '${PeanutsFrames.path(pkg)}'; echo \"\$l\"", timeoutMs = 1_000)
+        // The game's own frames: handed over (GameFeed, no shell needed), else Peanuts+' file through the shell.
+        val text = GameFeed.text(app, pkg)
+            ?: if (PeanutsFrames.isPeanuts(pkg) && shell.alive) shell.run("IFS= read -r l < '${PeanutsFrames.path(pkg)}'; echo \"\$l\"", timeoutMs = 1_000) else null
+        if (text != null) {
             val ring = PeanutsFrames.parse(text)?.ring
             if (ring != null && track.addRing(ring, System.nanoTime()) > 0) { publish(); return }
             if (ring != null && track.ringLive(System.nanoTime())) return
         }
+        if (!shell.alive) return
         if (up >= nextSf || up - lastPoll >= FAST_SF_MS) {
             pollFrames(pkg)
             nextSf = up + FrameMath.pollMs(statsFps())
@@ -300,7 +347,7 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
     }
 
     private fun read(paths: List<String>, filter: Boolean): Map<String, List<String>> {
-        if (Shell.ready()) {
+        if (shell.ensure()) {
             val quoted = paths.joinToString(" ")
             // /proc/stat's interrupt lines are thousands of numbers long and say nothing here.
             val cmd = if (filter) "grep -H -v -e '^intr' -e '^softirq' $quoted /proc/\$\$/stat" else "grep -H '' $quoted"
@@ -337,13 +384,15 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
         gpuMax = Gpu.mhz(Batch.first(once, "$KGSL/max_gpuclk"))
         // The debug setting: every layer probe in the log, not only changes.
         source.verbose = MonitorPrefs.load(app).debug
-        Log.i(MonitorPrefs.TAG, "Monitor reads ${zones.size} zones ${zones.entries.joinToString { "${it.key}=${types[it.key]}" }}, ${coreIds.size} cores, GPU max $gpuMax MHz, fan ${fanDevice ?: "-"}, Shizuku ${Shell.ready()}")
+        Log.i(MonitorPrefs.TAG, "Monitor reads ${zones.size} zones ${zones.entries.joinToString { "${it.key}=${types[it.key]}" }}, ${coreIds.size} cores, GPU max $gpuMax MHz, fan ${fanDevice ?: "-"}, shell ${shell.via ?: "none"}")
     }
 
     private fun sample(): Snapshot {
-        val access = Shell.ready()
+        val access = shell.ensure()
         val pkg = whose(access)
-        val peanutsPath = pkg?.takeIf { PeanutsFrames.isPeanuts(it) }?.let { PeanutsFrames.path(it) }
+        // The game's own frames: handed over (GameFeed.kt), else Peanuts+' file, read through the shell.
+        val pushed = pkg?.let { GameFeed.text(app, it) }
+        val peanutsPath = pkg?.takeIf { pushed == null && access && PeanutsFrames.isPeanuts(it) }?.let { PeanutsFrames.path(it) }
         val paths = buildList {
             add("/proc/stat")
             for (c in coreIds) { add("$CPU/cpu$c/cpufreq/scaling_cur_freq"); add("$CPU/cpu$c/cpufreq/scaling_max_freq") }
@@ -359,7 +408,7 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
         val now = System.currentTimeMillis()
         feedPkg = pkg
         if (pkg == null) { track.clear(); line.clear() }
-        val peanuts = peanutsPath?.let { p -> PeanutsFrames.parse(b[p]?.joinToString("\n")) }?.takeIf { it.fresh(now) }
+        val peanuts = (pushed ?: peanutsPath?.let { p -> b[p]?.joinToString("\n") })?.let(PeanutsFrames::parse)?.takeIf { it.fresh(now) }
         peanuts?.ring?.let { track.addRing(it, System.nanoTime()) }
 
         // Frames: only as often as the ring needs.
@@ -402,15 +451,23 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
 
         // The target: what the game says it aims at, else held from its frames (TargetTracker), never just the rate now.
         if (pkg != aimPkg) { aim.reset(); moods.reset(); aimPkg = pkg }
-        val realFps = peanuts?.realFps ?: PeanutsFrames.real(peanuts, stats?.fps)
+        // The game's own count where it gives one (Peanuts+), else its picture counted where it repeats presents.
+        // Never Tandem itself (its System › Monitor tab), and never once stopped (a last sample after [stop] would
+        // start a counter nothing stops).
+        val countPicture = !mini && running && peanuts == null && pkg != null && pkg != app.packageName && access && !stale
+        if (countPicture && gameScreenId == null) gameScreenId = io.github.zahakj.tandem.GameShot.displays(io.github.zahakj.tandem.Shell.run("dumpsys", "SurfaceFlinger", "--display-id")).firstOrNull()?.toLongOrNull()
+        content.want(countPicture, gameScreenId)
+        if (!running) content.stop()
+        val contentFps = if (countPicture) ContentRate.trueFps(stats?.fps, content.fresh()) else null
+        val realFps = peanuts?.realFps ?: contentFps ?: PeanutsFrames.real(peanuts, stats?.fps)
         val refreshHz = if (refreshMs > 0) 1000f / refreshMs else 0f
         val realMs = peanuts?.ring?.us?.takeIf { it.isNotEmpty() }?.let { us -> FloatArray(us.size) { us[it] / 1000f } }
             ?: line.intervals(3_000_000_000L).takeUnless { peanuts?.fg == true }
-        val target = if (access && pkg != null) aim.next(now, realFps, realMs, refreshHz, TargetTracker.said(peanuts?.capFps, peanuts?.interval), peanuts?.targetFps, stale) else null
+        val target = if ((access || peanuts != null) && pkg != null) aim.next(now, realFps, realMs, refreshHz, TargetTracker.said(peanuts?.capFps, peanuts?.interval), peanuts?.targetFps, stale) else null
 
         val verdict = Verdicts.judge(
             VerdictIn(
-                access = access, stats = stats, stale = stale, gameFps = peanuts?.realFps, gameTarget = target,
+                access = access || peanuts != null, stats = stats, stale = stale, gameFps = peanuts?.realFps ?: contentFps, gameTarget = target,
                 generatedFps = peanuts?.generatedFps, gameOffCadence = peanuts?.offCadence,
                 gpuBusy = gpuBusy, gpuMhz = gpuMhz, gpuMaxMhz = gpuMax, gpuThermalLevel = gpuThermal, cores = cores,
                 thermalStatus = thermal, pressure = pressure, memAvailable = mem?.let { if (it.total > 0) it.available.toFloat() / it.total else null },
@@ -421,7 +478,7 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
         val head = realFps
         // Pip: a held mood, not each second's verdict (MoodHold).
         val k = verdict.kind
-        val timing = access && pkg != null && !stale && k != VerdictKind.Waiting && k != VerdictKind.NoAccess && k != VerdictKind.Paused
+        val timing = (access || peanuts != null) && pkg != null && !stale && k != VerdictKind.Waiting && k != VerdictKind.NoAccess && k != VerdictKind.Paused
         val hitch = k == VerdictKind.Uneven || (stats?.stutters ?: 0) >= 2
         val hottest = listOfNotNull(temps[ZoneKind.Cpu], temps[ZoneKind.Gpu]).maxOrNull() ?: temps.values.maxOrNull()
         val face = moods.next(now, timing, head, target, hitch, hottest, k == VerdictKind.Thermal)
@@ -430,16 +487,18 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
 
         // The monitor's own cost, over the last minute.
         val selfPct = cost(selfTicks, ProcStat.parse(runCatching { File("/proc/self/stat").readText() }.getOrNull())?.own, up)
+        // The sampling alone: this thread (sample runs on the loop's), so the drawing around it isn't counted.
+        val samplerPct = cost(samplerTicks, ProcStat.parse(runCatching { File("/proc/self/task/${android.os.Process.myTid()}/stat").readText() }.getOrNull())?.own, up)
         val shellPct = cost(shellTicks, b.entries.firstOrNull { it.key.startsWith("/proc/") && it.key.endsWith("/stat") && it.key != "/proc/stat" }?.value?.firstOrNull()?.let { ProcStat.parse(it)?.all }, up)
 
         return Snapshot(
-            at = now, access = access, pkg = pkg, frames = stats, low1 = low1, graph = line.intervals(6_000_000_000L),
-            refreshHz = refreshHz, stale = stale, peanuts = peanuts, aim = target, face = face,
+            at = now, access = access, via = if (peanuts != null && pushed != null) Snapshot.VIA_GAME else shell.via, pkg = pkg, frames = stats, low1 = low1, graph = line.intervals(6_000_000_000L),
+            refreshHz = refreshHz, stale = stale, peanuts = peanuts, content = contentFps, aim = target, face = face,
             gpuBusy = gpuBusy, gpuMhz = gpuMhz, gpuMaxMhz = gpuMax, gpuThermal = gpuThermal, cores = cores, temps = temps,
             power = power, noPower = power == null && powerMisses >= NO_POWER_AFTER && !powerSeen, battery = Batch.first(b, "$BAT/capacity")?.toIntOrNull() ?: sticky()?.fifth?.takeIf { it >= 0 }, mem = mem, pressure = pressure,
             fan = fanDevice?.let { Batch.first(b, "/sys/class/thermal/cooling_device$it/cur_state")?.toIntOrNull() },
             fanPct = Fan.percent(fanFile(b, "duty"), fanFile(b, "period")),
-            thermalStatus = thermal, verdict = verdict, history = history.toFloatArray(), selfPct = selfPct, shellPct = shellPct,
+            thermalStatus = thermal, verdict = verdict, history = history.toFloatArray(), selfPct = selfPct, samplerPct = samplerPct, shellPct = shellPct, inApp = inApp,
             live = live,
         )
     }
@@ -468,7 +527,8 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
      * only while the frame source finds nothing to time, at most every [REFOCUS_MS].
      */
     private fun whose(access: Boolean): String? {
-        if (!access) return target
+        // No shell to ask the displays: the companion's game, else the app handing its frames over now.
+        if (!access) return target ?: GameFeed.pusher(app)
         val up = SystemClock.uptimeMillis()
         val askedFor = target
         if (focusAt == 0L || askedFor != focusTarget || (source.trouble && up - focusAt >= REFOCUS_MS)) {
@@ -536,6 +596,15 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
     fun shutdown() { stop(); shell.shutdown() }
 
     companion object {
+        /** The newest full sample in this process, so a Monitor opened again starts from it, not from nothing. */
+        @Volatile private var recent: Snapshot? = null
+
+        fun keep(s: Snapshot) { if (s.at > 0) recent = s }
+
+        /** The newest sample of [pkg] from the last [maxAgeMs], or null. */
+        fun recentFor(pkg: String?, maxAgeMs: Long = 30_000): Snapshot? =
+            recent?.takeIf { it.pkg == pkg && System.currentTimeMillis() - it.at < maxAgeMs }
+
         const val KGSL = "/sys/class/kgsl/kgsl-3d0"
         const val CPU = "/sys/devices/system/cpu"
         const val BAT = "/sys/class/power_supply/battery"

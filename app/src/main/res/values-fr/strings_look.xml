@@ -606,7 +606,7 @@
     <string name="look_real_art_need_fetch">Pas encore de visuels de systèmes sur cette console</string>
     <string name="look_real_art_done">Vrais visuels : %1$s</string>
     <string name="look_fetch_art">Récupérer les visuels des systèmes</string>
-    <string name="look_fetch_art_help">Télécharge photos, logos et fonds de vos systèmes. Seuls leurs noms sont envoyés, les images restent ici.</string>
+    <string name="look_fetch_art_help">Télécharge photos, logos et fonds de tes systèmes. Seuls leurs noms sont envoyés, les images restent ici.</string>
     <string name="look_fetch_art_go">Récupérer</string>
     <string name="look_fetch_art_none">Pas encore récupérés</string>
     <plurals name="look_fetch_art_have">

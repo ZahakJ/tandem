@@ -48,7 +48,7 @@ dump leftovers (`v13.0.2`, `+ Update`, `+ 2 DLC`, `.nsp`) are ignored, and Roman
 numbers ("Hades 2" finds "Hades II"). Failing an exact match, edition words ("Deluxe", "Definitive Edition", "HD"…)
 are set aside, and last comes the closest title by shared words, if close enough.
 
-**Switch 2 games.** They sit in the Switch system (Peanuts plays both), but a game whose title ID starts 04 is looked
+**Switch 2 games.** A game in the `switch2` system, or in the Switch system with a title ID starting 04, is looked
 up as what it is: on LaunchBox's Nintendo Switch 2 platform first, then Switch's; on IGDB on both platforms; and a
 ScreenScraper answer on another system it knows (a new Star Fox matched to the 1993 SNES game) is turned down.
 
@@ -98,7 +98,10 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
 - **Physical boxes and spines** (off by default): scans of the real retail box front and spine, for the Shelf view
   only, from libretro, ScreenScraper and LaunchBox. They go to their own folders (`box2dfront`, `box2dside`), so the
   box art the rest of Tandem shows is never replaced, and they are not kept in the game's details.
-- **Region / Language**: which box art and description to prefer.
+- **Region / Language**: which box art and description to prefer. ScreenScraper's description and genres come in the
+  language picked here, then in the device's language (when the list has it), then in English. A
+  game with no text in any of them gets none from ScreenScraper, so the next source can fill it. Only ScreenScraper
+  has texts in several languages: LaunchBox and IGDB are in English.
 - **Games**: all systems, one system or one folder.
 - **Video snaps** (off by default, about 3 MB a game): from ScreenScraper, plus Steam trailers for some PC games in
   LaunchBox.

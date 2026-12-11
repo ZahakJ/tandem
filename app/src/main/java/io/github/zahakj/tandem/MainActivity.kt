@@ -329,7 +329,8 @@ class MainActivity : ComponentActivity() {
         if (parked != null && !io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen && parked.unpark()) {
             // Just back: the bottom-screen home underneath is told a moment later (guestBack).
             if (pendingGuest == null) GameCompanion.tandemBelow = true
-            GameCompanion.dismiss(afterMs = 450)
+            // The companion stays over it until this screen has drawn a few frames (its art in), never a blank page.
+            GameCompanion.dismissOnce({ parked.drawn >= 4 || !parked.isShowing }, minMs = 450, maxMs = 1_500)
             return
         }
         bottomScreen?.dismiss()
@@ -338,6 +339,18 @@ class MainActivity : ComponentActivity() {
         // Back from a game: the companion on the bottom screen (GameCompanion.kt) goes once the details cover it, so
         // Android's own bottom-screen launcher never shows in between.
         GameCompanion.dismiss(afterMs = if (bottomScreen != null) 450 else 0)
+        leftBehindCheck()
+    }
+
+    /**
+     * Home was pressed to bring the game back (HomeBack) but it had gone (closed outside Tandem): its companion was
+     * kept for it, and nothing would close it, so the middle button then held up a companion for a game that no
+     * longer runs. A moment after Tandem is back and still in front, a companion left behind goes.
+     */
+    private fun leftBehindCheck() {
+        handler.postDelayed({
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) && GameCompanion.up()) GameCompanion.dismissLeftBehind()
+        }, 2_500)
     }
 
     /** Applies a change to the swap-screens setting right away. */

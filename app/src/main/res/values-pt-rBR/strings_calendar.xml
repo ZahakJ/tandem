@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. Settings › Look &amp; feel › Calendar and the words of the Hijri and Chinese calendars. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="calendar_setting">Calendário</string>
+    <string name="calendar_setting_help">O calendário em que as datas aparecem, em todo o Tandem. Com dois, o segundo fica ao lado da data gregoriana, ou embaixo dela quando falta espaço. Datas salvas e arquivos exportados continuam gregorianos.</string>
+    <string name="calendar_option_gregorian">Gregoriano</string>
+    <string name="calendar_option_hijri">Hégira</string>
+    <string name="calendar_option_chinese">Chinês</string>
+    <string name="calendar_option_gregorian_hijri">Gregoriano + Hégira</string>
+    <string name="calendar_option_gregorian_chinese">Gregoriano + chinês</string>
+    <string name="calendar_hijri_month_1">Muharram</string>
+    <string name="calendar_hijri_month_2">Safar</string>
+    <string name="calendar_hijri_month_3">Rabi al-Awwal</string>
+    <string name="calendar_hijri_month_4">Rabi al-Thani</string>
+    <string name="calendar_hijri_month_5">Jumada al-Ula</string>
+    <string name="calendar_hijri_month_6">Jumada al-Akhirah</string>
+    <string name="calendar_hijri_month_7">Rajab</string>
+    <string name="calendar_hijri_month_8">Chaabane</string>
+    <string name="calendar_hijri_month_9">Ramadã</string>
+    <string name="calendar_hijri_month_10">Shawwal</string>
+    <string name="calendar_hijri_month_11">Dhu al-Qadah</string>
+    <string name="calendar_hijri_month_12">Dhu al-Hijjah</string>
+    <string name="calendar_hijri_day">%1$s de %2$s</string>
+    <string name="calendar_hijri_date">%1$s de %2$s de %3$s EH</string>
+    <string name="calendar_hijri_month_year">%1$s de %2$s EH</string>
+    <string name="calendar_lunar_month_1">1º mês</string>
+    <string name="calendar_lunar_month_2">2º mês</string>
+    <string name="calendar_lunar_month_3">3º mês</string>
+    <string name="calendar_lunar_month_4">4º mês</string>
+    <string name="calendar_lunar_month_5">5º mês</string>
+    <string name="calendar_lunar_month_6">6º mês</string>
+    <string name="calendar_lunar_month_7">7º mês</string>
+    <string name="calendar_lunar_month_8">8º mês</string>
+    <string name="calendar_lunar_month_9">9º mês</string>
+    <string name="calendar_lunar_month_10">10º mês</string>
+    <string name="calendar_lunar_month_11">11º mês</string>
+    <string name="calendar_lunar_month_12">12º mês</string>
+    <string name="calendar_lunar_leap">%1$s bissexto</string>
+    <string name="calendar_lunar_year_1">Ano do Rato</string>
+    <string name="calendar_lunar_year_2">Ano do Boi</string>
+    <string name="calendar_lunar_year_3">Ano do Tigre</string>
+    <string name="calendar_lunar_year_4">Ano do Coelho</string>
+    <string name="calendar_lunar_year_5">Ano do Dragão</string>
+    <string name="calendar_lunar_year_6">Ano da Serpente</string>
+    <string name="calendar_lunar_year_7">Ano do Cavalo</string>
+    <string name="calendar_lunar_year_8">Ano da Cabra</string>
+    <string name="calendar_lunar_year_9">Ano do Macaco</string>
+    <string name="calendar_lunar_year_10">Ano do Galo</string>
+    <string name="calendar_lunar_year_11">Ano do Cão</string>
+    <string name="calendar_lunar_year_12">Ano do Porco</string>
+    <string name="calendar_lunar_day">%2$s do %1$s</string>
+    <string name="calendar_lunar_date">%2$s do %1$s, %3$s</string>
+    <string name="calendar_lunar_month_year">%1$s, %2$s</string>
+    <string name="calendar_weekday_date">%1$s, %2$s</string>
+    <string name="calendar_date_time">%1$s, %2$s</string>
+</resources>

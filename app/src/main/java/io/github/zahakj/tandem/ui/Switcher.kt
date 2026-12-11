@@ -183,6 +183,9 @@ class PressTwice {
     private var at = 0L
     private val expire = Runnable { armed = null }
 
+    /** Forgets a first press, as if its time had run out. */
+    fun cancel() { main.removeCallbacks(expire); armed = null }
+
     /** True when this is the confirming press; otherwise arms [id] and shows [prompt] for as long as it stays armed. */
     fun press(id: String, prompt: String? = null): Boolean {
         val now = System.currentTimeMillis()
@@ -311,7 +314,10 @@ fun GameSwitcher() {
                                 onClick = { switcherCloseAll(ctx) },
                             ) {
                                 Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("✕", style = MaterialTheme.typography.displaySmall, color = Palette.Peach)
+                                    Box(Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Palette.Peach.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                                        GlyphIcon(Glyph.Close, Palette.Peach, Modifier.size(24.dp))
+                                    }
+                                    Spacer(Modifier.height(10.dp))
                                     Text(
                                         Tx.s(if (switcherConfirm.armed == "all") R.string.home_running_close_all_armed else R.string.home_running_close_all),
                                         style = MaterialTheme.typography.titleSmall,
@@ -356,7 +362,7 @@ private fun SwitcherCard(r: RunningGame, modifier: Modifier) {
             onClick = { Panels.close(); RunningGames.resume(ctx, r) },
         ) {
             if (shown != null) GameArt(shown) else AppIcon(r.pkg, Modifier.align(Alignment.Center).size(84.dp))
-            Pill(Tx.s(R.string.home_running_pill), Palette.Mint, Modifier.align(Alignment.TopStart).padding(8.dp).darkChip())
+            LiveBadge(r, Modifier.align(Alignment.TopStart).padding(8.dp), compact = true)
             if (switcherConfirm.armed == "one:${r.pkg}") {
                 // The card's own colour, deepened, rather than a grey veil over the art.
                 Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(color, Palette.NightDeep, 0.72f).copy(alpha = 0.88f)), contentAlignment = Alignment.Center) {
@@ -414,7 +420,7 @@ fun NowPlayingCard(r: RunningGame, target: String?) {
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         ButtonHint("A", Tx.s(R.string.home_running_hint_resume), Palette.Mint)
-                        ButtonHint("Y", Tx.s(R.string.home_running_hint_close), Palette.Peach)
+                        CloseHint(r, Tx.s(R.string.home_running_hint_close))
                     }
                     Spacer(Modifier.width(6.dp))
                 }
@@ -478,7 +484,11 @@ fun NowPlayingBanner(modifier: Modifier = Modifier) {
         ) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(50))) { GameArt(game) }
             Column(Modifier.padding(start = 9.dp).widthIn(max = 300.dp)) {
-                Text(Tx.s(R.string.home_now_chip), style = MaterialTheme.typography.labelSmall, color = Palette.Mint)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LiveDot(size = 6.dp)
+                    Spacer(Modifier.width(5.dp))
+                    Text(Tx.s(R.string.home_live_now), style = MaterialTheme.typography.labelSmall, color = Palette.Mint, maxLines = 1)
+                }
                 Text(game.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
@@ -494,7 +504,8 @@ fun TopBarButtons() {
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (n > 0) TopChip(Tx.p(R.plurals.home_top_open, n), Palette.Mint) { Panels.openSwitcher() }
         // On a system or collection opened as a page, how its games show: grid, list, carousel, shelf or case.
-        if (Nav.route is Route.System || Nav.route is Route.Collection) {
+        // Not on This week: its board is its own, the view never applies there.
+        if (Nav.route is Route.System || (Nav.route as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }) {
             val view = Store.settings.look.openView
             TopChip(Tx.s(R.string.home_top_view, GameViews.firstOrNull { it.first == view }?.second ?: Tx.s(R.string.home_view_grid)), Palette.Sky) {
                 Store.updateSettings { it.copy(look = it.look.withView(nextGameView(it.look.openView))) }

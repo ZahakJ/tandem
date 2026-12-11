@@ -47,6 +47,7 @@ import androidx.lifecycle.Lifecycle
 import io.github.zahakj.tandem.Emulators
 import io.github.zahakj.tandem.LaunchProblem
 import io.github.zahakj.tandem.Launcher
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.Processes
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -209,7 +210,7 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
             Text(game.title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Pill(if (game.platform.isApps) "Android" else plan.spec.name, Palette.forName(game.platform.id)) // tx-ok: a name
+                Pill(if (game.platform.isApps) "Android" else PlayerChoices.label(plan.spec), Palette.forName(game.platform.id)) // tx-ok: a name
                 if (bottom) Pill(Tx.s(R.string.play_launch_bottom), Palette.Sky)
             }
         }
@@ -255,7 +256,7 @@ private fun ProblemPanel() {
                         }
                         is LaunchProblem.WontOpen -> {
                             if (game.platform.players.size > 1) add("pick", Tx.s(R.string.play_problem_pick_other)) { close(); Nav.go(Route.Systems) }
-                            add("update", Tx.s(R.string.play_problem_update, p.spec.name)) { close(); Emulators.openStore(ctx, p.spec) }
+                            add("update", Tx.s(R.string.play_problem_update, PlayerChoices.label(p.spec))) { close(); Emulators.openStore(ctx, p.spec) }
                         }
                         is LaunchProblem.FileMissing -> add("rescan", Tx.s(R.string.play_problem_rescan)) { close(); scope.launch { reloadLibrary(ctx, announce = true) } }
                         is LaunchProblem.AppMissing -> add("hide", Tx.s(R.string.play_problem_hide)) {
@@ -296,7 +297,7 @@ private fun describe(p: LaunchProblem): Pair<String, String> {
             Tx.s(R.string.play_problem_no_emulator, system) to Tx.s(R.string.play_problem_no_emulator_text)
         }
         is LaunchProblem.WontOpen ->
-            Tx.s(R.string.play_problem_wont_open, p.spec.name) to
+            Tx.s(R.string.play_problem_wont_open, PlayerChoices.label(p.spec)) to
                 (p.detail?.let { Tx.s(R.string.play_problem_wont_open_detail, game.title, it) } ?: Tx.s(R.string.play_problem_wont_open_text, game.title))
         is LaunchProblem.FileMissing -> Tx.s(R.string.play_problem_missing) to Tx.s(R.string.play_problem_missing_text, game.file.name)
         is LaunchProblem.BadShortcut -> Tx.s(R.string.play_problem_shortcut) to Tx.s(R.string.play_problem_shortcut_text, game.file.name, p.detail.toString())

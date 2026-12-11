@@ -199,6 +199,21 @@ object StoryDrift {
     /** The scroll speed, in dp a second: slow enough to read along. */
     const val SPEED_DP = 18f
 
+    /** How often a story waiting to scroll looks for input that starts its wait over (ms). */
+    const val INPUT_CHECK_MS = 200L
+
+    /**
+     * The height of a clipped story in whole lines, given its [count] lines' bottoms ([bottom], px from its top): the
+     * first [lines] at most, and only lines that end within [max] px. The first line always shows, cut to [max] if it
+     * must be. Null with no lines.
+     */
+    fun wholeLines(count: Int, bottom: (Int) -> Float, lines: Int, max: Int): Int? {
+        if (count <= 0) return null
+        var k = (minOf(lines, count) - 1).coerceAtLeast(0)
+        while (k > 0 && bottom(k) > max) k--
+        return kotlin.math.ceil(bottom(k)).toInt().coerceAtMost(max)
+    }
+
     private fun scrollMs(overflow: Float, speed: Float): Long = (overflow / speed * 1000f).toLong().coerceAtLeast(1L)
 
     /** One round: the wait, the scroll, the hold and the way back. */

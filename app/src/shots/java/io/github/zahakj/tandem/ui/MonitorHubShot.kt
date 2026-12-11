@@ -170,4 +170,8 @@ class MonitorHubShot {
     @Test fun controlsArabic() = shoot("controls", "ar", playing(), HubSection.Controls, Spot(1, 0))
     @Test fun homeStale() = shoot("home-stale", "en", playing(), HubSection.Home, Spot(1, 1), game(), stale = true)
     @Test fun homeStaleArabic() = shoot("home-stale", "ar", playing(), HubSection.Home, Spot(1, 1), game(), stale = true)
+    /** The game hands its frames over without Shizuku or root (GameFeed): no GPU load, its GPU time instead. */
+    @Test fun homeNoShell() = shoot("home-noshell", "en", peanuts().let { it.copy(access = false, via = Snapshot.VIA_GAME, gpuBusy = null, gpuMhz = null, peanuts = it.peanuts!!.copy(gpuMs = 18.6f)) }, HubSection.Home, Spot(0, 0), game().copy(pkg = "dev.nxnative.android.peanuts.plus"))
+    /** Nothing to time at all: no shell, and an app that hands nothing over. */
+    @Test fun homeNothing() = shoot("home-nothing", "en", playing().copy(access = false, frames = null, graph = FloatArray(0), gpuBusy = null, gpuMhz = null, verdict = Verdicts.judge(VerdictIn(false, null))), HubSection.Home, Spot(0, 0), game())
 }

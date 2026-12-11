@@ -209,6 +209,18 @@ fun Modifier.fadeMaskHorizontal(vararg stops: Pair<Float, Float>): Modifier =
         )
     }
 
+/**
+ * [fadeMask] and [fadeMaskHorizontal] at once, in one offscreen layer. Chained, each mask is an offscreen layer of its
+ * own, as big as the art: for art filling the screen that is another screen-sized texture made and freed on the GPU
+ * every time the art changes (on a Retroid Pocket Duo, about half of Stage's draw thread while browsing).
+ */
+fun Modifier.fadeMask(vertical: List<Pair<Float, Float>>, horizontal: List<Pair<Float, Float>>): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        drawRect(Brush.verticalGradient(*vertical.map { (at, a) -> at to Color.Black.copy(alpha = a) }.toTypedArray()), blendMode = BlendMode.DstIn)
+        drawRect(Brush.horizontalGradient(*horizontal.map { (at, a) -> at to Color.Black.copy(alpha = a) }.toTypedArray()), blendMode = BlendMode.DstIn)
+    }
+
 /** The hero's fade into the background, in the user's chosen style, as a mask on the art itself. */
 fun Modifier.heroFade(style: String = Hero.gradient): Modifier = when (style) {
     "none" -> this
@@ -225,6 +237,8 @@ fun Modifier.heroFade(style: String = Hero.gradient): Modifier = when (style) {
 fun KenBurns(
     model: Any, modifier: Modifier = Modifier, moving: Boolean = true, alignment: Alignment = Alignment.Center, onShown: (() -> Unit)? = null,
 ) {
+    // A file by its path: loaded again when a new picture is saved over it (a hero changed in Edit game).
+    val shown = if (model is java.io.File) Images.fresh(model) else model
     // On the shared ambient clock (Ambient.kt), read only in the layer: ~30 fps once idle, stopped while covered.
     val animate = rememberAmbient(moving && !Themes.still && !io.github.zahakj.tandem.data.Store.settings.reduceMotion)
     // Each picture drifts its own way (left, right, up or down), a little further with livelier motion.
@@ -233,7 +247,7 @@ fun KenBurns(
     val dirY = if ((seed / 2) % 3 == 0) 0f else if ((seed / 2) % 3 == 1) 1f else -1f
     val amount = Flair.amount.coerceIn(0.6f, 1.5f)
     AsyncImage(
-        model, null,
+        shown, null,
         modifier.graphicsLayer {
             val v = if (animate) Ambient.pingPong(16_000) else 0.5f
             scaleX = 1.08f + v * 0.08f * amount; scaleY = scaleX
@@ -257,7 +271,8 @@ fun ContainedArt(
     val ctx = LocalContext.current
     val (dw, dh) = remember(choice, w, h) { ArtFit.containSize(choice.width, choice.height, w, h) }
     // The blur needs only a small decode; its own request, so it never takes the sharp copy's cache entry.
-    val small = remember(choice.file) { coil.request.ImageRequest.Builder(ctx).data(choice.file).size(160).build() }
+    val stamp = Images.stampOf(choice.file.path)
+    val small = remember(choice.file, stamp) { coil.request.ImageRequest.Builder(ctx).data(choice.file).size(160).build() }
     val density = LocalDensity.current
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(tint.copy(alpha = 0.5f), tint.copy(alpha = 0.12f))))) {
         KenBurns(small, Modifier.fillMaxSize().blur(36.dp, BlurredEdgeTreatment.Rectangle).graphicsLayer { alpha = 0.75f }, moving = moving)
@@ -286,7 +301,7 @@ fun HeroLogo(
     // The game's own size and place from Edit details, on top of the setting.
     val placed = modifier.logoFit(game.meta.logoFit)
     if (logo != null) {
-        AsyncImage(logo, game.title, placed.fillMaxWidth(scale).heightIn(max = (maxHeight * (0.6f + scale * 0.6f)).dp), contentScale = ContentScale.Fit,
+        AsyncImage(Images.fresh(logo), game.title, placed.fillMaxWidth(scale).heightIn(max = (maxHeight * (0.6f + scale * 0.6f)).dp), contentScale = ContentScale.Fit,
             alignment = if (start) Alignment.CenterStart else Alignment.Center,
         )
     } else if (textFallback) {

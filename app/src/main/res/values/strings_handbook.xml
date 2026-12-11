@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Handbook (HandbookScreen.kt): Tandem's guide read on the handheld, its search, its contents, the bottom
+     screen while reading, and Learn more in Settings. Keys start with handbook_. See docs/TRANSLATING.md. The pages
+     themselves are the guide's Markdown (docs/guide), translated in docs/i18n/<language>/guide, not here. -->
+<resources>
+    <!-- The built-in app's name (a tile in the dock and on the grid: keep it short) and one line about it. -->
+    <string name="handbook_title">Handbook</string>
+    <string name="handbook_blurb">Tandem\'s whole guide, right here</string>
+    <plurals name="handbook_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <!-- The search field, and the title of the keyboard that types into it. -->
+    <string name="handbook_search">Search the handbook</string>
+    <!-- %1$s is what was typed. -->
+    <string name="handbook_search_none">Nothing about \"%1$s\" yet. Try another word.</string>
+    <plurals name="handbook_hits">
+        <item quantity="one">%1$d place</item>
+        <item quantity="other">%1$d places</item>
+    </plurals>
+    <!-- The card on the home that opens the page read last. -->
+    <string name="handbook_continue">Pick up where you left off</string>
+    <plurals name="handbook_minutes">
+        <item quantity="one">%1$d min read</item>
+        <item quantity="other">%1$d min read</item>
+    </plurals>
+    <!-- The guide's sections, as its index names them. -->
+    <string name="handbook_section_start">Start</string>
+    <string name="handbook_section_playing">Playing</string>
+    <string name="handbook_section_yours">Make it yours</string>
+    <string name="handbook_section_library">Library</string>
+    <string name="handbook_section_device">Device</string>
+    <string name="handbook_section_more">More</string>
+    <!-- The boxes in a page: a note, a tip and so on. -->
+    <string name="handbook_note">Note</string>
+    <string name="handbook_tip">Tip</string>
+    <string name="handbook_important">Important</string>
+    <string name="handbook_warning">Warning</string>
+    <string name="handbook_caution">Careful</string>
+    <!-- Button hints: one or two words each, beside a button. -->
+    <string name="handbook_read">Read</string>
+    <string name="handbook_search_hint">Search</string>
+    <string name="handbook_search_type">Type</string>
+    <string name="handbook_scroll">Scroll</string>
+    <!-- ◀▶ steps through the links, folds and pictures on screen. -->
+    <string name="handbook_pick">Pick a link</string>
+    <string name="handbook_follow">Go there</string>
+    <string name="handbook_fold">Open or fold</string>
+    <string name="handbook_show_picture">Show it big</string>
+    <!-- L1 / R1: the page before or after. -->
+    <string name="handbook_turn">Turn pages</string>
+    <string name="handbook_screen_jump">A screen at a time</string>
+    <string name="handbook_contents">Contents</string>
+    <string name="handbook_picture">Picture</string>
+    <string name="handbook_dock_add">Add to dock</string>
+    <string name="handbook_dock_remove">Off the dock</string>
+    <!-- Select: what the bottom screen shows next. -->
+    <string name="handbook_bottom_contents">Contents below</string>
+    <string name="handbook_bottom_picture">Picture below</string>
+    <string name="handbook_bottom_idle">Pick a page up top. While you read, this screen shows its contents, or the picture you\'re on.</string>
+    <string name="handbook_no_picture">No picture here yet. Scroll on and one will show up.</string>
+    <string name="handbook_no_contents">This page is one short read, no parts.</string>
+    <string name="handbook_missing">That page isn\'t in this Handbook</string>
+    <!-- %1$s is a website ("github.com"). -->
+    <string name="handbook_no_browser">No browser to open %1$s</string>
+    <!-- Settings: Y on any row opens its part of the Handbook. -->
+    <string name="handbook_learn_more">Learn more</string>
+    <string name="handbook_row_help">Tandem\'s guide, every page of it, on your handheld: start here, look up a button, or find out what a setting does. Y on any setting opens its own part. You can add the Handbook to the dock or the grid too.</string>
+</resources>

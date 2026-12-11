@@ -42,6 +42,11 @@ data class HomeSettings(
     val companion: String? = null,
     /** Minutes without a touch on the bottom screen before it goes dark while a game plays (ScreenOff.kt); 0 is never. */
     val companionOffAfter: Int = 0,
+    /**
+     * The apps on the companion's app row (CompanionShelf.kt), in order: the few the player picked. null until changed,
+     * so a starting set shows (the browser and Discord, when installed).
+     */
+    val companionApps: List<String>? = null,
     /** The Deck (ui/DeckPanel.kt): how far the game's pointer goes for a finger's movement (1 = as far). */
     val deckSensitivity: Float = 1.5f,
     /** A click sound and a haptic tick for each key on the Deck. */

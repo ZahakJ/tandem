@@ -354,6 +354,12 @@ class SecondaryHomeActivity : ComponentActivity() {
         if (HomeBack.justBack() || !HomeBack.tryBack(this, fromBottom = true) { GameCompanion.backToTandem(this) }) GameCompanion.backToTandem(this)
     }
 
+    // Android's bars stay away whenever this comes back on top (a game or its companion gone from over it).
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        if (isTopResumedActivity) SystemBars.hide(window)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra(SecondaryHome.EXTRA_QUIET, false)) {

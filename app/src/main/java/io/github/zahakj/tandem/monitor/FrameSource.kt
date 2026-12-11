@@ -8,12 +8,15 @@ package io.github.zahakj.tandem.monitor
  *  - The app's layers come from `dumpsys SurfaceFlinger --list` ([Layers.candidates]): a SurfaceView's BLAST child
  *    (yuzu-family emulators, Dolphin, PPSSPP, most games), the SurfaceView itself (older Android), the app's own
  *    window (NativeActivity apps such as RetroArch, and TextureView apps, whose frames go through the window), then
- *    anything else of the package.
- *  - A probe dumps every candidate's `--latency` in one shell call and keeps the one whose newest present is the most
- *    recent: a layer with no frames, or only frames from long ago (the menu's window behind a game, an old surface's
- *    sibling), is passed over, and the reason is logged.
+ *    layers the app made under its window with names of their own (GameNative's `gndrm-scanout#N`), then anything
+ *    else of the package.
+ *  - A probe dumps every candidate's `--latency` in one shell call and keeps the busiest of those drawing now
+ *    ([Probe.best]): a layer with no frames, only frames from long ago (the menu's window behind a game, an old
+ *    surface's sibling), or fewer than another (the app's window over a scan-out layer) is passed over, and the reason
+ *    is logged.
  *  - Between probes only the chosen layer is dumped. When it is gone or brings nothing new for a few polls, it is probed
  *    again (backing off while nothing has frames, as a paused game), so a new surface or a new game is found by itself.
+ *    A layer that keeps drawing is still checked against the others every [RECHECK_NS].
  *  - No candidate at all is reported ([trouble]), so the sampler looks again at which app is in front.
  *
  * Peanuts+' frames.json (the game's own frames) sits above this, in the sampler: when it is fresh it leads, and this
@@ -38,6 +41,8 @@ class FrameSource(private val sh: ShellCmd, private val log: (String) -> Unit = 
     private var stalls = 0
     private var nextProbe = 0L
     private var backoff = PROBE_MIN_NS
+    /** When to look over all the app's layers again though the chosen one keeps drawing (a busier one may have come). */
+    private var recheckAt = 0L
     private var lastSaid: String? = null
 
     /** The app has no layer with frames (or none at all): the caller should check which app is really in front. */
@@ -63,7 +68,7 @@ class FrameSource(private val sh: ShellCmd, private val log: (String) -> Unit = 
                 // Gone (SurfaceFlinger prints only the period for a name it doesn't know: the surface was recreated,
                 // the app closed) or no shell: look again now.
                 d == null || d.presents.isEmpty() -> { say("Monitor lost layer $current of $app: it has no frames now"); layer = null; nextProbe = 0L }
-                top > newest -> { newest = top; stalls = 0; trouble = false; backoff = PROBE_MIN_NS; return SourcePoll(d, current, false) }
+                top > newest -> { newest = top; stalls = 0; trouble = false; backoff = PROBE_MIN_NS; if (nowNs < recheckAt || nowNs < nextProbe) return SourcePoll(d, current, false) }
                 else -> {
                     stalls++
                     if (stalls < STALL_POLLS || nowNs < nextProbe) return SourcePoll(d, current, false)
@@ -75,7 +80,7 @@ class FrameSource(private val sh: ShellCmd, private val log: (String) -> Unit = 
     }
 
     private fun probe(app: String, nowNs: Long, was: String?): SourcePoll {
-        val names = Layers.candidates(sh.run(list(app)), app).take(MAX_PROBE)
+        val names = Layers.candidates(sh.run(LIST), app).take(MAX_PROBE)
         if (names.isEmpty()) {
             trouble = true
             layer = null
@@ -85,23 +90,19 @@ class FrameSource(private val sh: ShellCmd, private val log: (String) -> Unit = 
         }
         val dumps = Probe.split(sh.run(Probe.command(names)))
         val why = ArrayList<String>()
-        var best: String? = null
-        var bestTop = Long.MIN_VALUE
         for (n in names) {
             val d = dumps[n]
             val top = d?.presents?.lastOrNull()
             when {
                 d == null -> why += "$n: no answer"
                 top == null -> why += "$n: no frames"
-                else -> {
-                    val age = (nowNs - top) / 1_000_000
-                    if (nowNs - top > RECENT_NS) why += "$n: last frame ${age} ms ago"
-                    if (top > bestTop) { best?.let { why += "$it: older frames than $n" }; best = n; bestTop = top }
-                    else why += "$n: older frames than $best"
-                }
+                nowNs - top > RECENT_NS -> why += "$n: last frame ${(nowNs - top) / 1_000_000} ms ago"
             }
         }
-        val pick = best
+        val pick = Probe.best(names, dumps, nowNs) { Layers.isWindow(it, app) }
+        val bestTop = pick?.let { dumps[it]?.presents?.lastOrNull() } ?: Long.MIN_VALUE
+        if (pick != null) for (n in names) if (n != pick && dumps[n]?.presents?.isNotEmpty() == true && nowNs - dumps[n]!!.presents.last() <= RECENT_NS)
+            why += "$n: passed over for $pick (${Probe.busy(dumps[n]!!, nowNs)} vs ${Probe.busy(dumps[pick]!!, nowNs)} in the last second)"
         val d = pick?.let { dumps[it] }
         if (pick == null || d == null) {
             trouble = true
@@ -113,6 +114,7 @@ class FrameSource(private val sh: ShellCmd, private val log: (String) -> Unit = 
         val fresh = nowNs - bestTop <= RECENT_NS
         layer = pick
         newest = bestTop
+        recheckAt = nowNs + RECHECK_NS
         stalls = 0
         trouble = !fresh
         if (fresh) backoff = PROBE_MIN_NS
@@ -144,10 +146,13 @@ class FrameSource(private val sh: ShellCmd, private val log: (String) -> Unit = 
         const val STALL_POLLS = 3
         const val PROBE_MIN_NS = 2_000_000_000L
         const val PROBE_MAX_NS = 10_000_000_000L
+        /** A drawing layer is checked against the app's others this often. */
+        const val RECHECK_NS = 10_000_000_000L
         /** At most this many layers in one probe. */
         const val MAX_PROBE = 8
 
-        fun list(pkg: String) = "dumpsys SurfaceFlinger --list | grep -F '$pkg'"
+        /** The whole list: layers an app makes under its window don't carry its name (Layers.owned). */
+        const val LIST = "dumpsys SurfaceFlinger --list"
         fun latency(layer: String) = "dumpsys SurfaceFlinger --latency '$layer'"
     }
 }
@@ -155,6 +160,26 @@ class FrameSource(private val sh: ShellCmd, private val log: (String) -> Unit = 
 /** Every candidate's `--latency` in one shell call, each after a mark line naming it. */
 object Probe {
     const val MARK = "@@tandem-layer "
+    /** The span [busy] counts presents over. */
+    const val BUSY_NS = 1_000_000_000L
+
+    /** How many of [d]'s presents fell in the last [BUSY_NS] before [nowNs]. */
+    fun busy(d: LatencyDump, nowNs: Long): Int = d.presents.count { it > nowNs - BUSY_NS }
+
+    /**
+     * The layer to time among [names] (likeliest first) from their [dumps]: of those drawing now (a present in the last
+     * [FrameSource.RECENT_NS]) the busiest, so the game's surface beats a sibling that only updates now and then; the
+     * likelier one on a tie. The app's own [window]s count only when no other layer draws: GameNative's window
+     * redraws at the panel's rate while its menus show over a game scanned out at 20 fps, and the game is what is
+     * timed. None drawing: the one with the newest present (a paused game), or null when none has any.
+     */
+    fun best(names: List<String>, dumps: Map<String, LatencyDump?>, nowNs: Long, window: (String) -> Boolean = { false }): String? {
+        val have = names.filter { dumps[it]?.presents?.isNotEmpty() == true }
+        val drawing = have.filter { nowNs - dumps[it]!!.presents.last() <= FrameSource.RECENT_NS }
+        val pool = drawing.filter { !window(it) }.ifEmpty { drawing }
+        if (pool.isNotEmpty()) return pool.maxWith(compareBy<String> { busy(dumps[it]!!, nowNs) }.thenByDescending { names.indexOf(it) })
+        return have.maxWithOrNull(compareBy<String> { dumps[it]!!.presents.last() }.thenByDescending { names.indexOf(it) })
+    }
 
     fun command(names: List<String>): String =
         "for l in ${names.joinToString(" ") { "'$it'" }}; do echo \"$MARK\$l\"; dumpsys SurfaceFlinger --latency \"\$l\"; done"

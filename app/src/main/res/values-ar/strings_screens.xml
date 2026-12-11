@@ -38,7 +38,7 @@
     <string name="screens_fact_not_yet">ليس بعد</string>
     <string name="screens_fact_play_time">وقت اللعب</string>
     <string name="screens_fact_time_to_beat">مدة الإنهاء</string>
-    <string name="screens_ttb_main">%1$s للقصة</string>
+    <string name="screens_ttb_main">%1$s للحكاية</string>
     <string name="screens_ttb_extras">%1$s مع الإضافات</string>
     <string name="screens_ttb_100">%1$s لـ 100%%</string>
     <string name="screens_fact_last_played">آخر مرة</string>
@@ -89,7 +89,7 @@
     <string name="screens_comp_back">عودة إلى Tandem</string>
     <string name="screens_comp_screenshot">لقطة شاشة</string>
     <string name="screens_comp_notes">الملاحظات</string>
-    <string name="screens_comp_companion">الرفيق</string>
+    <string name="screens_comp_companion">إعدادات سريعة</string>
     <string name="screens_comp_game_screen">شاشة اللعبة</string>
     <string name="screens_comp_manual">الكتيّب</string>
     <string name="screens_comp_clip">مقطع</string>
@@ -154,4 +154,26 @@
     <string name="screens_comp_ach_no_game">لا يجد Tandem هذه اللعبة في مكتبتك الآن.</string>
     <string name="screens_comp_ach_empty">لم يبقَ شيء تحت هذه التصفية. أحسنت!</string>
     <string name="screens_comp_ach_tap">المس إنجازًا لترى تلميحات اللاعبين.</string>
+    <string name="screens_panel_game">اللعبة</string>
+    <string name="screens_tab_companion">الرفيق</string>
+    <!-- The back chip on the companion's notes, manual and achievements: back to the companion. -->
+    <string name="screens_back_companion">‹ الرفيق</string>
+    <string name="screens_panel_monitor">المراقب</string>
+    <string name="screens_panel_back_screen">عودة إلى شاشة اللعبة السفلية</string>
+    <string name="screens_panel_back_game">عودة إلى اللعبة</string>
+    <string name="screens_comp_apps">التطبيقات</string>
+    <string name="screens_comp_choose_apps">اختر التطبيقات</string>
+    <string name="screens_comp_apps_add">أضِف أو أزِل</string>
+    <string name="screens_comp_apps_open_below">افتح هنا</string>
+    <string name="screens_comp_apps_pin">إلى الصف</string>
+    <string name="screens_comp_apps_done">تمّ</string>
+    <string name="screens_comp_apps_full">الصف ممتلئ بـ%1$d تطبيقات: أزِل واحدًا أولًا</string>
+    <string name="screens_comp_apps_edit_line">حتى %1$d تطبيقات في صف الرفيق، والباقي كلّه في «كل التطبيقات».</string>
+    <string name="screens_comp_apps_open_line">يُفتح على هذه الشاشة، بجانب اللعبة</string>
+    <string name="screens_comp_apps_setting">تطبيقات الرفيق</string>
+    <string name="screens_comp_apps_setting_help">تطبيقاتك القليلة في صف الرفيق أثناء اللعب (حتى %1$d). تُفتح على الشاشة السفلية بجانب اللعبة، وكل تطبيق آخر تجده في «كل التطبيقات» آخر الصف. وفي الرفيق نفسه، اضغط Y على الصف لتختارها.</string>
+    <string name="screens_comp_apps_none">لا شيء</string>
+    <string name="screens_comp_tools">هذه اللعبة</string>
+    <string name="screens_comp_no_game">لا تُلعب أي لعبة الآن</string>
+    <string name="screens_comp_choose">اختر</string>
 </resources>

@@ -295,7 +295,7 @@ One rule for a game's cover, on every system and in every view; new views draw `
   `SystemBottom`). Opened from the storage and system monitor widgets, Start and search.
 - Tandem Monitor (`monitor/`, docs/guide/monitor.md): `FrameMath.kt` (SurfaceFlinger `--latency` dumps into `FrameLine`,
   frame-time stats, cadence and judder), `SysMath.kt` (one `grep -H` batch into CPU, GPU, thermal zones, power, memory,
-  PSI, process ticks, Peanuts+' `ctl/frames.json`, layer and focused-app picking) and `Verdict.kt` (the one-line
+  PSI, process ticks, the custom Peanuts Native build's `ctl/frames.json`, layer and focused-app picking) and `Verdict.kt` (the one-line
   verdict), all pure and tested; `MiddleButton.kt` (AYN's middle-button broadcast, presses, learning its key; tested); `Shortcut.kt` (what opens the monitor: the
   device's button, a picked key and its gesture, `GestureKeys` deciding per key event what to keep, the device kind,
   the Retroid suggestion, `KeyCapture` for Pick a button…; tested).
@@ -354,7 +354,7 @@ One rule for a game's cover, on every system and in every view; new views draw `
   again before the first resume: that replayed intent is ignored, and a bottom home that came up on its own moves
   the top screen's task back to the front by id, so the game stays on top instead of being paused and killed.
 - `GameKeepAlive.kt`: an exported, inert service (no data, no work, no permission). A game process binds
-  `io.github.zahakj.tandem/.GameKeepAlive` with `BIND_AUTO_CREATE | BIND_IMPORTANT` (Peanuts Native+ does), so Tandem
+  `io.github.zahakj.tandem/.GameKeepAlive` with `BIND_AUTO_CREATE | BIND_IMPORTANT` (the custom Peanuts Native build does), so Tandem
   shares the game's oom_adj and lmkd doesn't kill it under memory pressure while the game runs. Binding it only keeps
   Tandem alive.
 - `TandemDream.kt`: Tandem as Android's screensaver. On the Thor, controller input goes to the presentation of the

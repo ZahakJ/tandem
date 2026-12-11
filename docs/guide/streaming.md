@@ -174,7 +174,7 @@ With an image, Sunshine adds the image's SHA-256 to what it hashes; leaving the 
 
 Moonlight always opens these files: GameNative, DroidDeck and Winlator are never offered for them, whichever is the system's emulator. Art works as for any game: scrape it, or copy pictures named like the file into `ROMs/downloaded_media/windows/` (see [Windows and Steam games](library.md#windows-and-steam-games)).
 
-**Typing into the stream.** While a streamed game plays, the bottom screen's **Deck** chip gives you a keyboard and trackpad for it (with Shizuku): type a password or a chat line, or move the PC's pointer, without Moonlight's own on-screen keyboard. See [the Deck](ayn-thor.md#while-you-play). If Moonlight is set to capture the mouse, its pointer may ignore the Deck's; the plain mouse mode works.
+**Typing into the stream.** While a streamed game plays, **Deck** among the companion's tools gives you a keyboard and trackpad for it (with Shizuku): type a password or a chat line, or move the PC's pointer, without Moonlight's own on-screen keyboard. See [the Deck](ayn-thor.md#the-deck). If Moonlight is set to capture the mouse, its pointer may ignore the Deck's; the plain mouse mode works.
 
 > [!TIP]
 > **Leaving and coming back.** Turn on **Picture-in-picture** in Moonlight's settings. <kbd>Home</kbd> then shrinks the stream to a small window, still connected, in place of dropping it, and pressing <kbd>A</kbd> on the game in Tandem ([resume](resume.md)) opens it back up at once. Without it, <kbd>Home</kbd> ends the connection and coming back reconnects.

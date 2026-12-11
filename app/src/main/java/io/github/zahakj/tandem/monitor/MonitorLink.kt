@@ -44,6 +44,7 @@ object MonitorLink {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             binder = service
             messenger = service?.let(::Messenger)
+            hello()
             synchronized(waiting) { waiting.toList().also { waiting.clear() } }.forEach(::deliver)
         }
 
@@ -53,8 +54,11 @@ object MonitorLink {
             binder = null
             messenger = null
             shown = false
-            // Until it answers again the button is AYN's (it takes it back itself once it is up).
-            app?.takeIf { MonitorDevice.kind(it) == DeviceKind.Thor }?.let { a -> Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start() }
+            // Until it answers again the button is AYN's (it takes it back itself once it is up). Not when it is
+            // already back: AYN's panel would then stay on over Tandem's.
+            app?.takeIf { MonitorDevice.kind(it) == DeviceKind.Thor }?.let { a ->
+                Thread({ if (!healthy()) AynPanel.set(a, true) }, "tandem-ayn-back").start()
+            }
         }
 
         override fun onBindingDied(name: ComponentName?) {
@@ -76,6 +80,7 @@ object MonitorLink {
         val a = ctx.applicationContext
         app = a
         settings = MonitorPrefs.load(a)
+        io.github.zahakj.tandem.ShizukuPeers.ask = { if (messenger != null) hello() }
         ContextCompat.registerReceiver(a, object : BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
                 shown = i.getBooleanExtra(MonitorService.X_SHOWN, false)
@@ -87,10 +92,40 @@ object MonitorLink {
                 io.github.zahakj.tandem.GameCompanion.backToTandem(io.github.zahakj.tandem.GameCompanion.current() ?: c)
             }
         }, IntentFilter(MonitorService.ACTION_TO_TANDEM), ContextCompat.RECEIVER_NOT_EXPORTED)
+        // A press for the panel: the game's companion holds itself up on its Monitor view (CompanionPanel) when it can.
+        ContextCompat.registerReceiver(a, object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                // Too late: the monitor has already shown its own window (it waits COMPANION_WAIT_MS); two would cover each other.
+                val sent = i.getLongExtra(MonitorService.X_AT, 0L)
+                if (sent > 0 && SystemClock.uptimeMillis() - sent > MonitorService.COMPANION_WAIT_MS - 100) { Log.w(MonitorPrefs.TAG, "Middle button reached Tandem too late for the companion"); return }
+                if (runCatching { io.github.zahakj.tandem.GameCompanion.panelPress(c) }.getOrDefault(false)) resultCode = MonitorService.PANEL_HELD
+            }
+        }, IntentFilter(MonitorService.ACTION_PANEL), ContextCompat.RECEIVER_NOT_EXPORTED)
         if (Shortcuts.needsService(settings, MonitorDevice.kind(a))) {
             MonitorService.start(a)
             connect(a)
         }
+    }
+
+    // ---- Shizuku's binder, shared with the monitor's process (ShizukuPeers) ----
+
+    private val replies by lazy {
+        Messenger(android.os.Handler(android.os.Looper.getMainLooper()) { m ->
+            when (m.what) {
+                MonitorService.MSG_SHIZUKU -> app?.let { io.github.zahakj.tandem.ShizukuPeers.take(m.data?.getBinder(io.github.zahakj.tandem.ShizukuPeers.X_BINDER), it.packageName) }
+                MonitorService.MSG_ASK -> hello()
+            }
+            true
+        })
+    }
+
+    /** Tells the monitor's process where to answer, with this process's Shizuku binder when it has one. */
+    private fun hello() {
+        val m = Message.obtain(null, MonitorService.MSG_HELLO).apply {
+            replyTo = replies
+            data = Bundle().apply { io.github.zahakj.tandem.ShizukuPeers.own()?.let { putBinder(io.github.zahakj.tandem.ShizukuPeers.X_BINDER, it) } }
+        }
+        deliver(m)
     }
 
     fun connect(ctx: Context) {
@@ -118,6 +153,10 @@ object MonitorLink {
 
     /** Whether Tandem may draw over apps now (the monitor is an overlay window). */
     fun canShow(ctx: Context): Boolean = Settings.canDrawOverlays(ctx)
+
+    /** Android's "Display over other apps" screen for Tandem, where drawing over apps is allowed by hand. */
+    fun overlaySettings(ctx: Context): Intent =
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     /**
      * Allows drawing over apps through Shizuku (the shell may set the app op); true once it's allowed. Blocking: call
@@ -166,7 +205,7 @@ object MonitorLink {
      */
     fun onKey(ctx: Context, e: KeyEvent): Boolean {
         val now = SystemClock.uptimeMillis()
-        if (now - learnedRead > 10_000) { learned = MonitorPrefs.learnedKey(ctx); learnedRead = now }
+        val learned = middleKey(ctx)
         val code = e.keyCode
         if (code != learned) {
             // Unknown keys might be the middle button: the monitor matches them with AYN's broadcast to learn it.
@@ -181,7 +220,9 @@ object MonitorLink {
         when (e.action) {
             KeyEvent.ACTION_DOWN -> { if (e.repeatCount == 0) downAt = now; return true }
             KeyEvent.ACTION_UP -> {
-                val held = downAt >= 0 && now - downAt >= HOLD_MS
+                // How long this press was held, from the release itself (its down time): a press whose down this
+                // service never saw (it was reconnecting, 2026-12-05 20:37) is never taken for a hold of minutes.
+                val held = e.eventTime - e.downTime >= HOLD_MS && e.eventTime - e.downTime < MiddlePress.STALE_MS
                 downAt = -1
                 val p = if (held) Press.Hold else Press.Tap
                 if (mode.ours(p)) {
@@ -201,7 +242,15 @@ object MonitorLink {
         return true
     }
 
-    const val HOLD_MS = 500L
+    /** The middle button's key code, once learned (read again every ten seconds at most). */
+    fun middleKey(ctx: Context): Int? {
+        val now = SystemClock.uptimeMillis()
+        if (now - learnedRead > 10_000) { learned = MonitorPrefs.learnedKey(ctx); learnedRead = now }
+        return learned
+    }
+
+    /** A hold (the bottom screen off) is a deliberate press: well past a quick tap's length. */
+    const val HOLD_MS = MiddlePress.HOLD_MS
 
     // ---- a picked button (Open the Monitor with › Pick a button…), from the accessibility service ----
 

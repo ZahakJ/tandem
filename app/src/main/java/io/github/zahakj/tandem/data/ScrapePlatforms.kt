@@ -17,9 +17,9 @@ object ScrapeSystems {
             ids.forEach { put(it, Sys(libretro, ss, lb, igdb, wd)) }
         // Nintendo
         add("switch", ss = 225, lb = "Nintendo Switch", igdb = 130, wd = "Q19610114")
-        // Switch 2 games live in the Switch system (Peanuts plays both); Game.systemIds puts "switch2" first for them.
-        // IGDB's id for the platform is looked up by name (Igdb.platformNamed), ScreenScraper's falls back to Switch's.
-        add("switch2", lb = "Nintendo Switch 2")
+        // A Switch 2 game is in the switch2 system, or in Switch's with a 04 title ID (Game.systemIds puts "switch2" first).
+        // ScreenScraper and IGDB fall back to Switch's ids; IGDB's own is looked up by name (Igdb.platformNamed).
+        add("switch2", lb = "Nintendo Switch 2", wd = "Q122761124")
         add("n3ds", "3ds", libretro = "Nintendo - Nintendo 3DS", ss = 17, lb = "Nintendo 3DS", igdb = 37, wd = "Q203597")
         add("nds", libretro = "Nintendo - Nintendo DS", ss = 15, lb = "Nintendo DS", igdb = 20, wd = "Q170323")
         add("wiiu", ss = 18, lb = "Nintendo Wii U", igdb = 41, wd = "Q56942")
@@ -39,7 +39,7 @@ object ScrapeSystems {
         add("psx", "ps1", libretro = "Sony - PlayStation", ss = 57, lb = "Sony Playstation", igdb = 7, wd = "Q10677")
         add("ps2", libretro = "Sony - PlayStation 2", ss = 58, lb = "Sony Playstation 2", igdb = 8, wd = "Q10680")
         add("ps3", libretro = "Sony - PlayStation 3", ss = 59, lb = "Sony Playstation 3", igdb = 9, wd = "Q10683")
-        add("ps4", lb = "Sony Playstation 4", igdb = 48, wd = "Q5014725")
+        add("ps4", ss = 60, lb = "Sony Playstation 4", igdb = 48, wd = "Q5014725")
         add("psp", libretro = "Sony - PlayStation Portable", ss = 61, lb = "Sony PSP", igdb = 38, wd = "Q170325")
         add("psvita", "vita", libretro = "Sony - PlayStation Vita", ss = 62, lb = "Sony Playstation Vita", igdb = 46, wd = "Q188808")
         // Sega
@@ -136,6 +136,19 @@ object ScrapeSystems {
     fun wikidata(ids: List<String>): String? = first(ids) { it.wikidata }
     /** Every ScreenScraper system id Tandem knows, to tell a hit on another system from one on a system it doesn't. */
     val screenScraperIds: Set<Int> by lazy { table.values.mapNotNull { it.ss }.toSet() }
+
+    private val serialPattern = Regex("""[A-Z]{4}[-_]?\d{5}""")
+
+    /**
+     * The console product code (a PlayStation title id: CUSA03173, PCSA00011, BLUS-30001) [text] stands for, or null.
+     * [text] is a shortcut's first line ("[ps4_title_id] CUSA03173") or a file name that is just the code. Sources
+     * that know games by product code (ScreenScraper) are asked with it, so a file named by its title id still matches.
+     */
+    fun serial(text: String?): String? {
+        if (text.isNullOrBlank()) return null
+        val id = text.replace(Regex("""\[[^\]]*]"""), " ").trim().split(Regex("""[\s=:,;]+""")).lastOrNull { it.isNotBlank() } ?: return null
+        return id.uppercase().takeIf { serialPattern.matches(it) }
+    }
 
     /** Systems whose heroes and logos SteamGridDB's community covers best (PC and modern consoles). */
     private val sgdbFirst = setOf("windows", "pc", "win", "winlator", "steam", "switch", "ps4", "android", "xbox360", "ps3", "wiiu")

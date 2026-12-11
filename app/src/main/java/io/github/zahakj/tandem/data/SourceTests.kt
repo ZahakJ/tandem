@@ -71,7 +71,7 @@ object SourceTests {
                 if (!cfg.hasScreenScraper) return TestResult(false, Tx.s(R.string.scrape_test_ss_needs))
                 val ss = ScreenScraper(cfg)
                 ss.signIn()
-                val g = ss.findByTitle(GAME, 225, cfg.languagePref, cfg.regionPref) ?: return TestResult(false, Tx.s(R.string.scrape_test_nothing_signed_in))
+                val g = ss.findByTitle(GAME, 225, cfg.languageChain, cfg.regionPref) ?: return TestResult(false, Tx.s(R.string.scrape_test_nothing_signed_in))
                 TestResult(true, if (cfg.ssUser.isNotBlank()) Tx.s(R.string.scrape_test_found_as, g.name ?: GAME, cfg.ssUser) else Tx.s(R.string.scrape_test_found, g.name ?: GAME))
             }
             ScrapeSource.Igdb -> {

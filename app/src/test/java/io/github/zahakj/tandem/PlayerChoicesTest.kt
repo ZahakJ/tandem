@@ -46,7 +46,7 @@ class PlayerChoicesTest {
         assertEquals("Eden", PlayerChoices.displayName(eden.copy(name = "Eden (Daijisho)")))
         assertEquals("Eden", PlayerChoices.displayName(cocoonResume))
         assertEquals("Eden", PlayerChoices.displayName(cocoonResume.copy(name = "Eden (Resume) (Cocoon)")))
-        assertEquals("Peanuts Native+", PlayerChoices.displayName(plus))
+        assertEquals("Peanuts Native (custom build)", PlayerChoices.displayName(plus))
         assertEquals("RetroArch · mgba", PlayerChoices.displayName(eden.copy(name = "RetroArch · mgba")))
     }
 

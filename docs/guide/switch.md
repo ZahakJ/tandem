@@ -11,22 +11,26 @@ Tandem picks the app for each game on its own; you can override it per game.
 
 | App | When Tandem uses it |
 | --- | --- |
-| [Eden Duo](https://github.com/ZahakJ/eden-duo) | The Switch's first emulator: the default for every Switch game while it is installed |
+| [Eden Duo](https://github.com/igawa6/eden-duo) | The Switch's first emulator: the default for every Switch game while it is installed |
 | Eden | When Eden Duo isn't installed, or when you pick it for a game |
 | [Peanuts Native](https://github.com/igawa6/peanuts-native/releases) | By default only for games it has built ([below](#peanuts-native)); you can pick it for any Switch game |
-| Peanuts Native+ | A second build of Peanuts Native with more game profiles, installed beside the release under its own package. Tandem treats it like the release |
+| Peanuts Native (custom build) | A second build of Peanuts Native with more game profiles, installed beside the release under its own package. Tandem treats it like the release |
 
 For one game, Tandem decides like this:
 
-1. **The emulator you picked for it plays it** (<kbd>Y</kbd> › **Emulator**, or **Edit game** › **Play** › **Emulator**; see [Choosing an emulator](library.md#choosing-an-emulator)). Peanuts Native and Peanuts Native+ are in that list for every Switch game; for a game Tandem doesn't know Peanuts has prepared, the row says **Needs Prepare in Peanuts first**, and picking it opens Peanuts with the game's title ID when Tandem knows it.
-2. Otherwise, **a game Peanuts Native has built plays there**. If both Peanuts apps have built it, it plays in the official Peanuts Native, the one kept up to date; a game only Peanuts Native+ has built plays there.
+1. **The emulator you picked for it plays it** (<kbd>Y</kbd> › **Edit game** › **Play** › **Emulator**; see [Choosing an emulator](library.md#choosing-an-emulator)). Peanuts Native and its custom build are in that list for every Switch game; for a game Tandem doesn't know Peanuts has prepared, the row says **Needs Prepare in Peanuts first**, and picking it opens Peanuts with the game's title ID when Tandem knows it.
+2. Otherwise, **a game Peanuts Native has built plays there**. If both Peanuts apps have built it, it plays in the official Peanuts Native, the one kept up to date; a game only the custom build has built plays there.
 3. Otherwise the system's emulator (Eden Duo, then Eden; **Settings › Library & art › Systems and emulators** changes the system's). A game Peanuts hasn't built never goes there unless you pick it.
 
-**Switch 2 games** (title ID starting `04`, from Peanuts' library, a Peanuts package, or a `[04…]` in the file name) play only in Peanuts Native+, which is their default; the emulator list says so.
+**Switch 2 games** (title ID starting `04`, from Peanuts' library, a Peanuts package, or a `[04…]` in the file name) in the `switch` folder play only in the custom build, which is their default; the emulator list says so.
+
+**The `switch2` folder** is a system of its own, apart from the Switch. Its games play in [Banana Native](https://git.eden-emu.dev/moceure/BananaNative/releases), which opens a game at once when it has prepared it and otherwise opens its own screen to prepare it. The custom Peanuts Native build is listed beside it while installed, and is the default for a game it has built. The folder takes `.nup` packages and unpacked dumps (`switch2/Some Game/base/exefs/main`), not `.nsp` or `.xci`.
+
+**Updates and add-ons are no games.** A Switch game's update and DLC are dumps of their own, usually in the game's folder. Tandem leaves them out: a file whose name carries an update or DLC tag (`[UPD]`, `[UPD1.41]`, `[DLC …]`) or a title ID that isn't a base game's (an update's ends `800`, an add-on's `1xxx`), and any folder named for updates or DLC (`updates/`, `dlcs/`). A file whose name says neither is a game. A game's folder left with one game isn't shown as a folder: the game is listed directly, and a folder with several games stays a folder. A folder holding only updates or DLC shows nothing, as there is no game to play.
 
 **Unpacked games.** A game kept as a folder of files instead of one `.nsp` or `.xci` (`switch/Some Game/base/exefs/main`, with `updates/` beside `base/`) shows as one game, named after its folder. Nothing inside it shows as a game or a folder. Only Peanuts Native plays these, in whichever Peanuts app has built it.
 
-**Games kept only as a Peanuts package.** A game Peanuts Native keeps as its own `.nup` package with no dump beside it (`switch/Some Game/Some Game.nup`, its `<title ID>-work/` build folder next to it) shows as one game, named after the package. Its build folder never shows as a game. When the dump is in your library too, only the dump shows. These play only in Peanuts, by title ID; a Switch 2 game (title ID starting `04`) plays in Peanuts Native+.
+**Games kept only as a Peanuts package.** A game Peanuts Native keeps as its own `.nup` package with no dump beside it (`switch/Some Game/Some Game.nup`, its `<title ID>-work/` build folder next to it) shows as one game, named after the package. Its build folder never shows as a game. When the dump is in your library too, only the dump shows. These play only in Peanuts, by title ID; a Switch 2 game (title ID starting `04`) plays in the custom build.
 
 To go back to the automatic choice after picking an emulator, press <kbd>A</kbd> on **Emulator** and pick the one marked **Default**, the game's default (Peanuts Native for a built game, else the system's first emulator).
 
@@ -35,10 +39,11 @@ To go back to the automatic choice after picking an emulator, press <kbd>A</kbd>
 
 | App | Package |
 | --- | --- |
-| Eden Duo | `io.github.zahakj.edenduo` |
+| Eden Duo | `io.github.zahakj.edenduo` or `dev.igawa6.edenduo` (the first when both are installed) |
 | Eden | `dev.eden.eden_emulator` |
 | Peanuts Native | `dev.nxnative.android.peanuts` |
-| Peanuts Native+ | `dev.nxnative.android.peanuts.plus` |
+| Peanuts Native (custom build) | `dev.nxnative.android.peanuts.plus` |
+| Banana Native | `dev.bananative.android` |
 
 </details>
 
@@ -60,8 +65,8 @@ Peanuts Native builds a Switch game from your own copy of it, once, on the handh
 | What you see | Where | What it means |
 | --- | --- | --- |
 | **⚡ Native** badge | On the bottom screen with the game, and in Spotlight's panel | Peanuts has built it: <kbd>A</kbd> plays it natively |
-| **Build native version** | <kbd>Y</kbd> on the game | Peanuts has a profile for this game and version and can build it. <kbd>A</kbd> starts the build in the fullest Peanuts app that can. Pip says "Building … natively. This takes 5 to 40 minutes; you can keep playing meanwhile" |
-| **Building natively** · `Importing · 31 %` | <kbd>Y</kbd> on the game, while it builds | The build's step and how far along it is. <kbd>A</kbd> asks Peanuts again |
+| **Build native version** | <kbd>Y</kbd> › **Edit game** › **Play** | Peanuts has a profile for this game and version and can build it. <kbd>A</kbd> starts the build in the fullest Peanuts app that can. Pip says "Building … natively. This takes 5 to 40 minutes; you can keep playing meanwhile" |
+| **Building natively** · `Importing · 31 %` | <kbd>Y</kbd> › **Edit game** › **Play**, while it builds | The build's step and how far along it is. <kbd>A</kbd> asks Peanuts again |
 | "Peanuts Native can't build this copy: …" | A message after Build | Peanuts refused, and says why (usually a game version it has no profile for) |
 
 No row shows for a game Peanuts has no profile for. Its progress also shows in Peanuts' own app.
@@ -73,7 +78,7 @@ No row shows for a game Peanuts has no profile for. Its progress also shows in P
 <details>
 <summary>How Tandem keeps up with Peanuts</summary>
 
-Tandem asks Peanuts what it has built when Tandem comes to the front, and again when you open a Switch game's <kbd>Y</kbd> menu (at most every 30 seconds).
+Tandem asks Peanuts what it has built when Tandem comes to the front (at most every 30 seconds), and at once when you press <kbd>A</kbd> on **Building natively**.
 
 A game is matched to Peanuts' library by its file, by the folder Peanuts imported it into (`switch/Some Game.nsp` becomes `switch/Some Game/Some Game.nup`), by its own folder for an unpacked game, or by its name.
 
@@ -85,7 +90,7 @@ Play a game in either app and carry on in the other.
 
 A game built by Peanuts Native keeps a save of its own, apart from Eden Duo's. Tandem keeps the two in step: right before either app starts a game the other also has, it copies the **newer** save over the one about to be played. Play an hour in Eden Duo, start the game from Tandem in Peanuts, and you carry on from the Eden Duo save; go back to Eden Duo and you carry on from the native one.
 
-The two Peanuts apps each keep their own save too. Starting a game in one first copies a newer save from the other, so moving a game between Peanuts Native and Peanuts Native+ never loses play.
+The two Peanuts apps each keep their own save too. Starting a game in one first copies a newer save from the other, so moving a game between Peanuts Native and its custom build never loses play.
 
 When it copies, Pip says **Carried on from your Eden Duo save** or **Carried on from your native save**. When the two saves are the same age, nothing is copied and nothing is said.
 

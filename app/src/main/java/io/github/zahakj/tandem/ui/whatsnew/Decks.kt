@@ -38,7 +38,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -127,5 +127,22 @@ private val deck0130 = Deck(
         Slide("spotlight", R.string.whatsnew_0130_spotlight_title, R.string.whatsnew_0130_spotlight_body, R.string.whatsnew_0130_spotlight_short, Glyph.Stage, Tint.Butter, 1) { SpotlightVisual() },
         Slide("shortcut", R.string.whatsnew_0130_shortcut_title, R.string.whatsnew_0130_shortcut_body, R.string.whatsnew_0130_shortcut_short, Glyph.HoldButton, Tint.Peach, 0) { ShortcutVisual() },
         Slide("calm", R.string.whatsnew_0130_calm_title, R.string.whatsnew_0130_calm_body, R.string.whatsnew_0130_calm_short, Glyph.Gauge, Tint.Mint, 0) { CalmVisual() },
+    ),
+)
+
+/**
+ * 0.14: the companion redrawn, the middle button and honest frames, the Handbook, Console greeting a running game,
+ * long stories that scroll, one place for a game's art, and the PS4. Pictures in Visuals014.kt.
+ */
+private val deck0140 = Deck(
+    "0.14.0", R.string.whatsnew_0140_tagline,
+    listOf(
+        Slide("companion", R.string.whatsnew_0140_companion_title, R.string.whatsnew_0140_companion_body, R.string.whatsnew_0140_companion_short, Glyph.Pip, Tint.Peach, 1) { CompanionVisual() },
+        Slide("middle", R.string.whatsnew_0140_middle_title, R.string.whatsnew_0140_middle_body, R.string.whatsnew_0140_middle_short, Glyph.Swap, Tint.Mint, 1) { MiddleVisual() },
+        Slide("handbook", R.string.whatsnew_0140_handbook_title, R.string.whatsnew_0140_handbook_body, R.string.whatsnew_0140_handbook_short, Glyph.Handbook, Tint.Lavender, 1) { HandbookVisual() },
+        Slide("console", R.string.whatsnew_0140_console_title, R.string.whatsnew_0140_console_body, R.string.whatsnew_0140_console_short, Glyph.Resume, Tint.Sky, 0) { ConsoleRunningVisual() },
+        Slide("story", R.string.whatsnew_0140_story_title, R.string.whatsnew_0140_story_body, R.string.whatsnew_0140_story_short, Glyph.Scroll, Tint.Butter, 0) { StoryVisual() },
+        Slide("art", R.string.whatsnew_0140_art_title, R.string.whatsnew_0140_art_body, R.string.whatsnew_0140_art_short, Glyph.Screens, Tint.Peach, 0) { ScreenArtVisual() },
+        Slide("ps4", R.string.whatsnew_0140_ps4_title, R.string.whatsnew_0140_ps4_body, R.string.whatsnew_0140_ps4_short, Glyph.Disc, Tint.Lavender, 1) { Ps4Visual() },
     ),
 )

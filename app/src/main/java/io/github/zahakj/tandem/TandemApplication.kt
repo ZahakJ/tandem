@@ -13,7 +13,11 @@ class TandemApplication : Application() {
         super.onCreate()
         Lang.init(this)
         Dates.init(this)
-        if (getProcessName() == packageName) io.github.zahakj.tandem.monitor.MonitorLink.init(this)
-        if (getProcessName() == packageName) SelfCompile.schedule(this)
+        val main = getProcessName() == packageName
+        // Shizuku's binder reaches the process holding its provider (this one); with this, that process passes it on
+        // to `:monitor` as soon as it has it (ShizukuPeers covers the other way round).
+        runCatching { rikka.shizuku.ShizukuProvider.enableMultiProcessSupport(main) }
+        if (main) io.github.zahakj.tandem.monitor.MonitorLink.init(this)
+        if (main) SelfCompile.schedule(this)
     }
 }

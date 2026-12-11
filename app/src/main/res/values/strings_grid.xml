@@ -238,7 +238,6 @@
     <!-- ROMs/tandem/art/folders is a folder on the device; keep it as it is. -->
     <string name="grid_design_picture_saved">Saved to ROMs/tandem/art/folders</string>
     <!-- Under the preview of the hero, as it shows on the other screen. -->
-    <string name="grid_design_other_screen">Other screen</string>
 
     <!-- The smart folder form (New › Smart folder…, or Y › Edit rules on one). -->
     <string name="grid_form_title_new">New smart folder</string>
@@ -340,7 +339,7 @@
     <string name="grid_size_small">Small</string>
 
     <!-- What each collection is, on the other screen. "Y › …" names menu items as they are written there. -->
-    <string name="grid_blurb_fav">Games you\'ve hearted. Y › Add to favorites on any game</string>
+    <string name="grid_blurb_fav">Games you\'ve hearted. Y › Favorite on any game</string>
     <string name="grid_blurb_most">Your most played games, by time played</string>
     <string name="grid_blurb_added">The newest games in your library</string>
     <string name="grid_blurb_continue">Pick up where you left off</string>

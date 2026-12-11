@@ -93,13 +93,13 @@
     <string name="accounts_discord_connected">متصل</string>
     <string name="accounts_discord_connect">اتصال</string>
     <string name="accounts_discord_status_help">أثناء اللعب، تعرض حالتك على Discord اللعبة ومنصّتها والمدة التي لعبتها. لا يحدث هذا أبدًا مع الألعاب المخفية، ولا شيء ما دام الوضع الخاص مفعّلًا.</string>
-    <string name="accounts_discord_connected_toast">تم الاتصال. «قطع الاتصال بـ Discord» في الصف التالي</string>
+    <string name="accounts_discord_connected_toast">تمّ الاتصال. «قطع الاتصال بـ Discord» في الصف التالي</string>
     <string name="accounts_discord_ask_title">هل تعرض ما تلعبه على Discord؟</string>
     <string name="accounts_discord_ask_text">يُفتح Discord ويطلب منك السماح لـ Tandem. بعدها تعرض حالتك اللعبة التي تلعبها أثناء اللعب. ويمكنك قطع الاتصال من هنا متى شئت.</string>
     <string name="accounts_discord_disconnect">قطع الاتصال بـ Discord</string>
     <string name="accounts_discord_disconnect_help">أوقف عرض ما تلعبه، وانسَ الربط بحسابك على Discord في هذا الجهاز.</string>
     <string name="accounts_discord_disconnected">قُطع الاتصال بـ Discord</string>
-    <string name="accounts_discord_linked">تم الاتصال بـ Discord. حالتك تعرض ما تلعبه</string>
+    <string name="accounts_discord_linked">تمّ الاتصال بـ Discord. حالتك تعرض ما تلعبه</string>
     <string name="accounts_discord_cancelled">لم يتم الاتصال بـ Discord</string>
     <string name="accounts_discord_link_failed">تعذّر الاتصال بـ Discord. حاول بعد قليل</string>
     <string name="accounts_ra_offline">الوضع الخاص يُبقي Tandem بلا إنترنت. عطّله لتسجّل الدخول</string>

@@ -280,4 +280,6 @@
     <string name="settings_report_saved_detail">文件在 %1$s。没有发送任何内容。可以分享出去附到 GitHub issue 或邮件，也可以之后通过 USB 拷走。</string>
     <string name="settings_report_share">分享…</string>
     <string name="settings_report_share_failed">无法分享；文件仍在 ROMs/tandem/reports</string>
+    <string name="settings_sub_companion">游戏助手与截取</string>
+    <string name="settings_sub_companion_help">游戏中中间键（AYN Thor）或你的监控按键打开什么、游戏助手那一排的应用、片段里的人声，以及截图或片段保存后的提示。</string>
 </resources>

@@ -76,6 +76,8 @@
     <string name="controls_command_screenshot_help">もう一方の画面で遊んでいるゲームのスクリーンショットをROMs/screenshotsに保存します。おとも画面の「スクショ」と同じです。Tandemが前面にあるときに使えます。</string>
     <string name="controls_command_clip">クリップ</string>
     <string name="controls_command_clip_help">もう一方の画面で遊んでいるゲームを15秒のクリップにするか、録画中のクリップを止めます。おとも画面の「クリップ」と同じです。Tandemが前面にあるときに使えます。</string>
+    <string name="controls_command_story">紹介文を読む</string>
+    <string name="controls_command_story_help">選択中のゲームの紹介文を、一部しか見えていない場所からまるごと開いて、ゆっくり読めます。割り当てを変えない限り、右スティックの押しこみです。</string>
     <string name="controls_command_home">コントローラーのHOME</string>
     <string name="controls_command_home_help">Tandemの中でのコントローラーのHOME（ガイド）ボタン：押すとHome、長押しは「HOMEボタン長押し」の設定どおりに動きます。</string>
 

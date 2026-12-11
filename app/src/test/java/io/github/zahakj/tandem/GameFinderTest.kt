@@ -274,7 +274,8 @@ class GameFinderTest {
         assertEquals("Splatoon Raiders", raiders.stem)
         assertEquals("switch/Splatoon Raiders", raiders.key)
         assertNull(raiders.group)
-        assertEquals("Party", games.single { it.file.name == "Loose Dump" }.group)
+        // A folder left with one game is that game, so "Party" isn't shown as a folder.
+        assertNull(games.single { it.file.name == "Loose Dump" }.group)
         // Nothing inside the folder is a game or a folder of games.
         assertTrue(games.none { it.group == "Splatoon Raiders" || it.group == "base" || it.group == "updates" })
         assertFalse(games.single { it.file.name == "B.nsp" }.unpacked)
@@ -314,6 +315,56 @@ class GameFinderTest {
         assertFalse(comet.unpacked)
     }
 
+    @Test fun updatesAndAddOnsAreNoGames() {
+        for (name in listOf(
+            "Moss Valley [0100AAAA00000800][v1310720][UPD1.41][US].nsp", "Moss Valley [DLC Extra Pack] [0100AAAA00001001][v0].nsp",
+            "Lantern Road [UPD] [v1.4.1].nsp", "Tide.Pool.0100BBBB11110800.v917504[UPD].US.nsp",
+            "Tide Pool [0100BBBB11110800][v1048576][US].nsp", "Sky Relay [0400AA0011221000][v0].nsp",
+        )) assertTrue(name, NupFiles.isAddOn(name))
+        for (name in listOf(
+            "Moss Valley [0100AAAA00000000][v0][US].nsp", "Tide Pool [0100BBBB11110000][v0].nsp",
+            "Lantern Road [0100FFFF55550000][v0].nsp", "Puddle Patrol Deluxe Edition.xci",
+            "Sky Relay [0400AA0011220000].nsp", "Update Now.nsp",
+        )) assertFalse(name, NupFiles.isAddOn(name))
+    }
+
+    @Test fun aSwitchGamesFolderIsTheGameNotAFolder() {
+        // One folder per game, as dump tools and Switch Library Manager leave them: the game, its update and its add-on.
+        file("ROMs/switch/Moss Valley/Moss Valley [0100AAAA00000000][v0][US].nsp")
+        file("ROMs/switch/Moss Valley/Moss Valley [0100AAAA00000800][v1310720][UPD1.41][US].nsp")
+        file("ROMs/switch/Moss Valley/Moss Valley [DLC Extra Pack] [0100AAAA00001001][v0].nsp")
+        file("ROMs/switch/Puddle Patrol/Puddle Patrol Deluxe.xci")
+        // Only add-ons in a folder of their own: no game, so no folder either.
+        file("ROMs/switch/Comet Racers/dlcs/Comet Racers [Pack 1][0100CCCC22227001][v0].nsp")
+        file("ROMs/switch/Comet Racers/dlcs/Comet Racers [Pack 2][0100CCCC22227002][v0].nsp")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch")
+        assertEquals(
+            listOf("switch/Moss Valley/Moss Valley [0100AAAA00000000][v0][US].nsp", "switch/Puddle Patrol/Puddle Patrol Deluxe.xci"),
+            games.map { it.file.relativeTo(File(tmp.root, "ROMs")).path }.sorted(),
+        )
+        assertTrue(games.all { it.group == null })
+        assertEquals("Moss Valley", games.first { it.fileTitle.startsWith("Moss") }.fileTitle)
+    }
+
+    @Test fun aSwitchFolderOfSeveralGamesStaysAFolder() {
+        file("ROMs/switch/Party/A [0100AAAA00000000][v0].nsp"); file("ROMs/switch/Party/A [0100AAAA00000800][v1].nsp")
+        file("ROMs/switch/Party/B [0100BBBB00000000][v0].nsp")
+        file("ROMs/switch/Solo/C [0100CCCC00000000][v0].nsp"); file("ROMs/switch/Solo/Updates/C [0100CCCC00000800][v1].nsp")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch").associateBy { it.stem }
+        assertEquals("Party", games.getValue("A [0100AAAA00000000][v0]").group)
+        assertEquals("Party", games.getValue("B [0100BBBB00000000][v0]").group)
+        assertNull(games.getValue("C [0100CCCC00000000][v0]").group)
+        assertEquals(3, games.size)
+    }
+
+    @Test fun otherSystemsKeepTheirFoldersAndFiles() {
+        file("ROMs/n3ds/Puddle Patrol 3D/Puddle Patrol 3D.3ds")
+        file("ROMs/n3ds/Puddle Patrol 3D/Puddle Patrol 3D [UPD].3ds")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("n3ds")
+        assertEquals(2, games.size)
+        assertTrue(games.all { it.group == "Puddle Patrol 3D" })
+    }
+
     @Test fun aPeanutsPackageIsFoundInAMixedFolder() {
         file("Mixed/Comet Racers/Comet Racers.nup"); file("Mixed/Comet Racers/04001234ABCD0000-work/a.nso")
         val g = finder.find(File(tmp.root, "Mixed"), File(tmp.root, "Mixed"), main = false).games.getValue("switch").single()
@@ -335,6 +386,47 @@ class GameFinderTest {
         assertEquals("0100FFFF55550000", games.getValue("LANTERN ROAD").titleId)
         assertTrue(NupFiles.switch2(games.getValue("Sky Relay").titleId))
         assertFalse(NupFiles.switch2(games.getValue("LANTERN ROAD").titleId))
+    }
+
+    // --- Switch and Switch 2 ----------------------------------------------------------------------------------------
+
+    private fun relative(games: List<Game>?) = games.orEmpty().map { it.file.relativeTo(File(tmp.root, "ROMs")).path }.sorted()
+
+    @Test fun aSwitch2FolderIsItsOwnSystem() {
+        // Banana Native's layout: packages beside their <title ID>-work folders, which are no games.
+        file("ROMs/switch2/Sky Relay.nup"); file("ROMs/switch2/0400AA0011220000-work/ondevice/job.json")
+        file("ROMs/switch2/Party/Comet Rally.nup")
+        file("ROMs/switch2/Dumps/Kite Raiders/base/exefs/main")
+        file("ROMs/switch/B.nsp")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games
+        assertEquals(listOf("switch2/Dumps/Kite Raiders", "switch2/Party/Comet Rally.nup", "switch2/Sky Relay.nup"), relative(games["switch2"]))
+        assertEquals(listOf("switch/B.nsp"), relative(games["switch"]))
+        val star = games.getValue("switch2").single { it.stem == "Sky Relay" }
+        assertEquals("switch2/Sky Relay.nup", star.key)
+        assertEquals("Sky Relay", star.fileTitle)
+        assertTrue(star.nup)
+        assertTrue(games.getValue("switch2").single { it.stem == "Kite Raiders" }.unpacked)
+    }
+
+    @Test fun aSwitch2FolderIsPickedDirectly() {
+        file("Games/switch2/Sky Relay.nup")
+        val root = File(tmp.root, "Games/switch2")
+        val games = finder.find(root, root, main = false).games
+        assertEquals(listOf("Sky Relay.nup"), games.getValue("switch2").map { it.file.name })
+        assertNull(games["switch"])
+    }
+
+    @Test fun theFolderDecidesBetweenSwitchAndSwitch2() {
+        // As with every system that shares kinds of file (.iso, .chd), the folder says which system a game is.
+        file("ROMs/switch/Comet Racers/Comet Racers.nup"); file("ROMs/switch/Comet Racers/04001234ABCD0000-work/x")
+        file("ROMs/switch2/Moss Valley/Moss Valley.nup"); file("ROMs/switch2/Moss Valley/0100AAAA00000000-work/x")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games
+        assertEquals(listOf("switch/Comet Racers/Comet Racers.nup"), relative(games["switch"]))
+        assertEquals(listOf("switch2/Moss Valley/Moss Valley.nup"), relative(games["switch2"]))
+    }
+
+    @Test fun looseSwitchFilesStayTheSwitchsWithSwitch2Known() {
+        for (e in listOf("nsp", "xci")) assertEquals(e, "switch", SystemNames.looseExtensions(platforms.filter { it.source == null })[e]?.id)
     }
 
     @Test fun aPackageIsTheTwinOfADumpInAnotherRoot() {

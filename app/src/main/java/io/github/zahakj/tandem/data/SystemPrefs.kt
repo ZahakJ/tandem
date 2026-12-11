@@ -32,6 +32,8 @@ data class SystemsData(
     val launchAnimation: Boolean = true,
     /** Clips from the companion take your voice from the microphone too (GameClip.kt). */
     val clipVoice: Boolean = true,
+    /** A small notice on the bottom screen when a screenshot or clip is saved (CaptureNotice.kt). Failures always show. */
+    val captureNotice: Boolean = true,
     /** Turn auto-rotate back off whenever Tandem comes up: the Thor's firmware keeps switching it on. */
     val keepRotationOff: Boolean = true,
     /** Apps the user added to Android Games, and detected games they took out. */

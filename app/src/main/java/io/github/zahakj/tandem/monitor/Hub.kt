@@ -3,13 +3,11 @@ package io.github.zahakj.tandem.monitor
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.os.SystemClock
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.Lang
-import io.github.zahakj.tandem.MemoryProbe
 import io.github.zahakj.tandem.PerformancePlan
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -22,8 +20,9 @@ import java.util.concurrent.Executors
  *
  * Home is the monitor: the game (or the handheld), its frame rate and numbers, and a row of chips for the refresh rate, the
  * performance mode and the fan. Everything else AYN's own panel has is one step away: Controls (the switches, both
- * screens' brightness and volume), and the bar under it: the screens, back to Tandem, close the game. The parity, item by
- * item, is in docs/guide/monitor.md.
+ * screens' brightness and volume), and the bar under it: in the companion, Companion (back to it), the screens and
+ * Controls; on its own, Controls and the screens. No ✕ and no Close game: B and the middle button leave, and closing
+ * the game is the companion's (its header). The parity, item by item, is in docs/guide/monitor.md.
  *
  * Switches change on [worker], one at a time, and the panel reads the device again after each. Nothing runs while the
  * panel is shut, and nothing polls while it is open (the numbers come from the monitor's own sampler).
@@ -57,10 +56,9 @@ sealed interface HubItem {
     data class Screens(val mode: Int) : HubItem
     data object Clean : HubItem
     data class Quick(val quick: HubQuick) : HubItem
-    /** The bar's buttons: the screens (one press steps both, bottom only, top only), Tandem, and close the game. */
+    /** The bar's buttons: back to the companion (in it), and the screens (one press steps both, bottom only, top only). */
+    data object ToCompanion : HubItem
     data object CycleScreens : HubItem
-    data object ToTandem : HubItem
-    data object CloseGame : HubItem
 }
 
 /** What the panel asks of the window that holds it (MonitorService). */
@@ -68,6 +66,12 @@ interface HubHost {
     fun close()
     /** Gives the controller back to the game and keeps the panel up, watching. */
     fun watch()
+
+    /** The panel is the companion's Monitor view (Tandem's process), not Tandem Monitor's own window. */
+    val inCompanion: Boolean get() = false
+
+    /** Back to the companion (its Companion button); only asked [inCompanion]. */
+    fun companion() = close()
 }
 
 class Hub(ctx: Context, private val host: HubHost) {
@@ -81,16 +85,12 @@ class Hub(ctx: Context, private val host: HubHost) {
         private set
     var device by mutableStateOf(DeviceState())
         private set
-    /** The game in front (its package and name), for Close game; null out of a game. */
+    /** The game in front (its package and name); null out of a game. */
     var game by mutableStateOf<Pair<String, String>?>(null)
     /** A short line: what a switch just did. Cleared by the panel after a few seconds. */
     var note by mutableStateOf<String?>(null)
     /** The panel has the controller (opened by the middle button): the highlight shows. */
     var controller by mutableStateOf(false)
-    /** An app whose Y was pressed once: a second Y closes it. */
-    var closing by mutableStateOf<String?>(null)
-        private set
-    private var closingAt = 0L
 
     // ---- what each section holds ----
 
@@ -99,7 +99,8 @@ class Hub(ctx: Context, private val host: HubHost) {
 
     /** The bar under the monitor. */
     fun bar(d: DeviceState = device): List<HubItem> =
-        listOfNotNull(HubItem.Open(HubSection.Controls), HubItem.CycleScreens.takeIf { d.screens != null }, HubItem.ToTandem, HubItem.CloseGame.takeIf { game != null })
+        if (host.inCompanion) listOfNotNull(HubItem.ToCompanion, HubItem.CycleScreens.takeIf { d.screens != null }, HubItem.Open(HubSection.Controls))
+        else listOfNotNull(HubItem.Open(HubSection.Controls), HubItem.CycleScreens.takeIf { d.screens != null })
 
     /** Controls' rows: the switches that aren't round toggles. */
     fun settings(d: DeviceState = device): List<HubSetting> =
@@ -150,7 +151,6 @@ class Hub(ctx: Context, private val host: HubHost) {
     /** The panel opens: [withController] from the middle button, else by touch (Details, watching). */
     fun opened(withController: Boolean) {
         controller = withController
-        closing = null
         note = null
         section = HubSection.Home
         spot = Spot(0, 0)
@@ -165,7 +165,6 @@ class Hub(ctx: Context, private val host: HubHost) {
     fun open(s: HubSection) {
         val from = section
         section = s
-        closing = null
         spot = if (from.parent == s) {
             // Back: on the button that opened the section.
             val rows = rows()
@@ -208,6 +207,9 @@ class Hub(ctx: Context, private val host: HubHost) {
         locate(i)?.let { spot = it }
         set(i, value)
     }
+
+    /** Puts the highlight on [i] (opening Controls on the level that was asked for). */
+    fun focus(i: HubItem) { locate(i)?.let { spot = it } }
 
     private fun locate(i: HubItem): Spot? {
         rows().forEachIndexed { r, row -> row.indexOf(i).takeIf { it >= 0 }?.let { return Spot(r, it) } }
@@ -287,8 +289,7 @@ class Hub(ctx: Context, private val host: HubHost) {
                 // Top only: the bottom screen goes dark under its cover, the panel with it.
                 if (to == 1) host.close()
             }
-            HubItem.ToTandem -> { app.sendBroadcast(android.content.Intent(MonitorService.ACTION_TO_TANDEM).setPackage(app.packageName)); host.close() }
-            HubItem.CloseGame -> closeGame()
+            HubItem.ToCompanion -> host.companion()
             HubItem.Clean -> clean()
             is HubItem.Quick -> settingOf(i.quick)?.let { s -> set(HubItem.Setting(s), if (value(HubItem.Setting(s)) == 1) 0 else 1) } ?: clean()
         }
@@ -346,21 +347,6 @@ class Hub(ctx: Context, private val host: HubHost) {
             }
             main.post { note = said }
         }
-    }
-
-    /** Close game: the first press asks, a second within a few seconds closes it (Android's Force stop). */
-    private fun closeGame() {
-        val (pkg, label) = game ?: return
-        val now = SystemClock.uptimeMillis()
-        if (closing != pkg || now - closingAt > 4_000) {
-            closing = pkg
-            closingAt = now
-            note = Tx.s(R.string.monitor_hub_close_game_again, label)
-            return
-        }
-        closing = null
-        if (!device.canWrite) { note = Tx.s(R.string.play_perf_needs_shizuku_toast); return }
-        worker.execute { if (MemoryProbe.close(pkg)) main.post { host.close() } }
     }
 
     // ---- words ----

@@ -33,7 +33,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +91,16 @@ object CompanionNotes {
 
     fun hide() { open = false; typing = null }
 
+    /** B (or Back): one level up. Typing → the note, a sketch → done, a note → the list, the list → the companion. */
+    fun back() {
+        when {
+            typing != null -> typing = null
+            SketchPad.session?.owner == OWNER -> SketchPad.done()
+            note != null -> note = null
+            else -> hide()
+        }
+    }
+
     /** The companion now shows [key]'s game: the panel stays open only for the game it was opened for. */
     fun follow(key: String) { if (forKey != key) hide() }
 
@@ -110,14 +125,7 @@ fun CompanionNotesPanel(info: CompanionInfo, activity: CompanionActivity) {
     }
     // While typing this window has the controller, and B arrives as Back: one step back here, never closing the
     // companion.
-    androidx.activity.compose.BackHandler {
-        when {
-            typing != null -> CompanionNotes.typing = null
-            sketch != null -> SketchPad.done()
-            note != null -> CompanionNotes.note = null
-            else -> CompanionNotes.hide()
-        }
-    }
+    androidx.activity.compose.BackHandler { CompanionNotes.back() }
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when {
             typing != null -> TypingPage(typing)
@@ -133,7 +141,8 @@ private const val OWNER = "companion"
 @Composable
 private fun Header(title: String, back: String, onBack: () -> Unit, onTitle: (() -> Unit)? = null, right: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        PanelChip("‹ $back", Palette.Lavender, onTap = onBack)
+        val chevron = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "›" else "‹"
+        PanelChip("$chevron ${back.removePrefix("‹").trim()}", Palette.Lavender, onTap = onBack)
         Text(
             title, Modifier.weight(1f).then(if (onTitle != null) Modifier.clickable(onClick = onTitle) else Modifier),
             style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -143,9 +152,9 @@ private fun Header(title: String, back: String, onBack: () -> Unit, onTitle: (()
 }
 
 @Composable
-private fun PanelChip(text: String, color: Color, strong: Boolean = false, onTap: () -> Unit) {
+private fun PanelChip(text: String, color: Color, strong: Boolean = false, focus: androidx.compose.ui.focus.FocusRequester? = null, onTap: () -> Unit) {
     Box(
-        Modifier.height(40.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = if (strong) 0.32f else 0.18f)).clickable(onClick = onTap)
+        Modifier.height(40.dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier).padFocus(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).background(color.copy(alpha = if (strong) 0.32f else 0.18f)).clickable(onClick = onTap)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, style = MaterialTheme.typography.labelLarge, color = if (strong) Palette.Text else color, maxLines = 1) }
@@ -154,10 +163,10 @@ private fun PanelChip(text: String, color: Color, strong: Boolean = false, onTap
 /** The buttons along the bottom: what can be added. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AddRow(vararg buttons: Pair<String, () -> Unit>) {
+private fun AddRow(vararg buttons: Pair<String, () -> Unit>, first: androidx.compose.ui.focus.FocusRequester? = null) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val colors = listOf(Palette.Mint, Palette.Sky, Palette.Butter, Palette.Lavender, Palette.Peach)
-        buttons.forEachIndexed { i, (label, act) -> PanelChip(label, colors[i % colors.size], onTap = act) }
+        buttons.forEachIndexed { i, (label, act) -> PanelChip(label, colors[i % colors.size], focus = first.takeIf { i == 0 }, onTap = act) }
     }
 }
 
@@ -168,8 +177,20 @@ private fun ColumnScope.ListPage(info: CompanionInfo, book: Notebook?, activity:
     val notes by produceState<List<NoteEntry>?>(null, book, NoteStore.version) {
         value = book?.let { b -> withContext(Dispatchers.IO) { NoteFiles.notes(b) } }
     }
-    Header(Tx.s(R.string.apps_cnotes_title, info.title), Tx.s(R.string.apps_cnotes_back_game), { CompanionNotes.hide() })
+    Header(Tx.s(R.string.apps_cnotes_title, info.title), Tx.s(R.string.screens_back_companion), { CompanionNotes.hide() })
     val list = notes
+    // With the controller, the highlight starts somewhere: the first note, or "+ Note" when there are none yet.
+    val firstNote = remember { androidx.compose.ui.focus.FocusRequester() }
+    val addNote = remember { androidx.compose.ui.focus.FocusRequester() }
+    val view = androidx.compose.ui.platform.LocalView.current
+    LaunchedEffect(list == null, list?.isEmpty()) {
+        if (list == null || !activity.panel.keys) return@LaunchedEffect
+        kotlinx.coroutines.delay(60)
+        // Out of touch mode first: in it, nothing but a text field can hold the focus.
+        if (view.isInTouchMode) runCatching { view.requestFocusFromTouch() }
+        kotlinx.coroutines.delay(30)
+        runCatching { (if (list.isEmpty()) addNote else firstNote).requestFocus() }
+    }
     Box(Modifier.fillMaxWidth().weight(1f)) {
         if (list != null && list.isEmpty()) {
             Text(
@@ -181,7 +202,7 @@ private fun ColumnScope.ListPage(info: CompanionInfo, book: Notebook?, activity:
             LazyColumn(Modifier.fillMaxSize().fadingEdges(state), state = state, contentPadding = PaddingValues(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(list, key = { it.file.path }) { e ->
                     Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Palette.Card).clickable { CompanionNotes.note = OpenNote(e.file) }
+                        Modifier.fillMaxWidth().then(if (e === list.first()) Modifier.focusRequester(firstNote) else Modifier).padFocus(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(Palette.Card).clickable { CompanionNotes.note = OpenNote(e.file) }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                     ) {
                         Text(e.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -197,10 +218,27 @@ private fun ColumnScope.ListPage(info: CompanionInfo, book: Notebook?, activity:
         plusLabel(NotesUi.Kind.Note.label) to { make(NotesUi.Kind.Note) }, plusLabel(NotesUi.Kind.Checklist.label) to { make(NotesUi.Kind.Checklist) },
         plusLabel(NotesUi.Kind.Glossary.label) to { make(NotesUi.Kind.Glossary) },
         plusLabel(NotesUi.Kind.Sketch.label) to { make(NotesUi.Kind.Sketch) }, plusLabel(Tx.s(R.string.apps_cnotes_screenshot)) to { shotNote(b, activity, say) },
+        first = addNote,
     )
 }
 
 private fun newNote(book: Notebook, kind: NotesUi.Kind, say: (String) -> Unit) {
+    // A note or a checklist is written first and made only on Done: Cancel leaves nothing behind.
+    when (kind) {
+        NotesUi.Kind.Note -> {
+            CompanionNotes.type(Tx.s(R.string.apps_note_write), multiLine = true) { t ->
+                if (t.isNotBlank()) makeWith(book, kind, listOf(Block.Text(t.trimEnd())), say)
+            }
+            return
+        }
+        NotesUi.Kind.Checklist -> {
+            CompanionNotes.type(Tx.s(R.string.apps_note_new_item)) { t ->
+                if (t.isNotBlank()) makeWith(book, kind, listOf(Block.Task(t.trim(), false)), say) { typeTasks(it) }
+            }
+            return
+        }
+        else -> Unit
+    }
     val text = NotesUi.newText(kind)
     NoteStore.later({ NoteStore.create(book, NotesUi.newName(kind.label), text) }) { file ->
         file ?: run { say(Tx.s(R.string.apps_notes_make_failed)); return@later }
@@ -214,6 +252,17 @@ private fun newNote(book: Notebook, kind: NotesUi.Kind, say: (String) -> Unit) {
                 note.edit { it + Block.Picture(relPath(file, png), "") }
             }
         }
+    }
+}
+
+/** Makes a note of [kind] holding [blocks] (typed before it existed), opens it, then [then]. */
+private fun makeWith(book: Notebook, kind: NotesUi.Kind, blocks: List<Block>, say: (String) -> Unit, then: (OpenNote) -> Unit = {}) {
+    val text = NoteDoc.write(blocks)
+    NoteStore.later({ NoteStore.create(book, NotesUi.newName(kind.label), text) }) { file ->
+        file ?: run { say(Tx.s(R.string.apps_notes_make_failed)); return@later }
+        val note = OpenNote(file, blocks)
+        CompanionNotes.note = note
+        then(note)
     }
 }
 
@@ -270,7 +319,7 @@ private fun ColumnScope.NotePage(note: OpenNote, activity: CompanionActivity, sa
         }
         itemsIndexed(blocks.orEmpty(), key = { i, _ -> i }) { i, b ->
             Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (picked == i) Palette.CardHigh else Palette.Card)
+                Modifier.fillMaxWidth().padFocus(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).background(if (picked == i) Palette.CardHigh else Palette.Card)
                     .then(if (b is Block.Table) Modifier else Modifier.combinedClickable(onLongClick = { picked = if (picked == i) -1 else i }) { tapBlock(note, i, say) })
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -411,7 +460,7 @@ private fun ColumnScope.TypingPage(t: CompanionNotes.Typing) {
     val done = { CompanionNotes.typing = null; t.onDone(text.value.text) }
     Header(t.title, Tx.s(R.string.apps_note_cancel), { CompanionNotes.typing = null }) { PanelChip(Tx.s(R.string.apps_note_done), Palette.Mint, strong = true, onTap = done) }
     Column(Modifier.fillMaxWidth().weight(1f).imePadding()) {
-        NoteTextField(text, t.multiLine, Modifier.fillMaxWidth().then(if (t.multiLine) Modifier.weight(1f) else Modifier), onDone = done)
+        InlineTextField(text, t.multiLine, Modifier.fillMaxWidth().then(if (t.multiLine) Modifier.weight(1f) else Modifier), onDone = done)
     }
 }
 
@@ -420,4 +469,57 @@ private fun ColumnScope.SketchPage(s: SketchSession) {
     Header(s.title, Tx.s(R.string.apps_cnotes_discard), { SketchPad.discard() }) { PanelChip(Tx.s(R.string.apps_note_done), Palette.Mint, strong = true) { SketchPad.done() } }
     SketchTools(s.state, Modifier.fillMaxWidth())
     SketchCanvas(s.state, Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)))
+}
+
+/**
+ * A page's own D-pad focus, shown: the companion's highlight (a soft fill and the accent's thin ring) on whatever has the
+ * focus inside. Put it before the clickable it rings.
+ */
+internal fun Modifier.padFocus(shape: androidx.compose.ui.graphics.Shape): Modifier = composed {
+    var on by remember { mutableStateOf(false) }
+    onFocusChanged { on = it.hasFocus }.companionLit(on, shape)
+}
+
+/**
+ * The text being typed, in Android's own field so the keyboard stays a keyboard under it (no full-screen editor on the
+ * bottom screen's landscape: no extract UI, no full screen), with Done on the keyboard for a single line.
+ */
+@Composable
+private fun InlineTextField(state: androidx.compose.runtime.MutableState<TextFieldValue>, multiLine: Boolean, modifier: Modifier, onDone: () -> Unit) {
+    val textColor = Palette.Text.toArgb()
+    val cursor = Palette.Mint.toArgb()
+    Box(modifier.clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep).padding(12.dp)) {
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { c ->
+                android.widget.EditText(c).apply {
+                    background = null
+                    setPadding(0, 0, 0, 0)
+                    setTextColor(textColor)
+                    setHintTextColor(textColor)
+                    textSize = 16f
+                    gravity = android.view.Gravity.TOP or android.view.Gravity.START
+                    imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI or android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN or
+                        (if (multiLine) android.view.inputmethod.EditorInfo.IME_ACTION_NONE else android.view.inputmethod.EditorInfo.IME_ACTION_DONE)
+                    inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or
+                        (if (multiLine) android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0)
+                    if (!multiLine) isSingleLine = true
+                    if (android.os.Build.VERSION.SDK_INT >= 29) textCursorDrawable?.setTint(cursor)
+                    setText(state.value.text)
+                    setSelection(state.value.text.length)
+                    addTextChangedListener(object : android.text.TextWatcher {
+                        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, d: Int) = Unit
+                        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, d: Int) = Unit
+                        override fun afterTextChanged(s: android.text.Editable?) { state.value = TextFieldValue(s?.toString().orEmpty()) }
+                    })
+                    setOnEditorActionListener { _, action, _ -> if (action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { onDone(); true } else false }
+                    // The keyboard as soon as the field is up (the window takes the focus for it).
+                    post {
+                        requestFocus()
+                        c.getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showSoftInput(this, 0)
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }

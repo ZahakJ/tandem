@@ -21,7 +21,7 @@
     <string name="monitor_fg_graph">屏幕显示的帧，含补帧</string>
 
     <string name="monitor_verdict">结论</string>
-    <string name="monitor_v_no_access">Shizuku 没开，没有帧可测</string>
+    <string name="monitor_v_no_access">这个应用没有帧数据：请启动 Shizuku，或允许 Tandem 使用 root</string>
     <string name="monitor_v_waiting">正在测帧…</string>
     <string name="monitor_v_paused">没有新帧：暂停了，或是静止画面</string>
     <string name="monitor_v_thermal">过热降频</string>
@@ -67,8 +67,11 @@
     <string name="monitor_pressure">等内存 %1$d%%</string>
 
     <string name="monitor_timing">正在测：%1$s</string>
-    <string name="monitor_no_shizuku">帧、GPU 和 CPU 需要 Shizuku。温度、功耗和内存不用它也能显示。</string>
-    <string name="monitor_cost">监控自身开销：Tandem %1$s%%，Shell %2$s%%（单核）</string>
+    <string name="monitor_no_shizuku">帧、GPU 和 CPU 需要 Shizuku 或 root。温度、功耗和内存不用它们也能显示。</string>
+    <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
+    <string name="monitor_no_shell_game">帧数据来自游戏本身。GPU 和 CPU 负载需要 Shizuku 或 root。</string>
+    <string name="monitor_cost">监控自身开销：采样 %1$s%%，含绘制的监控 %2$s%%，Shell %3$s%%（单核）</string>
+    <string name="monitor_cost_in_app">监控自身开销：采样 %1$s%%，含本界面的 Tandem %2$s%%，Shell %3$s%%（单核）</string>
     <string name="monitor_last_press">中间键上一次按下：%1$s</string>
     <string name="monitor_mini">迷你</string>
     <string name="monitor_close">关闭</string>
@@ -82,7 +85,7 @@
     <string name="monitor_last_crash">监控上次崩溃：%1$s，%2$s</string>
     <string name="monitor_no_crash">监控从没崩溃过</string>
     <string name="monitor_explain_display">每秒有多少帧真正送到了屏幕，读自 Android 自己的显示记录，任何应用都没法数错。</string>
-    <string name="monitor_explain_game">游戏新画了多少帧。只有游戏自己知道（Peanuts+ 会告诉 Tandem）：同一帧显示两次，这里只算一次。</string>
+    <string name="monitor_explain_game">游戏新画了多少帧。只有游戏自己知道（模拟器会告诉 Tandem）：同一帧显示两次，这里只算一次。</string>
     <string name="monitor_explain_pacing">帧的均匀和帧的多少一样重要。抖动表示帧时间的起伏；桃色的柱子是停留刷新次数和其他帧不一样的帧。</string>
     <string name="monitor_explain_verdict">根据实测，是什么拖慢了游戏：先看温度，再看内存、GPU 和 CPU，最后看节奏是否均匀。</string>
 
@@ -93,7 +96,7 @@
     <string name="monitor_middle_ayn">AYN 的面板</string>
     <string name="monitor_middle_split">短按：Tandem，长按：AYN</string>
     <string name="monitor_size">游戏时显示帧率</string>
-    <string name="monitor_size_help">玩游戏时，在下屏电量旁（或游戏标签旁）显示帧率。点一下打开完整监控。</string>
+    <string name="monitor_size_help">玩游戏时，在下屏的游戏时长旁显示帧率标签。点一下打开完整监控。</string>
     <string name="monitor_show_graph">帧时间图</string>
     <string name="monitor_show_gpu">GPU 卡片</string>
     <string name="monitor_show_cpu">CPU 卡片</string>
@@ -130,6 +133,7 @@
     <string name="monitor_hub_run">本次游玩</string>
     <string name="monitor_hub_storage">可用空间</string>
     <string name="monitor_hub_uptime">已开机</string>
+    <string name="monitor_hub_days_hours">%1$d天%2$d小时</string>
     <string name="monitor_hub_no_game">开始游戏，帧数据就会显示在这里</string>
     <string name="monitor_hub_top">上屏</string>
     <string name="monitor_hub_bottom">下屏</string>
@@ -186,6 +190,9 @@
     <string name="monitor_gesture_double">双击</string>
     <string name="monitor_gesture_hold">长按</string>
     <string name="monitor_access_help">游戏运行时，只有无障碍服务能看到按键。Tandem 的服务（Android“无障碍”设置里的“Tandem: Controller Home button”，按 A 打开）只看按键，从不看屏幕，也不看你输入的内容。它只拦下你那个按键打开监控的那一下，其他按键一律放行。不打开它，你的按键就没法打开监控。</string>
+    <string name="monitor_overlay">显示在其他应用上层</string>
+    <string name="monitor_overlay_off">不能显示在其他应用上层 · 去允许</string>
+    <string name="monitor_overlay_help">你的按键会在游戏上层打开游戏助手或监控，所以 Tandem 需要 Android 的“显示在其他应用上层”权限。按 A 打开该页面，在那里开启 Tandem。也可以用 Shizuku 授权。</string>
     <string name="monitor_preset_value">双击左下键</string>
     <string name="monitor_preset_help">Retroid 双击左下角的按键会打开它自带的悬浮窗。Tandem 监控也用同样的按法吧：单按一下照旧是原来的作用。</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
@@ -193,4 +200,7 @@
     <string name="monitor_pick_detail">接下来按下的键会用来打开 Tandem 监控。选一个游戏用不到的键；或者之后改成“双击”或“长按”，这样平时按它仍会传给游戏。</string>
     <string name="monitor_pick_cancel">取消</string>
     <string name="monitor_pick_done">现在按 %1$s 就能打开监控</string>
+    <string name="monitor_opens_middle">中间键打开</string>
+    <string name="monitor_opens_key">你的按键打开</string>
+    <string name="monitor_opens_help">游戏中按下它，下屏会升起游戏助手：Pip、工具和你的应用，监控就在里面一步之遥。选“监控”则直接打开监控。不在游戏中时，总是打开监控。</string>
 </resources>

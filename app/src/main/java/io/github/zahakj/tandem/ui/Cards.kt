@@ -108,12 +108,16 @@ fun GameCard(
     showTitle: Boolean = Store.settings.showTitles,
     /** Every cover fills the card, however small its picture (CoverRule.choose's maxFill): cards of one size in a row. */
     fill: Boolean = false,
+    /** Instead of Y on a long press (a running game's card, whose Y closes it). */
+    onLongPress: (() -> Unit)? = null,
+    /** Drawn over the art, inside the card (it grows with it): a running game's badge. */
+    badge: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
 ) {
     Column(modifier) {
         FocusCard(
             Modifier.fillMaxWidth().weight(1f), shape = Grid.gameShape,
-            glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onClick = onClick,
-        ) { GameArt(game, fill = fill) }
+            glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onLongPress = onLongPress, onClick = onClick,
+        ) { GameArt(game, fill = fill); badge?.invoke(this) }
         if (showTitle) {
             Text(
                 game.title, Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium,

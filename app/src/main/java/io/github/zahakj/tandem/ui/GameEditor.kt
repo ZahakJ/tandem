@@ -313,7 +313,8 @@ private fun ArtChooserPanel() {
                     }
                 }
                 if (locked) item(key = "auto:${kind.name}") {
-                    ActionTile("↺", Tx.s(R.string.library_art_automatic), kind, Palette.Lavender, Modifier) {
+                    // Tandem chooses again (Pip's mark, as wherever Tandem picks for you).
+                    ActionTile("", Tx.s(R.string.library_art_automatic), kind, Palette.Mint, Modifier, glyph = Glyph.Pip) {
                         Scraper.resetArt(g, kind)
                         Toasts.show(Tx.s(R.string.library_art_automatic_again, kind.label))
                     }
@@ -357,13 +358,13 @@ private fun ArtChooserPanel() {
 }
 
 @Composable
-private fun ActionTile(symbol: String, label: String, kind: MediaKind, color: androidx.compose.ui.graphics.Color, modifier: Modifier, onClick: () -> Unit) {
+private fun ActionTile(symbol: String, label: String, kind: MediaKind, color: androidx.compose.ui.graphics.Color, modifier: Modifier, glyph: Glyph? = null, onClick: () -> Unit) {
     FocusCard(modifier.aspectRatio(aspect(kind)), glow = color, shape = RoundedCornerShape(16.dp), onClick = onClick) {
         Column(
             Modifier.fillMaxSize().background(Brush.linearGradient(listOf(color.copy(alpha = 0.35f), Palette.CardHigh))).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
-            Text(symbol, style = MaterialTheme.typography.headlineSmall, color = color)
+            if (glyph != null) GlyphIcon(glyph, color, Modifier.size(28.dp)) else Text(symbol, style = MaterialTheme.typography.headlineSmall, color = color)
             Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, maxLines = 2)
         }
     }

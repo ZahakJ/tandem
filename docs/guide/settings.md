@@ -9,6 +9,7 @@ Every row in Tandem's Settings, page by page: what it does in plain words, and w
 - <kbd>X</kbd> (or the **Search** tile) searches every row on every page by its name or by what it does ("nintendo", "bigger", "quiet"); <kbd>A</kbd> on a result takes you to it.
 - A row with **›** that names a group of settings (**Wallpaper ›**, **Dock & widgets ›**, **Accounts ›**) opens a short page of its own; <kbd>B</kbd> goes back to the page it came from.
 - <kbd>L1</kbd> / <kbd>R1</kbd> flip pages, <kbd>B</kbd> goes back to the tiles, <kbd>Start</kbd> closes Settings.
+- <kbd>Y</kbd> (**Learn more**) opens the highlighted row in the [Handbook](handbook.md), this guide on the handheld: its line on this page, lit.
 
 Every row has a small glyph of its own, so you can find a setting again by its picture. Each row's help shows beside it and on the other screen. See [Controls › Settings](controls.md#settings) for every button.
 
@@ -21,7 +22,7 @@ Every row has a small glyph of its own, so you can find a setting again by its p
 ![The Accent colour cards: Theme (ticked, in use), Mint, Peach, Lavender, Sky, Butter, Sakura, Coral, Hot pink, Grape, Ocean and Teal, each a little switch and bar in that colour.](../../site/assets/screenshots/guide/settings-picker.webp "A choice with many options opens as cards")
 
 > [!NOTE]
-> A default of "the theme's" means the row follows the theme you wear until you pick something of your own. Some rows only show with the home layout they belong to (the icon grid's rows only with the icon grid, Orbit's only with Orbit, and so on), and a few only when they can do something (Discord in every Tandem release but only in a build from source that has Discord's SDK, the Theme pack group only when your theme pack brings music or sounds).
+> A default of "the theme's" means the row follows the theme you wear until you pick something of your own. Some rows only show with the home layout they belong to (the icon grid's rows only with the icon grid, Orbit's only with Orbit, and so on), and a few only when they can do something (Discord in Tandem's releases, and in a build from source only with Discord's SDK; the Theme pack group only when your theme pack brings music or sounds).
 
 ## Look & feel
 
@@ -35,6 +36,8 @@ Colours, wallpaper, icons, motion, the language and the calendar: how Tandem loo
 | Wallpaper, icons & motion | Wallpaper › | | Opens **Wallpaper** (below). |
 | Wallpaper, icons & motion | System icons › | | Opens **System icons** (below). |
 | Wallpaper, icons & motion | Motion › | | Opens **Motion** (below). |
+| Share | Share my look | | Packs your whole look into one `.tandem` file: theme, colours, wallpaper, icons, layout and sounds, never your games or accounts. See [Sharing looks](themes.md#sharing-looks). |
+| Share | Get a look | | Someone else's look, from a file, a link or the community gallery. See [Sharing looks](themes.md#sharing-looks). |
 | Language | Language | System default | The language Tandem speaks: System default (Android's), English, العربية, 日本語, 简体中文 or Français, each named in itself. Both screens switch at once. In العربية every screen mirrors and reads from the right: Start slides in from the right, the side panel (R2) from the left, and Left on the D-pad moves towards the next option, cover or page (the way the arrow points on screen). Text not translated yet shows in English. On Android 13 and later it is the same setting as Android's own Settings › Apps › Tandem › Language. |
 | Language | Calendar | Gregorian | The calendar dates are shown in: Gregorian, Hijri (Umm al-Qura), Chinese (the lunar calendar), Gregorian + Hijri or Gregorian + Chinese. Each card shows today in it. Every date follows, on both screens at once: the clocks and the clock widget, the side panel (R2), the bottom screen, the screensaver, Stats, trophies, play sessions, the journal, backups, Steam's unlock dates. With two calendars the second date sits beside the Gregorian one, or on a smaller line under it where room is short (the clock widget, the side panel, the bottom screen); a trophy card and the cabinet's plaques have room for the main calendar only. "5 minutes ago" stays as it is. Dates are only shown this way: what Tandem saves, file names and exported play stats stay Gregorian. Search finds it as calendar, hijri, islamic, lunar or chinese. |
 | Start over | Reset look | | Back to Tandem's original look (Pastel Night): theme, layout, wallpapers, icons and motion. Your buttons, screens, sounds, music and library stay. Hold <kbd>A</kbd> to confirm; an automatic backup is made first. |
@@ -82,15 +85,15 @@ What the home screen is made of, and how games show inside a system. The page op
 | Home screen (icon grid) | Icon names | Highlighted | Names under the icons: Always, Highlighted (only the highlighted icon's), or Off. |
 | Home screen (icon grid) | Folders open | Over the grid | A folder opens as a panel over the grid, or as a Full page. |
 | Home screen (icon grid) | Recently played strip | On L2 | A bar of your last games along the top of the grid: shown with <kbd>L2</kbd> (On L2), Always, or Off. |
-| Home screen (icon grid) | Resume page | Opens first | A game still running gets a Resume page left of the grid. **Opens first**: coming back to Tandem while it runs brings you to that page; **On**: the page is there but Home goes to the grid; **Off**: no Resume page. |
+| Home screen (icon grid) | Resume page | Opens first | A game still running gets a Resume page left of the grid. **Opens first**: coming back to Tandem while it runs brings you to that page (on Console, to the game's card); **On**: the page is there but Home goes to the grid; **Off**: no Resume page. |
 | Home screen (icon grid) | Grid shape › | | Opens **Grid shape** (below). |
 | Home screen (Orbit) | Orbit holds | Systems, collections, apps | What rides the orbit: all three, Systems and collections, or Systems only. |
-| Home screen (Orbit) | Continue card | On | The game running now, else the last game you played, as a card beside the covers. |
+| Home screen (Orbit) | Continue card <!-- row: Continue ribbon --> | On | The game running now, else the last game you played, as a card beside the covers. |
 | Home screen (Spotlight) | Spotlight rail | Left | Which side the rail of covers runs down; the whole layout mirrors. |
 | Home screen (Spotlight) | Spotlight backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's colour). |
 | Home screen (Spotlight) | Spotlight motion | On | The art drifts and zooms in very slowly (never with Reduce motion). |
 | Home screen (Stage) | Stage holds | Systems, collections, apps | Which pages L1 / R1 flip through: all three, Systems and collections, or Systems only. Continue always comes first. |
-| Home screen (Stage) | Cover size | Medium | How big the covers along the bottom are: Small, Medium or Large. |
+| Home screen (Stage) | Cover size <!-- row: Stage cover size --> | Medium | How big the covers along the bottom are: Small, Medium or Large. |
 | Home screen (Stage) | Stage backdrop | Art | Behind the game: its Art, its Blurred cover, or Dim (the theme's colour). |
 | Home screen (Shelves, Carousel, Library, Console) | Home rows | Continue · Systems · Collections | Which rows the home shows, and in what order. |
 | Home screen (Shelves, Carousel, Library, Console) | System tiles | Pastel | The look of the system tiles: Pastel, Solid colour, Glass or Minimal. |
@@ -117,7 +120,7 @@ What the home screen is made of, and how games show inside a system. The page op
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Folders open as | The layout's own | How a system or collection opens on the home layout in use: Grid, List, Carousel, Shelf (spines on a bookcase) or Case (cartridges in a case), and on Console, **System world**. Each layout keeps its own: Shelves opens folders on a shelf, Carousel in a carousel, Library in a list, Console as the system's world, the others as a grid, until you pick another. The view chip in the top bar steps through them too. |
+| Folders open as <!-- row: Games view --> | The layout's own | How a system or collection opens on the home layout in use: Grid, List, Carousel, Shelf (spines on a bookcase) or Case (cartridges in a case), and on Console, **System world**. Each layout keeps its own: Shelves opens folders on a shelf, Carousel in a carousel, Library in a list, Console as the system's world, the others as a grid, until you pick another. The view chip in the top bar steps through them too. |
 | Grid size | Medium | Small, Medium, Large, Huge, or a fixed 4 to 8 columns. |
 | Card shape | Rounded | Rounded, Square, Circle, Box art (tall) or Wide. |
 | Shelf look | Wood | The bookcase behind the Shelf view: Wood, Matte (the theme's colours) or Open (only a thin shelf line). |
@@ -136,7 +139,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | Top bar | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
 | Widgets | Customize widgets | | The widget editor: add, move, resize and remove widgets. See [Widgets](widgets.md). |
 | Widgets | Widgets on the home screen | On | The widget row on the home screen. |
-| Widgets | Widgets on the grid (icon grid) | In cells | Where New › Widget… on an empty spot of the icon grid puts a new widget: In cells, or As a row. |
+| Widgets (icon grid) | Widgets on the grid | In cells | Where New › Widget… on an empty spot of the icon grid puts a new widget: In cells, or As a row. |
 
 ## Two screens
 
@@ -149,24 +152,33 @@ Which screen shows what, while you browse and while you play.
 | Screens | Apps open on | Auto | Where an Android app opens unless it has its own screen: Auto (the screen you start it from), Top or Bottom. See [Android apps](apps.md#choosing-a-screen-for-apps). |
 | Screens | Hold Back to move | Apps | Hold Back for a moment in an app to move it to the other screen: **Apps**, **Apps + games** (a game in front moves too), or **Off**. Needs Shizuku and the Controller Home button service; the row says which is missing. |
 | Screens | Keep auto-rotate off | On | The Thor turns auto-rotate on by itself now and then; Tandem turns it off again whenever you come back. |
-| Other screen | Other screen (icon grid) | Spotlight | What the other screen shows for the highlighted tile: Spotlight (the icon big, a game's art full screen) or Classic (Tandem's details). |
-| Other screen | Style (other layouts but Spotlight) | Details | Details (the art fading into the game's info), Art + info, Animated art, or Clock. |
+| Other screen (icon grid) | Other screen | Spotlight | What the other screen shows for the highlighted tile: Spotlight (the icon big, a game's art full screen) or Classic (Tandem's details). |
+| Other screen (every layout but the icon grid and Spotlight) | Style | Details | Details (the art fading into the game's info), Art + info, Animated art, or Clock. |
 | Other screen | Bottom screen when idle | Greeting | What the bottom screen shows when nothing is highlighted: Pip's greeting, or widgets you pick. |
 | Other screen | Art & video › | | Opens **Art & video** (below). |
 | While playing | Bottom screen while playing | Game art | What the bottom screen shows while a game plays: Game art, Tandem companion, Screen off or Leave to emulator. 3DS and DS emulators keep their screen. A system or a game can choose its own. See [While you play](ayn-thor.md#while-you-play). |
 | While playing | Off after | Never | Minutes (1, 2, 5, 10) without a touch before the bottom screen goes dark while a game plays. |
-| While playing | Voice in clips | On | The companion's 15-second clips record your microphone as well as the game's sound. |
+| While playing | Companion & captures › | | Opens **Companion & captures** (below): what the middle button (AYN Thor) or your Monitor button opens, the companion's apps, clips and the capture notice. |
 | While playing | Tandem Monitor › | | Opens **Tandem Monitor** (below): what opens the monitor, and its cards. |
+
+**Two screens › Companion & captures**
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Middle button opens | Companion | In a game, what the middle button (or your Monitor button) holds up on the bottom screen: the **Companion**, with the Monitor one step inside, or the **Monitor** itself. Out of a game it is always the Monitor. See [The middle button](monitor.md#the-middle-button). |
+| Companion apps | Your browser and Discord | The few apps (up to three) on the companion's row, opening on the bottom screen beside the game; A on an app adds it or takes it off. The companion's **Choose apps** (Y on its row) is the same. |
+| Voice in clips | On | The companion's 15-second clips record your microphone as well as the game's sound. |
+| Capture notice | On | A small card with a thumbnail at the top of the bottom screen when a screenshot or clip is saved, never over the game. Off, captures save quietly; one that fails still says why. |
 
 **Two screens › Tandem Monitor**
 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Open the Monitor with | Middle button on the Thor, Off elsewhere | What opens the monitor over a game: the Thor's middle button, a button you pick (**Pick a button…**), or Off. See [Opening it with any button](monitor.md#opening-it-with-any-button). |
-| Button | | With a picked button: which one. A, then the new button, changes it. While Tandem's accessibility service is off it says so in peach, and A opens Android's Accessibility settings (the button needs it to work in games). |
-| Gesture | Double press | With a picked button: Press (the button is the Monitor's alone), Double press (the first press still reaches the game) or Hold. |
+| Button <!-- row: Monitor button --> | | With a picked button: which one. A, then the new button, changes it. While Tandem's accessibility service is off it says so in peach, and A opens Android's Accessibility settings (the button needs it to work in games). |
+| Gesture <!-- row: Monitor gesture --> | Double press | With a picked button: Press (the button is the Monitor's alone), Double press (the first press still reaches the game) or Hold. |
 | Middle button | Tandem's panel | While the middle button opens the monitor (the Thor): what it opens: Tandem's panel, AYN's panel, or a press for Tandem's and a hold for AYN's. See [The middle button](monitor.md#the-middle-button). |
-| Frame rate while playing | Off | The frame rate as a small tag in the game's bottom-screen companion, beside the battery or with the game's tags; tap it for the whole monitor. |
+| Frame rate while playing | Off | The frame rate as a small tag on the game's bottom-screen companion, beside its play time; tap it for the whole monitor. |
 | Frame-time graph, GPU card, CPU card, Heat card, Power card, Memory card | On | Which parts of the monitor show. |
 | Monitor's own cost | Off | A line with what the monitor itself costs and the middle button's last press, for checking. |
 
@@ -206,7 +218,7 @@ How buttons are drawn and mapped, and which controller plays in your games.
 | Buttons | Button prompts | Tandem | How buttons are drawn in hints: Tandem, Xbox, PlayStation or Nintendo (+ and − for Start and Select). |
 | Buttons | Swap A and B | Off | Confirm with <kbd>B</kbd> and go back with <kbd>A</kbd>, like a Nintendo console. |
 | Buttons | Swap X and Y | Off | Search with <kbd>Y</kbd>, options with <kbd>X</kbd>. |
-| Buttons | X button | Swap on grid and Orbit | What <kbd>X</kbd> does: swap the screens on the icon grid and Orbit homes (search everywhere else), Swap everywhere, or Search. |
+| Buttons | X button | Swap on grid and Orbit | What <kbd>X</kbd> does: swap the screens on the icon grid and Orbit homes (search everywhere else), Swap everywhere, or Search. Carousel, Stage and Library keep <kbd>X</kbd> for their own thing (turning the box, Find) unless it is Swap everywhere; Spotlight's story too, unless it is Swap everywhere or Search. |
 | Buttons | Rebind buttons | Defaults | Put any of Tandem's commands on another button, a chord or a hold. See [Rebinding buttons](controls.md#rebinding-buttons). |
 | Buttons | Feel each move | Light | A very light tick from the motor on every highlight move, and a fuller one when a tile is picked up or dropped: Light, Firm or Off. Needs Android's touch feedback on. See [Feel each move](controls.md#feel-each-move). |
 | Buttons | Corner hints | Off | A small reminder of the buttons in a corner of the top screen. |
@@ -245,6 +257,7 @@ Where your games are, how they're sorted, and where their art and achievements c
 | Games & systems | Sorting & discs › | | Opens **Sorting & discs** (below). |
 | Games & systems | Systems and emulators | | Every system as a tile with its picture, in tabs with a search: shown or not, its emulator, its screen, its folders. See [The Systems and emulators screen](platforms.md#the-systems-and-emulators-screen). |
 | Games & systems | Android apps | | Every app on the device, with a search and All apps / Games tabs; mark which are games (<kbd>Y</kbd> › **Treat as game**) for the Android Games system. See [Android apps](apps.md). |
+| Games & systems | DroidDeck ›, GameNative › | | Open **DroidDeck** and **GameNative** (below). |
 | Artwork & accounts | Scrape library | | The scrape screen: what to fetch (which pictures, details), for which games, the region and language, and the sources. See [Artwork and scraping](scraping.md). |
 | Artwork & accounts | Set up sources | | The art sources as tiles in the order they are asked (<kbd>L1</kbd> / <kbd>R1</kbd> change it), each with its card: **Get a key** opens the key's page in the browser, a copied key goes in with one press, and it is tested at once. See [Setting up sources](scraping.md#setting-up-sources). |
 | Artwork & accounts | Clear downloaded media | | Deletes what scraping downloaded (never your own art), for one system or all. Hold <kbd>A</kbd> to confirm. |
@@ -256,8 +269,15 @@ Where your games are, how they're sorted, and where their art and achievements c
 | --- | --- | --- | --- |
 | Sorting & discs | Sort games by | Name | The order games appear in inside each system and collection: Name, Recently played, Most played, Release year, Rating, Recently added or System. |
 | Sorting & discs | Favorites first | Off | Favorites lead every sorted list, as they were when the list opened. See [Sorting and display](library.md#sorting-and-display). |
-| Sorting & discs | Ignore “The” and “A” | On | Names sort without a leading article (The, A, An; Le, La… and ال where they apply). |
-| Sorting & discs | Make playlists (.m3u) | | Writes an `.m3u` playlist beside the discs of each [multi-disc game](library.md#multi-disc-games) that has none, after showing what it will write. Moves nothing; Undo, or delete the `.m3u`, takes it back. |
+| Sorting & discs | Ignore “The” and “A” <!-- row: Ignore The and A --> | On | Names sort without a leading article (The, A, An; Le, La… and ال where they apply). |
+| Sorting & discs | Make playlists (.m3u) <!-- row: Make playlists --> | | Writes an `.m3u` playlist beside the discs of each [multi-disc game](library.md#multi-disc-games) that has none, after showing what it will write. Moves nothing; Undo, or delete the `.m3u`, takes it back. |
+
+**Library & art › DroidDeck** and **› GameNative**
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| DroidDeck library, GameNative library | | How many games Tandem found in that app (every store counted), or why none ("isn't installed", **Needs root**). <kbd>A</kbd> looks again. See [Games installed in DroidDeck and GameNative](library.md#games-installed-in-droiddeck-and-gamenative). |
+| Show DroidDeck games, Show GameNative games | On | The games installed in that app join your PC games and start straight in it. Off, they stay out; their play time is kept. |
 
 **Library & art › Accounts**
 
@@ -293,7 +313,7 @@ What happens when you start a game, plus privacy, your data and updates.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Performance mode, Fan mode, Refresh rate | Keep | AYN handhelds: the modes while any game plays; Keep leaves them alone. Needs Shizuku. Elsewhere a single **Performance profiles** row says why they're missing. See [Performance profiles](ayn-thor.md#performance-profiles). |
+| Performance mode, Fan mode, Refresh rate <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Keep | AYN handhelds: the modes while any game plays; Keep leaves them alone. Needs Shizuku. Elsewhere a single **Performance profiles** row says why they're missing. See [Performance profiles](ayn-thor.md#performance-profiles). |
 | Pause games in sleep | On | A minute after the screen goes off, games left open are paused so the handheld really sleeps. Needs Shizuku running as root. |
 
 **Play & system › Bump**
@@ -307,7 +327,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | Open the Plaza | | Everyone you've bumped into. |
 | Blocked people | None | How many are blocked; hold <kbd>A</kbd> to unblock everyone. |
 | Clear Plaza | | Forgets everyone you've met (hold <kbd>A</kbd>). Your card, blocks and pass count stay. |
-| Bump ID | | Your key's safety number, the same Concord would show; <kbd>A</kbd> shows it whole. |
+| Bump ID | | Your key's safety number; <kbd>A</kbd> shows it whole. |
 
 **Play & system › Privacy & hidden**
 
@@ -332,8 +352,9 @@ What happens when you start a game, plus privacy, your data and updates.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Updates | | This version, and where an update stands: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the preview and Update), the download's progress, or what went wrong. <kbd>A</kbd> asks GitHub at once. See [Software updates](getting-started.md#software-updates). Builds without the updater (F-Droid) show **About Tandem** (the version and licence) instead. |
-| What's new in 0.13 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
+| Handbook | | This guide, on the handheld (see [The Handbook](handbook.md)). <kbd>Y</kbd> on any row in Settings opens that row in it. |
+| Updates / About Tandem | | This version, and where an update stands: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the preview and Update), the download's progress, or what went wrong. <kbd>A</kbd> asks GitHub at once. See [Software updates](getting-started.md#software-updates). Builds without the updater show **About Tandem** (the version and licence) instead. |
+| What's new in 0.14 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
 | Show what's new | On | After an update to a new version, the tour opens once by itself. Off, it never does; **What's new** still shows it. |
 | Check automatically | On | Look for a new Tandem once a day while it is open, say so once and show it in the Start panel. Off, only <kbd>A</kbd> on **Updates** looks. |
 | Send a bug report | | Saves `ROMs/tandem/reports/tandem-report-<date>.zip`: `report.txt` (Tandem's version, the device, Android, the settings that change behaviour, each system's game count and emulator) and `logcat.txt` (Tandem's own log lines). Redacted first: account keys and logins, passwords, tokens, e-mail and IP addresses, hidden games' names, and every folder or file name in a path except Tandem's and the systems'. Then **Share…** opens Android's share sheet; nothing is ever uploaded by itself. See [Reporting a bug](faq.md#reporting-a-bug). |
@@ -351,7 +372,7 @@ A few settings live on the screen they belong to, and Settings search (<kbd>X</k
 - What a scrape fetches (which pictures and details), Region and Language: **Settings › Library & art › Scrape library**.
 - Each art source and the order they are asked in: **Settings › Library & art › Set up sources**.
 - Your hidden folders and games, each with Unhide: <kbd>Start</kbd> › **Hidden**.
-- Play stats: <kbd>Start</kbd> › **Stats & trophies** (or the Stats chip in the top bar).
+- Play stats: <kbd>Start</kbd> › **Stats & trophies** (or the **★ Stats** chip in the top bar, with **Stats and Quick buttons** on).
 
 ## Quick settings
 

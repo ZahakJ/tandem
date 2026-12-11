@@ -21,7 +21,7 @@
     <string name="monitor_fg_graph">ما ظهر على الشاشة، والمولَّدة معه</string>
 
     <string name="monitor_verdict">الخلاصة</string>
-    <string name="monitor_v_no_access">Shizuku متوقف، فلا إطارات لقياسها</string>
+    <string name="monitor_v_no_access">لا بيانات إطارات لهذا التطبيق: شغّل Shizuku أو اسمح لـ Tandem بالروت</string>
     <string name="monitor_v_waiting">جارٍ قياس الإطارات…</string>
     <string name="monitor_v_paused">لا إطارات جديدة: إيقاف مؤقت أو شاشة ثابتة</string>
     <string name="monitor_v_thermal">اختناق حراري</string>
@@ -67,8 +67,11 @@
     <string name="monitor_pressure">انتظار الذاكرة %1$d%%</string>
 
     <string name="monitor_timing">التطبيق المقيس: %1$s</string>
-    <string name="monitor_no_shizuku">الإطارات ومعالج الرسوم والمعالج تحتاج Shizuku. الحرارة والطاقة والذاكرة تظهر بدونه.</string>
-    <string name="monitor_cost">كلفة المراقب: Tandem ‏%1$s%%، وسطر الأوامر %2$s%% من نواة واحدة</string>
+    <string name="monitor_no_shizuku">الإطارات ومعالج الرسوم والمعالج تحتاج Shizuku أو الروت. الحرارة والطاقة والذاكرة تظهر بدونهما.</string>
+    <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
+    <string name="monitor_no_shell_game">الإطارات تصل من اللعبة نفسها. حِمل معالج الرسوم والمعالج يحتاج Shizuku أو الروت.</string>
+    <string name="monitor_cost">كلفة المراقب: القياس ‏%1$s%%، والمراقب مع رسمه ‏%2$s%%، وسطر الأوامر %3$s%% من نواة واحدة</string>
+    <string name="monitor_cost_in_app">كلفة المراقب: القياس ‏%1$s%%، وTandem مع هذه الشاشة ‏%2$s%%، وسطر الأوامر %3$s%% من نواة واحدة</string>
     <string name="monitor_last_press">آخر ضغطة للزر الأوسط: %1$s</string>
     <string name="monitor_mini">مصغّر</string>
     <string name="monitor_close">إغلاق</string>
@@ -82,7 +85,7 @@
     <string name="monitor_last_crash">آخر تعطّل للمراقب: %1$s، %2$s</string>
     <string name="monitor_no_crash">لم يتعطّل المراقب قط</string>
     <string name="monitor_explain_display">كم إطارًا وصل إلى الشاشة كل ثانية، من سجلّ العرض في Android نفسه. لا يمكن لأي تطبيق أن يخطئ في عدّها.</string>
-    <string name="monitor_explain_game">كم إطارًا جديدًا صنعته اللعبة. وحدها اللعبة تعرف ذلك (يخبر به Peanuts+ ‏Tandem): الإطار المعروض مرتين يُعدّ هنا مرة واحدة.</string>
+    <string name="monitor_explain_game">كم إطارًا جديدًا صنعته اللعبة. وحدها اللعبة تعرف ذلك (ومحاكيها يُخبر به Tandem): الإطار المعروض مرتين يُعدّ هنا مرة واحدة.</string>
     <string name="monitor_explain_pacing">انتظام الإطارات يهمّ بقدر كثرتها. التذبذب هو مدى تفاوت أزمنة الإطارات، والأعمدة الخوخية بقيت على الشاشة عددًا من التحديثات يختلف عن البقية.</string>
     <string name="monitor_explain_verdict">ما يعيق اللعبة، مما قيس فعلًا: الحرارة أولًا، ثم الذاكرة ومعالج الرسوم والمعالج، ثم عدم انتظام الإيقاع.</string>
 
@@ -93,7 +96,7 @@
     <string name="monitor_middle_ayn">لوحة AYN</string>
     <string name="monitor_middle_split">ضغطة: Tandem، ضغطة مطوّلة: AYN</string>
     <string name="monitor_size">معدّل الإطارات أثناء اللعب</string>
-    <string name="monitor_size_help">معدّل الإطارات على الشاشة السفلية أثناء اللعب، بجوار البطارية أو مع وسوم اللعبة. المسه لتفتح المراقب كاملًا.</string>
+    <string name="monitor_size_help">معدّل الإطارات على الشاشة السفلية أثناء اللعب، وسمٌ بجوار مدة اللعب. المسه لتفتح المراقب كاملًا.</string>
     <string name="monitor_show_graph">رسم أزمنة الإطارات</string>
     <string name="monitor_show_gpu">بطاقة معالج الرسوم</string>
     <string name="monitor_show_cpu">بطاقة المعالج</string>
@@ -130,6 +133,7 @@
     <string name="monitor_hub_run">هذه الجولة</string>
     <string name="monitor_hub_storage">مساحة فارغة</string>
     <string name="monitor_hub_uptime">يعمل منذ</string>
+    <string name="monitor_hub_days_hours">%1$d ي %2$d س</string>
     <string name="monitor_hub_no_game">ابدأ لعبة وستظهر إطاراتها هنا</string>
     <string name="monitor_hub_top">العليا</string>
     <string name="monitor_hub_bottom">السفلى</string>
@@ -186,6 +190,9 @@
     <string name="monitor_gesture_double">ضغطتان</string>
     <string name="monitor_gesture_hold">ضغطة مطوّلة</string>
     <string name="monitor_access_help">أثناء اللعب لا يرى الأزرارَ إلا خدمةُ تسهيل استخدام. وخدمة Tandem («Tandem: Controller Home button» في إعدادات تسهيل الاستخدام في Android، والزر A يفتحها) لا ترى إلا ضغطات الأزرار: لا الشاشة ولا شيئًا مما تكتبه. تأخذ من زرّك الضغطة التي تفتح المراقب فقط، وتمرّر كل ضغطة سواها كما هي. ومن دونها لا يقدر زرّك على فتح المراقب.</string>
+    <string name="monitor_overlay">الظهور فوق التطبيقات</string>
+    <string name="monitor_overlay_off">لا يظهر فوق التطبيقات · اسمح به</string>
+    <string name="monitor_overlay_help">زرّك يفتح الرفيق أو المراقب فوق اللعبة، لذا يحتاج Tandem إذن Android بالظهور فوق التطبيقات الأخرى. اضغط A لتفتح تلك الشاشة، وفعّل Tandem فيها. ويستطيع Shizuku أن يمنحه الإذن أيضًا.</string>
     <string name="monitor_preset_value">ضغطتان على الزر أسفل اليسار</string>
     <string name="monitor_preset_help">جهاز Retroid يفتح نافذته الخاصة بضغطتين على الزر الذي في أسفل اليسار. خذ الحركة نفسها لمراقب Tandem، وتبقى الضغطة الواحدة تفعل ما اعتادت فعله.</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
@@ -193,4 +200,7 @@
     <string name="monitor_pick_detail">أول زر تضغطه الآن سيفتح مراقب Tandem. اختر زرًا تستغني عنه ألعابك، أو اختر بعدها «ضغطتان» أو «ضغطة مطوّلة» لتبقى ضغطته العادية للعبة.</string>
     <string name="monitor_pick_cancel">إلغاء</string>
     <string name="monitor_pick_done">صار %1$s يفتح المراقب</string>
+    <string name="monitor_opens_middle">الزر الأوسط يفتح</string>
+    <string name="monitor_opens_key">زرّك يفتح</string>
+    <string name="monitor_opens_help">أثناء اللعب يرفع الزر الرفيقَ على الشاشة السفلية: Pip والأدوات وتطبيقاتك، والمراقب على بُعد خطوة في داخله. اختر «المراقب» لتصل إليه مباشرة. وخارج اللعب يفتح المراقب دائمًا.</string>
 </resources>

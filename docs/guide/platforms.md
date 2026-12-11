@@ -11,6 +11,7 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | Nintendo 3DS | `n3ds`, `3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar, RetroArch (Citra) |
 | Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual, melonDS, DraStic, RetroArch |
 | Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, and Peanuts `.nup` packages with no dump beside them | Eden Duo, Eden, Peanuts Native (games it has built; see [Switch games](switch.md)) |
+| Nintendo Switch 2 | `switch2` | Banana Native `.nup` packages and unpacked dumps | Banana Native (see [Switch games](switch.md)) |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
 | Wii, GameCube | `wii`, `gc` | `.iso` `.rvz` `.wbfs` `.gcz` | Dolphin, RetroArch |
 | Nintendo 64 | `n64` | `.n64` `.z64` `.v64` `.zip` | RetroArch (Mupen64Plus-Next, ParaLLEl), Mupen64Plus FZ |
@@ -20,6 +21,7 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | PlayStation 2 | `ps2` | `.iso` `.chd` `.cso` | ARMSX2, NetherSX2 |
 | PSP | `psp` | `.iso` `.cso` `.chd` `.pbp` | PPSSPP |
 | PS Vita | `psvita`, `vita` | `.dpt` `.psvita` | Vita3K |
+| PlayStation 4 | `ps4` | `.ps4` one-line shortcut files, see [PS4 games](#ps4-games) | Bachata S4 |
 | Genesis, Master System, Game Gear | `genesis`, `megadrive`, `mastersystem`, `gamegear` | `.md` `.gen` `.sms` `.gg` `.zip` | RetroArch (Genesis Plus GX, PicoDrive) |
 | Saturn, Dreamcast | `saturn`, `dreamcast` | `.chd` `.cue` `.gdi` `.cdi` | Yaba Sanshiro, Flycast, Redream, RetroArch |
 | Arcade, Neo Geo | `arcade`, `mame`, `fbneo`, `neogeo` | `.zip` `.7z` `.chd` | RetroArch (FinalBurn Neo, MAME), MAME4droid |
@@ -27,6 +29,16 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | DOS, ScummVM | `dos`, `scummvm` | `.zip` `.dosz` `.exe` `.scummvm` | DOSBox Pure, ScummVM |
 
 A system appears only when its folder has at least one game. The built-in [`platforms.json`](../../app/src/main/assets/platforms.json) lists every system, folder name and file type. PC games are shortcut files; [Windows and Steam games](library.md#windows-and-steam-games) explains them.
+
+### PS4 games
+
+PS4 games stay installed in the app that plays them; Tandem gets a small text file per game in `ROMs/ps4`, holding the game's title ID:
+
+```
+[ps4_title_id] CUSA04943
+```
+
+A `.ps4` file opens the game in Bachata S4. Name the file after the game (`The Last Guardian.ps4`) and its art and details (description, genres, year) are found like any other game's. ScreenScraper also matches the title ID, so a file named only `CUSA04943.ps4` can still be found there. If you downloaded the LaunchBox database before adding PS4 games, Tandem fetches it again with the PS4 on the next Wi-Fi connection and fills in their descriptions.
 
 ## The Systems and emulators screen
 

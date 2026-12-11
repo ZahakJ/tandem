@@ -255,7 +255,7 @@ private fun homeEntries(libs: List<PlatformLibrary>): List<HomeEntry> {
                         HomeEntry(
                             // One key whichever game it holds, so the highlight stays on it when the game changes.
                             CONTINUE_ENTRY, g.title, Tx.s(if (running) R.string.home_entry_resume else R.string.home_entry_continue, g.platform.name), "▶", Palette.Mint, listOf(g),
-                            lib?.let { it.hero(g) ?: it.screenshot(g) }, Selected.GameItem(g), game = g,
+                            lib?.keyArt(g), Selected.GameItem(g), game = g,
                         ) { Launcher.launch(ctx, g) },
                     )
                 }
@@ -275,7 +275,7 @@ private fun homeEntries(libs: List<PlatformLibrary>): List<HomeEntry> {
                         add(
                             HomeEntry(
                                 "col:${c.id}", c.title, Tx.p(R.plurals.home_games_count, c.games.size), c.title.take(1), c.color, c.games, heroOf(c.games),
-                                Selected.Group(c.title, Tx.s(R.string.home_entry_collection), c.games, c.color, GroupTarget.Collection(c.id)),
+                                Selected.Group(c.title, Tx.p(R.plurals.home_games_count, c.games.size), c.games, c.color, GroupTarget.Collection(c.id)),
                             ) { openFolder(Route.Collection(c.id)) },
                         )
                     }
@@ -315,6 +315,8 @@ fun HomeLayout(libs: List<PlatformLibrary>) {
     // The icon grid lives in IconGrid.kt, Orbit in Orbit.kt, Spotlight in SpotlightHome.kt, Stage in StageHome.kt.
     // A system's world is the Console's alone: any other layout leaves it.
     if (Store.settings.look.homeLayout != "console" && ConsoleWorld.system != null) androidx.compose.runtime.SideEffect { ConsoleWorld.reset() }
+    // Coming back to Tandem while a game runs lands on its card (ConsoleWorld.kt).
+    if (Store.settings.look.homeLayout == "console") ConsoleLanding(libs)
     if (Store.settings.look.homeLayout == "grid") return IconGridHome(libs)
     if (Store.settings.look.homeLayout == "orbit") return OrbitHome(libs)
     if (Store.settings.look.homeLayout == "spotlight") return SpotlightHome(libs)
@@ -626,8 +628,10 @@ private fun HomeConsole(entries: List<HomeEntry>) {
     val sections = remember(entries, Lang.revision.intValue) { homeSections(entries) }
     val row = entries.filter { GroupPaging.section(it.key) == section && !it.key.startsWith("empty:") }.ifEmpty { entries }
     // What the words and the backdrop show: the highlight once it rests, so skimming the row loads no art.
-    var shown by remember { mutableStateOf(focused) }
-    LaunchedEffect(focused?.key, focused?.hero) { if (shown != null) delay(140); shown = focused }
+    var rested by remember { mutableStateOf(focused) }
+    LaunchedEffect(focused?.key, focused?.hero) { if (rested != null) delay(140); rested = focused }
+    // The rested entry as the entries have it now: a language change rebuilds their words (Continue · its system).
+    val shown = rested?.let { r -> entries.firstOrNull { it.key == r.key && it.hero == r.hero } ?: r }
 
     Box(Modifier.fillMaxSize()) {
         shown?.let { ConsoleBackdrop(it) }
@@ -636,7 +640,10 @@ private fun HomeConsole(entries: List<HomeEntry>) {
             ConsoleTabs(
                 sections, sections.firstOrNull { GroupPaging.section(it.key) == section }?.key, Modifier.padding(start = 26.dp, end = 26.dp, top = 6.dp),
                 // The highlighted game's line (Continue · Nintendo 3DS) rides on the tabs' line, leaving its room to the logo.
-                shown?.takeIf { it.game != null }?.let { it.subtitle to it.color },
+                // A game running now: its system alone, since the hero says Playing now.
+                shown?.takeIf { it.game != null }?.let { e -> (if (runningOf(e.game) != null) e.game!!.platform.name else e.subtitle) to e.color },
+                live = liveTab(sections, entries),
+                kickerLive = runningOf(shown?.game) != null,
             )
             // The focal words take the room between the tabs and the row, sized to it: the row and the dock always fit.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 30.dp, end = 30.dp), contentAlignment = Alignment.BottomStart) {
@@ -664,9 +671,13 @@ private fun HomeConsole(entries: List<HomeEntry>) {
     }
 }
 
-/** The tabs: the home's sections, the current one lit in its colour and underlined, L1 and R1 either side. */
+/**
+ * The tabs: the home's sections, the current one lit in its colour and underlined, L1 and R1 either side. [live]: the
+ * tab whose row leads with a game running now, which carries its pulse (seen from any tab); [kickerLive]: the kicker is
+ * that game's, so its dot pulses too.
+ */
 @Composable
-internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier: Modifier, kicker: Pair<String, Color>? = null) {
+internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier: Modifier, kicker: Pair<String, Color>? = null, live: String? = null, kickerLive: Boolean = false) {
     if (sections.size < 2 && kicker == null) { Spacer(modifier.height(30.dp)); return }
     Row(modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.awayWhileTrying()) { ButtonHint("L1", "", Palette.Lavender) }
@@ -677,17 +688,23 @@ internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier:
                 Modifier.swallowTaps { FocusMemory.remember(Route.Home.key, s.key); Nav.focusTick++ },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    s.label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold).overArt(),
-                    color = androidx.compose.ui.graphics.lerp(Palette.Text.copy(alpha = 0.62f), Palette.Text, lit), maxLines = 1,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        s.label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.ExtraBold else androidx.compose.ui.text.font.FontWeight.SemiBold).overArt(),
+                        color = androidx.compose.ui.graphics.lerp(Palette.Text.copy(alpha = 0.62f), Palette.Text, lit), maxLines = 1,
+                    )
+                    if (s.key == live) {
+                        Spacer(Modifier.width(7.dp))
+                        LiveDot(size = 8.dp)
+                    }
+                }
                 Box(Modifier.padding(top = 3.dp).height(3.dp).width(28.dp).graphicsLayer { scaleX = lit; alpha = lit }.clip(CircleShape).background(s.color))
             }
         }
         Box(Modifier.awayWhileTrying()) { ButtonHint("R1", "", Palette.Lavender) }
         // In the theme's text colour on a dot of the game's: a coloured word vanished on bright key art (seen on a Duo).
         if (kicker != null) {
-            Box(Modifier.padding(start = 10.dp).size(8.dp).clip(CircleShape).background(kicker.second))
+            if (kickerLive) LiveDot(Modifier.padding(start = 10.dp), size = 8.dp) else Box(Modifier.padding(start = 10.dp).size(8.dp).clip(CircleShape).background(kicker.second))
             Text(
                 kicker.first.uppercase(), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge.overArt(),
                 color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -712,7 +729,7 @@ internal fun ConsoleBackdrop(e: HomeEntry) {
         // into the night towards the words and the row (no band, the night is the art's own ground). A thing with no
         // art leaves the wallpaper be.
         Box(Modifier.fillMaxSize().then(if (hero != null) Modifier.background(Palette.Night.copy(alpha = 1f)) else Modifier)) {
-            if (hero != null) Box(Modifier.fillMaxSize().fadeMask(0f to 0.7f, 0.14f to 1f, 0.5f to 0.92f, 0.8f to 0.4f, 1f to 0.18f).then(if (rtl) Modifier.fadeMaskHorizontal(0f to 1f, 0.45f to 1f, 1f to 0.5f) else Modifier.fadeMaskHorizontal(0f to 0.5f, 0.55f to 1f))) {
+            if (hero != null) Box(Modifier.fillMaxSize().fadeMask(listOf(0f to 0.7f, 0.14f to 1f, 0.5f to 0.92f, 0.8f to 0.4f, 1f to 0.18f), if (rtl) listOf(0f to 1f, 0.45f to 1f, 1f to 0.5f) else listOf(0f to 0.5f, 0.55f to 1f))) {
                 KenBurns(hero, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
             }
         }
@@ -729,14 +746,22 @@ internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
     AnimatedContent(e, modifier, contentKey = { it.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "console-words") { entry ->
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val g = entry.game
-            if (g != null) {
+            val live = runningOf(g)
+            if (g != null && live != null) {
+                // A game running now: its live line and what A and Y do take the facts' and the story's room.
+                HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = (room.value - 92f).toInt().coerceIn(36, 120), textColor = Palette.Text, start = true)
+                LiveLine(live, Modifier.riseIn(entry.key, 2, 12.dp))
+                Spacer(Modifier.height(2.dp))
+                LiveActions(live, Modifier.riseIn(entry.key, 3, 12.dp))
+            } else if (g != null) {
                 HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = logoMax, textColor = Palette.Text, start = true)
                 val m = g.meta
                 val facts = listOfNotNull(m.year?.toString(), m.developer?.trim()?.ifEmpty { null }, m.genres.firstOrNull()?.let { io.github.zahakj.tandem.Collections.tidyGenre(it) })
                     .plus(listOfNotNull(m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }, m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }))
                 if (facts.isNotEmpty()) Text(facts.joinParts(), Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (storyLines > 0) m.description?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                    Text(it, Modifier.riseIn(entry.key, 3, 12.dp), style = MaterialTheme.typography.bodyMedium.overArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), color = Palette.Text.copy(alpha = 0.8f), maxLines = storyLines, overflow = TextOverflow.Ellipsis)
+                // The story in whole lines; more scrolls by itself once the highlight rests, and R3 or a tap reads it all.
+                if (storyLines > 0) storyLine(m.description)?.let {
+                    ClippedStory(it, MaterialTheme.typography.bodyMedium.overArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Text.copy(alpha = 0.8f), Modifier.riseIn(entry.key, 3, 12.dp), game = g, lines = storyLines)
                 }
             } else {
                 Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.displaySmall.overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -744,6 +769,41 @@ internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
             }
             Spacer(Modifier.height(6.dp))
         }
+    }
+}
+
+/** "● PLAYING NOW · 42:13 this session · Peanuts+" over the art: the dot pulses, the time counts. */
+@Composable
+private fun LiveLine(r: io.github.zahakj.tandem.RunningGame, modifier: Modifier) {
+    val clock = rememberRunClock(r)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        LiveDot(size = 10.dp)
+        Spacer(Modifier.width(9.dp))
+        // In the theme's text colour beside the mint dot: a coloured word can vanish on bright key art.
+        Text(
+            Tx.s(R.string.home_live_now).uppercase(Lang.locale), style = MaterialTheme.typography.labelLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold).overArt(),
+            color = Palette.Text, maxLines = 1,
+        )
+        val rest = listOfNotNull(clock?.let { Tx.s(R.string.home_resume_session, it) }, r.appName)
+        Text(
+            " · " + rest.joinParts(), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall.overArt(),
+            color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * What A and Y do for the game running now, in the hero rather than on a card of their own: A resumes it, Y closes it
+ * (asked in the hint itself, CloseHint). On a dark chip like the Resume page's; each hint taps as its button.
+ */
+@Composable
+private fun LiveActions(r: io.github.zahakj.tandem.RunningGame, modifier: Modifier) {
+    Row(
+        modifier.darkChip().padding(start = 14.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ButtonHint("A", Tx.s(R.string.home_resume_hint_resume), Palette.Mint)
+        CloseHint(r)
     }
 }
 
@@ -784,7 +844,14 @@ internal fun ConsoleRow(items: List<HomeEntry>, all: List<HomeEntry>, route: Str
             // Every tile the same size: only the highlighted one grows (FocusCard). No lift of its own on top: a card
             // standing higher than its neighbours made them "below" it, so Down slid along the row instead of reaching
             // the dock.
-            if (g != null) GameCard(g, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, showTitle = false)
+            val live = runningOf(g)
+            // A game running now says so on its card; its long press opens its options, since Y there closes it.
+            if (g != null && live != null) GameCard(
+                g, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, showTitle = false,
+                onLongPress = { Nav.openMenu(g) },
+                badge = { LiveBadge(live, Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp), compact = true) },
+            )
+            else if (g != null) GameCard(g, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, showTitle = false)
             else GroupCard(e.title, e.games, e.color, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, subtitle = e.subtitle)
         }
     }
@@ -846,9 +913,12 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
                         }
                         Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 10.dp)) {
                             Text(game.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            game.meta.description?.let {
+                            storyLine(game.meta.description)?.let {
                                 Spacer(Modifier.height(4.dp))
-                                Text(it, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                                ClippedStory(
+                                    it, MaterialTheme.typography.bodyMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Muted,
+                                    Modifier.weight(1f, fill = false), game = game, lines = 4,
+                                )
                             }
                         }
                     }
@@ -1011,7 +1081,7 @@ private fun consoleEntries(base: List<HomeEntry>): List<HomeEntry> {
             val lib = Libraries.of(g)
             if (i == 0) lead.copy(key = "c:${g.key}")
             else HomeEntry(
-                "c:${g.key}", g.title, g.platform.name, "▶", Palette.Mint, listOf(g), lib?.let { it.hero(g) ?: it.screenshot(g) },
+                "c:${g.key}", g.title, g.platform.name, "▶", Palette.Mint, listOf(g), lib?.keyArt(g),
                 Selected.GameItem(g), game = g,
             ) { Launcher.launch(ctx, g) }
         }

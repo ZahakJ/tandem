@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="week_title">今週のおすすめ</string>
-    <string name="week_blurb">あなたの遊び方から、毎週おすすめのゲームを選びます。選んだ理由つき。計算はこの本体の中だけで行います。</string>
+    <string name="week_blurb">遊び方から、毎週おすすめのゲームを選びます。選んだ理由つき。計算はこの本体の中だけで行います。</string>
     <string name="week_none">まだおすすめできるゲームがありません。少し遊ぶかゲームを追加すると、ここに今週のおすすめが並びます。</string>
     <string name="week_off">今週のおすすめはオフになっています。</string>
     <string name="week_none_action">設定</string>
     <string name="week_header_of">%1$sからの1週間</string>
     <string name="week_hint_reroll">引き直す</string>
-    <string name="week_reroll_upnext">「次に遊ぶ」はあなたのリストです。Xで引き直せるのはほかの列です</string>
+    <string name="week_reroll_upnext">「次に遊ぶ」は自分で作るリストです。Xで引き直せるのはほかの列です</string>
     <string name="week_reroll_none">今週のこの列は、これで全部です</string>
 
     <string name="week_tag_upnext">次に遊ぶ</string>
@@ -28,7 +28,7 @@
     <string name="week_slot_resume">前回の続きから</string>
     <string name="week_slot_almost">クリアまであと少し</string>
     <string name="week_slot_short">今夜サクッと遊べる</string>
-    <string name="week_slot_because">「%1$s」をクリアしたあなたに</string>
+    <string name="week_slot_because">「%1$s」をクリアしたから</string>
     <string name="week_slot_hunt">実績ハント</string>
     <string name="week_slot_gem">隠れた名作</string>
     <string name="week_slot_shelf">積みゲーの棚から</string>
@@ -53,7 +53,7 @@
     <string name="week_why_short">HowLongToBeatでは%1$s。ひと晩で遊びきれそうです。</string>
     <string name="week_why_studio">クリアした「%1$s」と同じ、%2$sの作品です。</string>
     <string name="week_why_series">クリアした「%1$s」と同じシリーズです。</string>
-    <string name="week_why_same_genre">「%1$s」をクリアしたあなたに、評価の高い%2$sをもう一本。</string>
+    <string name="week_why_same_genre">「%1$s」をクリアしたので、評価の高い%2$sをもう一本。</string>
     <string name="week_why_gem">評価は%1$s。いつもとひと味違う一本です。</string>
     <string name="week_why_shelved">%1$sに中断したゲームです。もう一度どうですか？</string>
     <string name="week_why_backlogged">%1$sから積みゲーのままです。</string>
@@ -106,7 +106,7 @@
 
     <string name="week_settings_group">今週のおすすめ</string>
     <string name="week_settings_on">毎週のおすすめ</string>
-    <string name="week_settings_on_help">コレクションが出るところすべてに「今週のおすすめ」を表示します。毎週あなた向けに選んだゲームと、その理由つき。ライブラリとプレイ記録からこの本体の中だけで計算し、外には何も送りません。</string>
+    <string name="week_settings_on_help">コレクションが出るところすべてに「今週のおすすめ」を表示します。毎週選んだゲームと、その理由つき。ライブラリとプレイ記録からこの本体の中だけで計算し、外には何も送りません。</string>
     <string name="week_settings_reset">おすすめをリセット</string>
     <plurals name="week_settings_reset_value">
         <item quantity="other">興味なし %1$d本</item>

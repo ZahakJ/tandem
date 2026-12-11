@@ -71,6 +71,13 @@ class MiddleButtonTest {
         assertNull(p.event(MiddleExtras.UP, 10_000))
         // An up with no down seen is a tap.
         assertEquals(Press.Tap, p.event(MiddleExtras.UP, 12_000))
+        // A down long before its up (an up lost in between) is never a hold: a tap.
+        assertNull(p.event(MiddleExtras.DOWN, 20_000))
+        assertEquals(Press.Tap, p.event(MiddleExtras.UP, 20_000 + MiddlePress.STALE_MS + 1))
+        // Out of the box a hold is a deliberate press, well past a tap.
+        val q = MiddlePress()
+        assertNull(q.event(MiddleExtras.DOWN, 1_000))
+        assertEquals(Press.Tap, q.event(MiddleExtras.UP, 1_600))
     }
 
     @Test fun pairsUnknownBroadcasts() {

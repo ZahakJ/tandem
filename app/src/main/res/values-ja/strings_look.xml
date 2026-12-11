@@ -144,7 +144,7 @@
     <string name="look_wall_dim">画像を暗く</string>
     <string name="look_wall_dim_help">画像や動画の壁紙を暗くして、上の文字を読みやすくします。</string>
 
-    <string name="look_games_view">フォルダーの開きかた</string>
+    <string name="look_games_view">フォルダの見せ方</string>
     <string name="look_games_view_help">このホームレイアウトで機種やコレクションを開いたときの見せ方：カードのグリッド、詳細つきリスト、カルーセル、本棚の背表紙、ケースのカートリッジ。レイアウトごとに覚えます。</string>
     <string name="look_games_grid_size">グリッドの大きさ</string>
     <string name="look_games_grid_size_help">機種の中のゲームカードの大きさ、または列の数を固定します。</string>

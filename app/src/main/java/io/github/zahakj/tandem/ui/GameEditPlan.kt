@@ -12,7 +12,7 @@ import io.github.zahakj.tandem.data.MediaKind
 
 /** One section of the game's edit screen, in the order L1 / R1 step through them. */
 enum class GameEditSection(@StringRes val label: Int, @StringRes val blurb: Int) {
-    /** Its pictures: Find art, the box art, hero, logo, screenshots and video, the logo's size and place, the tile's shape. */
+    /** Its pictures: Find art, the two screens and the picture each shows, the box art, hero, logo, screenshots and video, the logo's size and place, the tile's shape. */
     Art(R.string.library_gedit_art, R.string.library_gedit_art_blurb),
     /** What it is: name, year, genres, credits, players, rating, description, its manual and achievements match. */
     Details(R.string.library_gedit_details, R.string.library_gedit_details_blurb),
@@ -33,9 +33,6 @@ object GameEditPlan {
 
     /** Focus key of the Find art card. */
     const val FIND = "find"
-
-    /** Focus key of the Screen backgrounds card (the art picker, ScreenArtPage.kt). */
-    const val SCREENS = "screens"
 
     fun slotId(k: MediaKind) = "slot:${k.name}"
 

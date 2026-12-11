@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -89,7 +90,8 @@ class HomeLayoutsShot {
     }
 
     /** A logo cut out on a transparent ground, as scrapers give them. */
-    private fun logo(name: String, title: String, color: Int): String {
+    private fun logo(name: String, title: String, color: Int, tall: Boolean = false): String {
+        if (tall) return tallLogo(name, title)
         val bmp = Bitmap.createBitmap(800, 160, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         // A logo: bold letters with a dark outline and a gold fill, as scraped wheel art looks.
@@ -100,6 +102,23 @@ class HomeLayoutsShot {
         t.style = Paint.Style.FILL
         t.shader = LinearGradient(0f, 40f, 0f, 140f, android.graphics.Color.rgb(255, 236, 150), android.graphics.Color.rgb(230, 140, 40), Shader.TileMode.CLAMP)
         c.drawText(title, 10f, 128f, t)
+        return png(name, bmp)
+    }
+
+    /** A logo nearly as tall as it is wide: the title's words stacked, as some wheel art is. */
+    private fun tallLogo(name: String, title: String): String {
+        val words = title.split(' ')
+        val bmp = Bitmap.createBitmap(420, 130 * words.size + 40, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        val t = Paint().apply { textSize = 118f; isAntiAlias = true; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
+        words.forEachIndexed { i, w ->
+            val y = 128f + i * 130f
+            t.shader = null; t.style = Paint.Style.STROKE; t.strokeWidth = 14f; t.color = android.graphics.Color.rgb(30, 18, 40)
+            c.drawText(w, 210f, y, t)
+            t.style = Paint.Style.FILL
+            t.shader = LinearGradient(0f, y - 90f, 0f, y + 10f, android.graphics.Color.rgb(190, 240, 255), android.graphics.Color.rgb(90, 120, 230), Shader.TileMode.CLAMP)
+            c.drawText(w, 210f, y, t)
+        }
         return png(name, bmp)
     }
 
@@ -150,6 +169,12 @@ class HomeLayoutsShot {
 
     private lateinit var wall: String
 
+    /** Set (to the language's tag): every story a long one, to see how a clipped story scrolls and opens. */
+    private var longTag: String? = null
+
+    /** The text size the shot is drawn at (Android's font scale; 1 is the default). */
+    private var fontScale = 1f
+
     private fun library() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         Store.init(ctx)
@@ -171,10 +196,10 @@ class HomeLayoutsShot {
                 else -> picture("$slug-box", 600, 840, s.a, s.b, s.title)
             }
             val hero = picture("$slug-hero", 1280, 720, s.a, s.b, null)
-            val logo = logo("$slug-logo", s.title, android.graphics.Color.WHITE)
+            val logo = logo("$slug-logo", s.title, android.graphics.Color.WHITE, tall = s.title == "Owl Night")
             updates[g.key] = { m: GameMeta ->
                 m.copy(
-                    box = box, hero = hero, logo = logo.takeIf { i % 3 != 2 }, description = story.takeIf { i % 4 != 3 },
+                    box = box, hero = hero, logo = logo.takeIf { i % 3 != 2 }, description = (longTag?.let { if (it == "ar") LONG_AR else LONG_EN } ?: story).takeIf { i % 4 != 3 },
                     genres = s.genres, developer = s.dev, year = s.year, players = if (i % 2 == 0) "1-2" else "1",
                     playSeconds = if (i % 3 == 0) (3600L * (i + 1)) else 0, lastPlayed = if (i % 3 == 0) now - i * 86_400_000L else 0,
                     playCount = if (i % 3 == 0) i + 2 else 0, favorite = i % 5 == 1,
@@ -216,15 +241,31 @@ class HomeLayoutsShot {
         }
     }
 
-    private fun shoot(tag: String, name: String, wallpaper: Boolean = true, change: (Look) -> Look) {
+    /** Coral Quest (Switch) open in Peanuts+ since 42 minutes ago, as RunningGames would find it. */
+    private fun runCoral(): io.github.zahakj.tandem.Game {
+        val g = Libraries.all.orEmpty().flatMap { it.games }.first { it.title == "Coral Quest" }
+        Store.updateAll(mapOf(g.key to { m: GameMeta -> m.copy(lastPlayed = System.currentTimeMillis() - 60_000, playSeconds = 3600L * 14) }))
+        val r = io.github.zahakj.tandem.RunningGame("dev.nxnative.android.peanuts.plus", "Peanuts Native", g, System.currentTimeMillis() - 42 * 60_000L - 13_000L)
+        val f = io.github.zahakj.tandem.RunningGames::class.java.getDeclaredField("list\$delegate").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (f.get(io.github.zahakj.tandem.RunningGames) as androidx.compose.runtime.MutableState<List<io.github.zahakj.tandem.RunningGame>>).value = listOf(r)
+        val see = io.github.zahakj.tandem.RunningGames::class.java.getDeclaredField("canSee\$delegate").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (see.get(io.github.zahakj.tandem.RunningGames) as androidx.compose.runtime.MutableState<Boolean>).value = true
+        return g
+    }
+
+    private fun shoot(tag: String, name: String, wallpaper: Boolean = true, setup: () -> Unit = {}, after: (() -> Unit)? = null, change: (Look) -> Look) {
         library()
         loader()
         Lang.choose(tag)
         Store.updateSettings { s -> s.copy(look = change(s.look.copy(wallTop = if (wallpaper) "file:$wall" else "theme"))) }
         Nav.route = Route.Home
+        Panels.switcher = false; ConsoleWorld.reset(); FocusMemory.forget(Route.Home.key); RunningClose.cancel(); StoryReader.close()
+        setup()
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
+            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, fontScale)) {
                 TandemTheme {
                     // The window under everything is the theme's night, as on the device (Robolectric's is white).
                     Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f))) {
@@ -233,11 +274,15 @@ class HomeLayoutsShot {
                         val grid = Store.settings.look.homeLayout == "grid"
                         Box(Modifier.fillMaxSize().padding(top = if (grid) androidx.compose.ui.unit.Dp(0f) else TopBarHeight)) { HomeScreen(libs) }
                         if (!grid) TopBar()
+                        if (Panels.switcher) GameSwitcher()
+                        StoryReaderHost()
                     }
                 }
             }
         }
         settle()
+        // The switcher asks Shizuku afresh when it opens, which finds nothing here: the game again, as found.
+        after?.let { it(); settle(1500) }
         val view = rule.activity.window.decorView
         val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         // Robolectric's offscreen layers let a fade mask (DstIn) erase the window under them as well, which a device
@@ -263,6 +308,96 @@ class HomeLayoutsShot {
     @Test fun consoleWorld() = shoot("en", "home-console-world-en") { ConsoleWorld.enter("switch"); it.copy(homeLayout = "console") }
     @Test fun consoleWorldArabic() = shoot("ar", "home-console-world-ar") { ConsoleWorld.enter("snes"); it.copy(homeLayout = "console") }
     @Test fun consoleArabic() = shoot("ar", "home-console-ar") { it.copy(homeLayout = "console") }
+    // A game running: Console on its card (as after coming back), on Systems (where a launch from there returns), in its
+    // system's world, the switcher, and the bottom screen beside it.
+    @Test fun consoleRunning() = shoot("en", "home-console-running-en", setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }) { it.copy(homeLayout = "console") }
+    @Test fun consoleRunningArabic() = shoot("ar", "home-console-running-ar", setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }) { it.copy(homeLayout = "console") }
+    @Test fun consoleRunningSystems() = shoot("en", "home-console-running-systems-en", setup = { runCoral(); FocusMemory.remember(Route.Home.key, "s:snes") }) { it.copy(homeLayout = "console") }
+    @Test fun consoleRunningWorld() = shoot("en", "home-console-running-world-en", setup = { runCoral(); ConsoleWorld.enter("switch") }) { it.copy(homeLayout = "console") }
+    @Test fun consoleRunningWorldArabic() = shoot("ar", "home-console-running-world-ar", setup = { runCoral(); ConsoleWorld.enter("switch") }) { it.copy(homeLayout = "console") }
+    @Test fun consoleRunningSwitcher() = shoot("en", "home-console-running-switcher-en", setup = { runCoral(); FocusMemory.remember(Route.Home.key, "s:snes"); Panels.switcher = true }, after = { runCoral() }) { it.copy(homeLayout = "console") }
+    // Y pressed once on the running card: the hero's Close turns into its question.
+    @Test fun consoleRunningArmed() = shoot("en", "home-console-running-armed-en", setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }, after = { RunningClose.press(ApplicationProvider.getApplicationContext(), io.github.zahakj.tandem.RunningGames.list.first()) }) { it.copy(homeLayout = "console") }
+    @Test fun consoleRunningArmedArabic() = shoot("ar", "home-console-running-armed-ar", setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }, after = { RunningClose.press(ApplicationProvider.getApplicationContext(), io.github.zahakj.tandem.RunningGames.list.first()) }) { it.copy(homeLayout = "console") }
+    /** The guide's picture: the default theme. */
+    @Test fun docsConsoleRunning() = shoot("en", "docs-console-running-en", wallpaper = false, setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }) { it.copy(homeLayout = "console") }
+    @Test fun consoleRunningBottom() = bottom("en", "bottom-running-en") { g -> io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.GameItem(g) }
+    @Test fun consoleRunningBottomArabic() = bottom("ar", "bottom-running-ar") { g -> io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.GameItem(g) }
+    @Test fun consoleRunningBottomSystem() = bottom("en", "bottom-running-system-en") { _ -> io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.System(Libraries.all.orEmpty().first { it.platform.id == "snes" }) }
+
+    /** The bottom screen (468 × 538 dp) beside a Console with Coral Quest running, after [select]. */
+    private fun bottom(tag: String, name: String, run: Boolean = true, select: (io.github.zahakj.tandem.Game) -> Unit) {
+        library(); loader(); Lang.choose(tag)
+        Store.updateSettings { s -> s.copy(look = s.look.copy(wallTop = "file:$wall", homeLayout = "console")) }
+        Nav.route = Route.Home
+        RunningClose.cancel()
+        val g = if (run) runCoral() else Libraries.all.orEmpty().flatMap { it.games }.first { it.title == "Comet Courier" }
+        select(g)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, fontScale)) {
+                // At the window's left whatever the language, where the picture is cut from.
+                TandemTheme { Box(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.AbsoluteAlignment.TopLeft) {
+                    Box(Modifier.size(androidx.compose.ui.unit.Dp(468f), androidx.compose.ui.unit.Dp(538f)).background(Palette.Night.copy(alpha = 1f))) {
+                        CompositionLocalProvider(LocalScreenSlot provides ScreenSlot.Bottom) {
+                            Wallpaper(ScreenSlot.Bottom, Palette.Night)
+                            BottomContent()
+                        }
+                    }
+                } }
+            }
+        }
+        settle()
+        val view = rule.activity.window.decorView
+        val w = (468 * 369f / 160f).toInt(); val h = (538 * 369f / 160f).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        bmp.eraseColor(Palette.Night.copy(alpha = 1f).toArgb())
+        val layer = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(layer))
+        Canvas(bmp).drawBitmap(layer, 0f, 0f, null)
+        File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    // A game's details on the bottom screen (every layout but the icon grid shows these): the logo's size, for a wide
+    // logo and a nearly square one.
+    private fun pick(title: String): (io.github.zahakj.tandem.Game) -> Unit = { _ ->
+        io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.GameItem(Libraries.all.orEmpty().flatMap { it.games }.first { it.title == title })
+    }
+    @Test fun bottomGame() = bottom("en", "bottom-game-en", run = false, select = pick("Comet Courier"))
+    @Test fun bottomGameArabic() = bottom("ar", "bottom-game-ar", run = false, select = pick("Comet Courier"))
+    @Test fun bottomGameTallLogo() = bottom("en", "bottom-game-tall-logo-en", run = false, select = pick("Owl Night"))
+
+    // A very long story wherever one is shown: clipped, fading where there is more, with Read more beside it.
+    private fun long(tag: String, name: String, setup: () -> Unit = {}, change: (Look) -> Look) {
+        longTag = tag
+        try { shoot(tag, name, setup = setup, change = change) } finally { longTag = null }
+    }
+    private fun longBottom(tag: String, name: String) {
+        longTag = tag
+        try { bottom(tag, name, run = false, select = pick("Comet Courier")) } finally { longTag = null }
+    }
+    @Test fun longConsole() = long("en", "long-console-en") { it.copy(homeLayout = "console") }
+    @Test fun longConsoleArabic() = long("ar", "long-console-ar") { it.copy(homeLayout = "console") }
+    @Test fun longStage() = long("en", "long-stage-en") { it.copy(homeLayout = "stage") }
+    @Test fun longStageArabic() = long("ar", "long-stage-ar") { it.copy(homeLayout = "stage") }
+    @Test fun longSpotlight() = long("en", "long-spotlight-en") { it.copy(homeLayout = "spotlight") }
+    @Test fun longSpotlightArabic() = long("ar", "long-spotlight-ar") { it.copy(homeLayout = "spotlight") }
+    @Test fun longCarouselBack() = long("en", "long-carousel-back-en") { CarouselMode.turned = true; it.copy(homeLayout = "carousel") }
+    @Test fun longCarouselBackArabic() = long("ar", "long-carousel-back-ar") { CarouselMode.turned = true; it.copy(homeLayout = "carousel") }
+    @Test fun longLibrary() = long("en", "long-library-en") { it.copy(homeLayout = "list") }
+    @Test fun longLibraryArabic() = long("ar", "long-library-ar") { it.copy(homeLayout = "list") }
+    @Test fun longBottom() = longBottom("en", "long-bottom-en")
+    @Test fun longBottomArabic() = longBottom("ar", "long-bottom-ar")
+    // The same at a large text size, where the Read more hint has to stay in its pill.
+    private fun large(run: () -> Unit) { fontScale = 1.3f; try { run() } finally { fontScale = 1f } }
+    @Test fun longConsoleLarge() = large { long("en", "long-console-large-en") { it.copy(homeLayout = "console") } }
+    @Test fun longConsoleLargeArabic() = large { long("ar", "long-console-large-ar") { it.copy(homeLayout = "console") } }
+    @Test fun longBottomLarge() = large { longBottom("en", "long-bottom-large-en") }
+    // The whole story in the reader, opened over the Console (R3, or a tap on the story).
+    private fun reader(): () -> Unit = { StoryReader.open(Libraries.all.orEmpty().flatMap { it.games }.first { it.title == "Comet Courier" }) }
+    @Test fun longReader() = long("en", "long-reader-en", setup = reader()) { it.copy(homeLayout = "console") }
+    @Test fun longReaderArabic() = long("ar", "long-reader-ar", setup = reader()) { it.copy(homeLayout = "console") }
+
     @Test fun carousel() = both("carousel")
     // The box turned round to its back.
     @Test fun carouselBack() = shoot("en", "home-carousel-back-en") { CarouselMode.turned = true; it.copy(homeLayout = "carousel") }
@@ -283,7 +418,7 @@ class HomeLayoutsShot {
         Nav.route = Route.System("snes")
         rule.mainClock.autoAdvance = false
         rule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, 1f)) {
+            CompositionLocalProvider(LocalDensity provides Density(369f / 160f, fontScale)) {
                 TandemTheme {
                     // The window under everything is the theme's night, as on the device (Robolectric's is white).
                     Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f))) {
@@ -312,3 +447,18 @@ private object NoFadeHome : coil.intercept.Interceptor {
     override suspend fun intercept(chain: coil.intercept.Interceptor.Chain): coil.request.ImageResult =
         chain.proceed(chain.request.newBuilder().crossfade(false).build())
 }
+
+private const val LONG_EN = "A small courier with a big map sets out across floating islands, delivering letters, mending bridges and " +
+    "learning why the lighthouses went dark. Every island has its own weather, its own songs and a secret or two for the patient. " +
+    "The wind carries you between them on a kite you build yourself, piece by piece, from whatever the islanders can spare: a sail " +
+    "from a baker's apron, a frame from a fisherman's oars, a tail of ribbons from every birthday you were invited to. Along the way " +
+    "you meet a lighthouse keeper who has forgotten her own name, a choir of frogs that only sings in the rain, and a cartographer " +
+    "who swears the last island is drawn on the back of the moon. Letters change hands, old quarrels mend, and the lights come " +
+    "back on one by one, until the whole archipelago can see the way home again. The end of the story."
+
+private const val LONG_AR = "ساعي بريد صغير يحمل خريطة كبيرة ينطلق عبر جزر طافية، يوصل الرسائل ويصلح الجسور ويكتشف لماذا انطفأت " +
+    "المنارات. لكل جزيرة طقسها وأغانيها، وسرّ أو اثنان لمن يصبر. تحملك الريح بينها على طائرة ورقية تبنيها بنفسك، قطعة قطعة، مما " +
+    "يستطيع أهل الجزر الاستغناء عنه: شراع من مريلة خبّاز، وإطار من مجدافَي صياد، وذيل من شرائط كل عيد ميلاد دُعيت إليه. وفي الطريق " +
+    "تلتقي حارسة منارة نسيت اسمها، وجوقة ضفادع لا تغني إلا تحت المطر، ورسّام خرائط يقسم أن الجزيرة الأخيرة مرسومة على ظهر القمر. " +
+    "تنتقل الرسائل من يد إلى يد، وتلتئم خصومات قديمة، وتعود الأنوار واحدًا تلو الآخر، حتى يرى الأرخبيل كله طريق العودة من جديد. " +
+    "نهاية الحكاية."
