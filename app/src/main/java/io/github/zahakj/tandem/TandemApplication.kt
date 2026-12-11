@@ -18,5 +18,6 @@ class TandemApplication : Application() {
         // to `:monitor` as soon as it has it (ShizukuPeers covers the other way round).
         runCatching { rikka.shizuku.ShizukuProvider.enableMultiProcessSupport(main) }
         if (main) io.github.zahakj.tandem.monitor.MonitorLink.init(this)
+        if (main) SelfCompile.schedule(this)
     }
 }
