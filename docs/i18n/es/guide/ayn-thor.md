@@ -157,7 +157,7 @@ La pantalla de abajo responde al táctil; el mando se queda con el juego hasta q
 
 Con una app abierta en la pantalla de abajo sobre el juego, <kbd>Home</kbd> trae de vuelta el juego y su compañero sin pausar el juego; presiónalo otra vez para ir a Tandem. Desde el propio juego, <kbd>Home</kbd> va a Tandem.
 
-El compañero está pensado para no costar casi nada: Pip son unas pocas formas que se redibujan 30 veces por segundo mientras la pantalla está brillante (quieto con Reducir movimiento), su ánimo sale de una lectura de cuadros cada dos segundos, y una vez atenuado se redibuja solo dos veces por minuto.
+El compañero está pensado para no costar casi nada: Pip son unas pocas formas que se redibujan 30 veces por segundo mientras la pantalla está brillante (quieto con Reducir movimiento), su ánimo sale de una lectura de frames cada dos segundos, y una vez atenuado se redibuja solo dos veces por minuto.
 
 ### Mientras hay una app abierta
 
@@ -204,7 +204,7 @@ Tandem cambia los modos igual que el centro de control. En una consola sin los m
 
 ## Tandem Monitor y el botón central
 
-Los números que muestra el panel de AYN vienen del emulador, que puede contar cuadros que nunca mostró. [Tandem Monitor](monitor.md) lee lo que de verdad recibió la pantalla y dice por qué un juego va lento (limitado por la GPU, limitado por la CPU, limitación térmica, memoria al límite, ritmo irregular). En un juego, el botón central trae el compañero con el mando, también sobre la pantalla de abajo del emulador, con el Monitor (y los interruptores de AYN al lado) a una pulsación dentro; <kbd>B</kbd> o el botón central otra vez le devuelven al juego su pantalla de abajo y el mando (mira [El botón central](monitor.md#the-middle-button)); mantén el botón para apagar la pantalla de abajo. **Cuadros por segundo al jugar** (Ajustes › Dos pantallas › Tandem Monitor) agrega los fps a la pantalla de abajo del juego: en la tarjeta del Monitor del compañero y como una etiqueta sobre el arte del juego. Para quedarte con el panel de AYN, elígelo en **Botón central** ahí mismo: también toma el control siempre que el panel de Tandem no responda.
+Los números que muestra el panel de AYN vienen del emulador, que puede contar frames que nunca mostró. [Tandem Monitor](monitor.md) lee lo que de verdad recibió la pantalla y dice por qué un juego va lento (limitado por la GPU, limitado por la CPU, limitación térmica, memoria al límite, ritmo irregular). En un juego, el botón central trae el compañero con el mando, también sobre la pantalla de abajo del emulador, con el Monitor (y los interruptores de AYN al lado) a una pulsación dentro; <kbd>B</kbd> o el botón central otra vez le devuelven al juego su pantalla de abajo y el mando (mira [El botón central](monitor.md#the-middle-button)); mantén el botón para apagar la pantalla de abajo. **Frames por segundo al jugar** (Ajustes › Dos pantallas › Tandem Monitor) agrega los fps a la pantalla de abajo del juego: en la tarjeta del Monitor del compañero y como una etiqueta sobre el arte del juego. Para quedarte con el panel de AYN, elígelo en **Botón central** ahí mismo: también toma el control siempre que el panel de Tandem no responda.
 
 ## Continuar con Shizuku
 

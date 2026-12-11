@@ -163,7 +163,7 @@
     <string name="widgets_continue_empty">Nada jugado todavía</string>
     <string name="widgets_continue_empty_detail">Tus últimos juegos llegan aquí</string>
     <string name="widgets_favorites_empty">Aún no hay favoritos</string>
-    <string name="widgets_favorites_empty_detail">Presiona Y sobre un juego › Agregar a favoritos</string>
+    <string name="widgets_favorites_empty_detail">Presiona Y sobre un juego › Favorito</string>
     <string name="widgets_recent_new">Nuevo</string>
     <string name="widgets_no_games">Aún no hay juegos</string>
     <string name="widgets_recent_empty_detail">Elige tu carpeta de juegos en Ajustes › Biblioteca y arte › Carpetas de juegos</string>
@@ -192,8 +192,8 @@
     <string name="widgets_pip_afternoon">¿Pausa de la tarde? Te guardo el lugar.</string>
     <string name="widgets_pip_evening">Una noche acogedora. ¿A qué jugamos?</string>
     <plurals name="widgets_pip_streak">
-        <item quantity="one">¡%1$d día seguido! Mírate.</item>
-        <item quantity="other">¡%1$d días seguidos! Mírate.</item>
+        <item quantity="one">¡%1$d día seguido! ¡Qué racha!</item>
+        <item quantity="other">¡%1$d días seguidos! ¡Qué racha!</item>
     </plurals>
     <plurals name="widgets_pip_keep_streak">
         <item quantity="one">¡Juega hoy para mantener tu racha de %1$d día!</item>

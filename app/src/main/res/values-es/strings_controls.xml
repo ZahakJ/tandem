@@ -52,7 +52,7 @@
     <string name="controls_command_surprise">Sorpréndeme</string>
     <string name="controls_command_surprise_help">Salta a un juego al azar que nunca hayas jugado. También es Deshacer en un mensaje, y Select en las apps.</string>
     <string name="controls_command_hidden">Juegos ocultos</string>
-    <string name="controls_command_hidden_help">Modo privado desactivado: lo activa al instante. Activado: muestra los juegos ocultos tras tu PIN, o los vuelve a guardar.</string>
+    <string name="controls_command_hidden_help">Modo privado desactivado: lo activa al instante. Activado: muestra los juegos ocultos tras tu PIN, o los vuelve a esconder.</string>
     <string name="controls_command_previous">Pestaña o página anterior</string>
     <string name="controls_command_previous_help">El sistema, colección, página de Ajustes o pestaña de Estadísticas anterior; íconos más grandes en la cuadrícula.</string>
     <string name="controls_command_next">Pestaña o página siguiente</string>
@@ -69,6 +69,8 @@
     <string name="controls_command_screenshot_help">Una captura del juego que corre en la otra pantalla, guardada en ROMs/screenshots, como hace Captura del compañero. Funciona mientras Tandem está al frente.</string>
     <string name="controls_command_clip">Clip</string>
     <string name="controls_command_clip_help">Un clip de 15 segundos del juego que corre en la otra pantalla, o detiene el que se está grabando, como hace Clip del compañero. Funciona mientras Tandem está al frente.</string>
+    <string name="controls_command_story">Leer la historia</string>
+    <string name="controls_command_story_help">La historia completa del juego resaltado, para leerla a tu ritmo, desde donde solo se ve una parte. Es un clic del stick derecho, salvo que lo reasignes.</string>
     <string name="controls_command_home">Home del mando</string>
     <string name="controls_command_home_help">El botón Home (guía) de un mando dentro de Tandem: una pulsación es Inicio, mantenerlo hace lo que diga Mantener el botón Home.</string>
     <string name="controls_refused_hold_chord">Mantener es un solo botón</string>

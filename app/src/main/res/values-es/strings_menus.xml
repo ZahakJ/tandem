@@ -13,7 +13,7 @@
     <string name="menus_game_favorite">Favorito</string>
     <string name="menus_game_upnext_remove">Quitar de A continuación</string>
     <string name="menus_game_upnext_add">Agregar a A continuación</string>
-    <string name="menus_game_unpin_home">Desfijar del inicio</string>
+    <string name="menus_game_unpin_home">Dejar de fijar en el inicio</string>
     <string name="menus_game_pin_home">Fijar en el inicio</string>
     <string name="menus_game_native">Compilar versión nativa</string>
     <string name="menus_game_native_help">Peanuts Native lo recompila una vez para correr sin emulador (de 5 a 40 minutos). Luego Jugar lo inicia de forma nativa.</string>
@@ -36,7 +36,6 @@
     <string name="menus_game_emulator">Emulador</string>
     <string name="menus_game_emulator_none">No instalado</string>
     <string name="menus_game_emulator_help">El emulador con que se inicia este juego. A lista todos los que pueden correrlo, y qué hace cada uno.</string>
-    <string name="menus_game_emulator_get">Consigue un emulador para %1$s en Sistemas</string>
     <string name="menus_emu_does_start">Inicia el juego</string>
     <string name="menus_emu_does_resume">Continúa un juego abierto</string>
     <string name="menus_emu_does_menu">Abre el menú propio del emulador</string>
@@ -49,8 +48,15 @@
     <string name="menus_emu_default">Predeterminado</string>
     <string name="menus_emu_chosen">Este juego</string>
     <string name="menus_emu_note_default">El predeterminado para %1$s se elige en Sistemas</string>
-    <string name="menus_emu_note_switch2">Los juegos de Switch 2 solo se juegan en Peanuts Native+</string>
+    <string name="menus_emu_note_switch2">Los juegos de Switch 2 solo se juegan en una versión personalizada de Peanuts Native</string>
+    <string name="menus_emu_peanuts_custom">Peanuts Native (versión personalizada)</string>
     <string name="menus_emu_now">%1$s se iniciará en %2$s</string>
+    <string name="menus_emu_other">Otra app…</string>
+    <string name="menus_emu_other_does">Un port, o un emulador que no está en esta lista</string>
+    <string name="menus_emu_other_title">Jugar en otra app</string>
+    <string name="menus_emu_other_note">Recibe el juego si abre archivos; si no, solo se abre</string>
+    <string name="menus_emu_src_other">Otra app</string>
+    <string name="menus_emu_does_app">Abre la app, sin el archivo del juego</string>
     <string name="menus_game_screen">Iniciar en</string>
     <string name="menus_game_screen_top">Pantalla de arriba</string>
     <string name="menus_game_screen_bottom">Pantalla de abajo</string>
@@ -60,8 +66,8 @@
     <string name="menus_game_companion_help">Lo que muestra la pantalla de abajo mientras este juego corre en la de arriba.</string>
     <string name="menus_game_companion_help_deck">Lo que muestra la pantalla de abajo mientras este juego corre en la de arriba. El Deck es un teclado y trackpad para el juego.</string>
     <string name="menus_game_companion_system">Lo que elige el sistema</string>
-    <string name="menus_game_art">Fondos de pantalla</string>
-    <string name="menus_game_art_help">Todas las imágenes que tiene, mostradas en las pantallas de arriba y de abajo: fija una en cada una, o déjalas en Auto.</string>
+    <string name="menus_game_art">Arte</string>
+    <string name="menus_game_art_help">Su arte, y lo que muestra cada pantalla: elígelo tú, o deja que Tandem elija.</string>
     <string name="menus_game_scrape">Escrapear este juego</string>
     <string name="menus_game_unhide">Mostrar este juego</string>
     <string name="menus_game_hide">Ocultar este juego</string>
@@ -180,7 +186,7 @@
     <string name="menus_app_home_add">Agregar al inicio</string>
     <string name="menus_app_home_removed">Quitado de la cuadrícula de inicio</string>
     <string name="menus_app_home_added">Ya está en la cuadrícula de inicio ★</string>
-    <string name="menus_app_dock_unpin">Desfijar del dock</string>
+    <string name="menus_app_dock_unpin">Dejar de fijar en el dock</string>
     <string name="menus_app_dock_pin">Fijar en el dock</string>
     <string name="menus_app_rename">Renombrar</string>
     <string name="menus_app_yours">Tuyo</string>

@@ -13,6 +13,9 @@ Translated and maintained by **littlewild** ([@littlewild47](https://github.com/
 - **Neutral words** where regions differ: *computadora* (not *ordenador*), *mando* (the controller), *audífonos*,
   *altavoz*, *pequeño* (not *chico*), *agregar* (not *añadir*), *video* (no accent), *ícono* (with accent), *celular*
   is avoided (*teléfono*).
+- **A deliberate blend.** A few words are what Android and games say in Spain as much as in Latin America
+  (*mando*, *Ajustes*); the rest is Latin American. That mix is on purpose: it is what a player sees on the
+  device and on the box, so the neutral choice is the one they already know.
 - **Register:** warm, plain and short, like a Nintendo menu in Latin America. Never corporate, never “usted”.
   Settings help text is conversational second person: “Elige…”, “Puedes…”.
 - **Pip** says *yo*, talks to *tú*, short lines, the odd “¡…!”: “¡Hola, soy Pip!”.
@@ -61,7 +64,7 @@ as they are there.
 | App / apps / All apps | App / apps / Todas las apps | Short, Google ES style |
 | App info | Información de la app | |
 | Uninstall | Desinstalar | |
-| Permission / Allow | Permiso / Permitir | |
+| Permission / Allow | Permiso / Permitir | Allow Tandem (in Shizuku, Android): *dale permiso a Tandem*, *dame permiso* |
 | Undo / Search | Deshacer / Buscar | |
 | Back / Close / Cancel / Done / Choose / Clear | Atrás / Cerrar / Cancelar / Listo / Elegir / Borrar | |
 | On / Off | Activado / Desactivado | |
@@ -83,7 +86,7 @@ as they are there.
 | Game / Emulator | Juego / Emulador | |
 | Android Games (the system of installed games) | Juegos Android | Tandem's own system, not from `platforms.json`; fr/ja/ar/zh translate it too |
 | Handheld | Consola | “la consola” in Pip's text, “dispositivo” in technical help |
-| Top screen / Bottom screen / Other screen | Pantalla de arriba / Pantalla de abajo / Otra pantalla | What DS and 3DS players say |
+| Top screen / Bottom screen / Other screen | Pantalla de arriba / Pantalla de abajo / Otra pantalla | Tight labels: Arriba / Abajo |
 | Two screens (page) | Dos pantallas | |
 | Look & feel (page) | Aspecto | One word, fits the tile |
 | Home & layout (page) | Inicio y diseño | |
@@ -101,14 +104,14 @@ as they are there.
 | Reduce motion / Motion | Reducir movimiento / Movimiento | |
 | Tile | Ícono | What a launcher calls it in Spanish |
 | Icon grid / System icons | Cuadrícula de íconos / Íconos de sistemas | |
-| Pin / Unpin (home, dock) | Fijar / Desfijar | |
+| Pin / Unpin (home, dock) | Fijar / Dejar de fijar | |
 | Folder / Smart folder | Carpeta / Carpeta inteligente | |
 | Collection / Genre | Colección / Género | |
 | Shelf / Shelves / Case | Estante / Estantes / Estuche | |
 | Grid / List / Carousel | Cuadrícula / Lista / Carrusel | |
 | Box art / cover | Portada | |
 | Cover frame / Cover mosaic / Cover wall / Cover fan | Marco de portada / Mosaico de portadas / Muro de portadas / Abanico de portadas | |
-| Hero (wide art) | Imagen destacada | |
+| Hero (wide art) | Imagen destacada | Destacada in tiles, chips and kinds |
 | Art / artwork / Moving art | Arte / Arte en movimiento | |
 | Video snap | Video | |
 | Physical box, front, spine | Caja física, frente, lomo | |
@@ -124,6 +127,7 @@ as they are there.
 | Game switcher / Switch games | Selector de juegos / Cambiar de juego | |
 | Play (button hint) | Jugar | |
 | Hidden games / Hide / Unhide | Juegos ocultos / Ocultar / Mostrar | |
+| Tuck away (hidden games, private mode) | Esconder | Never *guardar*, which reads as saving |
 | Private mode | Modo privado | |
 | Favorites / Unfavorite | Favoritos / Quitar de favoritos | |
 | Up next | A continuación | |
@@ -133,6 +137,8 @@ as they are there.
 | Controller Home button | Botón Home del mando | |
 | Chord / Hold (rebinding) | Combinación / Mantener | |
 | Companion (bottom screen while playing) | Compañero | |
+| Companion & captures (page) | Compañero y capturas | |
+| Middle button (AYN Thor) | Botón central | |
 | Companion app | App complementaria | |
 | Achievement / Trophy | Logro / Trofeo | |
 | Bronze / Silver / Gold / Platinum | Bronce / Plata / Oro / Platino | |
@@ -152,6 +158,13 @@ as they are there.
 | Keep | Conservar | |
 | Calendar: Gregorian / Hijri / Chinese | Gregoriano / Hégira / Chino | |
 | the Plaza / Me / greeting / wave back | La Plaza / Yo / Saludo / Devolver el saludo | |
+| Bump into / bumped into (Bump) | Cruzarse con / te cruzaste con | Never *chocar*: “me choca” means “it annoys me” in Mexico |
+| Tandem / Tandems (another handheld, counted) | Tandem / Tandems | The name takes a plural *s*, like *los iPhones* |
+| Make yourself (Me) | Crea tu personaje | |
+| Frame / frames / frame time | Frame / frames / tiempo de frame | What players say; never *cuadro* |
+| Shader / Building shaders | Shader / Compilando shaders | |
+| Handbook (the guide in the app) | Guía | Learn more: *Saber más* |
+| Let Tandem choose / Tandem's pick / Your pick | Dejar que Tandem elija / Elección de Tandem / Tu elección | |
 
 ## Menu paths quoted elsewhere
 

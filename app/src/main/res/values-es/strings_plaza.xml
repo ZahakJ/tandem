@@ -39,7 +39,7 @@
     <string name="plaza_part_hair">Peinado</string>
     <string name="plaza_part_hair_color">Color de pelo</string>
     <string name="plaza_part_headwear">En la cabeza</string>
-    <string name="plaza_part_top">Parte de arriba</string>
+    <string name="plaza_part_top">Arriba</string>
     <string name="plaza_part_top_color">Color de la ropa</string>
     <string name="plaza_part_glasses">Lentes</string>
     <string name="plaza_part_earrings">Aretes</string>
@@ -114,11 +114,11 @@
     <string name="plaza_first_met">Se conocieron el %1$s</string>
     <plurals name="plaza_their_passes">
         <item quantity="one">Se ha cruzado con %1$d Tandem</item>
-        <item quantity="other">Se ha cruzado con %1$d Tandem</item>
+        <item quantity="other">Se ha cruzado con %1$d Tandems</item>
     </plurals>
     <plurals name="plaza_your_passes">
         <item quantity="one">Te has cruzado con %1$d Tandem</item>
-        <item quantity="other">Te has cruzado con %1$d Tandem</item>
+        <item quantity="other">Te has cruzado con %1$d Tandems</item>
     </plurals>
     <string name="plaza_fav_label">Favorito</string>
     <string name="plaza_recent_label">Jugado últimamente</string>
@@ -165,7 +165,7 @@
     <string name="plaza_settings_cleared">La Plaza está vacía otra vez.</string>
     <string name="plaza_settings_id">ID de Bump</string>
     <string name="plaza_settings_id_none">Aún no se crea</string>
-    <string name="plaza_settings_id_help">El número de seguridad de tu clave de Bump: %1$s. Es el mismo que mostraría Concord, y la clave nunca sale de esta consola.</string>
+    <string name="plaza_settings_id_help">El número de seguridad de tu clave de Bump: %1$s. La clave nunca sale de esta consola.</string>
     <string name="plaza_settings_id_help_none">Tu clave de Bump se crea en esta consola la primera vez que activas Bump.</string>
     <string name="plaza_settings_id_action">Mostrar</string>
     <string name="plaza_settings_id_toast">Número de seguridad: %1$s</string>
@@ -195,7 +195,7 @@
     <string name="plaza_privacy_item_recent">Jugado últimamente: %1$s</string>
     <plurals name="plaza_privacy_item_passes">
         <item quantity="one">Tu cuenta: te cruzaste con %1$d Tandem</item>
-        <item quantity="other">Tu cuenta: te cruzaste con %1$d Tandem</item>
+        <item quantity="other">Tu cuenta: te cruzaste con %1$d Tandems</item>
     </plurals>
     <string name="plaza_privacy_item_key">Una clave que prueba que la tarjeta es tuya</string>
     <string name="plaza_privacy_never">Nunca se envía</string>

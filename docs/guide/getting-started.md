@@ -118,7 +118,7 @@ Then Tandem scans your folders. The first time, it also looks for ES-DE gamelist
 
 After the first scan, Pip walks you through a few choices. Every step can be skipped: <kbd>A</kbd> chooses, <kbd>B</kbd> goes back a step (on the first step, **Skip all**). It shows once, and everything in it is in Settings later.
 
-1. **Which language do you prefer?** English, العربية, 日本語, 简体中文, Français or Español, each card greeting you in its own script. English starts highlighted. Picking one switches both screens at once, so the rest of the welcome is in that language; **Settings › Look & feel › Language** changes it later (and also offers System default).
+1. **Which language do you prefer?** English, العربية, 日本語, 简体中文, Français, Español or Português (Brasil), each card greeting you in its own script. English starts highlighted. Picking one switches both screens at once, so the rest of the welcome is in that language; **Settings › Look & feel › Language** changes it later (and also offers System default).
 2. **Which home feels like yours?** Four starting looks, drawn live:
    - **Cozy shelves**: rows of recent games, systems and collections.
    - **Orbit**: systems on an orbit of round icons.

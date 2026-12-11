@@ -84,7 +84,7 @@
     <string name="home_dock_style_minimal">Solo íconos</string>
     <string name="home_genres">Géneros</string>
     <plurals name="home_genres_count">
-        <item quantity="one">%1$d géneros</item>
+        <item quantity="one">%1$d género</item>
         <item quantity="other">%1$d géneros</item>
     </plurals>
     <plurals name="home_games_count">
@@ -97,7 +97,6 @@
     </plurals>
     <string name="home_entry_continue">Continuar · %1$s</string>
     <string name="home_entry_resume">Continuar · %1$s</string>
-    <string name="home_entry_collection">Colección</string>
     <string name="home_empty_hidden">Todos los juegos están ocultos</string>
     <string name="home_empty_none">Aún no hay juegos</string>
     <string name="home_empty_hidden_detail">Ajustes › Juego y sistema › Privacidad y ocultos › Mostrar juegos ocultos</string>
@@ -145,7 +144,7 @@
     <string name="home_none_folder_detail">Copia juegos en esta carpeta y vuelve a buscar.</string>
     <string name="home_none_rescan">Volver a buscar</string>
     <string name="home_none_tucked">No hay nada que mostrar aquí</string>
-    <string name="home_none_tucked_detail">Sus juegos están guardados.</string>
+    <string name="home_none_tucked_detail">Sus juegos están escondidos.</string>
     <string name="home_none_hidden">Todos los juegos de aquí están ocultos</string>
     <string name="home_none_hidden_detail">Los juegos ocultos quedan fuera de la vista hasta que los muestres.</string>
     <string name="home_none_show_hidden">Mostrar juegos ocultos</string>
@@ -153,7 +152,7 @@
     <string name="home_none_smart_detail">Nada en tu biblioteca cumple las reglas de esta carpeta.</string>
     <string name="home_none_smart_edit">Editar reglas</string>
     <string name="home_none_favorites">Aún no hay favoritos</string>
-    <string name="home_none_favorites_detail">Presiona Y sobre un juego y elige Agregar a favoritos.</string>
+    <string name="home_none_favorites_detail">Presiona Y sobre un juego y elige Favorito.</string>
     <string name="home_none_played">Nada jugado todavía</string>
     <string name="home_none_played_detail">Los juegos que juegas aparecen aquí.</string>
     <string name="home_none_played_system_detail">Los juegos que juegas en este sistema aparecen aquí, los más jugados primero.</string>
@@ -213,6 +212,8 @@
     <string name="home_spotlight_hint_menu">Menú</string>
     <string name="home_spotlight_hint_less">Menos</string>
     <string name="home_spotlight_hint_more">Más</string>
+    <string name="home_story_read">Leer más</string>
+    <string name="home_story_scroll">Desplazar</string>
     <string name="home_spotlight_hint_groups">Grupos</string>
     <string name="home_spotlight_settings">Spotlight</string>
     <string name="home_spotlight_rail">Riel de Spotlight</string>
@@ -248,7 +249,7 @@
         <item quantity="other">%1$d abiertos</item>
     </plurals>
     <string name="home_running_no_access">Todavía no puedo ver otras apps</string>
-    <string name="home_running_no_access_detail">Inicia Shizuku y permite a Tandem ahí, y mostraré aquí todos los juegos abiertos.</string>
+    <string name="home_running_no_access_detail">Inicia Shizuku y dale permiso a Tandem ahí, y mostraré aquí todos los juegos abiertos.</string>
     <string name="home_running_nothing">Nada abierto</string>
     <string name="home_running_nothing_detail">Inicia un juego y te esperará aquí.</string>
     <string name="home_running_close_all_armed">Otra vez para\ncerrar todos</string>
@@ -263,6 +264,10 @@
     <string name="home_now_paused_in">● En pausa en %1$s</string>
     <string name="home_now_more">más</string>
     <string name="home_now_chip">● Jugando ahora</string>
+    <string name="home_live_now">Jugando ahora</string>
+    <string name="home_live_badge">Jugando</string>
+    <string name="home_live_badge_armed">¿Cerrarlo?</string>
+    <string name="home_live_close_armed">Otra vez para cerrar</string>
     <string name="home_now_tap">Toca para continuar</string>
     <plurals name="home_top_open">
         <item quantity="one">▶ %1$d abierto</item>
@@ -307,7 +312,7 @@
     <string name="home_setup_tree_detail">Elige la carpeta donde están tus juegos, organizada como sea, y toca \"Usar esta carpeta\". ROMs también sirve. Algunos emuladores solo abren juegos compartidos así.</string>
     <string name="home_setup_step_one_first">Primero el paso 1, luego este</string>
     <string name="home_setup_shizuku">Continuar juegos (opcional)</string>
-    <string name="home_setup_shizuku_detail">Permíteme en Shizuku, para que pueda traer de vuelta un juego justo donde lo dejaste.</string>
+    <string name="home_setup_shizuku_detail">Dame permiso en Shizuku, para que pueda traer de vuelta un juego justo donde lo dejaste.</string>
     <string name="home_setup_done">Listo ✓</string>
     <string name="home_setup_todo">Configurar</string>
     <string name="home_dock_removed">Quitado del dock</string>
@@ -355,7 +360,7 @@
     <string name="home_play_immersion_help">Mientras juegas, No interrumpir está activado: sin avisos emergentes, sonidos ni vibraciones de notificaciones, solo alarmas. Vuelve a como estaba cuando regresas a Tandem. Requiere permitir a Tandem en el acceso a No interrumpir; con Shizuku, Tandem se lo permite solo.</string>
     <string name="home_play_immersion_allow">Permitir</string>
     <string name="home_play_immersion_on">El modo inmersión está activado</string>
-    <string name="home_play_immersion_come_back">Permite a Tandem y luego vuelve</string>
+    <string name="home_play_immersion_come_back">Dale permiso a Tandem y luego vuelve</string>
     <string name="home_play_dock">Elegir apps del dock</string>
     <plurals name="home_play_dock_count">
         <item quantity="one">%1$d app</item>
@@ -377,8 +382,8 @@
     <string name="home_play_offline">Sin conexión para juegos ocultos</string>
     <string name="home_play_offline_closes">Hasta cerrarlo</string>
     <string name="home_play_offline_plays">Mientras se juega</string>
-    <string name="home_play_offline_help">En modo privado, el modo avión se activa mientras corre un juego oculto, para que nada del juego se conecte. Mientras se juega: vuelve la conexión cuando regresas a Tandem. Hasta cerrarlo: sigue sin conexión mientras el juego esté abierto en segundo plano, donde podría sincronizar, hasta que su app se cierre o guardes los juegos ocultos. El modo avión que activaste tú se queda activado. Requiere Shizuku.</string>
-    <string name="home_play_offline_help_off">En modo privado, el modo avión se activa mientras corre un juego oculto, para que nada del juego se conecte. Mientras se juega: vuelve la conexión cuando regresas a Tandem. Hasta cerrarlo: sigue sin conexión mientras el juego esté abierto en segundo plano, donde podría sincronizar, hasta que su app se cierre o guardes los juegos ocultos. El modo avión que activaste tú se queda activado. Requiere Shizuku. Solo en modo privado.</string>
+    <string name="home_play_offline_help">En modo privado, el modo avión se activa mientras corre un juego oculto, para que nada del juego se conecte. Mientras se juega: vuelve la conexión cuando regresas a Tandem. Hasta cerrarlo: sigue sin conexión mientras el juego esté abierto en segundo plano, donde podría sincronizar, hasta que su app se cierre o escondas los juegos ocultos. El modo avión que activaste tú se queda activado. Requiere Shizuku.</string>
+    <string name="home_play_offline_help_off">En modo privado, el modo avión se activa mientras corre un juego oculto, para que nada del juego se conecte. Mientras se juega: vuelve la conexión cuando regresas a Tandem. Hasta cerrarlo: sigue sin conexión mientras el juego esté abierto en segundo plano, donde podría sincronizar, hasta que su app se cierre o escondas los juegos ocultos. El modo avión que activaste tú se queda activado. Requiere Shizuku. Solo en modo privado.</string>
     <string name="home_play_pin">PIN del modo privado</string>
     <string name="home_play_pin_set">Configurado</string>
     <string name="home_play_pin_not_set">Sin configurar</string>

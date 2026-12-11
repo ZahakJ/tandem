@@ -72,7 +72,7 @@
     <string name="screens_comp_back">Volver a Tandem</string>
     <string name="screens_comp_screenshot">Captura</string>
     <string name="screens_comp_notes">Notas</string>
-    <string name="screens_comp_companion">Compañero</string>
+    <string name="screens_comp_companion">Ajustes rápidos</string>
     <string name="screens_comp_game_screen">Pantalla del juego</string>
     <string name="screens_comp_manual">Manual</string>
     <string name="screens_comp_clip">Clip</string>
@@ -125,4 +125,25 @@
     <string name="screens_comp_ach_no_game">Tandem no encuentra este juego en tu biblioteca ahora.</string>
     <string name="screens_comp_ach_empty">No queda nada con este filtro. ¡Bien hecho!</string>
     <string name="screens_comp_ach_tap">Toca un logro para ver pistas de otros jugadores.</string>
+    <string name="screens_panel_game">Juego</string>
+    <string name="screens_tab_companion">Compañero</string>
+    <string name="screens_back_companion">‹ Compañero</string>
+    <string name="screens_panel_monitor">Monitor</string>
+    <string name="screens_panel_back_screen">Volver a la pantalla del juego</string>
+    <string name="screens_panel_back_game">Volver al juego</string>
+    <string name="screens_comp_apps">Apps</string>
+    <string name="screens_comp_choose_apps">Elegir apps</string>
+    <string name="screens_comp_apps_add">Agregar o quitar</string>
+    <string name="screens_comp_apps_open_below">Abrir aquí</string>
+    <string name="screens_comp_apps_pin">En la fila</string>
+    <string name="screens_comp_apps_done">Listo</string>
+    <string name="screens_comp_apps_full">En la fila caben %1$d apps: quita una primero</string>
+    <string name="screens_comp_apps_edit_line">Hasta %1$d apps en la fila del compañero. Todo lo demás está en Todas las apps.</string>
+    <string name="screens_comp_apps_open_line">Se abre en esta pantalla, junto al juego</string>
+    <string name="screens_comp_apps_setting">Apps del compañero</string>
+    <string name="screens_comp_apps_setting_help">Las pocas apps de la fila del compañero mientras juegas (hasta %1$d). Se abren en la pantalla de abajo, junto al juego; todas las demás están en Todas las apps, al final de la fila. En el compañero, Y sobre la fila también las elige.</string>
+    <string name="screens_comp_apps_none">Ninguna</string>
+    <string name="screens_comp_tools">Este juego</string>
+    <string name="screens_comp_no_game">Ningún juego abierto</string>
+    <string name="screens_comp_choose">Elegir</string>
 </resources>

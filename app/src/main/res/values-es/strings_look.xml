@@ -47,7 +47,7 @@
     <string name="look_swatch_hot_pink">Rosa intenso</string>
     <string name="look_swatch_grape">Uva</string>
     <string name="look_swatch_ocean">Océano</string>
-    <string name="look_swatch_teal">Verde azulado</string>
+    <string name="look_swatch_teal">Turquesa</string>
     <string name="look_swatch_lime">Lima</string>
     <string name="look_swatch_gold">Oro</string>
     <string name="look_swatch_snow">Nieve</string>
@@ -152,7 +152,7 @@
     <string name="look_home_open_folders_help">Como página, como página a pantalla completa (la barra superior se esconde para que la cuadrícula tenga toda la pantalla), o como ventana emergente sobre la pantalla en que estás.</string>
     <string name="look_home_open_folders_page">Página</string>
     <string name="look_home_open_folders_fullscreen">Pantalla completa</string>
-    <string name="look_home_open_folders_popup">Ventana emergente</string>
+    <string name="look_home_open_folders_popup">Flotante</string>
     <string name="look_home_now_playing">Jugando ahora</string>
     <string name="look_home_now_playing_help">Mientras un juego corre en segundo plano, muéstralo arriba en el inicio para volver a él rápido.</string>
     <string name="look_corner_hints">Indicaciones en la esquina</string>
@@ -362,8 +362,8 @@
     <string name="look_flair_icon_names_always">Siempre</string>
     <string name="look_flair_icon_names_focus">Resaltado</string>
     <string name="look_dev">Desarrollador</string>
-    <string name="look_dev_frames">Superposición de tiempos de cuadro</string>
-    <string name="look_dev_frames_help">Cuenta los cuadros lentos mientras usas Tandem y muestra los totales en una esquina. Cada cuadro lento también se escribe en el registro del sistema (etiqueta TandemJank) con la pantalla en que pasó, para medir la fluidez.</string>
+    <string name="look_dev_frames">Superposición de tiempos de frame</string>
+    <string name="look_dev_frames_help">Cuenta los frames lentos mientras usas Tandem y muestra los totales en una esquina. Cada frame lento también se escribe en el registro del sistema (etiqueta TandemJank) con la pantalla en que pasó, para medir la fluidez.</string>
     <string name="look_dev_tour">Recorrer todos los temas</string>
     <string name="look_dev_tour_stop">Detener</string>
     <string name="look_dev_tour_count">%1$d + importados</string>
@@ -401,7 +401,7 @@
     <string name="look_welcome_cocoon_gamelists">Los nombres, descripciones y arte de los gamelists de Cocoon se traen solos</string>
     <string name="look_welcome_cocoon_bring">Traer mi configuración de Cocoon</string>
     <string name="look_welcome_cocoon_bringing">Trayéndola…</string>
-    <string name="look_welcome_cocoon_wear">Usar %1$s</string>
+    <string name="look_welcome_cocoon_wear">Ponte %1$s</string>
     <string name="look_welcome_cocoon_keep">Conservar este tema</string>
     <string name="look_welcome_art">Arte y detalles</string>
     <string name="look_welcome_art_detail">LaunchBox y libretro no necesitan cuenta. IGDB, SteamGridDB y ScreenScraper agregan más con una clave gratis: elige una para ver cómo.</string>

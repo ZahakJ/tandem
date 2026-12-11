@@ -106,6 +106,10 @@
     <string name="play_peanuts_cant">Peanuts Native no puede compilar esta copia: %1$s</string>
     <string name="play_peanuts_see_app">revisa su app</string>
     <string name="play_save_failed">No se pudo pasar la partida guardada: %1$s. Ambas partidas quedan como estaban</string>
+    <string name="play_save_why_root">root no está disponible</string>
+    <string name="play_save_why_read">no se pudo leer la partida guardada</string>
+    <string name="play_save_why_copy">la copia falló</string>
+    <string name="play_save_why_user">Eden Duo todavía no tiene usuario</string>
     <string name="play_save_from_eden">Continuado desde tu partida de Eden Duo</string>
     <string name="play_save_from_native">Continuado desde tu partida nativa</string>
     <string name="play_cant_see_running">No se pueden revisar los juegos abiertos sin Shizuku</string>
@@ -113,6 +117,18 @@
     <string name="play_shortcut_empty">%1$s está vacío</string>
     <string name="play_shortcut_no_id">%1$s no tiene un ID de juego</string>
     <string name="play_shortcut_no_tag">%1$s no tiene una línea [%2$s]</string>
-    <string name="play_hidden_tucked">Los juegos ocultos están guardados</string>
+    <string name="play_hidden_tucked">Los juegos ocultos están escondidos</string>
     <string name="play_private_offline">El modo privado está activado, así que Tandem no se conecta</string>
+    <string name="play_capture_shot_title">Captura guardada</string>
+    <string name="play_capture_shot_line">Copiada: pégala donde quieras</string>
+    <string name="play_capture_clip_title">Clip guardado</string>
+    <string name="play_capture_clip_line">En la Galería</string>
+    <string name="play_capture_clip_line_silent">En la Galería, sin sonido</string>
+    <string name="play_capture_failed">No se pudo capturar</string>
+    <string name="play_capture_notice_setting">Aviso de captura</string>
+    <string name="play_capture_notice_setting_help">Una pequeña tarjeta en la pantalla de abajo cuando se guarda una captura o un clip, con una miniatura, nunca sobre el juego. Si lo desactivas, las capturas se guardan sin avisar; si una falla, igual te dice por qué.</string>
+    <string name="play_capture_clip_starting">Iniciando…</string>
+    <string name="play_capture_clip_recording">Grabando un clip</string>
+    <string name="play_capture_clip_starting_line">%1$d segundos · Clip otra vez lo detiene</string>
+    <string name="play_capture_saved_short">Guardado</string>
 </resources>

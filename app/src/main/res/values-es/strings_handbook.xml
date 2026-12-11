@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
+<resources>
+    <string name="handbook_title">Guía</string>
+    <string name="handbook_blurb">Toda la guía de Tandem, aquí mismo</string>
+    <plurals name="handbook_pages">
+        <item quantity="one">%1$d página</item>
+        <item quantity="other">%1$d páginas</item>
+    </plurals>
+    <string name="handbook_search">Buscar en la Guía</string>
+    <string name="handbook_search_none">Nada sobre \"%1$s\" todavía. Prueba con otra palabra.</string>
+    <plurals name="handbook_hits">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <string name="handbook_continue">Sigue donde te quedaste</string>
+    <plurals name="handbook_minutes">
+        <item quantity="one">%1$d min de lectura</item>
+        <item quantity="other">%1$d min de lectura</item>
+    </plurals>
+    <string name="handbook_section_start">Primeros pasos</string>
+    <string name="handbook_section_playing">A jugar</string>
+    <string name="handbook_section_yours">Hazlo tuyo</string>
+    <string name="handbook_section_library">Biblioteca</string>
+    <string name="handbook_section_device">Dispositivo</string>
+    <string name="handbook_section_more">Más</string>
+    <string name="handbook_note">Nota</string>
+    <string name="handbook_tip">Consejo</string>
+    <string name="handbook_important">Importante</string>
+    <string name="handbook_warning">Advertencia</string>
+    <string name="handbook_caution">Cuidado</string>
+    <string name="handbook_read">Leer</string>
+    <string name="handbook_search_hint">Buscar</string>
+    <string name="handbook_search_type">Escribir</string>
+    <string name="handbook_scroll">Desplazar</string>
+    <string name="handbook_pick">Elegir un enlace</string>
+    <string name="handbook_follow">Ir ahí</string>
+    <string name="handbook_fold">Abrir o cerrar</string>
+    <string name="handbook_show_picture">Ver en grande</string>
+    <string name="handbook_turn">Pasar páginas</string>
+    <string name="handbook_screen_jump">Una pantalla a la vez</string>
+    <string name="handbook_contents">Índice</string>
+    <string name="handbook_picture">Imagen</string>
+    <string name="handbook_dock_add">Agregar al dock</string>
+    <string name="handbook_dock_remove">Quitar del dock</string>
+    <string name="handbook_bottom_contents">Índice abajo</string>
+    <string name="handbook_bottom_picture">Imagen abajo</string>
+    <string name="handbook_bottom_idle">Elige una página arriba. Mientras lees, esta pantalla muestra su índice, o la imagen en la que estás.</string>
+    <string name="handbook_no_picture">Todavía no hay ninguna imagen aquí. Sigue bajando y aparecerá una.</string>
+    <string name="handbook_no_contents">Esta página es una lectura corta, sin partes.</string>
+    <string name="handbook_missing">Esa página no está en esta Guía</string>
+    <string name="handbook_no_browser">No hay un navegador para abrir %1$s</string>
+    <string name="handbook_learn_more">Saber más</string>
+    <string name="handbook_row_help">La guía de Tandem, todas sus páginas, en tu consola: empieza aquí, busca qué hace un botón o averigua para qué sirve un ajuste. Y sobre cualquier ajuste abre su parte. También puedes agregar la Guía al dock o a la cuadrícula.</string>
+</resources>

@@ -118,7 +118,7 @@ Ensuite, Tandem analyse tes dossiers. La première fois, il cherche aussi les ga
 
 Après la première analyse, Pip te guide à travers quelques choix. Chaque étape peut être passée : <kbd>A</kbd> choisit, <kbd>B</kbd> revient d’une étape (sur la première, **Tout passer**). Elle ne s’affiche qu’une fois, et tout ce qu’elle propose se retrouve ensuite dans les Paramètres.
 
-1. **Quelle langue préfères-tu ?** English, العربية, 日本語, 简体中文, Français ou Português (Brasil), chaque carte te saluant dans sa propre écriture. English est sélectionné au départ. En choisir une change les deux écrans d’un coup, donc la suite de la bienvenue est dans cette langue ; **Paramètres › Apparence › Langue** la change plus tard (et propose aussi Langue du système).
+1. **Quelle langue préfères-tu ?** English, العربية, 日本語, 简体中文, Français, Español ou Português (Brasil), chaque carte te saluant dans sa propre écriture. English est sélectionné au départ. En choisir une change les deux écrans d’un coup, donc la suite de la bienvenue est dans cette langue ; **Paramètres › Apparence › Langue** la change plus tard (et propose aussi Langue du système).
 2. **Quel accueil te ressemble ?** Quatre looks de départ, dessinés en direct :
    - **Rayons douillets** : des rangées de jeux récents, de systèmes et de collections.
    - **Orbite** : les systèmes sur une orbite d’icônes rondes.

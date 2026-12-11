@@ -38,7 +38,7 @@
     <string name="radios_wifi_this_network">Esta red</string>
     <string name="radios_wifi_open">Abierta</string>
     <string name="radios_wifi_secured">Protegida</string>
-    <string name="radios_wifi_enterprise">Inicio de sesión de trabajo</string>
+    <string name="radios_wifi_enterprise">Red de empresa</string>
     <string name="radios_wifi_saved">Guardada</string>
     <string name="radios_wifi_wrong_short">Contraseña incorrecta</string>
     <string name="radios_wifi_failed_short">No se conectó</string>

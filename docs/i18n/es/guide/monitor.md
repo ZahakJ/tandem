@@ -1,50 +1,50 @@
 # Tandem Monitor
 
-**Tandem Monitor** te dice cómo corre de verdad un juego: los cuadros que llegaron a la pantalla, qué tan parejos son
+**Tandem Monitor** te dice cómo corre de verdad un juego: los frames que llegaron a la pantalla, qué tan parejos son
 y qué lo está frenando. Aparece en la pantalla de abajo mientras juegas, es lo que abre el botón central de la Thor (o
 [el botón que tú elijas](#opening-it-with-any-button)), con los interruptores de la propia consola al lado, y también
 vive en **Sistema › Monitor**.
 
-![Tandem Monitor en la pantalla de abajo mientras corre Pokémon Emerald: su portada y su título con los chips En vivo y Fresco y Pip en la esquina; 59 de 60 fps en pantalla; los chips Frecuencia de refresco 60 Hz, Rendimiento Estándar y Ventilador Inteligente; Fluido y A ritmo sobre un gráfico parejo de tiempos de cuadro; ocho tarjetas de tiempo de cuadro, 1% bajo, GPU, CPU, temperatura, energía, memoria libre y esta sesión; y Compañero, Ambas pantallas y Controles abajo.](../../site/assets/screenshots/guide/monitor-bottom.webp "Tandem Monitor en la pantalla de abajo")
+![Tandem Monitor en la pantalla de abajo mientras corre Pokémon Emerald: su portada y su título con los chips En vivo y Fresco y Pip en la esquina; 59 de 60 fps en pantalla; los chips Frecuencia de refresco 60 Hz, Rendimiento Estándar y Ventilador Inteligente; Fluido y A ritmo sobre un gráfico parejo de tiempos de frame; ocho tarjetas de tiempo de frame, 1% bajo, GPU, CPU, temperatura, energía, memoria libre y esta sesión; y Compañero, Ambas pantallas y Controles abajo.](../../site/assets/screenshots/guide/monitor-bottom.webp "Tandem Monitor en la pantalla de abajo")
 
 ## Números honestos
 
-El contador de un emulador puede contar los cuadros que entregó, o contar dos veces un cuadro repetido. Tandem Monitor
+El contador de un emulador puede contar los frames que entregó, o contar dos veces un frame repetido. Tandem Monitor
 no le pregunta al juego cómo le va: lee lo que de verdad mostró la pantalla de Android.
 
-- **FPS en pantalla** es la cantidad de cuadros que llegaron a la pantalla cada segundo, según SurfaceFlinger, el
+- **FPS en pantalla** es la cantidad de frames que llegaron a la pantalla cada segundo, según SurfaceFlinger, el
   registro de pantalla del propio Android. Es la misma cifra diga lo que diga el juego o el emulador.
-- **FPS del juego** es la cantidad de cuadros *nuevos* que hizo el juego. Solo el juego sabe si dos cuadros en
+- **FPS del juego** es la cantidad de frames *nuevos* que hizo el juego. Solo el juego sabe si dos frames en
   pantalla eran la misma imagen, así que solo aparece cuando el juego se lo dice a Tandem: las versiones de
   [Peanuts Native](switch.md#peanuts-native) lo hacen. Si se ven los dos, unos fps en pantalla más altos que los del
-  juego significan que algunos cuadros se mostraron dos veces.
-- **Cuadros repetidos**: un emulador que presenta cada imagen dos veces (Bachata corriendo un juego de 30 fps a 60,
+  juego significan que algunos frames se mostraron dos veces.
+- **Frames repetidos**: un emulador que presenta cada imagen dos veces (Bachata corriendo un juego de 30 fps a 60,
   por ejemplo) muestra el doble de su ritmo real en la cuenta de la pantalla. Mientras el Monitor está abierto en un
   juego así, Tandem cuenta cada cuánto cambia de verdad la imagen (una captura diminuta de la pantalla tan seguido como
   se refresca, con Shizuku o root) y la muestra como fps del juego cuando queda claramente por debajo de lo presentado.
   Una pantalla quieta muestra la cuenta de la pantalla.
 
-![El monitor en árabe con un juego inventado de Peanuts Native, de derecha a izquierda: los cuadros propios del juego, 26 de 30 por segundo, marcado Atrasado, con los mismos chips, gráfico y tarjetas.](../../site/assets/screenshots/guide/monitor-peanuts-ar.webp "FPS del juego desde Peanuts Native, en árabe (una ilustración)")
-- **Generación de cuadros** (Peanuts+): los cuadros que se inventa entre los del juego nunca cuentan como reales. El
-  número grande sigue siendo los cuadros reales del juego, con un chip **FG** al lado; los inventados van aparte
-  (**+28 generados**, **56 mostrados con generación de cuadros**), y el objetivo, el 1% bajo, “A ritmo” y el
-  veredicto juzgan solo los cuadros reales.
+![El monitor en árabe con un juego inventado de Peanuts Native, de derecha a izquierda: los frames propios del juego, 26 de 30 por segundo, marcado Atrasado, con los mismos chips, gráfico y tarjetas.](../../site/assets/screenshots/guide/monitor-peanuts-ar.webp "FPS del juego desde Peanuts Native, en árabe (una ilustración)")
+- **Generación de frames** (Peanuts+): los frames que se inventa entre los del juego nunca cuentan como reales. El
+  número grande sigue siendo los frames reales del juego, con un chip **FG** al lado; los inventados van aparte
+  (**+28 generados**, **56 mostrados con generación de frames**), y el objetivo, el 1% bajo, “A ritmo” y el
+  veredicto juzgan solo los frames reales.
 - **de 60**, después del número grande, es el ritmo al que apunta el juego: su compás, no lo rápido que va ahora mismo.
   Un juego hecho para 60 que cae a 25 dice **25 de 60**, atrasado, nunca “25 de 30”. Mira [El objetivo](#the-target).
-- **1% bajo** es el ritmo del 1% de cuadros más lentos en los últimos 20 segundos; **Peor** es el tiempo de cuadro más
+- **1% bajo** es el ritmo del 1% de frames más lentos en los últimos 20 segundos; **Peor** es el tiempo de frame más
   lento (percentil 99). Esos son los tirones que sientes.
 
-### Tiempos de cuadro y ritmo
+### Tiempos de frame y ritmo
 
-El gráfico muestra los últimos tres segundos, una barra por cuadro, tan ancha como lo que duró el cuadro y tan alta
+El gráfico muestra los últimos tres segundos, una barra por frame, tan ancha como lo que duró el frame y tan alta
 como su tiempo. Se desliza suave en tiempo real, una fracción de segundo detrás del juego (cerca de un cuarto de
 segundo con Peanuts Native, menos de un segundo con otras apps), y solo se queda quieto, atenuado, cuando el juego deja
-de hacer cuadros. Con Peanuts Native las barras son los cuadros del propio juego; con otras apps, los cuadros que
+de hacer frames. Con Peanuts Native las barras son los frames del propio juego; con otras apps, los frames que
 mostró la pantalla. El panel de la pantalla de abajo y **Sistema › Monitor** dibujan el mismo gráfico. La línea
 punteada es el compás del juego. Las **barras color durazno** se quedaron en pantalla un número de refrescos distinto
 al resto (con Peanuts Native: tardaron más de un 15% sobre el objetivo): eso es el temblor, esa sensación dispareja
-que el promedio de un contador esconde. El **Temblor** es cuánto se desvían los tiempos de cuadro (en ms), con la
-proporción de cuadros fuera de ritmo. La tarjeta **Ritmo** cuenta los cuadros retenidos (mostrados más tiempo que el
+que el promedio de un contador esconde. El **Temblor** es cuánto se desvían los tiempos de frame (en ms), con la
+proporción de frames fuera de ritmo. La tarjeta **Ritmo** cuenta los frames retenidos (mostrados más tiempo que el
 compás) y los tirones (más del doble del tiempo normal).
 
 ### El objetivo
@@ -57,15 +57,15 @@ El objetivo sale del juego, no de los fps del momento:
 2. **Si no, se mantiene: sube fácil pero baja difícil.** Empieza en el ritmo de la pantalla, hasta 60 (a lo que
    apuntan los juegos de Switch y la mayoría de los de Android). Un juego que va más rápido que su objetivo durante 2
    segundos demuestra uno más alto: 52 fps quiere decir que apunta a 60. El objetivo solo baja ante un **bloqueo**:
-   cuadros reales asentados en un ritmo más bajo, a menos de un 5% de él en promedio, con el 90% de los tiempos de
-   cuadro a menos de un 10% de su compás, sin cortes. Un juego que nunca fue más rápido (Fire Emblem a 30) se bloquea
+   frames reales asentados en un ritmo más bajo, a menos de un 5% de él en promedio, con el 90% de los tiempos de
+   frame a menos de un 10% de su compás, sin cortes. Un juego que nunca fue más rápido (Fire Emblem a 30) se bloquea
    en 3 segundos; uno que sí (un juego de 60 fps, o Mario Kart World pasando a su modo de 30 fps) necesita 20 segundos
-   así. Un juego en apuros va dando tumbos (25 fps en una pantalla de 60 Hz son cuadros de dos y de tres refrescos),
+   así. Un juego en apuros va dando tumbos (25 fps en una pantalla de 60 Hz son frames de dos y de tres refrescos),
    así que nunca se bloquea y se queda en “de 60”.
-3. **La generación de cuadros** no lo cambia: el objetivo es a lo que apuntan los cuadros *reales*, juzgado con los
-   tiempos de cuadro del propio juego; los inventados van aparte.
+3. **La generación de frames** no lo cambia: el objetivo es a lo que apuntan los frames *reales*, juzgado con los
+   tiempos de frame del propio juego; los inventados van aparte.
 
-Otro juego, o 20 segundos sin cuadros (el siguiente juego cargando en el mismo emulador), lo hace empezar de nuevo.
+Otro juego, o 20 segundos sin frames (el siguiente juego cargando en el mismo emulador), lo hace empezar de nuevo.
 
 ### El veredicto
 
@@ -85,13 +85,13 @@ Una línea bajo el número dice qué está frenando al juego, revisado en este o
 
 ## En la pantalla de abajo
 
-Mientras juegas, la pantalla de abajo es el compañero de Tandem. Activa **Cuadros por segundo al jugar** (Ajustes › Dos
+Mientras juegas, la pantalla de abajo es el compañero de Tandem. Activa **Frames por segundo al jugar** (Ajustes › Dos
 pantallas › Tandem Monitor) para ver los fps en el propio compañero: en su tarjeta del Monitor, en la cara de Tandem, y
 como una etiquetita con un punto que dice cómo va, entre las etiquetas del juego sobre su arte. Es parte de la pantalla
 y nunca se dibuja encima del reloj ni de los botones. Tócala para ver el monitor completo, que se abre como la vista
 Monitor del compañero ([más abajo](#the-middle-button)).
 
-![El arte del juego en la pantalla de abajo mientras corre Pokémon Emerald, con GBA, Jugando 0:02:06 y una etiqueta de 59 fps en fila bajo el logo.](../../site/assets/screenshots/guide/fps-pill.webp "Cuadros por segundo al jugar")
+![El arte del juego en la pantalla de abajo mientras corre Pokémon Emerald, con GBA, Jugando 0:02:06 y una etiqueta de 59 fps en fila bajo el logo.](../../site/assets/screenshots/guide/fps-pill.webp "Frames por segundo al jugar")
 
 El monitor se dibuja sobre otras apps, así que Tandem necesita el permiso para “mostrar sobre otras apps”. Con
 [Shizuku](resume.md) en marcha, Tandem se lo da solo; sin él, el compañero muestra el monitor en su propia ventana.
@@ -166,8 +166,8 @@ Fuera de un juego, y con una sola pantalla, es la propia ventana de Tandem Monit
 como se ve abajo.
 
 La primera página es el monitor: la portada y el título del juego con unos chips (en vivo, y qué tan caliente está la
-consola), los fps reales contra su objetivo y si lleva el ritmo, los tiempos de cuadro con el objetivo y el 1% bajo,
-el veredicto y ocho tarjetas: tiempo de cuadro, 1% bajo, GPU, CPU, temperatura, energía, memoria y cuánto lleva esta
+consola), los fps reales contra su objetivo y si lleva el ritmo, los tiempos de frame con el objetivo y el 1% bajo,
+el veredicto y ocho tarjetas: tiempo de frame, 1% bajo, GPU, CPU, temperatura, energía, memoria y cuánto lleva esta
 sesión. Fuera de un juego muestra la consola: la hora y la fecha, la batería, el espacio libre y cuánto lleva
 encendida. Pip se sienta en la esquina y muestra cómo se siente el juego ([El ánimo de Pip](#pips-mood)). Solo se mueve
 cuando cambia de cara, y nada con Reducir movimiento.
@@ -199,7 +199,7 @@ La regla que lo mantiene tranquilo:
 Así, un juego que cae de 60 a 25 y se queda ahí le cambia la cara a Pip una vez, unos segundos después; uno que oscila
 entre 54 y 58 no se la cambia nunca.
 
-Los fps nunca desaparecen: cuando los cuadros se detienen un momento (una pausa, una pantalla de carga, un menú quieto),
+Los fps nunca desaparecen: cuando los frames se detienen un momento (una pausa, una pantalla de carga, un menú quieto),
 la última lectura se queda, en gris, marcada *visto por última vez*, mientras el juego siga al frente. Cuando Peanuts+
 deja de informar la cuenta propia del juego, su última cifra se queda unos segundos antes de que tome el relevo la
 cuenta de la pantalla.
@@ -313,14 +313,14 @@ elijas un botón; hasta entonces, el proceso del monitor no se queda en segundo 
 ## En Sistema
 
 **Sistema › Monitor** (<kbd>R1</kbd> desde Almacenamiento) muestra el mismo panel en la pantalla de arriba mientras
-Sistema está abierto, midiendo los cuadros del propio Tandem, con **Mostrar en la pantalla de abajo**, **Cuadros por
+Sistema está abierto, midiendo los frames del propio Tandem, con **Mostrar en la pantalla de abajo**, **Frames por
 segundo al jugar**, lo que hace el botón central y el último cierre inesperado del monitor, si alguna vez tuvo uno. La
 pantalla de abajo muestra un vistazo en vivo al resto de la consola: la memoria libre, las apps que más ocupan y el
 almacenamiento libre.
 
 ![La pantalla de abajo con Sistema en la pestaña Monitor: Memoria 12 GB libres (23% de 16 GB), las apps que más ocupan (Tandem, System UI, Media Storage, Google Play services) y Almacenamiento 140 GB libres, cada uno en su propia tarjeta.](../../site/assets/screenshots/guide/system-monitor-bottom.webp "Sistema › Monitor, la pantalla de abajo")
 
-![Sistema en la pestaña Monitor: los fps en pantalla (58 de 60, Fluido), el gráfico de tiempos de cuadro, las tarjetas de GPU, CPU, ritmo, temperatura, energía y memoria, y al lado Mostrar en la pantalla de abajo, Cuadros por segundo al jugar, qué abre el Monitor (Botón central · Panel de Tandem) y el último cierre inesperado del monitor.](../../site/assets/screenshots/guide/system-monitor.webp "Sistema › Monitor")
+![Sistema en la pestaña Monitor: los fps en pantalla (58 de 60, Fluido), el gráfico de tiempos de frame, las tarjetas de GPU, CPU, ritmo, temperatura, energía y memoria, y al lado Mostrar en la pantalla de abajo, Frames por segundo al jugar, qué abre el Monitor (Botón central · Panel de Tandem) y el último cierre inesperado del monitor.](../../site/assets/screenshots/guide/system-monitor.webp "Sistema › Monitor")
 
 ## Ajustes
 
@@ -329,8 +329,8 @@ almacenamiento libre.
 - **Abrir el Monitor con** ([arriba](#opening-it-with-any-button)): el botón central, un botón que eliges con su
   gesto, o desactivado. Con un botón elegido: **Botón** y **Gesto**.
 - **Botón central** ([arriba](#the-middle-button)), en la Thor, mientras abre el Monitor.
-- **Cuadros por segundo al jugar**: los fps en el compañero durante los juegos. Desactivado de forma predeterminada.
-- **Gráfico de tiempos de cuadro**, **Tarjeta de GPU**, **Tarjeta de CPU**, **Tarjeta de temperatura**, **Tarjeta de
+- **Frames por segundo al jugar**: los fps en el compañero durante los juegos. Desactivado de forma predeterminada.
+- **Gráfico de tiempos de frame**, **Tarjeta de GPU**, **Tarjeta de CPU**, **Tarjeta de temperatura**, **Tarjeta de
   energía**, **Tarjeta de memoria**: todas activadas de forma predeterminada; apaga las que no mires.
 - **Costo del propio monitor**: una línea pequeña con lo que cuesta el propio monitor y lo último que envió el botón
   central.
@@ -348,14 +348,14 @@ El monitor está hecho para que el juego no lo note:
   presionas el botón o la pantalla se enciende o se apaga.
 - Los interruptores se leen al abrir el panel y después de que cambias uno. Nada los consulta una y otra vez.
 - Un shell (por Shizuku, si no por root) queda abierto mientras se muestra; cada segundo lee todos los números de una
-  vez. Para medir los cuadros, le pide a Android su registro de los últimos 127 cuadros cada uno o dos segundos, en
-  vez de vigilar cada cuadro.
-- Para el gráfico, mientras se ve el panel completo: el pequeño archivo de cuadros de Peanuts Native cinco veces por
-  segundo, leído con el propio `read` del shell (sin procesos nuevos), o, para otras apps, el registro de cuadros de
+  vez. Para medir los frames, le pide a Android su registro de los últimos 127 frames cada uno o dos segundos, en
+  vez de vigilar cada frame.
+- Para el gráfico, mientras se ve el panel completo: el pequeño archivo de frames de Peanuts Native cinco veces por
+  segundo, leído con el propio `read` del shell (sin procesos nuevos), o, para otras apps, el registro de frames de
   Android cada medio segundo. Peanuts Native escribe ese archivo desde un hilo propio de baja prioridad: menos de un
   milisegundo por escritura, una fracción de un por ciento de un núcleo. La etiqueta de fps del compañero no tiene
   gráfico y no lee nada de eso.
-- Solo el gráfico se mueve: redibuja sus barras 30 veces por segundo mientras llegan cuadros, y se detiene cuando
+- Solo el gráfico se mueve: redibuja sus barras 30 veces por segundo mientras llegan frames, y se detiene cuando
   paran. Los números cambian una vez por segundo (cada dos segundos en la etiqueta de fps del compañero). El panel se
   corre un píxel de vez en cuando para cuidar la OLED.
 - Corre en un proceso propio: si alguna vez se cierra inesperadamente, Tandem no, y vuelve solo.
@@ -369,10 +369,10 @@ El monitor está hecho para que el juego no lo note:
 
 | Número | Fuente |
 | --- | --- |
-| FPS en pantalla, tiempos de cuadro, temblor | `dumpsys SurfaceFlinger --latency` para la capa del juego: el momento en que se presenta cada cuadro. Sirve cualquier app o emulador: Tandem lista las capas de la app (`dumpsys SurfaceFlinger --list`), las vuelca todas una vez y se queda con la que sigue recibiendo cuadros (la capa BLAST de un SurfaceView en la mayoría de los emuladores, la ventana propia de la app en apps NativeActivity y TextureView), y vuelve a buscar cuando sus cuadros se detienen o aparece una superficie nueva |
-| Qué app | el juego del compañero cuando de verdad está al frente en alguna pantalla; si no, la app al frente en la pantalla de arriba (`dumpsys window displays`), revisado de nuevo cada vez que ninguna capa tiene cuadros |
-| FPS del juego | el `Android/data/<package>/files/ctl/frames.json` de Peanuts Native, cuando escribe uno (campos `written`, `game_fps`, `display_fps`, `target_fps`, `judder_ms`, `off_cadence`, `one_low_fps`, `bottleneck`, y `cap_fps` o `interval` para [el objetivo](#the-target) cuando una versión los escribe; `target_fps` es la propia estimación de Peanuts+ a partir de los tiempos de cuadro, así que solo lo reemplaza cuando no hay tiempos de cuadro) |
-| Gráfico, con Peanuts Native | el esquema 2 del mismo archivo: `seq` (cuadros contados), `last_ns` y `now_ns` (CLOCK_MONOTONIC), `frame_us` (los 120 tiempos de cuadro más recientes, en µs); el esquema 1 sigue funcionando, con los cuadros de la pantalla en el gráfico |
+| FPS en pantalla, tiempos de frame, temblor | `dumpsys SurfaceFlinger --latency` para la capa del juego: el momento en que se presenta cada frame. Sirve cualquier app o emulador: Tandem lista las capas de la app (`dumpsys SurfaceFlinger --list`), las vuelca todas una vez y se queda con la que sigue recibiendo frames (la capa BLAST de un SurfaceView en la mayoría de los emuladores, la ventana propia de la app en apps NativeActivity y TextureView), y vuelve a buscar cuando sus frames se detienen o aparece una superficie nueva |
+| Qué app | el juego del compañero cuando de verdad está al frente en alguna pantalla; si no, la app al frente en la pantalla de arriba (`dumpsys window displays`), revisado de nuevo cada vez que ninguna capa tiene frames |
+| FPS del juego | el `Android/data/<package>/files/ctl/frames.json` de Peanuts Native, cuando escribe uno (campos `written`, `game_fps`, `display_fps`, `target_fps`, `judder_ms`, `off_cadence`, `one_low_fps`, `bottleneck`, y `cap_fps` o `interval` para [el objetivo](#the-target) cuando una versión los escribe; `target_fps` es la propia estimación de Peanuts+ a partir de los tiempos de frame, así que solo lo reemplaza cuando no hay tiempos de frame) |
+| Gráfico, con Peanuts Native | el esquema 2 del mismo archivo: `seq` (frames contados), `last_ns` y `now_ns` (CLOCK_MONOTONIC), `frame_us` (los 120 tiempos de frame más recientes, en µs); el esquema 1 sigue funcionando, con los frames de la pantalla en el gráfico |
 | Carga y frecuencia de la GPU | `/sys/class/kgsl/kgsl-3d0/` `gpu_busy_percentage`, `gpuclk`, `max_gpuclk`, `thermal_pwrlevel` |
 | Carga y frecuencias de la CPU | `/proc/stat`, `cpu*/cpufreq/scaling_cur_freq` y `scaling_max_freq` |
 | Temperatura | las zonas térmicas de la CPU, la GPU, la carcasa y la batería, y el estado térmico de Android |
@@ -380,15 +380,15 @@ El monitor está hecho para que el juego no lo note:
 | Energía | `current_now` × `voltage_now` de la batería, o el BatteryManager de Android cuando esos archivos no se pueden leer; sin ninguno, la tarjeta muestra el nivel de batería |
 | Memoria | `/proc/meminfo` y `/proc/pressure/memory` |
 
-Los cuadros nunca dependen solo de Shizuku. Peanuts Native+ (plus157 en adelante) le pasa ese mismo texto directo a
+Los frames nunca dependen solo de Shizuku. Peanuts Native+ (plus157 en adelante) le pasa ese mismo texto directo a
 Tandem por el servicio al que se conecta mientras corre un juego, con `gpu_ms` y `cpu_ms` (su tiempo de GPU y de CPU
-por cuadro) agregados, así que sus juegos se miden sin ningún shell; la tarjeta de GPU muestra entonces el tiempo de
-GPU por cuadro. Cualquier otra app se mide por un shell: el de Shizuku o, si no, root (`su`, que se pide una sola vez;
-un rechazo se recuerda por un día). Sin ninguno de los dos, el panel dice claramente que no hay cuadros que medir, y
+por frame) agregados, así que sus juegos se miden sin ningún shell; la tarjeta de GPU muestra entonces el tiempo de
+GPU por frame. Cualquier otra app se mide por un shell: el de Shizuku o, si no, root (`su`, que se pide una sola vez;
+un rechazo se recuerda por un día). Sin ninguno de los dos, el panel dice claramente que no hay frames que medir, y
 solo se muestran la memoria, la batería, las frecuencias y algunas temperaturas.
 
 Para ver qué capa está midiendo, lee la etiqueta de registro `TandemMonitor`: `Monitor follows <package>` dice la app, y
-`Monitor times <package> on layer <name>` la capa, con las capas que descartó y por qué (sin cuadros, o el último hace
+`Monitor times <package> on layer <name>` la capa, con las capas que descartó y por qué (sin frames, o el último hace
 mucho). Estas líneas salen una vez por cambio; con **Costo del propio monitor** activado, se registra cada revisión de
 las capas.
 

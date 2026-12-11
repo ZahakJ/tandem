@@ -118,7 +118,7 @@ Então o Tandem verifica as pastas. Na primeira vez, ele também procura gamelis
 
 Depois da primeira verificação, o Pip guia você por algumas escolhas. Todo passo pode ser pulado: <kbd>A</kbd> escolhe, <kbd>B</kbd> volta um passo (no primeiro, **Pular tudo**). Aparece uma vez, e tudo o que há nele está depois nas Configurações.
 
-1. **Qual idioma você prefere?** English, العربية, 日本語, 简体中文, Français ou Português (Brasil), cada cartão cumprimentando você na própria escrita. O inglês começa destacado. Escolher um troca as duas telas na hora, então o resto das boas-vindas segue nesse idioma; **Configurações › Aparência › Idioma** muda depois (e também oferece o padrão do sistema).
+1. **Qual idioma você prefere?** English, العربية, 日本語, 简体中文, Français, Español ou Português (Brasil), cada cartão cumprimentando você na própria escrita. O inglês começa destacado. Escolher um troca as duas telas na hora, então o resto das boas-vindas segue nesse idioma; **Configurações › Aparência › Idioma** muda depois (e também oferece o padrão do sistema).
 2. **Qual início tem a sua cara?** Quatro visuais iniciais, desenhados ao vivo:
    - **Prateleiras aconchegantes**: linhas de jogos recentes, sistemas e coleções.
    - **Órbita**: sistemas em uma órbita de ícones redondos.

@@ -60,7 +60,7 @@
     <string name="scrape_background_bottom">Escrapeando en segundo plano: el progreso está en la pantalla de abajo</string>
     <string name="scrape_scope_all">Todos los sistemas</string>
     <string name="scrape_scope_one">Un juego</string>
-    <string name="scrape_tile_hero">Imagen destacada</string>
+    <string name="scrape_tile_hero">Destacada</string>
     <string name="scrape_tile_gameplay">Juego</string>
     <string name="scrape_tile_video">Video</string>
     <string name="scrape_tile_physical">Caja física</string>
@@ -248,7 +248,7 @@
     <string name="scrape_settings_clear">Borrar medios descargados</string>
     <string name="scrape_settings_clear_none">Nada todavía</string>
     <plurals name="scrape_settings_clear_files">
-        <item quantity="one">%1$d archivos · %2$s</item>
+        <item quantity="one">%1$d archivo · %2$s</item>
         <item quantity="other">%1$d archivos · %2$s</item>
     </plurals>
     <string name="scrape_settings_clear_help">Borra lo que descargó el escrapeo, de un sistema o de todos, para liberar espacio. Pregunta antes.</string>

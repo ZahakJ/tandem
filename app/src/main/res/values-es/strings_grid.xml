@@ -144,7 +144,7 @@
     <string name="grid_design_page">Diseño · %1$s</string>
     <string name="grid_design_icon">Ícono</string>
     <string name="grid_design_colour">Color</string>
-    <string name="grid_design_hero">Imagen destacada</string>
+    <string name="grid_design_hero">Destacada</string>
     <string name="grid_design_title">Título</string>
     <string name="grid_design_shape">Forma</string>
     <string name="grid_design_frame">Marco de portada</string>
@@ -189,7 +189,6 @@
     <string name="grid_design_no_colour">No hay un color claro en ese arte</string>
     <string name="grid_design_picture_failed">No se pudo usar esa imagen</string>
     <string name="grid_design_picture_saved">Guardado en ROMs/tandem/art/folders</string>
-    <string name="grid_design_other_screen">Otra pantalla</string>
     <string name="grid_form_title_new">Nueva carpeta inteligente</string>
     <string name="grid_form_title_convert">Crear una carpeta inteligente</string>
     <string name="grid_form_title_edit">Editar reglas</string>
@@ -274,7 +273,7 @@
     <string name="grid_size_medium">Medianos</string>
     <string name="grid_size_smallish">Bastante pequeños</string>
     <string name="grid_size_small">Pequeños</string>
-    <string name="grid_blurb_fav">Juegos que marcaste con corazón. Y › Agregar a favoritos sobre cualquier juego</string>
+    <string name="grid_blurb_fav">Juegos que marcaste con corazón. Y › Favorito sobre cualquier juego</string>
     <string name="grid_blurb_most">Tus juegos más jugados, por tiempo de juego</string>
     <string name="grid_blurb_added">Los juegos más nuevos de tu biblioteca</string>
     <string name="grid_blurb_continue">Sigue donde lo dejaste</string>

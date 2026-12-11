@@ -243,7 +243,7 @@
     <string name="settings_search_layout">Diseño</string>
     <string name="settings_search_kinds">Arte a descargar</string>
     <plurals name="settings_search_kinds_value">
-        <item quantity="one">%1$d tipos</item>
+        <item quantity="one">%1$d tipo</item>
         <item quantity="other">%1$d tipos</item>
     </plurals>
     <string name="settings_search_kinds_help">Qué imágenes descarga un escrapeo: portadas, logos, imágenes destacadas, capturas, cajas físicas, videos. En la pantalla Escrapear biblioteca.</string>
@@ -279,4 +279,6 @@
     <string name="settings_report_saved_detail">Está en %1$s. No se envió nada. Compártelo para adjuntarlo a un issue de GitHub o un correo, o cópialo por USB más tarde.</string>
     <string name="settings_report_share">Compartir…</string>
     <string name="settings_report_share_failed">No se pudo compartir; el archivo sigue en ROMs/tandem/reports</string>
+    <string name="settings_sub_companion">Compañero y capturas</string>
+    <string name="settings_sub_companion_help">Lo que abre en un juego el botón central (AYN Thor) o tu botón del Monitor, la fila de apps del compañero, tu voz en los clips y el aviso que deja una captura o un clip.</string>
 </resources>

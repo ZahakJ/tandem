@@ -178,8 +178,8 @@ Qué pantalla muestra qué, mientras navegas y mientras juegas.
 | Botón <!-- row: Monitor button --> | | Con un botón elegido: cuál es. A y luego el botón nuevo lo cambia. Mientras el servicio de accesibilidad de Tandem esté desactivado, lo avisa en color durazno, y A abre los ajustes de Accesibilidad de Android (el botón lo necesita para funcionar en los juegos). |
 | Gesto <!-- row: Monitor gesture --> | Doble pulsación | Con un botón elegido: Pulsar (el botón es solo del Monitor), Doble pulsación (la primera pulsación igual llega al juego) o Mantener. |
 | Botón central | Panel de Tandem | Mientras el botón central abre el monitor (la Thor), qué abre: el Panel de Tandem, el Panel de AYN, o el de Tandem al pulsar y el de AYN al mantener. Mira [El botón central](monitor.md#the-middle-button). |
-| Cuadros por segundo al jugar | Desactivado | Los cuadros por segundo como una pequeña etiqueta en el compañero de la pantalla de abajo, junto al tiempo de juego; tócala para ver el monitor completo. |
-| Gráfico de tiempos de cuadro, Tarjeta de GPU, Tarjeta de CPU, Tarjeta de temperatura, Tarjeta de energía, Tarjeta de memoria | Activado | Qué partes del monitor se muestran. |
+| Frames por segundo al jugar | Desactivado | Los frames por segundo como una pequeña etiqueta en el compañero de la pantalla de abajo, junto al tiempo de juego; tócala para ver el monitor completo. |
+| Gráfico de tiempos de frame, Tarjeta de GPU, Tarjeta de CPU, Tarjeta de temperatura, Tarjeta de energía, Tarjeta de memoria | Activado | Qué partes del monitor se muestran. |
 | Costo del propio monitor | Desactivado | Una línea con lo que cuesta el propio monitor y la última pulsación del botón central, para comprobar. |
 
 **Dos pantallas › Arte y video**
@@ -363,7 +363,7 @@ Lo que pasa al iniciar un juego, más la privacidad, tus datos y las actualizaci
 
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
-| Superposición de tiempos de cuadro, Recorrer todos los temas | Desactivado | Herramientas para medir la fluidez y revisar temas. No las vas a necesitar. |
+| Superposición de tiempos de frame, Recorrer todos los temas | Desactivado | Herramientas para medir la fluidez y revisar temas. No las vas a necesitar. |
 
 ## En otros lugares
 
