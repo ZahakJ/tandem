@@ -12,5 +12,5 @@
     <string name="common_language">Idioma</string>
     <string name="common_language_system">Predeterminado del sistema</string>
     <string name="common_language_help">El idioma de Tandem. El predeterminado del sistema sigue al de Android. Donde aún falta una traducción, el texto aparece en inglés.</string>
-    <string name="common_list_sep">\", \"</string>
+    <string name="common_list_sep">", "</string>
 </resources>
