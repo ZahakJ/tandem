@@ -153,7 +153,7 @@ nix-shell --run './gradlew assembleDebug'
 
 ## 継続的インテグレーション
 
-すべてのプッシュとプルリクエストはGitHub Actions（[`ci.yml`](../../../../.github/workflows/ci.yml)）でビルドされ、デバッグAPKが成果物（artifact）として添付されるので、自分でビルドしなくてもプルリクエストを試せます。リリースは[`release.yml`](../../../../.github/workflows/release.yml)がタグからビルドします。[リリースの手順](../../../RELEASING.md)をご覧ください。
+すべてのプッシュとプルリクエストはGitHub Actions（[`ci.yml`](../../../../.github/workflows/ci.yml)）でビルドされ、デバッグAPKが成果物（artifact）として添付されるので、自分でビルドしなくてもプルリクエストを試せます。リリースは[`release.yml`](../../../../.github/workflows/release.yml)がタグからビルドし、メンテナーが実行を承認してから進みます。プルリクエストの実行からそのシークレットが見えることはありません。[リリースの手順](../../../RELEASING.md)をご覧ください。
 
 ## このウェブサイトのビルド
 

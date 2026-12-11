@@ -1,12 +1,14 @@
 # Releasing
 
-How a Tandem release is cut: setting up the release workflow, the signing key, the repository secrets it needs, the steps for each version, and the F-Droid listing. This is the maintainer's runbook.
+How a Tandem release is cut: setting up the release workflow, the signing key, the environment secrets it needs, the guards around it, the steps for each version, and the F-Droid listing. This is the maintainer's runbook.
 
 ## Setting up the release workflow
 
 Once this is set up, pushing a version tag (for example `v0.15.0`) makes GitHub build the APK, sign it and publish the release by itself. You do it once, and it takes about 30 minutes.
 
 In the commands below, replace `REPO` with your repository (for example `ZahakJ/tandem`) and `SDK_REPO` with the private repository for Discord's SDK that you create in step 3 (for example `ZahakJ/discord-sdk`).
+
+Every secret and variable goes into the repository's `release` environment (`--env release`), never into the repository's own secrets: only the release jobs name that environment, only from a `v*` tag, and only after you approve them (see [The guards](#the-guards), which also says how to create the environment if it isn't there yet).
 
 **Before you start, check that you have:**
 
@@ -28,16 +30,16 @@ Choose **GitHub.com**, **HTTPS** and **Login with a web browser**, copy the code
 
 ### Step 2. Store the signing key
 
-A *secret* is a value kept in the repository's settings: the workflow can use it, but nobody can read it afterwards. Run the commands below. The last three ask for the value; paste it (the text doesn't show) and press Enter.
+A *secret* is a value kept in the `release` environment's settings: the release jobs can use it, but nobody can read it afterwards. Run the commands below. The last three ask for the value; paste it (the text doesn't show) and press Enter.
 
 ```sh
-base64 < path/to/file.jks | gh secret set TANDEM_KEYSTORE_BASE64 -R REPO
-gh secret set TANDEM_KEYSTORE_PASSWORD -R REPO   # paste the password
-gh secret set TANDEM_KEY_PASSWORD -R REPO        # paste the same password
-gh secret set TANDEM_KEY_ALIAS -R REPO           # paste the alias
+base64 < path/to/file.jks | gh secret set TANDEM_KEYSTORE_BASE64 --env release -R REPO
+gh secret set TANDEM_KEYSTORE_PASSWORD --env release -R REPO   # paste the password
+gh secret set TANDEM_KEY_PASSWORD --env release -R REPO        # paste the same password
+gh secret set TANDEM_KEY_ALIAS --env release -R REPO           # paste the alias
 ```
 
-The first line turns the file into text, so it fits in a secret. Each command answers `✓ Set Actions secret ...`. To see them, open the repository on GitHub › **Settings** › **Secrets and variables** › **Actions**: the four names are there.
+The first line turns the file into text, so it fits in a secret. Each command answers `✓ Set Actions secret ...`. To see them, run `gh secret list --env release -R REPO`, or open the repository on GitHub › **Settings** › **Environments** › **release**: the four names are there.
 
 ### Step 3. Keep Discord's SDK in a private repository
 
@@ -67,7 +69,7 @@ It is a token: a password that only lets someone **read** that repository. On Gi
 Click **Generate token** and **copy the token right away**, because it is shown only once. Then:
 
 ```sh
-gh secret set DISCORD_SDK_TOKEN -R REPO   # paste the token
+gh secret set DISCORD_SDK_TOKEN --env release -R REPO   # paste the token
 ```
 
 When the token expires, the release stops at the step "Fetch Discord's SDK". Make a new one and run this command again.
@@ -75,8 +77,8 @@ When the token expires, the release stops at the step "Fetch Discord's SDK". Mak
 ### Step 5. Say which repository and which application
 
 ```sh
-gh variable set DISCORD_SDK_REPO -R REPO --body SDK_REPO
-gh variable set DISCORD_APP_ID -R REPO --body THE_APPLICATION_ID
+gh variable set DISCORD_SDK_REPO --env release -R REPO --body SDK_REPO
+gh variable set DISCORD_APP_ID --env release -R REPO --body THE_APPLICATION_ID
 shasum -a 256 discord_partner_sdk-X.Y.Z.aar
 ```
 
@@ -92,7 +94,7 @@ git tag vX.Y.Z && git push origin main vX.Y.Z
 
 ### Step 7. Check the result
 
-In the repository, open the **Actions** tab and click the `release` run. In about 10 minutes it turns green, and its summary lists what was published. The release shows under **Releases**, with the APK and `SHA256SUMS`. If a step turns red, click it: the message says what is missing (a secret, a variable, or a hash that doesn't match).
+In the repository, open the **Actions** tab and click the `release` run. It waits for you twice, at **Build** and then at **Sign**: click **Review deployments**, tick **release** and **Approve and deploy**. In about 10 minutes after that it turns green, and its summary lists what was published. The release shows under **Releases**, with the APK and `SHA256SUMS`. If a step turns red, click it: the message says what is missing (a secret, a variable, or a hash that doesn't match).
 
 ## The signing key
 
@@ -109,9 +111,9 @@ keytool -genkeypair -v \
 
 Back the `.jks` file and its password up somewhere other than your computer, such as a password manager. If the key is lost, existing users have to uninstall (losing their data unless they backed it up) to move to a build signed with a new one.
 
-## Repository secrets
+## Environment secrets
 
-In the repository, **Settings › Secrets and variables › Actions › New repository secret**:
+In the repository, **Settings › Environments › release › Add environment secret** (or `gh secret set NAME --env release`, as in [setting it up](#setting-up-the-release-workflow)):
 
 | Secret | Value |
 | --- | --- |
@@ -120,15 +122,34 @@ In the repository, **Settings › Secrets and variables › Actions › New repo
 | `TANDEM_KEY_ALIAS` | `tandem`, or whatever alias you chose |
 | `TANDEM_KEY_PASSWORD` | The key password (the same as the keystore password for PKCS12) |
 
-The release workflow stops with a clear error if any of them is missing. The secrets are only available to workflows on this repository, never to pull requests from forks.
+The release workflow stops with a clear error if any of them is missing. Being environment secrets, they reach only the jobs that name the `release` environment (Build and Sign in `release.yml`), from a `v*` tag, once the owner approves; never a pull request's run, from a fork or not.
 
 ### Discord's SDK
 
-Release APKs carry Discord status, and its SDK is proprietary, so it can't be in the repository or in a public release. The workflow fetches it from a private repository that holds the `.aar` as a release asset ([setting it up](#setting-up-the-release-workflow)). The secret `DISCORD_SDK_TOKEN` and the variables `DISCORD_SDK_REPO` and `DISCORD_APP_ID` belong to whoever owns the repository.
+Release APKs carry Discord status, and its SDK is proprietary, so it can't be in the repository or in a public release. The workflow fetches it from a private repository that holds the `.aar` as a release asset ([setting it up](#setting-up-the-release-workflow)). The secret `DISCORD_SDK_TOKEN` and the variables `DISCORD_SDK_REPO` and `DISCORD_APP_ID`, all in the `release` environment, belong to whoever owns the repository.
 
 Which SDK it is lives in [.github/discord-sdk.env](../.github/discord-sdk.env), in the repository, so changing it is a commit that shows in the history: the asset's file name (`DISCORD_SDK_ASSET`) and its SHA-256 (`DISCORD_SDK_SHA256`, from `shasum -a 256`), which the workflow checks before building. To move to a new SDK version, upload the `.aar` to the private repository's release and change the file name and the SHA-256 in one commit.
 
 A fork that has no SDK sets the variable `NO_DISCORD` to `true`, and the workflow builds without Discord. This only works in a fork: in the original repository the variable is ignored, and a build without the SDK stops.
+
+### The guards
+
+What keeps the key and the SDK out of reach of anything but a release the owner started:
+
+- **The `release` environment.** It holds every secret and variable above. The owner is its required reviewer, so each job that uses it waits for an approval, and it only opens to `v*` tags (deployment branches and tags: Selected, tag `v*`). A workflow that doesn't name it, like `ci.yml` for pull requests, gets none of it.
+- **A tag ruleset.** Only the repository's admin can create, move or delete a `v*` tag, so nobody else can start a release.
+- **CODEOWNERS.** `.github/` belongs to the owner, and `main` requires the code owner's review, so a change to a workflow can't come in without it.
+- **Pinned actions.** Every action in `.github/workflows/` is pinned to a full commit SHA, with its version in a comment; Dependabot moves both.
+
+To make the environment again on a new repository (the owner's id from `gh api users/OWNER --jq .id`):
+
+```sh
+gh api -X PUT repos/REPO/environments/release --input - <<'JSON'
+{"reviewers": [{"type": "User", "id": OWNER_ID}],
+ "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+JSON
+gh api -X POST repos/REPO/environments/release/deployment-branch-policies -f name='v*' -f type=tag
+```
 
 ## Cutting a release
 

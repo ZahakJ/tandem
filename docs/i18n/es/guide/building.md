@@ -153,7 +153,7 @@ escribe PNG en esa carpeta (`app/build/shots` con un `-Ptandem.shots` sin valor)
 
 ## Integración continua
 
-GitHub Actions compila cada push y cada pull request ([`ci.yml`](../../../../.github/workflows/ci.yml)), y el APK debug se adjunta a la ejecución como artefacto, así que puedes probar un pull request sin compilarlo tú. Las versiones se compilan desde tags con [`release.yml`](../../../../.github/workflows/release.yml); mira [Publicar versiones](../../../RELEASING.md).
+GitHub Actions compila cada push y cada pull request ([`ci.yml`](../../../../.github/workflows/ci.yml)), y el APK debug se adjunta a la ejecución como artefacto, así que puedes probar un pull request sin compilarlo tú. Las versiones se compilan desde tags con [`release.yml`](../../../../.github/workflows/release.yml), cuando el mantenedor aprueba la ejecución; las ejecuciones de pull requests nunca ven sus secretos. Mira [Publicar versiones](../../../RELEASING.md).
 
 ## Compilar este sitio web
 

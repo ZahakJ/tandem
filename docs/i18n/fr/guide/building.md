@@ -153,7 +153,7 @@ Les tests de `app/src/shots` dessinent quelques écrans avec Robolectric sur ton
 
 ## Intégration continue
 
-Chaque push et chaque pull request est compilé par GitHub Actions ([`ci.yml`](../../../../.github/workflows/ci.yml)), et l’APK debug est joint à l’exécution comme artefact : tu peux essayer une pull request sans la compiler toi-même. Les versions officielles sont compilées à partir des tags par [`release.yml`](../../../../.github/workflows/release.yml) ; voir [Publier une version](../../../RELEASING.md).
+Chaque push et chaque pull request est compilé par GitHub Actions ([`ci.yml`](../../../../.github/workflows/ci.yml)), et l’APK debug est joint à l’exécution comme artefact : tu peux essayer une pull request sans la compiler toi-même. Les versions officielles sont compilées à partir des tags par [`release.yml`](../../../../.github/workflows/release.yml), une fois que le mainteneur a approuvé l’exécution ; les exécutions des pull requests ne voient jamais ses secrets. Voir [Publier une version](../../../RELEASING.md).
 
 ## Compiler ce site web
 

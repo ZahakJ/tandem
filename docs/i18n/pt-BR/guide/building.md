@@ -153,7 +153,7 @@ grava PNGs nessa pasta (`app/build/shots` com um `-Ptandem.shots` sem valor). Se
 
 ## Integração contínua
 
-Todo push e pull request é compilado pelo GitHub Actions ([`ci.yml`](../../../../.github/workflows/ci.yml)), e o APK de depuração fica anexado à execução, então você pode testar um pull request sem compilar. Os lançamentos são compilados a partir de tags pelo [`release.yml`](../../../../.github/workflows/release.yml); veja [Releasing](../../../RELEASING.md).
+Todo push e pull request é compilado pelo GitHub Actions ([`ci.yml`](../../../../.github/workflows/ci.yml)), e o APK de depuração fica anexado à execução, então você pode testar um pull request sem compilar. Os lançamentos são compilados a partir de tags pelo [`release.yml`](../../../../.github/workflows/release.yml), depois que o mantenedor aprova a execução; as execuções de pull requests nunca veem os segredos dele. Veja [Releasing](../../../RELEASING.md).
 
 ## Compilar este site
 

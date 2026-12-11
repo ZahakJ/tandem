@@ -153,7 +153,7 @@ nix-shell --run './gradlew assembleDebug'
 
 ## التكامل المستمر
 
-كل دفع (push) وطلب دمج يبنيه GitHub Actions ([`ci.yml`](../../../../.github/workflows/ci.yml))، ويُرفق ملف APK الخاص بـ debug بالتشغيل بوصفه artifact، فتستطيع تجربة طلب دمج دون أن تبنيه بنفسك. والإصدارات تُبنى من الوسوم (tags) بواسطة [`release.yml`](../../../../.github/workflows/release.yml)؛ انظر [إصدار النسخ](../../../RELEASING.md).
+كل دفع (push) وطلب دمج يبنيه GitHub Actions ([`ci.yml`](../../../../.github/workflows/ci.yml))، ويُرفق ملف APK الخاص بـ debug بالتشغيل بوصفه artifact، فتستطيع تجربة طلب دمج دون أن تبنيه بنفسك. والإصدارات تُبنى من الوسوم (tags) بواسطة [`release.yml`](../../../../.github/workflows/release.yml) بعد أن يوافق المشرف على التشغيل، ولا ترى تشغيلات طلبات الدمج أسرارها أبدًا؛ انظر [إصدار النسخ](../../../RELEASING.md).
 
 ## بناء هذا الموقع
 

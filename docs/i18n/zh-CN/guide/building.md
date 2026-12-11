@@ -153,7 +153,7 @@ nix-shell --run './gradlew assembleDebug'
 
 ## 持续集成
 
-每次推送和 pull request 都由 GitHub Actions 构建（[`ci.yml`](../../../../.github/workflows/ci.yml)），debug APK 会作为 artifact 附在该次运行上，不用自己构建就能试用某个 pull request。正式版由 [`release.yml`](../../../../.github/workflows/release.yml) 从 tag 构建；见[发布](../../../RELEASING.md)。
+每次推送和 pull request 都由 GitHub Actions 构建（[`ci.yml`](../../../../.github/workflows/ci.yml)），debug APK 会作为 artifact 附在该次运行上，不用自己构建就能试用某个 pull request。正式版由 [`release.yml`](../../../../.github/workflows/release.yml) 从 tag 构建，需维护者批准这次运行后才会继续；pull request 的运行永远拿不到它的密钥。见[发布](../../../RELEASING.md)。
 
 ## 构建本网站
 

@@ -153,7 +153,7 @@ writes PNGs to that folder (`app/build/shots` with a bare `-Ptandem.shots`). Wit
 
 ## Continuous integration
 
-Every push and pull request is built by GitHub Actions ([`ci.yml`](../../.github/workflows/ci.yml)), and the debug APK is attached to the run as an artifact, so you can try a pull request without building it yourself. Releases are built from tags by [`release.yml`](../../.github/workflows/release.yml); see [Releasing](../RELEASING.md).
+Every push and pull request is built by GitHub Actions ([`ci.yml`](../../.github/workflows/ci.yml)), and the debug APK is attached to the run as an artifact, so you can try a pull request without building it yourself. Releases are built from tags by [`release.yml`](../../.github/workflows/release.yml), once the maintainer approves the run; pull request runs never see its secrets. See [Releasing](../RELEASING.md).
 
 ## Building this website
 

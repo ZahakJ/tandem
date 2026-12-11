@@ -5,19 +5,26 @@
 #
 # The tag must match versionName in app/build.gradle.kts (v0.3.0 <-> "0.3.0").
 #
-# Signing needs four repository secrets (docs/RELEASING.md):
-# TANDEM_KEYSTORE_BASE64, TANDEM_KEYSTORE_PASSWORD, TANDEM_KEY_ALIAS and
-# TANDEM_KEY_PASSWORD.
+# Every secret and variable lives in the `release` environment, never in the
+# repository's own settings (docs/RELEASING.md). The environment only opens to
+# v* tags, which only the repository's admin may push (a tag ruleset), and the
+# owner approves each job that uses it: Build, then Sign. Workflows run for pull
+# requests (ci.yml) never name it, so they can't reach any of this.
+#
+# Signing needs four environment secrets: TANDEM_KEYSTORE_BASE64,
+# TANDEM_KEYSTORE_PASSWORD, TANDEM_KEY_ALIAS and TANDEM_KEY_PASSWORD.
 #
 # Discord's SDK is proprietary and never in the repository. The build fetches it
-# from a private repository, with the secret DISCORD_SDK_TOKEN (read-only access
-# to that one repository) and the variables DISCORD_SDK_REPO and DISCORD_APP_ID,
-# which belong to whoever owns the repository. The file and its SHA-256 are in
+# from a private repository, with the environment secret DISCORD_SDK_TOKEN
+# (read-only access to that one repository) and the environment variables
+# DISCORD_SDK_REPO and DISCORD_APP_ID, which belong to whoever owns the
+# repository. The file and its SHA-256 are in
 # .github/discord-sdk.env, so changing the SDK is a commit. A fork without the
 # SDK sets the variable NO_DISCORD to "true" and builds without it; the
 # repository it was forked from can't.
 #
-# Actions are pinned to a commit, because a tag can be moved to other code.
+# Actions are pinned to a commit, because a tag can be moved to other code; the
+# comment names the version, which Dependabot keeps up to date.
 name: release
 
 on:
@@ -36,6 +43,7 @@ jobs:
     # Runs the build scripts and their dependencies, so it gets no write access and no signing key. The
     # SDK's read token is only in the step that downloads it, before any build script runs.
     name: Build
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -45,7 +53,7 @@ jobs:
       # take the SDK out of the original repository's releases unseen.
       NO_DISCORD: ${{ github.event.repository.fork && vars.NO_DISCORD == 'true' && 'true' || 'false' }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -59,9 +67,9 @@ jobs:
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
-      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -70,7 +78,7 @@ jobs:
       - name: Install cwebp
         run: sudo apt-get update -q && sudo apt-get install -y -q webp
 
-      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-34 build-tools;34.0.0"
 
@@ -106,7 +114,7 @@ jobs:
           echo "${SDK_SHA256}  third_party/discord/discord_partner_sdk.aar" | sha256sum -c -
 
       # No cache: nothing from an earlier run goes into a release.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-disabled: true
 
@@ -121,7 +129,7 @@ jobs:
               || { echo "::error::The APK has no Discord SDK in it"; exit 1; }
           fi
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned
           path: app/build/outputs/apk/release/app-release-unsigned.apk
@@ -132,6 +140,7 @@ jobs:
     # The only job that sees the key. It runs no code from the repository.
     name: Sign
     needs: build
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
@@ -171,7 +180,7 @@ jobs:
           echo "certificate=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -n1)" >> "$GITHUB_OUTPUT"
           (cd out && sha256sum "tandem-${VERSION}.apk" > SHA256SUMS)
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed
           path: |

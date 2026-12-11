@@ -12,7 +12,8 @@ on:
   workflow_dispatch:
 
 # Read-only: pull requests from forks run here, and nothing in this workflow
-# needs to write anything.
+# needs to write anything. It uses no secret and names no environment: the
+# release secrets live in the `release` environment, which only v* tags reach.
 permissions:
   contents: read
 
@@ -27,13 +28,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # A modified gradle-wrapper.jar in a pull request would run arbitrary
       # code on the runner; this checks it against Gradle's published hashes.
-      - uses: gradle/actions/wrapper-validation@v6
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "17"
@@ -42,7 +43,7 @@ jobs:
       - name: Install cwebp
         run: sudo apt-get update -q && sudo apt-get install -y -q webp
 
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
         with:
           packages: "platforms;android-34 build-tools;34.0.0"
 
@@ -57,7 +58,7 @@ jobs:
 
       # Caches the Gradle distribution, dependencies and build cache. Only
       # builds on main write to the cache, so pull requests can't poison it.
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
@@ -72,7 +73,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "out/tandem-debug-${short}.apk"
           echo "name=tandem-debug-${short}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.apk.outputs.name }}
           path: out/*.apk
@@ -84,8 +85,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       # Renders docs/ into site/docs/ and fails on a link to a page, heading
