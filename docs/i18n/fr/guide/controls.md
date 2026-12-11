@@ -162,7 +162,7 @@ Les réglages de l’appareil (luminosité, Wi-Fi, Économiseur de batterie, l�
 
 Les thèmes, les sons et la musique sont dans **Paramètres › Apparence** et **Paramètres › Son et musique**, et dans l’appli **Thèmes**.
 
-![Le panneau Start déplié depuis la gauche : Toutes les applis, Rechercher, Stats et trophées et Mémoire et stockage, puis Nouveau, Trier, Disposition et Modifier les widgets, puis Paramètres. (La Place n’y est pas, car le mode privé est activé.)](../../site/assets/screenshots/start-panel.webp "Le panneau Start")
+![Le panneau Start déplié depuis la gauche : Toutes les applis, Rechercher, Stats et trophées, Mémoire et stockage et Outils, puis Nouveau, Trier, Disposition et Modifier les widgets, puis Paramètres. (La Place n’y est pas, car le mode privé est activé.)](../../site/assets/screenshots/start-panel.webp "Le panneau Start")
 
 ### Changer de disposition
 

@@ -162,7 +162,7 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 
 Themes, sounds and music are in **Settings › Look & feel** and **Settings › Sound & music**, and in the **Themes** app.
 
-![The Start panel folded open from the left: All apps, Search, Stats & trophies and Memory & storage, then New, Sort, Layout and Edit widgets, then Settings. (Plaza is missing here because private mode is on.)](../../site/assets/screenshots/start-panel.webp "The Start panel")
+![The Start panel folded open from the left: Switch games, All apps, Search, Stats & trophies, Memory & storage, Tools (highlighted), then New and Sort. (Plaza is missing here because private mode is on.)](../../site/assets/screenshots/start-panel.webp "The Start panel")
 
 ### Switching layouts
 

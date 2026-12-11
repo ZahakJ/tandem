@@ -162,7 +162,7 @@ Los interruptores del dispositivo (brillo, Wi-Fi, Ahorro de batería, el salvapa
 
 Los temas, sonidos y música están en **Ajustes › Aspecto** y **Ajustes › Sonido y música**, y en la app **Temas**.
 
-![El panel Start desplegado desde la izquierda: Todas las apps, Buscar, Estadísticas y trofeos y Memoria y espacio; luego Nuevo, Ordenar, Diseño y Editar widgets; luego Ajustes. (Falta Plaza porque el modo privado está activado.)](../../site/assets/screenshots/start-panel.webp "El panel Start")
+![El panel Start desplegado desde la izquierda: Todas las apps, Buscar, Estadísticas y trofeos, Memoria y espacio y Herramientas; luego Nuevo, Ordenar, Diseño y Editar widgets; luego Ajustes. (Falta Plaza porque el modo privado está activado.)](../../site/assets/screenshots/start-panel.webp "El panel Start")
 
 ### Cambiar de diseño
 

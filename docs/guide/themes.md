@@ -139,7 +139,7 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 - **The game's side** fills the rest of the screen. Its logo (or name) stands on the art with up to three of its screenshots beside it. Under them the words sit right on the art, which darkens and falls softly into the theme's background from a little above where they begin (on a light theme it pales), so they stay easy to read over any picture: chips (system, year, rating, the first genres), its story with its **details** beside it (every genre, developer, publisher, players, each in full), and what you've played of it: time, last played, sessions, status and achievements, whichever there are. The buttons and the play time always fit; a long story gives up lines to them. A game with no story says how to get one.
 - **The bottom screen** belongs to the game too: its art fills the screen, with its logo, chips, play time and description.
 
-![Spotlight on The Legend of Zelda: Ocarina of Time: the rail of covers on the left with the highlighted one big and named, the art above, and on the art itself its logo, a screenshot, chips, story, details and play time.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
+![Spotlight on Donkey Kong Bananza: the rail of covers on the left with the highlighted one big and named, the art above, and on the art itself its logo, a screenshot, chips, story, details and play time.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
 
 <kbd>L1</kbd> / <kbd>R1</kbd> go through the groups: each system with games, then the collections (Recently played, with the last game you played at the top, Favourites, Most played and your own), then Apps, Tandem's and your dock's. A game that is still open has a mint dot on its cover and says Resume.
 
@@ -206,7 +206,7 @@ Carousel is the cinema: one game at a time. Its key art fills the screen, its bo
 - **The back of the box.** <kbd>X</kbd> turns the box round: its story, year, maker, genres and players, two screenshots and what you've played of it. <kbd>X</kbd> or <kbd>B</kbd> turns it back; moving to another game does too. A long story scrolls by itself on the back, and <kbd>R3</kbd> or a tap on it reads it all.
 - <kbd>A</kbd> plays, <kbd>Y</kbd> opens the game's options, <kbd>▼</kbd> reaches the dock.
 
-![Carousel on the Recent reel: Donkey Kong Bananza's box in the middle, the next boxes turning away, its art behind, the reels Recent, All games and the systems above, its logo and facts below.](../../site/assets/screenshots/guide/carousel.webp "Carousel")
+![Carousel on the Recent reel: Pokémon LeafGreen Version's box in the middle, the next boxes turning away, its art behind, the reels Recent, All games and the systems above, its logo and facts below.](../../site/assets/screenshots/guide/carousel.webp "Carousel")
 
 ![Carousel with the box turned round: the name, facts, story, a screenshot and play time on its back, and X Front.](../../site/assets/screenshots/guide/carousel-back.webp "The back of the box")
 
@@ -219,7 +219,7 @@ Library is the power view, for big collections: every game in one list, cut down
 - <kbd>L2</kbd> / <kbd>R2</kbd> jump to the letter before or after (by name; by ten games in the other orders). <kbd>X</kbd> types to find a game among those shown, and <kbd>A</kbd> on a result lands on it in the list.
 - **The pane** beside the list shows the highlighted game: its art and logo, its system, year, maker, genres and players, its story (scrolling by itself when it is long; <kbd>R3</kbd> or a tap reads it all) and what you've played of it.
 
-![Library in Recently played order: 207 games, the filter chips, a list of games each ending with when it was last played, and the highlighted game's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
+![Library in Recently played order: 208 games, the filter chips, a list of games each ending with when it was last played, and the highlighted game's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
 
 ### Console
 
@@ -235,9 +235,9 @@ Console is a dashboard. Tabs along the top name the home's sections: **Continue*
 
 **System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. Continue stays on the Console itself, across every system. To open systems as a page instead, set **Folders open as** to another view while Console is your layout.
 
-![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Captain Toad: Treasure Tracker's name, facts and story over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
+![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Phoenix Wright: Ace Attorney − Dual Destinies's name, facts and story over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
 
-![Console on Continue: the tabs along the top, Donkey Kong Bananza's logo, facts and story over its art, a row of recent games, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![Console on Continue: the tabs along the top, Pokémon LeafGreen Version's logo, facts and story over its art, a row of recent games, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Folder design
 

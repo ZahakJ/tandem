@@ -45,7 +45,7 @@ Home mid-game, pick it again, and you're back where you were, not at the title s
 
 <table>
   <tr>
-    <td width="61%"><img src="site/assets/screenshots/spotlight.webp" alt="The Spotlight home on the AYN Thor's top screen: The Legend of Zelda: Ocarina of Time's art fills the screen, a rail of covers on the left, its logo, chips, story, details and play time on the art."></td>
+    <td width="61%"><img src="site/assets/screenshots/spotlight.webp" alt="The Spotlight home on the AYN Thor's top screen: Donkey Kong Bananza's art fills the screen, a rail of covers on the left, its logo, chips, story, details and play time on the art."></td>
     <td><img src="site/assets/screenshots/spotlight-bottom.webp" alt="The bottom screen at the same moment: the game's art and logo, with its chips, play time and description."></td>
   </tr>
   <tr>

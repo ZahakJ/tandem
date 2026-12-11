@@ -6,7 +6,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 
 | File | Screen | What it shows |
 | --- | --- | --- |
-| `spotlight.webp` | Top | The Spotlight home on The Legend of Zelda: Ocarina of Time (hero; also `guide/spotlight-layout.webp`) |
+| `spotlight.webp` | Top | The Spotlight home on Donkey Kong Bananza (hero; also `guide/spotlight-layout.webp`) |
 | `spotlight-bottom.webp` | Bottom | The same moment: the game's art with its details (hero) |
 | `spotlight-switch.webp` | Top | Spotlight on a Switch game, two screenshots by the logo |
 | `spotlight-3ds.webp` | Top | Spotlight on a 3DS game, square covers in the rail |
@@ -32,7 +32,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `this-week.webp` | Top | The This week board as a page, Pick of the week highlighted |
 | `plaza.webp` | Top | The Plaza square, Bump on |
 | `plaza-bottom.webp` | Bottom | Your card in the Plaza: character, name, Bumping |
-| `start-panel.webp` | Top | The Start panel (private mode on, so no Plaza row) |
+| `start-panel.webp` | Top | The Start panel on Tools (private mode on, so no Plaza row) |
 | `quick-radios.webp` | Top | Quick settings (hold Start) over Settings: the Wi-Fi tile filled with a green check and a made-up network, the Bluetooth tile on with nothing connected, the top bar's status icons the same (a render from `app/src/shots`, RadiosShot) |
 | `screensaver.webp` | Top | The screensaver |
 

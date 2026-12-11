@@ -162,7 +162,7 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 
 Temas, sons e música ficam em **Configurações › Aparência** e **Configurações › Som e música**, e no app **Temas**.
 
-![O painel do Start desdobrado pela esquerda: Todos os apps, Buscar, Estatísticas e troféus e Memória e armazenamento, depois Novo, Ordenar, Layout e Editar widgets, depois Configurações. (A Plaza não aparece aqui porque o modo privado está ativado.)](../../site/assets/screenshots/start-panel.webp "O painel do Start")
+![O painel do Start desdobrado pela esquerda: Todos os apps, Buscar, Estatísticas e troféus, Memória e armazenamento e Ferramentas, depois Novo, Ordenar, Layout e Editar widgets, depois Configurações. (A Plaza não aparece aqui porque o modo privado está ativado.)](../../site/assets/screenshots/start-panel.webp "O painel do Start")
 
 ### Trocar de layout
 

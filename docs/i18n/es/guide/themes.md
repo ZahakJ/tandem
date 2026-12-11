@@ -139,7 +139,7 @@ Spotlight es el inicio tranquilo, con el juego primero: el arte del juego resalt
 - **El lado del juego** ocupa el resto de la pantalla. Su logo (o nombre) se para sobre el arte, con hasta tres capturas al lado. Debajo, los textos van directo sobre el arte, que se oscurece y se funde suavemente con el fondo del tema desde un poco antes de donde empiezan (en un tema claro, se aclara), para que se lean bien sobre cualquier imagen: chips (sistema, año, valoración, los primeros géneros), su historia con sus **detalles** al lado (todos los géneros, desarrollador, distribuidor, jugadores, cada uno completo) y lo que llevas jugado: tiempo, última partida, sesiones, estado y logros, los que haya. Los botones y el tiempo de juego siempre caben; una historia larga les cede líneas. Un juego sin historia te dice cómo conseguirla.
 - **La pantalla de abajo** también es del juego: su arte la llena, con su logo, chips, tiempo de juego y descripción.
 
-![Spotlight con The Legend of Zelda: Ocarina of Time: el riel de portadas a la izquierda con la resaltada en grande y con nombre, el arte arriba y, sobre el arte mismo, su logo, una captura, chips, historia, detalles y tiempo de juego.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
+![Spotlight con Donkey Kong Bananza: el riel de portadas a la izquierda con la resaltada en grande y con nombre, el arte arriba y, sobre el arte mismo, su logo, una captura, chips, historia, detalles y tiempo de juego.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
 
 <kbd>L1</kbd> / <kbd>R1</kbd> recorren los grupos: cada sistema con juegos, luego las colecciones (Jugados recientemente, con el último juego que jugaste arriba, Favoritos, Más jugados y las tuyas) y luego Apps, las de Tandem y las de tu dock. Un juego que sigue abierto tiene un punto menta en su portada y dice Continuar.
 
@@ -206,7 +206,7 @@ Carrusel es el cine: un juego a la vez. Su arte principal llena la pantalla, su 
 - **El reverso de la caja.** <kbd>X</kbd> le da la vuelta a la caja: su historia, año, creador, géneros y jugadores, dos capturas y lo que llevas jugado. <kbd>X</kbd> o <kbd>B</kbd> la voltean de nuevo, y pasar a otro juego también. Una historia larga se desplaza sola en el reverso, y <kbd>R3</kbd> o un toque sobre ella la muestra completa.
 - <kbd>A</kbd> juega, <kbd>Y</kbd> abre las opciones del juego, <kbd>▼</kbd> llega al dock.
 
-![Carrusel en el carrete Recientes: la caja de Donkey Kong Bananza en el centro, las siguientes cajas girando hacia atrás, su arte detrás, los carretes Recientes, Todos los juegos y los sistemas arriba, su logo y sus datos abajo.](../../site/assets/screenshots/guide/carousel.webp "Carrusel")
+![Carrusel en el carrete Recientes: la caja de Pokémon LeafGreen Version en el centro, las siguientes cajas girando hacia atrás, su arte detrás, los carretes Recientes, Todos los juegos y los sistemas arriba, su logo y sus datos abajo.](../../site/assets/screenshots/guide/carousel.webp "Carrusel")
 
 ![Carrusel con la caja volteada: el nombre, los datos, la historia, una captura y el tiempo de juego en el reverso, y X Frente.](../../site/assets/screenshots/guide/carousel-back.webp "El reverso de la caja")
 
@@ -219,7 +219,7 @@ Biblioteca es la vista potente, para colecciones grandes: todos los juegos en un
 - <kbd>L2</kbd> / <kbd>R2</kbd> saltan a la letra anterior o siguiente (por nombre; de diez en diez juegos en los otros órdenes). <kbd>X</kbd> te deja escribir para encontrar un juego entre los que se ven, y <kbd>A</kbd> en un resultado te lleva a él en la lista.
 - **El panel** junto a la lista muestra el juego resaltado: su arte y logo, su sistema, año, creador, géneros y jugadores, su historia (que se desplaza sola si es larga; <kbd>R3</kbd> o un toque la muestra completa) y lo que llevas jugado.
 
-![Biblioteca ordenada por Jugados recientemente: 207 juegos, los chips de filtro, una lista de juegos que terminan con cuándo se jugaron por última vez, y al lado el arte, los datos y la historia del juego resaltado.](../../site/assets/screenshots/guide/library.webp "Biblioteca")
+![Biblioteca ordenada por Jugados recientemente: 208 juegos, los chips de filtro, una lista de juegos que terminan con cuándo se jugaron por última vez, y al lado el arte, los datos y la historia del juego resaltado.](../../site/assets/screenshots/guide/library.webp "Biblioteca")
 
 ### Consola
 
@@ -235,9 +235,9 @@ Consola es un tablero. Las pestañas de arriba nombran las secciones del inicio:
 
 **Mundos de sistema.** <kbd>A</kbd> sobre un sistema convierte toda la Consola en el mundo de ese sistema: el piso toma el color del sistema, su arte llena el fondo, su logo (o nombre) encabeza la pantalla y las pestañas pasan a ser las suyas: **Recientes**, **Más jugados**, **Todos los juegos** y **Más** (sus carpetas, **Opciones del sistema** con el emulador y **Cada juego, como una página**). <kbd>L1</kbd> / <kbd>R1</kbd> pasan por ellas, <kbd>B</kbd> vuelve a Sistemas en el mismo sistema. Continuar se queda en la Consola misma, con todos los sistemas. Para abrir los sistemas como página, pon **Las carpetas abren como** en otra vista mientras Consola sea tu diseño.
 
-![El mundo de la Nintendo 3DS en Consola: su nombre arriba, sus pestañas Recientes, Más jugados, Todos los juegos y Más, el nombre, los datos y la historia de Captain Toad: Treasure Tracker sobre su arte, una fila de portadas de 3DS, y B Sistemas.](../../site/assets/screenshots/guide/console-world.webp "El mundo de un sistema")
+![El mundo de la Nintendo 3DS en Consola: su nombre arriba, sus pestañas Recientes, Más jugados, Todos los juegos y Más, el nombre, los datos y la historia de Phoenix Wright: Ace Attorney − Dual Destinies sobre su arte, una fila de portadas de 3DS, y B Sistemas.](../../site/assets/screenshots/guide/console-world.webp "El mundo de un sistema")
 
-![Consola en Continuar: las pestañas arriba, el logo, los datos y la historia de Donkey Kong Bananza sobre su arte, una fila de juegos recientes, todas las portadas del mismo tamaño, y el dock.](../../site/assets/screenshots/guide/console.webp "Consola")
+![Consola en Continuar: las pestañas arriba, el logo, los datos y la historia de Pokémon LeafGreen Version sobre su arte, una fila de juegos recientes, todas las portadas del mismo tamaño, y el dock.](../../site/assets/screenshots/guide/console.webp "Consola")
 
 ### Diseño de carpetas
 

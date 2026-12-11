@@ -139,7 +139,7 @@ Vedette, c’est l’accueil calme, où le jeu passe avant tout : le visuel du 
 - **Le côté du jeu** occupe le reste de l’écran. Son logo (ou son nom) se dresse sur le visuel, avec jusqu’à trois de ses captures à côté. En dessous, le texte est posé à même le visuel, qui s’assombrit et se fond doucement dans le fond du thème un peu au-dessus du début du texte (sur un thème clair, il pâlit) : tout reste lisible, quelle que soit l’image. On y trouve des puces (système, année, note, premiers genres), son histoire avec ses **infos** à côté (tous les genres, développeur, éditeur, joueurs, chacun en entier), et ce que tu y as joué : temps, dernière partie, sessions, statut et succès, selon ce qu’il y a. Les boutons et le temps de jeu tiennent toujours ; une longue histoire leur cède des lignes. Un jeu sans histoire explique comment en obtenir une.
 - **L’écran du bas** appartient aussi au jeu : son visuel remplit l’écran, avec son logo, ses puces, son temps de jeu et sa description.
 
-![Vedette sur The Legend of Zelda: Ocarina of Time : le bandeau de jaquettes à gauche avec celle sélectionnée en grand et nommée, le visuel au-dessus, et sur le visuel lui-même son logo, une capture, des puces, l’histoire, les infos et le temps de jeu.](../../site/assets/screenshots/guide/spotlight-layout.webp "Vedette")
+![Vedette sur Donkey Kong Bananza : le bandeau de jaquettes à gauche avec celle sélectionnée en grand et nommée, le visuel au-dessus, et sur le visuel lui-même son logo, une capture, des puces, l’histoire, les infos et le temps de jeu.](../../site/assets/screenshots/guide/spotlight-layout.webp "Vedette")
 
 <kbd>L1</kbd> / <kbd>R1</kbd> passent d’un groupe à l’autre : chaque système qui a des jeux, puis les collections (Joués récemment, avec ton dernier jeu en haut, Favoris, Les plus joués et les tiennes), puis Applis, celles de Tandem et de ton dock. Un jeu encore ouvert a un point menthe sur sa jaquette et affiche Reprendre.
 
@@ -206,7 +206,7 @@ Carrousel, c’est le cinéma : un jeu à la fois. Son visuel principal remplit
 - **Le dos de la boîte.** <kbd>X</kbd> retourne la boîte : son histoire, son année, son créateur, ses genres et ses joueurs, deux captures et ce que tu y as joué. <kbd>X</kbd> ou <kbd>B</kbd> la remet à l’endroit ; passer à un autre jeu aussi. Une longue histoire défile toute seule au dos, et <kbd>R3</kbd> ou un appui dessus la lit en entier.
 - <kbd>A</kbd> lance le jeu, <kbd>Y</kbd> ouvre ses options, <kbd>▼</kbd> rejoint le dock.
 
-![Carrousel sur la bobine Récents : la boîte de Donkey Kong Bananza au milieu, les boîtes suivantes qui s’éloignent, son visuel derrière, les bobines Récents, Tous les jeux et les systèmes au-dessus, son logo et ses infos en dessous.](../../site/assets/screenshots/guide/carousel.webp "Carrousel")
+![Carrousel sur la bobine Récents : la boîte de Pokémon LeafGreen Version au milieu, les boîtes suivantes qui s’éloignent, son visuel derrière, les bobines Récents, Tous les jeux et les systèmes au-dessus, son logo et ses infos en dessous.](../../site/assets/screenshots/guide/carousel.webp "Carrousel")
 
 ![Carrousel avec la boîte retournée : le nom, les infos, l’histoire, une capture et le temps de jeu au dos, et X Face avant.](../../site/assets/screenshots/guide/carousel-back.webp "Le dos de la boîte")
 
@@ -219,7 +219,7 @@ Bibliothèque, c’est la vue des pros, pour les grosses collections : tous tes
 - <kbd>L2</kbd> / <kbd>R2</kbd> sautent à la lettre d’avant ou d’après (par nom ; par dix jeux dans les autres ordres). <kbd>X</kbd> te laisse taper pour trouver un jeu parmi ceux affichés, et <kbd>A</kbd> sur un résultat t’y emmène dans la liste.
 - **Le panneau** à côté de la liste montre le jeu sélectionné : son visuel et son logo, son système, son année, son créateur, ses genres et ses joueurs, son histoire (qui défile toute seule quand elle est longue ; <kbd>R3</kbd> ou un appui la lit en entier) et ce que tu y as joué.
 
-![Bibliothèque triée par Joués récemment : 207 jeux, les puces de filtre, une liste de jeux qui finissent chacun par leur date de dernière partie, et le visuel, les infos et l’histoire du jeu sélectionné à côté.](../../site/assets/screenshots/guide/library.webp "Bibliothèque")
+![Bibliothèque triée par Joués récemment : 208 jeux, les puces de filtre, une liste de jeux qui finissent chacun par leur date de dernière partie, et le visuel, les infos et l’histoire du jeu sélectionné à côté.](../../site/assets/screenshots/guide/library.webp "Bibliothèque")
 
 ### Console
 
@@ -235,9 +235,9 @@ Console est un tableau de bord. Des onglets en haut nomment les sections de l’
 
 **Les mondes des systèmes.** <kbd>A</kbd> sur un système transforme toute la Console en monde de ce système : le sol prend la couleur du système, son visuel remplit le fond, son logo (ou son nom) trône en haut de l’écran, et les onglets deviennent les siens : **Récents**, **Les plus joués**, **Tous les jeux** et **Plus** (ses dossiers, **Options du système** avec l’émulateur, et **Tous les jeux, en page**). <kbd>L1</kbd> / <kbd>R1</kbd> passent de l’un à l’autre, <kbd>B</kbd> revient à Systèmes sur le même système. Continuer reste sur la Console elle-même, tous systèmes confondus. Pour ouvrir plutôt les systèmes en page, règle **Les dossiers s’ouvrent en** sur une autre vue quand Console est ta disposition.
 
-![Le monde de la Nintendo 3DS sur Console : son nom en haut, ses onglets Récents, Les plus joués, Tous les jeux et Plus, le nom, les infos et l’histoire de Captain Toad: Treasure Tracker sur son visuel, une rangée de jaquettes 3DS, et B Systèmes.](../../site/assets/screenshots/guide/console-world.webp "Le monde d’un système")
+![Le monde de la Nintendo 3DS sur Console : son nom en haut, ses onglets Récents, Les plus joués, Tous les jeux et Plus, le nom, les infos et l’histoire de Phoenix Wright: Ace Attorney − Dual Destinies sur son visuel, une rangée de jaquettes 3DS, et B Systèmes.](../../site/assets/screenshots/guide/console-world.webp "Le monde d’un système")
 
-![Console sur Continuer : les onglets en haut, le logo, les infos et l’histoire de Donkey Kong Bananza sur son visuel, une rangée de jeux récents, toutes les jaquettes de la même taille, et le dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![Console sur Continuer : les onglets en haut, le logo, les infos et l’histoire de Pokémon LeafGreen Version sur son visuel, une rangée de jeux récents, toutes les jaquettes de la même taille, et le dock.](../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Relooking des dossiers
 
