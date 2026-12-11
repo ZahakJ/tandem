@@ -15,4 +15,15 @@ class SelfCompileTest {
         assertFalse(SelfCompile.wanted(doneFor = "1300:5", version = "1300:5", compiled = false))
         assertFalse(SelfCompile.wanted(doneFor = null, version = "1300:5", compiled = true))
     }
+
+    @Test fun waitsWhileAGameIsUp() {
+        // Skipped, not given up: the next start asks again.
+        assertFalse(SelfCompile.wanted(doneFor = null, version = "1300:5", compiled = false, gameUp = true))
+        assertTrue(SelfCompile.wanted(doneFor = null, version = "1300:5", compiled = false, gameUp = false))
+    }
+
+    @Test fun stopsAfterAFewFailedTries() {
+        assertTrue(SelfCompile.wanted(doneFor = null, version = "1300:5", compiled = false, tries = SelfCompile.MAX_TRIES - 1))
+        assertFalse(SelfCompile.wanted(doneFor = null, version = "1300:5", compiled = false, tries = SelfCompile.MAX_TRIES))
+    }
 }

@@ -41,6 +41,12 @@ Always judge smoothness on the release build; a debug build of Compose is severa
   hand rather than generated with a Macrobenchmark module: that needs androidx.benchmark, UI Automator and the
   baseline-profile Gradle plugin (not in the offline build's dependencies), and a run that restarts the Home app
   on the device many times.
+- **Compiled soon after an install or update** (`SelfCompile.kt`). A sideloaded APK stays at `status=verify` until
+  Android's idle dexopt on a charger, often days later; on a Retroid Pocket Duo the home screen's 99th percentile
+  frame time was 27 ms uncompiled and 14 ms compiled with the profile. With Shizuku, Tandem runs
+  `cmd package compile -m speed-profile` on itself half a minute after it starts, once per installed version: never
+  while a game is up (it waits for the next start), and not again after three tries that failed. The compiled code
+  is used from the next start.
 - **Signing.** Without a `keystore.properties` in the project root (`storeFile`, `storePassword`, `keyAlias`,
   `keyPassword`; never committed), `assembleRelease` signs with the debug key so the APK installs straight away. On
   CI (`CI=true`) the APK stays unsigned and the release workflow signs it ([Releasing](RELEASING.md)).
