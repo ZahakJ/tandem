@@ -597,7 +597,7 @@ private fun EntryPreview(e: HomeEntry) {
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(18.dp)) {
                 if (entry.game == null) CoverFan(remember(entry.key) { covers(entry.games) }, spread = 1.2f, modifier = Modifier.fillMaxWidth().height(110.dp).riseIn(entry.key).floating(entry.key.hashCode(), bob = 4.dp))
                 Spacer(Modifier.height(10.dp))
-                Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.headlineSmall.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(entry.subtitle, style = MaterialTheme.typography.titleSmall, color = entry.color, maxLines = 1)
             }
         }
@@ -764,7 +764,7 @@ internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
                     ClippedStory(it, MaterialTheme.typography.bodyMedium.overArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Text.copy(alpha = 0.8f), Modifier.riseIn(entry.key, 3, 12.dp), game = g, lines = storyLines)
                 }
             } else {
-                Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.displaySmall.overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.displaySmall.forNames().overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(entry.subtitle, Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.height(6.dp))
@@ -912,7 +912,7 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
                             HeroArt(game, Modifier.fillMaxSize().heroFade())
                         }
                         Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 10.dp)) {
-                            Text(game.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                             storyLine(game.meta.description)?.let {
                                 Spacer(Modifier.height(4.dp))
                                 ClippedStory(

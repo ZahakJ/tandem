@@ -16,7 +16,9 @@ import java.util.concurrent.Executors
  * The Handbook's pages, from the APK's assets (packed at build time from docs/guide by app/build.gradle.kts's
  * packHandbook): the index (docs/guide/README.md's sections and pages), each page parsed once (HandbookDoc.kt), search
  * across all of them, and the place each page was left at. A page translated into Tandem's language
- * (docs/i18n/<language>/guide/<page>.md) is read instead of the English one; any other page stays in English.
+ * (docs/i18n/<language>/guide/<page>.md) is read instead of the English one; any other page stays in English. A
+ * translated page shows the pictures taken in its language (site/assets/screenshots/<language>/…) where there are
+ * some, and the English ones elsewhere.
  */
 object Handbook {
     private const val ROOT = "handbook"
@@ -48,6 +50,13 @@ object Handbook {
         else -> locale.language
     }
 
+    private val assetsThere = HashMap<String, Boolean>()
+
+    /** Whether the APK has [path] (a picture taken in a page's language, say). */
+    private fun hasAsset(path: String): Boolean = synchronized(assetsThere) {
+        assetsThere.getOrPut(path) { runCatching { app.assets.open(path).close() }.isSuccess }
+    }
+
     private fun read(path: String): String? = runCatching { app.assets.open(path).use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
 
     /** [slug] in [lang] if it is translated, else in English. Blocking: parsed on first use, then kept. */
@@ -57,7 +66,7 @@ object Handbook {
         synchronized(parsed) { parsed[key]?.let { return it } }
         val src = read("$ROOT/$use/$slug.md") ?: return null
         val dir = if (use == "en") "docs/guide" else "docs/i18n/$use/guide"
-        val page = HandbookMd.parse(src, slug, use, dir, slugs())
+        val page = HandbookMd.parse(src, slug, use, dir, slugs()) { HandbookMd.localPicture(it, use, ::hasAsset) }
         synchronized(parsed) { parsed[key] = page }
         return page
     }

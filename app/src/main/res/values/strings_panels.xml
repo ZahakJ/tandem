@@ -138,4 +138,5 @@
     <string name="panels_side_private">Hidden in private mode</string>
     <!-- Start › Sort: puts favourites at the top of game lists (a ✓ shows when on). -->
     <string name="panels_start_sort_favs_first">Favorites first</string>
+    <string name="panels_start_tools">Tools</string>
 </resources>

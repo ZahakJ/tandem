@@ -296,7 +296,7 @@ private fun EditorHeader(item: GridItem, sections: List<EditSection>) {
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(Tx.s(R.string.grid_edit_heading, item.type), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(item.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (sections.size > 1) {
             ButtonHint("L1", "", Palette.Muted)
@@ -454,7 +454,7 @@ private fun OtherScreen(item: GridItem, modifier: Modifier) {
                     if (logo != null) AsyncImage(
                         rememberSizedRequest(logo, 320), item.title, Modifier.fillMaxWidth(0.6f).heightIn(max = side * 0.34f),
                         contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-                    ) else Text(item.title, style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    ) else Text(item.title, style = MaterialTheme.typography.labelLarge.forNames().onArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             } else {
                 HeroPicture(item, hero, Modifier.fillMaxSize())

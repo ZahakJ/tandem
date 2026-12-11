@@ -29,6 +29,8 @@ sealed interface Selected {
     data class App(val pkg: String) : Selected
     /** A row on the settings screen, so the bottom screen can explain it. */
     data class Setting(val title: String, val value: String, val detail: String?, val color: Color, val action: String = Tx.s(R.string.menus_selected_change)) : Selected
+    /** A button of the system bar (ui/SystemBar.kt), by its built-in app's id: the bottom screen shows its preview. */
+    data class Bar(val id: String) : Selected
 }
 
 object Selection {
@@ -213,5 +215,3 @@ object Libraries {
     @Volatile private var keysCache: Pair<List<PlatformLibrary>?, Map<String, Game>>? = null
 }
 
-/** "1 game", "2 games". */
-fun plural(n: Int, one: String, many: String = one + "s"): String = "$n ${if (n == 1) one else many}" // tx-ok: the English-only helper itself, removed once no file uses it

@@ -90,8 +90,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 26
-        versionName = "0.14.3"
+        versionCode = 27
+        versionName = "0.14.4"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("String", "UPDATE_FROM", "\"$updateFrom\"")
@@ -245,7 +245,9 @@ if (buildPadLink != null) {
  * The Handbook (Handbook.kt): the user guide the website is built from (the Markdown in docs/guide), its translations
  * (docs/i18n/<language>/guide) and the screenshots those pages show (site/assets/screenshots, WebP), copied
  * into the APK's assets at build time as handbook/<language>/<page>.md and handbook/img/<path>. One source, so the
- * app's handbook and the website never differ. Only pictures a page shows are copied; a picture a page names that
+ * app's handbook and the website never differ. A picture retaken with Tandem in a page's language sits at
+ * site/assets/screenshots/<language>/<path> and goes in as handbook/img/<language>/<path>; the page keeps the English
+ * path and the Handbook (HandbookMd.localPicture) shows the local one in its place. Only pictures a page shows are copied; a picture a page names that
  * isn't there is left out with a warning (the page shows its words instead). With cwebp on the PATH (shell.nix and CI
  * bring it), each picture is made at most 1280 px wide at quality 72, about half the bytes, still sharp on the
  * reader; without it they are copied as the website has them.
@@ -280,6 +282,9 @@ abstract class PackHandbook : DefaultTask() {
                 val file = md.parentFile.resolve(href).canonicalFile.takeIf { it.startsWith(shots) } ?: guide.get().asFile.resolve(href).canonicalFile
                 if (!file.startsWith(shots)) continue
                 val rel = file.relativeTo(shots).invariantSeparatorsPath
+                // The same picture taken in the page's language (screenshots/ar/guide/x.webp), shown in its place.
+                val local = shots.resolve("$lang/$rel")
+                if (lang != "en" && local.isFile && copied.add("$lang/$rel")) picture(local, out.resolve("img/$lang/$rel"), cwebp)
                 if (!copied.add(rel)) continue
                 if (file.isFile) picture(file, out.resolve("img/$rel"), cwebp)
                 else logger.warn("Handbook: ${md.relativeTo(root)} shows $href, which isn't there")

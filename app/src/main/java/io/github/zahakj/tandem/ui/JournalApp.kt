@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
@@ -49,7 +50,7 @@ private fun dayLabel(time: Long): String {
     return when {
         DateUtils.isToday(time) -> Tx.s(R.string.apps_journal_today)
         DateUtils.isToday(time + DateUtils.DAY_IN_MILLIS) -> Tx.s(R.string.apps_journal_yesterday)
-        now - time < 6 * DateUtils.DAY_IN_MILLIS -> DateFormat.format(Tx.s(R.string.apps_journal_date_weekday), time).toString()
+        now - time < 6 * DateUtils.DAY_IN_MILLIS -> Dates.at(time).format(java.time.format.DateTimeFormatter.ofPattern(Tx.s(R.string.apps_journal_date_weekday), Lang.locale))
         else -> Dates.text(time, DateKind.JournalDay)
     }
 }

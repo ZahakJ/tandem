@@ -263,7 +263,7 @@ fun StatusSorterPopup() {
                     Column(Modifier.width(180.dp)) {
                         Box(Modifier.size(180.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))) { GameArt(game) }
                         Spacer(Modifier.height(8.dp))
-                        Text(game.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(game.title, style = MaterialTheme.typography.titleMedium.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
                             listOfNotNull(game.platform.shortName, playProgress(game.meta)).joinParts(),
                             style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1,

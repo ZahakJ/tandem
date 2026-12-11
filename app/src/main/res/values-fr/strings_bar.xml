@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bar_new">
+        <item quantity="one">%1$d nouveau</item>
+        <item quantity="many">%1$d nouveaux</item>
+        <item quantity="other">%1$d nouveaux</item>
+    </plurals>
+    <string name="bar_stats_today">%1$s aujourd’hui</string>
+    <plurals name="bar_stats_streak">
+        <item quantity="one">%1$d jour d’affilée</item>
+        <item quantity="many">%1$d jours d’affilée</item>
+        <item quantity="other">%1$d jours d’affilée</item>
+    </plurals>
+    <string name="bar_trophies_count">%1$d sur %2$d</string>
+    <plurals name="bar_journal_today">
+        <item quantity="one">%1$d session aujourd’hui</item>
+        <item quantity="many">%1$d sessions aujourd’hui</item>
+        <item quantity="other">%1$d sessions aujourd’hui</item>
+    </plurals>
+    <string name="bar_settings_update">Mise à jour prête</string>
+    <string name="bar_stats_week">Ta semaine</string>
+    <string name="bar_stats_week_total">Cette semaine</string>
+    <string name="bar_trophies_none">Pas encore de trophée. Joue un peu : le premier arrive vite.</string>
+    <string name="bar_trophies_latest">Les derniers</string>
+    <string name="bar_trophies_next">Presque !</string>
+    <string name="bar_journal_none">Aucune session pour l’instant. Lance un jeu, il atterrit ici.</string>
+    <string name="bar_journal_none_today">Rien joué aujourd’hui. Voici ta dernière journée.</string>
+    <string name="bar_gallery_none">Pas encore de capture. Prends-en une en jeu, elle s’affiche ici.</string>
+    <plurals name="bar_plaza_met_label">
+        <item quantity="one">personne croisée</item>
+        <item quantity="many">personnes croisées</item>
+        <item quantity="other">personnes croisées</item>
+    </plurals>
+    <plurals name="bar_plaza_passes_label">
+        <item quantity="one">croisement</item>
+        <item quantity="many">croisements</item>
+        <item quantity="other">croisements</item>
+    </plurals>
+</resources>

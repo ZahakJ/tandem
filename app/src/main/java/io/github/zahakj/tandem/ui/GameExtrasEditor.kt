@@ -164,7 +164,7 @@ fun AchievementsPage(g: Game, routeKey: String, modifier: Modifier, done: () -> 
                     onClick = { GameExtras.setRa(g, c.id); Toasts.show(Tx.s(R.string.library_ra_matched, c.title)); done() },
                 ) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(c.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(c.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (c.byHash) { Pill(Tx.s(R.string.library_ra_same_file), Palette.Mint); Spacer(Modifier.width(6.dp)) }
                         if (c.id == current) { Pill(Tx.s(R.string.library_ra_current), Palette.Butter); Spacer(Modifier.width(6.dp)) }
                         Text("#${c.id}", style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)

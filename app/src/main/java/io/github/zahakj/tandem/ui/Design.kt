@@ -393,6 +393,8 @@ fun FocusCard(
     entry: Boolean = false,
     onLongPress: (() -> Unit)? = null,
     lifts: Boolean = true,
+    /** No surface at rest: only the highlight draws one (the system bar's glyphs, SystemBar.kt). */
+    bare: Boolean = false,
     onClick: () -> Unit,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
@@ -534,9 +536,9 @@ fun FocusCard(
                 val ringStroke = Stroke(thickness)
                 val hairStroke = Stroke(hairline)
                 onDrawWithContent {
-                    drawOutline(edge, surface)
+                    drawOutline(edge, surface, alpha = if (bare) lift.value else 1f)
                     drawContent()
-                    if (rim != null) translate(hairline / 2f, hairline / 2f) { drawOutline(hair, rim, style = hairStroke) }
+                    if (rim != null) translate(hairline / 2f, hairline / 2f) { drawOutline(hair, rim, alpha = if (bare) lift.value else 1f, style = hairStroke) }
                     val f = lift.value * (pulse?.value ?: 1f)
                     val sh = shine.value
                     if (sh in 0.001f..0.999f) {

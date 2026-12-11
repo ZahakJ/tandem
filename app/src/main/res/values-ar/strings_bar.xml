@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bar_new">
+        <item quantity="zero">لا جديد</item>
+        <item quantity="one">%1$d جديد</item>
+        <item quantity="two">%1$d جديد</item>
+        <item quantity="few">%1$d جديدة</item>
+        <item quantity="many">%1$d جديدًا</item>
+        <item quantity="other">%1$d جديد</item>
+    </plurals>
+    <string name="bar_stats_today">%1$s اليوم</string>
+    <plurals name="bar_stats_streak">
+        <item quantity="zero">لا أيام متتالية</item>
+        <item quantity="one">يوم على التوالي</item>
+        <item quantity="two">يومان على التوالي</item>
+        <item quantity="few">%1$d أيام على التوالي</item>
+        <item quantity="many">%1$d يومًا على التوالي</item>
+        <item quantity="other">%1$d يوم على التوالي</item>
+    </plurals>
+    <string name="bar_trophies_count">%1$d من %2$d</string>
+    <plurals name="bar_journal_today">
+        <item quantity="zero">لا جلسات اليوم</item>
+        <item quantity="one">جلسة واحدة اليوم</item>
+        <item quantity="two">جلستان اليوم</item>
+        <item quantity="few">%1$d جلسات اليوم</item>
+        <item quantity="many">%1$d جلسة اليوم</item>
+        <item quantity="other">%1$d جلسة اليوم</item>
+    </plurals>
+    <string name="bar_settings_update">تحديث بانتظارك</string>
+    <string name="bar_stats_week">أسبوعك</string>
+    <string name="bar_stats_week_total">هذا الأسبوع</string>
+    <string name="bar_trophies_none">لا جوائز بعد. العب قليلًا وأولاها في الطريق.</string>
+    <string name="bar_trophies_latest">أحدث الجوائز</string>
+    <string name="bar_trophies_next">قاب قوسين</string>
+    <string name="bar_journal_none">لا جلسات بعد. العب شيئًا وستجده مدوّنًا هنا.</string>
+    <string name="bar_journal_none_today">لم تلعب اليوم بعد، وهذا آخر يوم لعبت فيه.</string>
+    <string name="bar_gallery_none">لا لقطات شاشة بعد. التقط واحدة في لعبة وستظهر هنا.</string>
+    <plurals name="bar_plaza_met_label">
+        <item quantity="zero">لم تصادف أحدًا</item>
+        <item quantity="one">صادفته</item>
+        <item quantity="two">صادفتهما</item>
+        <item quantity="few">صادفتهم</item>
+        <item quantity="many">صادفتهم</item>
+        <item quantity="other">صادفتهم</item>
+    </plurals>
+    <plurals name="bar_plaza_passes_label">
+        <item quantity="zero">صدفة</item>
+        <item quantity="one">صدفة</item>
+        <item quantity="two">صدفتان</item>
+        <item quantity="few">صدف</item>
+        <item quantity="many">صدفة</item>
+        <item quantity="other">صدفة</item>
+    </plurals>
+</resources>

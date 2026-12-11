@@ -98,18 +98,5 @@
     <string name="data_backup_not_in">このバックアップにはありません</string>
     <string name="data_backup_has_keys">アカウントのキーも入っています。</string>
     <string name="data_backup_no_keys">この端末のアカウントのキーはそのままです。</string>
-    <string name="data_backup_just_now">たった今</string>
-    <string name="data_backup_minute_ago">1分前</string>
-    <plurals name="data_backup_minutes_ago">
-        <item quantity="other">%1$d分前</item>
-    </plurals>
-    <string name="data_backup_hour_ago">1時間前</string>
-    <plurals name="data_backup_hours_ago">
-        <item quantity="other">%1$d時間前</item>
-    </plurals>
-    <string name="data_backup_yesterday">昨日</string>
-    <plurals name="data_backup_days_ago">
-        <item quantity="other">%1$d日前</item>
-    </plurals>
     <string name="data_sort_system">機種</string>
 </resources>

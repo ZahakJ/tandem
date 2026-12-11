@@ -157,8 +157,7 @@ Gregorian with Hijri or Chinese beside it. Every date a person sees goes through
 
 - A form may leave the number out ("One thing for you.", Arabic's `one` and `two` usually do), but may never use an
   argument English doesn't have, and `other` has them all.
-- The app's own `plural(n, "game")` helper (`Selection.kt`, and private copies in a few files) is English only.
-  Converted files must not use it (the test checks); it goes once every file is converted.
+- Counts of games use `R.plurals.library_games` everywhere (the English-only `plural(n, "game")` helper is gone).
 
 ## Writing the XML
 
@@ -380,8 +379,14 @@ through the helpers in `ui/Rtl.kt` (pure parts tested in `RtlTest`):
 - **Numbers:** Arabic always shows Western digits 0–9, never Arabic-Indic ones (٣): the owner's choice.
   `Lang.locale` is Arabic with the Latin numbering system (`ar-u-nu-latn`, `Lang.westernDigits`), and so are `Tx`'s
   resources, `Tx.context` and Android's default locale, so `Tx.s`/`Tx.p` arguments, `String.format(Lang.locale, …)`,
-  dates, times, sizes and `DateUtils` all write 0–9 (tested in `LangDigitsTest`). Plurals still pick Arabic's six
-  forms: the rules go by language, not digits. Never format with an activity's own context
+  dates, times and sizes all write 0–9 (tested in `LangDigitsTest`). Plurals still pick Arabic's six
+  forms: the rules go by language, not digits.
+- **Dates and "ago":** never Android's `DateUtils` (relative times, `formatDateTime`) or `DateFormat.format`: they
+  speak Android's default locale, which needn't be Tandem's (English "3 days ago" and "Nov 28" on an Arabic screen).
+  Use `Dates.relative` (the `common_*_ago` strings, `AgoTest`) and a `DateKind` written with `Lang.locale`.
+- **Names on their own line** (a game's title, a folder's, a system's): style them with `.forNames()` (Rtl.kt), so a
+  Latin title keeps its own direction ("10-in-1: Arcade Collection", not "in-1: Arcade Collection-10") and an
+  ellipsis cuts its end, not its start. Inside a sentence or joined line, `Tx` and `joinParts` isolate it instead. Never format with an activity's own context
   (`LocalContext.current`): it has Android's Arabic, with Arabic-Indic digits.
 
 When adding a screen: use Row/start/end and lazy lists, `sideStep()` for any Left/Right handler that changes a

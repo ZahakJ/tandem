@@ -626,4 +626,6 @@
         <item quantity="one">%1$d system has art</item>
         <item quantity="other">%1$d systems have art</item>
     </plurals>
+    <string name="look_system_bar">System bar</string>
+    <string name="look_system_bar_help">Plaza, Stats, Trophies and the rest as small glyphs in the top bar, instead of tiles on the home screen</string>
 </resources>

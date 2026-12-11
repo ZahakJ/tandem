@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bar_new">
+        <item quantity="one">%1$d novo</item>
+        <item quantity="other">%1$d novos</item>
+    </plurals>
+    <string name="bar_stats_today">%1$s hoje</string>
+    <plurals name="bar_stats_streak">
+        <item quantity="one">%1$d dia seguido</item>
+        <item quantity="other">%1$d dias seguidos</item>
+    </plurals>
+    <string name="bar_trophies_count">%1$d de %2$d</string>
+    <plurals name="bar_journal_today">
+        <item quantity="one">%1$d sessão hoje</item>
+        <item quantity="other">%1$d sessões hoje</item>
+    </plurals>
+    <string name="bar_settings_update">Atualização pronta</string>
+    <string name="bar_stats_week">Sua semana</string>
+    <string name="bar_stats_week_total">Nesta semana</string>
+    <string name="bar_trophies_none">Nenhum troféu ainda. Jogue um pouquinho: o primeiro chega rapidinho.</string>
+    <string name="bar_trophies_latest">Mais recentes</string>
+    <string name="bar_trophies_next">Quase lá</string>
+    <string name="bar_journal_none">Nenhuma sessão ainda. Jogue algo e ela aparece aqui.</string>
+    <string name="bar_journal_none_today">Nada jogado hoje ainda. Este foi o seu último dia.</string>
+    <string name="bar_gallery_none">Nenhuma captura ainda. Tire uma no jogo e ela aparece aqui.</string>
+    <plurals name="bar_plaza_met_label">
+        <item quantity="one">pessoa encontrada</item>
+        <item quantity="other">pessoas encontradas</item>
+    </plurals>
+    <plurals name="bar_plaza_passes_label">
+        <item quantity="one">esbarrão</item>
+        <item quantity="other">esbarrões</item>
+    </plurals>
+</resources>

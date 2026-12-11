@@ -136,6 +136,7 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | Dock | Elegir apps del dock | | Qué apps van en el dock, y en qué orden (abre el cajón de apps). |
 | Dock | Estilo del dock | Barra flotante | Barra flotante, Estante (todo el ancho) o Solo íconos. En todos los diseños salvo Estantes. |
 | Dock | Dock arriba, Ocultar el dock automáticamente | Desactivado, Desactivado | El dock sobre los íconos; el dock pequeño y desvanecido hasta que entras en él. |
+| Dock | Barra del sistema | Activado | Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación (y Ajustes, si no está en el dock) como botones redondos de colores en el centro de la barra superior, en todos los diseños (en la franja de títulos en la cuadrícula de íconos). Arriba los alcanza; el resaltado muestra su nombre y lo nuevo, y la otra pantalla lo previsualiza. Sus íconos salen de la cuadrícula; Start › Herramientas tiene Archivos, Notas, Prueba del mando, Temas y la Guía. Apagada, los íconos vuelven. |
 | Barra superior | Botones Estadísticas y Rápido | Desactivado | Las etiquetas **★ Estadísticas** y **◐ Rápido** en la barra superior. <kbd>Start</kbd> y mantener <kbd>Start</kbd> los abren de todos modos. |
 | Widgets | Personalizar widgets | | El editor de widgets: agrega, mueve, cambia de tamaño y quita widgets. Mira [Widgets](widgets.md). |
 | Widgets | Widgets en el inicio | Activado | La fila de widgets en el inicio. |

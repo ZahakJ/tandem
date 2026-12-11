@@ -121,23 +121,6 @@
     <string name="data_backup_not_in">Not in this backup</string>
     <string name="data_backup_has_keys">Includes account keys.</string>
     <string name="data_backup_no_keys">Account keys on this device stay as they are.</string>
-    <!-- When a backup was made, in lowercase as it follows the counts. -->
-    <string name="data_backup_just_now">just now</string>
-    <string name="data_backup_minute_ago">a minute ago</string>
-    <plurals name="data_backup_minutes_ago">
-        <item quantity="one">%1$d minute ago</item>
-        <item quantity="other">%1$d minutes ago</item>
-    </plurals>
-    <string name="data_backup_hour_ago">an hour ago</string>
-    <plurals name="data_backup_hours_ago">
-        <item quantity="one">%1$d hour ago</item>
-        <item quantity="other">%1$d hours ago</item>
-    </plurals>
-    <string name="data_backup_yesterday">yesterday</string>
-    <plurals name="data_backup_days_ago">
-        <item quantity="one">%1$d day ago</item>
-        <item quantity="other">%1$d days ago</item>
-    </plurals>
     <!-- Sort order: by system, then by name. Keep short. -->
     <string name="data_sort_system">System</string>
 </resources>

@@ -18,4 +18,20 @@
     <string name="common_language_help">La langue que parle Tandem. « Langue du système » suit celle d’Android. Là où une traduction manque encore, le texte s’affiche en anglais.</string>
     <!-- Between the names of a list shown in a sentence or a line ("Snes9x, RetroArch, Dolphin"): a comma and its space. -->
     <string name="common_list_sep">", "</string>
+    <string name="common_just_now">à l’instant</string>
+    <string name="common_minute_ago">il y a une minute</string>
+    <plurals name="common_minutes_ago">
+        <item quantity="one">il y a %1$d minute</item>
+        <item quantity="other">il y a %1$d minutes</item>
+    </plurals>
+    <string name="common_hour_ago">il y a une heure</string>
+    <plurals name="common_hours_ago">
+        <item quantity="one">il y a %1$d heure</item>
+        <item quantity="other">il y a %1$d heures</item>
+    </plurals>
+    <string name="common_yesterday">hier</string>
+    <plurals name="common_days_ago">
+        <item quantity="one">il y a %1$d jour</item>
+        <item quantity="other">il y a %1$d jours</item>
+    </plurals>
 </resources>

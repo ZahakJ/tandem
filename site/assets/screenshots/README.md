@@ -13,12 +13,12 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `demo.mp4`, `demo.webp` | Top | A 40-second tour of the home layouts: Console and a system's world, Carousel, Library, Spotlight, Stage (site hero video; animated WebP for the README) |
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
 | `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front |
-| `icon-grid.webp` | Top | The Icon grid home with widgets |
+| `icon-grid.webp` | Top | The Icon grid home with widgets and the system bar in its caption strip (same capture as `home-top.webp`) |
 | `shelf.webp` | Top | The DS folder in Shelf view (also `guide/top-bar.webp`) |
 | `case.webp` | Top | The DS folder in Case view |
 | `carousel.webp` | Top | The Switch folder in Carousel view, box scans filling their cards |
 | `stats.webp` | Top | Play stats, overview tab |
-| `home-top.webp` | Top | Home, icon grid layout, Nintendo 3DS highlighted (getting-started guide) |
+| `home-top.webp` | Top | Home, icon grid layout, Nintendo 3DS highlighted, the system bar above (getting-started guide) |
 | `home-bottom-system.webp` | Bottom | The same moment: the 3DS with its game count and play time (getting-started guide) |
 | `home-bottom.webp` | Bottom | Pip's greeting, clock and Last played, with nothing highlighted |
 | `game-bottom.webp` | Bottom | Console with Pokémon Emerald still running in the background: Playing and the time, **A Resume**, **Y Close** |
@@ -50,6 +50,9 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/scrape-running.webp` | Bottom | The scrape card while a scrape runs |
 | `guide/scrape-done.webp` | Bottom | The scrape card after a scrape |
 | `guide/game-menu.webp` | Top | Y on a game (Mario Kart 7) |
+| `guide/system-bar.webp` | Top | Spotlight with the system bar, Stats highlighted (controls guide, README, landing page) |
+| `guide/system-bar-bottom.webp` | Bottom | The same moment: the Stats preview |
+| `guide/gallery-select.webp` | Top | The Gallery selecting several screenshots (landing page) |
 | `guide/game-edit-no-art.webp` | Top | A game's edit screen, a game with no art: Find art highlighted (a render from `app/src/shots`, GameEditShot; captioned as an illustration) |
 | `guide/game-edit-art.webp` | Top | Mario Kart 7's edit screen on Art: Find art, Pick a picture, On the screens |
 | `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render; captioned as an illustration) |
@@ -120,6 +123,19 @@ Then convert to WebP:
 magick top.png -alpha off -resize 1600x -strip -quality 82 home-top.webp
 magick bottom.png -alpha off -resize 1000x -strip -quality 82 home-bottom.webp
 ```
+
+## In other languages
+
+A picture retaken with Tandem in another language goes in a folder named after the language, under the same name:
+`ar/guide/console.webp` is `guide/console.webp` in Arabic. The Handbook shows it on that language's pages and the
+English picture everywhere else, so the pages keep the English paths. Take it the same way, at the same size as the
+English one (`HandbookDocTest` checks), with Tandem's language set in Settings › Look & feel › Language.
+
+`ar/` has most of the Handbook's pictures in Arabic, right to left. Still in English there: the ones that need a game
+running in front (`game-bottom`, `resume`, `ingame-art`, `guide/console-running`, `guide/companion-panel-game`,
+`guide/monitor-bottom`, `guide/monitor-controls`, `guide/fps-pill`), an update on offer (`guide/update-popup`,
+`guide/update-start-row`), a scrape running (`guide/scrape-running`, `guide/scrape-done`), Quick settings
+(`guide/quick-settings`), `game-art-bottom` (no words on it) and the three that already show Arabic.
 
 ## Also used by
 

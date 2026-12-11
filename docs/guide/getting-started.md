@@ -166,7 +166,7 @@ The top screen is your library. How the home screen looks depends on the layout 
 - **Systems**, one card per system that has at least one game.
 - **Collections**: [This week](library.md#this-week) first, then Playing, Backlog, Finished, Favorites, Most played, Recently added, Never played and Genres. A collection appears once it has something in it.
 
-![The top screen: Tandem's home screen as an icon grid of systems, with the Nintendo 3DS highlighted and a dock of Tandem's apps along the bottom.](../../site/assets/screenshots/home-top.webp "Top screen: the home screen, here in the icon grid layout")
+![The top screen: Tandem's home screen as an icon grid of systems, with the Nintendo 3DS highlighted, the system bar's round buttons in the middle of the top and a dock of apps along the bottom.](../../site/assets/screenshots/home-top.webp "Top screen: the home screen, here in the icon grid layout")
 ![The bottom screen at the same moment: a big Nintendo 3DS icon with its game count and play time.](../../site/assets/screenshots/home-bottom-system.webp "Bottom screen: details for what is highlighted")
 
 The bottom screen shows details for whatever is highlighted. The basics:
@@ -182,7 +182,7 @@ The bottom screen shows details for whatever is highlighted. The basics:
 
 The [controller reference](controls.md) lists every button.
 
-Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **▶ 2 open** while games are running (the game switcher), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.)
+Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **▶ 2 open** while games are running (the game switcher), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.) On the home screen the **system bar** sits in the middle of the top bar, or of the icon grid's caption strip: round buttons for the Plaza, Stats, Trophies, Journal, Gallery and Up next, with a preview of the highlighted one on the other screen (see [The top bar](controls.md#the-top-bar)).
 
 ![The Y menu on Mario Kart 7: Play, Favorite, Status, Add to Up next, Notes, Art, Edit game and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
 

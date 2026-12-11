@@ -120,4 +120,5 @@
     <string name="panels_side_allow_access">فعّل Tandem هنا، ثم عُد</string>
     <string name="panels_side_private">مخفي في الوضع الخاص</string>
     <string name="panels_start_sort_favs_first">المفضّلة أولًا</string>
+    <string name="panels_start_tools">الأدوات</string>
 </resources>

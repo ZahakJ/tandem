@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -46,6 +47,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.ShotPicks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -136,10 +138,31 @@ fun GalleryScreen() {
     val keys = groups.map { "chip:${it.first}" } + shown.map { it.file.path }
     val target = rememberFocusTarget(route, keys)
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Selecting several (Select, or holding A on one): A picks, R1 picks the run up to here, X all, Y deletes them.
+    var selecting by remember { mutableStateOf(false) }
+    var picks by remember { mutableStateOf(emptySet<String>()) }
+    var anchor by remember { mutableStateOf<String?>(null) }
+    // The highlighted picture, for the A hint (Select or Unselect).
+    var here by remember { mutableStateOf<String?>(null) }
+    val order = remember(shown) { shown.map { it.file.path } }
+    val picked = remember(picks, list) { ShotPicks.present(picks, list.orEmpty().map { it.file.path }) }
+    fun stopSelecting() { selecting = false; picks = emptySet(); anchor = null }
+    fun pick(path: String) { picks = ShotPicks.toggle(picks, path); anchor = path }
+    fun startSelecting(path: String?) { if (picking) return; selecting = true; picks = emptySet(); anchor = null; path?.let(::pick) }
+    if (selecting && list != null && list.isEmpty()) stopSelecting()
+    androidx.activity.compose.BackHandler(enabled = selecting && !Nav.overlayOpen) { stopSelecting() }
     InterceptButtons(toolActive("gallery") && viewing == null) { b ->
         val at = FocusMemory.get(route)
         val i = shown.indexOfFirst { it.file.path == at }
+        if (selecting) return@InterceptButtons when (b) {
+            Button.R1 -> { if (i >= 0) { picks = ShotPicks.range(order, picks, anchor, shown[i].file.path); anchor = shown[i].file.path; Sounds.move() }; true }
+            Button.X -> { picks = ShotPicks.all(order, picks); true }
+            Button.Y -> { if (picked.isNotEmpty()) deleteShots(list.orEmpty().filter { it.file.path in picked }) { stopSelecting() }; true }
+            Button.Select -> { stopSelecting(); true }
+            else -> false
+        }
         when {
+            b == Button.Select && !picking && shown.isNotEmpty() -> { startSelecting(null); true }
             i < 0 -> false
             b == Button.Y -> { deleteShot(shown[i]); true }
             b == Button.X && !picking -> { shareShot(ctx, shown[i]); true }
@@ -148,11 +171,26 @@ fun GalleryScreen() {
     }
     // Choosing a picture (an app's icon): A uses the screenshot; leaving the Gallery gives up.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ImagePick.cancel() } }
-    ToolScaffold(app, if (picking) ImagePick.request?.title else list?.let { Tx.p(R.plurals.apps_gallery_count, it.size) }, hints = {
-        ButtonHint("A", if (picking) Tx.s(R.string.apps_gallery_use) else Tx.s(R.string.apps_gallery_view), Palette.Mint)
-        if (!picking) ButtonHint("X", Tx.s(R.string.apps_gallery_share), Palette.Sky)
-        ButtonHint("Y", Tx.s(R.string.apps_gallery_delete), Palette.Peach)
-        ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+    val subtitle = when {
+        picking -> ImagePick.request?.title
+        selecting -> Tx.p(R.plurals.apps_gallery_selected, picked.size)
+        else -> list?.let { Tx.p(R.plurals.apps_gallery_count, it.size) }
+    }
+    ToolScaffold(app, subtitle, hints = {
+        if (selecting) {
+            val on = here in picks
+            ButtonHint("A", Tx.s(if (on) R.string.apps_gallery_unselect else R.string.apps_gallery_select), Palette.Mint)
+            ButtonHint("R1", Tx.s(R.string.apps_gallery_select_run), Palette.Lavender)
+            ButtonHint("X", Tx.s(if (ShotPicks.allPicked(order, picks)) R.string.apps_gallery_select_none else R.string.apps_gallery_select_all), Palette.Sky)
+            ButtonHint("Y", Tx.s(R.string.apps_gallery_delete), Palette.Peach)
+            ButtonHint("B", Tx.s(R.string.apps_gallery_select_done), Palette.Lavender)
+        } else {
+            ButtonHint("A", if (picking) Tx.s(R.string.apps_gallery_use) else Tx.s(R.string.apps_gallery_view), Palette.Mint)
+            if (!picking) ButtonHint("X", Tx.s(R.string.apps_gallery_share), Palette.Sky)
+            ButtonHint("Y", Tx.s(R.string.apps_gallery_delete), Palette.Peach)
+            if (!picking) ButtonHint("Select", Tx.s(R.string.apps_gallery_select_several), Palette.Butter)
+            ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+        }
     }) {
         when {
             list == null -> PipNote(Tx.s(R.string.apps_gallery_looking), Tx.s(R.string.apps_gallery_looking_where), mood = 1, modifier = Modifier.align(Alignment.Center))
@@ -174,11 +212,16 @@ fun GalleryScreen() {
                         FocusCard(
                             Modifier.aspectRatio(16f / 10f).takesFocus(route, s.file.path, s.file.path == target), glow = app.color,
                             shape = RoundedCornerShape(14.dp),
-                            onFocus = { Selection.current = s.game?.let { Selected.GameItem(it) } ?: Selected.Group(s.source, Tx.s(R.string.apps_gallery_screenshot), emptyList(), app.color) },
+                            onFocus = { here = s.file.path; Selection.current = s.game?.let { Selected.GameItem(it) } ?: Selected.Group(s.source, Tx.s(R.string.apps_gallery_screenshot), emptyList(), app.color) },
                             entry = true,
-                            onClick = { if (picking) ImagePick.pick(s.file) else viewing = i },
+                            // Holding A (or a finger) on a picture starts selecting with it picked.
+                            onLongPress = if (picking) null else ({ if (selecting) pick(s.file.path) else startSelecting(s.file.path) }),
+                            onClick = { if (selecting) pick(s.file.path) else if (picking) ImagePick.pick(s.file) else viewing = i },
                         ) {
                             AsyncImage(rememberSizedRequest(s.file, 320), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            val on = selecting && s.file.path in picks
+                            if (on) Box(Modifier.fillMaxSize().background(app.color.copy(alpha = 0.28f)))
+                            if (selecting) PickBadge(on, app.color, Modifier.align(Alignment.TopStart).padding(8.dp))
                             if (s.video) Text(
                                 Tx.s(R.string.apps_gallery_clip), Modifier.align(Alignment.TopEnd).padding(6.dp).darkChip().padding(horizontal = 8.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall, color = Palette.Peach, maxLines = 1,
@@ -280,5 +323,42 @@ private fun ShotViewer(shots: List<Shot>, index: Int?, onIndex: (Int) -> Unit, o
                 }
             }
         }
+    }
+}
+
+/** The tick on a picture while selecting: an empty ring, or filled in the Gallery's colour with a check. */
+@Composable
+private fun PickBadge(on: Boolean, color: Color, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier.size(26.dp)) {
+        val r = size.minDimension / 2f
+        drawCircle(Color.Black.copy(alpha = 0.35f), r)
+        if (on) drawCircle(color, r - 1.dp.toPx())
+        drawCircle(Color.White, r - 1.dp.toPx(), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+        if (on) {
+            val u = size.minDimension / 24f
+            val tick = androidx.compose.ui.graphics.Path().apply { moveTo(7f * u, 12.5f * u); lineTo(10.5f * u, 16f * u); lineTo(17f * u, 8.5f * u) }
+            drawPath(tick, Color.White, style = androidx.compose.ui.graphics.drawscope.Stroke(2.6f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+    }
+}
+
+/** Deletes several at once after one "are you sure?", the same way as one: straight from where each was found. */
+private fun deleteShots(shots: List<Shot>, after: () -> Unit = {}) {
+    if (shots.isEmpty()) return
+    val n = shots.size
+    val clips = shots.count { it.video }
+    val ask = when (clips) {
+        0 -> Tx.p(R.plurals.apps_gallery_delete_shots_ask, n, n)
+        n -> Tx.p(R.plurals.apps_gallery_delete_clips_ask, n, n)
+        else -> Tx.p(R.plurals.apps_gallery_delete_items_ask, n, n)
+    }
+    Confirm.hold(ask, Tx.s(R.string.apps_gallery_delete_many_detail), Tx.s(R.string.apps_gallery_delete)) {
+        Thread({
+            val gone = shots.count { it.file.delete() }
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                Toasts.show(if (gone == n) Tx.p(R.plurals.apps_gallery_deleted_many, gone, gone) else Tx.s(R.string.apps_gallery_delete_some_failed, gone, n))
+                Gallery.version++; after()
+            }
+        }, "tandem-gallery-delete").start()
     }
 }

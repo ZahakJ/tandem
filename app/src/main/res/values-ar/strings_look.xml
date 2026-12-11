@@ -595,4 +595,6 @@
         <item quantity="many">%1$d منصّة لها صور</item>
         <item quantity="other">%1$d منصّة لها صور</item>
     </plurals>
+    <string name="look_system_bar">شريط Tandem</string>
+    <string name="look_system_bar_help">الساحة والإحصاءات والجوائز وأخواتها رموزًا صغيرة في الشريط العلوي، بدل المربّعات على الشاشة الرئيسية</string>
 </resources>

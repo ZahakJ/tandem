@@ -34,6 +34,8 @@ data class ExtrasSettings(
     val feelMoves: String = "light",
     /** Animated pictures (GIF, animated WebP) on tiles play "always", only while "focused", or never ("off"). */
     val animatedArt: String = "always",
+    /** When each system bar button (ui/SystemBar.kt) was last opened, by its id (epoch ms): what it calls new is since then. */
+    val barSeen: Map<String, Long> = emptyMap(),
 )
 
 /** Notes the Journal keeps: per session ("<game key>@<start ms>") and per game (game key). */

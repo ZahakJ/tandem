@@ -1083,7 +1083,7 @@ private fun ago(time: Long): String {
 @Composable
 private fun AppPanel(item: GridItem) {
     Column(Modifier.fillMaxWidth()) {
-        Text(item.title, style = MaterialTheme.typography.displaySmall.overArt(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(item.title, style = MaterialTheme.typography.displaySmall.forNames().overArt(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(12.dp))
         val l = spotLegible()
         CompositionLocalProvider(LocalLegible provides l) {

@@ -613,4 +613,6 @@
         <item quantity="one">%1$d système a des visuels</item>
         <item quantity="other">%1$d systèmes ont des visuels</item>
     </plurals>
+    <string name="look_system_bar">Barre système</string>
+    <string name="look_system_bar_help">La Place, les Stats, les Trophées et compagnie en petits pictos dans la barre du haut, au lieu de tuiles sur l’accueil</string>
 </resources>

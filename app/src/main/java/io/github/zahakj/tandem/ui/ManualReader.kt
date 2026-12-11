@@ -171,7 +171,7 @@ fun ManualScreen(route: Route.Manual) {
         Column(Modifier.width(196.dp).fillMaxHeight().padding(top = 8.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(84.dp).clip(RoundedCornerShape(18.dp))) { GameArt(game) }
             Spacer(Modifier.height(4.dp))
-            Text(game.title, Modifier.riseIn(route.key, 0, 12.dp), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(game.title, Modifier.riseIn(route.key, 0, 12.dp), style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(Manuals.describe(file), Modifier.riseIn(route.key, 1, 12.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (text) {
                 val title = (doc as ManualDoc.Text).pages.getOrNull(state.page)?.title

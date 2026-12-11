@@ -13,4 +13,20 @@
     <string name="common_language_system">Predeterminado del sistema</string>
     <string name="common_language_help">El idioma de Tandem. El predeterminado del sistema sigue al de Android. Donde aún falta una traducción, el texto aparece en inglés.</string>
     <string name="common_list_sep">", "</string>
+    <string name="common_just_now">hace un momento</string>
+    <string name="common_minute_ago">hace un minuto</string>
+    <plurals name="common_minutes_ago">
+        <item quantity="one">hace %1$d minuto</item>
+        <item quantity="other">hace %1$d minutos</item>
+    </plurals>
+    <string name="common_hour_ago">hace una hora</string>
+    <plurals name="common_hours_ago">
+        <item quantity="one">hace %1$d hora</item>
+        <item quantity="other">hace %1$d horas</item>
+    </plurals>
+    <string name="common_yesterday">ayer</string>
+    <plurals name="common_days_ago">
+        <item quantity="one">hace %1$d día</item>
+        <item quantity="other">hace %1$d días</item>
+    </plurals>
 </resources>

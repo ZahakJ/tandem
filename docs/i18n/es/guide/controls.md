@@ -150,6 +150,7 @@ Los interruptores del dispositivo (brillo, Wi-Fi, Ahorro de batería, el salvapa
 | Estadísticas y trofeos | La pantalla de Estadísticas; al lado, los trofeos ganados hasta ahora |
 | Memoria y espacio | La app [Sistema](system.md): qué está corriendo y qué llena la consola |
 | Plaza | Todas las personas con que te cruzaste (mira [Bump y la Plaza](plaza.md)), con cuántas son nuevas al lado, o “Bump está desactivado”. No aparece en modo privado |
+| Herramientas ▸ | Archivos, Notas, Prueba del mando, Temas y la Guía |
 | Nuevo ▸ | En la cuadrícula de íconos: Nueva carpeta…, Carpeta inteligente…, Agregar al inicio…, Widget…. Si no: Widget… |
 | Ordenar ▸ | En la cuadrícula de íconos: cerrar huecos, o el inicio de la A a la Z, por jugados recientemente o más jugados, o sistemas primero; luego cómo se ordenan los juegos |
 | Diseño | Prueba cada diseño del inicio sobre el inicio mismo (mira [Cambiar de diseño](#switching-layouts)); al lado aparece el que usas. Entre los juegos de un sistema o colección esta fila es **Las carpetas abren como**, de la misma forma |
@@ -183,6 +184,7 @@ Una barra arriba de cada pantalla, salvo el inicio en cuadrícula de íconos (y 
 
 | Elemento | Cuándo aparece | <kbd>A</kbd> hace |
 | --- | --- | --- |
+| **La barra del sistema** | En el inicio, al centro (en la cuadrícula de íconos, en su franja de títulos) | Abre el botón resaltado: mira abajo |
 | **✦ Escrapeando 12/40** | Mientras corre un escrapeo (**⏸ Escrapeo en pausa** mientras espera) | Nada; el progreso está en la otra pantalla |
 | **▶ 2 abiertos** | Mientras hay juegos abiertos | El selector de juegos |
 | **▦ Cuadrícula** (la vista de juegos) | Dentro de un sistema o colección | La vista siguiente: Cuadrícula, Lista, Carrusel, Estante, Estuche (y Mundo del sistema en Consola) |
@@ -193,6 +195,11 @@ Una barra arriba de cada pantalla, salvo el inicio en cuadrícula de íconos (y 
 Estadísticas y Rápido vienen desactivados: <kbd>Start</kbd> › **Estadísticas y trofeos** y mantener <kbd>Start</kbd> (o la parte de arriba del panel lateral de <kbd>R2</kbd>) ya los abren. Activa **Ajustes › Inicio y diseño › Dock y widgets › Botones Estadísticas y Rápido** para tenerlos también en la barra.
 
 Presiona <kbd>▲</kbd> desde lo más alto de una página para llegar a la barra, <kbd>◀</kbd> / <kbd>▶</kbd> para moverte por ella y <kbd>▼</kbd> para volver a la página, a lo que tenías resaltado.
+
+En el inicio, la **barra del sistema** queda en el centro de la barra superior: Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación como botones redondos, cada uno de su color, y Ajustes si no está en el dock. Un punto o un número en uno avisa que hay algo nuevo ahí. Al resaltar un botón, su nombre y su línea en vivo aparecen en la ruta (**Tandem › Estadísticas**), y la otra pantalla lo previsualiza: tu semana, los últimos trofeos, las capturas más nuevas. <kbd>A</kbd> lo abre y <kbd>Y</kbd> muestra su menú. **Ajustes › Inicio y diseño › Dock y widgets › Barra del sistema** la apaga, y sus íconos vuelven a la cuadrícula.
+
+![Spotlight con la barra del sistema: seis botones redondos en el centro de la barra superior, Estadísticas resaltado y la ruta Tandem › Stats.](../../site/assets/screenshots/guide/system-bar.webp "Pantalla de arriba: la barra del sistema, con Estadísticas resaltado")
+![La pantalla de abajo en el mismo momento: la vista previa de Estadísticas, una barra por cada día de la semana, y luego hoy, la racha y el total de la semana.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Pantalla de abajo: su vista previa")
 
 ![La barra superior sobre los juegos de un sistema: Tandem › Nintendo DS a la izquierda; a la derecha, el chip de la vista Estante, Wi-Fi, Bluetooth, la batería y el reloj, sobre los juegos de DS en un estante.](../../site/assets/screenshots/guide/top-bar.webp "La barra superior")
 
@@ -544,11 +551,11 @@ Tandem da un toquecito muy suave con el motor de la consola cada vez que se muev
 
 ## Apps integradas
 
-Las apps propias de Tandem están en la cuadrícula de íconos como cualquier otro ícono (<kbd>Y</kbd> › **Editar** › **Organizar** › **Quitar del inicio** quita una, <kbd>Y</kbd> en un lugar vacío › **Nuevo ›** › **App de Tandem…** la trae de vuelta):
+Las apps propias de Tandem se abren desde la barra del sistema (Plaza, Estadísticas, Trofeos, Diario, Galería, A continuación) y desde <kbd>Start</kbd> › **Herramientas** (Archivos, Notas, Prueba del mando, Temas, la Guía). Cualquiera puede estar también en la cuadrícula de íconos como cualquier otro ícono (<kbd>Y</kbd> en un lugar vacío › **Nuevo ›** › **App de Tandem…** la pone ahí, <kbd>Y</kbd> › **Editar** › **Organizar** › **Quitar del inicio** la quita):
 
 | App | Botones |
 | --- | --- |
-| Galería | <kbd>A</kbd> muestra una captura a pantalla completa (<kbd>◀</kbd> / <kbd>▶</kbd> pasan de una a otra), <kbd>Y</kbd> la borra tras confirmar |
+| Galería | <kbd>A</kbd> muestra una captura o un clip a pantalla completa (<kbd>◀</kbd> / <kbd>▶</kbd> pasan de uno a otro), <kbd>X</kbd> lo comparte, <kbd>Y</kbd> lo borra tras confirmar. <kbd>Select</kbd> (o mantener <kbd>A</kbd> sobre una) permite elegir varias: <kbd>A</kbd> elige una, <kbd>R1</kbd> todas hasta aquí, <kbd>X</kbd> todas, <kbd>Y</kbd> las borra, <kbd>B</kbd> termina |
 | Diario | <kbd>A</kbd> escribe una nota para una sesión, <kbd>Y</kbd> una nota para el juego; los chips cambian entre Línea de tiempo, Juegos y Con notas |
 | Notas | <kbd>A</kbd> abre un cuaderno, una nota o la parte resaltada de una nota, <kbd>X</kbd> agrega, <kbd>Y</kbd> tiene las opciones, <kbd>Select</kbd> busca; dibujar tiene sus propios botones (mira [Notas](notes.md)) |
 | A continuación | <kbd>A</kbd> juega (o edita una nota), <kbd>X</kbd> agrega un juego o una nota, <kbd>Y</kbd> quita, <kbd>Select</kbd> borra los juegos ya jugados |

@@ -119,33 +119,5 @@
     <string name="data_backup_not_in">ليس في هذه النسخة</string>
     <string name="data_backup_has_keys">تتضمّن مفاتيح الحسابات.</string>
     <string name="data_backup_no_keys">مفاتيح الحسابات على هذا الجهاز تبقى كما هي.</string>
-    <string name="data_backup_just_now">للتو</string>
-    <string name="data_backup_minute_ago">قبل دقيقة</string>
-    <plurals name="data_backup_minutes_ago">
-        <item quantity="zero">قبل %1$d دقيقة</item>
-        <item quantity="one">قبل دقيقة</item>
-        <item quantity="two">قبل دقيقتين</item>
-        <item quantity="few">قبل %1$d دقائق</item>
-        <item quantity="many">قبل %1$d دقيقة</item>
-        <item quantity="other">قبل %1$d دقيقة</item>
-    </plurals>
-    <string name="data_backup_hour_ago">قبل ساعة</string>
-    <plurals name="data_backup_hours_ago">
-        <item quantity="zero">قبل %1$d ساعة</item>
-        <item quantity="one">قبل ساعة</item>
-        <item quantity="two">قبل ساعتين</item>
-        <item quantity="few">قبل %1$d ساعات</item>
-        <item quantity="many">قبل %1$d ساعة</item>
-        <item quantity="other">قبل %1$d ساعة</item>
-    </plurals>
-    <string name="data_backup_yesterday">أمس</string>
-    <plurals name="data_backup_days_ago">
-        <item quantity="zero">قبل %1$d يوم</item>
-        <item quantity="one">قبل يوم</item>
-        <item quantity="two">قبل يومين</item>
-        <item quantity="few">قبل %1$d أيام</item>
-        <item quantity="many">قبل %1$d يومًا</item>
-        <item quantity="other">قبل %1$d يوم</item>
-    </plurals>
     <string name="data_sort_system">المنصّة</string>
 </resources>

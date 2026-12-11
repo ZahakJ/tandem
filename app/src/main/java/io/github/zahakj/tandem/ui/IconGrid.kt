@@ -124,6 +124,7 @@ import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
+import io.github.zahakj.tandem.data.BarTiles
 import io.github.zahakj.tandem.data.ExtrasStore
 import io.github.zahakj.tandem.data.FolderSort
 import io.github.zahakj.tandem.data.FolderViews
@@ -445,7 +446,13 @@ class GridCatalog(private val ctx: Context, libs: List<PlatformLibrary>) {
 
     /** Tiles that show on the home grid unless hidden, in their default order. Recently played is a strip now (L2). */
     val defaults: List<String> = systems.keys.map { "s:$it" } + collections.keys.filter { it != "continue" && it !in StatusCollections }.map { "col:$it" } +
-        listOfNotNull("genres".takeIf { genres.isNotEmpty() }) + BuiltInApps.all.filter { it.onHome }.map { it.key }
+        listOfNotNull("genres".takeIf { genres.isNotEmpty() }) + BuiltInApps.all.filter { it.onHome && !SystemBar.takesTile(it.id) }.map { it.key }
+
+    /** Tandem's own tiles the system bar has taken off the grid (SystemBar.kt), unless put back by hand: their saved slots close up. */
+    private val barGone: Set<String> = BuiltInApps.all.filter { SystemBar.takesTile(it.id) }.map { it.key }.toHashSet()
+
+    /** The saved slots of the home grid, less the tiles the system bar took ([BarTiles]). */
+    fun slots(present: Collection<String>): List<String> = BarTiles.closeUp(IconGridStore.config.order, barGone - present.toSet())
 
     /** Folders being built now: a folder that (in broken data) holds itself shows as missing inside itself. */
     private val building = HashSet<String>()
@@ -604,7 +611,7 @@ class GridCatalog(private val ctx: Context, libs: List<PlatformLibrary>) {
             art, games,
             Selected.Group(f.name, Tx.p(R.plurals.grid_items, inside.size), games, color), default = false,
             open = { FocusMemory.forget(IconGrid.folderRoute(f.id)); IconGrid.openFolder = f.id }, folderId = f.id,
-            blurb = if (inside.isEmpty()) Tx.s(R.string.grid_folder_empty_blurb) else Tx.list(inside.take(3)) { it.title } + if (inside.size > 3) "…" else "",
+            blurb = if (inside.isEmpty()) Tx.s(R.string.grid_folder_empty_blurb) else Tx.names(inside.take(3).map { it.title }) + if (inside.size > 3) "…" else "",
             packNames = names, hidden = f.hidden,
         )
     }
@@ -630,7 +637,7 @@ class GridCatalog(private val ctx: Context, libs: List<PlatformLibrary>) {
         val c = IconGridStore.config
         val present = present()
         val here = present.toHashSet()
-        return io.github.zahakj.tandem.data.GridSlots.shown(c.order, c.lanes, c.lanes, present).filter { it in here }
+        return io.github.zahakj.tandem.data.GridSlots.shown(slots(here), c.lanes, c.lanes, present).filter { it in here }
     }
 
     /**
@@ -643,7 +650,7 @@ class GridCatalog(private val ctx: Context, libs: List<PlatformLibrary>) {
         if ("continue" in collections && "col:continue" !in here) out += "col:continue"
         for (id in StatusCollections) if (id in collections && "col:$id" !in here) out += "col:$id"
         if ("allapps" !in here) out += "allapps"
-        for (a in BuiltInApps.all) if (!a.onHome && a.key !in here) out += a.key
+        for (a in BuiltInApps.all) if ((!a.onHome || SystemBar.takesTile(a.id)) && a.key !in here) out += a.key
         for (g in genres.keys) { val k = "genre:$g"; if (k !in here) out += k }
         return out
     }
@@ -678,7 +685,9 @@ internal fun rememberCatalog(libs: List<PlatformLibrary>): GridCatalog {
     val widgets = io.github.zahakj.tandem.data.WidgetStore.config.widgets
     // The tiles' words (types, counts, blurbs) are made with the catalog: a new language makes a new one.
     val lang = io.github.zahakj.tandem.Lang.revision.intValue
-    return remember(libs, meta, hidden, config, pack, running, packages, apps, widgets, lang) { GridCatalog(ctx, libs) }
+    // The system bar takes Tandem's own tiles off the grid.
+    val bar = SystemBar.shownIn()
+    return remember(libs, meta, hidden, config, pack, running, packages, apps, widgets, lang, bar) { GridCatalog(ctx, libs) }
 }
 
 // --- Sizes ----------------------------------------------------------------------------------------------------
@@ -925,7 +934,7 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
                 val all = spans.filterKeys { it in presentSet }.let { if (moving != null && mvSpan != null) it + (moving.key to mvSpan) else it }
                 all.mapValues { GridSlots.extent(it.value, vertical) }
             }
-            val stored = remember(catalog, present, lanes, ext, page) { GridSlots.shown(config.order, config.lanes, lanes, present, ext, page) }
+            val stored = remember(catalog, present, lanes, ext, page) { GridSlots.shown(catalog.slots(presentSet), config.lanes, lanes, present, ext, page) }
             val slots = moving?.order?.toList() ?: stored
             // A free canvas past the last tile: two screens of empty columns (rows up and down), whole pages when paged.
             // Only what is placed is saved; the empty end is never kept.
@@ -984,13 +993,27 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             }
             if (showDock) PillDock(dock, target, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).swapArrive(slot, 300f, 0f, 64f * px, 0.92f, 200f, damping = 0.7f).onPlaced { SwapFx.dock = it }.onFocusChanged { if (it.hasFocus) closeStrip() })
             GridCornerHints(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(dockH).swapArrive(slot, 340f, 0f, 20f * px))
+            // The icon grid has no top bar: the system bar (SystemBar.kt) sits centred in its caption strip instead,
+            // the name before it ending short of it.
+            val barW = headerSystemBarWidth()
+            val sideW = if (barW > 0.dp) (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp - barW) / 2 else 0.dp
             if (!onBottom) GridLogo(
                 // Trying layouts the name gives way to the try-on pill, which sits in this strip.
                 moving == null && !single && !LayoutSwitch.open,
-                Modifier.align(Alignment.TopStart).fillMaxWidth().height(captionH).padding(start = 12.dp, end = 150.dp).swapArrive(slot, 220f, 0f, -flow * 16f * px),
+                Modifier.align(Alignment.TopStart).fillMaxWidth().height(captionH).padding(start = 12.dp, end = if (barW > 0.dp) sideW + barW + 16.dp else 150.dp).swapArrive(slot, 220f, 0f, -flow * 16f * px),
             )
-            // Where the other layouts show their groups, the grid says what its shoulders do: zoom.
-            if (!onBottom) ZoomHint(Modifier.align(Alignment.TopEnd).height(captionH).padding(end = 18.dp).swapArrive(slot, 220f, 0f, -flow * 16f * px))
+            if (!onBottom && moving == null) Box(Modifier.align(Alignment.TopCenter).height(captionH).swapArrive(slot, 220f, 0f, -flow * 16f * px), contentAlignment = Alignment.Center) {
+                HeaderSystemBar()
+            }
+            // Where the other layouts show their groups, the grid says what its shoulders do: zoom. The highlighted
+            // bar button names itself just ahead of it.
+            if (!onBottom) Row(Modifier.align(Alignment.TopEnd).height(captionH).padding(end = 18.dp).swapArrive(slot, 220f, 0f, -flow * 16f * px), verticalAlignment = Alignment.CenterVertically) {
+                if (moving == null) barCrumb()?.let {
+                    Text(it, style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = (sideW - 170.dp).coerceAtLeast(60.dp)))
+                    Spacer(Modifier.width(14.dp))
+                }
+                ZoomHint(Modifier)
+            }
             // In the caption strip (its name is hidden while moving), or over the bottom screen's header.
             val hint = IconGrid.moving?.takeIf { it.folder == null || it.carried }
             if (hint != null) MoveHint(hint.carried, GridWidgets.idOf(hint.key) != null, Modifier.align(Alignment.TopCenter).padding(top = if (onBottom) 10.dp else 1.dp))
@@ -1036,7 +1059,7 @@ private fun GridLogo(nameAllowed: Boolean, modifier: Modifier) {
                 label = "grid-name",
             ) { n ->
                 if (n.isNotEmpty()) Text(
-                    n, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleMedium.onArt(),
+                    n, Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleMedium.forNames().onArt(),
                     color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
                 )
             }
@@ -1503,7 +1526,7 @@ private fun GridHeroBanner(items: List<GridItem>, modifier: Modifier) {
             }
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(if (subject != null) 0.55f else 1f).padding(start = 30.dp, bottom = 6.dp, end = 30.dp).riseIn(key, 0, 14.dp).floating(key.hashCode(), bob = 3.dp, tilt = 0f)) {
                 Text(it.type.uppercase(), style = MaterialTheme.typography.labelLarge, color = lerp(it.color, Color.White, 0.35f), maxLines = 1)
-                Text(it.title, style = MaterialTheme.typography.displaySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it.title, style = MaterialTheme.typography.displaySmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -1561,7 +1584,7 @@ private fun RowDetails(items: List<GridItem>, pip: Boolean, modifier: Modifier) 
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            it.title, style = (if (big) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge).onArt(),
+                            it.title, style = (if (big) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge).forNames().onArt(),
                             color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                         val sub = if (tall) line else listOf(it.type, line).filter { s -> s.isNotBlank() }.joinParts()
@@ -1750,7 +1773,7 @@ fun IconTile(
         }
         if (label) {
             Text(
-                item.title, Modifier.width(tile + 12.dp).padding(top = 4.dp), style = MaterialTheme.typography.labelMedium,
+                item.title, Modifier.width(tile + 12.dp).padding(top = 4.dp), style = MaterialTheme.typography.labelMedium.forNames(),
                 color = Palette.Text, maxLines = labelLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             )
         }

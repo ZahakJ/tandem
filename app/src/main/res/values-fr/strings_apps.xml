@@ -90,6 +90,40 @@
     <string name="apps_gallery_shot_deleted">Capture supprimée</string>
     <string name="apps_gallery_clip_deleted">Clip supprimé</string>
     <string name="apps_gallery_delete_failed">Impossible de la supprimer</string>
+    <string name="apps_gallery_select_several">Sélection multiple</string>
+    <string name="apps_gallery_select">Sélectionner</string>
+    <string name="apps_gallery_unselect">Désélectionner</string>
+    <string name="apps_gallery_select_run">Jusqu\'ici</string>
+    <string name="apps_gallery_select_all">Tout sélectionner</string>
+    <string name="apps_gallery_select_none">Tout désélectionner</string>
+    <string name="apps_gallery_select_done">Terminé</string>
+    <plurals name="apps_gallery_selected">
+        <item quantity="one">%1$d sélectionnée</item>
+        <item quantity="many">%1$d sélectionnées</item>
+        <item quantity="other">%1$d sélectionnées</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_shots_ask">
+        <item quantity="one">Supprimer %1$d capture ?</item>
+        <item quantity="many">Supprimer %1$d captures ?</item>
+        <item quantity="other">Supprimer %1$d captures ?</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_clips_ask">
+        <item quantity="one">Supprimer %1$d clip ?</item>
+        <item quantity="many">Supprimer %1$d clips ?</item>
+        <item quantity="other">Supprimer %1$d clips ?</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_items_ask">
+        <item quantity="one">Supprimer %1$d capture ou clip ?</item>
+        <item quantity="many">Supprimer ces %1$d captures et clips ?</item>
+        <item quantity="other">Supprimer ces %1$d captures et clips ?</item>
+    </plurals>
+    <string name="apps_gallery_delete_many_detail">Ils seront supprimés des dossiers d\'où ils viennent. Impossible de revenir en arrière.</string>
+    <plurals name="apps_gallery_deleted_many">
+        <item quantity="one">%1$d supprimée</item>
+        <item quantity="many">%1$d supprimées</item>
+        <item quantity="other">%1$d supprimées</item>
+    </plurals>
+    <string name="apps_gallery_delete_some_failed">%1$d sur %2$d supprimées : impossible de supprimer les autres</string>
 
     <!-- Journal: day headings. -->
     <string name="apps_journal_today">Aujourd’hui</string>

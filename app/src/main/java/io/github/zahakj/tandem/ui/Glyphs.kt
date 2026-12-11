@@ -80,6 +80,9 @@ enum class Glyph {
     Sliders, Moon, WifiOff, Lock, FileIn, Export, Gift, Megaphone, Bug, GamepadSpark, FacePencil, CardEye, Fountain,
     PersonOff, Fingerprint, Handbook,
 
+    // The system bar (SystemBar.kt): the Journal, Up next and Settings, with Fountain (the Plaza), Chart, Trophy, Image.
+    Journal, UpNext, Gear,
+
     // System (memory and storage)
     Memory, Drive, Broom,
 
@@ -114,7 +117,7 @@ fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
 
 /** Glyphs that point or read from the start side, drawn mirrored in right to left. */
 private val Pointing = setOf(
-    Glyph.Back, Glyph.Forward, Glyph.Sort, Glyph.Motion, Glyph.Undo, Glyph.SignOut, Glyph.HighlightMove, Glyph.History,
+    Glyph.Back, Glyph.Forward, Glyph.Sort, Glyph.Motion, Glyph.Undo, Glyph.SignOut, Glyph.HighlightMove, Glyph.History, Glyph.UpNext,
 )
 
 
@@ -641,6 +644,22 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             shape { m(6.5f, 13f); q(6.5f, 18f, 9.5f, 20.5f) }
             shape { m(12f, 11f); q(12f, 18f, 15f, 20f) }
             arc(12f, 13f, 2.5f, 180f, 180f); line(9.5f, 13f, 9.5f, 16f)
+        }
+        Glyph.Journal -> { // A notebook: its spine, a ribbon down from the top, two lines written.
+            r(5f, 3f, 14f, 18f, 2.5f); line(9f, 3f, 9f, 21f)
+            line(12f, 8.5f, 16f, 8.5f); line(12f, 12f, 16f, 12f)
+            pl(15.5f, 3f, 15.5f, 7f, 17f, 6f, 18.5f, 7f, 18.5f, 3f)
+        }
+        Glyph.UpNext -> { // A list with the next one to play.
+            line(4f, 6.5f, 15f, 6.5f); line(4f, 12f, 11f, 12f); line(4f, 17.5f, 11f, 17.5f)
+            pl(15f, 11f, 20.5f, 14.75f, 15f, 18.5f, close = true)
+        }
+        Glyph.Gear -> { // Eight short teeth round a ring, a hole in the middle.
+            c(12f, 12f, 5.8f); c(12f, 12f, 2.2f)
+            for (i in 0 until 8) {
+                val a = i * PI.toFloat() / 4f
+                line(12f + 5.8f * cos(a), 12f + 5.8f * sin(a), 12f + 8.6f * cos(a), 12f + 8.6f * sin(a))
+            }
         }
         Glyph.Handbook -> { // An open book.
             shape(close = true) { m(12f, 6.5f); q(8f, 3.8f, 3f, 4.8f); l(3f, 18.5f); q(8f, 17.6f, 12f, 20f) }

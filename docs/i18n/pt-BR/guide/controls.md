@@ -150,6 +150,7 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 | Estatísticas e troféus | A tela de Estatísticas; ao lado, os troféus ganhos até agora |
 | Memória e armazenamento | O app [Sistema](system.md): o que está rodando e o que enche o portátil |
 | Plaza | Todo mundo em quem você esbarrou (veja [Esbarrão e a Plaza](plaza.md)), com quantos são novos ao lado, ou “Esbarrão desativado”. Não no modo privado |
+| Ferramentas ▸ | Arquivos, Notas, Teste de controle, Temas e o Guia |
 | Novo ▸ | Na grade de ícones: Nova pasta…, Pasta inteligente…, Adicionar ao início…, Widget…. Nos outros: Widget… |
 | Ordenar ▸ | Na grade de ícones: fechar os buracos, ou a grade do início de A a Z, por jogados recentemente ou mais jogados, ou sistemas primeiro; depois, como os jogos são ordenados |
 | Layout | Experimentar todos os layouts no próprio início (veja [Trocar de layout](#switching-layouts)); o que está em uso é nomeado ao lado. Entre os jogos de um sistema ou coleção, esta linha é **Pastas abrem como**, do mesmo jeito |
@@ -183,6 +184,7 @@ Uma barra no alto de todas as telas, menos o início em grade de ícones (e past
 
 | Item | Quando aparece | <kbd>A</kbd> faz |
 | --- | --- | --- |
+| **A barra do sistema** | Na tela inicial, no meio (na grade de ícones, na faixa do título) | Abre o botão destacado: veja abaixo |
 | **✦ Buscando 12/40** | Enquanto uma busca de arte roda (**⏸ Busca pausada** enquanto espera) | Nada; o andamento está na outra tela |
 | **▶ 2 abertos** | Enquanto há jogos em execução | O seletor de jogos |
 | **▦ Grade** (a exibição dos jogos) | Dentro de um sistema ou coleção | A próxima exibição: Grade, Lista, Carrossel, Estante, Estojo (e Mundo do sistema no Console) |
@@ -193,6 +195,11 @@ Uma barra no alto de todas as telas, menos o início em grade de ícones (e past
 Estatísticas e Rápido começam desativados: <kbd>Start</kbd> › **Estatísticas e troféus** e segurar <kbd>Start</kbd> (ou o alto do painel lateral do <kbd>R2</kbd>) já os abrem. Ative **Configurações › Início e layout › Dock e widgets › Botões Estatísticas e Rápido** para tê-los na barra também.
 
 Aperte <kbd>▲</kbd> no alto de uma página para chegar à barra, <kbd>◀</kbd> / <kbd>▶</kbd> para andar por ela e <kbd>▼</kbd> para voltar à página, no que você tinha destacado ali.
+
+Na tela inicial, a **barra do sistema** fica no meio da barra superior: Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos como botões redondos, cada um com sua cor, e Configurações se não estiver no dock. Um ponto ou um número em um deles avisa que tem novidade ali. O botão destacado mostra o nome e a linha ao vivo no caminho (**Tandem › Estatísticas**), e a outra tela mostra uma prévia: sua semana, os últimos troféus, as capturas mais novas. <kbd>A</kbd> abre, <kbd>Y</kbd> mostra o menu dele. **Configurações › Início e layout › Dock e widgets › Barra do sistema** desliga a barra, e os blocos voltam para a grade de ícones.
+
+![Spotlight com a barra do sistema: seis botões redondos no meio da barra superior, Estatísticas destacado, o caminho mostrando Tandem › Stats.](../../site/assets/screenshots/guide/system-bar.webp "Tela superior: a barra do sistema, com Estatísticas destacado")
+![A tela inferior no mesmo momento: a prévia das Estatísticas, uma barra para cada dia da semana, depois hoje, a sequência e o total da semana.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Tela inferior: a prévia")
 
 ![A barra superior sobre os jogos de um sistema: Tandem › Nintendo DS à esquerda, o botão da exibição Estante, Wi-Fi, Bluetooth, a bateria e o relógio à direita, sobre os jogos de DS em uma estante.](../../site/assets/screenshots/guide/top-bar.webp "A barra superior")
 
@@ -544,11 +551,11 @@ O Tandem dá um toque bem leve com o motor do portátil a cada vez que o cursor 
 
 ## Apps embutidos
 
-Os apps do próprio Tandem ficam na grade de ícones como qualquer outro bloco (<kbd>Y</kbd> › **Editar** › **Organizar** › **Remover do início** tira um, <kbd>Y</kbd> em um espaço vazio › **Novo ›** › **App do Tandem…** o traz de volta):
+Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Troféus, Diário, Galeria, Próximos) e por <kbd>Start</kbd> › **Ferramentas** (Arquivos, Notas, Teste de controle, Temas, o Guia). Qualquer um deles também pode ficar na grade de ícones como qualquer outro bloco (<kbd>Y</kbd> em um espaço vazio › **Novo ›** › **App do Tandem…** o coloca lá, <kbd>Y</kbd> › **Editar** › **Organizar** › **Remover do início** o tira):
 
 | App | Botões |
 | --- | --- |
-| Galeria | <kbd>A</kbd> mostra uma captura de tela em tela cheia (<kbd>◀</kbd> / <kbd>▶</kbd> passam por elas), <kbd>Y</kbd> a exclui depois de confirmar |
+| Galeria | <kbd>A</kbd> mostra uma captura ou um clipe em tela cheia (<kbd>◀</kbd> / <kbd>▶</kbd> passam por eles), <kbd>X</kbd> compartilha, <kbd>Y</kbd> exclui depois de confirmar. <kbd>Select</kbd> (ou segurar <kbd>A</kbd> em uma) seleciona várias: <kbd>A</kbd> marca uma, <kbd>R1</kbd> todas até aqui, <kbd>X</kbd> todas, <kbd>Y</kbd> exclui as marcadas, <kbd>B</kbd> termina |
 | Diário | <kbd>A</kbd> escreve uma nota sobre uma sessão, <kbd>Y</kbd> uma nota sobre o jogo; os selos alternam entre Linha do tempo, Jogos e Com notas |
 | Notas | <kbd>A</kbd> abre um caderno, uma nota ou a parte destacada de uma nota, <kbd>X</kbd> adiciona, <kbd>Y</kbd> tem as opções, <kbd>Select</kbd> busca; o desenho tem botões próprios (veja [Notas](notes.md)) |
 | Próximos | <kbd>A</kbd> joga (ou edita uma nota), <kbd>X</kbd> adiciona um jogo ou uma nota, <kbd>Y</kbd> remove, <kbd>Select</kbd> limpa os jogos já jogados |

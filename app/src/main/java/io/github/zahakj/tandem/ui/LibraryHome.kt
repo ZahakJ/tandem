@@ -177,7 +177,7 @@ private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: ()
         Row(Modifier.fillMaxSize().background(Palette.Card.copy(alpha = 0.55f)).padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))) { GameArt(g) }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(g.title + if (m.favorite) "  ♥" else "", style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(g.title + if (m.favorite) "  ♥" else "", style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull()?.let(Collections::tidyGenre)).joinParts(),
                     style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -210,7 +210,7 @@ private fun LibraryPane(g: Game) {
                     HeroLogo(game, Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(0.75f), maxHeight = 56, start = true, textFallback = false)
                 }
                 Column(Modifier.fillMaxWidth().weight(0.54f).padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(game.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(game.title, style = MaterialTheme.typography.titleMedium.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val facts = listOfNotNull(
                         game.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
                         m.genres.map(Collections::tidyGenre).distinct().take(2).joinToString(", ").ifEmpty { null },

@@ -265,7 +265,7 @@ private fun ColumnScope.RaListBody(game: Game, p: RetroAchievements.Progress?, d
     val counts = remember(p) { RaList.counts(all) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(p?.title?.ifBlank { null } ?: game.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p?.title?.ifBlank { null } ?: game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (p == null) {
                 Text(
                     Tx.s(if (done) R.string.accounts_ra_list_failed else R.string.accounts_ra_list_asking),
@@ -341,7 +341,7 @@ private fun RaAchievementRow(a: RetroAchievements.Achievement, players: Int, mod
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             RaBadge(a, 50.dp)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                Text(a.title, style = MaterialTheme.typography.titleSmall, color = if (a.earned) Palette.Text else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(a.title, style = MaterialTheme.typography.titleSmall.forNames(), color = if (a.earned) Palette.Text else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(raEarnedLine(a), style = MaterialTheme.typography.labelSmall, color = if (a.earned) RaColor else Palette.Muted, maxLines = 1)
             }
@@ -401,7 +401,7 @@ object RaHintsPopup {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RaBadge(a, 64.dp)
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(a.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(a.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (a.description.isNotBlank()) Text(a.description, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Text(raEarnedLine(a), style = MaterialTheme.typography.labelMedium, color = if (a.earned) RaColor else Palette.Muted, maxLines = 1)
             }

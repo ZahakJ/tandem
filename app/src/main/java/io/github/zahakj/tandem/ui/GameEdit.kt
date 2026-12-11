@@ -584,7 +584,7 @@ private fun EditHeader(g: Game, sections: List<GameEditSection>, saving: Boolean
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(Tx.s(R.string.library_gedit_heading), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(g.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(g.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (saving) { Pill(Tx.s(R.string.library_art_saving), Palette.Butter); Spacer(Modifier.width(10.dp)) }
         if (sections.size > 1) {
@@ -657,7 +657,7 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
                 Pip(pip, mood = mood, modifier = Modifier.align(Alignment.BottomEnd).offset(x = pip * 0.8f, y = pip * 0.02f).graphicsLayer { rotationZ = if (rtl) 6f else -6f })
             }
             Spacer(Modifier.height(10.dp))
-            Text(g.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.titleMedium.onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(g.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.titleMedium.forNames().onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             Text(
                 listOfNotNull(g.platform.name, g.meta.year?.toString()).joinParts(), style = MaterialTheme.typography.labelMedium,
                 color = lerp(color, Palette.Text, 0.45f), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -690,7 +690,7 @@ private fun OtherScreen(g: Game, art: GameArtFiles, color: Color, modifier: Modi
             else ColorSweep(color, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.BottomStart) {
                 if (logo != null) LogoFitted(g, logo, Modifier.fillMaxWidth(0.6f).heightIn(max = side * 0.34f))
-                else Text(g.title, style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                else Text(g.title, style = MaterialTheme.typography.labelLarge.forNames().onArt(), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

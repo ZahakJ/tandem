@@ -698,7 +698,7 @@ private fun CompanionFace(
             PipCompanion(60.dp, steady, cheer = { cheer.value }, face = mood)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(info.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(info.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val total = totalSeconds(info, now).takeIf { it >= 60 }?.let { Tx.s(R.string.screens_comp_in_total, formatPlayLong(it)) }
                 val milestone = milestoneLine(minutes)
                 if (info.noGame) Text(Tx.s(R.string.screens_comp_no_game), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)

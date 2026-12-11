@@ -515,4 +515,6 @@
     <plurals name="look_fetch_art_have">
         <item quantity="other">%1$d機種にアートあり</item>
     </plurals>
+    <string name="look_system_bar">システムバー</string>
+    <string name="look_system_bar_help">ひろば・記録・トロフィーなどを、ホームのタイルではなく上のバーの小さなアイコンにします</string>
 </resources>

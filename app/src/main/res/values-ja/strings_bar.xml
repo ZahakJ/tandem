@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bar_new">
+        <item quantity="other">新着 %1$d件</item>
+    </plurals>
+    <string name="bar_stats_today">今日 %1$s</string>
+    <plurals name="bar_stats_streak">
+        <item quantity="other">%1$d日連続</item>
+    </plurals>
+    <string name="bar_trophies_count">%1$d / %2$d</string>
+    <plurals name="bar_journal_today">
+        <item quantity="other">今日 %1$d回プレイ</item>
+    </plurals>
+    <string name="bar_settings_update">アップデートあり</string>
+    <string name="bar_stats_week">この1週間</string>
+    <string name="bar_stats_week_total">今週の合計</string>
+    <string name="bar_trophies_none">トロフィーはまだありません。少し遊べば、すぐに最初のひとつが届きます。</string>
+    <string name="bar_trophies_latest">最近の獲得</string>
+    <string name="bar_trophies_next">もう少し！</string>
+    <string name="bar_journal_none">プレイ履歴はまだありません。遊ぶとここに書き込まれます。</string>
+    <string name="bar_journal_none_today">今日はまだ遊んでいません。最後に遊んだ日を表示しています。</string>
+    <string name="bar_gallery_none">スクショはまだありません。ゲーム中に撮るとここに並びます。</string>
+    <plurals name="bar_plaza_met_label">
+        <item quantity="other">人とばったり</item>
+    </plurals>
+    <plurals name="bar_plaza_passes_label">
+        <item quantity="other">回ばったり</item>
+    </plurals>
+</resources>

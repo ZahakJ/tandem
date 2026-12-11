@@ -73,7 +73,7 @@ fun KeyEvent.sideStep(): Int = when (key) {
  * Only for text shown now, never for text kept (a note, a saved name): the isolates would stay in it.
  */
 fun Iterable<String>.joinParts(separator: String = " · "): String =
-    if (rtlNow) joinToString(separator) { "⁨$it⁩" } else joinToString(separator)
+    if (rtlNow) joinToString(separator) { io.github.zahakj.tandem.Tx.isolate(it) } else joinToString(separator)
 
 /**
  * [content] laid out left to right in every language: things whose order is physical or fixed, not read (the A–Z
@@ -102,3 +102,12 @@ fun DrawScope.startGradient(colors: List<Color>): Brush = startGradient(colors, 
  * in right to left. Not for pictures of things (a gamepad, a clock, a speaker, media controls) or anything with text.
  */
 fun Modifier.mirroredInRtl(): Modifier = drawWithContent { if (rtl) scale(-1f, 1f) { this@drawWithContent.drawContent() } else drawContent() }
+
+/**
+ * A style for a name shown on its own line: a game's title, a folder's, a system's. Its direction comes from the name
+ * itself, so in right to left a Latin title stays one left-to-right run ("10-in-1: Arcade Collection", never
+ * "in-1: Arcade Collection-10") and an ellipsis cuts its end, not its start. The theme's alignment (right, in right
+ * to left) still places it. For a name inside a sentence or a joined line, [Tx] and [joinParts] isolate it instead.
+ */
+fun androidx.compose.ui.text.TextStyle.forNames(): androidx.compose.ui.text.TextStyle =
+    copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content)

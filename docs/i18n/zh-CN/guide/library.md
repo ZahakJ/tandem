@@ -425,6 +425,7 @@ Steam 游戏的文件里写着它的 app id，两个应用都认。其他商店�
 
 - **来自 Cocoon 的启动器。** `ROMs/platforms/` 里的 Cocoon 或 Daijisho 平台文件，可以为同一个模拟器写好几个配置。它们的名字会去掉括号里的附加说明，改由这一行写明各自的作用：Cocoon 的“Eden (Resume)”会经由 Thor Reaper，游戏还开着的话就把你带回游戏。只是重复内置模拟器的配置不会列两次，通过 Cocoon 自己的启动器启动的配置（只能在 Cocoon 里用）也不会列出。如果某个配置的应用只认自己那一种文件，而这个平台的内置模拟器都不读这种文件，它就会把这种格式带进这个平台：这些文件会变成游戏，而且只在那个应用里打开。
 - **Switch 游戏。** 只要装了 Peanuts Native 和 Peanuts Native+，每款 Switch 游戏都会列出它们，并通过 title ID（来自 Peanuts 的游戏库，或文件名里的 `[0100…]`）启动游戏。只有能读取 Peanuts 的游戏库时（需要 Shizuku），Tandem 才知道 Peanuts 有没有准备好某款游戏；在那之前，这一行会显示 **需先在 Peanuts 里点“Prepare”**，Peanuts 也不会成为它的默认。Switch 2 游戏只能在 Peanuts Native+ 里玩，它就是默认。`switch2` 平台则在 Banana Native 里运行，旁边也列着 Peanuts Native+（[Switch 游戏](switch.md)）。
+- **任何其他应用。** 列表最后是 **其他应用…**，里面是你装好的应用：任何一个都能用来玩这款游戏，无论是移植版还是 Tandem 还不认识的模拟器。如果这个应用声明能打开这类文件，就把游戏交给它；否则就只打开应用，就像自带数据的移植版那样。**平台和模拟器** 里平台的列表最后也有它。
 
 ### 屏幕上的图片
 

@@ -90,6 +90,39 @@
     <string name="apps_gallery_shot_deleted">Screenshot deleted</string>
     <string name="apps_gallery_clip_deleted">Clip deleted</string>
     <string name="apps_gallery_delete_failed">Couldn\'t delete it</string>
+    <!-- Selecting several screenshots at once. Hints: Select (the Select button) starts it; A picks or unpicks one, R1 picks every one from the last picked up to here, X picks every one shown (or takes them all off again), B stops. -->
+    <string name="apps_gallery_select_several">Select several</string>
+    <string name="apps_gallery_select">Select</string>
+    <string name="apps_gallery_unselect">Unselect</string>
+    <string name="apps_gallery_select_run">Select up to here</string>
+    <string name="apps_gallery_select_all">Select all</string>
+    <string name="apps_gallery_select_none">Clear all</string>
+    <string name="apps_gallery_select_done">Done</string>
+    <!-- The counter while selecting, in place of the screenshot count. -->
+    <plurals name="apps_gallery_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_shots_ask">
+        <item quantity="one">Delete %1$d screenshot?</item>
+        <item quantity="other">Delete %1$d screenshots?</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_clips_ask">
+        <item quantity="one">Delete %1$d clip?</item>
+        <item quantity="other">Delete %1$d clips?</item>
+    </plurals>
+    <!-- Some screenshots and some clips. -->
+    <plurals name="apps_gallery_delete_items_ask">
+        <item quantity="one">Delete %1$d screenshot or clip?</item>
+        <item quantity="other">Delete %1$d screenshots and clips?</item>
+    </plurals>
+    <string name="apps_gallery_delete_many_detail">They\'ll be deleted from the folders they came from. This can\'t be undone.</string>
+    <plurals name="apps_gallery_deleted_many">
+        <item quantity="one">%1$d deleted</item>
+        <item quantity="other">%1$d deleted</item>
+    </plurals>
+    <!-- %1$d were deleted out of %2$d picked. -->
+    <string name="apps_gallery_delete_some_failed">Deleted %1$d of %2$d: couldn\'t delete the rest</string>
 
     <!-- Journal: day headings. -->
     <string name="apps_journal_today">Today</string>

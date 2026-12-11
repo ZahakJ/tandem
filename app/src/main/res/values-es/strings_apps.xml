@@ -69,6 +69,35 @@
     <string name="apps_gallery_shot_deleted">Captura borrada</string>
     <string name="apps_gallery_clip_deleted">Clip borrado</string>
     <string name="apps_gallery_delete_failed">No se pudo borrar</string>
+    <string name="apps_gallery_select_several">Elegir varias</string>
+    <string name="apps_gallery_select">Elegir</string>
+    <string name="apps_gallery_unselect">Quitar</string>
+    <string name="apps_gallery_select_run">Elegir hasta aquí</string>
+    <string name="apps_gallery_select_all">Elegir todas</string>
+    <string name="apps_gallery_select_none">Quitar todas</string>
+    <string name="apps_gallery_select_done">Listo</string>
+    <plurals name="apps_gallery_selected">
+        <item quantity="one">%1$d elegida</item>
+        <item quantity="other">%1$d elegidas</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_shots_ask">
+        <item quantity="one">¿Borrar %1$d captura?</item>
+        <item quantity="other">¿Borrar %1$d capturas?</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_clips_ask">
+        <item quantity="one">¿Borrar %1$d clip?</item>
+        <item quantity="other">¿Borrar %1$d clips?</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_items_ask">
+        <item quantity="one">¿Borrar %1$d captura o clip?</item>
+        <item quantity="other">¿Borrar %1$d capturas y clips?</item>
+    </plurals>
+    <string name="apps_gallery_delete_many_detail">Se borrarán de las carpetas de donde vienen. Esto no se puede deshacer.</string>
+    <plurals name="apps_gallery_deleted_many">
+        <item quantity="one">%1$d borrada</item>
+        <item quantity="other">%1$d borradas</item>
+    </plurals>
+    <string name="apps_gallery_delete_some_failed">Se borraron %1$d de %2$d: no se pudo borrar el resto</string>
     <string name="apps_journal_today">Hoy</string>
     <string name="apps_journal_yesterday">Ayer</string>
     <string name="apps_journal_date_weekday">EEEE</string>

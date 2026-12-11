@@ -136,6 +136,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | Dock | Choose dock apps | | Which apps sit on the dock, and their order (opens the apps drawer). |
 | Dock | Dock style | Floating bar | Floating bar, Shelf (full width) or Icons only. Every layout but Shelves. |
 | Dock | Dock on top, Auto-hide dock | Off, Off | The dock above the tiles; the dock small and faded until you move into it. |
+| Dock | System bar | On | The Plaza, Stats, Trophies, Journal, Gallery and Up next (and Settings, unless it is on the dock) as round coloured buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Their tiles leave the grid; Start › Tools has Files, Notes, Controller test, Themes and the Handbook. Off, the tiles come back. |
 | Top bar | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
 | Widgets | Customize widgets | | The widget editor: add, move, resize and remove widgets. See [Widgets](widgets.md). |
 | Widgets | Widgets on the home screen | On | The widget row on the home screen. |

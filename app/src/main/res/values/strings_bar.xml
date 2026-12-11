@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The system bar (ui/SystemBar.kt): Tandem's own things as live buttons on the home screen. Lines on the buttons
+         are short (a pill on the top screen); the rest is the bottom screen's preview of the highlighted button. -->
+    <!-- On a button: how many things are new there (people on the Plaza, trophies, screenshots). -->
+    <plurals name="bar_new">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
+    <!-- On the Stats button: today's play time ("1h 12m today"). -->
+    <string name="bar_stats_today">%1$s today</string>
+    <!-- On the Stats button: days in a row with play, when nothing yet today. -->
+    <plurals name="bar_stats_streak">
+        <item quantity="one">%1$d-day streak</item>
+        <item quantity="other">%1$d-day streak</item>
+    </plurals>
+    <!-- On the Trophies button: earned of all ("12 of 26"). -->
+    <string name="bar_trophies_count">%1$d of %2$d</string>
+    <!-- On the Journal button: sessions played today. -->
+    <plurals name="bar_journal_today">
+        <item quantity="one">%1$d session today</item>
+        <item quantity="other">%1$d sessions today</item>
+    </plurals>
+    <!-- On the Settings button: a new Tandem is out. -->
+    <string name="bar_settings_update">Update ready</string>
+    <!-- Preview of Stats: the heading over the last seven days' bars. -->
+    <string name="bar_stats_week">Your week</string>
+    <!-- Preview of Stats: under the week's total play time. -->
+    <string name="bar_stats_week_total">This week</string>
+    <string name="bar_trophies_none">No trophies yet. Play a little: the first one comes quickly.</string>
+    <!-- Preview of Trophies: the heading over the trophies earned last. -->
+    <string name="bar_trophies_latest">Latest</string>
+    <!-- Preview of Trophies: the heading over the unearned trophy you are closest to. -->
+    <string name="bar_trophies_next">Almost there</string>
+    <string name="bar_journal_none">No sessions yet. Play something and it lands here.</string>
+    <!-- Preview of the Journal when nothing was played today: the last day played shows instead. -->
+    <string name="bar_journal_none_today">Nothing played yet today. Here is your last day.</string>
+    <string name="bar_gallery_none">No screenshots yet. Snap one in a game and it shows up here.</string>
+    <!-- Preview of the Plaza: under the number of people met. -->
+    <plurals name="bar_plaza_met_label">
+        <item quantity="one">person met</item>
+        <item quantity="other">people met</item>
+    </plurals>
+    <!-- Preview of the Plaza: under your own count of bumps. -->
+    <plurals name="bar_plaza_passes_label">
+        <item quantity="one">bump</item>
+        <item quantity="other">bumps</item>
+    </plurals>
+</resources>

@@ -248,4 +248,50 @@ class HandbookDocTest {
             org.junit.Assert.assertNotNull(row, p.findRow(row))
         }
     }
+
+    // --- Pictures taken in a page's language ----------------------------------------------------------------------------
+
+    @Test fun aTranslatedPageShowsItsOwnPictureWhereThereIsOne() {
+        val there = setOf("handbook/img/ar/guide/console.webp")
+        assertEquals("handbook/img/ar/guide/console.webp", HandbookMd.localPicture("handbook/img/guide/console.webp", "ar") { it in there })
+        assertEquals("handbook/img/guide/library.webp", HandbookMd.localPicture("handbook/img/guide/library.webp", "ar") { it in there })
+        assertEquals("handbook/img/guide/console.webp", HandbookMd.localPicture("handbook/img/guide/console.webp", "en") { true })
+        assertEquals("handbook/img/guide/console.webp", HandbookMd.localPicture("handbook/img/guide/console.webp", "fr") { it in there })
+        // A translated page keeps the English page's path (from docs/guide); only what is shown changes.
+        val md = "# الدليل\n\n![الواجهة](../../site/assets/screenshots/guide/console.webp) ![المكتبة](../../site/assets/screenshots/guide/library.webp)"
+        val p = HandbookMd.parse(md, "controls", "ar", "docs/i18n/ar/guide", pages) { HandbookMd.localPicture(it, "ar") { a -> a in there } }
+        val shown = p.blocks.filterIsInstance<HbBlock.Shots>().single().images.map { it.asset }
+        assertEquals(listOf("handbook/img/ar/guide/console.webp", "handbook/img/guide/library.webp"), shown)
+    }
+
+    /** A WebP's width × height from its header (VP8, VP8L or VP8X). */
+    private fun webpSize(f: File): Pair<Int, Int> {
+        val b = f.readBytes()
+        fun u(i: Int) = b[i].toInt() and 0xff
+        return when (String(b, 12, 4, Charsets.US_ASCII)) {
+            "VP8X" -> (1 + (u(24) or (u(25) shl 8) or (u(26) shl 16))) to (1 + (u(27) or (u(28) shl 8) or (u(29) shl 16)))
+            "VP8 " -> ((u(26) or (u(27) shl 8)) and 0x3fff) to ((u(28) or (u(29) shl 8)) and 0x3fff)
+            "VP8L" -> { val v = u(21) or (u(22) shl 8) or (u(23) shl 16) or (u(24) shl 24); (1 + (v and 0x3fff)) to (1 + ((v shr 14) and 0x3fff)) }
+            else -> 0 to 0
+        }
+    }
+
+    @Test fun everyLocalPictureStandsInForAnEnglishOneOfTheSameSize() {
+        val shots = File(root, "site/assets/screenshots")
+        val langs = File(root, "docs/i18n").listFiles().orEmpty().filter { File(it, "guide").isDirectory }.map { it.name }
+        val problems = ArrayList<String>()
+        for (lang in langs) {
+            val dir = File(shots, lang).takeIf { it.isDirectory } ?: continue
+            dir.walkTopDown().filter { it.isFile }.forEach { f ->
+                val rel = f.relativeTo(dir).invariantSeparatorsPath
+                val en = File(shots, rel)
+                when {
+                    !f.name.endsWith(".webp") -> problems += "$lang/$rel: not a WebP"
+                    !en.isFile -> problems += "$lang/$rel: no English $rel for it to stand in for"
+                    webpSize(f) != webpSize(en) -> problems += "$lang/$rel is ${webpSize(f)}, the English one ${webpSize(en)}"
+                }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
 }

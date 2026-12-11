@@ -18,4 +18,21 @@
     <string name="common_language_help">The language Tandem speaks. System default follows Android\'s. Where a translation is still missing, the text shows in English.</string>
     <!-- Between the names of a list shown in a sentence or a line ("Snes9x, RetroArch, Dolphin"): a comma and its space. -->
     <string name="common_list_sep">", "</string>
+    <!-- How long ago something happened, on its own or after a "·" (so in lowercase where the language has case): a backup, the last time a game was played, a file last changed. Past a week (a month for backups) the date shows instead. -->
+    <string name="common_just_now">just now</string>
+    <string name="common_minute_ago">a minute ago</string>
+    <plurals name="common_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <string name="common_hour_ago">an hour ago</string>
+    <plurals name="common_hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <string name="common_yesterday">yesterday</string>
+    <plurals name="common_days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
 </resources>

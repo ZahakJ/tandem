@@ -2,6 +2,7 @@ package io.github.zahakj.tandem.data
 
 import android.content.Context
 import io.github.zahakj.tandem.DateKind
+import io.github.zahakj.tandem.Ago
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.R
@@ -339,14 +340,16 @@ object BackupFiles {
 
     /** "just now", "5 minutes ago", "3 hours ago", "yesterday", "2 days ago", then the date. */
     fun ago(then: Long, now: Long): String {
-        val min = (now - then).coerceAtLeast(0) / 60_000
-        return when {
-            min < 1 -> words(R.string.data_backup_just_now, "just now")
-            min < 60 -> if (min == 1L) words(R.string.data_backup_minute_ago, "a minute ago") else words(R.plurals.data_backup_minutes_ago, min.toInt(), "$min minutes ago", min.toInt())
-            min < 24 * 60 -> (min / 60).let { if (it == 1L) words(R.string.data_backup_hour_ago, "an hour ago") else words(R.plurals.data_backup_hours_ago, it.toInt(), "$it hours ago", it.toInt()) }
-            min < 2 * 24 * 60 -> words(R.string.data_backup_yesterday, "yesterday")
-            min < 30 * 24 * 60 -> (min / (24 * 60)).toInt().let { words(R.plurals.data_backup_days_ago, it, "$it days ago", it) }
-            else -> if (Tx.ready) Dates.text(then, DateKind.Date) else SimpleDateFormat("d MMM yyyy", Lang.locale).format(Date(then))
+        if (Tx.ready) return Dates.relative(then, now, days = 30, date = DateKind.Date)
+        // Before Tandem's language is loaded (the tests): English.
+        val a = Ago.of(then, now, days = 30)
+        return when (a.unit) {
+            Ago.Unit.JustNow -> "just now" // tx-ok: English before the language is loaded
+            Ago.Unit.Minutes -> if (a.n == 1) "a minute ago" else "${a.n} minutes ago" // tx-ok: English before the language is loaded
+            Ago.Unit.Hours -> if (a.n == 1) "an hour ago" else "${a.n} hours ago" // tx-ok: English before the language is loaded
+            Ago.Unit.Yesterday -> "yesterday" // tx-ok: English before the language is loaded
+            Ago.Unit.Days -> "${a.n} days ago" // tx-ok: English before the language is loaded
+            Ago.Unit.Date -> SimpleDateFormat("d MMM yyyy", Lang.locale).format(Date(then))
         }
     }
 

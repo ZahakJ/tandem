@@ -458,7 +458,7 @@ private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Un
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Pill(WeekText.tag(WeekSlot.Pick), WeekText.color(WeekSlot.Pick))
                         Spacer(Modifier.width(10.dp))
-                        Text(g.title, style = MaterialTheme.typography.titleLarge.onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(g.title, style = MaterialTheme.typography.titleLarge.forNames().onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(WeekText.why(p), style = MaterialTheme.typography.bodyMedium.onArt(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
@@ -484,7 +484,7 @@ private fun PickCard(g: Game, p: WeekPick, modifier: Modifier, wide: Boolean, on
                 Box(Modifier.clip(RoundedCornerShape(50)).background(c.copy(alpha = 0.2f)).padding(horizontal = 8.dp, vertical = 1.dp)) {
                     Text(WeekText.chip(p), style = MaterialTheme.typography.labelSmall, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(g.title, style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
+                Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), color = Palette.Text, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
                 if (wide) Text(WeekText.why(p), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }

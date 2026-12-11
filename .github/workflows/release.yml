@@ -1,5 +1,6 @@
-# Builds, signs and publishes a release when a version tag is pushed. The run's
-# summary and a build provenance attestation record what was published.
+# Builds and signs a release when a version tag is pushed, and leaves it as a
+# draft for the owner to check and publish. The run's summary and a build
+# provenance attestation record what was built.
 #
 #   git tag v0.3.0 && git push origin v0.3.0
 #
@@ -226,8 +227,8 @@ jobs:
         with:
           subject-path: out/*
 
-      # With assets, gh uploads them to a draft and publishes it afterwards, which
-      # immutable releases require. It fails if the release already exists.
+      # A draft: the owner checks the APK, puts the release notes in and publishes
+      # it (docs/RELEASING.md). It fails if the release already exists.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -251,7 +252,7 @@ jobs:
             echo "What this proves, and what it doesn't: [Checking a release](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/RELEASING.md#checking-a-release)."
           } > "$notes"
           gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" \
-            --title "Tandem ${VERSION}" --notes-file "$notes" --generate-notes --verify-tag
+            --title "Tandem ${VERSION}" --notes-file "$notes" --generate-notes --verify-tag --draft
 
       - name: Summarise
         env:

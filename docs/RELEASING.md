@@ -4,7 +4,7 @@ How a Tandem release is cut: setting up the release workflow, the signing key, t
 
 ## Setting up the release workflow
 
-Once this is set up, pushing a version tag (for example `v0.15.0`) makes GitHub build the APK, sign it and publish the release by itself. You do it once, and it takes about 30 minutes.
+Once this is set up, pushing a version tag (for example `v0.15.0`) makes GitHub build the APK, sign it and leave the release as a draft for you to check and publish. You do it once, and it takes about 30 minutes.
 
 In the commands below, replace `REPO` with your repository (for example `ZahakJ/tandem`) and `SDK_REPO` with the private repository for Discord's SDK that you create in step 3 (for example `ZahakJ/discord-sdk`).
 
@@ -105,7 +105,7 @@ git tag vX.Y.Z && git push origin main vX.Y.Z
 
 ### Step 7. Check the result
 
-In the repository, open the **Actions** tab and click the `release` run. It waits for you twice, at **Build** and then at **Sign**: click **Review deployments**, tick **release** and **Approve and deploy**. In about 10 minutes after that it turns green, and its summary lists what was published. The release shows under **Releases**, with the APK and `SHA256SUMS`. If a step turns red, click it: the message says what is missing (a secret, a variable, or a hash that doesn't match).
+In the repository, open the **Actions** tab and click the `release` run. It waits for you twice, at **Build** and then at **Sign**: click **Review deployments**, tick **release** and **Approve and deploy**. In about 10 minutes after that it turns green, and its summary lists what was built. The release waits under **Releases** as a draft, with the APK and `SHA256SUMS`: put the notes in and click **Publish release**. If a step turns red, click it: the message says what is missing (a secret, a variable, or a hash that doesn't match).
 
 ## The signing key
 
@@ -200,9 +200,9 @@ git push origin main v0.3.0
 The [release workflow](../.github/workflows/release.yml) runs in three jobs. The first checks that the tag matches
 `versionName` and builds the release APK, with no access to the signing key. The second signs it and is the only job
 that sees the key. The third records a [build provenance attestation](#checking-a-release) for the files, creates
-the GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file, the certificate fingerprint and generated notes,
-and writes the file names and SHA-256 sums into the run's summary. Then paste the notes over the generated ones and
-attach the `whatsnew-*.webp` pictures.
+a draft GitHub Release with `tandem-<version>.apk`, a `SHA256SUMS` file, the certificate fingerprint and generated notes,
+and writes the file names and SHA-256 sums into the run's summary. Then check the APK, paste the notes over the generated ones,
+attach the `whatsnew-*.webp` pictures and publish the draft.
 
 The workflow never replaces files on an existing release: if the release already exists, it stops. To rebuild one
 (for example after fixing a secret), delete the release and the tag, then push the tag again. Settings › General › Releases can

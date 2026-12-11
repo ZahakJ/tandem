@@ -429,6 +429,7 @@ private fun LayoutDetails(selected: Selected, mode: String) {
                 }
                 is Selected.Setting -> SettingDetails(s)
                 is Selected.App -> AppDetails(s.pkg, chrome = true)
+                is Selected.Bar -> SystemBarPreview(s.id)
                 // Inside Settings the screen is a calm companion (its wallpaper stills and softens, Backdrops.kt): an
                 // open page's summary, or Pip's greeting over all of it, never widget cards floating over half of it.
                 Selected.Home -> if (Nav.inSettings) SettingsIdle.page?.let { SettingDetails(it) } ?: Greeting() else BottomWidgets { Greeting() }
@@ -809,7 +810,7 @@ private fun Greeting() {
                     Box(Modifier.size(54.dp).shadow(4.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp))) { GameArt(shownLast) }
                     Column(Modifier.padding(start = 10.dp)) {
                         Text(Tx.s(R.string.screens_fact_last_played), style = MaterialTheme.typography.labelMedium, color = Palette.Mint)
-                        Text(shownLast.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(shownLast.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

@@ -97,21 +97,5 @@
     <string name="data_backup_not_in">Não está neste backup</string>
     <string name="data_backup_has_keys">Inclui chaves de contas.</string>
     <string name="data_backup_no_keys">As chaves de contas deste dispositivo ficam como estão.</string>
-    <string name="data_backup_just_now">agora mesmo</string>
-    <string name="data_backup_minute_ago">há um minuto</string>
-    <plurals name="data_backup_minutes_ago">
-        <item quantity="one">há %1$d minuto</item>
-        <item quantity="other">há %1$d minutos</item>
-    </plurals>
-    <string name="data_backup_hour_ago">há uma hora</string>
-    <plurals name="data_backup_hours_ago">
-        <item quantity="one">há %1$d hora</item>
-        <item quantity="other">há %1$d horas</item>
-    </plurals>
-    <string name="data_backup_yesterday">ontem</string>
-    <plurals name="data_backup_days_ago">
-        <item quantity="one">há %1$d dia</item>
-        <item quantity="other">há %1$d dias</item>
-    </plurals>
     <string name="data_sort_system">Sistema</string>
 </resources>

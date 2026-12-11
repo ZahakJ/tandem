@@ -104,7 +104,7 @@ fun QuickFindRow(finds: List<QuickFind>, routeKey: String, active: Boolean, targ
                         Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { f.icon() }
                         Spacer(Modifier.width(10.dp))
                         Column {
-                            Text(f.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(f.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(f.kind, style = MaterialTheme.typography.labelMedium, color = f.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

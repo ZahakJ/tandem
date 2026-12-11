@@ -86,6 +86,55 @@
     <string name="apps_gallery_shot_deleted">حُذفت لقطة الشاشة</string>
     <string name="apps_gallery_clip_deleted">حُذف المقطع</string>
     <string name="apps_gallery_delete_failed">تعذّر الحذف</string>
+    <string name="apps_gallery_select_several">تحديد عدة لقطات</string>
+    <string name="apps_gallery_select">تحديد</string>
+    <string name="apps_gallery_unselect">إلغاء التحديد</string>
+    <string name="apps_gallery_select_run">التحديد حتى هنا</string>
+    <string name="apps_gallery_select_all">تحديد الكل</string>
+    <string name="apps_gallery_select_none">إلغاء تحديد الكل</string>
+    <string name="apps_gallery_select_done">تم</string>
+    <plurals name="apps_gallery_selected">
+        <item quantity="zero">لم يُحدَّد شيء</item>
+        <item quantity="one">محددة واحدة</item>
+        <item quantity="two">محددتان</item>
+        <item quantity="few">%1$d محددة</item>
+        <item quantity="many">%1$d محددة</item>
+        <item quantity="other">%1$d محددة</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_shots_ask">
+        <item quantity="zero">حذف %1$d لقطة؟</item>
+        <item quantity="one">حذف لقطة واحدة؟</item>
+        <item quantity="two">حذف لقطتين؟</item>
+        <item quantity="few">حذف %1$d لقطات؟</item>
+        <item quantity="many">حذف %1$d لقطة؟</item>
+        <item quantity="other">حذف %1$d لقطة؟</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_clips_ask">
+        <item quantity="zero">حذف %1$d مقطع؟</item>
+        <item quantity="one">حذف مقطع واحد؟</item>
+        <item quantity="two">حذف مقطعين؟</item>
+        <item quantity="few">حذف %1$d مقاطع؟</item>
+        <item quantity="many">حذف %1$d مقطعًا؟</item>
+        <item quantity="other">حذف %1$d مقطع؟</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_items_ask">
+        <item quantity="zero">حذف %1$d من اللقطات والمقاطع؟</item>
+        <item quantity="one">حذف لقطة أو مقطع؟</item>
+        <item quantity="two">حذف لقطة ومقطع؟</item>
+        <item quantity="few">حذف %1$d من اللقطات والمقاطع؟</item>
+        <item quantity="many">حذف %1$d من اللقطات والمقاطع؟</item>
+        <item quantity="other">حذف %1$d من اللقطات والمقاطع؟</item>
+    </plurals>
+    <string name="apps_gallery_delete_many_detail">ستُحذف من المجلدات التي جاءت منها. ولا رجعة في ذلك.</string>
+    <plurals name="apps_gallery_deleted_many">
+        <item quantity="zero">لم يُحذف شيء</item>
+        <item quantity="one">حُذف عنصر واحد</item>
+        <item quantity="two">حُذف عنصران</item>
+        <item quantity="few">حُذفت %1$d عناصر</item>
+        <item quantity="many">حُذف %1$d عنصرًا</item>
+        <item quantity="other">حُذف %1$d عنصر</item>
+    </plurals>
+    <string name="apps_gallery_delete_some_failed">حُذف %1$d من %2$d، وتعذّر حذف الباقي</string>
 
     <string name="apps_journal_today">اليوم</string>
     <string name="apps_journal_yesterday">أمس</string>

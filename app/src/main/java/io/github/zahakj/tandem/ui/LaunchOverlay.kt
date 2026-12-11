@@ -207,7 +207,7 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
                 .graphicsLayer { alpha = (p * (1f - 2f * z)).coerceIn(0f, 1f) },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(game.title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(game.title, style = MaterialTheme.typography.headlineSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Pill(if (game.platform.isApps) "Android" else PlayerChoices.label(plan.spec), Palette.forName(game.platform.id)) // tx-ok: a name

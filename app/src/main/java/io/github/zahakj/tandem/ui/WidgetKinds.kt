@@ -893,7 +893,7 @@ private fun NowPlayingWidget(s: WidgetScope, m: Modifier) {
                 Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.45f to 1f, 1f to 0.3f)) { GameArt(game) }
                 if (w >= 96.dp) Pill(Tx.s(R.string.widgets_np_running), Palette.Mint, Modifier.align(Alignment.TopStart).padding(6.dp).darkChip())
                 // The name only where it fits whole words; on the smallest cells the art says it.
-                if (w >= 64.dp && h >= 44.dp) ShrinkText(game.title, MaterialTheme.typography.labelLarge.onArt(), Modifier.align(Alignment.BottomStart).padding(pad), maxLines = 2, minScale = 0.8f)
+                if (w >= 64.dp && h >= 44.dp) ShrinkText(game.title, MaterialTheme.typography.labelLarge.forNames().onArt(), Modifier.align(Alignment.BottomStart).padding(pad), maxLines = 2, minScale = 0.8f)
                 return@WidgetCard
             }
             // The art fades out on the left, where the text sits, into the card's own tint: no dark band over it.
@@ -908,7 +908,7 @@ private fun NowPlayingWidget(s: WidgetScope, m: Modifier) {
                     }
                     Box(Modifier.weight(1f).aspectRatio(1f, matchHeightConstraintsFirst = true).align(Alignment.CenterHorizontally).clip(RoundedCornerShape(14.dp))) { GameArt(game) }
                     Spacer(Modifier.height(6.dp))
-                    Text(game.title, style = MaterialTheme.typography.titleSmall, maxLines = if (h >= 140.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
+                    Text(game.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (h >= 140.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
                     if (h >= 140.dp) Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (chips) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
                         Chip(Tx.s(R.string.widgets_np_resume), Palette.Mint, focused && cursor == 0)
@@ -922,7 +922,7 @@ private fun NowPlayingWidget(s: WidgetScope, m: Modifier) {
                     Box(Modifier.fillMaxHeight().aspectRatio(1f).clip(RoundedCornerShape(12.dp))) { GameArt(game) }
                     Column(Modifier.weight(1f).padding(start = 10.dp)) {
                         if (1 in kept) Text(Tx.s(R.string.widgets_np_paused_in, r.appName.uppercase(Lang.locale)), style = MaterialTheme.typography.labelSmall, color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(game.title, style = MaterialTheme.typography.titleSmall, maxLines = if (3 in kept) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        Text(game.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (3 in kept) 2 else 1, overflow = TextOverflow.Ellipsis)
                         if (2 in kept) Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     if (chips) Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1165,7 +1165,7 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
                 when {
                     tile -> Box(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.45f to 1f, 1f to 0.3f)) { GameArt(g) }
-                        if (w >= 64.dp && h >= 44.dp) ShrinkText(g.title, MaterialTheme.typography.labelLarge.onArt(), Modifier.align(Alignment.BottomStart).padding(pad).fillMaxWidth(0.8f), maxLines = 2, minScale = 0.8f)
+                        if (w >= 64.dp && h >= 44.dp) ShrinkText(g.title, MaterialTheme.typography.labelLarge.forNames().onArt(), Modifier.align(Alignment.BottomStart).padding(pad).fillMaxWidth(0.8f), maxLines = 2, minScale = 0.8f)
                     }
                     stacked -> Column(Modifier.fillMaxSize().padding(pad)) {
                         if (w >= 110.dp && h >= 150.dp) {
@@ -1174,7 +1174,7 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
                         }
                         Box(Modifier.weight(1f).aspectRatio(1f, matchHeightConstraintsFirst = true).align(Alignment.CenterHorizontally).picked(focused && cursor == 0, Palette.Butter, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))) { GameArt(g) }
                         Spacer(Modifier.height(6.dp))
-                        Text(g.title, style = MaterialTheme.typography.titleSmall, maxLines = if (h >= 140.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
+                        Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (h >= 140.dp) 2 else 1, overflow = TextOverflow.Ellipsis)
                         if (h >= 150.dp) Text(g.platform.name, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     else -> Row(Modifier.fillMaxSize().padding(pad), verticalAlignment = Alignment.CenterVertically) {
@@ -1183,7 +1183,7 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
                         val kept = fitting(listOf(lh.title, lh.small, lh.small, lh.title), h) // name, prompt, system, a second name line
                         Column(Modifier.weight(1f).padding(start = 10.dp, end = diceSize)) {
                             if (1 in kept) Text(Tx.s(R.string.widgets_random_how_about), style = MaterialTheme.typography.labelMedium, color = Palette.Lavender, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(g.title, style = MaterialTheme.typography.titleSmall, maxLines = if (3 in kept) 2 else 1, overflow = TextOverflow.Ellipsis)
+                            Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = if (3 in kept) 2 else 1, overflow = TextOverflow.Ellipsis)
                             if (2 in kept) Text(g.platform.shortName, style = MaterialTheme.typography.labelSmall, color = Palette.forName(g.platform.id), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

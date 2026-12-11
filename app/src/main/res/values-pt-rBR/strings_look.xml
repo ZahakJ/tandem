@@ -496,4 +496,6 @@
         <item quantity="one">%1$d sistema tem arte</item>
         <item quantity="other">%1$d sistemas têm arte</item>
     </plurals>
+    <string name="look_system_bar">Barra do sistema</string>
+    <string name="look_system_bar_help">Plaza, Estatísticas, Troféus e companhia como pequenos ícones na barra superior, em vez de blocos na tela inicial</string>
 </resources>

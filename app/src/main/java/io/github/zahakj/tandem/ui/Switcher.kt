@@ -415,7 +415,7 @@ fun NowPlayingCard(r: RunningGame, target: String?) {
                     Box(Modifier.fillMaxHeight().aspectRatio(1f).shadow(6.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp))) { GameArt(game) }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(Tx.s(R.string.home_now_paused_in, r.appName).uppercase(Lang.locale), style = MaterialTheme.typography.labelMedium, color = Palette.Mint, maxLines = 1)
-                        Text(game.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(r.detail(), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
                     }
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -489,7 +489,7 @@ fun NowPlayingBanner(modifier: Modifier = Modifier) {
                     Spacer(Modifier.width(5.dp))
                     Text(Tx.s(R.string.home_live_now), style = MaterialTheme.typography.labelSmall, color = Palette.Mint, maxLines = 1)
                 }
-                Text(game.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(game.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
             Pill(Tx.s(R.string.home_now_tap), Palette.Mint)
@@ -497,12 +497,18 @@ fun NowPlayingBanner(modifier: Modifier = Modifier) {
     }
 }
 
-/** Small buttons for the top bar: running games, play stats and the quick panel. */
+/** The room the running-games chip needs written out ("2 open"); below it the chip folds to "▶ 2". */
+val TopChipsRoom = 110.dp
+
+/**
+ * Tandem's chips in the top bar, fitted to [room]: beside the centred system bar (TopBar) the running-games chip
+ * folds to its count when the full words don't fit, and the optional shortcuts give way first.
+ */
 @Composable
-fun TopBarButtons() {
+fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Infinity) {
     val n = RunningGames.list.size
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (n > 0) TopChip(Tx.p(R.plurals.home_top_open, n), Palette.Mint) { Panels.openSwitcher() }
+        if (n > 0) TopChip(if (room >= TopChipsRoom) Tx.p(R.plurals.home_top_open, n) else "▶ $n", Palette.Mint) { Panels.openSwitcher() }
         // On a system or collection opened as a page, how its games show: grid, list, carousel, shelf or case.
         // Not on This week: its board is its own, the view never applies there.
         if (Nav.route is Route.System || (Nav.route as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }) {
@@ -512,7 +518,7 @@ fun TopBarButtons() {
             }
         }
         // Stats and Quick only when asked for (Appearance › Top bar): Start and R2 already open them.
-        if (Store.settings.look.topShortcuts) {
+        if (Store.settings.look.topShortcuts && room >= TopChipsRoom + 170.dp) {
             if (Nav.route != Route.Stats) TopChip(Tx.s(R.string.home_top_stats), Palette.Butter) { Nav.go(Route.Stats) }
             TopChip(Tx.s(R.string.home_top_quick), Palette.Lavender) { Panels.toggleQuick() }
         }

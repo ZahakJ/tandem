@@ -133,8 +133,10 @@ object HandbookMd {
     /**
      * Reads one page. [slug] is its name ("controls"), [dir] the repository folder it is in ("docs/guide"), [pages]
      * every page of the handbook, so a link to one of them stays in the app (any other file goes to GitHub).
+     * [picture] turns each picture's asset into the one to show (the Handbook: the picture taken in [lang], see
+     * [localPicture]); the paths in the Markdown stay the English page's.
      */
-    fun parse(src: String, slug: String, lang: String = "en", dir: String = "docs/guide", pages: Set<String> = emptySet()): HbPage {
+    fun parse(src: String, slug: String, lang: String = "en", dir: String = "docs/guide", pages: Set<String> = emptySet(), picture: (String) -> String = { it }): HbPage {
         // HTML comments (notes to editors) stay hidden, as on GitHub and the website.
         // A table row's `<!-- row: … -->` (its ids) is kept, marked, until the table is read.
         var text = src.replace("\r\n", "\n").replace(ROW_ID) { ROW_ON + it.groupValues[1] + ROW_OFF }.replace(COMMENT_LINE, "").replace(COMMENT, "")
@@ -146,7 +148,7 @@ object HandbookMd {
             }
             text = text.substring(fm.value.length)
         }
-        val ctx = Ctx(slug, dir, pages)
+        val ctx = Ctx(slug, dir, pages, picture)
         val blocks = ctx.blocks(text.split('\n')).toMutableList()
         var title = slug
         if (blocks.firstOrNull().let { it is HbBlock.Heading && it.level == 1 }) title = plain((blocks.removeAt(0) as HbBlock.Heading).text)
@@ -167,7 +169,7 @@ object HandbookMd {
      * with a link to a page). Pages outside [pages] (the reference documents outside the guide) are left out.
      */
     fun index(readme: String, pages: Set<String>, dir: String = "docs/guide"): List<Section> {
-        val ctx = Ctx("README", dir, pages)
+        val ctx = Ctx("README", dir, pages) { it }
         val out = ArrayList<Section>()
         var title: String? = null
         var entries = ArrayList<Entry>()
@@ -252,6 +254,16 @@ object HandbookMd {
             Regex("""^ {0,3}([-*+]|1[.)])[ \t]+\S""").containsMatchIn(line) || HTML.containsMatchIn(line)
 
     /** Normalizes a repository path: "docs/guide/../../site/x" → "site/x". */
+    /**
+     * The picture [asset] ("handbook/img/guide/x.webp") as taken with Tandem in [lang] ("handbook/img/ar/guide/x.webp",
+     * packed from site/assets/screenshots/ar/guide/x.webp) when [has] says there is one; else the English picture.
+     */
+    fun localPicture(asset: String, lang: String, has: (String) -> Boolean): String {
+        if (lang == "en" || !asset.startsWith("handbook/img/")) return asset
+        val local = "handbook/img/$lang/" + asset.removePrefix("handbook/img/")
+        return if (has(local)) local else asset
+    }
+
     internal fun normalize(path: String): String {
         val out = ArrayList<String>()
         for (p in path.split('/')) when (p) {
@@ -262,7 +274,7 @@ object HandbookMd {
         return out.joinToString("/")
     }
 
-    private class Ctx(val slug: String, val dir: String, val pages: Set<String>) {
+    private class Ctx(val slug: String, val dir: String, val pages: Set<String>, val picture: (String) -> String) {
         val links = ArrayList<HbLink>()
         val toc = ArrayList<HbHeading>()
         val ids = LinkedHashMap<String, Int>()
@@ -305,7 +317,7 @@ object HandbookMd {
             val target = normalize("$dir/$path").takeIf { it.startsWith("site/") || dir == "docs/guide" } ?: normalize("docs/guide/$path")
             val asset = when {
                 path.startsWith("http:") || path.startsWith("https:") -> null
-                target.startsWith("site/assets/screenshots/") -> "handbook/img/" + target.removePrefix("site/assets/screenshots/")
+                target.startsWith("site/assets/screenshots/") -> picture("handbook/img/" + target.removePrefix("site/assets/screenshots/"))
                 else -> null
             }
             return HbImage(images++, asset, alt, title?.takeIf { it.isNotBlank() })

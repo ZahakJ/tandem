@@ -136,6 +136,7 @@ Do que a tela inicial é feita, e como os jogos aparecem dentro de um sistema. A
 | Dock | Escolher apps do dock | | Quais apps ficam no dock, e em que ordem (abre a gaveta de apps). |
 | Dock | Estilo do dock | Barra flutuante | Barra flutuante, Estante (largura total) ou Só ícones. Todos os layouts, menos Prateleiras. |
 | Dock | Dock no topo, Ocultar o dock sozinho | Desativado, Desativado | O dock acima dos blocos; o dock pequeno e esmaecido até você ir até ele. |
+| Dock | Barra do sistema | Ativado | Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos (e Configurações, se não estiver no dock) como botões redondos coloridos no meio da barra superior, em todos os layouts (na faixa do título na grade de ícones). Para cima chega neles; o destacado mostra o nome e o que há de novo, e a outra tela mostra a prévia. Os blocos saem da grade; Start › Ferramentas reúne Arquivos, Notas, Teste de controle, Temas e o Guia. Desligada, os blocos voltam. |
 | Barra superior | Botões Estatísticas e Rápido | Desativado | As etiquetas **★ Estatísticas** e **◐ Rápido** na barra superior. <kbd>Start</kbd> e segurar <kbd>Start</kbd> as abrem de qualquer forma. |
 | Widgets | Personalizar widgets | | O editor de widgets: adicionar, mover, redimensionar e remover widgets. Veja [Widgets](widgets.md). |
 | Widgets | Widgets na tela inicial | Ativado | A linha de widgets na tela inicial. |

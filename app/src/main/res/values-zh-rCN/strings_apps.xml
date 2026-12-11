@@ -69,6 +69,30 @@
     <string name="apps_gallery_shot_deleted">截图已删除</string>
     <string name="apps_gallery_clip_deleted">片段已删除</string>
     <string name="apps_gallery_delete_failed">删除失败</string>
+    <string name="apps_gallery_select_several">多选</string>
+    <string name="apps_gallery_select">选择</string>
+    <string name="apps_gallery_unselect">取消选择</string>
+    <string name="apps_gallery_select_run">选到这里</string>
+    <string name="apps_gallery_select_all">全选</string>
+    <string name="apps_gallery_select_none">全部取消</string>
+    <string name="apps_gallery_select_done">完成</string>
+    <plurals name="apps_gallery_selected">
+        <item quantity="other">已选 %1$d 项</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_shots_ask">
+        <item quantity="other">要删除 %1$d 张截图吗？</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_clips_ask">
+        <item quantity="other">要删除 %1$d 段片段吗？</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_items_ask">
+        <item quantity="other">要删除这 %1$d 项截图和片段吗？</item>
+    </plurals>
+    <string name="apps_gallery_delete_many_detail">将从各自所在的文件夹中删除。此操作无法撤销。</string>
+    <plurals name="apps_gallery_deleted_many">
+        <item quantity="other">已删除 %1$d 项</item>
+    </plurals>
+    <string name="apps_gallery_delete_some_failed">已删除 %1$d 项（共 %2$d 项），其余的删除失败</string>
 
     <string name="apps_journal_today">今天</string>
     <string name="apps_journal_yesterday">昨天</string>

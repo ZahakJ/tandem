@@ -143,7 +143,9 @@ private fun MonitorFacts() {
             Spacer(Modifier.height(4.dp))
             val crashLine = crash?.let { c ->
                 val at = c.lineSequence().firstOrNull()?.toLongOrNull()
-                val what = c.lineSequence().drop(1).firstOrNull().orEmpty().substringAfterLast('.').take(60)
+                // The second line is the Throwable's toString(), "java.lang.IllegalStateException: Rect(0.0, 0.0 - 0.0, 0.0)":
+                // its class's own name, never a piece of its message (whose dots would cut it anywhere).
+                val what = crashName(c.lineSequence().drop(1).firstOrNull().orEmpty())
                 Tx.s(R.string.monitor_last_crash, at?.let { Dates.main(it, DateKind.Added) } ?: "?", what)
             } ?: Tx.s(R.string.monitor_no_crash)
             Text(crashLine, style = MaterialTheme.typography.labelMedium, color = if (crash != null) l.accent(Palette.Butter) else l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -313,3 +315,6 @@ internal fun FpsTag(r: io.github.zahakj.tandem.monitor.Readout, modifier: Modifi
         )
     }
 }
+
+/** The exception's simple class name from a Throwable's toString() ("java.lang.IllegalStateException: why"). */
+internal fun crashName(line: String): String = line.substringBefore(':').trim().substringAfterLast('.').take(60)

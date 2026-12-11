@@ -255,7 +255,7 @@ private fun BoxBack(game: Game, modifier: Modifier) {
     CompositionLocalProvider(LocalLegible provides l) {
         Row(modifier.clip(RoundedCornerShape(18.dp)).background(l.surface).padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text(game.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(game.title, style = MaterialTheme.typography.titleMedium.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val facts = listOfNotNull(
                     m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
                     m.genres.map(Collections::tidyGenre).distinct().take(2).joinToString(", ").ifEmpty { null },

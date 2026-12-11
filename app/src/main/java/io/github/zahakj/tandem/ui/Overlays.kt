@@ -79,7 +79,6 @@ import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.everPlayed
-import io.github.zahakj.tandem.plural
 import java.text.Normalizer
 
 /**

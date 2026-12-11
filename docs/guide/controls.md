@@ -150,6 +150,7 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 | Stats & trophies | The Stats screen; beside it, the trophies earned so far |
 | Memory & storage | The [System](system.md) app: what's running and what fills the handheld |
 | Plaza | Everyone you've bumped into (see [Bump and the Plaza](plaza.md)), with how many are new beside it, or "Bump is off". Not in private mode |
+| Tools ▸ | Files, Notes, Controller test, Themes and the Handbook |
 | New ▸ | On the icon grid: New folder…, Smart folder…, Add to home…, Widget…. Otherwise: Widget… |
 | Sort ▸ | On the icon grid: close the gaps, or the home grid A to Z, by recently or most played, or systems first; then how games are sorted |
 | Layout | Try every home layout on the home itself (see [Switching layouts](#switching-layouts)); the one in use is named beside it. Among a system's or collection's games this row is **Folders open as**, the same way |
@@ -183,6 +184,7 @@ A bar along the top of every screen but the icon grid home (and folders opened f
 
 | Item | When it shows | <kbd>A</kbd> does |
 | --- | --- | --- |
+| **The system bar** | On the home screen, in the middle (on the icon grid, in its caption strip) | Opens the highlighted button: see below |
 | **✦ Scraping 12/40** | While a scrape runs (**⏸ Scraping paused** while it waits) | Nothing; the progress is on the other screen |
 | **▶ 2 open** | While games are running | The game switcher |
 | **▦ Grid** (the games view) | Inside a system or collection | The next view: Grid, List, Carousel, Shelf, Case (and System world on Console) |
@@ -193,6 +195,11 @@ A bar along the top of every screen but the icon grid home (and folders opened f
 Stats and Quick are off at first: <kbd>Start</kbd> › **Stats & trophies** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Home & layout › Dock & widgets › Stats and Quick buttons** to have them in the bar too.
 
 Press <kbd>▲</kbd> from the top of a page to reach the bar, <kbd>◀</kbd> / <kbd>▶</kbd> to move along it, and <kbd>▼</kbd> to go back to the page, onto what you had highlighted there.
+
+On the home screen, the **system bar** sits in the middle of the top bar: the Plaza, Stats, Trophies, Journal, Gallery and Up next as round buttons, one colour each, and Settings unless it is on the dock. A dot or a number on one says something is new there. A highlighted button's name and live line show in the path (**Tandem › Stats · 15m today**), and the other screen previews it: your week, the latest trophies, the newest screenshots. <kbd>A</kbd> opens it, <kbd>Y</kbd> has its menu. **Settings › Home & layout › Dock & widgets › System bar** turns it off, and their tiles come back to the icon grid.
+
+![Spotlight with the system bar: six round buttons in the middle of the top bar, Stats highlighted, the path reading Tandem › Stats.](../../site/assets/screenshots/guide/system-bar.webp "Top screen: the system bar, Stats highlighted")
+![The bottom screen at the same moment: the Stats preview, a bar for each day of the week, then today, the streak and the week's total.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Bottom screen: its preview")
 
 ![The top bar over a system's games: Tandem › Nintendo DS on the left, the Shelf view chip, Wi-Fi, Bluetooth, the battery and the clock on the right, over the DS games on a shelf.](../../site/assets/screenshots/guide/top-bar.webp "The top bar")
 
@@ -544,11 +551,11 @@ Tandem gives a very light tick from the handheld's motor each time the highlight
 
 ## Built-in apps
 
-Tandem's own apps sit on the icon grid like any other tile (<kbd>Y</kbd> › **Edit** › **Organize** › **Remove from home** takes one off, <kbd>Y</kbd> on an empty spot › **New ›** › **Tandem app…** brings it back):
+Tandem's own apps open from the system bar (Plaza, Stats, Trophies, Journal, Gallery, Up next) and from <kbd>Start</kbd> › **Tools** (Files, Notes, Controller test, Themes, the Handbook). Any of them can also sit on the icon grid like any other tile (<kbd>Y</kbd> on an empty spot › **New ›** › **Tandem app…** puts one there, <kbd>Y</kbd> › **Edit** › **Organize** › **Remove from home** takes it off):
 
 | App | Buttons |
 | --- | --- |
-| Gallery | <kbd>A</kbd> views a screenshot full screen (<kbd>◀</kbd> / <kbd>▶</kbd> step through), <kbd>Y</kbd> deletes it after a confirm |
+| Gallery | <kbd>A</kbd> views a screenshot or clip full screen (<kbd>◀</kbd> / <kbd>▶</kbd> step through), <kbd>X</kbd> shares it, <kbd>Y</kbd> deletes it after a confirm. <kbd>Select</kbd> (or holding <kbd>A</kbd> on one) selects several: <kbd>A</kbd> picks one, <kbd>R1</kbd> everything up to here, <kbd>X</kbd> all of them, <kbd>Y</kbd> deletes them, <kbd>B</kbd> stops |
 | Journal | <kbd>A</kbd> writes a note for a session, <kbd>Y</kbd> a note for the game; the chips switch between Timeline, Games and With notes |
 | Notes | <kbd>A</kbd> opens a notebook, a note or the highlighted part of a note, <kbd>X</kbd> adds, <kbd>Y</kbd> has the options, <kbd>Select</kbd> searches; drawing has its own buttons (see [Notes](notes.md)) |
 | Up next | <kbd>A</kbd> plays (or edits a note), <kbd>X</kbd> adds a game or note, <kbd>Y</kbd> removes, <kbd>Select</kbd> clears played games |

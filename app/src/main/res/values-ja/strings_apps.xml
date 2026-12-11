@@ -70,6 +70,30 @@
     <string name="apps_gallery_shot_deleted">スクリーンショットを削除しました</string>
     <string name="apps_gallery_clip_deleted">クリップを削除しました</string>
     <string name="apps_gallery_delete_failed">削除できませんでした</string>
+    <string name="apps_gallery_select_several">まとめて選ぶ</string>
+    <string name="apps_gallery_select">選ぶ</string>
+    <string name="apps_gallery_unselect">選択を外す</string>
+    <string name="apps_gallery_select_run">ここまで選ぶ</string>
+    <string name="apps_gallery_select_all">すべて選ぶ</string>
+    <string name="apps_gallery_select_none">すべて外す</string>
+    <string name="apps_gallery_select_done">完了</string>
+    <plurals name="apps_gallery_selected">
+        <item quantity="other">%1$d件を選択中</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_shots_ask">
+        <item quantity="other">スクリーンショット%1$d枚を削除しますか？</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_clips_ask">
+        <item quantity="other">クリップ%1$d本を削除しますか？</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_items_ask">
+        <item quantity="other">スクリーンショットとクリップ%1$d件を削除しますか？</item>
+    </plurals>
+    <string name="apps_gallery_delete_many_detail">それぞれ元のフォルダから削除します。元に戻せません。</string>
+    <plurals name="apps_gallery_deleted_many">
+        <item quantity="other">%1$d件を削除しました</item>
+    </plurals>
+    <string name="apps_gallery_delete_some_failed">%2$d件中%1$d件を削除しました。残りは削除できませんでした</string>
 
     <string name="apps_journal_today">今日</string>
     <string name="apps_journal_yesterday">昨日</string>

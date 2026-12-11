@@ -10,6 +10,7 @@
     <string name="panels_start_stats">Estadísticas y trofeos</string>
     <string name="panels_start_new">Nuevo</string>
     <string name="panels_start_sort">Ordenar</string>
+    <string name="panels_start_tools">Herramientas</string>
     <string name="panels_start_edit_grid">Editar cuadrícula</string>
     <string name="panels_start_undo">Deshacer</string>
     <string name="panels_start_edit_widgets">Editar widgets</string>

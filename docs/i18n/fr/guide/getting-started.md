@@ -166,7 +166,7 @@ L’écran du haut, c’est ta bibliothèque. L’allure de l’accueil dépend 
 - **Systèmes**, une carte par système qui a au moins un jeu.
 - **Collections** : [Cette semaine](library.md#this-week) d’abord, puis En cours, À jouer, Terminés, Favoris, Les plus joués, Ajoutés récemment, Jamais joués et Genres. Une collection apparaît dès qu’elle contient quelque chose.
 
-![L’écran du haut : l’accueil de Tandem en grille d’icônes des systèmes, la Nintendo 3DS sélectionnée et un dock des applis de Tandem en bas.](../../site/assets/screenshots/home-top.webp "Écran du haut : l’accueil, ici en disposition grille d’icônes")
+![L’écran du haut : l’accueil de Tandem en grille d’icônes des systèmes, la Nintendo 3DS sélectionnée, les boutons ronds de la barre système au milieu en haut et un dock d’applis en bas.](../../site/assets/screenshots/home-top.webp "Écran du haut : l’accueil, ici en disposition grille d’icônes")
 ![L’écran du bas au même moment : une grande icône Nintendo 3DS avec son nombre de jeux et son temps de jeu.](../../site/assets/screenshots/home-bottom-system.webp "Écran du bas : les infos de ce qui est sélectionné")
 
 L’écran du bas affiche les infos de ce qui est sélectionné. L’essentiel :
@@ -182,7 +182,7 @@ L’écran du bas affiche les infos de ce qui est sélectionné. L’essentiel 
 
 La [référence des commandes](controls.md) liste tous les boutons.
 
-En haut de la plupart des écrans court la **barre du haut** : où tu es, une pastille **✦ Scraping** pendant un scraping, **▶ 2 ouverts** quand des jeux tournent (le sélecteur de jeux), la pastille de vue des jeux dans un système (plus **★ Stats** et **◐ Réglages** si tu les actives), la batterie et l’heure. Appuie sur <kbd>▲</kbd> pour l’atteindre et sur <kbd>▼</kbd> pour revenir à la page. (La grille d’icônes n’a pas de barre du haut : elle laisse tout l’écran à ses icônes.)
+En haut de la plupart des écrans court la **barre du haut** : où tu es, une pastille **✦ Scraping** pendant un scraping, **▶ 2 ouverts** quand des jeux tournent (le sélecteur de jeux), la pastille de vue des jeux dans un système (plus **★ Stats** et **◐ Réglages** si tu les actives), la batterie et l’heure. Appuie sur <kbd>▲</kbd> pour l’atteindre et sur <kbd>▼</kbd> pour revenir à la page. (La grille d’icônes n’a pas de barre du haut : elle laisse tout l’écran à ses icônes.) Sur l’accueil, la **barre système** se place au milieu de la barre du haut, ou du bandeau de titre de la grille d’icônes : des boutons ronds pour la Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux, avec l’aperçu de celui en surbrillance sur l’autre écran (voir [La barre du haut](controls.md#the-top-bar)).
 
 ![Le menu Y sur Mario Kart 7 : Jouer, Ajouter aux favoris, Statut, Ajouter aux prochains jeux, Notes, Visuels, Modifier le jeu et Options d’affichage.](../../site/assets/screenshots/guide/game-menu.webp "Y sur un jeu")
 

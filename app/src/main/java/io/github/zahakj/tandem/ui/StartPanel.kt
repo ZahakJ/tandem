@@ -247,7 +247,7 @@ fun StartPanelHost() {
     }
 }
 
-private val StartPages = listOf(null, "new", "sort", "hidden")
+private val StartPages = listOf(null, "new", "sort", "hidden", "tools")
 
 /**
  * One page of the panel. Shown, it slides in from the side it was opened towards and its rows unfold; hidden, it
@@ -397,6 +397,10 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
     val widget = MenuAction("widget", Tx.s(R.string.panels_start_new_widget), Glyph.Layers, Palette.Sky) { StartMenu.go { Nav.go(Route.Widgets) } }
     return when (page) {
         "hidden" -> hiddenRows()
+        // Tandem's tools, each opening its own screen (the system bar has the rest: SystemBar.kt).
+        "tools" -> listOf(back) + SystemBar.tools.mapNotNull { id -> BuiltInApps.byId(id) }.map { app ->
+            MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.go { app.open(ctx) } }
+        }
         "new" -> listOf(back) + if (grid) listOf(
             MenuAction("folder", Tx.s(R.string.panels_start_new_folder), Glyph.Folder, Palette.Butter) {
                 StartMenu.go {
@@ -446,6 +450,7 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
             })
             // The Plaza, with how many people are new there (PassSettings.kt).
             plazaStartRow()?.let { add(it) }
+            add(MenuAction("tools", Tx.s(R.string.panels_start_tools), Glyph.Layers, Palette.Lavender, value = "▸") { FocusMemory.forget(StartMenu.ROUTE + ":tools"); StartMenu.page = "tools" })
             add(MenuAction("new", Tx.s(R.string.panels_start_new), Glyph.Plus, Palette.Mint, value = "▸") { FocusMemory.forget(StartMenu.ROUTE + ":new"); StartMenu.page = "new" })
             add(MenuAction("sort", Tx.s(R.string.panels_start_sort), Glyph.Sort, Palette.Sky, value = "▸") { FocusMemory.forget(StartMenu.ROUTE + ":sort"); StartMenu.page = "sort" })
             // Try-on mode for every home layout (or, among a system's or collection's games, every games view): the panel

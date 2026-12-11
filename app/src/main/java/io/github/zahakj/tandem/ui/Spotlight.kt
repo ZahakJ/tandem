@@ -142,7 +142,7 @@ private fun spotFor(s: Selected): Spot? {
         // The designed look decides the hero and logo; built-in folders get their designed sweep, never an app's art.
         // A cover wall says what kind of games are inside: a few of their names under the folder's.
         val wall = item.style?.hero == io.github.zahakj.tandem.data.FolderStyle.HERO_WALL && item.games.isNotEmpty()
-        val blurb = item.blurb.ifBlank { if (wall) FolderLooks.strongGames(item.games).take(3).joinToString(" · ") { it.title } else "" }
+        val blurb = item.blurb.ifBlank { if (wall) FolderLooks.strongGames(item.games).take(3).map { it.title }.joinParts() else "" }
         val hero = FolderLooks.hero(item)
         return Spot(
             item.key, item.title, item.type, item.detail, item.color, item.art, hero, FolderLooks.logo(item),

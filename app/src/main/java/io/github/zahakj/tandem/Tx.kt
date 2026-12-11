@@ -244,10 +244,14 @@ object Tx {
             for (c in text) append(if (c in '\u0660'..'\u0669') '0' + (c - '\u0660') else if (c in '\u06F0'..'\u06F9') '0' + (c - '\u06F0') else c)
         }
         if ('%' !in western) return western
-        return PERCENT.replace(western) { m -> "\u2066${m.value}\u2069" }
+        // A value given as an argument is already isolated ("\u2068…\u2069%", from [bidi]): the sign joins it inside one
+        // left-to-right isolate, or it lands on the wrong side ("%…", "%1.2").
+        val joined = ISOLATED_PERCENT.replace(western) { m -> "\u2066${m.groupValues[1]}${m.groupValues[2]}%\u2069" }
+        return PERCENT.replace(joined) { m -> "\u2066${m.value}\u2069" }
     }
 
-    private val PERCENT = Regex("""(?<![\u2066\d])\d+(?:[.,]\d+)?\s?%""")
+    private val PERCENT = Regex("""(?<![\u2066\d.,])\d+(?:[.,]\d+)?\s?%""")
+    private val ISOLATED_PERCENT = Regex("""\u2068([^\u2068\u2069\p{L}]*)\u2069(\s?)%""")
 
     /**
      * Names shown as a list ("Snes9x, RetroArch, Dolphin"), joined with the language's comma (、 in Japanese and
@@ -256,8 +260,15 @@ object Tx {
      */
     fun list(items: Iterable<String>): String {
         val sep = s(R.string.common_list_sep)
-        return if (Lang.layoutDirection == LayoutDirection.Rtl) items.joinToString(sep) { "⁨$it⁩" } else items.joinToString(sep)
+        return if (Lang.layoutDirection == LayoutDirection.Rtl) items.joinToString(sep) { isolate(it) } else items.joinToString(sep)
     }
+
+    /**
+     * [list] for a short line of names that may wrap (a folder's first few games): each name kept whole on one line
+     * (its spaces made non-breaking), so a Latin title is never split with its last word ("3D") alone on the next
+     * line, read before the rest in right to left.
+     */
+    fun names(items: Iterable<String>): String = list(items.map { it.replace(' ', '\u00A0') })
 
     /** [list] of [items] shown by [label]. */
     fun <T> list(items: Iterable<T>, label: (T) -> String): String = list(items.map(label))
@@ -269,7 +280,18 @@ object Tx {
      */
     private fun bidi(args: Array<out Any>): Array<out Any> =
         if (Lang.layoutDirection != LayoutDirection.Rtl) args
-        else Array(args.size) { i -> args[i].let { a -> if (a is CharSequence) "\u2068$a\u2069" else a } }
+        else Array(args.size) { i -> args[i].let { a -> if (a is CharSequence) isolate(a) else a } }
+
+    /**
+     * [text] as an argument or a part of a line in right to left: a first-strong isolate when it has left-to-right
+     * letters (a Latin title, a path) or no letters at all (a number, a version). Arabic text, a count or a size ("129
+     * لعبة", "16 غيغابايت") stays as it is: it already reads right to left, and Android lays an isolate that starts
+     * with a number and runs right to left out wrongly ("لعبة129": the number on the wrong side, the space lost).
+     */
+    internal fun isolate(text: CharSequence): String =
+        if (text.any { Character.getDirectionality(it).let { d -> d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC } } &&
+            text.none { Character.getDirectionality(it) == Character.DIRECTIONALITY_LEFT_TO_RIGHT }
+        ) text.toString() else "\u2068$text\u2069"
 
     /**
      * The English text of [id], whatever the language: for stable keys and for search, so an English word still

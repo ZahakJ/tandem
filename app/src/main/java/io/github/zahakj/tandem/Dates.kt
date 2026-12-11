@@ -6,7 +6,6 @@ import android.icu.util.ChineseCalendar
 import android.icu.util.IslamicCalendar
 import android.icu.util.TimeZone
 import android.icu.util.ULocale
-import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,8 +25,8 @@ import java.time.format.TextStyle
  * translated pattern, unchanged from before); the Hijri and Chinese dates are put together from strings_calendar.xml
  * by [CalendarText], with the day's numbers from Android's ICU.
  *
- * Display only: saved data, file names, CSV exports and logs stay Gregorian (ISO), and relative times ("5 minutes
- * ago") stay as they are.
+ * Display only: saved data, file names, CSV exports and logs stay Gregorian (ISO). How long ago ("5 minutes ago") is
+ * [relative], in Tandem's own words; past a week it gives the date, in the chosen calendar too.
  */
 
 /**
@@ -76,15 +75,14 @@ class DateKind(
         val Clock = pattern(R.string.home_clock_date, TextStyle.FULL, year = false)
         /** "Saturday 21 November": the bottom screen's, the companion's and the screensaver's date. */
         val Today = skeleton("EEEEdMMMM", TextStyle.FULL, year = false)
-        /** "Nov 3", or "Nov 3, 2025" in another year, as Android writes it: when a game was added. */
-        val Added = DateKind(null, YearShown.NotThisYear) { byAndroid(it, 0) }
-        /** "Nov 3, 2025" as Android writes it: when an app was installed. */
-        val Installed = DateKind(null, YearShown.Always) { byAndroid(it, DateUtils.FORMAT_SHOW_YEAR) }
-
-        private fun byAndroid(t: ZonedDateTime, flags: Int) = DateUtils.formatDateTime(
-            Tx.context, t.toInstant().toEpochMilli(),
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or flags,
-        )
+        /**
+         * "3 Nov", or "3 Nov 2025" in another year: when a game was added, a file changed, anything past a week ago.
+         * Written with Tandem's own patterns in [Lang.locale], never Android's DateUtils: that formats in Android's
+         * default locale, which needn't be Tandem's language (English dates on an Arabic screen).
+         */
+        val Added = DateKind(null, YearShown.NotThisYear) { (if (it.year == ZonedDateTime.now(it.zone).year) DayMonth else Date).gregorian(it) }
+        /** "3 Nov 2025": when an app was installed. */
+        val Installed = Date
     }
 }
 
@@ -152,17 +150,21 @@ object Dates {
     }
 
     /**
-     * "5 minutes ago", "yesterday", the way Android says it ([minResolution], [flags] as DateUtils takes them); past a
-     * week, where Android writes the date itself, the date in the chosen calendar.
+     * "just now", "5 minutes ago", "an hour ago", "yesterday", "3 days ago" in Tandem's language (common_*_ago, with
+     * each language's plural forms); from [days] days back, the date as [date] in the chosen calendar. Never Android's
+     * DateUtils, which speaks Android's default locale rather than Tandem's language.
      */
-    fun relative(time: Long, now: Long = System.currentTimeMillis(), minResolution: Long = DateUtils.MINUTE_IN_MILLIS, flags: Int = 0): String {
-        val said = DateUtils.getRelativeTimeSpanString(time, now, minResolution, flags).toString()
-        if (choice == CalendarChoice.Gregorian || kotlin.math.abs(now - time) < DateUtils.WEEK_IN_MILLIS) return said
-        return text(time, agoKind(said))
+    fun relative(time: Long, now: Long = System.currentTimeMillis(), days: Int = 7, date: DateKind = DateKind.Added): String {
+        val a = Ago.of(time, now, days)
+        return when (a.unit) {
+            Ago.Unit.JustNow -> Tx.s(R.string.common_just_now)
+            Ago.Unit.Minutes -> if (a.n == 1) Tx.s(R.string.common_minute_ago) else Tx.p(R.plurals.common_minutes_ago, a.n)
+            Ago.Unit.Hours -> if (a.n == 1) Tx.s(R.string.common_hour_ago) else Tx.p(R.plurals.common_hours_ago, a.n)
+            Ago.Unit.Yesterday -> Tx.s(R.string.common_yesterday)
+            Ago.Unit.Days -> Tx.p(R.plurals.common_days_ago, a.n)
+            Ago.Unit.Date -> text(time, date)
+        }
     }
-
-    /** A date past a week ago: the year only when it isn't this year; Gregorian as Android wrote it. */
-    private fun agoKind(said: String) = DateKind(null, YearShown.NotThisYear) { said }
 
     /** [ms] as a [ZonedDateTime] here. */
     fun at(ms: Long): ZonedDateTime = Instant.ofEpochMilli(ms).atZone(zone)

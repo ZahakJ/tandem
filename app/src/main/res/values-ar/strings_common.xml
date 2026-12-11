@@ -15,4 +15,32 @@
     <string name="common_language_help">اللغة التي يتحدّث بها Tandem. «لغة النظام» تتبع لغة Android، وما لم يُترجم بعد يظهر بالإنجليزية.</string>
     <!-- Between the names of a list shown in a sentence or a line ("Snes9x, RetroArch, Dolphin"): a comma and its space. -->
     <string name="common_list_sep">"، "</string>
+    <string name="common_just_now">للتو</string>
+    <string name="common_minute_ago">قبل دقيقة</string>
+    <plurals name="common_minutes_ago">
+        <item quantity="zero">قبل %1$d دقيقة</item>
+        <item quantity="one">قبل دقيقة</item>
+        <item quantity="two">قبل دقيقتين</item>
+        <item quantity="few">قبل %1$d دقائق</item>
+        <item quantity="many">قبل %1$d دقيقة</item>
+        <item quantity="other">قبل %1$d دقيقة</item>
+    </plurals>
+    <string name="common_hour_ago">قبل ساعة</string>
+    <plurals name="common_hours_ago">
+        <item quantity="zero">قبل %1$d ساعة</item>
+        <item quantity="one">قبل ساعة</item>
+        <item quantity="two">قبل ساعتين</item>
+        <item quantity="few">قبل %1$d ساعات</item>
+        <item quantity="many">قبل %1$d ساعة</item>
+        <item quantity="other">قبل %1$d ساعة</item>
+    </plurals>
+    <string name="common_yesterday">أمس</string>
+    <plurals name="common_days_ago">
+        <item quantity="zero">قبل %1$d يوم</item>
+        <item quantity="one">قبل يوم</item>
+        <item quantity="two">قبل يومين</item>
+        <item quantity="few">قبل %1$d أيام</item>
+        <item quantity="many">قبل %1$d يومًا</item>
+        <item quantity="other">قبل %1$d يوم</item>
+    </plurals>
 </resources>

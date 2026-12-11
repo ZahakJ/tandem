@@ -13,4 +13,20 @@
     <string name="common_language_system">Padrão do sistema</string>
     <string name="common_language_help">O idioma em que o Tandem fala. “Padrão do sistema” segue o do Android. Onde ainda falta tradução, o texto aparece em inglês.</string>
     <string name="common_list_sep">", "</string>
+    <string name="common_just_now">agora mesmo</string>
+    <string name="common_minute_ago">há um minuto</string>
+    <plurals name="common_minutes_ago">
+        <item quantity="one">há %1$d minuto</item>
+        <item quantity="other">há %1$d minutos</item>
+    </plurals>
+    <string name="common_hour_ago">há uma hora</string>
+    <plurals name="common_hours_ago">
+        <item quantity="one">há %1$d hora</item>
+        <item quantity="other">há %1$d horas</item>
+    </plurals>
+    <string name="common_yesterday">ontem</string>
+    <plurals name="common_days_ago">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
 </resources>

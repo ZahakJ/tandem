@@ -937,7 +937,8 @@ internal fun TopBar() {
     val rtl = isRtl
     fun path(vararg parts: String?) = parts.filterNotNull().joinToString("  ›  ") { if (rtl) "\u2068$it\u2069" else it }
     val crumb = when (val r = Nav.route) {
-        Route.Home -> null
+        // On the home screen the path names the highlighted system bar button (SystemBar.kt), and nothing else.
+        Route.Home -> barCrumb()
         is Route.System -> path(Libraries.byId(r.platformId)?.platform?.name ?: Tx.s(R.string.home_crumb_games), r.folder)
         is Route.Collection -> if (r.id.startsWith("genre:")) path(Tx.s(R.string.home_crumb_genres), r.id.removePrefix("genre:")) else Collections.byId(r.id)?.title
         Route.Genres -> Tx.s(R.string.home_crumb_genres)
@@ -958,33 +959,68 @@ internal fun TopBar() {
         is Route.Tool -> BuiltInApps.byId(r.id)?.title ?: PlazaUi.crumb(r.id)
         is Route.Manual -> Libraries.byKey(r.gameKey)?.title?.let { path(it, Tx.s(R.string.home_crumb_manual)) } ?: Tx.s(R.string.home_crumb_manual)
     }
-    Row(Modifier.fillMaxWidth().height(TopBarHeight).topBarFocus().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-        Pip(26.dp, bounce = false)
-        Spacer(Modifier.width(8.dp))
-        Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-        // The crumb gives way (with an ellipsis) to the clock and buttons on the right.
-        Crumb(crumb, Modifier.weight(1f))
-        Spacer(Modifier.width(10.dp))
-        ScrapePill()
-        Spacer(Modifier.width(10.dp))
-        TopBarButtons()
-        Spacer(Modifier.width(12.dp))
-        RadioStatusIcons(20.dp)
-        if (battery >= 0 && Store.settings.look.battery) {
-            Spacer(Modifier.width(10.dp))
-            Pill(Tx.s(R.string.common_percent, battery), if (battery <= 20) Palette.Peach else Palette.Mint)
+    // On the home screen the bar's buttons sit on the art: a soft shade from the top edge keeps them (and the clock) legible.
+    val shade = Nav.route == Route.Home && SystemBar.shownIn()
+    // The system bar (SystemBar.kt) is centred on the screen, not squeezed between the title and the status icons;
+    // the path beside the title ends short of it (with an ellipsis) so the two never meet.
+    val bar = headerSystemBarWidth()
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.fillMaxWidth().height(TopBarHeight)
+            .then(if (shade) Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Palette.NightDeep.copy(alpha = 0.55f), androidx.compose.ui.graphics.Color.Transparent))) else Modifier)
+            .topBarFocus(),
+    ) {
+        val pad = 22.dp
+        // Each side gets the room up to the bar's edge less a fixed gap, never more, so nothing ever runs into it:
+        // on the start side the path gives way first, on the end side the running-games chip folds to its count.
+        val side = if (bar > 0.dp) ((maxWidth - bar) / 2 - BarGap - pad).coerceAtLeast(0.dp) else maxWidth
+        Row(Modifier.fillMaxSize().padding(horizontal = pad), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { Row(Modifier.widthIn(max = side), verticalAlignment = Alignment.CenterVertically) {
+                Pip(26.dp, bounce = false)
+                Spacer(Modifier.width(8.dp))
+                Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
+                // The crumb gives way (with an ellipsis, then altogether) to the clock and buttons, and to the bar.
+                Crumb(crumb, Modifier.weight(1f, fill = false))
+            } }
+            Row(Modifier.widthIn(max = side), verticalAlignment = Alignment.CenterVertically) {
+                // What is left after the device's readouts goes to Tandem's chips, which fit themselves to it.
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f, fill = false), contentAlignment = Alignment.CenterEnd) {
+                    val room = maxWidth
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (room >= TopChipsRoom + 170.dp) ScrapePill()
+                        TopBarButtons(room)
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                RadioStatusIcons(20.dp)
+                // The device's own readouts stay plain and neutral (the coloured buttons are Tandem's), with a soft shadow
+                // so they hold on bright art; the battery only takes a colour when it runs low.
+                val lift = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1.5f), 6f)
+                if (battery >= 0 && Store.settings.look.battery) {
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        Tx.s(R.string.common_percent, battery), style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, shadow = lift),
+                        color = if (battery <= 20) Palette.Peach else Palette.Text, maxLines = 1,
+                    )
+                }
+                Clock.format(now)?.let {
+                    Spacer(Modifier.width(12.dp))
+                    Text(it, style = MaterialTheme.typography.titleLarge.copy(shadow = lift), maxLines = 1)
+                }
+            }
         }
-        Clock.format(now)?.let {
-            Spacer(Modifier.width(10.dp))
-            Text(it, style = MaterialTheme.typography.titleLarge, maxLines = 1)
-        }
+        HeaderSystemBar(Modifier.align(Alignment.Center))
     }
 }
+
+/** The least room kept clear between the centred system bar and whatever sits either side of it. */
+private val BarGap = 20.dp
 
 @Composable
 private fun Crumb(crumb: String?, modifier: Modifier) {
     val shown = rememberLatest(crumb)
-    Box(modifier) {
+    // Too narrow for a word or two (beside the centred system bar), it goes altogether rather than show only "…".
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        if (maxWidth < 64.dp) return@BoxWithConstraints
         val rtl = isRtl
         AnimatedVisibility(crumb != null, enter = fadeIn() + slideInHorizontally { if (rtl) it / 3 else -it / 3 }, exit = fadeOut()) {
             Text(

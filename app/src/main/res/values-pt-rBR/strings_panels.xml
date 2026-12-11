@@ -102,4 +102,5 @@
     <string name="panels_side_allow_access">Ative o Tandem aqui e volte</string>
     <string name="panels_side_private">Oculto no modo privado</string>
     <string name="panels_start_sort_favs_first">Favoritos primeiro</string>
+    <string name="panels_start_tools">Ferramentas</string>
 </resources>

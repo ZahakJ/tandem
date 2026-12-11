@@ -291,7 +291,7 @@ fun AchievementsTab() {
                     Row(Modifier.fillMaxSize().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         AsyncImage(e.badge, null, Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)).background(Palette.CardHigh))
                         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                            Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(e.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(e.game, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(e.line, style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }

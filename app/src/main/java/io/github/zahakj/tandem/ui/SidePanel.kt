@@ -3,7 +3,6 @@ package io.github.zahakj.tandem.ui
 import android.content.Intent
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
-import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.format.TextStyle
+import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
@@ -67,9 +67,10 @@ import kotlinx.coroutines.withContext
 
 private const val KEY = "side"
 
-/** The date and time under Pip, "Sat, Nov 21, 9:05 PM", as Android writes it in Gregorian. */
+/** The date and time under Pip, "Sat, Nov 21, 9:05 PM", in Gregorian as Android writes it in Tandem's language. */
 private val PanelDate = DateKind(TextStyle.SHORT, YearShown.Never, time = true) {
-    DateUtils.formatDateTime(Tx.context, it.toInstant().toEpochMilli(), DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL)
+    val skeleton = if (android.text.format.DateFormat.is24HourFormat(Tx.context)) "EEEMMMdHHmm" else "EEEMMMdhmma"
+    java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(Lang.locale, skeleton), Lang.locale).format(java.util.Date(it.toInstant().toEpochMilli()))
 }
 
 @Composable
@@ -277,7 +278,7 @@ private fun NoteCard(n: Note, private: Boolean, now: Long, showApp: Boolean, foc
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(if (showApp) app else "", style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Text(
-                        Dates.relative(n.time, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE),
+                        Dates.relative(n.time, now),
                         style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1,
                     )
                     // What Y does, on the card it does it to.

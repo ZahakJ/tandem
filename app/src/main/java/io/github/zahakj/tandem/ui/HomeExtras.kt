@@ -244,7 +244,7 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                 }
             }
             Column(Modifier.riseIn(game.key, 1, 14.dp)) {
-                Text(game.title, style = MaterialTheme.typography.titleLarge.onArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(game.title, style = MaterialTheme.typography.titleLarge.forNames().onArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val m = game.meta
                 val line = if (running != null) listOfNotNull(
                     game.platform.name,
@@ -366,7 +366,7 @@ fun RecentStrip(routeKey: String, target: String?, games: List<Game>, overlay: B
                         Row(Modifier.fillMaxSize().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(56.dp).clip(RoundedCornerShape(11.dp))) { GameArt(g) }
                             Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                                Text(g.title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(g.title, style = MaterialTheme.typography.labelLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     if (g.key in running) Tx.s(R.string.home_recent_running) else g.platform.shortName, style = MaterialTheme.typography.labelSmall,
                                     color = if (g.key in running) Palette.Mint else Palette.Muted, maxLines = 1,

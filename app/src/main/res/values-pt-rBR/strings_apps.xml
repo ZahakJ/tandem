@@ -69,6 +69,40 @@
     <string name="apps_gallery_shot_deleted">Captura de tela excluída</string>
     <string name="apps_gallery_clip_deleted">Clipe excluído</string>
     <string name="apps_gallery_delete_failed">Não foi possível excluir</string>
+    <string name="apps_gallery_select_several">Selecionar várias</string>
+    <string name="apps_gallery_select">Selecionar</string>
+    <string name="apps_gallery_unselect">Desmarcar</string>
+    <string name="apps_gallery_select_run">Selecionar até aqui</string>
+    <string name="apps_gallery_select_all">Selecionar tudo</string>
+    <string name="apps_gallery_select_none">Desmarcar tudo</string>
+    <string name="apps_gallery_select_done">Concluir</string>
+    <plurals name="apps_gallery_selected">
+        <item quantity="one">%1$d selecionada</item>
+        <item quantity="many">%1$d selecionadas</item>
+        <item quantity="other">%1$d selecionadas</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_shots_ask">
+        <item quantity="one">Excluir %1$d captura de tela?</item>
+        <item quantity="many">Excluir %1$d capturas de tela?</item>
+        <item quantity="other">Excluir %1$d capturas de tela?</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_clips_ask">
+        <item quantity="one">Excluir %1$d clipe?</item>
+        <item quantity="many">Excluir %1$d clipes?</item>
+        <item quantity="other">Excluir %1$d clipes?</item>
+    </plurals>
+    <plurals name="apps_gallery_delete_items_ask">
+        <item quantity="one">Excluir %1$d captura ou clipe?</item>
+        <item quantity="many">Excluir %1$d capturas e clipes?</item>
+        <item quantity="other">Excluir %1$d capturas e clipes?</item>
+    </plurals>
+    <string name="apps_gallery_delete_many_detail">Eles serão excluídos das pastas de onde vieram. Isso não pode ser desfeito.</string>
+    <plurals name="apps_gallery_deleted_many">
+        <item quantity="one">%1$d excluída</item>
+        <item quantity="many">%1$d excluídas</item>
+        <item quantity="other">%1$d excluídas</item>
+    </plurals>
+    <string name="apps_gallery_delete_some_failed">%1$d de %2$d excluídas: não foi possível excluir as demais</string>
     <string name="apps_journal_today">Hoje</string>
     <string name="apps_journal_yesterday">Ontem</string>
     <string name="apps_journal_date_weekday">EEEE</string>

@@ -780,7 +780,7 @@ internal fun TitleArt(item: GridItem, scale: Float) {
     when {
         st.logo == FolderStyle.LOGO_TEXT -> FolderTitle(item.title, st, Modifier.padding(6.dp), scale)
         logo != null -> AsyncImage(rememberSizedRequest(logo, 480), null, Modifier.fillMaxWidth(0.8f).fillMaxHeight(0.7f), contentScale = ContentScale.Fit)
-        else -> Text(item.title, Modifier.padding(6.dp), style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        else -> Text(item.title, Modifier.padding(6.dp), style = MaterialTheme.typography.labelLarge.forNames().onArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

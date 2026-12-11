@@ -136,6 +136,7 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | Dock | Choisir les applis du dock | | Les applis du dock, et leur ordre (ouvre le tiroir d’applis). |
 | Dock | Style du dock | Barre flottante | Barre flottante, Tablette (toute la largeur) ou Icônes seules. Toutes les dispositions sauf Rayons. |
 | Dock | Dock en haut, Dock rétractable | Désactivé, Désactivé | Le dock au-dessus des vignettes ; le dock petit et estompé tant que tu n’y vas pas. |
+| Dock | Barre système | Activé | La Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux (et les Paramètres, s’ils ne sont pas dans le dock) en boutons ronds colorés au milieu de la barre du haut, dans toutes les dispositions (dans le bandeau de titre sur la grille d’icônes). Haut les atteint ; celui en surbrillance affiche son nom et ses nouveautés, et l’autre écran en montre l’aperçu. Leurs tuiles quittent la grille ; Start › Outils réunit Fichiers, Notes, Test manette, Thèmes et le Guide. Désactivée, les tuiles reviennent. |
 | Barre du haut | Boutons Stats et Rapide | Désactivé | Les pastilles **★ Stats** et **◐ Réglages** dans la barre du haut. <kbd>Start</kbd> et un appui long sur <kbd>Start</kbd> les ouvrent de toute façon. |
 | Widgets | Personnaliser les widgets | | L’éditeur de widgets : ajouter, déplacer, redimensionner et retirer des widgets. Voir [Widgets](widgets.md). |
 | Widgets | Widgets sur l’accueil | Activé | La rangée de widgets sur l’accueil. |

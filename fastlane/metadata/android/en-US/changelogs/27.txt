@@ -1,0 +1,6 @@
+Tandem 0.14.4
+- The system bar: Plaza, Stats, Trophies, Journal, Gallery and Up next as coloured buttons in the top bar, with previews on the other screen. Tools are in Start › Tools.
+- Gallery: select several screenshots and delete them at once.
+- Spanish as a full app language.
+- Other app…: play a game or a system in any installed app.
+- Five more dual-screen emulators, and Tandem compiles itself after an update.

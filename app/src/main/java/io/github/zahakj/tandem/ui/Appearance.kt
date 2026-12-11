@@ -557,6 +557,11 @@ fun appearanceSections(): List<SettingSection> {
                 look = { on -> DockScene(true, look.dockStyle, look.dockTop, on) },
                 en = "Auto-hide dock",
             ) { on -> updateLook { it.copy(dockAutoHide = on) } },
+            // Tandem's own things as the system bar in the top bar (SystemBar.kt), or as tiles on the icon grid.
+            toggle(
+                Tx.s(R.string.look_system_bar), Glyph.Sparkle, Palette.Lavender, Tx.s(R.string.look_system_bar_help), look.systemBar,
+                en = "System bar",
+            ) { on -> updateLook { it.copy(systemBar = on) } },
         )),
         SettingSection(Tx.s(R.string.look_group_bottom), en = "Bottom screen", rows = listOf(
             choice(

@@ -487,7 +487,7 @@ private fun PlayedWith(games: List<Game>, app: String, cover: Dp) {
                             else GameArt(g)
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text(g.title, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(g.title, style = MaterialTheme.typography.labelSmall.forNames(), color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (more > 0) {

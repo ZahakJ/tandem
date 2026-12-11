@@ -1,6 +1,5 @@
 package io.github.zahakj.tandem.ui
 
-import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,7 +89,7 @@ object NotesUi {
     fun glossaryHeader(): List<String> = listOf(Tx.s(R.string.apps_notes_glossary_symbol), Tx.s(R.string.apps_notes_glossary_meaning))
 
     /** A new note's name: what it is and when ("Note 3 Nov 14.02"); rename it any time. It is a file name, kept in the language it was made in. */
-    fun newName(what: String): String = "$what ${DateFormat.format("d MMM HH.mm", System.currentTimeMillis())}"
+    fun newName(what: String): String = "$what ${java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("d MMM HH.mm", io.github.zahakj.tandem.Lang.locale))}"
 
     /** What a new note of [kind] starts with: a glossary has its headings and a first, empty entry. */
     fun newText(kind: Kind): String =

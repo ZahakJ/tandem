@@ -356,6 +356,7 @@ fun ClockFace() {
         is Selected.Group -> s.title
         is Selected.Setting -> s.title
         is Selected.App -> if (s.pkg == Dock.ALL_APPS) Tx.s(R.string.home_clock_all_apps) else io.github.zahakj.tandem.RunningGames.appLabel(ctx, s.pkg)
+        is Selected.Bar -> SystemBar.item(s.id)?.title
         Selected.Home -> null
     }
     Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

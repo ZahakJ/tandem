@@ -49,6 +49,10 @@ Home mid-game, pick it again, and you're back where you were, not at the title s
     <td><img src="site/assets/screenshots/spotlight-bottom.webp" alt="The bottom screen at the same moment: the game's art and logo, with its chips, play time and description."></td>
   </tr>
   <tr>
+    <td><img src="site/assets/screenshots/guide/system-bar.webp" alt="The system bar on Spotlight: six round coloured buttons in the middle of the top bar, Stats highlighted, the path reading Tandem › Stats."></td>
+    <td><img src="site/assets/screenshots/guide/system-bar-bottom.webp" alt="The bottom screen at the same moment: the Stats preview, a bar for each day of the week, then today, the streak and the week's total."></td>
+  </tr>
+  <tr>
     <td><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with its games fanned out above."></td>
     <td><img src="site/assets/screenshots/ingame-art.webp" alt="The bottom screen while a game runs: its art and logo, session time, and the Game and Companion tabs."></td>
   </tr>
@@ -99,6 +103,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Switch games in Eden Duo or natively in Peanuts Native, with one save across them (needs root). A game built in
   both Peanuts apps plays in the official one, and with root its save comes along. Unpacked game folders and games
   kept only as a Peanuts `.nup` package count as games too; a game you have both ways shows once.
+- **Other app…** plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
 - Stream PC games with Moonlight; per-game performance and fan modes on AYN handhelds; Do Not Disturb while you play.
 
 **Your library**
@@ -142,6 +147,10 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 **Everyday**
 
 - Home-screen mode with an apps drawer, a dock and a screensaver.
+- **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Up next as coloured buttons in the middle of the
+  top bar, on every layout, and the other screen previews the one you highlight. Files, Notes and the other tools are
+  in **Start › Tools** ([The top bar](docs/guide/controls.md#the-top-bar)).
+- A **Gallery** of your screenshots and clips, sorted by game: share one, or select several and delete them at once.
 - Quick settings (hold Start), a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
   A/B per controller. Wi-Fi and Bluetooth show green when connected and grey when not, on the tiles and the status
   pill on both screens. Hold A on either tile for what's nearby, strongest first, with a search and Sort & filter;

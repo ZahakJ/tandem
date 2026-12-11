@@ -113,6 +113,11 @@ data class Look(
     val nowPlaying: Boolean = true,
     /** How long to rest on a game before its video snap starts, in ms. */
     val videoDelayMs: Int = 650,
+    /**
+     * Tandem's own things (Plaza, Stats, Trophies, Journal, Gallery, Up next, Settings) in the system bar each layout
+     * places its own way (ui/SystemBar.kt), instead of as tiles on the icon grid. Off: the tiles, as before.
+     */
+    val systemBar: Boolean = true,
 
     // The apps dock.
     /** "bar" (floating bar), "shelf" (a row like the others) or "minimal" (icons only). */

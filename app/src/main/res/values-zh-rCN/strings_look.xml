@@ -514,4 +514,6 @@
     <plurals name="look_fetch_art_have">
         <item quantity="other">%1$d 个平台有图片</item>
     </plurals>
+    <string name="look_system_bar">系统栏</string>
+    <string name="look_system_bar_help">把广场、统计、奖杯等做成顶栏里的小图标，而不是主屏上的图块</string>
 </resources>

@@ -742,7 +742,7 @@ private fun MissedList(run: ScrapeRun) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(34.dp).clip(RoundedCornerShape(8.dp))) { GameArt(g) }
                         Spacer(Modifier.width(10.dp))
-                        Text(g.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(g.title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Pill(g.platform.shortName, Palette.forName(g.platform.id))
                     }
                 }

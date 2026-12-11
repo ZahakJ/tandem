@@ -120,7 +120,7 @@ fun EmulatorPickerOverlay() {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(Tx.s(R.string.menus_game_emulator), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(game.title, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(game.title, style = MaterialTheme.typography.titleSmall.forNames(), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             if (NupFiles.isSwitch2(game)) Tx.s(R.string.menus_emu_note_switch2) else Tx.s(R.string.menus_emu_note_default, game.platform.name),
                             style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,

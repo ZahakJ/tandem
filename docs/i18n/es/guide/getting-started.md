@@ -166,7 +166,7 @@ La pantalla de arriba es tu biblioteca. Cómo se ve el inicio depende del diseñ
 - **Sistemas**, una tarjeta por cada sistema que tiene al menos un juego.
 - **Colecciones**: primero [Esta semana](library.md#this-week), luego Jugando, Pendientes, Terminados, Favoritos, Más jugados, Agregados recientemente, Nunca jugados y Géneros. Una colección aparece en cuanto tiene algo.
 
-![La pantalla de arriba: el inicio de Tandem como cuadrícula de íconos de sistemas, con la Nintendo 3DS resaltada y un dock con las apps de Tandem abajo.](../../site/assets/screenshots/home-top.webp "Pantalla de arriba: el inicio, aquí con el diseño de cuadrícula de íconos")
+![La pantalla de arriba: el inicio de Tandem como cuadrícula de íconos de sistemas, con la Nintendo 3DS resaltada, los botones redondos de la barra del sistema arriba al centro y un dock de apps abajo.](../../site/assets/screenshots/home-top.webp "Pantalla de arriba: el inicio, aquí con el diseño de cuadrícula de íconos")
 ![La pantalla de abajo en el mismo momento: un ícono grande de Nintendo 3DS con su número de juegos y tiempo de juego.](../../site/assets/screenshots/home-bottom-system.webp "Pantalla de abajo: detalles de lo que está resaltado")
 
 La pantalla de abajo muestra los detalles de lo que esté resaltado. Lo básico:
@@ -182,7 +182,7 @@ La pantalla de abajo muestra los detalles de lo que esté resaltado. Lo básico:
 
 La [referencia de controles](controls.md) tiene todos los botones.
 
-En la parte superior de casi todas las pantallas corre la **barra superior**: dónde estás, una píldora **✦ Escrapeando…** mientras se escrapea, **▶ 2 abiertos** mientras hay juegos abiertos (el selector de juegos), el chip de vista de juegos dentro de un sistema (y **★ Estadísticas** y **◐ Rápido** si los activas), la batería y el reloj. Presiona <kbd>▲</kbd> para llegar a ella y <kbd>▼</kbd> para volver a la página. (La cuadrícula de íconos no tiene barra superior: les deja toda la pantalla a sus íconos).
+En la parte superior de casi todas las pantallas corre la **barra superior**: dónde estás, una píldora **✦ Escrapeando…** mientras se escrapea, **▶ 2 abiertos** mientras hay juegos abiertos (el selector de juegos), el chip de vista de juegos dentro de un sistema (y **★ Estadísticas** y **◐ Rápido** si los activas), la batería y el reloj. Presiona <kbd>▲</kbd> para llegar a ella y <kbd>▼</kbd> para volver a la página. (La cuadrícula de íconos no tiene barra superior: les deja toda la pantalla a sus íconos). En el inicio, la **barra del sistema** queda en el centro de la barra superior, o de la franja de títulos de la cuadrícula de íconos: botones redondos para Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación, con una vista previa del resaltado en la otra pantalla (mira [La barra superior](controls.md#the-top-bar)).
 
 ![El menú Y sobre Mario Kart 7: Jugar, Favorito, Estado, Agregar a A continuación, Notas, Arte, Editar juego y Opciones de vista.](../../site/assets/screenshots/guide/game-menu.webp "Y sobre un juego")
 

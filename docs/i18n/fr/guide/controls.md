@@ -150,6 +150,7 @@ Les réglages de l’appareil (luminosité, Wi-Fi, Économiseur de batterie, l�
 | Stats et trophées | L’écran Stats ; à côté, les trophées gagnés jusqu’ici |
 | Mémoire et stockage | L’appli [Système](system.md) : ce qui tourne et ce qui remplit la console |
 | La Place | Toutes les personnes croisées (voir [Bump et la Place](plaza.md)), avec le nombre de nouvelles à côté, ou « Bump est désactivé ». Pas en mode privé |
+| Outils ▸ | Fichiers, Notes, Test manette, Thèmes et le Guide |
 | Nouveau ▸ | Sur la grille d’icônes : Nouveau dossier…, Dossier intelligent…, Ajouter à l’accueil…, Widget…. Sinon : Widget… |
 | Trier ▸ | Sur la grille d’icônes : boucher les trous, ou la grille d’accueil de A à Z, par jeux récents ou les plus joués, ou systèmes d’abord ; puis comment les jeux sont triés |
 | Disposition | Essaie chaque disposition de l’accueil directement sur l’accueil (voir [Changer de disposition](#switching-layouts)) ; celle en place est nommée à côté. Parmi les jeux d’un système ou d’une collection, cette ligne devient **Les dossiers s’ouvrent en**, sur le même principe |
@@ -183,6 +184,7 @@ Une barre en haut de chaque écran, sauf l’accueil en grille d’icônes (et l
 
 | Élément | Quand il s’affiche | Ce que fait <kbd>A</kbd> |
 | --- | --- | --- |
+| **La barre système** | Sur l’accueil, au milieu (sur la grille d’icônes, dans son bandeau de titre) | Ouvre le bouton en surbrillance : voir plus bas |
 | **✦ Scraping 12/40** | Pendant un scraping (**⏸ Scraping en pause** quand il attend) | Rien ; la progression est sur l’autre écran |
 | **▶ 2 ouverts** | Quand des jeux tournent | Le sélecteur de jeux |
 | **▦ Grille** (la vue des jeux) | Dans un système ou une collection | La vue suivante : Grille, Liste, Carrousel, Étagère, Boîtier (et Monde du système sur Console) |
@@ -193,6 +195,11 @@ Une barre en haut de chaque écran, sauf l’accueil en grille d’icônes (et l
 Stats et Réglages sont désactivés au départ : <kbd>Start</kbd> › **Stats et trophées** et <kbd>Start</kbd> maintenu (ou le haut du panneau latéral de <kbd>R2</kbd>) les ouvrent déjà. Active **Paramètres › Accueil et disposition › Dock et widgets › Boutons Stats et Rapide** pour les avoir aussi dans la barre.
 
 Appuie sur <kbd>▲</kbd> en haut d’une page pour atteindre la barre, sur <kbd>◀</kbd> / <kbd>▶</kbd> pour t’y déplacer, et sur <kbd>▼</kbd> pour revenir à la page, sur ce que tu y avais sélectionné.
+
+Sur l’accueil, la **barre système** se place au milieu de la barre du haut : la Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux en boutons ronds, chacun de sa couleur, et les Paramètres s’ils ne sont pas dans le dock. Un point ou un chiffre sur l’un d’eux signale du nouveau. Le bouton en surbrillance affiche son nom et sa ligne en direct dans le chemin (**Tandem › Stats**), et l’autre écran en montre l’aperçu : ta semaine, les derniers trophées, les dernières captures. <kbd>A</kbd> l’ouvre, <kbd>Y</kbd> ouvre son menu. **Paramètres › Accueil et disposition › Dock et widgets › Barre système** la désactive, et leurs tuiles reviennent sur la grille d’icônes.
+
+![Spotlight avec la barre système : six boutons ronds au milieu de la barre du haut, Stats en surbrillance, le chemin indiquant Tandem › Stats.](../../site/assets/screenshots/guide/system-bar.webp "Écran du haut : la barre système, Stats en surbrillance")
+![L’écran du bas au même moment : l’aperçu des Stats, une barre par jour de la semaine, puis aujourd’hui, la série et le total de la semaine.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Écran du bas : son aperçu")
 
 ![La barre du haut au-dessus des jeux d’un système : Tandem › Nintendo DS à gauche, l’étiquette de la vue Étagère, le Wi-Fi, le Bluetooth, la batterie et l’horloge à droite, au-dessus des jeux DS rangés sur une étagère.](../../site/assets/screenshots/guide/top-bar.webp "La barre du haut")
 
@@ -544,11 +551,11 @@ Tandem donne un tout petit tic avec le moteur de la console à chaque déplaceme
 
 ## Applis intégrées
 
-Les applis de Tandem se posent sur la grille d’icônes comme n’importe quelle vignette (<kbd>Y</kbd> › **Modifier** › **Organiser** › **Retirer de l’accueil** en enlève une, <kbd>Y</kbd> sur une case vide › **Nouveau ›** › **Appli Tandem…** la fait revenir) :
+Les applis de Tandem s’ouvrent depuis la barre système (la Place, Stats, Trophées, Journal, Galerie, Prochains jeux) et depuis <kbd>Start</kbd> › **Outils** (Fichiers, Notes, Test manette, Thèmes, le Guide). Chacune peut aussi se poser sur la grille d’icônes comme n’importe quelle vignette (<kbd>Y</kbd> sur une case vide › **Nouveau ›** › **Appli Tandem…** l’y place, <kbd>Y</kbd> › **Modifier** › **Organiser** › **Retirer de l’accueil** l’enlève) :
 
 | Appli | Boutons |
 | --- | --- |
-| Galerie | <kbd>A</kbd> affiche une capture en plein écran (<kbd>◀</kbd> / <kbd>▶</kbd> pour les faire défiler), <kbd>Y</kbd> la supprime après confirmation |
+| Galerie | <kbd>A</kbd> affiche une capture ou un clip en plein écran (<kbd>◀</kbd> / <kbd>▶</kbd> pour les faire défiler), <kbd>X</kbd> le partage, <kbd>Y</kbd> le supprime après confirmation. <kbd>Select</kbd> (ou <kbd>A</kbd> maintenu sur une capture) lance la sélection multiple : <kbd>A</kbd> en coche une, <kbd>R1</kbd> tout jusqu’ici, <kbd>X</kbd> toutes, <kbd>Y</kbd> les supprime, <kbd>B</kbd> arrête |
 | Journal | <kbd>A</kbd> écrit une note pour une session, <kbd>Y</kbd> une note pour le jeu ; les étiquettes passent de Chronologie à Jeux et Avec notes |
 | Notes | <kbd>A</kbd> ouvre un carnet, une note ou la partie sélectionnée d’une note, <kbd>X</kbd> ajoute, <kbd>Y</kbd> donne les options, <kbd>Select</kbd> cherche ; le dessin a ses propres boutons (voir [Notes](notes.md)) |
 | Prochains jeux | <kbd>A</kbd> lance (ou modifie une note), <kbd>X</kbd> ajoute un jeu ou une note, <kbd>Y</kbd> retire, <kbd>Select</kbd> enlève les jeux déjà joués |

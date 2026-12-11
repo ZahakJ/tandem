@@ -98,18 +98,5 @@
     <string name="data_backup_not_in">不在这份备份里</string>
     <string name="data_backup_has_keys">包含账号密钥。</string>
     <string name="data_backup_no_keys">本机上的账号密钥保持不变。</string>
-    <string name="data_backup_just_now">刚刚</string>
-    <string name="data_backup_minute_ago">1 分钟前</string>
-    <plurals name="data_backup_minutes_ago">
-        <item quantity="other">%1$d 分钟前</item>
-    </plurals>
-    <string name="data_backup_hour_ago">1 小时前</string>
-    <plurals name="data_backup_hours_ago">
-        <item quantity="other">%1$d 小时前</item>
-    </plurals>
-    <string name="data_backup_yesterday">昨天</string>
-    <plurals name="data_backup_days_ago">
-        <item quantity="other">%1$d 天前</item>
-    </plurals>
     <string name="data_sort_system">平台</string>
 </resources>

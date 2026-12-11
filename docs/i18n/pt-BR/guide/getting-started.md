@@ -166,7 +166,7 @@ A tela superior é a sua biblioteca. A aparência do início depende do layout e
 - **Sistemas**, um cartão por sistema com pelo menos um jogo.
 - **Coleções**: primeiro [Esta semana](library.md#this-week), depois Jogando, Na fila, Zerado, Favoritos, Mais jogados, Adicionados recentemente, Nunca jogados e Gêneros. Uma coleção aparece quando tem algo dentro.
 
-![A tela superior: o início do Tandem como grade de ícones de sistemas, com o Nintendo 3DS destacado e um dock com os apps do Tandem embaixo.](../../site/assets/screenshots/home-top.webp "Tela superior: o início, aqui no layout de grade de ícones")
+![A tela superior: o início do Tandem como grade de ícones de sistemas, com o Nintendo 3DS destacado, os botões redondos da barra do sistema no meio do alto e um dock de apps embaixo.](../../site/assets/screenshots/home-top.webp "Tela superior: o início, aqui no layout de grade de ícones")
 ![A tela inferior no mesmo momento: um ícone grande do Nintendo 3DS com o número de jogos e o tempo de jogo.](../../site/assets/screenshots/home-bottom-system.webp "Tela inferior: detalhes do que está destacado")
 
 A tela inferior mostra detalhes do que estiver destacado. O básico:
@@ -182,7 +182,7 @@ A tela inferior mostra detalhes do que estiver destacado. O básico:
 
 A [referência dos botões](controls.md) lista todos.
 
-No alto da maioria das telas fica a **barra superior**: onde você está, um aviso **✦ Buscando…** enquanto uma busca roda, **▶ 2 abertos** enquanto há jogos abertos (o seletor de jogos), o botão de visualização dentro de um sistema (e **★ Estatísticas** e **◐ Rápido**, se você ativar), a bateria e o relógio. Aperte <kbd>▲</kbd> para chegar até ela e <kbd>▼</kbd> para voltar à página. (A grade de ícones não tem barra superior: os ícones ficam com a tela inteira.)
+No alto da maioria das telas fica a **barra superior**: onde você está, um aviso **✦ Buscando…** enquanto uma busca roda, **▶ 2 abertos** enquanto há jogos abertos (o seletor de jogos), o botão de visualização dentro de um sistema (e **★ Estatísticas** e **◐ Rápido**, se você ativar), a bateria e o relógio. Aperte <kbd>▲</kbd> para chegar até ela e <kbd>▼</kbd> para voltar à página. (A grade de ícones não tem barra superior: os ícones ficam com a tela inteira.) Na tela inicial, a **barra do sistema** fica no meio da barra superior, ou da faixa do título na grade de ícones: botões redondos para Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos, com uma prévia do destacado na outra tela (veja [A barra superior](controls.md#the-top-bar)).
 
 ![O menu do Y em Mario Kart 7: Jogar, Favoritar, Status, Adicionar aos Próximos, Notas, Arte, Editar jogo e Opções de exibição.](../../site/assets/screenshots/guide/game-menu.webp "Y em um jogo")
 

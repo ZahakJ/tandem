@@ -46,9 +46,10 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.Game
-import io.github.zahakj.tandem.plural
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.PlatformLibrary
+import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
 import java.io.File
 
@@ -77,7 +78,7 @@ internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            game.title, Modifier.padding(10.dp), style = MaterialTheme.typography.titleSmall,
+            game.title, Modifier.padding(10.dp), style = MaterialTheme.typography.titleSmall.forNames(),
             textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -120,7 +121,7 @@ fun GameCard(
         ) { GameArt(game, fill = fill); badge?.invoke(this) }
         if (showTitle) {
             Text(
-                game.title, Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium,
+                game.title, Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium.forNames(),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = Palette.Muted,
             )
         }
@@ -151,7 +152,7 @@ fun GroupCard(
         FocusCard(faded, glow = color, onFocus = onFocus, entry = true, onClick = onClick) {
             AsyncImage(art, title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Text(
-                subtitle ?: plural(games.size, "game"), Modifier.align(Alignment.BottomEnd).padding(8.dp).darkChip().padding(horizontal = 8.dp, vertical = 2.dp),
+                subtitle ?: Tx.p(R.plurals.library_games, games.size), Modifier.align(Alignment.BottomEnd).padding(8.dp).darkChip().padding(horizontal = 8.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1,
             )
             if (hidden) Badge(HiddenMark, Palette.Muted, Modifier.align(Alignment.TopStart))
@@ -195,11 +196,11 @@ fun GroupCard(
                     verticalArrangement = Arrangement.Bottom,
                 ) {
                     ShrinkText(
-                        title, MaterialTheme.typography.titleMedium.copy(fontSize = titleSize.sp, lineHeight = (titleSize * 1.18f).sp),
+                        title, MaterialTheme.typography.titleMedium.forNames().copy(fontSize = titleSize.sp, lineHeight = (titleSize * 1.18f).sp),
                         Modifier.fillMaxWidth().weight(1f, fill = false), maxLines = 2, color = Color.White,
                     )
                     Text(
-                        subtitle ?: plural(games.size, "game"), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        subtitle ?: Tx.p(R.plurals.library_games, games.size), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = if (w < 150.dp) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
                         color = androidx.compose.ui.graphics.lerp(color, Color.White, 0.6f),
                     )
@@ -352,8 +353,8 @@ fun SystemCard(
             BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(1f)) { SystemIcon(lib.platform, maxHeight) }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(lib.platform.name, style = MaterialTheme.typography.titleMedium, color = if (tiles == "mono") color else ink, maxLines = if (fan) 1 else 2, overflow = TextOverflow.Ellipsis)
-                Text(plural(games.size, "game"), style = MaterialTheme.typography.labelMedium, color = ink.copy(alpha = 0.7f), maxLines = 1)
+                Text(lib.platform.name, style = MaterialTheme.typography.titleMedium.forNames(), color = if (tiles == "mono") color else ink, maxLines = if (fan) 1 else 2, overflow = TextOverflow.Ellipsis)
+                Text(Tx.p(R.plurals.library_games, games.size), style = MaterialTheme.typography.labelMedium, color = ink.copy(alpha = 0.7f), maxLines = 1)
                 if (fan) {
                     CoverFan(covers, spread = if (focused) 1.2f else 0.8f, modifier = Modifier.fillMaxWidth().height(44.dp).padding(top = 4.dp))
                 }

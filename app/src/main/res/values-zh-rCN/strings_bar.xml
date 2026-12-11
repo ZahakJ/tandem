@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bar_new">
+        <item quantity="other">%1$d 个新的</item>
+    </plurals>
+    <string name="bar_stats_today">今天 %1$s</string>
+    <plurals name="bar_stats_streak">
+        <item quantity="other">连续 %1$d 天</item>
+    </plurals>
+    <string name="bar_trophies_count">%1$d / %2$d</string>
+    <plurals name="bar_journal_today">
+        <item quantity="other">今天玩了 %1$d 次</item>
+    </plurals>
+    <string name="bar_settings_update">有新版本</string>
+    <string name="bar_stats_week">你的这一周</string>
+    <string name="bar_stats_week_total">本周合计</string>
+    <string name="bar_trophies_none">还没有奖杯。随便玩一会儿，第一个很快就来。</string>
+    <string name="bar_trophies_latest">最新获得</string>
+    <string name="bar_trophies_next">就差一点</string>
+    <string name="bar_journal_none">还没有游玩记录。玩点什么，就会记在这里。</string>
+    <string name="bar_journal_none_today">今天还没玩，先看看你上次玩的那天。</string>
+    <string name="bar_gallery_none">还没有截图。在游戏里截一张，就会出现在这里。</string>
+    <plurals name="bar_plaza_met_label">
+        <item quantity="other">位偶遇的朋友</item>
+    </plurals>
+    <plurals name="bar_plaza_passes_label">
+        <item quantity="other">次偶遇</item>
+    </plurals>
+</resources>

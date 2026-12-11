@@ -347,6 +347,7 @@ fun selectionTint(): Color = when (val s = Selection.current) {
     is Selected.Group -> s.color
     is Selected.Setting -> s.color
     is Selected.App -> appTint(s.pkg)
+    is Selected.Bar -> SystemBar.item(s.id)?.color ?: Palette.Lavender
     Selected.Home -> Palette.Lavender
 }
 

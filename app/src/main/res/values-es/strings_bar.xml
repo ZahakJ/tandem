@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="bar_new">
+        <item quantity="one">%1$d nuevo</item>
+        <item quantity="other">%1$d nuevos</item>
+    </plurals>
+    <string name="bar_stats_today">%1$s hoy</string>
+    <plurals name="bar_stats_streak">
+        <item quantity="one">Racha de %1$d día</item>
+        <item quantity="other">Racha de %1$d días</item>
+    </plurals>
+    <string name="bar_trophies_count">%1$d de %2$d</string>
+    <plurals name="bar_journal_today">
+        <item quantity="one">%1$d sesión hoy</item>
+        <item quantity="other">%1$d sesiones hoy</item>
+    </plurals>
+    <string name="bar_settings_update">Actualización lista</string>
+    <string name="bar_stats_week">Tu semana</string>
+    <string name="bar_stats_week_total">Esta semana</string>
+    <string name="bar_trophies_none">Aún no tienes trofeos. Juega un poco: el primero llega rápido.</string>
+    <string name="bar_trophies_latest">Los últimos</string>
+    <string name="bar_trophies_next">Ya casi</string>
+    <string name="bar_journal_none">Aún no hay sesiones. Juega algo y aparecerá aquí.</string>
+    <string name="bar_journal_none_today">Hoy aún no has jugado. Aquí está tu último día.</string>
+    <string name="bar_gallery_none">Aún no hay capturas. Toma una en un juego y aparecerá aquí.</string>
+    <plurals name="bar_plaza_met_label">
+        <item quantity="one">persona con que te cruzaste</item>
+        <item quantity="other">personas con que te cruzaste</item>
+    </plurals>
+    <plurals name="bar_plaza_passes_label">
+        <item quantity="one">cruce</item>
+        <item quantity="other">cruces</item>
+    </plurals>
+</resources>

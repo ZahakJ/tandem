@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -158,13 +159,13 @@ fun PlazaScreen() {
                 shown.isNotEmpty() -> VisitorStrip(shown, target) { menuFor = it }
                 data.visitors.none { !it.hidden } -> {
                     val off = TandemPass.status == TandemPass.Status.Off
-                    EmptyNote(
+                    PlazaNote(
                         Tx.s(if (off) R.string.plaza_empty_off else R.string.plaza_empty_none),
                         Tx.s(if (off) R.string.plaza_empty_off_action else R.string.plaza_empty_none_action),
                         Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = if (off) 2 else 0,
                     ) { if (off) PassSwitch.turnOn(ctx) else MeEditor.open() }
                 }
-                else -> EmptyNote(
+                else -> PlazaNote(
                     Tx.s(R.string.plaza_empty_new), Tx.s(R.string.plaza_empty_new_action),
                     Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = 0,
                 ) { onlyNew = false; Nav.focusTick++ }
@@ -596,5 +597,25 @@ fun PlazaArrivals() {
         Sounds.goodNews()
         val name = TandemPass.lastArrival?.let { displayName(it) } ?: return@LaunchedEffect
         Toasts.show(Tx.s(R.string.plaza_arrival, name), Toasts.DEFAULT_MS + 1500, Toasts.Action(Tx.s(R.string.plaza_arrival_open)) { PlazaUi.open() })
+    }
+}
+
+/**
+ * The Plaza's empty note, under the square: Pip beside the line and its button, so it fits the strip the visitors
+ * use (136 dp). [EmptyNote]'s Pip above the words overflowed it, and only Pip showed.
+ */
+@Composable
+private fun PlazaNote(line: String, action: String, focus: Modifier, modifier: Modifier, mood: Int, onAction: () -> Unit) {
+    Box(modifier.padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        LegibleSurface(Modifier.widthIn(max = 560.dp), RoundedCornerShape(24.dp), padding = 14.dp) { l ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Pip(52.dp, mood = mood)
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(line, style = MaterialTheme.typography.titleMedium, color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    PillButton(action, Palette.Mint, focus, onClick = onAction)
+                }
+            }
+        }
     }
 }
