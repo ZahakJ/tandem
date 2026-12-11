@@ -44,8 +44,16 @@ jobs:
 
       - uses: android-actions/setup-android@v4
         with:
-          # The NDK builds the controller passthrough helper (app/src/padlink).
-          packages: "platforms;android-34 build-tools;34.0.0 ndk;27.2.12479018"
+          packages: "platforms;android-34 build-tools;34.0.0"
+
+      # The build takes the newest NDK in the SDK (app/build.gradle.kts, newestInSdk), and the runner
+      # ships newer ones that change with its image. Removing them leaves exactly this one, which
+      # builds the controller passthrough helper (app/src/padlink), as in the release workflow.
+      - name: Install one NDK
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          sudo rm -rf "$sdk/ndk"
+          sdkmanager "ndk;29.0.14206865" > /dev/null
 
       # Caches the Gradle distribution, dependencies and build cache. Only
       # builds on main write to the cache, so pull requests can't poison it.

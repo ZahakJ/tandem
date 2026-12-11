@@ -6,7 +6,7 @@ Linux・macOS・WindowsでTandemのAPKをビルドし（Android StudioでもGrad
 
 - **JDK 17または21。** Android Studioには使えるものが付属しています。コマンドラインなら、JDK 17か21であればどれでもかまいません（Temurinなど）。
 - **Android SDK**：プラットフォーム34（`platforms;android-34`）とbuild-tools 34.0.0（`build-tools;34.0.0`）。
-- **Android NDK**（任意。最近のものならどれでも。CIでは27.2.12479018を使用）：コントローラーパススルーのヘルパー用です。なくても、その機能を除いてTandemをビルドできます。
+- **Android NDK**（任意。最近のものならどれでも。CIでは29.0.14206865を使用）：コントローラーパススルーのヘルパー用です。なくても、その機能を除いてTandemをビルドできます。
 - Git。
 
 Gradleはリポジトリに入っています（`./gradlew`、Windowsでは`gradlew.bat`）。最初のビルドで、Gradle 8.9と必要なものをすべてダウンロードします。
@@ -46,7 +46,7 @@ sdk.dir=/home/you/Android/Sdk
 SDKのパッケージをインストールします（コントローラーパススルーが要らなければNDKは省けます）。
 
 ```sh
-sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;29.0.14206865"
 ```
 
 そしてビルドします。
@@ -118,7 +118,7 @@ adb logcat -s Tandem
    discord.appId=123456789012345678
    ```
 
-4. Android NDKとCMake 3.22.1をインストールし（**SDK Manager › SDK Tools**、または`sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"`）、いつもどおりビルドします。NDKがなければ、ビルドはDiscordを入れず、そう伝えます。
+4. Android NDKとCMake 3.22.1をインストールし（**SDK Manager › SDK Tools**、または`sdkmanager "ndk;29.0.14206865" "cmake;3.22.1"`）、いつもどおりビルドします。NDKがなければ、ビルドはDiscordを入れず、そう伝えます。
 
 <details>
 <summary>Discord SDKがあるとビルドに加わるもの</summary>

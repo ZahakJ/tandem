@@ -6,7 +6,7 @@ Compila el APK de Tandem en Linux, macOS o Windows, con Android Studio o con el 
 
 - **JDK 17 o 21.** Android Studio trae uno que funciona; en la línea de comandos, cualquier JDK 17 o 21 (Temurin, por ejemplo).
 - **Android SDK** con la plataforma 34 (`platforms;android-34`) y build-tools 34.0.0 (`build-tools;34.0.0`).
-- **Android NDK** (opcional, cualquiera reciente; la CI usa 27.2.12479018) para el ayudante del passthrough del mando. Sin él, Tandem se compila sin esa función.
+- **Android NDK** (opcional, cualquiera reciente; la CI usa 29.0.14206865) para el ayudante del passthrough del mando. Sin él, Tandem se compila sin esa función.
 - Git.
 
 Gradle viene con el repositorio (`./gradlew`, o `gradlew.bat` en Windows); la primera compilación descarga Gradle 8.9 y todo lo demás que necesita.
@@ -46,7 +46,7 @@ sdk.dir=/home/you/Android/Sdk
 Instala los paquetes del SDK (sáltate el NDK si no necesitas el passthrough del mando):
 
 ```sh
-sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;29.0.14206865"
 ```
 
 y compila:
@@ -118,7 +118,7 @@ El estado de Discord opcional ([Privacidad](privacy.md#discord-status)) usa el S
    discord.appId=123456789012345678
    ```
 
-4. Instala el Android NDK y CMake 3.22.1 (**SDK Manager › SDK Tools**, o `sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"`) y compila como siempre. Sin NDK, la compilación deja fuera a Discord y lo avisa.
+4. Instala el Android NDK y CMake 3.22.1 (**SDK Manager › SDK Tools**, o `sdkmanager "ndk;29.0.14206865" "cmake;3.22.1"`) y compila como siempre. Sin NDK, la compilación deja fuera a Discord y lo avisa.
 
 <details>
 <summary>Qué agrega la compilación con el SDK de Discord</summary>

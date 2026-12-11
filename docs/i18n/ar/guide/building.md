@@ -6,7 +6,7 @@
 
 - **JDK 17 أو 21.** يأتي Android Studio ومعه واحد يعمل؛ ومن سطر الأوامر، أي JDK 17 أو 21 (Temurin مثلًا).
 - **Android SDK** مع المنصّة 34 (`platforms;android-34`) وأدوات البناء 34.0.0 (`build-tools;34.0.0`).
-- **Android NDK** (اختياري، أي إصدار حديث؛ وCI يستخدم 27.2.12479018) لأداة تمرير ذراع التحكّم المساعدة. ودونه يُبنى Tandem بلا تلك الميزة.
+- **Android NDK** (اختياري، أي إصدار حديث؛ وCI يستخدم 29.0.14206865) لأداة تمرير ذراع التحكّم المساعدة. ودونه يُبنى Tandem بلا تلك الميزة.
 - Git.
 
 يأتي Gradle مع المستودع (`./gradlew`، أو `gradlew.bat` على Windows)؛ وأول بناء ينزّل Gradle 8.9 وكل ما يحتاجه غير ذلك.
@@ -46,7 +46,7 @@ sdk.dir=/home/you/Android/Sdk
 ثبّت حزم الـSDK (وتخطَّ الـNDK إن لم تكن تحتاج تمرير ذراع التحكّم):
 
 ```sh
-sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;27.2.12479018"
+sdkmanager "platforms;android-34" "build-tools;34.0.0" "ndk;29.0.14206865"
 ```
 
 ثم ابنِ:
@@ -118,7 +118,7 @@ adb logcat -s Tandem
    discord.appId=123456789012345678
    ```
 
-4. ثبّت Android NDK وCMake 3.22.1 (**SDK Manager › SDK Tools**، أو `sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"`)، وابنِ كالمعتاد. ودون NDK يستبعد البناء Discord ويخبرك بذلك.
+4. ثبّت Android NDK وCMake 3.22.1 (**SDK Manager › SDK Tools**، أو `sdkmanager "ndk;29.0.14206865" "cmake;3.22.1"`)، وابنِ كالمعتاد. ودون NDK يستبعد البناء Discord ويخبرك بذلك.
 
 <details>
 <summary>ما يضيفه البناء مع Discord SDK</summary>
