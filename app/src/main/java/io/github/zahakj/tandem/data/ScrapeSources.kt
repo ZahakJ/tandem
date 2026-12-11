@@ -420,6 +420,16 @@ fun ScrapeSystems.screenScraper(g: Game): Int? = screenScraper(g.systemIds)
 fun ScrapeSystems.launchBox(g: Game): String? = launchBox(g.systemIds)
 fun ScrapeSystems.igdb(g: Game): Int? = igdb(g.systemIds)
 
+/**
+ * [g]'s product code: from its shortcut ("[ps4_title_id] CUSA04943"; only tiny files are read, never a ROM) or a file
+ * name that is the code itself. Null for games without one.
+ */
+fun ScrapeSystems.serial(g: Game): String? {
+    val f = g.file
+    val line = if (f.isFile && f.length() in 1..1024) io.github.zahakj.tandem.GameFiles.firstLine(f) else null
+    return serial(line) ?: serial(g.stem)
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // Sources
 // ---------------------------------------------------------------------------------------------------------------
@@ -566,14 +576,17 @@ class ScreenScraper(private val s: ScrapeSettings) {
     }
 
     /** Looks a game up by hash and file name, then by title. Null when ScreenScraper doesn't know it. */
-    fun lookup(game: Game, hash: Hashes.Result?, langPref: String, region: Region, title: String = game.title): SsGame? {
+    fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, title: String = game.title): SsGame? {
         val system = ScrapeSystems.screenScraper(game) ?: return null
+        // A shortcut holding a title id (a PS4 game's "[ps4_title_id] CUSA04943") is matched by that id too.
+        val serial = ScrapeSystems.serial(game)
         val q = buildString {
             append("$base/jeuInfos.php?").append(auth()).append("&romtype=rom")
             append("&systemeid=$system")
             append("&romnom=").append(Net.enc(game.file.name))
             append("&romtaille=").append(game.file.length())
             if (hash != null) append("&crc=${hash.crc}&md5=${hash.md5}")
+            if (serial != null) append("&serialnum=").append(Net.enc(serial))
         }
         val jeu = try {
             call(q).optJSONObject("response")?.optJSONObject("jeu")
@@ -582,12 +595,12 @@ class ScreenScraper(private val s: ScrapeSettings) {
         }
         // A name match can come back on another system (a new Star Fox found the 1993 SNES game): not this game.
         val found = jeu?.takeIf { onSystem(it, system) } ?: search(title, system) ?: return null
-        return parse(found, langPref, region)
+        return parse(found, langs, region)
     }
 
     /** A title search on one system (used by the setup screen's Test button). */
-    fun findByTitle(title: String, system: Int, langPref: String, region: Region): SsGame? =
-        search(title, system)?.let { parse(it, langPref, region) }
+    fun findByTitle(title: String, system: Int, langs: List<String>, region: Region): SsGame? =
+        search(title, system)?.let { parse(it, langs, region) }
 
     private fun search(title: String, system: Int): JSONObject? {
         val q = "$base/jeuRecherche.php?${auth()}&recherche=${Net.enc(title)}" + "&systemeid=$system"
@@ -635,7 +648,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
         throw IOException("ScreenScraper is busy")
     }
 
-    private fun parse(j: JSONObject, lang: String, region: Region): SsGame {
+    private fun parse(j: JSONObject, langs: List<String>, region: Region): SsGame {
         val regions = listOf(region.code, "wor", "us", "eu", "ss", "jp")
         fun byRegion(arr: JSONArray?): String? {
             val items = arr.objects()
@@ -643,20 +656,18 @@ class ScreenScraper(private val s: ScrapeSettings) {
                 ?: items.firstOrNull()?.optString("text")
         }
         fun byLang(arr: JSONArray?): String? {
-            val items = arr.objects()
-            return listOf(lang, "en").firstNotNullOfOrNull { l -> items.firstOrNull { it.optString("langue") == l }?.optString("text") }
-                ?: items.firstOrNull()?.optString("text")
+            return ScrapeLanguages.pick(arr.objects(), langs, { it.optString("langue") }, { it.optString("text") })
         }
         val genres = j.optJSONArray("genres").objects().let { all ->
             all.filter { it.optString("principale") == "1" }.ifEmpty { all }
-        }.mapNotNull { byLang(it.optJSONArray("noms"))?.trim()?.takeIf(String::isNotEmpty) }.distinct().take(3)
+        }.mapNotNull { byLang(it.optJSONArray("noms")) }.distinct().take(3)
         val media = j.optJSONArray("medias").objects().mapNotNull { m ->
             val url = m.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
             SsMedia(m.optString("type"), m.optString("region"), url, m.optString("format"), m.optString("size").toLongOrNull() ?: 0L)
         }
         return SsGame(
             name = byRegion(j.optJSONArray("noms"))?.trim()?.takeIf(String::isNotEmpty),
-            description = byLang(j.optJSONArray("synopsis"))?.trim()?.takeIf(String::isNotEmpty),
+            description = byLang(j.optJSONArray("synopsis")),
             genres = genres,
             developer = j.optJSONObject("developpeur")?.optString("text")?.trim()?.takeIf(String::isNotEmpty),
             publisher = j.optJSONObject("editeur")?.optString("text")?.trim()?.takeIf(String::isNotEmpty),

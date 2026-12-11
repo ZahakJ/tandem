@@ -805,7 +805,7 @@ private fun PreviewPane(preview: GridItem, modifier: Modifier) {
             HeroPicture(preview, hero, Modifier.fillMaxSize())
             TitleArt(preview, 0.5f)
         }
-        Text(Tx.s(R.string.grid_design_other_screen), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
+        Text(ScreenArtUi.screenName(ScreenArtUi.detailsScreen()), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
     }
 }
 

@@ -66,8 +66,9 @@ internal object MonitorDemo {
 fun rememberMonitor(target: String?, on: Boolean): Snapshot {
     MonitorDemo.snap?.let { return it }
     val ctx = LocalContext.current
-    var snap by remember { mutableStateOf(Snapshot()) }
-    val sampler = remember { Sampler(ctx) { snap = it } }
+    // From the last sample of the same app, if there is a recent one: the page opens as it was, never on "no game".
+    var snap by remember { mutableStateOf(Sampler.recentFor(target) ?: Snapshot(pkg = target)) }
+    val sampler = remember { Sampler(ctx) { snap = it; Sampler.keep(it) } }
     DisposableEffect(on, target) {
         sampler.target = target
         if (on) sampler.start() else sampler.stop()
@@ -243,32 +244,52 @@ private fun Glance(glyph: Glyph, color: Color, title: String, big: String, full:
     }
 }
 
-/** The companion's Monitor face (GameCompanion.MONITOR): the monitor drawn in the companion, timing [pkg]. */
+/**
+ * The companion's Monitor view (GameCompanion.MONITOR): Tandem Monitor's panel, its numbers, chips, Controls and bar,
+ * drawn in the companion and timing [pkg]. Its Companion button and B go back to the companion (CompanionActivity.monitorBack).
+ */
 @Composable
-internal fun CompanionMonitorFace(pkg: String?, activity: io.github.zahakj.tandem.CompanionActivity, resumed: Boolean) {
-    val snap = rememberMonitor(pkg, resumed)
-    MonitorPanel(snap, MonitorLink.settings, Modifier.fillMaxSize(), onClose = { activity.setMode(io.github.zahakj.tandem.GameCompanion.ART) })
+internal fun CompanionMonitorFace(info: io.github.zahakj.tandem.CompanionInfo, activity: io.github.zahakj.tandem.CompanionActivity, resumed: Boolean) {
+    val snap = rememberMonitor(info.pkg, resumed)
+    val hold = remember { io.github.zahakj.tandem.monitor.ReadoutHold() }
+    val readout = remember(snap) { hold.next(snap) }
+    val playing = remember(info.key) { io.github.zahakj.tandem.monitor.NowPlaying(info.title, info.box, info.pkg, info.start, info.earlier) }
+    MonitorTheme { MonitorHub(activity.hub, snap, MonitorLink.settings, lastPress = null, modifier = Modifier.padding(top = 50.dp), playing = playing, readout = readout, ground = false) }
 }
 
 /**
- * The frame rate for the companion's tag (Settings › Tandem Monitor › Frame rate while playing), timing [pkg] at the
- * small readout's pace while [on]; null while off or before a first reading.
+ * The frame rate for the companion's tag (Settings › Tandem Monitor › Frame rate while playing) while [fps], and Pip's
+ * held face (MoodHold, the Monitor's own) while [mood]: one small sampler timing [pkg] at the mini readout's pace (a
+ * SurfaceFlinger read every two seconds, nothing per frame), running while either is wanted. Nulls while off, before a
+ * first reading, and for Pip without a way to time frames (no Shizuku: it would only ever look sleepy).
  */
 @Composable
-internal fun rememberFpsReadout(pkg: String?, on: Boolean): io.github.zahakj.tandem.monitor.Readout? {
-    MonitorDemo.snap?.let { s -> return remember(s) { io.github.zahakj.tandem.monitor.ReadoutHold().next(s) } }
+internal fun rememberCompanionReadings(pkg: String?, fps: Boolean, mood: Boolean = false): CompanionReadings {
+    MonitorDemo.snap?.let { s -> return remember(s, fps, mood) { CompanionReadings(io.github.zahakj.tandem.monitor.ReadoutHold().next(s).takeIf { fps }, s.face.takeIf { mood }) } }
     val ctx = LocalContext.current
     var readout by remember { mutableStateOf<io.github.zahakj.tandem.monitor.Readout?>(null) }
+    var face by remember { mutableStateOf<io.github.zahakj.tandem.monitor.PipFace?>(null) }
     val hold = remember { io.github.zahakj.tandem.monitor.ReadoutHold() }
-    val sampler = remember { Sampler(ctx) { readout = hold.next(it) }.apply { mini = true } }
+    val sampler = remember { Sampler(ctx) { s -> readout = hold.next(s); face = s.face.takeIf { s.access }; Sampler.keep(s) }.apply { mini = true } }
+    val on = fps || mood
     DisposableEffect(on, pkg) {
         sampler.target = pkg
-        if (on) sampler.start() else { sampler.stop(); hold.reset(); readout = null }
+        if (on) sampler.start() else { sampler.stop(); hold.reset(); readout = null; face = null }
         onDispose { sampler.stop() }
     }
     DisposableEffect(Unit) { onDispose { sampler.shutdown() } }
-    return if (on) readout else null
+    return CompanionReadings(readout.takeIf { fps }, face.takeIf { mood }, readout)
 }
+
+/**
+ * What the companion's sampler read: the frame rate for its tag, Pip's held face, and the frame rate for the Monitor
+ * tile ([tile]: whenever the sampler runs, the tag setting aside).
+ */
+internal data class CompanionReadings(
+    val readout: io.github.zahakj.tandem.monitor.Readout?,
+    val face: io.github.zahakj.tandem.monitor.PipFace?,
+    val tile: io.github.zahakj.tandem.monitor.Readout? = null,
+)
 
 /**
  * The frame rate as a small tag in the companion's own chrome ("15 fps"), never a window over it: mint on pace, peach

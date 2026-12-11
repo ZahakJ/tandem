@@ -322,8 +322,6 @@
 
     <!-- Notes on the bottom screen while a game runs (CompanionNotes.kt). The header: "Notes · Celeste". -->
     <string name="apps_cnotes_title">Notes · %1$s</string>
-    <!-- The back chip, "‹ Game": back to the game's page. -->
-    <string name="apps_cnotes_back_game">Game</string>
     <!-- %1$s is the notebook's folder name. The invisible characters only keep the path from breaking; keep them. -->
     <string name="apps_cnotes_empty">No notes for this game yet. Start one below; they\'re kept in ROMs/⁠notes/⁠%1$s.</string>
     <!-- The buttons along the bottom, each adding something: "+ Note", "+ Screenshot". -->
@@ -396,8 +394,7 @@
     <string name="apps_manual_go_to_ask">Go to page (1 to %1$d)</string>
     <string name="apps_manual_go_to_bad">Type a page number from 1 to %1$d</string>
     <string name="apps_manual_empty_page">Nothing on this page.</string>
-    <!-- The manual on the bottom screen while a game runs. The back chip, "‹ Game". -->
-    <string name="apps_manual_back_game">‹ Game</string>
+    <!-- The manual on the bottom screen while a game runs. -->
     <string name="apps_manual_title">Manual</string>
     <!-- The zoom chip on a text manual. -->
     <string name="apps_manual_smaller">Smaller</string>

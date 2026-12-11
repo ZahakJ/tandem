@@ -84,13 +84,19 @@ fun monitorSettings(): SettingSection {
                     id == ShortcutSource.Key.id && s.shortcutKey == null -> MonitorKeyPick.open { code -> set { it.copy(shortcut = id, shortcutKey = code) } }
                     else -> set { it.copy(shortcut = id) }
                 }
-            }.copy(keywords = "shortcut open monitor button key gesture double press hold middle retroid overlay hotkey"),
+            }.copy(keywords = "shortcut open monitor companion panel button key gesture double press hold middle retroid overlay hotkey"),
         )
         if (sc.source == ShortcutSource.Key) {
             val name = sc.key?.let(::keyLabel) ?: Tx.s(R.string.monitor_key_none)
-            // Without Tandem's accessibility service the button does nothing in games: the row says so and opens it.
+            // Without Tandem's accessibility service the button does nothing in games, and without the permission to draw
+            // over apps it can open nothing over one: the row says which and opens Android's screen for it.
             add(
-                if (access) SettingRow(
+                if (access && !android.provider.Settings.canDrawOverlays(ctx)) SettingRow(
+                    Tx.s(R.string.monitor_key), Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key,
+                    Tx.s(R.string.monitor_overlay_help), opens = true,
+                    keywords = "pick choose button key shortcut monitor companion panel draw over apps overlay display over other apps permission", en = "Monitor button",
+                ) { openOverlaySettings(ctx) }
+                else if (access) SettingRow(
                     Tx.s(R.string.monitor_key), name, Palette.Sky, Glyph.Buttons,
                     Tx.s(R.string.monitor_key_help), action = Tx.s(R.string.monitor_key_pick),
                     keywords = "pick choose button key shortcut monitor capture accessibility", en = "Monitor button",
@@ -106,6 +112,17 @@ fun monitorSettings(): SettingSection {
                     Tx.s(R.string.monitor_gesture), Glyph.HoldButton, Palette.Sky, Tx.s(R.string.monitor_gesture_help),
                     Gesture.entries.map { it.id to gestureLabel(it) }, sc.gesture.id, en = "Monitor gesture",
                 ) { id -> set { it.copy(shortcutGesture = id) } }.copy(keywords = "press double tap hold long press gesture monitor button"),
+            )
+        }
+        // What it opens during a game with a companion: the companion (the Monitor one step inside it) or the Monitor.
+        if (sc.source != ShortcutSource.Off) {
+            add(
+                choice(
+                    Tx.s(if (sc.source == ShortcutSource.Device) R.string.monitor_opens_middle else R.string.monitor_opens_key), Glyph.Pip, Palette.Sky,
+                    Tx.s(R.string.monitor_opens_help),
+                    listOf(MonitorSettings.OPENS_COMPANION to Tx.s(R.string.screens_tab_companion), MonitorSettings.OPENS_MONITOR to Tx.s(R.string.screens_panel_monitor)),
+                    if (s.opensMonitor) MonitorSettings.OPENS_MONITOR else MonitorSettings.OPENS_COMPANION, en = "Middle button opens",
+                ) { id -> set { it.copy(opens = id) } }.copy(keywords = "middle button opens companion monitor first default home"),
             )
         }
         if (sc.source == ShortcutSource.Device) {
@@ -129,6 +146,12 @@ fun monitorSettings(): SettingSection {
         toggle(Tx.s(R.string.monitor_show_debug), Glyph.Bug, Palette.Sky, Tx.s(R.string.monitor_show_debug_help), s.debug, en = "Monitor's own cost") { v -> set { it.copy(debug = v) } }
             .copy(keywords = "debug cost cpu self check middle button broadcast"),
     ))
+}
+
+/** Android's "Display over other apps" screen for Tandem, else Android's app settings. */
+private fun openOverlaySettings(ctx: Context) {
+    val tries = listOf(io.github.zahakj.tandem.monitor.MonitorLink.overlaySettings(ctx), Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    for (i in tries) if (runCatching { ctx.startActivity(i) }.isSuccess) break
 }
 
 /** Android's Accessibility settings, where Tandem's key service is switched on. */

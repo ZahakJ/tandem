@@ -2,7 +2,8 @@
 
 Every page of the guide, in reading order. If you're new, start with **[Getting started](getting-started.md)**: install,
 your games, the first launch and artwork. The same pages are on the website at
-[zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/).
+[zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/). On the handheld
+they are in Tandem's [Handbook](handbook.md).
 
 ## Start
 
@@ -11,6 +12,7 @@ your games, the first launch and artwork. The same pages are on the website at
 | [Getting started](getting-started.md) | Install, lay out your games, first launch and the welcome, artwork with no account, updates |
 | [Every setting](settings.md) | Every row in Settings, page by page, with its default and what it does; quick settings |
 | [FAQ and troubleshooting](faq.md) | Common questions, setting up art later, and what to check when something doesn't work |
+| [The Handbook](handbook.md) | This guide inside Tandem: reading with the pad, search, the bottom screen, Learn more from Settings |
 
 ## Playing
 

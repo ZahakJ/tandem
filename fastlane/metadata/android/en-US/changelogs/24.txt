@@ -1,0 +1,5 @@
+Tandem 0.14.1
+- Handhelds without the Thor's middle button: tap the Game or Companion tab, or pick a Monitor button.
+- Read the story: R3, a tap, or a button you choose.
+- One screen: the art page shows one screen, and two-screen parts stay out of the way.
+- PlayStation 4 ships with Bachata S4; other apps can add their own file types through a platform file.

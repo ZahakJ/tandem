@@ -105,6 +105,10 @@
     <string name="play_peanuts_cant">Peanuts Nativeはこのコピーをビルドできません：%1$s</string>
     <string name="play_peanuts_see_app">アプリを確認してください</string>
     <string name="play_save_failed">セーブデータを引き継げませんでした：%1$s。どちらのセーブもそのままです</string>
+    <string name="play_save_why_root">rootが使えません</string>
+    <string name="play_save_why_read">セーブデータを読めません</string>
+    <string name="play_save_why_copy">コピーに失敗</string>
+    <string name="play_save_why_user">Eden Duoにユーザーがまだいません</string>
     <string name="play_save_from_eden">Eden Duoのセーブから続けました</string>
     <string name="play_save_from_native">ネイティブ版のセーブから続けました</string>
     <string name="play_cant_see_running">Shizukuがないと、起動中のゲームを確認できません</string>
@@ -114,4 +118,16 @@
     <string name="play_shortcut_no_tag">%1$sに[%2$s]の行がありません</string>
     <string name="play_hidden_tucked">非表示のゲームをこっそりしまいました</string>
     <string name="play_private_offline">プライベートモードがオンなので、Tandemはオフラインのままです</string>
+    <string name="play_capture_shot_title">スクショを保存しました</string>
+    <string name="play_capture_shot_line">コピー済み：どこにでも貼り付けられます</string>
+    <string name="play_capture_clip_title">クリップを保存しました</string>
+    <string name="play_capture_clip_line">ギャラリーにあります</string>
+    <string name="play_capture_clip_line_silent">ギャラリーにあります（音声なし）</string>
+    <string name="play_capture_failed">キャプチャできませんでした</string>
+    <string name="play_capture_notice_setting">キャプチャのお知らせ</string>
+    <string name="play_capture_notice_setting_help">スクショやクリップを保存したとき、下画面に小さなカードでサムネイルつきでお知らせします。ゲームの上には出しません。オフにすると静かに保存。失敗したときは理由を伝えます。</string>
+    <string name="play_capture_clip_starting">準備中…</string>
+    <string name="play_capture_clip_recording">クリップを録画中</string>
+    <string name="play_capture_clip_starting_line">%1$d秒・もう一度「クリップ」で停止</string>
+    <string name="play_capture_saved_short">保存済み</string>
 </resources>

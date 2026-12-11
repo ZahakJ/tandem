@@ -51,3 +51,6 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 -dontwarn javax.annotation.**
+
+# Run by the shell as its own program (app_process, ShellTool.kt): its entry point by name.
+-keep class io.github.zahakj.tandem.ShellTool { public static void main(java.lang.String[]); }

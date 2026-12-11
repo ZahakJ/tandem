@@ -143,7 +143,7 @@
     <string name="look_wall_dim">图片调暗</string>
     <string name="look_wall_dim_help">调暗图片和视频壁纸，让上面的文字更清楚。</string>
 
-    <string name="look_games_view">文件夹打开方式</string>
+    <string name="look_games_view">文件夹显示方式</string>
     <string name="look_games_view_help">在这个主页布局里打开平台或合集的样子：卡片网格、带资料的列表、封面轮播、书架上的书脊，或卡带盒里的卡带。每个布局各记各的。</string>
     <string name="look_games_grid_size">网格大小</string>
     <string name="look_games_grid_size_help">平台里游戏卡片的大小，或固定列数。</string>

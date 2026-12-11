@@ -74,7 +74,7 @@ The layout gallery at the top of **Settings › Home & layout** picks how your h
 | **Spotlight** | One game's art across the whole screen, with a rail of covers ([more](#spotlight)) |
 | **Stage** | A page for each group, a row of covers on each, the highlighted game's art behind; <kbd>L1</kbd> / <kbd>R1</kbd> slide the pages ([more](#stage)) |
 
-**Inside a system or collection**, games show as a grid, a list, a carousel, spines on a bookshelf (**Shelf**) or cartridges in a case (**Case**). Each home layout opens them its own way (Shelves on a shelf, Carousel in a carousel, Library in a list, Console as the system's [world](#console), the others as a grid) and remembers what you pick for it with **Folders open as**, or step through them with the view button at the top of the system (next to Stats, or next to Sort when folders open as popups). You also choose the grid size, the card shape (rounded, square, circle, tall box art or wide) and whether titles show.
+**Inside a system or collection**, games show as a grid, a list, a carousel, spines on a bookshelf (**Shelf**) or cartridges in a case (**Case**). Each home layout opens them its own way (Shelves on a shelf, Carousel in a carousel, Library in a list, Console as the system's [world](#console), the others as a grid) and remembers what you pick for it with **Folders open as**, or step through them with the view chip in the top bar (**▦ Grid**; beside **Sort** in the header when folders open as popups). You also choose the grid size, the card shape (rounded, square, circle, tall box art or wide) and whether titles show.
 
 ### The icon grid
 
@@ -88,7 +88,7 @@ The icon grid is the home most like a console menu: big tiles you arrange yourse
 - **Folders** of your own: <kbd>Y</kbd> on a tile › **Edit** › **Organize** › **Move to folder…**. Folders open as a popup or a full page, and you can [design each one](#folder-design). <kbd>Y</kbd> lifts a tile where it sits with **Open** and **Edit** beside it; holding <kbd>Y</kbd> picks it up to move it (see [the lift](controls.md#y-on-the-icon-grid-the-lift)).
 - **Empty spots** sit after the last icon and wherever one was taken away. <kbd>A</kbd> or <kbd>Y</kbd> on one opens a small card with Pip (New ›, Sort ›, Search, Edit grid ›, Settings) to make a folder or add something right there, and moved icons can be dropped into them. <kbd>Start</kbd> › **Sort** › **Home: close the gaps** (or <kbd>Y</kbd> on an empty spot › **Sort ›** › **Tidy up**) closes them. See [Controls](controls.md#empty-spots).
 - **The other screen** shows a spotlight of the highlighted tile, or the classic details. A highlighted game gets a title card, like the 3DS menu's banners.
-- <kbd>X</kbd> **swaps the screens** here and on Orbit (on Stage it finds a game on the page). To make <kbd>X</kbd> always search, or always swap, use **Settings › Controls**.
+- <kbd>X</kbd> **swaps the screens** here and on Orbit (Spotlight, Carousel, Stage and Library use it for their own thing, below; the other homes search). To make <kbd>X</kbd> always search, or always swap, use **Settings › Controls**.
 
 <details>
 <summary>What's on a game's title card</summary>
@@ -149,6 +149,7 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 | <kbd>A</kbd> | Play the game (or Resume it), open the app |
 | <kbd>Y</kbd> | The game menu, or the app's options |
 | <kbd>X</kbd> | The whole story, scrolling; <kbd>X</kbd> again (or <kbd>B</kbd>) closes it |
+| <kbd>R3</kbd> | The whole story in a reader of its own (see [Long stories](controls.md#long-stories)) |
 | <kbd>▶</kbd> (<kbd>◀</kbd> with the rail on the right) | Only the art: the rail and the panel fade away; any button brings them back |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | The group before or after, from its top |
 | <kbd>B</kbd> | Back to the top of the rail; from the top, back to Recently played |
@@ -174,7 +175,7 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 
 - **The pages:** Continue (the game running now and the last ones you played) first, then each system with games, each collection, and the apps. <kbd>L1</kbd> / <kbd>R1</kbd> slide the whole page out the way you pressed and the next one in, landing on the game you last had there (else the one you played last, else the first).
 - **The row** of covers runs along the bottom: the highlighted one is bigger and ringed in the highlight's colour, a running game carries a mint dot, and once you're a third of the way along the row scrolls so the highlight stays put. A system's or collection's row ends with **See all**, which opens it.
-- **The game** takes over the backdrop (its key art, slowly moving if **Moving art** is on, reaching up under the top bar), with its logo, a line of facts, its story and its play time above the row. When the room is short (large covers) the story gives way first, then the logo shrinks; the play time always shows.
+- **The game** takes over the backdrop (its key art, slowly moving if **Moving art** is on, reaching up under the top bar), with its logo, a line of facts, its story and its play time above the row. When the room is short (large covers) the story gives way first, then the logo shrinks; the play time always shows. A story longer than its lines scrolls by itself once you rest on the game, and <kbd>R3</kbd> or a tap on it reads it all (see [Long stories](controls.md#long-stories)).
 - **The strip** of short names along the top shows where you are among the pages; the group's name and size sit bottom left, what <kbd>A</kbd> and <kbd>Y</kbd> do bottom right.
 - **The bottom screen** shows the game as on every layout; on a page turn it shows the group's own card for a moment first.
 
@@ -202,7 +203,7 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 Carousel is the cinema: one game at a time. Its key art fills the screen, its box stands in the middle of a turning reel of boxes, and its logo and facts sit under it.
 
 - **Reels, not folders.** The reel is always games. <kbd>L1</kbd> / <kbd>R1</kbd> spin it to the next reel, named on the strip above: **Recent** (the games you played last), **All games**, each system, then each collection. A new reel starts on its first game. Tap a name on the strip to go there.
-- **The back of the box.** <kbd>X</kbd> turns the box round: its story, year, maker, genres and players, two screenshots and what you've played of it. <kbd>X</kbd> or <kbd>B</kbd> turns it back; moving to another game does too.
+- **The back of the box.** <kbd>X</kbd> turns the box round: its story, year, maker, genres and players, two screenshots and what you've played of it. <kbd>X</kbd> or <kbd>B</kbd> turns it back; moving to another game does too. A long story scrolls by itself on the back, and <kbd>R3</kbd> or a tap on it reads it all.
 - <kbd>A</kbd> plays, <kbd>Y</kbd> opens the game's options, <kbd>▼</kbd> reaches the dock.
 
 ![Carousel on the Recent reel: Donkey Kong Bananza's box in the middle, the next boxes turning away, its art behind, the reels Recent, All games and the systems above, its logo and facts below.](../../site/assets/screenshots/guide/carousel.webp "Carousel")
@@ -211,22 +212,26 @@ Carousel is the cinema: one game at a time. Its key art fills the screen, its bo
 
 ### Library
 
-Library is the power view, for big collections: every game in one list, cut down and ordered your way. (It was called List; the old List is gone.)
+Library is the power view, for big collections: every game in one list, cut down and ordered your way. (This home layout used to be called List; **List** is still one of the views inside a system or collection.)
 
 - **Filters** along the top: system, genre, decade, rating, status, played and favourites. <kbd>▲</kbd> from the first game reaches them; <kbd>A</kbd> on one lists its values. They are search's own filters, so what you set here is set there too.
 - **Orders**: <kbd>L1</kbd> / <kbd>R1</kbd> go through name, recently played, most played, year, rating, recently added and system. The value at the end of each row follows the order: play time, when you last played, the year or the rating.
 - <kbd>L2</kbd> / <kbd>R2</kbd> jump to the letter before or after (by name; by ten games in the other orders). <kbd>X</kbd> types to find a game among those shown, and <kbd>A</kbd> on a result lands on it in the list.
-- **The pane** beside the list shows the highlighted game: its art and logo, its system, year, maker, genres and players, its story and what you've played of it.
+- **The pane** beside the list shows the highlighted game: its art and logo, its system, year, maker, genres and players, its story (scrolling by itself when it is long; <kbd>R3</kbd> or a tap reads it all) and what you've played of it.
 
 ![Library in Recently played order: 207 games, the filter chips, a list of games each ending with when it was last played, and the highlighted game's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
 
 ### Console
 
-Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, its logo or name stands large with a line in its colour above (Continue · Super Nintendo, or Systems), then its facts and the start of its story.
+Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, its logo or name stands large with a line in its colour above (Continue · Super Nintendo, or Systems), then its facts and the start of its story, which scrolls by itself once you rest on it (<kbd>R3</kbd> or a tap on it reads it all).
 
 - **One row per tab** runs along the bottom. On Continue the last games you played, newest first, every cover the same size (only the highlighted one grows); on Systems and Collections each one is a tile in its colour with a fan of its covers.
 - <kbd>L1</kbd> / <kbd>R1</kbd> go to the tab before or after, from anywhere on the home. <kbd>◀</kbd> / <kbd>▶</kbd> move along the row and carry on into the next tab past its end, so the D-pad alone reaches everything.
 - Tap a tab to go there; a game that is still open has a mint dot.
+
+**A game still running** greets you. Coming back to Tandem lands on its card, the first on Continue (or the first on Recent in its system's world, when that world is open), and it shows it is live: a pulsing mint dot on the card and beside the Continue tab, and in place of the facts and story, **Playing now** with the time it has been open, counting, and the emulator it runs in. Under that sit its two buttons: <kbd>A</kbd> **Resume** brings it straight back, <kbd>Y</kbd> **Close game** closes it. Closing asks once, in the button itself: the first <kbd>Y</kbd> turns it into **Again to close** with a line that runs out in four seconds, and the card says **Close it?**; a second <kbd>Y</kbd> in that time closes the game, anything else leaves it be. Both buttons can be tapped. A long press on the card opens the game's options (with **Close game** under Resume), never Close. The bottom screen shows the same: the game's picture with **Playing** and the time, and <kbd>Y</kbd> Close that asks the same way.
+
+![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, a dot beside Continue, ▶ 1 open in the top bar and a Playing badge on the first card.](../../site/assets/screenshots/guide/console-running.webp "A game still running")
 
 **System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. Continue stays on the Console itself, across every system. To open systems as a page instead, set **Folders open as** to another view while Console is your layout.
 
@@ -295,7 +300,7 @@ Making your own pack? [The theme format](../THEMES.md) documents every key in `t
 ## Sharing looks
 
 Your look is everything above together: the theme and its colours, your accent and highlight, the wallpaper pictures,
-the system and collection icons, the home layout, motion and the sound pack. **Settings › Look & feel › Share looks**
+the system and collection icons, the home layout, motion and the sound pack. **Settings › Look & feel › Share**
 packs it into one `.tandem` file anyone can use, and gets other people's.
 
 **Share my look.** Give it a **Name** and, if you like, **Made by** and a **Description**. Then:

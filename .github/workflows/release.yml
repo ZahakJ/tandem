@@ -78,6 +78,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # cwebp makes the Handbook's pictures smaller (app/build.gradle.kts, packHandbook).
+      - name: Install cwebp
+        run: sudo apt-get update -q && sudo apt-get install -y -q webp
+
       - uses: android-actions/setup-android@v4
         with:
           # The NDK builds the controller passthrough helper (app/src/padlink).

@@ -62,10 +62,10 @@ object Devices {
         put(Device.Clamshell, "nds", "n3ds", "gameandwatch")
         put(Device.Landscape, "gba", "psp", "psvita", "gamegear", "atarilynx", "ngp", "ngpc", "wonderswan", "wonderswancolor", "supervision", "pokemini", "megaduck", "arduboy")
         put(Device.Brick, "gb", "gbc", "virtualboy")
-        put(Device.Hybrid, "switch")
+        put(Device.Hybrid, "switch", "switch2")
         put(Device.Console, "nes", "snes", "n64", "genesis", "mastersystem", "sg1000", "sega32x", "fds", "atari2600", "atari5200", "atari7800", "atarijaguar",
             "colecovision", "intellivision", "vectrex", "channelf", "odyssey2", "vc4000", "arcadia", "pcengine", "supergrafx", "uzebox")
-        put(Device.Pad, "ps2", "ps3", "xbox", "xbox360", "wii", "wiiu", "gc", "dreamcast", "pcfx")
+        put(Device.Pad, "ps2", "ps3", "ps4", "xbox", "xbox360", "wii", "wiiu", "gc", "dreamcast", "pcfx")
         put(Device.Disc, "psx", "segacd", "saturn", "pcenginecd", "neogeocd", "3do", "cdimono1")
         put(Device.Arcade, "arcade", "neogeo", "naomi", "atomiswave", "model3", "stv", "cannonball")
         put(Device.Computer, "windows", "dos", "amiga", "c64", "pet", "plus4", "vic20", "amstradcpc", "msx", "zxspectrum", "zx81", "x1", "x68000",

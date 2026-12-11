@@ -39,10 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.zahakj.tandem.AndroidApps
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.Manuals
@@ -54,9 +52,7 @@ import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.LogoFit
 import io.github.zahakj.tandem.data.Store
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.File
 
 /*
@@ -88,53 +84,15 @@ fun GameExtrasBadges(game: Game, chip: Modifier = Modifier) {
 /** Installed apps to start with the game on the other screen. */
 @Composable
 fun CompanionAppPage(g: Game, routeKey: String, modifier: Modifier, done: () -> Unit) {
-    val ctx = LocalContext.current
-    val apps by produceState<List<AndroidApps.App>?>(null) { value = withContext(Dispatchers.IO) { AndroidApps.list(ctx) } }
-    val list = apps
-    val key = "$routeKey:apps"
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             Tx.s(R.string.library_extras_app_note),
             Modifier.padding(horizontal = 34.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
-        if (list == null) {
-            Text(Tx.s(R.string.library_extras_reading_apps), Modifier.padding(horizontal = 34.dp, vertical = 12.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
-            return@Column
-        }
-        // The apps as a grid of icons, the chosen one ticked.
-        val state = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-        val current = g.meta.companionApp
-        val target = current?.takeIf { c -> list.any { it.packageName == c } } ?: list.firstOrNull()?.packageName
-        KeepInView(state, list.indexOfFirst { it.packageName == target }.coerceAtLeast(0))
-        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
-            androidx.compose.foundation.lazy.grid.GridCells.Adaptive(116.dp),
-            Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 300.dp).fadingEdges(state), state = state,
-            contentPadding = PaddingValues(horizontal = 34.dp, vertical = FocusRoom),
-            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(list.size, key = { list[it].packageName }) { i ->
-                val app = list[i]
-                val on = app.packageName == current
-                FocusCard(
-                    Modifier.height(104.dp).takesFocus(key, app.packageName, app.packageName == target),
-                    glow = Palette.Mint, shape = RoundedCornerShape(16.dp),
-                    onClick = {
-                        Store.update(g.key) { it.copy(companionApp = app.packageName) }
-                        Toasts.show(Tx.s(R.string.library_extras_app_starts, app.label, g.title))
-                        done()
-                    },
-                ) {
-                    Column(
-                        Modifier.matchParentSize().background(Palette.Mint.copy(alpha = if (on) 0.2f else 0.04f)).padding(8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-                    ) {
-                        AppIcon(app.packageName, Modifier.size(48.dp))
-                        Spacer(Modifier.height(6.dp))
-                        ShrinkText(app.label, MaterialTheme.typography.labelLarge, Modifier.fillMaxWidth().height(34.dp), maxLines = 2, minScale = 0.75f, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                    }
-                    if (on) TickBadge(true, Palette.Mint, Modifier.align(Alignment.TopEnd).padding(6.dp), size = 20.dp)
-                }
-            }
+        AppGrid("$routeKey:apps", g.meta.companionApp, Palette.Mint, side = 34.dp, maxHeight = 300.dp) { app ->
+            Store.update(g.key) { it.copy(companionApp = app.packageName) }
+            Toasts.show(Tx.s(R.string.library_extras_app_starts, app.label, g.title))
+            done()
         }
     }
 }

@@ -36,6 +36,43 @@ enum class MiddleMode(val id: String) {
 
 enum class Press { Tap, Hold }
 
+/*
+ * The middle button's contract, as the owner put it: "holding it can turn off the screen, clicking it will swap between
+ * the game view and companion". As a small machine over what the bottom screen shows ([Bottom]):
+ *
+ *   Base (the game's own bottom view, or Tandem's bottom home with no game) --click--> Companion
+ *   Companion                                                               --click--> Base
+ *   Base or Companion                                                       --hold---> Off (the companion goes)
+ *   Off                                                                     --click or hold--> Base
+ *
+ * Off is entered only by a hold: never a click, two clicks, or a click whose down was lost (MiddlePress, MonitorLink).
+ * Every press is decided from what the screen shows now, not from a remembered state, so a press during the panel's
+ * way in or out, or two in a row, can never leave the screen black, stuck, or out of step. Plain, tested in
+ * MiddleMachineTest.
+ */
+
+/** What the bottom screen shows, as far as the middle button is concerned. */
+enum class Bottom { Base, Companion, Off }
+
+/** What a press does to it. */
+enum class BottomAct { OpenCompanion, CloseCompanion, ScreenOff, ScreenOn }
+
+object MiddleMachine {
+    fun act(p: Press, now: Bottom): BottomAct = when {
+        now == Bottom.Off -> BottomAct.ScreenOn
+        p == Press.Hold -> BottomAct.ScreenOff
+        now == Bottom.Companion -> BottomAct.CloseCompanion
+        else -> BottomAct.OpenCompanion
+    }
+
+    /** Where [act] leaves the screen. */
+    fun after(act: BottomAct): Bottom = when (act) {
+        BottomAct.OpenCompanion -> Bottom.Companion
+        BottomAct.CloseCompanion, BottomAct.ScreenOn -> Bottom.Base
+        BottomAct.ScreenOff -> Bottom.Off
+    }
+}
+
 object MiddleExtras {
     const val DOWN = 0
     const val UP = 1
@@ -90,7 +127,14 @@ object MiddleExtras {
  * One press from its down and up broadcasts: a tap, or a hold of [holdMs] or more. A long press the framework reports
  * itself is a hold at once, and the release that ends it is used up, as AYN's panel does.
  */
-class MiddlePress(private val holdMs: Long = 500, private val pairMs: Long = 3_000) {
+class MiddlePress(private val holdMs: Long = HOLD_MS, private val pairMs: Long = 3_000) {
+    companion object {
+        /** A hold: past this, a press turns the bottom screen off (never a quick tap's length). */
+        const val HOLD_MS = 800L
+        /** A down this long before its release is a lost one, not a hold: the release is a tap. */
+        const val STALE_MS = 5_000L
+    }
+
     private var downAt = -1L
     private var longSeen = false
 
@@ -108,7 +152,7 @@ class MiddlePress(private val holdMs: Long = 500, private val pairMs: Long = 3_0
                 val d = downAt
                 downAt = -1
                 if (longSeen) { longSeen = false; return null }
-                return if (d < 0) Press.Tap else if (now - d >= holdMs) Press.Hold else Press.Tap
+                return if (d < 0 || now - d >= STALE_MS) Press.Tap else if (now - d >= holdMs) Press.Hold else Press.Tap
             }
         }
         // Unknown: the first of a pair is the down, unless the last down is long gone (its up was never seen).

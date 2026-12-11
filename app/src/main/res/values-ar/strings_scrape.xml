@@ -232,7 +232,7 @@
     <string name="scrape_run_resume">استئناف</string>
     <string name="scrape_run_pause">إيقاف مؤقت</string>
     <string name="scrape_run_keep_browsing">واصل التصفّح</string>
-    <string name="scrape_run_done">تم</string>
+    <string name="scrape_run_done">تمّ</string>
     <string name="scrape_run_new">جلب جديد</string>
     <string name="scrape_run_covers">الأغلفة</string>
     <string name="scrape_run_missed">الفائتة</string>
@@ -432,7 +432,7 @@
     <string name="scrape_setup_intro">يسأل الجلب هذه المصادر بالترتيب، كلًّا منها عمّا بقي ناقصًا فقط. LaunchBox وlibretro لا يحتاجان إلى حساب.</string>
     <string name="scrape_setup_hint_set_up">إعداد</string>
     <string name="scrape_setup_hint_order">قدّم / أخّر</string>
-    <string name="scrape_setup_hint_done">تم</string>
+    <string name="scrape_setup_hint_done">تمّ</string>
 
     <string name="scrape_key_dev_id">معرّف المطوّر</string>
     <string name="scrape_key_dev_id_ask">معرّف المطوّر في ScreenScraper</string>

@@ -297,7 +297,7 @@
     <string name="scrape_settings_clear_none">Nothing yet</string>
     <!-- "1,204 files · 2.31 GB". (The English has always said "files", even for one.) -->
     <plurals name="scrape_settings_clear_files">
-        <item quantity="one">%1$d files · %2$s</item>
+        <item quantity="one">%1$d file · %2$s</item>
         <item quantity="other">%1$d files · %2$s</item>
     </plurals>
     <string name="scrape_settings_clear_help">Delete what scraping downloaded, for one system or all of them, to free up space. Asks first.</string>
@@ -431,7 +431,7 @@
     <!-- "108,512 games for 12 systems, from 3 days ago." %1$s is the number of games, already formatted, %2$d the
          systems, %3$s when it was made ("3 days ago", from Android, in lowercase). -->
     <plurals name="scrape_card_lb_info">
-        <item quantity="one">%1$s games for %2$d systems, from %3$s.</item>
+        <item quantity="one">%1$s games for %2$d system, from %3$s.</item>
         <item quantity="other">%1$s games for %2$d systems, from %3$s.</item>
     </plurals>
 
@@ -489,7 +489,7 @@
     <!-- "Found Super Mario Odyssey (2017) with 42 pictures, on this device": %1$s the title, %2$s the year (or ?),
          %3$d how many pictures. -->
     <plurals name="scrape_test_lb_found">
-        <item quantity="one">Found %1$s (%2$s) with %3$d pictures, on this device</item>
+        <item quantity="one">Found %1$s (%2$s) with %3$d picture, on this device</item>
         <item quantity="other">Found %1$s (%2$s) with %3$d pictures, on this device</item>
     </plurals>
     <!-- %1$s is a number of games, already formatted ("108,512"). -->
@@ -506,18 +506,18 @@
     <string name="scrape_test_igdb_needs">Needs a Twitch client ID and client secret</string>
     <!-- "Found Super Mario Odyssey (2017) with 12 pictures": %1$s the title, %2$d how many pictures. -->
     <plurals name="scrape_test_igdb_found">
-        <item quantity="one">Found %1$s with %2$d pictures</item>
+        <item quantity="one">Found %1$s with %2$d picture</item>
         <item quantity="other">Found %1$s with %2$d pictures</item>
     </plurals>
     <!-- %2$s is the year. -->
     <plurals name="scrape_test_igdb_found_year">
-        <item quantity="one">Found %1$s (%2$s) with %3$d pictures</item>
+        <item quantity="one">Found %1$s (%2$s) with %3$d picture</item>
         <item quantity="other">Found %1$s (%2$s) with %3$d pictures</item>
     </plurals>
     <string name="scrape_test_sgdb_needs">Needs an API key</string>
     <string name="scrape_test_sgdb_nothing">The key works, but the search found nothing</string>
     <plurals name="scrape_test_sgdb_found">
-        <item quantity="one">Found %1$s with %2$d heroes</item>
+        <item quantity="one">Found %1$s with %2$d hero</item>
         <item quantity="other">Found %1$s with %2$d heroes</item>
     </plurals>
     <string name="scrape_test_libretro_found">Found Super Mario World\'s box art</string>

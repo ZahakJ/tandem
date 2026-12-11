@@ -154,6 +154,7 @@ object SettingsPlan {
         Sub("library/droiddeck", "library", "DroidDeck", R.string.settings_sub_droiddeck, Glyph.Cartridge, R.string.settings_sub_droiddeck_help),
         Sub("library/gamenative", "library", "GameNative", R.string.settings_sub_gamenative, Glyph.Monitor, R.string.settings_sub_gamenative_help),
         Sub("play/perf", "play", "Performance & sleep", R.string.settings_sub_perf, Glyph.MoonBolt, R.string.settings_sub_perf_help),
+        Sub("screens/companion", "screens", "Companion & captures", R.string.settings_sub_companion, Glyph.Pip, R.string.settings_sub_companion_help),
         Sub("screens/monitor", "screens", "Tandem Monitor", R.string.monitor_title, Glyph.Monitor, R.string.monitor_sub_help),
         Sub("play/privacy", "play", "Privacy & hidden", R.string.settings_sub_privacy, Glyph.Shield, R.string.settings_sub_privacy_help),
         Sub("play/data", "play", "Your data", R.string.settings_sub_data, Glyph.Save, R.string.settings_sub_data_help),
@@ -192,7 +193,7 @@ object SettingsPlan {
                     p("Screens", "Keep auto-rotate off"),
             ),
             Group("Other screen", R.string.settings_group_other_screen, grid("Icon grid", "Other screen") + other("Bottom screen", "Style") + p("Widgets", "Bottom screen when idle") + link("screens/art")),
-            Group("While playing", R.string.settings_group_while_playing, p("Screen off", "Bottom screen while playing", "Off after") + p("Systems & launching", "Voice in clips") + link("screens/monitor")),
+            Group("While playing", R.string.settings_group_while_playing, p("Screen off", "Bottom screen while playing", "Off after") + link("screens/companion") + link("screens/monitor")),
         ),
         "sound" to listOf(
             Group("Sounds", R.string.settings_group_sounds, p("Sound & music", "UI sounds", "Custom sounds", "Sound volume", "Pip's voice")),
@@ -241,6 +242,9 @@ object SettingsPlan {
             Group("Dock", R.string.settings_group_dock, p("Dock", "Apps dock") + p("Home & play", "Choose dock apps") + p("Dock", "Dock style", "Dock on top", "Auto-hide dock") + p("Top bar", "Stats and Quick buttons")),
             Group("Widgets", R.string.settings_group_widgets, p("Widgets", "Customize widgets", "Widgets on the home screen") + grid("Widgets", "Widgets on the grid")),
         ),
+        "screens/companion" to listOf(
+            Group("Companion & captures", R.string.settings_sub_companion, p("Tandem Monitor", "Middle button opens") + p("Screen off", "Companion apps") + p("Systems & launching", "Voice in clips", "Capture notice")),
+        ),
         "screens/art" to listOf(Group("Art & video", R.string.settings_group_art_video, p("Bottom screen", "Video snaps", "Moving art", "Logo size", "Art fade"))),
         "controls/pads" to listOf(
             Group(ControllersGroup, R.string.settings_group_game_controllers, all(ControllersGroup), note = R.string.settings_group_pads_note),
@@ -282,7 +286,7 @@ object SettingsPlan {
             Group(
                 "Updates", R.string.settings_updates,
                 // Updates in builds with the updater; About Tandem in those without. What's new in every build.
-                p("About", "Updates", "About Tandem", "What's new", "Show what's new", "Check automatically", "Send a bug report"),
+                p("About", "Handbook", "Updates", "About Tandem", "What's new", "Show what's new", "Check automatically", "Send a bug report"),
             ),
         ),
         "play/dev" to listOf(Group("For tinkerers", R.string.settings_group_tinkerers, p("Developer", "Frame timing overlay", "Tour every theme"))),
@@ -340,7 +344,7 @@ object SettingsPlan {
         "Single screen" to Glyph.OneScreen, "Swap screens" to Glyph.Swap, "Apps open on" to Glyph.OpenOn,
         "Hold Back to move" to Glyph.HoldButton, "Keep auto-rotate off" to Glyph.Rotate, "Other screen" to Glyph.BottomDetails,
         "Style" to Glyph.BottomDetails, "Bottom screen when idle" to Glyph.BottomWidgets, "Bottom screen while playing" to Glyph.BottomOff,
-        "Off after" to Glyph.Timer, "Voice in clips" to Glyph.Mic,
+        "Off after" to Glyph.Timer, "Voice in clips" to Glyph.Mic, "Companion apps" to Glyph.Grid, "Capture notice" to Glyph.Image,
         "Video snaps" to Glyph.Video, "Moving art" to Glyph.Pan, "Logo size" to Glyph.TextSize, "Art fade" to Glyph.Fade,
         // Sound & music
         "Theme pack music" to Glyph.Cassette, "Theme pack sounds" to Glyph.Box,
@@ -370,14 +374,14 @@ object SettingsPlan {
         "Performance mode" to Glyph.Bolt, "Fan mode" to Glyph.Fan, "Refresh rate" to Glyph.Hz, "Performance profiles" to Glyph.Sliders,
         "Pause games in sleep" to Glyph.Moon,
         "Open the Monitor with" to Glyph.Monitor, "Monitor button" to Glyph.Buttons, "Monitor gesture" to Glyph.HoldButton,
-        "Middle button" to Glyph.HomeButton, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
+        "Middle button" to Glyph.HomeButton, "Middle button opens" to Glyph.Pip, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
         "CPU card" to Glyph.Bolt, "Heat card" to Glyph.Fan, "Power card" to Glyph.Battery, "Memory card" to Glyph.Memory, "Monitor's own cost" to Glyph.Bug,
         "Private mode" to Glyph.Shield, "Show hidden games" to Glyph.Eye, "Offline for hidden games" to Glyph.WifiOff, "Private mode PIN" to Glyph.Lock,
         "Back up" to Glyph.Save, "Restore" to Glyph.Restore, "Import my Cocoon setup" to Glyph.Download, "Undo Cocoon import" to Glyph.Undo,
         "Import details" to Glyph.FileIn, "Export play stats" to Glyph.Export,
         "Updates" to Glyph.Update, "About Tandem" to Glyph.Info, "What's new" to Glyph.Gift, "Show what's new" to Glyph.Megaphone,
         "Check automatically" to Glyph.Refresh, "Send a bug report" to Glyph.Bug,
-        "Frame timing overlay" to Glyph.Chart, "Tour every theme" to Glyph.Theme,
+        "Frame timing overlay" to Glyph.Chart, "Tour every theme" to Glyph.Theme, "Handbook" to Glyph.Handbook,
         "Bump" to Glyph.Bump, "Bump while playing" to Glyph.GamepadSpark, "Edit Me" to Glyph.FacePencil, "What others see" to Glyph.CardEye,
         "Open the Plaza" to Glyph.Fountain, "Blocked people" to Glyph.PersonOff, "Clear Plaza" to Glyph.Trash, "Bump ID" to Glyph.Fingerprint,
     )
@@ -507,6 +511,7 @@ private fun subSummary(id: String, rows: List<SettingRow>): String {
         // "0" is the Auto option, whatever it reads in the language.
         "home/grid" -> row("Rows of icons")?.let { if (it.selected == "0") Tx.s(R.string.settings_sub_grid_auto) else it.shownValue }
         "home/dock" -> if (HomeStore.settings.showDock) value("Dock style") else Tx.s(R.string.settings_sub_dock_off)
+        "screens/companion" -> value("Companion apps")
         "screens/art" -> value("Video snaps")?.let { Tx.s(R.string.settings_sub_art_videos, it) }
         "controls/pads" -> rows.count { it.en !in PadsNotPads }.let { if (it == 0) Tx.s(R.string.settings_sub_pads_none) else Tx.p(R.plurals.settings_sub_pads_connected, it) }
         "controls/deck" -> value("Default layout")

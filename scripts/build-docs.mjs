@@ -50,6 +50,7 @@ export const SECTIONS = [
       ["getting-started", "docs/guide/getting-started.md", "Getting started"],
       ["settings", "docs/guide/settings.md", "Every setting"],
       ["faq", "docs/guide/faq.md", "FAQ and troubleshooting"],
+      ["handbook", "docs/guide/handbook.md", "The Handbook"],
     ],
   },
   {
@@ -460,7 +461,8 @@ function renderPage(page, problems) {
     problems.push(`${page.file}: missing (listed in SECTIONS)`);
     return { body: "", toc: [], ids: new Map(), links: [], title: page.title, summary: "" };
   }
-  const md = readFileSync(join(ROOT, page.file), "utf8").replace(/\r\n/g, "\n");
+  // HTML comments (notes to editors, like a screenshot still to take) stay hidden, as on GitHub.
+  const md = readFileSync(join(ROOT, page.file), "utf8").replace(/\r\n/g, "\n").replace(/^[ \t]*<!--[\s\S]*?-->[ \t]*\n?/gm, "").replace(/<!--[\s\S]*?-->/g, "");
   const from = posix.dirname(page.file);
   const toc = [];
   const ids = new Map();

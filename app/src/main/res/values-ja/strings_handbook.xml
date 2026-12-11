@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="handbook_title">ガイドブック</string>
+    <string name="handbook_blurb">Tandemのガイドを、まるごとここで</string>
+    <plurals name="handbook_pages">
+        <item quantity="other">%1$dページ</item>
+    </plurals>
+    <string name="handbook_search">ガイドブックを検索</string>
+    <string name="handbook_search_none">「%1$s」はまだ見つかりません。別の言葉で探してみて。</string>
+    <plurals name="handbook_hits">
+        <item quantity="other">%1$d件</item>
+    </plurals>
+    <string name="handbook_continue">前回の続きから</string>
+    <plurals name="handbook_minutes">
+        <item quantity="other">%1$d分で読めます</item>
+    </plurals>
+    <string name="handbook_section_start">はじめに</string>
+    <string name="handbook_section_playing">遊ぶ</string>
+    <string name="handbook_section_yours">自分好みに</string>
+    <string name="handbook_section_library">ライブラリ</string>
+    <string name="handbook_section_device">本体</string>
+    <string name="handbook_section_more">その他</string>
+    <string name="handbook_note">メモ</string>
+    <string name="handbook_tip">ヒント</string>
+    <string name="handbook_important">大事</string>
+    <string name="handbook_warning">注意</string>
+    <string name="handbook_caution">気をつけて</string>
+    <string name="handbook_read">読む</string>
+    <string name="handbook_search_hint">検索</string>
+    <string name="handbook_search_type">入力</string>
+    <string name="handbook_scroll">スクロール</string>
+    <string name="handbook_pick">リンクを選ぶ</string>
+    <string name="handbook_follow">開く</string>
+    <string name="handbook_fold">開く／たたむ</string>
+    <string name="handbook_show_picture">大きく見る</string>
+    <string name="handbook_turn">ページ送り</string>
+    <string name="handbook_screen_jump">1画面ずつ</string>
+    <string name="handbook_contents">もくじ</string>
+    <string name="handbook_picture">画像</string>
+    <string name="handbook_dock_add">ドックに追加</string>
+    <string name="handbook_dock_remove">ドックから外す</string>
+    <string name="handbook_bottom_contents">下にもくじ</string>
+    <string name="handbook_bottom_picture">下に画像</string>
+    <string name="handbook_bottom_idle">上の画面でページを選んでね。読んでいる間、この画面にはもくじか、いま読んでいるところの画像が出ます。</string>
+    <string name="handbook_no_picture">ここにはまだ画像がありません。スクロールすると出てきます。</string>
+    <string name="handbook_no_contents">ひと息で読める短いページです。</string>
+    <string name="handbook_missing">そのページはこのガイドブックにありません</string>
+    <string name="handbook_no_browser">%1$sを開くブラウザがありません</string>
+    <string name="handbook_learn_more">くわしく</string>
+    <string name="handbook_row_help">Tandemのガイドを全ページ、この本体で。はじめの一歩も、ボタンの確認も、設定の意味もここで。どの設定でもYを押すと、その説明に飛べます。ガイドブックはドックやグリッドにも置けます。</string>
+</resources>

@@ -86,9 +86,10 @@ class StringResourcesTest {
         "" to setOf("one", "other"), "en" to setOf("one", "other"),
         "ar" to setOf("zero", "one", "two", "few", "many", "other"),
         "fr" to setOf("one", "other"), "es" to setOf("one", "other"),
+        "pt-BR" to setOf("one", "other"),
         "ja" to setOf("other"), "zh-CN" to setOf("other"),
     )
-    private val allowed = mapOf("fr" to setOf("one", "many", "other"), "es" to setOf("one", "many", "other"))
+    private val allowed = mapOf("fr" to setOf("one", "many", "other"), "es" to setOf("one", "many", "other"), "pt-BR" to setOf("one", "many", "other"))
 
     @Test fun keysAreUniqueAndNamedForTheirFile() {
         for (f in folders) {

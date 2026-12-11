@@ -62,6 +62,11 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
 - **Motion and sound:** tabs slide the way the shoulder went (cross-fade with Reduce motion); `page` on L1 / R1,
   `select` entering a world, `back` leaving.
 - **Bottom screen:** the highlighted game's or system's details.
+- **A game running:** it leads Continue (and Recent in its world) and coming back lands on it. Live, not a separate
+  element: a pulsing dot on its card and its tab, the hero says Playing now with the time open counting, and holds
+  its own buttons, A Resume and Y Close game; Y asks in that hint (Again to close, four seconds) and the card says
+  Close it?. A long press on the card opens its options. The shared pieces (LiveDot, LiveBadge, CloseHint in
+  ui/LiveGame.kt) are the same on the Resume page, Now playing, the switcher and the bottom screen.
 - **States:** a system never played opens on All games (empty tabs are dropped); no art leaves the system's ground;
   long names ellipsize in the header, whole on the bottom screen; RTL mirrors tabs and rows.
 
@@ -151,9 +156,21 @@ by default only here), the icon grid is the arrangeable launcher, Orbit the toy 
 | L1 / R1 | The next bigger unit of what is on screen: tab, reel, page, group, order (Library) |
 | L2 / R2 | Letters (or a page) in a list of games; R2 opens the side panel where there is no list |
 | X | Find (Stage, Library), More about this game (Spotlight's story, Carousel's box back), swap screens (icon grid, Orbit) |
+| R3 | The highlighted game's whole story in the reader (every layout; a tap on a clipped story does the same) |
 | Y | The highlighted thing's options |
 | A / B | Open or play / one layer back (a world, a turned box, a story, then the layout's start) |
 | Start / Select | The Start panel / Surprise me |
+
+### Long stories
+
+- A game's story is never cut with "…". Wherever it shows in part (Console's hero, Stage, Spotlight, Carousel's box
+  back, Library's pane, a system's list, the details on the other screen) it is a `ClippedStory` (ui/StoryBox.kt):
+  whole lines up to the box's line count and height, a fade where more is hidden, and a **Read more** hint (the Read
+  the story command, R3 by default) in the box's end corner when something is.
+- Once the highlight rests (2.5 s) the clipped story scrolls slowly to its end (`StoryDrift`, 18 dp/s), holds, and
+  eases back to the top. Any input puts it back at the top to wait again, so it never moves while you navigate; it
+  holds still with Reduce motion, animations off or Battery saver. One float in a graphics layer: no recomposition.
+- R3, the hint or a tap opens `StoryReader`, the whole story with its paragraphs, in a popup: ▲▼ scroll, A or B close.
 
 ### Motion
 

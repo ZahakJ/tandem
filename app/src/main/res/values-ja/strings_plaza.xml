@@ -138,13 +138,13 @@
     <string name="plaza_start_off">「ばったり」はオフ</string>
 
     <string name="plaza_settings_title">ばったり</string>
-    <string name="plaza_settings_sub_help">近くの Tandem と出会う：あなたのキャラ、カード、そしてひろば。</string>
+    <string name="plaza_settings_sub_help">近くの Tandem と出会う：わたし、カード、そしてひろば。</string>
     <string name="plaza_settings_on">ばったり</string>
     <string name="plaza_settings_on_help">ばったり会ったほかの Tandem と、ちいさなカードを Bluetooth だけで交換します。それ以外は端末から出ず、インターネットにもつながりません。オンにするまでオフのままです。</string>
     <string name="plaza_settings_playing">プレイ中もばったり</string>
     <string name="plaza_settings_playing_help">ゲーム中も「ばったり」を続けます（通知が出ます）。オフならゲーム中はおやすみして、バッテリーを節約します。</string>
     <string name="plaza_settings_me">「わたし」を編集</string>
-    <string name="plaza_settings_me_help">あなたのキャラ、名前、あいさつ、お気に入りのゲーム。</string>
+    <string name="plaza_settings_me_help">キャラ、名前、あいさつ、お気に入りのゲーム。</string>
     <string name="plaza_settings_preview">みんなに見えるもの</string>
     <string name="plaza_settings_preview_help">カードに載るものと、絶対に載らないものを確認できます。</string>
     <string name="plaza_settings_preview_action">見る</string>
@@ -162,14 +162,14 @@
     <string name="plaza_unblock_detail">次にばったり会うと、またひろばに出てくるかもしれません。</string>
     <string name="plaza_settings_unblocked">全員のブロックを解除しました。</string>
     <string name="plaza_settings_clear">ひろばをリセット</string>
-    <string name="plaza_settings_clear_help">出会った人を全部忘れます。ブロック、あなたのカード、ばったり回数はそのまま。</string>
+    <string name="plaza_settings_clear_help">出会った人を全部忘れます。ブロック、自分のカード、ばったり回数はそのまま。</string>
     <string name="plaza_clear_title">ひろばをリセットしますか？</string>
     <string name="plaza_clear_detail">出会った人はみんなひろばからいなくなります。元に戻せません。</string>
     <string name="plaza_clear_yes">リセット</string>
     <string name="plaza_settings_cleared">ひろばがからっぽになりました。</string>
     <string name="plaza_settings_id">ばったり ID</string>
     <string name="plaza_settings_id_none">まだありません</string>
-    <string name="plaza_settings_id_help">あなたの「ばったり」の鍵の安全番号：%1$s。Concord で表示されるものと同じで、鍵はこの端末から出ません。</string>
+    <string name="plaza_settings_id_help">「ばったり」の鍵の安全番号：%1$s。鍵はこの端末から出ません。</string>
     <string name="plaza_settings_id_help_none">「ばったり」の鍵は、はじめてオンにしたときにこの端末で作られます。</string>
     <string name="plaza_settings_id_action">見る</string>
     <string name="plaza_settings_id_toast">安全番号：%1$s</string>
@@ -185,7 +185,7 @@
     <string name="plaza_primer_scan_title">見つける</string>
     <string name="plaza_primer_scan">近くのほかの Tandem を、数秒ずつ探します。</string>
     <string name="plaza_primer_advertise_title">見つけてもらう</string>
-    <string name="plaza_primer_advertise">ほかの Tandem があなたを見つけられるようにします。目印は15分ごとに変わるランダムなコードです。</string>
+    <string name="plaza_primer_advertise">ほかの Tandem に見つけてもらえるようにします。目印は15分ごとに変わるランダムなコードです。</string>
     <string name="plaza_primer_connect_title">カード交換</string>
     <string name="plaza_primer_connect">届く範囲の Tandem とカードを交換して、すぐに離れます。</string>
     <string name="plaza_primer_never">居場所を知るためには使いません。Tandem は位置情報をいっさい求めません。</string>
@@ -195,7 +195,7 @@
 
     <string name="plaza_privacy_title">みんなに見えるもの</string>
     <string name="plaza_privacy_sent">カードに載るもの</string>
-    <string name="plaza_privacy_item_character">あなたのキャラ</string>
+    <string name="plaza_privacy_item_character">自分のキャラ</string>
     <string name="plaza_privacy_item_name">名前：%1$s</string>
     <string name="plaza_privacy_item_greeting">あいさつ：%1$s</string>
     <string name="plaza_privacy_item_fav">お気に入り：%1$s</string>
@@ -203,9 +203,9 @@
     <plurals name="plaza_privacy_item_passes">
         <item quantity="other">ばったり会った Tandem：%1$d 台</item>
     </plurals>
-    <string name="plaza_privacy_item_key">カードがあなたのものだと示す鍵</string>
+    <string name="plaza_privacy_item_key">カードが自分のものだと示す鍵</string>
     <string name="plaza_privacy_never">絶対に送らないもの</string>
-    <string name="plaza_privacy_never_1">居場所、アカウント、あなたが入力したもの</string>
+    <string name="plaza_privacy_never_1">居場所、アカウント、入力したもの</string>
     <string name="plaza_privacy_never_2">非表示のゲーム、プレイ時間、ファイル、ライブラリ</string>
     <string name="plaza_privacy_never_3">インターネット経由のものはいっさいなし</string>
     <string name="plaza_privacy_how">カードは Bluetooth の届く範囲の Tandem にだけ届きます。署名つきなので、偽造も使い回しもできません。プライベートモードではすべて止まります。</string>

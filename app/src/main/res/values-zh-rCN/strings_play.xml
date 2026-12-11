@@ -105,6 +105,10 @@
     <string name="play_peanuts_cant">Peanuts Native 无法构建这个版本：%1$s</string>
     <string name="play_peanuts_see_app">请查看它的应用</string>
     <string name="play_save_failed">没能把存档带过去：%1$s。两边的存档都保持原样</string>
+    <string name="play_save_why_root">没有 root 权限</string>
+    <string name="play_save_why_read">读不出存档</string>
+    <string name="play_save_why_copy">复制失败</string>
+    <string name="play_save_why_user">Eden Duo 里还没有用户</string>
     <string name="play_save_from_eden">已从你的 Eden Duo 存档接着玩</string>
     <string name="play_save_from_native">已从你的原生存档接着玩</string>
     <string name="play_cant_see_running">没有 Shizuku，无法检查运行中的游戏</string>
@@ -114,4 +118,16 @@
     <string name="play_shortcut_no_tag">%1$s 里没有 [%2$s] 这一行</string>
     <string name="play_hidden_tucked">隐藏的游戏已藏好</string>
     <string name="play_private_offline">隐私模式已开启，所以 Tandem 保持离线</string>
+    <string name="play_capture_shot_title">截图已保存</string>
+    <string name="play_capture_shot_line">已复制：随处粘贴吧</string>
+    <string name="play_capture_clip_title">片段已保存</string>
+    <string name="play_capture_clip_line">在相册里</string>
+    <string name="play_capture_clip_line_silent">在相册里（无声音）</string>
+    <string name="play_capture_failed">没能截取</string>
+    <string name="play_capture_notice_setting">截取提示</string>
+    <string name="play_capture_notice_setting_help">截图或片段保存后，在下屏弹出一张带缩略图的小卡片，绝不挡住游戏。关闭后静静保存；截取失败时仍会告诉你原因。</string>
+    <string name="play_capture_clip_starting">准备中…</string>
+    <string name="play_capture_clip_recording">正在录制片段</string>
+    <string name="play_capture_clip_starting_line">%1$d 秒 · 再按“片段”停止</string>
+    <string name="play_capture_saved_short">已保存</string>
 </resources>

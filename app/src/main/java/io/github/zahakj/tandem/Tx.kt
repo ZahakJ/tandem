@@ -43,6 +43,7 @@ object Lang {
         Option("ja", "日本語"),
         Option("zh-CN", "简体中文"),
         Option("fr", "Français"),
+        Option("pt-BR", "Português (Brasil)"),
         Option("es", "Español"),
     )
 
@@ -217,16 +218,36 @@ object Tx {
     }
 
     /** A string. */
-    fun s(@StringRes id: Int): String = r().getString(id)
+    fun s(@StringRes id: Int): String = numbers(r().getString(id))
 
     /** A string with its %1$s, %2$d… filled in (text arguments isolated in right to left, see [bidi]). */
-    fun s(@StringRes id: Int, vararg args: Any): String = r().getString(id, *bidi(args))
+    fun s(@StringRes id: Int, vararg args: Any): String = numbers(r().getString(id, *bidi(args)))
 
     /** The form of a plural for [n], with %1$d being [n]. */
-    fun p(@PluralsRes id: Int, n: Int): String = r().getQuantityString(id, n, n)
+    fun p(@PluralsRes id: Int, n: Int): String = numbers(r().getQuantityString(id, n, n))
 
     /** The form of a plural for [n], with [args] (put [n] among them yourself). */
-    fun p(@PluralsRes id: Int, n: Int, vararg args: Any): String = r().getQuantityString(id, n, *bidi(args))
+    fun p(@PluralsRes id: Int, n: Int, vararg args: Any): String = numbers(r().getQuantityString(id, n, *bidi(args)))
+
+    /**
+     * One way of writing numbers everywhere: Western digits in every language (Arabic's formatter would write ٤٨ in
+     * one card and 48 in the next), and in right to left a percentage kept whole as "48%" (left alone, the bidi
+     * algorithm shows it as "%48" beside an Arabic word).
+     */
+    internal fun numbers(text: String): String {
+        if (Lang.layoutDirection != LayoutDirection.Rtl) return text
+        return rtlNumbers(text)
+    }
+
+    internal fun rtlNumbers(text: String): String {
+        val western = buildString(text.length) {
+            for (c in text) append(if (c in '\u0660'..'\u0669') '0' + (c - '\u0660') else if (c in '\u06F0'..'\u06F9') '0' + (c - '\u06F0') else c)
+        }
+        if ('%' !in western) return western
+        return PERCENT.replace(western) { m -> "\u2066${m.value}\u2069" }
+    }
+
+    private val PERCENT = Regex("""(?<![\u2066\d])\d+(?:[.,]\d+)?\s?%""")
 
     /**
      * Names shown as a list ("Snes9x, RetroArch, Dolphin"), joined with the language's comma (、 in Japanese and

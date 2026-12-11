@@ -86,6 +86,8 @@ enum class Command(@StringRes private val labelRes: Int, val default: Binding?, 
     Favourite(R.string.controls_command_favourite, null, R.string.controls_command_favourite_help),
     Screenshot(R.string.controls_command_screenshot, null, R.string.controls_command_screenshot_help),
     Clip(R.string.controls_command_clip, null, R.string.controls_command_clip_help),
+    /** A game's whole story, from wherever it is shown clipped: on a stick click, which nothing else uses. */
+    Story(R.string.controls_command_story, Binding.of(Pad.R3), R.string.controls_command_story_help),
     /**
      * Picking a tile up to move it: the Options button held on the icon grid. Never stored and never rebound on its
      * own: it follows whatever Options is bound to, and exists only while the grid has a tile to pick up
@@ -127,6 +129,7 @@ enum class Command(@StringRes private val labelRes: Int, val default: Binding?, 
         Favourite -> Button.Favourite
         Screenshot -> Button.Screenshot
         Clip -> Button.Clip
+        Story -> Button.Story
         Grab -> Button.Grab
         else -> null
     }

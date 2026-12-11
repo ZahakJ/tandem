@@ -20,6 +20,7 @@ Home mid-game, pick it again, and you're back where you were, not at the title s
 **[Download](https://github.com/ZahakJ/tandem/releases/latest)** ·
 **[Website](https://zahakj.github.io/tandem/)** ·
 **[Docs](https://zahakj.github.io/tandem/docs/)** ·
+**[Discussions](https://github.com/ZahakJ/tandem/discussions)** ·
 **[Roadmap](ROADMAP.md)**
 
 ## What it does
@@ -33,9 +34,11 @@ Home mid-game, pick it again, and you're back where you were, not at the title s
 - **Looks the way you like.** Eight home layouts you try on live, themes and theme packs, drawn system art or real
   console photos, nine sound packs and three original background grooves (Plaza, Lagoon, Terrace).
 - **Tells you how a game really runs.** [Tandem Monitor](docs/guide/monitor.md) on the bottom screen counts the
-  frames that reach the screen and says what holds a game back. On the Thor it is the middle button's panel, with
-  the handheld's own switches (performance, fan, refresh rate, controller style…) beside it, in place of AYN's. On
-  any other handheld, a button you pick opens it over a game, with a press, a double press or a hold.
+  frames that reach the screen and says what holds a game back. During a game it is a view of the bottom
+  screen's companion, beside the game's art, notes, captures and your few apps. On the Thor the middle button holds
+  the companion up over the game, with the Monitor and the handheld's own switches (performance, fan, refresh rate,
+  controller style…) a step inside, in place of AYN's. On any other handheld, a button you pick opens it over a game,
+  with a press, a double press or a hold.
 - **Meets other Tandems.** Make a character, turn on Bump, and swap a small card over Bluetooth with any Tandem you
   pass. Everyone you meet walks around your [Plaza](docs/guide/plaza.md). Off until you turn it on.
 - **Private.** No ads, no account, no analytics. It goes online only for things you start ([details](#privacy)).
@@ -47,15 +50,17 @@ Home mid-game, pick it again, and you're back where you were, not at the title s
   </tr>
   <tr>
     <td><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with its games fanned out above."></td>
-    <td><img src="site/assets/screenshots/ingame-art.webp" alt="The bottom screen while a game runs: its art, logo and session time."></td>
+    <td><img src="site/assets/screenshots/ingame-art.webp" alt="The bottom screen while a game runs: its art and logo, session time, and the Game and Companion tabs."></td>
   </tr>
   <tr>
     <td><img src="site/assets/screenshots/shelf.webp" alt="A Nintendo DS folder in Shelf view: Pokémon Platinum turned out to show its cover, the other games as spines on a wooden shelf."></td>
-    <td><img src="site/assets/screenshots/game-bottom.webp" alt="The bottom screen for a running game: a Running badge and A Resume."></td>
+    <td><img src="site/assets/screenshots/game-bottom.webp" alt="The bottom screen while a game still runs in the background: its art, Playing and the time, A Resume and Y Close."></td>
+  </tr>
+  <tr>
+    <td><img src="site/assets/screenshots/plaza.webp" alt="The Plaza: a pastel town square with a fountain, benches and lamps, and your character by the fountain."></td>
+    <td><img src="site/assets/screenshots/plaza-bottom.webp" alt="Your card in the Plaza on the bottom screen: your character, name, how many Tandems you have bumped into, and Bumping."></td>
   </tr>
 </table>
-
-<!-- Screenshots to add as a fourth row once taken: site/assets/screenshots/plaza.webp (top) and plaza-bottom.webp (bottom). -->
 
 <sub>Real screenshots from an AYN Thor: top screen on the left, bottom screen on the right.</sub>
 
@@ -87,8 +92,10 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 **Playing**
 
 - Resume a game that's still open, and a switcher for every running game (needs [Shizuku](https://shizuku.rikka.app/)).
-- While you play, the bottom screen shows the game's art and session time, a companion with a clock and quick
-  controls, the manual, notes, or stays free for emulators that use it.
+  On Console the running game greets you live in the hero, with Resume and Close.
+- While you play, the bottom screen shows the game's art and session time, a companion with Pip, quick controls
+  and the few apps you choose (Discord, a browser, on the bottom screen), the manual, notes, or stays free for
+  emulators that use it.
 - Switch games in Eden Duo or natively in Peanuts Native, with one save across them (needs root). A game built in
   both Peanuts apps plays in the official one, and with root its save comes along. Unpacked game folders and games
   kept only as a Peanuts `.nup` package count as games too; a game you have both ways shows once.
@@ -102,11 +109,12 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Folders as a grid, list, bookshelf, cartridge case or carousel, each layout opening them its own way; smart folders with rules (rating, developer, play
   time…); collections, favourites and Up next. Multi-disc games are one tile.
 - Search with filters by system, genre, year, rating, status and more.
+- A story too long for its box scrolls by itself when you rest on a game; **R3** reads it whole, on every layout.
 - Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB and SteamGridDB (your keys) and
   HowLongToBeat, scraped in the background. **Get a key** opens the source's key page in the browser, and a key you
   copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
-- One edit screen per game: art, details, how it plays, where it lives. **Screen backgrounds** shows every picture a game
-  has, with its size and source, on both screens as they would look, and pins one to each (Auto chooses otherwise).
+- One edit screen per game: art, details, how it plays, where it lives. Its **Art** shows the top and bottom screens as they
+  will look, each with its picture and who chose it: Tandem's pick, or yours from every picture the game has.
   **Find art** says what it found, and what to
   try next when it found nothing ([Editing a game](docs/guide/library.md#editing-a-game)).
 
@@ -129,7 +137,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Real system art from the web, or Tandem's own drawn art sets.
 - Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music.
 - Share your look, or get one from the community gallery.
-- English, العربية (every screen mirrors), 日本語, 简体中文, Français and Español; Gregorian, Hijri or Chinese calendars.
+- English, العربية (every screen mirrors), 日本語, 简体中文, Français, Português (Brasil) and Español; Gregorian, Hijri or Chinese calendars.
 
 **Everyday**
 
@@ -143,8 +151,11 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - **Tandem Monitor** on the bottom screen: the frame rate that really reached the screen, judder, 1% lows and a
   one-line verdict (GPU-bound, thermal throttling, uneven pacing…), with Pip in the corner. On the Thor the middle
   button opens it over any game, with refresh rate, performance and fan on the page and AYN's other switches,
-  brightness and volume one press away; hold it to turn the bottom screen off. The frame rate can also show beside the battery on the
+  brightness and volume one press away. In a game a press swaps the game's bottom screen and the companion, and a
+  hold darkens the bottom screen. It reads every emulator, GameNative included. The frame rate can also show as a tag beside the play time on the
   game's bottom screen ([Tandem Monitor](docs/guide/monitor.md)).
+- **The Handbook:** this whole guide, built into the app and read with the pad. Search, contents on the bottom screen,
+  real button glyphs, and **Y › Learn more** on any setting opens its part ([The Handbook](docs/guide/handbook.md)).
 - A tour of what's new after each update, updates in one press, and a bug report without adb.
 - Settings on eight tiles with a search, and a small glyph for every row.
 - Light when idle: half a minute after your last press, Tandem stops animating and draws almost nothing.
@@ -175,7 +186,7 @@ Tandem detects the emulators you have installed and offers every one that fits. 
 | Nintendo 3DS · DS | Azahar · melonDS, DraStic, RetroArch |
 | Switch · Wii U · Wii and GameCube | Eden Duo, Eden, Peanuts Native · Cemu · Dolphin |
 | Game Boy, Color, Advance · NES · SNES · N64 | RetroArch cores (mGBA, Gambatte, Mesen, Snes9x, Mupen64Plus…) |
-| PlayStation · PS2 · PSP · Vita | DuckStation · NetherSX2, ARMSX2 · PPSSPP · Vita3K |
+| PlayStation · PS2 · PSP · Vita · PS4 | DuckStation · NetherSX2, ARMSX2 · PPSSPP · Vita3K · Bachata S4 |
 | Dreamcast · Saturn · Genesis, Master System, Game Gear | Flycast, Redream · Yaba Sanshiro · RetroArch |
 | Arcade · Windows · DOS · ScummVM | FinalBurn Neo, MAME · GameNative, Winlator · DOSBox Pure · ScummVM |
 
@@ -186,7 +197,6 @@ Missing one? Add it to `platforms.json`, no rebuild needed: see [Systems and emu
 - **[GitHub Releases](https://github.com/ZahakJ/tandem/releases/latest):** open `tandem-<version>.apk` on your
   handheld. Tandem then tells you about new versions and installs them when you press Update.
 - **[Obtainium](https://obtainium.imranr.dev/):** add `https://github.com/ZahakJ/tandem`.
-- **F-Droid:** planned; the listing is ready in [`fastlane/`](fastlane/metadata/android/en-US).
 
 Android 11 or newer. Bring your own games: Tandem doesn't include games, BIOS files or emulators, and never downloads
 them.
@@ -200,10 +210,13 @@ them.
 5. Art with no account: **Settings › Library & art › Set up sources › LaunchBox › Download**, then **Scrape library**.
 
 More in [Getting started](docs/guide/getting-started.md), and [Setting up on the AYN Thor](docs/guide/ayn-thor.md).
+The same guide ships inside Tandem as the **Handbook**: it sits in the dock of a new install, and every setting has
+**Y › Learn more**.
 
 ## Documentation
 
 All of it is at **[zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/)**, built from [`docs/`](docs/).
+On the handheld, the same pages are in Tandem's **Handbook** (no internet needed).
 The [guide index](docs/guide/README.md) lists every page. Good places to start:
 
 | | |
@@ -222,14 +235,17 @@ The [guide index](docs/guide/README.md) lists every page. Good places to start:
 
 ## Building
 
-JDK 17 and the Android SDK (platform 34, build-tools 34.0.0):
+Android Studio, or the Gradle wrapper on Linux, macOS or Windows, with JDK 17 and the Android SDK (platform 34,
+build-tools 34.0.0):
 
 ```sh
+git clone https://github.com/ZahakJ/tandem && cd tandem
 ./gradlew assembleDebug
 ```
 
-On Nix, `nix-shell --run './gradlew assembleDebug'`. Every pull request also gets a debug APK from CI.
-[Building from source](docs/guide/building.md) has more. To preview the website and docs:
+In Android Studio, open the folder and press Run. Every pull request also gets a debug APK from CI.
+[Building from source](docs/guide/building.md) has the details: the optional NDK and Discord SDK, release builds
+(`-Ptandem.noDiscord` without Discord), tests, and Nix. To preview the website and docs:
 
 ```sh
 node scripts/build-docs.mjs && python3 -m http.server -d site 8000
@@ -238,7 +254,8 @@ node scripts/build-docs.mjs && python3 -m http.server -d site 8000
 ## Contributing
 
 Bug reports, ideas, emulator entries, translations, themes and code all help. Small pull requests are easiest to
-review. See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems go privately, as in [SECURITY.md](SECURITY.md).
+review. See [CONTRIBUTING.md](CONTRIBUTING.md). Questions, ideas and setups to show off go to
+[Discussions](https://github.com/ZahakJ/tandem/discussions); bugs go to [Issues](https://github.com/ZahakJ/tandem/issues). Security problems go privately, as in [SECURITY.md](SECURITY.md).
 
 ## License
 

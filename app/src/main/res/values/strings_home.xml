@@ -116,7 +116,7 @@
     <string name="home_genres">Genres</string>
     <!-- How many genres there are. -->
     <plurals name="home_genres_count">
-        <item quantity="one">%1$d genres</item>
+        <item quantity="one">%1$d genre</item>
         <item quantity="other">%1$d genres</item>
     </plurals>
     <!-- How many games are in a system, folder or collection. -->
@@ -133,8 +133,6 @@
     <string name="home_entry_continue">Continue · %1$s</string>
     <!-- The same entry while its game is still running. %1$s: the system. -->
     <string name="home_entry_resume">Resume · %1$s</string>
-    <!-- What a collection is, under its name. -->
-    <string name="home_entry_collection">Collection</string>
     <!-- The home screen with nothing to show. -->
     <string name="home_empty_hidden">Every game is hidden</string>
     <string name="home_empty_none">No games yet</string>
@@ -205,7 +203,7 @@
     <string name="home_none_smart_edit">Edit rules</string>
     <string name="home_none_favorites">No favorites yet</string>
     <!-- "Add to favorites" names a menu item, as written there. -->
-    <string name="home_none_favorites_detail">Press Y on a game and pick Add to favorites.</string>
+    <string name="home_none_favorites_detail">Press Y on a game and pick Favorite.</string>
     <string name="home_none_played">Nothing played yet</string>
     <string name="home_none_played_detail">Games you play show up here.</string>
     <string name="home_none_played_system_detail">Games you play on this system show up here, most played first.</string>
@@ -277,6 +275,8 @@
     <string name="home_spotlight_hint_menu">Menu</string>
     <string name="home_spotlight_hint_less">Less</string>
     <string name="home_spotlight_hint_more">More</string>
+    <string name="home_story_read">Read more</string>
+    <string name="home_story_scroll">Scroll</string>
     <string name="home_spotlight_hint_groups">Groups</string>
     <!-- Settings › Home & layout › Home screen, while Spotlight is the layout. -->
     <string name="home_spotlight_settings">Spotlight</string>
@@ -343,6 +343,11 @@
     <string name="home_now_more">more</string>
     <!-- A small chip on the bottom screen. Keep the dot. -->
     <string name="home_now_chip">● Now playing</string>
+    <!-- A game running now, the same on every home (ui/LiveGame.kt): the pulse's word, its card badge, and Y's second press. -->
+    <string name="home_live_now">Playing now</string>
+    <string name="home_live_badge">Playing</string>
+    <string name="home_live_badge_armed">Close it?</string>
+    <string name="home_live_close_armed">Again to close</string>
     <string name="home_now_tap">Tap to resume</string>
     <!-- The top bar's small buttons. Keep the symbol in front. "▶ 2 open": running games. -->
     <plurals name="home_top_open">
@@ -466,7 +471,7 @@
     <string name="home_play_dock">Choose dock apps</string>
     <!-- How many apps are on the dock. -->
     <plurals name="home_play_dock_count">
-        <item quantity="one">%1$d apps</item>
+        <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>
     </plurals>
     <string name="home_play_dock_help">Pick which apps sit on the dock and in what order.</string>

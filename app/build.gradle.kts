@@ -1,4 +1,6 @@
 import java.util.Properties
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 
 plugins {
     id("com.android.application")
@@ -88,8 +90,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 22
-        versionName = "0.13.1"
+        versionCode = 26
+        versionName = "0.14.3"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("String", "UPDATE_FROM", "\"$updateFrom\"")
@@ -202,7 +204,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     // A frame of a video as its picture (clips in the Gallery).
     implementation("io.coil-kt:coil-video:2.7.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // Video wallpapers and video snaps (muted, looping, hardware decoded).
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     // Optional: lets Tandem check whether an emulator is still running, so it can resume instead of restart.
@@ -210,7 +212,7 @@ dependencies {
     implementation("dev.rikka.shizuku:provider:13.1.5")
     // Installs the baseline profile (src/main/baseline-prof.txt) on sideloaded installs, so ART compiles the hot
     // paths (Compose, the main screens) ahead of time instead of interpreting them on the first transitions.
-    implementation("androidx.profileinstaller:profileinstaller:1.3.1")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     // Frame timing overlay (Settings › Data & about › Developer): logs janky frames with the current screen.
     implementation("androidx.metrics:metrics-performance:1.0.0-beta01")
     // QR codes for Share my look's Show QR (LookScreens.kt): ZXing's encoder only, Apache-2.0 (GPL-3.0 compatible).
@@ -238,6 +240,78 @@ dependencies {
 if (buildPadLink != null) {
     tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(buildPadLink) }
 }
+
+/**
+ * The Handbook (Handbook.kt): the user guide the website is built from (the Markdown in docs/guide), its translations
+ * (docs/i18n/<language>/guide) and the screenshots those pages show (site/assets/screenshots, WebP), copied
+ * into the APK's assets at build time as handbook/<language>/<page>.md and handbook/img/<path>. One source, so the
+ * app's handbook and the website never differ. Only pictures a page shows are copied; a picture a page names that
+ * isn't there is left out with a warning (the page shows its words instead). With cwebp on the PATH (shell.nix and CI
+ * bring it), each picture is made at most 1280 px wide at quality 72, about half the bytes, still sharp on the
+ * reader; without it they are copied as the website has them.
+ */
+abstract class PackHandbook : DefaultTask() {
+    @get:Inject abstract val exec: ExecOperations
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val guide: DirectoryProperty
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val translations: ConfigurableFileCollection
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val screenshots: ConfigurableFileCollection
+    @get:Internal abstract val root: DirectoryProperty
+    @get:OutputDirectory abstract val output: DirectoryProperty
+
+    @TaskAction fun pack() {
+        val out = output.get().asFile.resolve("handbook")
+        out.deleteRecursively()
+        val root = root.get().asFile
+        val pages = ArrayList<Pair<String, File>>() // language → page
+        guide.get().asFile.listFiles().orEmpty().filter { it.isFile && it.name.endsWith(".md") }.forEach { pages += "en" to it }
+        translations.files.filter { it.isFile && it.name.endsWith(".md") && it.parentFile.name == "guide" }.forEach { pages += it.parentFile.parentFile.name to it }
+        val picture = Regex("""!\[[^\]]*]\(\s*<?([^\s)>]+)""")
+        val shots = root.resolve("site/assets/screenshots").canonicalFile
+        val copied = HashSet<String>()
+        val cwebp = System.getenv("PATH").orEmpty().split(File.pathSeparator).map { File(it, "cwebp") }.firstOrNull { it.canExecute() }
+        if (cwebp == null) logger.warn("Handbook: no cwebp on the PATH, so its pictures go in as they are (bigger)")
+        for ((lang, md) in pages) {
+            val text = md.readText()
+            md.copyTo(out.resolve("$lang/${md.name}"), overwrite = true)
+            for (m in picture.findAll(text)) {
+                val href = m.groupValues[1].substringBefore('#')
+                if (href.startsWith("http:") || href.startsWith("https:")) continue
+                // From the page's folder, or (a translation that kept the English paths) from docs/guide.
+                val file = md.parentFile.resolve(href).canonicalFile.takeIf { it.startsWith(shots) } ?: guide.get().asFile.resolve(href).canonicalFile
+                if (!file.startsWith(shots)) continue
+                val rel = file.relativeTo(shots).invariantSeparatorsPath
+                if (!copied.add(rel)) continue
+                if (file.isFile) picture(file, out.resolve("img/$rel"), cwebp)
+                else logger.warn("Handbook: ${md.relativeTo(root)} shows $href, which isn't there")
+            }
+        }
+    }
+
+    /** [from] made smaller with [cwebp] (no wider than 1280 px), or copied as it is. */
+    private fun picture(from: File, to: File, cwebp: File?) {
+        to.parentFile.mkdirs()
+        if (cwebp != null) {
+            val b = from.readBytes()
+            val width = if (b.size > 30 && String(b, 12, 4, Charsets.US_ASCII) == "VP8X") 1 + (b[24].toInt() and 0xff or (b[25].toInt() and 0xff shl 8) or (b[26].toInt() and 0xff shl 16))
+                else if (b.size > 30 && String(b, 12, 4, Charsets.US_ASCII) == "VP8 ") (b[26].toInt() and 0xff or (b[27].toInt() and 0xff shl 8)) and 0x3fff
+                else 0
+            val resize = if (width > 1280) listOf("-resize", "1280", "0") else emptyList()
+            val ok = runCatching { exec.exec { commandLine(listOf(cwebp.path, "-quiet", "-q", "72", "-m", "6") + resize + listOf(from.path, "-o", to.path)) } }.isSuccess
+            // Never bigger than what it was made from.
+            if (ok && to.isFile && to.length() in 1 until from.length()) return
+        }
+        from.copyTo(to, overwrite = true)
+    }
+}
+
+val packHandbook = tasks.register<PackHandbook>("packHandbook") {
+    guide.set(rootProject.layout.projectDirectory.dir("docs/guide"))
+    translations.from(rootProject.fileTree("docs/i18n") { include("*/guide/*.md") })
+    screenshots.from(rootProject.fileTree("site/assets/screenshots") { include("**/*.webp") })
+    root.set(rootProject.layout.projectDirectory)
+    output.set(layout.buildDirectory.dir("generated/handbook"))
+}
+androidComponents.onVariants { variant -> variant.sources.assets?.addGeneratedSourceDirectory(packHandbook, PackHandbook::output) }
 
 // With -Ptandem.shots=<folder> the PNGs land there (default: app/build/shots).
 if (shots) tasks.withType<Test>().configureEach {

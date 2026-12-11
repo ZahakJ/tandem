@@ -60,7 +60,9 @@ import kotlin.math.abs
  *    ([rememberRouteListState] / [rememberRouteGridState]).
  * 3. Items attach [takesFocus]: it records focus as it moves and asks for focus when its item is the target.
  *    Only the topmost layer may take focus: the screen when no popup is open, otherwise the newest popup
- *    ([Layers]). Popups trap the D-pad ([trapFocus]); the screen behind ignores navigation keys while one is open.
+ *    ([Layers]). Popups trap the D-pad ([trapFocus]); the screen behind ignores navigation keys while one is open,
+ *    and its items can't be focused at all then ([ScreenFocus]), so focus that falls out of a popup never lands
+ *    on the screen behind and moves its highlight.
  */
 
 /** The last highlighted item on each screen or popup, so coming back lands where you were. */
@@ -148,17 +150,38 @@ private fun keptTick(layer: KeptLayer): Int {
 /** Open popups, oldest first. Only the newest may take focus; with none open, the screen may. */
 object Layers {
     private val open = mutableStateListOf<Any>()
+    /** The window (its root view) each popup is drawn in; null when it isn't known. */
+    private val windows = java.util.IdentityHashMap<Any, android.view.View?>()
     /** Popups that hold the focus right now (read when a key arrives, so plain fields are enough). */
     private val holding = HashSet<Any>()
     val top: Any? get() = open.lastOrNull()
     /** How many popups are open (state: SoundCues whooshes when it goes up or down). */
     val count: Int get() = open.size
-    fun push(id: Any) { open.remove(id); open.add(id) }
-    fun pop(id: Any) { open.remove(id); holding.remove(id) }
+    fun push(id: Any, window: android.view.View? = null) { windows[id] = window; open.remove(id); open.add(id) }
+    fun pop(id: Any) { open.remove(id); holding.remove(id); windows.remove(id) }
+
+    /**
+     * A popup is open over the screen drawn in [window] (one whose window isn't known covers every window). Reads
+     * state, from where focus asks (focusProperties), so a popup opening or closing recomposes nothing.
+     */
+    fun covers(window: android.view.View): Boolean = ScreenFocus.covered(window, open.map { windows[it] })
     fun focusIn(id: Any, has: Boolean) { if (has) holding.add(id) else holding.remove(id) }
 
     /** True when the focus sits inside some popup (which may be drawn inside a screen, like the Systems panel). */
     val focusInPopup: Boolean get() = holding.isNotEmpty()
+}
+
+/**
+ * Who may hold the focus when it moves on its own (pure, ScreenFocusTest): a screen's item only while no popup is open
+ * over its window and its kept screen is showing. Windows are compared by identity: the top screen, the bottom screen
+ * and the bottom-screen home each have their own, and a popup on one leaves the others free.
+ */
+object ScreenFocus {
+    /** A popup is open over [window]: one in that window, or one whose window isn't known (null). */
+    fun covered(window: Any, popupWindows: List<Any?>): Boolean = popupWindows.any { it == null || it === window }
+
+    /** A screen's item may take the focus: its kept screen isn't [dormant] and no popup [covered] its window. */
+    fun mayFocus(dormant: Boolean, covered: Boolean): Boolean = !dormant && !covered
 }
 
 /** The popup an item sits in; null for the screen. */
@@ -268,8 +291,9 @@ object TopBarFocus {
 @Composable
 fun rememberLayer(visible: Boolean): Any {
     val id = remember { Any() }
+    val view = androidx.compose.ui.platform.LocalView.current
     DisposableEffect(visible) {
-        if (visible) Layers.push(id)
+        if (visible) Layers.push(id, view.rootView)
         onDispose { Layers.pop(id) }
     }
     return id
@@ -368,7 +392,15 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
             }
         }
     }
-    return this.focusRequester(requester).onFocusChanged {
+    // A screen's item never takes the focus while a popup is open over its window (or while its kept screen is
+    // hidden), however the focus gets there. When the popup's highlighted row went away (B from a page of the game's
+    // edit screen) the focus fell back to the window, which handed it to the first card it found: the first game in
+    // the Console's row behind, whose onFocus then moved the home's highlight to it. Asked when focus moves, not
+    // while composing, so a popup opening recomposes nothing.
+    val guard = if (onPage) Modifier.focusProperties {
+        canFocus = ScreenFocus.mayFocus((layer as? KeptLayer)?.dormant == true, Layers.covers(view.rootView))
+    } else Modifier
+    return this.then(guard).focusRequester(requester).onFocusChanged {
         if (focused[0] != it.isFocused) FocusCards.held(view.rootView, focused, it.isFocused)
         focused[0] = it.isFocused
         FocusMemory.hold(routeKey, itemKey, it.isFocused)

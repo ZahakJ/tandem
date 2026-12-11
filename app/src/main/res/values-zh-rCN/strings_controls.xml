@@ -75,6 +75,8 @@
     <string name="controls_command_screenshot_help">截下另一块屏幕上正在运行的游戏，保存到 ROMs/screenshots，和游戏助手里的“截图”一样。在 Tandem 处于前台时可用。</string>
     <string name="controls_command_clip">录屏片段</string>
     <string name="controls_command_clip_help">录下另一块屏幕上游戏的 15 秒片段，或停止正在录的那段，和游戏助手里的“片段”一样。在 Tandem 处于前台时可用。</string>
+    <string name="controls_command_story">阅读简介</string>
+    <string name="controls_command_story_help">在只显示了一部分简介的地方，打开选中游戏的完整简介，慢慢读。默认是按下右摇杆，也可以换成别的按键。</string>
     <string name="controls_command_home">手柄 Home</string>
     <string name="controls_command_home_help">手柄的 Home（导航）键在 Tandem 里的作用：短按是 Home，长按的作用由“长按 Home 键”决定。</string>
 

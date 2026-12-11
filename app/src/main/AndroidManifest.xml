@@ -51,6 +51,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Show and hide a Switch game's own second screen in Eden Duo (GameScreens.kt). -->
     <uses-permission android:name="io.github.zahakj.edenduo.permission.CONTROL_COMPANION" />
+    <uses-permission android:name="dev.igawa6.edenduo.permission.CONTROL_COMPANION" />
     <!-- Read the games installed in DroidDeck through its library provider, once it has one (DroidDeck.kt). -->
     <uses-permission android:name="com.droiddeck.launcher.permission.READ_LIBRARY" />
     <!-- DroidDeck and GameNative by name, besides QUERY_ALL_PACKAGES: their launch activities, DroidDeck's library
@@ -107,6 +108,16 @@
 
         <!-- The bottom screen while a game plays on the top one (GameCompanion.kt): its own task, out of Recents,
              never focused (the game keeps the controller). -->
+        <!-- FocusCatcher without a shell: started on a screen and gone at once, so the keys go to that screen. -->
+        <activity
+            android:name=".FocusTrampoline"
+            android:exported="false"
+            android:taskAffinity="io.github.zahakj.tandem.focus"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@style/Tandem.Trampoline"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|locale|layoutDirection" />
+
         <activity
             android:name=".CompanionActivity"
             android:exported="false"
@@ -139,6 +150,12 @@
         </activity>
 
         <!-- After an update mid-game, brings the bottom-screen companion back under the game (CompanionRestore.kt). -->
+        <!-- Starts a game by its key for a test script run from a computer (TestLaunch.kt): only the shell may send it. -->
+        <receiver
+            android:name=".TestLaunch"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
         <receiver
             android:name=".PackageReplacedReceiver"
             android:exported="false">
@@ -248,5 +265,9 @@
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- Lets simpleperf and Android Studio's profiler sample the release build from adb (docs/PERFORMANCE.md,
+             "Where the time goes"). Only the shell can attach; it costs nothing while nobody profiles. -->
+        <profileable android:shell="true" />
     </application>
 </manifest>

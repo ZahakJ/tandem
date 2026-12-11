@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.SystemClock
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -13,6 +14,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -54,6 +56,7 @@ import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -78,6 +81,11 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import io.github.zahakj.tandem.CompanionItem
+import io.github.zahakj.tandem.CompanionNav
+import io.github.zahakj.tandem.CompanionShelf
+import io.github.zahakj.tandem.CompanionTool
 import io.github.zahakj.tandem.Backdrop
 import io.github.zahakj.tandem.CompanionActivity
 import io.github.zahakj.tandem.Libraries
@@ -134,7 +142,26 @@ private const val DIM_FADE_MS = 1_800
 private const val COVERED_MAX_MS = 3_000L
 
 @Composable
-fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
+fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity, held: Boolean = false) {
+    // Arabic falls back to Android's own Arabic font, whose letters sit smaller than Nunito's at the same size: here,
+    // where Latin game names stand beside Arabic words in every line, the Arabic is set a step larger so both read
+    // at one size and weight.
+    if (io.github.zahakj.tandem.Lang.locale.language == "ar") {
+        val t = MaterialTheme.typography
+        fun androidx.compose.ui.text.TextStyle.up() = copy(fontSize = fontSize * 1.08f)
+        MaterialTheme(
+            colorScheme = MaterialTheme.colorScheme,
+            typography = t.copy(
+                titleLarge = t.titleLarge.up(), titleMedium = t.titleMedium.up(), titleSmall = t.titleSmall.up(),
+                labelLarge = t.labelLarge.up(), labelMedium = t.labelMedium.up(), labelSmall = t.labelSmall.up(),
+                bodyLarge = t.bodyLarge.up(), bodyMedium = t.bodyMedium.up(),
+            ),
+        ) { CompanionScreenBody(info, activity, held) }
+    } else CompanionScreenBody(info, activity, held)
+}
+
+@Composable
+private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity, held: Boolean) {
     val resumed = rememberResumed()
     val motion = !Themes.still && !Store.settings.reduceMotion
     // Notes (CompanionNotes.kt) never dim: reading one, or typing on the keyboard, isn't a touch here. Another game
@@ -153,7 +180,11 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
     val achievements = CompanionAchievements.open
     // Nor the monitor (SystemMonitor.kt): it is read, not touched.
     val monitor = activity.face.value == GameCompanion.MONITOR
-    val reading = notes || manual || deck || achievements || monitor
+    // Nor the app picker (CompanionAppPicker.kt), nor while it is held up with the controller (CompanionPanel): the
+    // player is in it.
+    val picker = activity.picker.mode != null
+    val busy = notes || manual || deck || achievements || monitor || picker
+    val reading = busy || held
     val darkMode = info.mode == GameCompanion.DARK
     val offAfterMs = HomeStore.settings.companionOffAfter * 60_000L
     val touched = activity.touchedAt.value
@@ -180,7 +211,7 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
         uncovered = true
     }
     // A soft fade in for Tandem's companion, again for each new game; the art has its own, staged entrance.
-    val enter = remember(info.key) { Animatable(if (motion) 0f else 1f) }
+    val enter = remember(info.key) { Animatable(if (motion && !held) 0f else 1f) }
     LaunchedEffect(info.key, uncovered) { if (uncovered) enter.animateTo(1f, tween(1100)) }
     val dimLevel = animateFloatAsState(
         when (show) { ScreenOff.Show.Bright -> 1f; ScreenOff.Show.Dim -> 0.3f; ScreenOff.Show.Dark -> 0f },
@@ -188,14 +219,20 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
     )
     // Once the fade to black is over, the faces leave the composition: no clocks, no pictures, nothing drawn.
     // Tandem Monitor's own window covers the whole panel (monitor/MonitorService.kt): nothing is drawn under it either.
-    val black = (dark && dimLevel.value <= 0.002f) || io.github.zahakj.tandem.monitor.MonitorLink.shown
-    // The frame rate, when the player turned it on: a tag in this screen's own chrome (FpsTag), sampled only while it shows.
-    val fps = rememberFpsReadout(info.pkg, io.github.zahakj.tandem.monitor.MonitorLink.settings.fpsPill && resumed && !black && !reading)
-    val openMonitor = { activity.setMode(GameCompanion.MONITOR) }
+    val black = (dark && dimLevel.value <= 0.002f) || (!held && io.github.zahakj.tandem.monitor.MonitorLink.shown)
     val face = activity.face.value
-    // The motion clock: steady while bright, whatever the input; it eases to rest with the dim and stops at once in
-    // the background or when motion is off (reduce motion, animations Off, battery saver).
-    val steady = rememberSteadyClock(on = resumed && show == ScreenOff.Show.Bright && motion && !reading, ease = resumed && motion, easeOutMs = DIM_FADE_MS)
+    // The frame rate, when the player turned it on: a tag in this screen's own chrome (FpsTag), sampled only while it
+    // shows; and Pip's mood on the companion (the Monitor's held face) while Pip is bright there.
+    val pipShows = face == GameCompanion.TANDEM && !busy && resumed && !black && show == ScreenOff.Show.Bright
+    val readings = rememberCompanionReadings(
+        info.pkg, fps = io.github.zahakj.tandem.monitor.MonitorLink.settings.fpsPill && resumed && !black && !busy, mood = pipShows,
+    )
+    val fps = readings.readout
+    val openMonitor = { activity.setMode(GameCompanion.MONITOR) }
+    // The motion clock: steady while bright, whatever the input (held up with the controller too: Pip lives there); it
+    // eases to rest with the dim and stops at once in the background, under a page being read, or when motion is off
+    // (reduce motion, animations Off, battery saver).
+    val steady = rememberSteadyClock(on = resumed && show == ScreenOff.Show.Bright && motion && !busy, ease = resumed && motion, easeOutMs = DIM_FADE_MS)
     val shift = rememberBurnInShift(dim && resumed)
     val tint = Palette.forName(info.systemId)
     Box(
@@ -228,6 +265,7 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
                     .background(Brush.radialGradient(listOf(tint.copy(alpha = 0.22f), Color.Transparent), radius = 900f)),
             ) {
                 val which = when {
+                    picker -> 7
                     monitor -> 6
                     achievements -> 5
                     notes -> 2
@@ -236,16 +274,32 @@ fun CompanionScreen(info: CompanionInfo, activity: CompanionActivity) {
                     face == GameCompanion.TANDEM -> 1
                     else -> 0
                 }
-                Crossfade(which, animationSpec = tween(400), label = "companion-mode") { w ->
+                Box(Modifier.fillMaxSize().clipToBounds()) {
+                    Box(Modifier.fillMaxSize()) {
+                // A view changing (the companion ⇄ the Monitor, a page): a short fade with a slight settle.
+                androidx.compose.animation.AnimatedContent(
+                    which, label = "companion-mode",
+                    transitionSpec = {
+                        if (motion) (androidx.compose.animation.fadeIn(tween(200, delayMillis = 60)) + androidx.compose.animation.scaleIn(tween(240), initialScale = 0.985f)) togetherWith
+                            androidx.compose.animation.fadeOut(tween(140))
+                        else androidx.compose.animation.fadeIn(tween(120)) togetherWith androidx.compose.animation.fadeOut(tween(120))
+                    },
+                ) { w ->
                     when (w) {
-                        6 -> CompanionMonitorFace(info.pkg, activity, resumed)
+                        7 -> CompanionAppPicker(activity)
+                        6 -> CompanionMonitorFace(info, activity, resumed)
                         5 -> CompanionAchievementsPanel(info)
                         4 -> DeckPanel(info, activity)
                         3 -> CompanionManualPanel(info)
                         2 -> CompanionNotesPanel(info, activity)
-                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, fps, openMonitor)
+                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, readings.tile ?: fps, openMonitor, readings.face)
                         else -> ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor)
                     }
+                }
+                    }
+                    // Game ⇄ Companion, on both of their faces (never over the Monitor, notes, the manual or the Deck: they have
+                    // their own way back). Hidden while dimmed, like every button on the art.
+                    if ((which <= 1 || which == 6) && !dim) PlayTabs(activity, companion = which != 0, Modifier.align(Alignment.TopStart), monitor = which == 6)
                 }
             }
         }
@@ -316,7 +370,8 @@ private fun rememberTick(dim: Boolean, resumed: Boolean): State<Long> =
 private fun sessionText(ms: Long, seconds: Boolean): String {
     val s = (ms / 1000).coerceAtLeast(0)
     if (!seconds) return formatPlayLong(s).let { if (s < 60) Tx.s(R.string.screens_comp_just_started) else it }
-    return "%d:%02d:%02d".format(s / 3600, (s / 60) % 60, s % 60)
+    // Latin figures, kept left to right, as every other figure on the companion (an Arabic line would turn them round).
+    return ltr("%d:%02d:%02d".format(java.util.Locale.ROOT, s / 3600, (s / 60) % 60, s % 60))
 }
 
 private fun totalSeconds(info: CompanionInfo, now: Long): Long =
@@ -436,27 +491,6 @@ private fun ArtFace(
                 }
             }
         }
-        // Small chips, hidden while dimmed: back to Tandem, a screenshot of the game, and Tandem's companion instead
-        // of the art.
-        if (!dim) {
-            Row(
-                Modifier.fillMaxWidth().padding(14.dp).graphicsLayer { alpha = stage(intro.value, 0.55f, 1f) },
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                SmallChip(Tx.s(R.string.screens_comp_back), Palette.Mint) { GameCompanion.backToTandem(activity) }
-                SmallChip(Tx.s(R.string.screens_comp_screenshot), Palette.Butter) { activity.screenshot() }
-                ClipChip(activity)
-                SmallChip(Tx.s(R.string.screens_comp_notes), Palette.Sky) { CompanionNotes.show(info.key) }
-                SmallChip(Tx.s(R.string.screens_comp_companion), Palette.Lavender) { activity.switchMode() }
-            }
-            // The Deck, the game's own second screen and its manual, bottom right, clear of the logo and pills on the left.
-            Column(Modifier.align(Alignment.BottomEnd).padding(14.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DeckChip(info, activity)
-                GameScreenChip(activity)
-                ManualChip(info)
-                AchievementsChip(info) { t, c, tap -> SmallChip(t, c, tap) }
-            }
-        }
     }
 }
 
@@ -539,16 +573,44 @@ private fun milestoneOf(minutes: Long): Int = when {
     else -> 0
 }
 
+/** Room the play tabs (PlayTabs) take at the top of the faces they float over. */
+private val TabsRoom = 56.dp
+
+/*
+ * The companion's grid: one column count ([CompanionNav.TOOLS_PER_ROW]) for the tools and the app row, every tile the
+ * same width (the row's width shared out), the same height and the same insides, so both rows line up edge to edge
+ * under the header. Spacing from LAYOUTS.md's steps: 10 between tiles and inside them, 14 between blocks and at the
+ * screen's edges.
+ */
+private val TileH = 82.dp
+/** The foot's height: the quick buttons, or a capture's notice in their place. */
+private val SlotH = 56.dp
+private val TileGap = 10.dp
+private val Edge = 14.dp
+
+/** The companion's highlight (with the controller): a soft fill and a thin ring in the accent, as the Monitor's. */
+internal fun Modifier.companionLit(on: Boolean, shape: androidx.compose.ui.graphics.Shape): Modifier =
+    if (on) border(2.5.dp, Palette.Accent, shape).background(Palette.Text.copy(alpha = 0.10f), shape) else this
+
+/**
+ * Tandem's companion: the game's own header (Pip playing along, its name, how long, and Close game), the Monitor one
+ * press away, the tools for the game (captures, notes, the manual and achievements, the Deck, the game's own screen),
+ * the app row (the few apps the player chose, CompanionShelf.kt, then All apps; they open here, on the bottom screen),
+ * and brightness, volume and Wi-Fi at the foot. With the controller (held up by the middle button) a highlight moves
+ * over it all (CompanionNav.kt): A presses, Y is the highlighted thing's options (Close game on the header, Choose apps
+ * on the app row).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun CompanionFace(
     info: CompanionInfo, activity: CompanionActivity, dim: Boolean, resumed: Boolean, motion: Boolean, steady: SteadyClock,
     wake: () -> Unit, fps: io.github.zahakj.tandem.monitor.Readout? = null, openMonitor: () -> Unit = {},
+    mood: io.github.zahakj.tandem.monitor.PipFace? = null,
 ) {
-    val ctx = LocalContext.current
     val now by rememberTick(dim, resumed)
     val minutes = (now - info.start + info.earlier) / 60_000
-    // Pip grooves gently all the time while the screen is bright (on the steady clock), and cheers (with a hop and
-    // sparkles) at each milestone, waking the screen for it.
+    // Pip lives on the steady clock (a bob, a breath, a blink now and then) and cheers (with a hop and sparkles) at
+    // each milestone, waking the screen for it.
     val cheer = remember { Animatable(0f) }
     val milestone = milestoneOf(minutes)
     val firstMilestone = remember(info.key) { milestone }
@@ -558,236 +620,434 @@ private fun CompanionFace(
         if (!motion) return@LaunchedEffect
         cheer.snapTo(0f); cheer.animateTo(1f, tween(2600, easing = LinearEasing)); cheer.snapTo(0f)
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // Clock and battery.
-        val battery by produceState(-1 to false, resumed) {
-            if (!resumed) return@produceState
-            while (true) {
-                value = withContext(Dispatchers.IO) { runCatching { SystemControls.battery(ctx) }.getOrDefault(-1 to false) }
-                delay(60_000)
+    val scope = rememberCoroutineScope()
+    val nav = activity.nav
+    val keys = activity.panel.keys
+    // The app row as last read (kept by the activity), so coming back from a picker the rows never flicker without it
+    // and the highlight stays on its app.
+    val shelf by produceState(activity.shelf, HomeStore.settings.companionApps) {
+        value = withContext(Dispatchers.IO) { runCatching { CompanionShelf.apps(activity) }.getOrDefault(emptyList()) }.also { activity.shelf = it }
+    }
+    val apps = shelf.orEmpty()
+    val manual = remember(info.key, info.manual) { info.manual != null || io.github.zahakj.tandem.Manuals.forKey(info.key) != null }
+    val achievements = remember(info.key, io.github.zahakj.tandem.RetroAchievements.enabled) { CompanionAchievements.offered(info) }
+    val shellReady by produceState(activity.closeable, info.pkg) { value = info.pkg != null && withContext(Dispatchers.IO) { RunningGames.canClose() }.also { activity.closeable = it } }
+    val canClose = shellReady || (activity.closeDemo && info.pkg != null)
+    // No game: the Monitor alone in the first row (nothing to capture or take notes for).
+    val tools = if (info.noGame) emptyList() else buildList {
+        add(CompanionTool.Screenshot); add(CompanionTool.Clip); add(CompanionTool.Notes)
+        if (manual) add(CompanionTool.Manual)
+        if (achievements) add(CompanionTool.Achievements)
+        if (DeckGames.suits(info.systemId, info.pkg)) add(CompanionTool.Deck)
+        if (GameScreens.available && !GameScreens.shown) add(CompanionTool.GameScreen)
+    }
+    val levels = activity.levels
+    LaunchedEffect(Unit) { levels.read(activity) }
+    val rows = CompanionNav.rows(canClose, tools, apps)
+    // Only once the app row is known: rows without it would move the highlight off an app.
+    androidx.compose.runtime.SideEffect { if (shelf != null) nav.show(rows) }
+    // What A (or a tap) does on each item; Y on the header and the app row.
+    fun press(i: CompanionItem) {
+        activity.panel.touched()
+        when (i) {
+            CompanionItem.CloseGame -> {
+                val pkg = info.pkg ?: return
+                if (!activity.closeAsk.press(pkg)) { Sounds.move(); return }
+                scope.launch {
+                    withContext(Dispatchers.IO) { RunningGames.close(activity, pkg) }
+                    GameCompanion.backToTandem(activity)
+                }
+            }
+            CompanionItem.Monitor -> openMonitor()
+            is CompanionItem.Tool -> when (i.tool) {
+                CompanionTool.Screenshot -> activity.screenshot()
+                CompanionTool.Clip -> activity.clip()
+                CompanionTool.Notes -> CompanionNotes.show(info.key)
+                CompanionTool.Manual -> CompanionManual.show(info.key)
+                CompanionTool.Achievements -> CompanionAchievements.show(info.key)
+                CompanionTool.Deck -> activity.setMode(GameCompanion.DECK)
+                CompanionTool.GameScreen -> GameScreens.show(activity)
+            }
+            is CompanionItem.App -> activity.openOnBottom(i.pkg)
+            CompanionItem.AllApps -> activity.picker.open(CompanionPicker.Mode.Open)
+            CompanionItem.EditApps -> activity.picker.open(CompanionPicker.Mode.Edit)
+            // Brightness and volume, both screens' and with sliders: the Monitor's Controls, one step in.
+            is CompanionItem.Level -> activity.showControls(volume = i.what == 1)
+            CompanionItem.Wifi -> scope.launch { levels.toggleWifi(activity) }
+        }
+    }
+    // The controller's A and Y (CompanionActivity.panelKey), with this composition's rows and state.
+    androidx.compose.runtime.SideEffect {
+        activity.companionPress = { i, y ->
+            when {
+                !y -> press(i)
+                i == CompanionItem.CloseGame && canClose -> press(CompanionItem.CloseGame)
+                i.onAppRow -> { Sounds.select(); activity.picker.open(CompanionPicker.Mode.Edit) }
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(Clock.always(Date(now)), style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, lineHeight = 44.sp), maxLines = 1)
-                // A second calendar on a smaller line of its own: there is little room beside the battery.
-                val (date, date2) = io.github.zahakj.tandem.Dates.lines(now, io.github.zahakj.tandem.DateKind.Today)
-                Text(date, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (date2 != null) Text(date2, style = MaterialTheme.typography.labelSmall, color = Palette.Muted.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            // The frame rate, beside the battery: part of this row, never over it.
-            fps?.let { FpsTag(it, onTap = openMonitor); Spacer(Modifier.width(8.dp)) }
-            val (level, charging) = battery
-            if (level >= 0) Pill(Tx.s(if (charging) R.string.screens_comp_charging else R.string.common_percent, level), if (level <= 20 && !charging) Palette.Peach else Palette.Mint)
-            Spacer(Modifier.width(10.dp))
-            SmallChip(Tx.s(R.string.screens_comp_screenshot), Palette.Butter) { activity.screenshot() }
-            Spacer(Modifier.width(8.dp))
-            ClipChip(activity)
-            Spacer(Modifier.width(8.dp))
-            SmallChip(Tx.s(R.string.screens_comp_notes), Palette.Sky) { CompanionNotes.show(info.key) }
-        }
-        // Pip, playing along, and the game.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            PipPlaying(112.dp, steady, cheer = { cheer.value })
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(info.title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(
-                    listOf(info.system, Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = !dim))).filter { it.isNotEmpty() }.joinParts(),
-                    style = MaterialTheme.typography.titleSmall, color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { activity.companionPress = null } }
+    fun lit(i: CompanionItem) = keys && nav.at() == i
+    fun tap(i: CompanionItem) { nav.put(i); press(i) }
+    val onHeader = keys && nav.spot.row == 0
+    val onApps = keys && nav.at()?.onAppRow == true
+    val notice = activity.notice.value
+    Column(Modifier.fillMaxSize().padding(start = Edge, end = Edge, top = TabsRoom, bottom = Edge)) {
+        // The game's own header, one line of things: Pip, its name and time, and Close game at the end.
+        Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+            PipCompanion(60.dp, steady, cheer = { cheer.value }, face = mood)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(info.title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val total = totalSeconds(info, now).takeIf { it >= 60 }?.let { Tx.s(R.string.screens_comp_in_total, formatPlayLong(it)) }
+                val milestone = milestoneLine(minutes)
+                if (info.noGame) Text(Tx.s(R.string.screens_comp_no_game), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                else Text(
+                    listOfNotNull(info.system.takeIf { it.isNotEmpty() }, Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = !dim)), milestone ?: total).joinParts(),
+                    style = MaterialTheme.typography.labelLarge, color = if (milestone != null) Palette.Butter else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                val total = totalSeconds(info, now)
-                if (total >= 60) Text(Tx.s(R.string.screens_comp_in_total, formatPlayLong(total)), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
-                PerformancePlan.label(Performance.active)?.let {
-                    Text(it, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (canClose) {
+                Spacer(Modifier.width(12.dp))
+                CompanionCloseHint(armed = activity.closeAsk.armed == info.pkg, lit = lit(CompanionItem.CloseGame), yHint = onHeader) { tap(CompanionItem.CloseGame) }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        // This game: the Monitor first, then the tools; every row filled edge to edge with equal tiles.
+        SectionLabel(if (info.noGame) Tx.s(R.string.screens_panel_monitor) else Tx.s(R.string.screens_comp_tools))
+        for (line in CompanionNav.toolLines(tools)) {
+            GridRow(line.map { item ->
+                val cell: @Composable (Modifier) -> Unit = { m ->
+                    if (item == CompanionItem.Monitor) MonitorTile(fps, lit(item), m) { tap(item) }
+                    else {
+                        val t = (item as CompanionItem.Tool).tool
+                        val (label, color, glyph) = toolLook(t, activity.clipStarting.value)
+                        Tile(label, color, glyph, lit = lit(item), saved = activity.flash.value?.takeIf { it.first == t } != null, modifier = m) { tap(item) }
+                    }
                 }
-                milestoneLine(minutes)?.let {
-                    Text(it, style = MaterialTheme.typography.labelLarge, color = Palette.Butter, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                cell
+            })
+            Spacer(Modifier.height(TileGap))
+        }
+        Spacer(Modifier.height(2.dp))
+        // The app row: the few apps chosen, All apps, and Choose (Y on the row does the same).
+        SectionLabel(Tx.s(R.string.screens_comp_apps), hint = if (onApps) Tx.s(R.string.screens_comp_choose_apps) else null)
+        GridRow(
+            apps.map { pkg ->
+                val item = CompanionItem.App(pkg)
+                val cell: @Composable (Modifier) -> Unit = { m ->
+                    val label by produceState(activity.labels[pkg] ?: "", pkg) {
+                        value = withContext(Dispatchers.IO) { RunningGames.appLabel(activity, pkg) }.also { activity.labels[pkg] = it }
+                    }
+                    Tile(label, Palette.Text, app = pkg, lit = lit(item), modifier = m) { tap(item) }
+                }
+                cell
+            } + listOf<@Composable (Modifier) -> Unit>(
+                { m -> Tile(Tx.s(R.string.home_dock_all_apps), Palette.Sky, Glyph.Grid, lit = lit(CompanionItem.AllApps), modifier = m) { tap(CompanionItem.AllApps) } },
+                { m -> Tile(Tx.s(R.string.screens_comp_choose), Palette.Muted, Glyph.Pencil, lit = lit(CompanionItem.EditApps), quiet = true, modifier = m) { tap(CompanionItem.EditApps) } },
+            ),
+        )
+        Spacer(Modifier.weight(1f))
+        // The foot: the quick buttons, or for a moment a capture's notice in their place (it never covers anything).
+        Box(Modifier.fillMaxWidth().height(SlotH)) {
+            androidx.compose.animation.AnimatedContent(
+                notice, label = "companion-notice",
+                transitionSpec = {
+                    if (motion) (androidx.compose.animation.fadeIn(tween(220)) + androidx.compose.animation.slideInVertically(tween(260)) { it / 2 }) togetherWith
+                        (androidx.compose.animation.fadeOut(tween(160)) + androidx.compose.animation.slideOutVertically(tween(200)) { -it / 3 })
+                    else androidx.compose.animation.fadeIn(tween(150)) togetherWith androidx.compose.animation.fadeOut(tween(150))
+                },
+            ) { n ->
+                if (n != null) io.github.zahakj.tandem.NoticeCard(n, Modifier.fillMaxSize())
+                else QuickStrip(levels, ::lit, ::tap)
+            }
+        }
+    }
+}
+
+/** A block's quiet name over it, with what Y does there while the highlight is in it. */
+@Composable
+private fun SectionLabel(text: String, hint: String? = null) {
+    Row(Modifier.fillMaxWidth().height(20.dp).padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, modifier = Modifier.weight(1f))
+        hint?.let { ButtonHint("Y", it, Palette.Muted, tappable = false) }
+    }
+    Spacer(Modifier.height(6.dp))
+}
+
+/** [cells] on one line of the companion's grid: equal tiles filling the line edge to edge, never a hole. */
+@Composable
+private fun GridRow(cells: List<@Composable (Modifier) -> Unit>) {
+    Row(Modifier.fillMaxWidth().height(TileH), horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+        for (cell in cells) cell(Modifier.weight(1f).fillMaxHeight())
+    }
+}
+
+/** The Monitor as the first of this game's tiles: its chart, its name, and the frame rate on it when it is timed. */
+@Composable
+private fun MonitorTile(fps: io.github.zahakj.tandem.monitor.Readout?, lit: Boolean, modifier: Modifier, onTap: () -> Unit) {
+    val color = fps?.let { r -> if (r.stale) Palette.Muted else if (r.target?.let { r.fps >= it * 0.95f } != false) Palette.Mint else Palette.Peach } ?: Palette.Sky
+    Box(modifier) {
+        Tile(Tx.s(R.string.screens_panel_monitor), Palette.Sky, Glyph.Chart, lit = lit, modifier = Modifier.fillMaxSize(), onTap = onTap)
+        if (fps != null) {
+            Text(
+                ltr(fps.fps.roundToInt().toString()), style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1,
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f)).padding(horizontal = 7.dp, vertical = 1.dp),
+            )
+        }
+    }
+}
+
+/** A tool's name, colour and glyph. */
+private fun toolLook(t: CompanionTool, clipStarting: Boolean = false): Triple<String, Color, Glyph> = when (t) {
+    CompanionTool.Screenshot -> Triple(Tx.s(R.string.screens_comp_screenshot), Palette.Butter, Glyph.Image)
+    CompanionTool.Clip -> Triple(
+        when {
+            GameClip.endsAt != 0L -> Tx.s(R.string.screens_comp_stop_clip, ((GameClip.endsAt - SystemClock.elapsedRealtime() + 999) / 1000).coerceAtLeast(0).toInt())
+            clipStarting -> Tx.s(R.string.play_capture_clip_starting)
+            else -> Tx.s(R.string.screens_comp_clip)
+        },
+        Palette.Peach, Glyph.Video,
+    )
+    CompanionTool.Notes -> Triple(Tx.s(R.string.screens_comp_notes), Palette.Sky, Glyph.Pencil)
+    CompanionTool.Manual -> Triple(Tx.s(R.string.screens_comp_manual), Palette.Butter, Glyph.Text)
+    CompanionTool.Achievements -> Triple(Tx.s(R.string.screens_comp_achievements), RaColor, Glyph.Trophy)
+    CompanionTool.Deck -> Triple(Tx.s(R.string.controls_deck), Palette.Sky, Glyph.Keyboard)
+    CompanionTool.GameScreen -> Triple(Tx.s(R.string.screens_comp_game_screen), Palette.Mint, Glyph.BottomScreen)
+}
+
+/**
+ * Close game, in the game's header: Tandem's two-press close (as the Console's hero and the Resume page have it). Once
+ * pressed it asks, "Again to close", on the peach of closing, with a line running out with the time left to answer.
+ * With the controller on the header it shows Y, the button that does it.
+ */
+@Composable
+private fun CompanionCloseHint(armed: Boolean, lit: Boolean, yHint: Boolean, onTap: () -> Unit) {
+    val left = remember { Animatable(0f) }
+    LaunchedEffect(armed) {
+        if (armed) { left.snapTo(1f); left.animateTo(0f, tween(PressTwice.WINDOW_MS.toInt(), easing = LinearEasing)) } else left.snapTo(0f)
+    }
+    val peach = Palette.Peach
+    val shape = RoundedCornerShape(50)
+    val label = Tx.s(if (armed) R.string.home_live_close_armed else R.string.screens_comp_close_game)
+    Row(
+        Modifier.height(32.dp).clip(shape)
+            .background(if (armed) androidx.compose.ui.graphics.lerp(peach, Palette.NightDeep, 0.72f) else peach.copy(alpha = 0.1f))
+            .then(if (armed) Modifier.border(1.5.dp, peach.copy(alpha = 0.9f), shape) else Modifier)
+            .companionLit(lit && !armed, shape)
+            .drawBehind {
+                val f = left.value
+                if (f > 0f) {
+                    val inset = size.height / 2f
+                    val y = size.height - 3.dp.toPx()
+                    drawLine(peach, Offset(inset, y), Offset(inset + (size.width - inset * 2) * f, y), 2.dp.toPx(), StrokeCap.Round)
                 }
             }
-            // Beside the game, where they add no height: the rows below keep their place.
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DeckChip(info, activity)
-                GameScreenChip(activity)
-                ManualChip(info)
-                AchievementsChip(info) { t, c, tap -> SmallChip(t, c, tap) }
+            // Room for the longer words of "again to close" (Arabic, French) and its countdown line under them.
+            .clickable(onClick = onTap).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (yHint) ButtonHint("Y", label, peach, tappable = false)
+        else {
+            Box(Modifier.size(14.dp)) { GlyphIcon(Glyph.CloseWindow, peach) }
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = peach, maxLines = 1)
+        }
+    }
+}
+
+/** One tile: a glyph (or an app's icon) over its name, with room all round. [quiet]: an action on the row (Choose), outlined. */
+@Composable
+private fun Tile(
+    label: String, color: Color, glyph: Glyph? = null, app: String? = null, lit: Boolean = false, quiet: Boolean = false,
+    saved: Boolean = false, modifier: Modifier = Modifier, onTap: () -> Unit,
+) {
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        modifier.clip(shape)
+            .then(if (quiet) Modifier.border(1.dp, Palette.Text.copy(alpha = 0.12f), shape) else Modifier.background(Palette.Card))
+            .companionLit(lit, shape).clickable(onClick = onTap)
+            .padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        if (app != null) AppIcon(app, Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)))
+        else if (saved) Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Palette.Mint.copy(alpha = 0.22f)).padding(9.dp)) { TickMark(Palette.Mint) }
+        else Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(color.copy(alpha = if (quiet) 0.1f else 0.18f)).padding(8.dp)) { GlyphIcon(glyph ?: Glyph.More, color) }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            ShrinkText(
+                if (saved) Tx.s(R.string.play_capture_saved_short) else label, MaterialTheme.typography.labelMedium, maxLines = 1, minScale = 0.8f,
+                color = if (saved) Palette.Mint else if (quiet) Palette.Muted else Palette.Text, textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/**
+ * The two places of the bottom screen during play, always at its top: **Game** (the emulator's own bottom screen where
+ * it draws one, else the game's art and details) and **Companion** (Pip and the tools, with the Monitor inside). L1 /
+ * R1 switch them while the companion has the controller, B goes to the game.
+ */
+@Composable
+private fun PlayTabs(activity: CompanionActivity, companion: Boolean, modifier: Modifier = Modifier, monitor: Boolean = false) {
+    val keys = activity.panel.keys
+    // The tabs between their shoulders (L1 Game, R1 Companion), as Tandem's tabs are everywhere; B, closing the panel,
+    // on the other side. With touch alone, the tabs.
+    Row(modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Laid out left to right in every language: L1 is the left shoulder and picks the left tab, R1 the right one.
+        val noGame = activity.info.value?.noGame == true
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+            Row(Modifier.darkChip().padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (keys) { Box(Modifier.padding(horizontal = 6.dp)) { ButtonHint("L1", "", Palette.Muted, tappable = false) } }
+                // No game: the left tab is Tandem's own bottom screen.
+                if (noGame) PlayTab("Tandem", Glyph.Grid, !companion) { activity.showGame() }
+                else PlayTab(Tx.s(R.string.screens_panel_game), Glyph.Gamepad, !companion) { activity.showGame() }
+                PlayTab(Tx.s(R.string.screens_tab_companion), Glyph.Pip, companion) { activity.showCompanion() }
+                if (keys) { Box(Modifier.padding(horizontal = 6.dp)) { ButtonHint("R1", "", Palette.Muted, tappable = false) } }
             }
         }
         Spacer(Modifier.weight(1f))
-        QuickBar()
-        Toggles()
-        LeaveRow(info)
-    }
-}
-
-/** Back to Tandem, the game's art, or close the game (with Shizuku; tap twice). */
-@Composable
-private fun LeaveRow(info: CompanionInfo) {
-    val activity = LocalContext.current as CompanionActivity
-    val scope = rememberCoroutineScope()
-    run {
-        val canClose by produceState(false, info.pkg) {
-            value = info.pkg != null && withContext(Dispatchers.IO) { Shell.ready() }
-        }
-        var confirmClose by remember { mutableStateOf(false) }
-        LaunchedEffect(confirmClose) { if (confirmClose) { delay(3500); confirmClose = false } }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            BigButton(Tx.s(R.string.screens_comp_back), Palette.Mint) { GameCompanion.backToTandem(activity) }
-            BigButton(Tx.s(R.string.screens_comp_game_art), Palette.Lavender) { activity.switchMode() }
-            if (canClose) {
-                BigButton(Tx.s(if (confirmClose) R.string.screens_comp_tap_to_close else R.string.screens_comp_close_game), Palette.Peach) {
-                    if (!confirmClose) { confirmClose = true; return@BigButton }
-                    val pkg = info.pkg ?: return@BigButton
-                    scope.launch {
-                        withContext(Dispatchers.IO) { RunningGames.close(activity, pkg) }
-                        GameCompanion.backToTandem(activity)
-                    }
-                }
-            }
+        if (keys) Box(Modifier.darkChip().padding(horizontal = 12.dp, vertical = 6.dp)) {
+            // On the Monitor, B goes back to the companion; on the companion it closes the panel.
+            if (monitor) ButtonHint("B", Tx.s(R.string.common_back), Palette.Text, onClick = { activity.monitorBack() })
+            else ButtonHint("B", Tx.s(R.string.common_close), Palette.Text, onClick = { activity.putBack() })
         }
     }
 }
 
 @Composable
-private fun RowScope.BigButton(text: String, color: Color, onTap: () -> Unit) {
-    Box(
-        Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(18.dp)).background(color.copy(alpha = 0.2f)).clickable(onClick = onTap),
-        contentAlignment = Alignment.Center,
-    ) { Text(text, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp)) }
-}
-
-/** The dock's apps (the quick bar). A tap opens the app here, on the bottom screen, next to the game. */
-@Composable
-private fun QuickBar() {
-    val activity = LocalContext.current as Activity
-    val apps by produceState(emptyList<Pair<String, String>>()) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                Dock.pinned(activity).filterNot { it.startsWith("tandem:") }.map { it to RunningGames.appLabel(activity, it) }
-            }.getOrDefault(emptyList())
-        }
-    }
-    if (apps.isEmpty()) return
-    val scroll = rememberScrollState()
+private fun PlayTab(text: String, glyph: Glyph, on: Boolean, onTap: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().fadingEdges(scroll, horizontal = true).horizontalScroll(scroll),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for ((pkg, label) in apps) {
-            Column(
-                Modifier.width(78.dp).clip(RoundedCornerShape(16.dp)).background(Palette.Card).clickable { openHere(activity, pkg) }.padding(vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                AppIcon(pkg, Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)))
-                Spacer(Modifier.height(4.dp))
-                Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 6.dp))
-            }
-        }
-    }
-}
-
-/** Opens [pkg] on the display [activity] is on (the bottom screen). */
-private fun openHere(activity: Activity, pkg: String) {
-    val intent = Dock.launchIntent(activity, pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED) ?: return
-    val display = activity.display?.displayId ?: return
-    runCatching { activity.startActivity(intent, ActivityOptions.makeBasic().setLaunchDisplayId(display).toBundle()) }
-}
-
-/** Brightness, volume and Wi-Fi, without leaving the game. */
-@Composable
-private fun Toggles() {
-    val activity = LocalContext.current as Activity
-    val scope = rememberCoroutineScope()
-    var tick by remember { mutableLongStateOf(0L) }
-    val state by produceState(Triple(-1, -1, false), tick) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                Triple(
-                    if (SystemControls.canSetBrightness(activity)) SystemControls.brightnessLevel(activity) else -1,
-                    SystemControls.volume(activity), SystemControls.wifiOn(activity),
-                )
-            }.getOrDefault(Triple(-1, -1, false))
-        }
-    }
-    fun io(work: () -> Unit) = scope.launch { withContext(Dispatchers.IO) { runCatching(work) }; tick++ }
-    val (bright, volume, wifi) = state
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Stepper(Tx.s(R.string.screens_comp_light), if (bright >= 0) Tx.s(R.string.common_percent, bright * 100 / SystemControls.BRIGHT_STEPS) else "–", Palette.Butter, enabled = bright >= 0) { by ->
-            io { SystemControls.setBrightnessLevel(activity, bright + by * 2) }
-        }
-        Stepper(Tx.s(R.string.screens_comp_volume), if (volume >= 0) "$volume" else "–", Palette.Sky, enabled = volume >= 0) { by ->
-            io { SystemControls.setVolume(activity, volume + by) }
-        }
-        Box(
-            Modifier.weight(0.8f).height(52.dp).clip(RoundedCornerShape(16.dp))
-                .background(if (wifi) Palette.Mint.copy(alpha = 0.25f) else Palette.Card)
-                .clickable {
-                    io {
-                        if (!SystemControls.setWifi(!wifi)) {
-                            val i = Intent(android.provider.Settings.Panel.ACTION_WIFI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            val d = activity.display?.displayId
-                            activity.runOnUiThread {
-                                runCatching { activity.startActivity(i, d?.let { ActivityOptions.makeBasic().setLaunchDisplayId(it).toBundle() }) }
-                            }
-                        }
-                    }
-                },
-            contentAlignment = Alignment.Center,
-        ) { Text(Tx.s(if (wifi) R.string.screens_comp_wifi_on else R.string.screens_comp_wifi_off), style = MaterialTheme.typography.labelLarge, color = if (wifi) Palette.Mint else Palette.Muted, maxLines = 1) }
-    }
-}
-
-@Composable
-private fun RowScope.Stepper(label: String, value: String, color: Color, enabled: Boolean, onStep: (Int) -> Unit) {
-    Row(
-        Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(16.dp)).background(Palette.Card)
-            .graphicsLayer { alpha = if (enabled) 1f else 0.35f },
+        Modifier.clip(RoundedCornerShape(50)).background(if (on) Palette.Mint.copy(alpha = 0.22f) else Color.Transparent)
+            .clickable(onClick = onTap).padding(horizontal = 14.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StepTap("−", color, enabled) { onStep(-1) }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
-            Text(value, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
+        Box(Modifier.size(16.dp)) { GlyphIcon(glyph, if (on) Palette.Mint else Palette.Muted) }
+        Spacer(Modifier.width(6.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (on) Palette.Mint else Palette.Muted, maxLines = 1)
+    }
+}
+
+/** Brightness, volume and Wi-Fi as the quick strip shows them: read once, and again after Wi-Fi changes. */
+internal class CompanionLevels {
+    var bright by mutableStateOf(-1)
+    var volume by mutableStateOf(-1)
+    var maxVolume by mutableStateOf(15)
+    var wifi by mutableStateOf(false)
+
+    suspend fun read(a: Activity) {
+        val r = withContext(Dispatchers.IO) {
+            runCatching {
+                listOf(
+                    if (SystemControls.canSetBrightness(a)) SystemControls.brightnessLevel(a) else -1, SystemControls.volume(a),
+                    a.getSystemService(android.media.AudioManager::class.java).getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC),
+                ) to SystemControls.wifiOn(a)
+            }.getOrNull()
+        } ?: return
+        bright = r.first[0]; volume = r.first[1]; maxVolume = r.first[2].coerceAtLeast(1); wifi = r.second
+    }
+
+    suspend fun toggleWifi(a: Activity) {
+        val want = !wifi
+        val set = withContext(Dispatchers.IO) {
+            runCatching {
+                if (SystemControls.setWifi(want)) true else {
+                    val intent = Intent(android.provider.Settings.Panel.ACTION_WIFI).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    val d = a.display?.displayId
+                    a.runOnUiThread { runCatching { a.startActivity(intent, d?.let { ActivityOptions.makeBasic().setLaunchDisplayId(it).toBundle() }) } }
+                    false
+                }
+            }.getOrDefault(false)
         }
-        StepTap("+", color, enabled) { onStep(1) }
+        // Android takes a moment to switch: the chip says the new state at once, and is read again once it has.
+        if (set) wifi = want
+        delay(1_500)
+        read(a)
     }
 }
-
-@Composable
-private fun StepTap(symbol: String, color: Color, enabled: Boolean, onTap: () -> Unit) {
-    Box(Modifier.size(40.dp, 52.dp).clickable(enabled = enabled, onClick = onTap), contentAlignment = Alignment.Center) {
-        Text(symbol, style = MaterialTheme.typography.titleLarge, color = color)
-    }
-}
-
-// ---- Pip, playing ----
 
 /**
- * Pip's "playing" emote: eyes happily shut, a big smile, a tiny controller in its hands and music notes around it.
- * On [steady] it grooves gently all the time: a soft bob to the beat, a sway, the controller tilting, the notes floating
- * up and fading; its energy scales all of it, so it eases into the resting picture (notes beside Pip) when the clock
- * stops. [cheer] (0..1) makes it hop three times with sparkles, for session milestones. Both are read only while
- * drawing, and at rest it is a still picture: nothing redraws.
+ * The quick buttons at the foot: brightness, volume and Wi-Fi, three equal buttons, each its icon and its value, muted
+ * when off (Wi-Fi off, the sound at nothing). Brightness and volume open the Monitor's Controls on that level (both
+ * screens, with sliders); Wi-Fi switches.
  */
 @Composable
-fun PipPlaying(size: Dp, steady: SteadyClock, cheer: () -> Float, modifier: Modifier = Modifier) {
+private fun QuickStrip(levels: CompanionLevels, lit: (CompanionItem) -> Boolean, tap: (CompanionItem) -> Unit) {
+    Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(TileGap)) {
+        val b = levels.bright
+        QuickButton(Glyph.Dim, Palette.Butter, if (b >= 0) pct(b * 100 / SystemControls.BRIGHT_STEPS) else "–", on = b > 0, lit(CompanionItem.Level(0)), Modifier.weight(1f)) { tap(CompanionItem.Level(0)) }
+        val v = levels.volume
+        QuickButton(Glyph.Volume, Palette.Sky, if (v >= 0) pct(v * 100 / levels.maxVolume) else "–", on = v > 0, lit(CompanionItem.Level(1)), Modifier.weight(1f)) { tap(CompanionItem.Level(1)) }
+        QuickButton(Glyph.Wifi, Palette.Mint, Tx.s(if (levels.wifi) R.string.common_on else R.string.common_off), on = levels.wifi, lit(CompanionItem.Wifi), Modifier.weight(1f)) { tap(CompanionItem.Wifi) }
+    }
+}
+
+@Composable
+private fun QuickButton(glyph: Glyph, color: Color, value: String, on: Boolean, lit: Boolean, modifier: Modifier, onTap: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier.fillMaxHeight().clip(shape).background(if (on) color.copy(alpha = 0.14f) else Palette.Card).companionLit(lit, shape).clickable(onClick = onTap),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.size(20.dp)) { GlyphIcon(glyph, if (on) color else Palette.Muted) }
+        Spacer(Modifier.width(10.dp))
+        Text(value, style = MaterialTheme.typography.labelLarge, color = if (on) Palette.Text else Palette.Muted, maxLines = 1)
+    }
+}
+
+/** A tick, drawn: saved. */
+@Composable
+internal fun TickMark(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier.fillMaxSize()) {
+        val w = size.width
+        val path = androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.12f, w * 0.52f); lineTo(w * 0.4f, w * 0.8f); lineTo(w * 0.9f, w * 0.22f) }
+        drawPath(path, color, style = Stroke(w * 0.16f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+    }
+}
+
+/** [s] kept left to right inside a right-to-left line (a time, a figure): never reordered by the words around it. */
+internal fun ltr(s: String): String = "\u2066$s\u2069"
+
+/** A percentage as Tandem writes it everywhere, the figure kept whole in any direction. */
+internal fun pct(n: Int): String = ltr(Tx.s(R.string.common_percent, n))
+
+// ---- Pip, on the companion ----
+
+/**
+ * Pip on the companion, alive beside the game: a tiny controller in its hands, a gentle bob and breath, a blink now and
+ * then, and its face the Monitor's held mood ([face], MoodHold: happy on pace, focused a little behind, worried well
+ * behind, shaky when it hitches, warm and sweating when hot; null before a reading, happy). Happy, music notes float up
+ * around it; worried or warm, a drop of sweat; Sleepy (the game paused), a slow "z". All of it reads [steady] in the
+ * graphics layer and the draw (no recomposition, a few shapes 30 times a second on the bottom screen), eases to a
+ * still picture with the dim, and stands still with Reduce motion. [cheer] (0..1) hops three times with sparkles, for
+ * session milestones.
+ */
+@Composable
+fun PipCompanion(size: Dp, steady: SteadyClock, cheer: () -> Float, modifier: Modifier = Modifier, face: io.github.zahakj.tandem.monitor.PipFace? = null) {
+    val f = face ?: io.github.zahakj.tandem.monitor.PipFace.Happy
     Canvas(
         modifier.size(size).graphicsLayer {
             val e = steady.energy; val c = cheer()
-            val bob = (0.5f + 0.5f * steady.wave(1_400)) * e
+            val calm = f == io.github.zahakj.tandem.monitor.PipFace.Sleepy
+            val bob = (0.5f + 0.5f * steady.wave(if (calm) 3_200 else 1_400)) * e
             translationY = -abs(sin(c * PI.toFloat() * 3f)) * this.size.height * 0.14f - bob * this.size.height * 0.025f
-            rotationZ = steady.wave(2_800, 0.25f) * 3f * e
+            // A slow breath, from the feet.
+            val breath = steady.wave(3_600, 0.1f) * 0.018f * e
+            scaleY = 1f + breath; scaleX = 1f - breath * 0.5f
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
+            rotationZ = steady.wave(2_800, 0.25f) * 3f * e +
+                (if (f == io.github.zahakj.tandem.monitor.PipFace.Shaky) steady.wave(160) * 1.6f * e else 0f)
         },
-    ) { drawPipPlaying(steady, cheer()) }
+    ) { drawPipCompanion(steady, cheer(), f) }
 }
 
-private fun DrawScope.drawPipPlaying(steady: SteadyClock, c: Float) {
+private fun DrawScope.drawPipCompanion(steady: SteadyClock, c: Float, face: io.github.zahakj.tandem.monitor.PipFace) {
     val e = steady.energy
     val w = size.width
     val h = size.height
     val dark = Themes.live.dark
     val screen = if (dark) Palette.NightDeep else Palette.Text
     val screen2 = if (dark) Palette.Night else Palette.Text.copy(alpha = 0.85f)
-    val face = if (dark) Palette.Text else Palette.Night
+    val ink = if (dark) Palette.Text else Palette.Night
     val r = CornerRadius(w * 0.14f)
     val top = Size(w * 0.76f, h * 0.42f)
     val bottom = Size(w * 0.66f, h * 0.34f)
@@ -800,20 +1060,10 @@ private fun DrawScope.drawPipPlaying(steady: SteadyClock, c: Float) {
     val inset = w * 0.065f
     drawRoundRect(screen, topAt + Offset(inset, inset), Size(top.width - 2 * inset, top.height - 2 * inset), CornerRadius(w * 0.08f))
     drawRoundRect(screen2, bottomAt + Offset(inset, inset * 0.8f), Size(bottom.width - 2 * inset, bottom.height - 1.6f * inset), CornerRadius(w * 0.07f))
-    // Face: happy shut eyes (in the zone) and an open smile.
-    val cx = w / 2
-    val eyeY = topAt.y + top.height * 0.46f
-    val eyeDx = top.width * 0.2f
-    val eyeR = w * 0.062f
-    for (side in listOf(-1, 1)) {
-        drawArc(
-            face, 200f, 140f, false, topLeft = Offset(cx + side * eyeDx - eyeR, eyeY - eyeR * 0.4f), size = Size(eyeR * 2, eyeR * 1.6f),
-            style = Stroke(width = w * 0.034f, cap = StrokeCap.Round),
-        )
-        drawCircle(Palette.Peach.copy(alpha = 0.8f), w * 0.038f, Offset(cx + side * eyeDx * 1.5f, eyeY + w * 0.065f))
-    }
-    drawArc(face, 0f, 180f, true, topLeft = Offset(cx - w * 0.075f, eyeY + w * 0.015f), size = Size(w * 0.15f, w * 0.12f))
-    drawArc(Palette.Peach, 30f, 120f, true, topLeft = Offset(cx - w * 0.05f, eyeY + w * 0.06f), size = Size(w * 0.1f, w * 0.07f))
+    // The face: a blink every few seconds (a quick close and open), only while moving.
+    val p = steady.loop(4_300, 0.37f)
+    val blink = if (p > 0.955f) sin((p - 0.955f) / 0.045f * PI.toFloat()) * e else 0f
+    drawPipFace(face, topAt, top, inset, ink, screen, blink)
     // The tiny controller, held in front of the lower half; it tilts to the beat.
     val pad = Size(w * 0.62f, h * 0.17f)
     val padAt = Offset((w - pad.width) / 2, h * 0.7f)
@@ -823,29 +1073,41 @@ private fun DrawScope.drawPipPlaying(steady: SteadyClock, c: Float) {
         drawCircle(Palette.Lavender, grip, Offset(padAt.x + grip * 0.7f, padC.y + pad.height * 0.12f))
         drawCircle(Palette.Lavender, grip, Offset(padAt.x + pad.width - grip * 0.7f, padC.y + pad.height * 0.12f))
         drawRoundRect(Palette.Lavender, padAt, pad, CornerRadius(pad.height * 0.5f))
-        // D-pad, two buttons.
         val arm = pad.height * 0.16f
         val dp = Offset(padAt.x + pad.width * 0.27f, padC.y)
         drawRoundRect(screen, dp - Offset(arm * 1.5f, arm / 2), Size(arm * 3, arm), CornerRadius(arm / 3))
         drawRoundRect(screen, dp - Offset(arm / 2, arm * 1.5f), Size(arm, arm * 3), CornerRadius(arm / 3))
         drawCircle(Palette.Peach, arm * 0.75f, Offset(padAt.x + pad.width * 0.7f, padC.y + arm * 0.6f))
         drawCircle(Palette.Butter, arm * 0.75f, Offset(padAt.x + pad.width * 0.8f, padC.y - arm * 0.6f))
-        // Little hands on the grips.
         drawCircle(Palette.Mint, grip * 0.5f, Offset(padAt.x + grip * 0.4f, padC.y + pad.height * 0.05f))
         drawCircle(Palette.Mint, grip * 0.5f, Offset(padAt.x + pad.width - grip * 0.4f, padC.y + pad.height * 0.05f))
     }
-    // Music notes: floating up and fading in and out in turn; at rest they sit beside Pip.
-    val notes = listOf(
-        Triple(Offset(w * 0.9f, h * 0.3f), Palette.Butter, 0f),
-        Triple(Offset(w * 0.08f, h * 0.22f), Palette.Peach, 0.33f),
-        Triple(Offset(w * 0.94f, h * 0.62f), Palette.Sky, 0.66f),
-    )
-    fun lift(p: Float) = Offset(sin(p * PI.toFloat() * 2f) * w * 0.02f, -p * h * 0.22f + h * 0.06f)
+    fun lift(q: Float) = Offset(sin(q * PI.toFloat() * 2f) * w * 0.02f, -q * h * 0.22f + h * 0.06f)
     val rest = lift(0.3f)
-    for ((at, color, lag) in notes) {
-        val p = steady.loop(3_600, lag)
-        val alpha = 0.9f + (sin(p * PI.toFloat()) * 0.95f - 0.9f) * e
-        drawNote(at + rest + (lift(p) - rest) * e, w * 0.05f, color.copy(alpha = alpha.coerceIn(0f, 1f)))
+    when (face) {
+        io.github.zahakj.tandem.monitor.PipFace.Happy -> {
+            // Music notes: floating up and fading in and out in turn; at rest they sit beside Pip.
+            val notes = listOf(
+                Triple(Offset(w * 0.9f, h * 0.3f), Palette.Butter, 0f),
+                Triple(Offset(w * 0.08f, h * 0.22f), Palette.Peach, 0.33f),
+                Triple(Offset(w * 0.94f, h * 0.62f), Palette.Sky, 0.66f),
+            )
+            for ((at, color, lag) in notes) {
+                val q = steady.loop(3_600, lag)
+                val alpha = 0.9f + (sin(q * PI.toFloat()) * 0.95f - 0.9f) * e
+                drawNote(at + rest + (lift(q) - rest) * e, w * 0.05f, color.copy(alpha = alpha.coerceIn(0f, 1f)))
+            }
+        }
+        io.github.zahakj.tandem.monitor.PipFace.Sleepy -> {
+            // A slow "z" drifting up from the corner.
+            val q = steady.loop(4_000)
+            val at = Offset(w * 0.88f, h * 0.24f) + (lift(q) - rest) * e
+            val s = w * 0.07f
+            val alpha = (0.85f + (sin(q * PI.toFloat()) - 0.85f) * e).coerceIn(0f, 1f)
+            val z = androidx.compose.ui.graphics.Path().apply { moveTo(at.x - s, at.y - s); lineTo(at.x + s, at.y - s); lineTo(at.x - s, at.y + s); lineTo(at.x + s, at.y + s) }
+            drawPath(z, Palette.Sky.copy(alpha = alpha), style = Stroke(w * 0.025f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
+        else -> Unit
     }
     // Milestone sparkles.
     if (c > 0f) {
@@ -867,4 +1129,18 @@ private fun DrawScope.drawNote(at: Offset, r: Float, color: Color) {
 private fun DrawScope.drawSparkle(at: Offset, s: Float, color: Color) {
     drawLine(color, at - Offset(s, 0f), at + Offset(s, 0f), strokeWidth = s * 0.35f, cap = StrokeCap.Round)
     drawLine(color, at - Offset(0f, s), at + Offset(0f, s), strokeWidth = s * 0.35f, cap = StrokeCap.Round)
+}
+
+/**
+ * The companion activity behind [this] context, or null: never a cast that can fail. The held-up companion
+ * (CompanionPanel) draws in an overlay whose own context is a WindowContext; a plain cast there crashed Tandem twice
+ * on 2026-12-05 (09:00 and 09:18, tapping the art's second face), which the owner saw as the panel freezing.
+ */
+internal fun android.content.Context.companion(): CompanionActivity? {
+    var c: android.content.Context? = this
+    while (c != null) {
+        if (c is CompanionActivity) return c
+        c = (c as? android.content.ContextWrapper)?.baseContext
+    }
+    return GameCompanion.current()
 }

@@ -1495,7 +1495,7 @@ private fun GridHeroBanner(items: List<GridItem>, modifier: Modifier) {
                     contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                 )
             } else if (hero != null) {
-                Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.6f to 0.9f, 1f to 0f).fadeMaskHorizontal(0f to 0.4f, 0.55f to 1f)) {
+                Box(Modifier.fillMaxSize().fadeMask(listOf(0f to 1f, 0.6f to 0.9f, 1f to 0f), listOf(0f to 0.4f, 0.55f to 1f))) {
                     KenBurns(hero, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
                 }
             } else {
@@ -1547,7 +1547,7 @@ private fun RowDetails(items: List<GridItem>, pip: Boolean, modifier: Modifier) 
                 // The hero strip: the item's wide art, faded into the wallpaper on every side (no band, no frame).
                 if (hero != null && wide) Box(
                     Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.42f)
-                        .fadeMask(0f to 0f, 0.3f to 1f, 0.7f to 1f, 1f to 0f).fadeMaskHorizontal(0f to 0f, 0.45f to 0.85f, 1f to 0.35f),
+                        .fadeMask(listOf(0f to 0f, 0.3f to 1f, 0.7f to 1f, 1f to 0f), listOf(0f to 0f, 0.45f to 0.85f, 1f to 0.35f)),
                 ) { KenBurns(hero, Modifier.fillMaxSize(), moving = kenBurns) }
                 Row(
                     Modifier.align(Alignment.CenterStart).fillMaxWidth(if (hero != null && wide) 0.7f else 1f)
@@ -2298,7 +2298,7 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
         runningOf(item.game?.takeIf { item.kind == TileKind.Game || item.kind == TileKind.Now })?.let { r -> add(closeGameAction(ctx, r) { IconGrid.closeMenu() }) }
         // A game's quick options: what people change most without opening the whole edit screen.
         item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> addAll(gameQuickActions(g, t)) }
-        if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Wand, Palette.Lavender) {
+        if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Pencil, Palette.Lavender) {
             IconGrid.closeMenu()
             TileEditor.open(t.key, t.folder)
         })
@@ -2318,7 +2318,7 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
 
 /**
  * A game tile's quick options on Y, between Play and Edit: favourite it, the emulator it plays in (only when there is
- * a choice), and the art picker (the pictures behind it on each screen). Everything else is in Edit.
+ * a choice), and its pictures (the one each screen shows). Everything else is in Edit.
  */
 private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget): List<MenuAction> = buildList {
     val meta = Store.get(g.key)
@@ -2326,8 +2326,8 @@ private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget)
         value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
     emulatorAction(g, quick = true)?.let(::add)
     val pins = listOfNotNull(meta.topArt, meta.bottomArt).size
-    add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Layers, Palette.Butter,
-        value = if (pins > 0) Tx.s(R.string.library_screenart_pinned) else null, help = Tx.s(R.string.menus_game_art_help)) {
+    add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Screens, Palette.Butter,
+        value = if (pins > 0) Tx.s(R.string.library_screenart_yours) else null, help = Tx.s(R.string.menus_game_art_help)) {
         IconGrid.closeMenu()
         ScreenArtUi.open(g, t)
     })
@@ -2441,7 +2441,7 @@ internal fun tileMenuSpec(t: TileMenuTarget, item: GridItem, catalog: GridCatalo
                 }
             })
         }
-        if (FolderLooks.designable(item)) add(MenuAction("design", Tx.s(R.string.grid_menu_design), Glyph.Wand, Palette.Lavender) {
+        if (FolderLooks.designable(item)) add(MenuAction("design", Tx.s(R.string.grid_menu_design), Glyph.Theme, Palette.Lavender) {
             IconGrid.closeMenu(); FolderDesign.open(t.key)
         })
         val fid = item.folderId?.takeIf { isFolder }

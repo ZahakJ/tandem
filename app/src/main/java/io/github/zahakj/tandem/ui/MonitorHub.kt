@@ -87,17 +87,34 @@ import kotlin.math.roundToInt
 private val RowH = 46.dp
 private val RowShape = RoundedCornerShape(14.dp)
 private val Gap = 8.dp
+/** The least room between the monitor's rows. */
+private val MinGap = 6.dp
+
+/** Spread like SpaceBetween, but never closer than [min]. */
+private class SpreadAtLeast(private val min: androidx.compose.ui.unit.Dp) : Arrangement.Vertical {
+    override val spacing = min
+    override fun androidx.compose.ui.unit.Density.arrange(totalSize: Int, sizes: IntArray, outPositions: IntArray) {
+        val n = sizes.size
+        if (n == 0) return
+        val gap = if (n > 1) maxOf(min.roundToPx(), (totalSize - sizes.sum()) / (n - 1)) else 0
+        var y = 0
+        for (i in 0 until n) { outPositions[i] = y; y += sizes[i] + gap }
+    }
+}
 
 @Composable
 fun MonitorHub(
     hub: Hub, snap: Snapshot, settings: MonitorSettings, lastPress: String?, modifier: Modifier = Modifier, playing: NowPlaying? = null,
-    readout: Readout? = null,
+    readout: Readout? = null, ground: Boolean = true,
 ) {
-    Box(modifier.fillMaxSize().background(Palette.Night)) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(horizontal = 20.dp, vertical = 14.dp)) {
-            if (hub.section == HubSection.Home) Home(hub, snap, readout, playing, settings, lastPress)
+    // In the companion it lies on the companion's own ground, under its tabs, as the companion's other views do.
+    Box(modifier.fillMaxSize().then(if (ground) Modifier.background(Palette.Night) else Modifier)) {
+        // In the companion its edges line up with the companion's tabs above (14 dp in from the screen's).
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(horizontal = if (ground) 20.dp else 14.dp, vertical = 14.dp)) {
+            if (hub.section == HubSection.Home) Home(hub, snap, readout, playing, settings, lastPress, status = ground)
             else {
-                Header(hub)
+                // The companion's tabs already have B Back: no second back button here.
+                Header(hub, back = ground)
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.weight(1f).fillMaxWidth()) { Controls(hub) }
             }
@@ -108,7 +125,7 @@ fun MonitorHub(
 
 /** The highlight: a soft fill and a thin ring in the accent. */
 private fun Modifier.lit(on: Boolean, shape: RoundedCornerShape = RowShape): Modifier =
-    if (on) background(Palette.Text.copy(alpha = 0.07f), shape).border(1.5.dp, Palette.Accent.copy(alpha = 0.85f), shape) else this
+    if (on) border(2.5.dp, Palette.Accent, shape).background(Palette.Text.copy(alpha = 0.10f), shape) else this
 
 // ---- home: the monitor ----
 
@@ -117,11 +134,14 @@ private fun hottest(s: Snapshot): Float? = listOfNotNull(s.temps[ZoneKind.Cpu], 
 private fun warmthColor(w: Warmth?): Color = when (w) { Warmth.Hot -> Palette.Peach; Warmth.Warm -> Palette.Butter; else -> Palette.Mint }
 
 @Composable
-private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlaying?, settings: MonitorSettings, lastPress: String?) {
+private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlaying?, settings: MonitorSettings, lastPress: String?, status: Boolean = true) {
     // A game is on while there is a reading, live or held over: the page never flips between a game and none.
     val timing = readout != null
-    val game = playing?.takeIf { timing || (it.pkg != null && it.pkg == snap.pkg) }
-    val warmth = Warmth.of(hottest(snap))
+    // Before the first sample (snap.at 0) the game being played is trusted: never a flash of "no game".
+    val game = playing?.takeIf { timing || (it.pkg != null && (it.pkg == snap.pkg || snap.at == 0L)) }
+    // Sticky (Warmth.held): a zone hovering at a line doesn't flip the chip back and forth.
+    val warmthWas = remember { arrayOfNulls<Warmth>(1) }
+    val warmth = remember(snap) { Warmth.held(hottest(snap), warmthWas[0]).also { warmthWas[0] = it } }
     // Pip's face is held by the sampler (MoodHold: a smoothed mood that changes only on a sustained shift); a
     // snapshot without one (the screenshots) gets this sample's.
     val face = snap.face ?: PipFace.of(
@@ -130,22 +150,27 @@ private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlayin
         warmth, snap.verdict.kind == VerdictKind.Thermal,
     )
     LaunchedEffect(game?.pkg, game?.title) { hub.game = game?.pkg?.let { it to game.title.ifBlank { it } } }
-    // Fixed heights; the room left is spread between them.
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-        Status(snap, timing)
-        Top(snap, game, warmth, face)
-        Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (readout != null) Rate(readout, snap.refreshHz) else Clock(snap)
-            Spacer(Modifier.weight(1f))
-            Chips(hub, snap.fanPct)
+    // Fixed heights; the room left is spread between them, never less than a small gap. Where the screen is short
+    // (a bar above, a smaller window) the graph gives up height first, so no card ever touches the next.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val fixed = (if (status) 16.dp else 0.dp) + 58.dp + 52.dp + 132.dp + 38.dp + (if (settings.debug && lastPress != null) 16.dp else 0.dp)
+        val graphH = (maxHeight - fixed - MinGap * (if (status) 5 else 4)).coerceIn(56.dp, if (timing) 108.dp else 60.dp)
+        Column(Modifier.fillMaxSize(), verticalArrangement = SpreadAtLeast(MinGap)) {
+            // In the companion its tabs are the top line: no status line of its own (it gives the graph the room).
+            if (status) Status(snap, timing)
+            Top(snap, game, warmth, face)
+            Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (readout != null) Rate(readout, snap.refreshHz) else Clock(snap)
+                Spacer(Modifier.weight(1f))
+                Chips(hub, snap.fanPct)
+            }
+            Graph(snap, timing, readout, graphH)
+            Cards(snap, game, timing)
+            Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                for (b in hub.bar()) BarButton(hub, b)
+            }
+            if (settings.debug && lastPress != null) Text(lastPress, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Graph(snap, timing, readout)
-        Cards(snap, game, timing)
-        Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(Gap)) {
-            for (b in hub.bar()) BarButton(hub, b)
-            CloseButton(hub)
-        }
-        if (settings.debug && lastPress != null) Text(lastPress, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -321,14 +346,16 @@ private fun rememberCover(path: String): androidx.compose.ui.graphics.ImageBitma
  * time as a thin line. The verdict heads it. With no game, a quiet line says where the frames will be.
  */
 @Composable
-private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?) {
+private fun Graph(snap: Snapshot, timing: Boolean, readout: Readout?, height: androidx.compose.ui.unit.Dp = if (timing) 108.dp else 60.dp) {
     val f = snap.frames
     // In a game the card keeps its size whether frames come or not: nothing below it jumps.
-    Column(Modifier.fillMaxWidth().height(if (timing) 108.dp else 60.dp).clip(RoundedCornerShape(16.dp)).background(Palette.Card).padding(horizontal = 14.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(16.dp)).background(Palette.Card).padding(horizontal = 14.dp, vertical = 10.dp)) {
+        // Nothing read yet: an empty card, never the Shizuku hint before a read has failed.
+        if (snap.at == 0L) return@Column
         if (!timing || f == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    Tx.s(if (!snap.access) R.string.monitor_v_no_access else if (timing) R.string.monitor_hub_no_frames else R.string.monitor_hub_no_game), style = MaterialTheme.typography.titleSmall,
+                    Tx.s(if (!snap.timed) R.string.monitor_v_no_access else if (timing) R.string.monitor_hub_no_frames else R.string.monitor_hub_no_game), style = MaterialTheme.typography.titleSmall,
                     color = Palette.Muted, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }
@@ -387,7 +414,7 @@ private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
     val core = snap.cores.mapNotNull { it.khz }.maxOrNull()
     val coreMax = snap.cores.mapNotNull { it.maxKhz }.maxOrNull()
     fun ghz(khz: Long) = String.format(java.util.Locale.ROOT, "%.1f", khz / 1e6f)
-    fun size(b: Long) = android.text.format.Formatter.formatShortFileSize(ctx, b)
+    fun size(b: Long) = io.github.zahakj.tandem.Tx.numbers(android.text.format.Formatter.formatShortFileSize(ctx, b))
     val m = snap.mem
     val now = if (snap.at > 0) snap.at else System.currentTimeMillis()
     val first = if (timing) listOf(
@@ -402,7 +429,12 @@ private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
         )
     }
     val rest = listOf(
-        Stat(snap.gpuBusy?.let { Tx.s(R.string.common_percent, it) }, snap.gpuMhz?.let { Tx.s(R.string.monitor_mhz, it) }, Glyph.Monitor, Tx.s(R.string.monitor_gpu), snap.gpuBusy?.let { it / 100f }),
+        // Without a shell to read the GPU, the game's own GPU time a frame (Peanuts+ says it).
+        Stat(
+            snap.gpuBusy?.let { Tx.s(R.string.common_percent, it) } ?: snap.peanuts?.gpuMs?.let { Tx.s(R.string.monitor_ms, String.format(java.util.Locale.ROOT, "%.1f", it)) },
+            snap.gpuMhz?.let { Tx.s(R.string.monitor_mhz, it) }, Glyph.Monitor, Tx.s(R.string.monitor_gpu),
+            snap.gpuBusy?.let { it / 100f } ?: snap.peanuts?.gpuMs?.let { ms -> snap.target?.takeIf { it > 0f }?.let { (ms * it / 1000f).coerceIn(0f, 1f) } },
+        ),
         Stat(core?.let { Tx.s(R.string.monitor_hub_ghz, ghz(it)) }, null, Glyph.Bolt, Tx.s(R.string.monitor_cpu), if (core != null && coreMax != null && coreMax > 0) core.toFloat() / coreMax else null),
         Stat(hot?.let { Tx.s(R.string.monitor_celsius, it.roundToInt().toString()) }, snap.fanPct?.let { Tx.s(R.string.monitor_hub_fan_pct, it) }, Glyph.Fan, Tx.s(R.string.monitor_heat), hot?.let { (it / 100f).coerceIn(0f, 1f) }, warmthColor(Warmth.of(hot))),
         Stat(snap.power?.let { Tx.s(R.string.monitor_watts, String.format(java.util.Locale.ROOT, "%.1f", it.watts)) }, snap.battery?.let { Tx.s(R.string.common_percent, it) }, Glyph.Battery, Tx.s(R.string.monitor_power), snap.battery?.let { it / 100f }),
@@ -456,11 +488,14 @@ private fun Controls(hub: Hub) {
         // AYN's Mode page: each screen's brightness and each screen's volume, two to a line.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
             Slider(hub, HubItem.Brightness, Glyph.Dim, d.brightness, BRIGHT_STEPS, pct(d.brightness, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(R.string.monitor_hub_top))
+            // Half a line each, even while the bottom screen's level is unknown: the two lines always match.
             d.bottomBrightness?.let { Slider(hub, HubItem.BottomBrightness, Glyph.Dim, it, BRIGHT_STEPS, pct(it, BRIGHT_STEPS), Modifier.weight(1f), Tx.s(R.string.monitor_hub_bottom)) }
+                ?: if (d.bottomVolume != null) Spacer(Modifier.weight(1f)) else Unit
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
             Slider(hub, HubItem.Volume, Glyph.Volume, d.volume, d.maxVolume, pct(d.volume, d.maxVolume), Modifier.weight(1f), Tx.s(R.string.monitor_hub_top))
             d.bottomVolume?.let { Slider(hub, HubItem.BottomVolume, Glyph.Volume, it, io.github.zahakj.tandem.monitor.DevicePlan.BOTTOM_VOLUME_MAX, pct(it, io.github.zahakj.tandem.monitor.DevicePlan.BOTTOM_VOLUME_MAX), Modifier.weight(1f), Tx.s(R.string.monitor_hub_bottom)) }
+                ?: if (d.bottomBrightness != null) Spacer(Modifier.weight(1f)) else Unit
         }
         for (st in hub.settings()) SettingRow(hub, st)
     }
@@ -483,14 +518,6 @@ private fun SettingRow(hub: Hub, s: HubSetting) {
             Arrow("›", hub.isAt(item))
         }
     }
-}
-
-@Composable
-private fun CloseButton(hub: Hub) {
-    Box(
-        Modifier.size(38.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.05f)).clickable { hub.onPad(io.github.zahakj.tandem.monitor.Pad.Start) },
-        contentAlignment = Alignment.Center,
-    ) { Box(Modifier.size(16.dp)) { GlyphIcon(Glyph.Close, Palette.Muted) } }
 }
 
 private fun glyphOf(q: HubQuick): Glyph = when (q) {
@@ -520,10 +547,8 @@ private fun Toggles(hub: Hub, modifier: Modifier) {
                     contentAlignment = Alignment.Center,
                 ) { Box(Modifier.size(20.dp)) { GlyphIcon(glyphOf(q), if (on) Palette.OnAccent else Palette.Text) } }
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    hub.quickName(q), style = MaterialTheme.typography.labelMedium.copy(lineHeight = 14.sp), color = if (on) Palette.Text else Palette.Muted,
-                    minLines = 2, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(horizontal = 2.dp),
-                )
+                // One line each ("Clean memory" never wraps), a long name a little smaller.
+                FitText(hub.quickName(q), MaterialTheme.typography.labelMedium, Modifier.padding(horizontal = 2.dp), color = if (on) Palette.Text else Palette.Muted, minScale = 0.7f)
             }
         }
     }
@@ -554,23 +579,21 @@ private fun Slider(hub: Hub, item: HubItem, glyph: Glyph, level: Int, max: Int, 
     }
 }
 
-/** One of the bar's buttons: Controls, the screens (its current state, a press steps it), Tandem, Close game. */
+/** One of the bar's buttons: Companion (in the companion), the screens (its current state, a press steps it), Controls. */
 @Composable
 private fun RowScope.BarButton(hub: Hub, item: HubItem) {
     val (glyph, word) = when (item) {
         HubItem.CycleScreens -> Glyph.Screens to hub.screensName(hub.device.screens ?: 0)
-        HubItem.ToTandem -> Glyph.Home to Tx.s(R.string.monitor_hub_to_tandem)
-        HubItem.CloseGame -> Glyph.CloseWindow to Tx.s(R.string.monitor_hub_close_game)
+        HubItem.ToCompanion -> Glyph.Pip to Tx.s(R.string.screens_tab_companion)
         else -> Glyph.Sliders to hub.sectionName(HubSection.Controls)
     }
-    val armed = item == HubItem.CloseGame && hub.closing != null
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier.weight(1f).fillMaxHeight().clip(shape).background(if (armed) Palette.Peach.copy(alpha = 0.18f) else Palette.Text.copy(alpha = 0.05f))
+        Modifier.weight(1f).fillMaxHeight().clip(shape).background(Palette.Text.copy(alpha = 0.05f))
             .lit(hub.isAt(item), shape).clickable { hub.tap(item) }.padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Box(Modifier.size(16.dp)) { GlyphIcon(glyph, if (armed) Palette.Peach else Palette.Muted) }
+        Box(Modifier.size(16.dp)) { GlyphIcon(glyph, Palette.Muted) }
         Spacer(Modifier.width(7.dp))
         FitText(word, MaterialTheme.typography.labelLarge)
     }
@@ -579,13 +602,15 @@ private fun RowScope.BarButton(hub: Hub, item: HubItem) {
 // ---- sections ----
 
 @Composable
-private fun Header(hub: Hub) {
+private fun Header(hub: Hub, back: Boolean = true) {
     Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(36.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.06f)).clickable { hub.onPad(io.github.zahakj.tandem.monitor.Pad.B) },
-            contentAlignment = Alignment.Center,
-        ) { Box(Modifier.size(18.dp)) { GlyphIcon(Glyph.Back, Palette.Text) } }
-        Spacer(Modifier.width(14.dp))
+        if (back) {
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).background(Palette.Text.copy(alpha = 0.06f)).clickable { hub.onPad(io.github.zahakj.tandem.monitor.Pad.B) },
+                contentAlignment = Alignment.Center,
+            ) { Box(Modifier.size(18.dp)) { GlyphIcon(Glyph.Back, Palette.Text) } }
+            Spacer(Modifier.width(14.dp))
+        }
         Text(hub.sectionName(hub.section), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
     }
 }

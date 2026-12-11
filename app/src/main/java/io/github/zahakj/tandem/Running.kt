@@ -240,15 +240,30 @@ object RunningGames {
 
     /** Force-stops [pkg]. Blocking. True when Shizuku ran the command. */
     fun close(ctx: Context, pkg: String): Boolean {
+        // Its tasks go too, so nothing of it is left in Recents or brought back as if it still ran.
+        val tasks = Processes.snapshot(maxAgeMs = 0)?.tasks?.get(pkg)?.map { it.task }?.filter { it >= 0 }?.distinct().orEmpty()
         val ok = forceStop(ctx, pkg)
+        if (ok) ShellCalls.removeTasks(tasks)
         if (ok) list = list.filter { it.pkg != pkg }
         return ok
     }
 
+    /** `am force-stop` through `su`, when root may be asked (io.github.zahakj.tandem.monitor.RootShell). Blocking. */
+    private fun rootStop(pkg: String): Boolean = runCatching {
+        if (!pkg.matches(Regex("[A-Za-z0-9_.]+")) || !io.github.zahakj.tandem.monitor.RootShell.worthTrying()) return false
+        val p = ProcessBuilder("su", "-c", "am force-stop $pkg").redirectErrorStream(true).start()
+        p.inputStream.readBytes()
+        p.waitFor(15, java.util.concurrent.TimeUnit.SECONDS) && p.exitValue() == 0
+    }.onFailure { Log.w("Tandem", "Couldn't close $pkg as root", it) }.getOrDefault(false)
+
+    /** Whether Close can work now: Shizuku, or root that may be asked. */
+    fun canClose(): Boolean = Shell.ready() || io.github.zahakj.tandem.monitor.RootShell.worthTrying()
+
     fun closeAll(ctx: Context): Int = list.count { close(ctx, it.pkg) }
 
     private fun forceStop(ctx: Context, pkg: String): Boolean {
-        val ok = Shell.run("am", "force-stop", pkg) != null
+        // Shizuku, else root (a rooted handheld whose Shizuku link is down, after Tandem was killed, say).
+        val ok = Shell.run("am", "force-stop", pkg) != null || rootStop(pkg)
         if (ok) {
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(pkg).apply()
             Log.i("Tandem", "Closed $pkg")

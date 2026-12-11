@@ -9,10 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.projection.MediaProjectionManager
-import android.os.Handler
 import android.os.IBinder
-import android.os.Looper
-import android.widget.Toast
 
 /**
  * Records one clip with its sound (GameClip.kt). Android lets an app catch other apps' sound only from a foreground
@@ -40,7 +37,7 @@ class ClipService : Service() {
             } finally {
                 projection?.stop()
             }
-            say(this, said(r), screen)
+            CaptureNotice.clip(this, r, screen)
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
         }, "tandem-clip").start()
@@ -70,20 +67,6 @@ class ClipService : Service() {
                 Intent(ctx, ClipService::class.java).putExtra(X_GRANT, grant).putExtra(X_CODE, code)
                     .putExtra(X_TITLE, title).putExtra(X_ON_TOP, gameOnTop).putExtra(X_VOICE, voice).putExtra(X_SCREEN, screen),
             )
-        }
-
-        /** What a clip's result says, in a toast. */
-        fun said(r: GameClip.Result): String = when (r) {
-            is GameClip.Result.Saved -> Tx.s(if (r.sound) R.string.play_clip_saved else R.string.play_clip_saved_silent)
-            is GameClip.Result.Failed -> r.why
-        }
-
-        /** A toast on [screen] (the companion's), so it never lands in the game's picture. */
-        fun say(ctx: Context, text: String, screen: Int) {
-            val app = ctx.applicationContext
-            val there = app.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(screen)
-                ?.let { app.createDisplayContext(it) } ?: app
-            Handler(Looper.getMainLooper()).post { Toast.makeText(there, text, Toast.LENGTH_SHORT).show() }
         }
     }
 }

@@ -149,7 +149,7 @@ class RunSources(
                 val s = ss ?: return null
                 val info = guarded(src, ssGate, 300) {
                     // Stay polite: ScreenScraper is run by volunteers.
-                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.language, region, nameOf(game))
+                    s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.languages, region, nameOf(game))
                 } ?: return null
                 Hit(info.toDetails()) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.url) }
             }

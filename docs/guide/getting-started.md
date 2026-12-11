@@ -18,7 +18,6 @@ Four things, and only the first three are required.
 
 - **GitHub Releases.** Download the newest `tandem-<version>.apk` from the [releases page](https://github.com/ZahakJ/tandem/releases/latest) on your handheld and open it. Android asks once whether your browser or file manager may install apps; allow it.
 - **Obtainium.** [Obtainium](https://obtainium.imranr.dev/) installs apps straight from GitHub and keeps them updated. Tap **Add app**, paste `https://github.com/ZahakJ/tandem`, and tap **Add**. It then tells you when a new release is out.
-- **F-Droid.** Planned; the store listing is ready in the repository.
 
 Every release APK is signed with the same key, so updates install over the old version and keep your data.
 
@@ -45,7 +44,7 @@ Tandem restarts on the new version with your data as it was.
 
 **Checking by hand.** In **Settings › Play & system › Updates**, <kbd>A</kbd> on **Updates** asks GitHub at once and shows where things stand: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the notes and Update), the download's progress, or what went wrong.
 
-![Settings › Play & system: the Tandem group, with Updates showing 0.6.1 · Up to date, Check automatically and For tinkerers.](../../site/assets/screenshots/guide/about-updates.webp "Updates in Settings")
+![Settings › Play & system › Updates: Handbook, Updates (0.13.1 · Up to date, highlighted, with what it does beside it), What's new in 0.13, Show what's new, Check automatically and Send a bug report.](../../site/assets/screenshots/guide/about-updates.webp "Updates in Settings")
 
 <details>
 <summary>How the download is checked, and turning the automatic check off</summary>
@@ -54,13 +53,13 @@ Before installing, Tandem checks the APK against the release's `SHA256SUMS` and 
 
 Switch **Settings › Play & system › Updates › Check automatically** off and Tandem never asks GitHub by itself: no message, no Start panel row, and it updates only when you press <kbd>A</kbd> on **Updates** and then **Update**. Private mode skips the automatic check too.
 
-You can also update by hand: download the new `tandem-<version>.apk` from the [releases page](https://github.com/ZahakJ/tandem/releases/latest) and open it, or let [Obtainium](https://obtainium.imranr.dev/) do it. Builds made for F-Droid have no updater at all.
+You can also update by hand: download the new `tandem-<version>.apk` from the [releases page](https://github.com/ZahakJ/tandem/releases/latest) and open it, or let [Obtainium](https://obtainium.imranr.dev/) do it. Builds made without the updater have none at all.
 
 </details>
 
 ### What's new after an update
 
-The first time you open a new version (0.11, 0.12, 0.13…), Pip shows what it brought: a few slides on the top screen, each with the new thing running live on sample systems and a line or two about it. The bottom screen lists the slides with the one on show lit.
+The first time you open a new version (0.12, 0.13, 0.14…), Pip shows what it brought: a few slides on the top screen, each with the new thing running live on sample systems and a line or two about it. The bottom screen lists the slides with the one on show lit.
 
 - <kbd>◀</kbd> <kbd>▶</kbd>, <kbd>L1</kbd> <kbd>R1</kbd> or a swipe go back and forth (in Arabic, <kbd>◀</kbd> is the next slide); <kbd>A</kbd> is **Next**, then **Let's play!** on the last one; <kbd>B</kbd> closes it. A tap on a dot or on a name on the bottom screen goes straight there.
 - It shows once per version. A bug-fix update (0.9.1, 0.9.2) shows nothing new; if you skip versions, you see only the one you now have. A new install skips it (the welcome is your tour).
@@ -122,8 +121,8 @@ After the first scan, Pip walks you through a few choices. Every step can be ski
 1. **Which language do you prefer?** English, العربية, 日本語, 简体中文, Français or Español, each card greeting you in its own script. English starts highlighted. Picking one switches both screens at once, so the rest of the welcome is in that language; **Settings › Look & feel › Language** changes it later (and also offers System default).
 2. **Which home feels like yours?** Four starting looks, drawn live:
    - **Cozy shelves**: rows of recent games, systems and collections.
-   - **Icon grid look**: a dense grid of icons like the 3DS (first when Cocoon files are found).
    - **Orbit**: systems on an orbit of round icons.
+   - **Icon grid look**: a dense grid of icons like the 3DS (first when Cocoon files are found).
    - **Minimal**: a compact list, no music.
 
    **Settings › Home & layout** has all eight layouts any time, and **Start › Layout** tries them live on your own home.
@@ -185,7 +184,7 @@ The [controller reference](controls.md) lists every button.
 
 Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **▶ 2 open** while games are running (the game switcher), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.)
 
-![The Y menu on a game: Play, Favorite, Status, Add to Up next, Notes, Edit details and More….](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
+![The Y menu on Mario Kart 7: Play, Favorite, Status, Add to Up next, Notes, Art, Edit game and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
 
 To play, highlight a game and press <kbd>A</kbd>. Tandem starts it in the system's emulator. When you come back to Tandem (with <kbd>Home</kbd>, or by quitting the emulator), your place in the library is just as you left it.
 

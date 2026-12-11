@@ -13,6 +13,20 @@ class MonitorFaceTest {
         assertEquals(Warmth.Hot, Warmth.of(80f))
     }
 
+    @Test fun warmthChipIsSticky() {
+        // Up at the line, as before.
+        assertEquals(Warmth.Warm, Warmth.held(60f, Warmth.Cool))
+        assertEquals(Warmth.Hot, Warmth.held(80.5f, Warmth.Warm))
+        // Hovering just under it: stays.
+        assertEquals(Warmth.Warm, Warmth.held(58f, Warmth.Warm))
+        assertEquals(Warmth.Hot, Warmth.held(78f, Warmth.Hot))
+        // Clearly below: steps down.
+        assertEquals(Warmth.Cool, Warmth.held(56f, Warmth.Warm))
+        assertEquals(Warmth.Warm, Warmth.held(70f, Warmth.Hot))
+        assertEquals(Warmth.Cool, Warmth.held(40f, Warmth.Hot))
+        assertNull(Warmth.held(null, Warmth.Hot))
+    }
+
     @Test fun pipsFaceFollowsTheMood() {
         assertEquals(PipFace.Sleepy, PipFace.of(timing = false, PipMood.Smooth, Warmth.Cool))
         assertEquals(PipFace.Happy, PipFace.of(timing = true, PipMood.Smooth, Warmth.Cool))

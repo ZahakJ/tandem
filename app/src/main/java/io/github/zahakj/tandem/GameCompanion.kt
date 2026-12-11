@@ -16,12 +16,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.lifecycleScope
+import io.github.zahakj.tandem.monitor.Pad as P
+import kotlinx.coroutines.launch
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.ui.CompanionScreen
 import io.github.zahakj.tandem.ui.TandemTheme
 import io.github.zahakj.tandem.ui.Themes
 import java.lang.ref.WeakReference
+
+/** How long a middle-button press takes to settle (the panel's window in or out, the controller moved) before the next. */
+private const val PRESS_SETTLE_MS = 500L
 
 /**
  * The bottom screen while a game plays on the top one.
@@ -81,8 +87,14 @@ object GameCompanion {
      * emulator does use the second screen picks "Leave to emulator" in the system's options (or a game's).
      */
     private val dualSystems = setOf("n3ds", "nds")
-    // Peanuts Native (nxnative) runs the game's companion on the second screen itself.
-    private val dualApps = listOf("azahar", "citra", "lime3ds", "borked3ds", "mandarine", "melonds", "drastic", "nxnative")
+    /*
+     * Peanuts Native (nxnative) runs the game's companion on the second screen itself. Cemu Plus draws the GamePad
+     * there; GBA DS, PPSSPP Duo and RetroDS draw maps, menus or controls of their own.
+     */
+    private val dualApps = listOf(
+        "azahar", "citra", "lime3ds", "borked3ds", "mandarine", "melonds", "drastic", "nxnative",
+        "cemuplus", "gbads", "ppssppduo", "retrods",
+    )
 
     fun usesBothScreens(platformId: String, pkg: String?): Boolean =
         platformId in dualSystems || pkg?.lowercase()?.let { p -> dualApps.any { it in p } } == true
@@ -132,7 +144,8 @@ object GameCompanion {
     fun show(ctx: Context, game: Game, pkg: String?, bottom: Boolean, earlierMs: Long = 0L) {
         app = ctx.applicationContext
         val mode = modeFor(game, pkg)
-        if (bottom || mode == OFF || SystemPrefs.data.singleScreen) { dismiss(); return }
+        bottomGame = if (bottom) pkg else null
+        if (bottom || SystemPrefs.data.singleScreen) { dismiss(); session = null; return }
         val display = LaunchDisplay.secondary(ctx) ?: return
         val lib = Libraries.of(game)
         val info = CompanionInfo(
@@ -149,6 +162,9 @@ object GameCompanion {
             earlier = earlierMs,
             manual = Manuals.forGame(game)?.path,
         )
+        // The emulator uses both screens: no companion now, but the middle button can still hold one up (CompanionPanel).
+        if (mode == OFF) { dismiss(); session = info.takeUnless { Privacy.isHidden(game) }; return }
+        session = null
         generation++
         shownAt = android.os.SystemClock.elapsedRealtime()
         // Kept so the companion can come back by itself if Tandem's process is restarted mid-game; never for a
@@ -159,10 +175,10 @@ object GameCompanion {
     }
 
     /** Starts [CompanionActivity] for [info] on display [displayId]. Without focus: the game keeps the controller. */
-    private fun open(ctx: Context, info: CompanionInfo, displayId: Int) {
+    private fun open(ctx: Context, info: CompanionInfo, displayId: Int, panel: Boolean = false) {
         val intent = info.putInto(
             Intent(ctx, CompanionActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
-        )
+        ).putExtra(X_PANEL, panel)
         val options = ActivityOptions.makeCustomAnimation(ctx, 0, 0).setLaunchDisplayId(displayId).toBundle()
         try {
             ctx.startActivity(intent, options)
@@ -171,16 +187,35 @@ object GameCompanion {
         }
     }
 
+    /**
+     * [dismiss] once [ready] (checked on the main thread), no sooner than [minMs] and no later than [maxMs]: the
+     * companion covers the bottom screen until what replaces it has drawn.
+     */
+    fun dismissOnce(ready: () -> Boolean, minMs: Long, maxMs: Long) {
+        val gen = generation
+        val start = android.os.SystemClock.uptimeMillis()
+        val check = object : Runnable {
+            override fun run() {
+                if (gen != generation) return
+                val waited = android.os.SystemClock.uptimeMillis() - start
+                if (waited >= maxMs || (waited >= minMs && runCatching(ready).getOrDefault(true))) dismiss() else main.postDelayed(this, 40)
+            }
+        }
+        main.postDelayed(check, minMs)
+    }
+
     /** Closes the companion (Tandem is back, or a game took the bottom screen). Safe from any thread. */
     fun dismiss(afterMs: Long = 0) {
         // A game started again before this runs keeps its companion.
         val gen = generation
+        val was = session
         main.postDelayed({
             if (gen != generation) return@postDelayed
             // Home is bringing the game and this companion back (keepForGame): Tandem resuming meanwhile doesn't close it.
             if (android.os.SystemClock.elapsedRealtime() < keptUntil) return@postDelayed
             current?.get()?.let { if (!it.isFinishing) it.finishQuietly() }
             current = null
+            if (session === was) session = null
             app?.let {
                 removeLeftover(it)
                 // Nothing to bring back after a restart any more.
@@ -204,6 +239,15 @@ object GameCompanion {
                 }
             }
         }.onFailure { Log.w("Tandem", "Couldn't look for a companion left behind", it) }
+    }
+
+    /** Tandem is in front and staying: a companion still up was left behind (see MainActivity.leftBehindCheck). */
+    fun dismissLeftBehind() {
+        keptUntil = 0L
+        current?.get()?.let { if (!it.isFinishing) { Log.i("Tandem", "Companion left behind with Tandem in front: closed"); it.finishQuietly() } }
+        current = null
+        session = null
+        app?.let { CompanionRestore.save(it, null) }
     }
 
     /** [a]'s game is gone (GameExit): it closes by itself, Tandem stays where it is. */
@@ -307,6 +351,43 @@ object GameCompanion {
     /** The companion on screen, if one is up and not on its way out. */
     internal fun current(): CompanionActivity? = current?.get()?.takeIf { !it.isFinishing }
 
+    /** The game running without a companion (its emulator uses both screens), for [panelPress]; null otherwise. */
+    @Volatile private var session: CompanionInfo? = null
+
+    /**
+     * The middle button, or the Monitor shortcut (MonitorService asks, on the main thread): the companion held up over
+     * the bottom screen on its Monitor view, or toggled between Monitor and the game's view when it already is
+     * (CompanionPanel). For a game without a companion, one is opened for this. False when there is no game, no second
+     * screen, or the window is refused: then Tandem Monitor shows on its own.
+     */
+    fun panelPress(ctx: Context): Boolean {
+        if (SystemPrefs.data.singleScreen) return false
+        current()?.let { return it.panelPress() }
+        // One already on its way (a quick second press before it was made): it counts the press when it is.
+        if (android.os.SystemClock.uptimeMillis() - panelAskedAt < 1_500) { panelPressesEarly++; return true }
+        // A game on the bottom screen keeps it: the Monitor's own panel opens there instead.
+        if (bottomGame?.let { Processes.alive(it) == true } == true) return false
+        // The game's companion; else the one Tandem had before its process was restarted mid-game; else no game:
+        // the companion over Tandem's own bottom screen (Monitor, apps and quick buttons).
+        val s = session ?: CompanionRestore.load(ctx)?.takeIf { it.pkg != null && Processes.open(it.pkg) == true } ?: CompanionInfo.noGame()
+        if (!android.provider.Settings.canDrawOverlays(ctx)) return false
+        val display = LaunchDisplay.secondary(ctx) ?: return false
+        panelAskedAt = android.os.SystemClock.uptimeMillis()
+        panelPressesEarly = 0
+        open(ctx, s, display.displayId, panel = true)
+        return true
+    }
+
+    /** When a companion was last opened for the middle button, and the presses that came before it was there. */
+    private var panelAskedAt = -10_000L
+    internal var panelPressesEarly = 0
+
+    /** Made: presses that came while it was on its way count now (see CompanionActivity.panelPress). */
+    internal fun panelArrived(): Int { panelAskedAt = -10_000L; return panelPressesEarly.also { panelPressesEarly = 0 } }
+
+    /** The game started on the bottom screen (no companion there), while it runs. */
+    @Volatile private var bottomGame: String? = null
+
     /** True while the companion is up, which means a game Tandem started is running. */
     fun up(): Boolean = current?.get() != null
     internal fun detach(a: CompanionActivity) { if (current?.get() === a) current = null }
@@ -370,6 +451,7 @@ object GameCompanion {
     internal const val X_START = "start"
     internal const val X_EARLIER = "earlier"
     internal const val X_MANUAL = "manual"
+    internal const val X_PANEL = "panel"
 }
 
 /** Which of [GameCompanion]'s modes a game gets. Apart from [GameCompanion], which has a main-thread handler, so tests can ask it. */
@@ -379,6 +461,12 @@ object CompanionMode {
      * screens ([dual]; the setting for everyone can't take its screen away), else the setting for everyone ([default]).
      */
     fun resolve(game: String?, system: String?, dual: Boolean, default: String): String = game ?: system ?: if (dual) GameCompanion.OFF else default
+
+    /**
+     * Whether [mode] leaves the bottom screen to the emulator. Then Tandem asks it nothing about that screen: a launch
+     * extra that hides the emulator's own screen (GameScreens.EXTRA_COMPANION) is only for the styles where Tandem fills it.
+     */
+    fun leavesScreenToEmulator(mode: String): Boolean = mode == GameCompanion.OFF
 }
 
 /** The game on the top screen, as the companion shows it. Built from the launch intent, so it needs no library. */
@@ -398,6 +486,9 @@ data class CompanionInfo(
     /** The game's manual (Manuals.kt), a file or folder path, so the companion can offer it without the library. */
     val manual: String? = null,
 ) {
+    /** No game playing: the companion is over Tandem's own bottom screen ([noGame]). */
+    val noGame: Boolean get() = key.isEmpty() && pkg == null
+
     /** Puts this into the companion's launch intent (read back with [from]). */
     fun putInto(i: Intent): Intent = i
         .putExtra(GameCompanion.X_KEY, key)
@@ -414,6 +505,12 @@ data class CompanionInfo(
         .putExtra(GameCompanion.X_MANUAL, manual)
 
     companion object {
+        /** No game playing: the companion over Tandem's own bottom screen. */
+        fun noGame(): CompanionInfo = CompanionInfo(
+            key = "", title = "Tandem", system = "", systemId = "", hero = null, box = null, logo = null,
+            mode = GameCompanion.ART, pkg = null, start = System.currentTimeMillis(),
+        )
+
         fun from(i: Intent?): CompanionInfo? {
             i ?: return null
             val key = i.getStringExtra(GameCompanion.X_KEY) ?: return null
@@ -435,7 +532,7 @@ data class CompanionInfo(
  * stays with the game on the top screen; touch still works. Kept out of Recents, in its own task.
  */
 class CompanionActivity : ComponentActivity() {
-    private val info = mutableStateOf<CompanionInfo?>(null)
+    internal val info = mutableStateOf<CompanionInfo?>(null)
 
     /** The face shown while the panel is lit: Tandem's companion, the Deck, or the game's art (a Screen off panel lights to the art). */
     val face = mutableStateOf(GameCompanion.ART)
@@ -490,11 +587,26 @@ class CompanionActivity : ComponentActivity() {
         info.value = first
         if (first == null) { finishQuietly(); return }
         freshPanel(first)
+        readAhead()
         GameCompanion.attach(this)
+        val wake = android.content.IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_USER_PRESENT) }
+        runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(awake, wake, RECEIVER_NOT_EXPORTED) else registerReceiver(awake, wake)
+        }
         // A companion app covers this at once and it may never be started: watch for the game's end from here.
         if (CompanionApps.covering) watchGame()
-        setContent { TandemTheme { info.value?.let { CompanionScreen(it, this) } } }
+        // Held up (CompanionPanel), the companion draws in its own window over this one: one at a time.
+        setContent { TandemTheme { info.value?.takeIf { !panel.up }?.let { CompanionScreen(it, this) } } }
         io.github.zahakj.tandem.ui.QuietSemantics.watch(window.decorView)
+        // Opened by the middle button for a game without a companion: straight up, on the Monitor.
+        if (intent.getBooleanExtra(GameCompanion.X_PANEL, false)) {
+            forPanel = true
+            window.decorView.post {
+                if (!panelPress()) { finishQuietly(); return@post }
+                // Presses that came while this was on its way: as if they came now (an even number leaves it open).
+                pressesWaiting += GameCompanion.panelArrived()
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -511,11 +623,13 @@ class CompanionActivity : ComponentActivity() {
     private fun watchGame() {
         watch?.stop()
         watch = info.value?.pkg?.takeIf { it.isNotEmpty() }?.let { GameExit.Watch(this, it).also { w -> w.start() } }
-        if (GameScreens.isFor(info.value?.pkg)) GameScreens.watch(this) else GameScreens.stop(this)
+        val pkg = info.value?.pkg
+        if (pkg != null && GameScreens.isFor(pkg)) GameScreens.watch(this, pkg) else GameScreens.stop(this)
     }
 
     override fun onStart() {
         super.onStart()
+        visible = true
         HomeBack.coveredAt = 0L
         // Back on show after an app covered it or the handheld slept: that is as good as a touch, so a dimmed or dark
         // panel lights up for a while. The first show leaves a Screen off panel dark.
@@ -540,9 +654,15 @@ class CompanionActivity : ComponentActivity() {
      * Tandem not responding and offered to close it, so for as long as it is the top one it takes the presses, and
      * the game is brought back to the front (with Shizuku, which knows its task), which takes the controller again.
      */
+    /** This is the activity keys go to on its screen (its screen is the one last touched, or brought to the front). */
+    @Volatile private var topResumed = false
+
     override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
         super.onTopResumedActivityChanged(isTopResumedActivity)
+        topResumed = isTopResumedActivity
         if (typingNow) return
+        // Held up with the controller: the panel's window has the focus on purpose, the game gets it back when it goes.
+        if (panel.up && panel.keys) return
         if (!isTopResumedActivity) {
             window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
             return
@@ -554,18 +674,47 @@ class CompanionActivity : ComponentActivity() {
         Thread({ GameResume.target(Processes.snapshot(maxAgeMs = 0)?.tasks, pkg)?.let { GameResume.bringBack(app, it) } }, "companion-hand-back").start()
     }
 
+    /**
+     * Gives the controller back to the game: its task to the front, which makes its screen the one keys go to. Called
+     * whenever the held-up companion goes or lets go, an app opens on the bottom screen, or Game is picked. Meanwhile,
+     * if this is the activity keys go to, it takes them itself (it never takes the focus otherwise): left the focused
+     * app with no window that takes keys, a key waits and Android calls Tandem not responding five seconds later.
+     */
+    fun refocusGame(afterMs: Long = 250) {
+        if (topResumed && !(panel.up && panel.keys)) window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+        val pkg = gamePackage
+        val app = applicationContext
+        val gameScreen = if (gameOnTop) android.view.Display.DEFAULT_DISPLAY else displayId()
+        Thread({
+            Thread.sleep(afterMs)
+            // Held up again meanwhile (a quick second press): the controller stays with the panel.
+            if (panel.up && panel.keys) return@Thread
+            // No game (the companion opened over Tandem, a browser, a picker): the top screen's app gets the keys back.
+            if (pkg == null) { FocusCatcher.focus(app, android.view.Display.DEFAULT_DISPLAY); return@Thread }
+            val tasks = Processes.snapshot(maxAgeMs = 0)?.tasks
+            val target = GameResume.target(tasks, pkg)
+            when {
+                // The game has gone (its task too): whatever is on the top screen now gets the keys.
+                tasks != null && target == null -> FocusCatcher.focus(app, android.view.Display.DEFAULT_DISPLAY)
+                // In front on its screen (it already is, mostly), and that screen the one keys go to (FocusCatcher).
+                target != null -> { GameResume.bringBack(app, target); FocusCatcher.focus(app, target.display) }
+                // Without the shell to find its task: its launcher entry, which brings the running task forward.
+                tasks == null -> {
+                    GameResume.launcherIntent(app, pkg)?.let { i -> runCatching { app.startActivity(i) } }
+                    FocusCatcher.focus(app, gameScreen)
+                }
+            }
+        }, "companion-refocus").start()
+    }
+
     /** A screenshot of the game's screen, saved and copied to the clipboard (GameShot.kt). */
     fun screenshot() {
         val title = info.value?.title ?: return
         val gameOnTop = gameOnTop
         val app = applicationContext
-        Thread({
-            val said = when (val r = GameShot.take(app, title, gameOnTop)) {
-                is GameShot.Result.Saved -> Tx.s(R.string.play_shot_saved)
-                is GameShot.Result.Failed -> r.why
-            }
-            runOnUiThread { android.widget.Toast.makeText(app, said, android.widget.Toast.LENGTH_SHORT).show() }
-        }, "tandem-shot").start()
+        // The notice shows on this screen, never over the game (CaptureNotice).
+        val screen = displayId()
+        Thread({ CaptureNotice.shot(app, GameShot.take(app, title, gameOnTop), screen) }, "tandem-shot").start()
     }
 
     /** Starts a clip of the game's screen (GameClip.kt), or stops the one being recorded. */
@@ -574,7 +723,10 @@ class CompanionActivity : ComponentActivity() {
             Thread({ GameClip.stop() }, "tandem-clip-stop").start()
             return
         }
+        if (clipStarting.value) return
         val title = info.value?.title ?: return
+        // At once: the press is seen before the screen-capture grant and the recorder are ready.
+        CaptureNotice.clipStarting(this, displayId(), GameClip.SECONDS)
         val voice = io.github.zahakj.tandem.data.SystemPrefs.data.clipVoice
         val app = applicationContext
         // The game's sound needs the screen-capture grant: given through Shizuku, Android's ask returns at once.
@@ -620,7 +772,7 @@ class CompanionActivity : ComponentActivity() {
     private fun recordSilent(title: String, gameOnTop: Boolean, voice: Boolean) {
         val app = applicationContext
         val screen = display?.displayId ?: android.view.Display.DEFAULT_DISPLAY
-        Thread({ ClipService.say(app, ClipService.said(GameClip.record(app, title, gameOnTop, null, voice)), screen) }, "tandem-clip").start()
+        Thread({ CaptureNotice.clip(app, GameClip.record(app, title, gameOnTop, null, voice), screen) }, "tandem-clip").start()
     }
 
     /** True when the game has the top screen (this is on the other one). */
@@ -634,6 +786,8 @@ class CompanionActivity : ComponentActivity() {
     fun typing(on: Boolean) {
         val app = applicationContext
         typingNow = on
+        // Held up over the game: its own window takes the keyboard's focus for that long (CompanionPanel).
+        if (panel.up) { panel.typing(on); return }
         if (on) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
             SystemBars.hide(window)
@@ -658,6 +812,7 @@ class CompanionActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        visible = false
         // Covered by another app (not the game's own companion app): Home brings this back first (HomeBack).
         if (!isFinishing && !CompanionApps.covering) HomeBack.coveredAt = android.os.SystemClock.elapsedRealtime()
         // Covered by the game's companion app (CompanionApps): it keeps watching for the game's end underneath.
@@ -678,17 +833,331 @@ class CompanionActivity : ComponentActivity() {
         face.value = if (face.value == GameCompanion.TANDEM) GameCompanion.ART else GameCompanion.TANDEM
     }
 
-    /** Shows [mode] (art, companion or the Deck) for this play session; a Screen off panel still goes dark again. */
+    /** Shows [mode] (art, companion, the Deck or the Monitor) for this play session; a Screen off panel still goes dark again. */
     fun setMode(mode: String) {
-        face.value = faceOf(mode)
+        // With the controller (held up), the Monitor opens with its highlight showing.
+        if (faceOf(mode) == GameCompanion.MONITOR) showMonitor(keys = panel.keys) else face.value = faceOf(mode)
+    }
+
+    // ---- held up over the bottom screen (CompanionPanel) ----
+
+    val panel = CompanionPanel(this)
+
+    /** Opened by the middle button for a game whose emulator uses both screens: it closes when the panel goes. */
+    private var forPanel = false
+
+    /** What the bottom screen showed before the middle button held the companion up: it shows that again after. */
+    private var faceBefore = GameCompanion.ART
+
+    /** The companion's highlight with the controller (CompanionNav.kt), its app picker, and Close game's two presses. */
+    val nav = CompanionNav()
+    val picker = io.github.zahakj.tandem.ui.CompanionPicker()
+    val closeAsk = io.github.zahakj.tandem.ui.PressTwice()
+
+    /**
+     * What the companion shows, read ahead when it opens (CompanionShelf's row, whether Close game can work, the quick
+     * strip's levels), so the middle button's first press shows it whole, never filling in a beat later.
+     */
+    var shelf: List<String>? = null
+    @Volatile var closeable = false
+    /** The app row's names, read ahead with it. */
+    val labels = java.util.concurrent.ConcurrentHashMap<String, String>()
+    internal val levels = io.github.zahakj.tandem.ui.CompanionLevels()
+
+    private fun readAhead() {
+        val app = this
+        Thread({
+            val row = runCatching { CompanionShelf.apps(app) }.getOrNull()
+            row?.forEach { labels[it] = RunningGames.appLabel(app, it) }
+            val shell = RunningGames.canClose()
+            runOnUiThread { if (row != null && shelf == null) shelf = row; closeable = shell }
+        }, "companion-read-ahead").start()
+        lifecycleScope.launch { levels.read(this@CompanionActivity) }
+    }
+
+    /** A capture's notice in the companion's own slot (CaptureNotice), while it shows. */
+    val notice = mutableStateOf<CaptureNotice.Card?>(null)
+    /** A tile saying Saved for a moment (the notice turned off), and since when. */
+    val flash = mutableStateOf<Pair<CompanionTool, Long>?>(null)
+    /** A clip was asked for and hasn't begun (or failed) yet: the Clip tile says Starting…. */
+    val clipStarting = mutableStateOf(false)
+    private val noticeEnd = Runnable { notice.value = null }
+    private val flashEnd = Runnable { flash.value = null }
+
+    fun showNotice(card: CaptureNotice.Card, ms: Long) {
+        window.decorView.removeCallbacks(noticeEnd)
+        notice.value = card
+        window.decorView.postDelayed(noticeEnd, ms)
+    }
+
+    fun flashTool(t: CompanionTool) {
+        window.decorView.removeCallbacks(flashEnd)
+        flash.value = t to android.os.SystemClock.uptimeMillis()
+        window.decorView.postDelayed(flashEnd, 1_600)
+    }
+
+    /** Whether the companion's own face is on screen now, with its foot free for a notice. */
+    fun noticeSlotShows(): Boolean =
+        face.value == GameCompanion.TANDEM && picker.mode == null && (panel.up || visible) &&
+            !io.github.zahakj.tandem.ui.CompanionNotes.open && !io.github.zahakj.tandem.ui.CompanionManual.open && !io.github.zahakj.tandem.ui.CompanionAchievements.open
+
+    /** Started (on screen, as far as Android says). */
+    private var visible = false
+
+    /** For the screenshots: Close game offered as with Shizuku. */
+    internal var closeDemo = false
+
+    /** What A (false) or Y (true) does on a companion item: set by the companion's face while it shows. */
+    var companionPress: ((CompanionItem, Boolean) -> Unit)? = null
+
+    /** Tandem Monitor's panel in the Monitor view: its buttons and sections, here in Tandem's process. */
+    private var hubMade: io.github.zahakj.tandem.monitor.Hub? = null
+    val hub: io.github.zahakj.tandem.monitor.Hub
+        get() = hubMade ?: io.github.zahakj.tandem.monitor.Hub(this, object : io.github.zahakj.tandem.monitor.HubHost {
+            override fun close() = monitorBack()
+            override fun companion() = monitorBack()
+            override fun watch() = panel.release()
+            override val inCompanion: Boolean get() = true
+        }).also { hubMade = it }
+
+    private var overlayContext: android.content.Context? = null
+
+    /** A context for app-overlay windows on this activity's display. */
+    fun windowContext(): android.content.Context =
+        overlayContext ?: createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null).also { overlayContext = it }
+
+    fun displayId(): Int = runCatching { display?.displayId }.getOrNull() ?: android.view.Display.DEFAULT_DISPLAY
+
+    /** The Monitor view; [keys] when it was opened with the controller (its highlight follows the D-pad). */
+    fun showMonitor(keys: Boolean = false) {
+        controlsFrom = null
+        picker.close()
+        face.value = GameCompanion.MONITOR
+        hub.opened(keys)
+        wake()
+    }
+
+    /** The Monitor's Controls (both screens' brightness and volume, with sliders), from the companion's quick strip. */
+    /** The quick button Controls were opened from (B goes back to it), while they show. */
+    private var controlsFrom: CompanionItem? = null
+
+    fun showControls(volume: Boolean = false) {
+        showMonitor(keys = panel.keys)
+        controlsFrom = CompanionItem.Level(if (volume) 1 else 0)
+        hub.open(io.github.zahakj.tandem.monitor.HubSection.Controls)
+        // On the level that was picked: Left and Right change it at once.
+        hub.focus(if (volume) io.github.zahakj.tandem.monitor.HubItem.Volume else io.github.zahakj.tandem.monitor.HubItem.Brightness)
+    }
+
+    /** From the Monitor back to the companion (its Companion button, B): the Monitor lives inside it, so it never drops you in the game. */
+    fun monitorBack() {
+        face.value = GameCompanion.TANDEM
+        nav.put(CompanionItem.Monitor)
+        wake()
+    }
+
+    // ---- the two places: Game ⇄ Companion ----
+
+    /** Tandem put the game's own bottom screen away (Peanuts+, GameFeed.secondScreen) and owes it back. */
+    @Volatile private var screenAway = false
+
+    /**
+     * Whether the emulator draws a bottom screen of its own under this one ([CompanionPanel.overGame]): Peanuts+ says
+     * so itself; for any other, Android's window list (with Shizuku), or the game being one whose emulator uses both
+     * screens (opened only for the panel). Off the main thread; [then] runs on it once known.
+     */
+    private fun learnBottom(then: (() -> Unit)? = null) {
+        val pkg = gamePackage
+        val id = displayId()
+        val opened = forPanel
+        Thread({
+            val peanuts = io.github.zahakj.tandem.monitor.GameFeed.secondScreen(pkg, null)
+            val native = opened || peanuts >= 0 || (peanuts == -2 && CompanionPanel.gameDrawsHere(Shell.run("sh", "-c", CompanionPanel.WINDOWS), pkg, id))
+            runOnUiThread { panel.overGame = native; then?.invoke() }
+        }, "companion-bottom").start()
+    }
+
+    /**
+     * **Game**: the game's own bottom screen where the emulator draws one (the companion's window goes, and a screen
+     * Tandem put away comes back), else the game's art and details. The controller goes back to the game.
+     */
+    fun showGame() {
+        if (face.value != GameCompanion.ART) face.value = GameCompanion.ART
+        wake()
+        val pkg = gamePackage
+        if (screenAway) { screenAway = false; Thread({ io.github.zahakj.tandem.monitor.GameFeed.secondScreen(pkg, true) }, "companion-game-screen").start() }
+        // The controller to the game (the panel does it as it goes; without one, here).
+        if (panel.up) panel.close() else refocusGame()
+        // Opened only for the panel (the emulator uses both screens): the bottom screen is the emulator's again.
+        if (forPanel) finishQuietly()
+    }
+
+    /** **Companion**: Pip and the tools, the Monitor inside; held up over the emulator's own bottom screen when it has one. */
+    fun showCompanion() {
+        if (face.value != GameCompanion.TANDEM) nav.home()
+        face.value = GameCompanion.TANDEM
+        wake()
+        if (!panel.up && panel.overGame) panel.open()
+    }
+
+    /**
+     * An app opened from the companion (the dock's apps: Discord to stream, say) on the bottom screen, beside the game.
+     * The companion's window goes first, and Peanuts+' own bottom screen, which Android keeps above every app on that
+     * display, is put away until Game brings it back.
+     */
+    fun openOnBottom(pkg: String) {
+        picker.close()
+        val intent = io.github.zahakj.tandem.ui.Dock.launchIntent(this, pkg)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED) ?: return
+        val display = displayId()
+        val game = gamePackage
+        panel.close()
+        Thread({
+            if (io.github.zahakj.tandem.monitor.GameFeed.secondScreen(game, false) == 0) screenAway = true
+            runOnUiThread {
+                runCatching { startActivity(intent, android.app.ActivityOptions.makeBasic().setLaunchDisplayId(display).toBundle()) }
+                    .onFailure { android.util.Log.w("Tandem", "Companion couldn't open $pkg on the bottom screen", it) }
+                // The app shows below; the game keeps the controller (a touch on the app gives it the keys, as Android
+                // always does).
+                refocusGame(afterMs = 900)
+            }
+        }, "companion-open-app").start()
+    }
+
+    /** The middle button opens the Monitor view rather than the companion (Settings › Tandem Monitor › Middle button opens). */
+    private val opensMonitor: Boolean get() = io.github.zahakj.tandem.monitor.MonitorLink.settings.opensMonitor
+
+    /**
+     * See [GameCompanion.panelPress]: the companion (or the Monitor, as the player chose), held up with the controller,
+     * one press from anywhere; the same press again puts the bottom screen back as it was and gives the game the
+     * controller, from whichever of its views shows (MiddleMachine: a click swaps the game's view and the companion).
+     */
+    /**
+     * Presses come one at a time: one that arrives while the last is still settling (its window opening or closing, the
+     * controller moving) waits, and when it settles the waiting presses count only by their number: an even number
+     * changes nothing, an odd one toggles once from the state the last one left. After the last, a panel that is up
+     * takes the controller again, so a late hand-back of an earlier press can't leave the keys with the game.
+     */
+    private var pressBusy = false
+    private var pressesWaiting = 0
+    private val pressHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    fun panelPress(): Boolean {
+        if (pressBusy) { pressesWaiting++; return true }
+        val ok = panelPressNow()
+        if (ok) { pressBusy = true; pressHandler.postDelayed(::pressSettled, PRESS_SETTLE_MS) }
+        return ok
+    }
+
+    private fun pressSettled() {
+        if (isFinishing || isDestroyed) { pressBusy = false; pressesWaiting = 0; return }
+        val waiting = pressesWaiting
+        pressesWaiting = 0
+        if (waiting % 2 == 1) { panelPressNow(); pressHandler.postDelayed(::pressSettled, PRESS_SETTLE_MS); return }
+        pressBusy = false
+        if (panel.up && panel.keys) panel.takeKeys()
+    }
+
+    private fun panelPressNow(): Boolean {
+        val start = if (opensMonitor) GameCompanion.MONITOR else GameCompanion.TANDEM
+        if (!panel.up) {
+            val before = face.value
+            faceBefore = before
+            if (start == GameCompanion.MONITOR) showMonitor(keys = true) else { picker.close(); face.value = GameCompanion.TANDEM; nav.home(); wake() }
+            if (!panel.open()) { face.value = before; return false }
+            panel.overGame = forPanel
+            learnBottom()
+            return true
+        }
+        // Up (with the controller or watching, on any of its views): a click puts the bottom screen back (MiddleMachine).
+        putBack()
+        return true
+    }
+
+    /**
+     * Lets go of the bottom screen after the middle button (its second press, B on the companion): the window goes, the
+     * game gets the controller back, and the screen shows what it showed before (the emulator's own, the art, or the
+     * companion as it was).
+     */
+    fun putBack() {
+        picker.close()
+        val back = when (faceBefore) { GameCompanion.MONITOR -> GameCompanion.TANDEM; else -> faceBefore }
+        if (panel.overGame || forPanel) { showGame(); return }
+        face.value = back
+        wake()
+        panel.close()
+    }
+
+    /** Back to the game (the companion's B): see [putBack]. */
+    fun leave() = putBack()
+
+    /** A controller button reaching the held-up panel. True when it was used. */
+    internal fun panelKey(e: android.view.KeyEvent): Boolean {
+        val pad = P.of(e.keyCode) ?: return false
+        val down = e.action == android.view.KeyEvent.ACTION_DOWN
+        if (face.value == GameCompanion.MONITOR) {
+            // Controls opened from the companion's quick buttons: B goes back there, on the button it came from.
+            val from = controlsFrom
+            if (down && pad == P.B && from != null && hub.section == io.github.zahakj.tandem.monitor.HubSection.Controls) {
+                monitorBack(); nav.put(from); return true
+            }
+            if (down) hub.onPad(pad)
+            return true
+        }
+        val rtl = Lang.layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+        // The app picker over the companion: its own grid.
+        if (picker.mode != null) {
+            if (down) picker.onPad(this, pad, rtl)
+            return true
+        }
+        val notes = io.github.zahakj.tandem.ui.CompanionNotes.open
+        val page = notes || io.github.zahakj.tandem.ui.CompanionManual.open || io.github.zahakj.tandem.ui.CompanionAchievements.open
+        val move = pad == P.Up || pad == P.Down || pad == P.Left || pad == P.Right
+        // A page (notes, the manual, achievements): its own focus takes the D-pad and A (the window has the focus); B
+        // goes up one level.
+        if (page && (move || pad == P.A)) return false
+        if (!down) return true
+        if (e.repeatCount > 0 && !move) return true
+        val companion = face.value == GameCompanion.TANDEM && !page
+        when (pad) {
+            P.B -> when {
+                notes -> io.github.zahakj.tandem.ui.CompanionNotes.back()
+                page -> { io.github.zahakj.tandem.ui.CompanionManual.hide(); io.github.zahakj.tandem.ui.CompanionAchievements.hide() }
+                face.value == GameCompanion.DECK -> showCompanion()
+                else -> putBack()
+            }
+            P.L1 -> showGame()
+            P.R1 -> showCompanion()
+            P.Up, P.Down, P.Left, P.Right -> if (companion) nav.move(pad, rtl) else if (face.value != GameCompanion.TANDEM) showCompanion()
+            P.A -> if (companion) nav.at()?.let { companionPress?.invoke(it, false) } else if (face.value != GameCompanion.TANDEM) showCompanion()
+            P.Y -> if (companion) nav.at()?.let { companionPress?.invoke(it, true) }
+            P.Start -> putBack()
+            else -> Unit
+        }
+        return true
     }
 
     fun finishQuietly() {
+        panel.close()
         finish()
         @Suppress("DEPRECATION") overridePendingTransition(0, 0)
     }
 
+    /**
+     * The screen back on (the power button, or the lid): the panel went with the screen, and the hand-back then could
+     * not touch a dark screen, so the keys may still be down here. Give them back to the game now, or to the panel if
+     * it is up.
+     */
+    private val awake = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, i: Intent) {
+            if (panel.up && panel.keys) panel.takeKeys() else refocusGame(afterMs = 400)
+        }
+    }
+
     override fun onDestroy() {
+        runCatching { unregisterReceiver(awake) }
+        pressHandler.removeCallbacksAndMessages(null)
+        panel.close()
+        hubMade?.shutdown()
         watch?.stop()
         watch = null
         GameScreens.stop(this)

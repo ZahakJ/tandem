@@ -55,6 +55,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -501,23 +502,27 @@ private fun StageBackdrop(game: Game?, mode: String) {
         val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, c.maxHeight + extra + below))
         layout(c.maxWidth, c.maxHeight) { p.place(0, -extra) }
     }
-    AnimatedContent(game, under, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
-        if (g == null) return@AnimatedContent
-        val lib = Libraries.of(g)
-        if (mode == "blur") {
-            val cover = remember(g.key, Store.meta) { lib?.box(g) }
-            if (cover != null) AsyncImage(
-                cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f),
-                contentScale = ContentScale.Crop,
-            )
-            return@AnimatedContent
+    // The masks sit outside the crossfade, on one layer kept for the whole page: inside it, every game shown made a
+    // new screen-sized offscreen layer on the GPU (and freed the last one), which was what made browsing stutter.
+    if (mode == "blur") {
+        Box(under.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f)) {
+            AnimatedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
+                val cover = remember(g?.key, Store.meta) { g?.let { Libraries.of(it)?.box(it) } }
+                if (cover != null) AsyncImage(cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop)
+            }
         }
-        val art = remember(g.key, Store.meta) { lib?.let { it.hero(g) ?: it.screenshot(g) ?: it.box(g) } }
-        // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
-        // (The ground itself eases out just above the dock, so the page never ends on an edge.)
-        if (art != null) Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.86f to 1f, 1f to 0f).background(Palette.Night.copy(alpha = 1f)))
-        if (art != null) Box(Modifier.fillMaxSize().fadeMask(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f).then(if (rtl) Modifier.fadeMaskHorizontal(0f to 1f, 0.5f to 1f, 1f to 0.4f) else Modifier.fadeMaskHorizontal(0f to 0.4f, 0.5f to 1f))) {
-            KenBurns(art, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
+        return
+    }
+    val art = remember(game?.key, Store.meta) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g) ?: it.box(g) } } }
+    // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
+    // (The ground itself eases out just above the dock, so the page never ends on an edge.) It is a gradient of the
+    // night, with no layer, and it only comes and goes with art, not with each game.
+    androidx.compose.animation.AnimatedVisibility(art != null, under, enter = fadeIn(Motion.fade(420)), exit = fadeOut(Motion.fade(300)), label = "stage-ground") {
+        Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f).let { n -> Brush.verticalGradient(0f to n, 0.86f to n, 1f to n.copy(alpha = 0f)) }))
+    }
+    Box(under.fadeMask(listOf(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f), if (rtl) listOf(0f to 1f, 0.5f to 1f, 1f to 0.4f) else listOf(0f to 0.4f, 0.5f to 1f))) {
+        AnimatedContent(art, Modifier.fillMaxSize(), contentKey = { it?.path }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { a ->
+            if (a != null) KenBurns(a, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
         }
     }
 }
@@ -547,8 +552,8 @@ private fun StageWords(e: StageEntry?, page: StagePage) {
                             facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.onArt(),
                             color = lerp(page.color, Color.White, 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
-                        if (storyLines > 0) m.description?.trim()?.takeIf { it.isNotEmpty() }?.let {
-                            Text(it, Modifier.riseIn(g.key, 2, 12.dp), style = MaterialTheme.typography.bodyMedium.onArt(), color = Color.White.copy(alpha = 0.9f), maxLines = storyLines, overflow = TextOverflow.Ellipsis)
+                        if (storyLines > 0) storyLine(m.description)?.let {
+                            ClippedStory(it, MaterialTheme.typography.bodyMedium.onArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Color.White.copy(alpha = 0.9f), Modifier.riseIn(g.key, 2, 12.dp), game = g, lines = storyLines)
                         }
                         val runs = RunningGames.list.any { it.game?.key == g.key }
                         val play = listOfNotNull(

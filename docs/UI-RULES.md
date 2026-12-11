@@ -143,7 +143,7 @@ One pattern everywhere (ui/HoldConfirm.kt):
 - **Can be undone** (hide, unhide, favourite, take off Up next, grid changes): no question. Do it, then say so with
   `Undo.offer(label) { revert }` (or `GridUndoUi.run` on the grid): a toast with Undo on Select or a tap, for 6 s.
 - Plain questions that aren't about losing anything (download a database, close a running game first) stay
-  `Confirm.ask`. Closing a running game keeps its press-twice prompt (X or Y twice).
+  `Confirm.ask`. Closing a running game keeps its press-twice prompt (X or Y twice). Where a `CloseHint` (ui/LiveGame.kt) shows the game, the hint itself asks (Again to close, with the time left running out under it) and no toast does.
 
 ## Sounds
 

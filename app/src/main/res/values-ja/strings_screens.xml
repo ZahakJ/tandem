@@ -69,7 +69,7 @@
     <string name="screens_comp_back">Tandemに戻る</string>
     <string name="screens_comp_screenshot">スクショ</string>
     <string name="screens_comp_notes">メモ</string>
-    <string name="screens_comp_companion">おとも</string>
+    <string name="screens_comp_companion">クイック設定</string>
     <string name="screens_comp_game_screen">ゲーム画面</string>
     <string name="screens_comp_manual">説明書</string>
     <string name="screens_comp_clip">クリップ</string>
@@ -119,4 +119,26 @@
     <string name="screens_comp_ach_no_game">いまライブラリにこのゲームが見つかりません。</string>
     <string name="screens_comp_ach_empty">この絞り込みではもう残っていません。おみごと！</string>
     <string name="screens_comp_ach_tap">実績をタップするとプレイヤーのヒントが見られます。</string>
+    <string name="screens_panel_game">ゲーム</string>
+    <string name="screens_tab_companion">おとも</string>
+    <!-- The back chip on the companion's notes, manual and achievements: back to the companion. -->
+    <string name="screens_back_companion">‹ おとも</string>
+    <string name="screens_panel_monitor">モニター</string>
+    <string name="screens_panel_back_screen">ゲームの下画面に戻る</string>
+    <string name="screens_panel_back_game">ゲームに戻る</string>
+    <string name="screens_comp_apps">アプリ</string>
+    <string name="screens_comp_choose_apps">アプリを選ぶ</string>
+    <string name="screens_comp_apps_add">追加・削除</string>
+    <string name="screens_comp_apps_open_below">ここで開く</string>
+    <string name="screens_comp_apps_pin">列に置く</string>
+    <string name="screens_comp_apps_done">完了</string>
+    <string name="screens_comp_apps_full">列に置けるのは%1$d個まで。先にひとつ外してね</string>
+    <string name="screens_comp_apps_edit_line">おともの列にはアプリを%1$d個まで。ほかは「すべてのアプリ」にあります。</string>
+    <string name="screens_comp_apps_open_line">この画面で、ゲームのとなりに開きます</string>
+    <string name="screens_comp_apps_setting">おとものアプリ</string>
+    <string name="screens_comp_apps_setting_help">プレイ中、おともの列に並べる少しのアプリ（%1$d個まで）。下画面でゲームのとなりに開きます。ほかのアプリは列の最後の「すべてのアプリ」から。おとも画面でも、列でYを押せば選べます。</string>
+    <string name="screens_comp_apps_none">なし</string>
+    <string name="screens_comp_tools">このゲーム</string>
+    <string name="screens_comp_no_game">プレイ中のゲームはありません</string>
+    <string name="screens_comp_choose">選ぶ</string>
 </resources>

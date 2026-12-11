@@ -29,10 +29,7 @@ class FrameSourceTest {
         override fun run(cmd: String): String? {
             cmds += cmd
             return when {
-                cmd.startsWith("dumpsys SurfaceFlinger --list | grep -F ") -> {
-                    val pkg = cmd.substringAfter("grep -F '").removeSuffix("'")
-                    names.filter { pkg in it }.joinToString("") { "$it\n" }
-                }
+                cmd == FrameSource.LIST -> names.joinToString("") { "$it\n" }
                 cmd.startsWith("dumpsys SurfaceFlinger --latency '") -> latency(cmd.substringAfter("--latency '").removeSuffix("'"))
                 cmd.startsWith("for l in ") -> {
                     // The probe's loop, as sh runs it: each quoted name, its mark, its dump.
@@ -259,5 +256,114 @@ class FrameSourceTest {
         assertFalse(Layers.mentions("SurfaceView[org.ppsspp.ppssppgold/org.ppsspp.ppsspp.PpssppActivity](BLAST)#8", "org.ppsspp.ppsspp"))
         assertTrue(Layers.mentions("Splash Screen $eden#85", eden))
         assertTrue(Layers.mentions(eden, eden))
+    }
+
+    private val gn = "app.gamenative"
+    private val gnAct = "$gn/app.gamenative.MainActivity"
+
+    /**
+     * `dumpsys SurfaceFlinger --list` on the Thor while GameNative plays Lies of P: its DRM daemon scans the game out
+     * through a layer of its own under the SurfaceView (ASurfaceControl_createFromWindow), named without the package,
+     * with the mouse cursor's beside it. Another app's task and a toast are listed around it.
+     */
+    private fun gameNativeLayers() = mutableListOf(
+        "Display 0 name=\"Built-in Screen\"#3",
+        "Leaf:0:1#8",
+        "DefaultTaskDisplayArea#9",
+        "Task=13528#177631",
+        "8439f55 ActivityRecordInputSink com.bachatas4.android.github/com.bachatas4.android.MainActivity#177639",
+        "ActivityRecord{26d3409 u0 com.bachatas4.android.github/com.bachatas4.android.MainActivity}#177632",
+        "288edf com.bachatas4.android.github/com.bachatas4.android.MainActivity#177642",
+        "gndrm-scanout#170001",
+        "Task=13533#177723",
+        "b455e89 ActivityRecordInputSink app.gamenative/.MainActivity#177729",
+        "ActivityRecord{9619abc u0 app.gamenative/.MainActivity}#177724",
+        "f001c11 $gnAct#177731",
+        "Background for SurfaceView[$gnAct]#177760",
+        "SurfaceView[$gnAct]#177758",
+        "SurfaceView[$gnAct](BLAST)#177759",
+        "gndrm-scanout#177761BackgroundColorLayer#177763",
+        "gndrm-scanout#177761",
+        "gndrm-cursor#177762",
+        "$gnAct#177732",
+        "Bounds for - $gnAct#177757",
+        "ImeContainer#12",
+        "Leaf:3:12#10",
+        "WindowToken{eff402b type=2005 android.os.Binder@26707a}#177706",
+        "e93f934 Toast#177707",
+        "Toast#177708",
+    )
+
+    @Test fun gameNativeIsTimedOnItsScanoutLayer() {
+        val now = 40_000_000_000L
+        val sf = FakeSf(gameNativeLayers())
+        // The game at 20 fps on the scan-out; GameNative's own window redraws at 60 (its menu over the game), more
+        // recently than the game's last frame; the cursor moves.
+        sf.presents["gndrm-scanout#177761"] = run(now - 20_000_000, every = 50_000_000L)
+        sf.presents["$gnAct#177732"] = run(now - 2_000_000)
+        sf.presents["gndrm-cursor#177762"] = run(now - 1_000_000, n = 60)
+        val said = ArrayList<String>()
+        val r = FrameSource(sf) { said += it }.poll(gn, now)
+        assertEquals("gndrm-scanout#177761", r.layer)
+        assertTrue(said.single(), "$gnAct#177732: passed over for gndrm-scanout#177761 (60 vs 20 in the last second)" in said.single())
+        // Never probed: the cursor, another app's scan-out, a toast.
+        val probe = sf.cmds[1]
+        assertFalse(probe, "gndrm-cursor" in probe || "#170001" in probe || "Toast" in probe)
+    }
+
+    @Test fun layersAnAppMakesUnderItsWindowAreItsOwn() {
+        val list = gameNativeLayers().joinToString("\n")
+        // The scan-out after the SurfaceView and the window, before the rest; no cursor, no colour fill, no other app's.
+        assertEquals(
+            listOf("SurfaceView[$gnAct](BLAST)#177759", "SurfaceView[$gnAct]#177758", "$gnAct#177732", "gndrm-scanout#177761", "f001c11 $gnAct#177731"),
+            Layers.candidates(list, gn),
+        )
+        assertTrue(Layers.isWindow("f001c11 $gnAct#177731", gn) && Layers.isWindow("$gnAct#177732", gn))
+        assertFalse(Layers.isWindow("SurfaceView[$gnAct](BLAST)#177759", gn) || Layers.isWindow("gndrm-scanout#177761", gn))
+        // Another app's part of the list: only its own scan-out, not GameNative's.
+        assertEquals(listOf("gndrm-scanout#170001"), Layers.owned(list.lines(), "com.bachatas4.android.github"))
+        // A Winlator-style window layer under the app's SurfaceView; the wallpaper after it isn't taken.
+        val winlator = listOf(
+            "Task=7#70", "ActivityRecord{1 u0 com.winlator/.XServerDisplayActivity t7}#71", "com.winlator/com.winlator.XServerDisplayActivity#72",
+            "SurfaceView[com.winlator/com.winlator.XServerDisplayActivity](BLAST)#74", "wnd-0x400001#75", "#76",
+            "com.android.systemui.wallpapers.ImageWallpaper#100",
+        )
+        assertEquals(listOf("wnd-0x400001#75"), Layers.owned(winlator, "com.winlator"))
+    }
+
+    @Test fun theBusiestDrawingLayerWinsOverTheNewestPresent() {
+        val now = 20_000_000_000L
+        val a = mapOf<String, LatencyDump?>(
+            "busy" to SfLatency.parse("16666666\n" + run(now - 30_000_000).joinToString("") { "1\t$it\t1\n" }),
+            "lone" to SfLatency.parse("16666666\n1\t${now - 1_000_000}\t1\n"),
+            "old" to SfLatency.parse("16666666\n" + run(now - 9_000_000_000L).joinToString("") { "1\t$it\t1\n" }),
+        )
+        assertEquals("busy", Probe.best(listOf("lone", "busy", "old"), a, now))
+        assertEquals(59, Probe.busy(a["busy"]!!, now))
+        // Nothing drawing now (a paused game): the newest present, as before.
+        assertEquals("busy", Probe.best(listOf("old", "busy"), a, now + 5_000_000_000L))
+        // A tie: the likelier (earlier) name.
+        assertEquals("x", Probe.best(listOf("x", "y"), mapOf("x" to a["busy"], "y" to a["busy"]), now))
+        assertNull(Probe.best(listOf("none"), mapOf("none" to null), now))
+    }
+
+    @Test fun aBusierLayerThatStartsLaterIsTakenOnTheNextCheck() {
+        var now = 40_000_000_000L
+        val sf = FakeSf(gameNativeLayers())
+        val window = "$gnAct#177732"
+        val scan = "gndrm-scanout#177761"
+        // The launcher's screen first: only the window draws.
+        sf.presents[window] = run(now)
+        val src = FrameSource(sf)
+        assertEquals(window, src.poll(gn, now).layer)
+        // The game starts on the scan-out while the window keeps drawing a little.
+        var r: SourcePoll? = null
+        while (now < 40_000_000_000L + FrameSource.RECHECK_NS + 1_000_000_000L) {
+            now += 500_000_000L
+            sf.presents[window] = run(now, n = 5, every = 100_000_000L)
+            sf.presents[scan] = run(now, every = 33_333_333L)
+            r = src.poll(gn, now)
+        }
+        assertEquals(scan, r!!.layer)
     }
 }

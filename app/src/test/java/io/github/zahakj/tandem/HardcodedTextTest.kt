@@ -49,6 +49,7 @@ class HardcodedTextTest {
         "ui/CompanionNotes.kt",
         "ui/SketchPad.kt",
         "ui/ManualReader.kt",
+        "ui/HandbookScreen.kt",
         "data/ManualFiles.kt",
         "ui/Widgets.kt",
         "ui/WidgetKinds.kt",

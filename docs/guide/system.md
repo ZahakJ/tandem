@@ -16,7 +16,7 @@ Storage can't measure apps and emulator data; both say so.
 
 ## Memory
 
-![System on the Memory tab: a ring saying 60% in use and 4.9 GB free of 12 GB, a graph of the last minute, used, cache and swap, and Close 2 background apps; on the right the running apps, biggest first: a game in Eden (Background, 3.3 GB), Tandem (In front), Android itself, Firefox (Cached) and Spotify (Running).](../../site/assets/screenshots/guide/system-memory.webp "Memory")
+![System on the Memory tab: a ring saying 23% in use and 12 GB free of 16 GB, a graph of the last minute, used, cache and swap, and Close 2 background apps; on the right the running apps, biggest first: Android itself, Tandem (In front), System UI, Media Storage and Google Play services.](../../site/assets/screenshots/guide/system-memory.webp "Memory")
 
 - **Free memory** is what apps can have right now (Android's own "available" figure, cache it can hand back included).
   The graph shows the last minute. It updates about once a second while you use Tandem and pauses once you leave it
@@ -33,7 +33,7 @@ Storage can't measure apps and emulator data; both say so.
 
 ## Storage
 
-![System on the Storage tab: 113 GB free with a coloured bar and a list of what fills it (Games, PC games, Art & videos, Emulator data, Tandem); on the right the Places: Internal storage, ROMs, Largest files, Emulator caches and Old shader caches, each with its size.](../../site/assets/screenshots/guide/system-storage.webp "Storage")
+![System on the Storage tab: 238 GB free with a coloured bar and a list of what fills it (Games, PC games, Art & videos, Emulator data, Tandem); on the right the Places: Internal storage, ROMs, Largest files, Emulator caches and Old shader caches, each with its size.](../../site/assets/screenshots/guide/system-storage.webp "Storage")
 
 - **Free space** and a bar of what fills the rest: **Games** (your game folders, by system), **PC games**, **Art &
   videos** (what Tandem downloaded), **Emulator data**, **Tandem**, **Apps** and **Other**. <kbd>A</kbd> on one goes

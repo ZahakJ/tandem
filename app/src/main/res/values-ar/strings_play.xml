@@ -112,12 +112,16 @@
     <string name="play_move_to_top">نُقل إلى الشاشة العلوية. %1$s يُفتح هناك من الآن (اضغط رجوع مطوّلًا مجددًا للتراجع)</string>
     <string name="play_move_not_open">%1$s ليس مفتوحًا</string>
     <string name="play_move_bottom_from_now">%1$s يُفتح على الشاشة السفلية من الآن</string>
-    <string name="play_peanuts_building">أبني %1$s بنسخة أصلية. يستغرق هذا من 5 إلى 40 دقيقة؛ ويمكنك مواصلة اللعب في هذه الأثناء</string>
+    <string name="play_peanuts_building">أبني %1$s بنسخة مُحسَّنة. يستغرق هذا من 5 إلى 40 دقيقة؛ ويمكنك مواصلة اللعب في هذه الأثناء</string>
     <string name="play_peanuts_cant">لا يستطيع Peanuts Native بناء هذه النسخة: %1$s</string>
     <string name="play_peanuts_see_app">راجع تطبيقه</string>
     <string name="play_save_failed">تعذّر نقل ملف الحفظ: %1$s. الملفان كما كانا</string>
+    <string name="play_save_why_root">صلاحية الروت غير متاحة</string>
+    <string name="play_save_why_read">تعذّرت قراءة ملف الحفظ</string>
+    <string name="play_save_why_copy">فشل النسخ</string>
+    <string name="play_save_why_user">لا يوجد مستخدم في Eden Duo بعد</string>
     <string name="play_save_from_eden">تابعت من ملف حفظك في Eden Duo</string>
-    <string name="play_save_from_native">تابعت من ملف حفظك الأصلي</string>
+    <string name="play_save_from_native">تابعت من حفظ النسخة المُحسَّنة</string>
     <string name="play_cant_see_running">لا يمكن التحقّق من الألعاب الجارية دون Shizuku</string>
     <string name="play_shortcut_key_empty">«%1$s» فارغ</string>
     <string name="play_shortcut_empty">%1$s فارغ</string>
@@ -125,4 +129,16 @@
     <string name="play_shortcut_no_tag">%1$s ليس فيه سطر [%2$s]</string>
     <string name="play_hidden_tucked">الألعاب المخفية في مخبئها</string>
     <string name="play_private_offline">الوضع الخاص مفعّل، فيبقى Tandem بلا إنترنت</string>
+    <string name="play_capture_shot_title">حُفظت اللقطة</string>
+    <string name="play_capture_shot_line">ونُسخت: الصقها أينما شئت</string>
+    <string name="play_capture_clip_title">حُفظ المقطع</string>
+    <string name="play_capture_clip_line">في «المعرض»</string>
+    <string name="play_capture_clip_line_silent">في «المعرض»، بلا صوت</string>
+    <string name="play_capture_failed">تعذّر الالتقاط</string>
+    <string name="play_capture_notice_setting">تنبيه الالتقاط</string>
+    <string name="play_capture_notice_setting_help">بطاقة صغيرة على الشاشة السفلية حين تُحفظ لقطة أو مقطع، فيها صورة مصغّرة منه، ولا تغطّي اللعبة أبدًا. عند التعطيل يُحفظ كل شيء بصمت، وإن فشل الالتقاط أخبرناك بالسبب.</string>
+    <string name="play_capture_clip_starting">يبدأ…</string>
+    <string name="play_capture_clip_recording">نسجّل مقطعًا</string>
+    <string name="play_capture_clip_starting_line">%1$d ثانية · اضغط «مقطع» مجددًا لإيقافه</string>
+    <string name="play_capture_saved_short">حُفظ</string>
 </resources>

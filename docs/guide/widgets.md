@@ -36,7 +36,7 @@ With the icon grid as home, widgets can also sit on the grid itself, among the i
 
 1. Press <kbd>A</kbd> (or <kbd>Y</kbd>) on an empty spot and pick **New ›** › **Widget…**.
 2. A widget on the grid covers 1×1, 2×1, 1×2 or 2×2 cells; Small, Medium, Tall and Wide draw as those.
-3. <kbd>Y</kbd> on it gives **Widget options…** (the same settings as above) and **Edit**: **Look › Resize** (<kbd>A</kbd> lists its sizes, with the one it has ticked), its own actions under **Contents**, and **Remove › Remove widget**. Hold <kbd>Y</kbd> to move it; while moving it, <kbd>Y</kbd> changes its size to the next one that fits.
+3. <kbd>Y</kbd> on it gives **Widget options…** (the same settings as above) and **Edit**, which keeps everything on its **Options** page (a widget has too little for **Look** and **Organize** pages of their own): **Resize** (<kbd>A</kbd> lists its sizes, with the one it has ticked), its own actions, and **Remove widget**. Hold <kbd>Y</kbd> to move it; while moving it, <kbd>Y</kbd> changes its size to the next one that fits.
 
 **Settings › Home & layout › Dock & widgets › Widgets on the grid** chooses where **New › Widget…** on an empty spot puts a new widget: **In cells** (the default) or **As a row**, in the widget row at the end of an up-and-down grid. Widgets already placed stay where they are.
 

@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.monitor
 
+import android.view.KeyEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -51,5 +52,21 @@ class HubNavTest {
         assertEquals(Pad.Up, Pad.of(19))
         assertEquals(Pad.R1, Pad.of(103))
         assertNull(Pad.of(24))
+    }
+
+    @Test fun aHatOrTheStickIsOnePressPerPush() {
+        val s = StickPad()
+        assertEquals(listOf(Pad.Right), s.feed(1f, 0f, 0f, 0f))
+        // Held: nothing more.
+        assertEquals(emptyList<Pad>(), s.feed(1f, 0f, 0f, 0f))
+        assertEquals(emptyList<Pad>(), s.feed(0f, 0f, 0f, 0f))
+        assertEquals(listOf(Pad.Up), s.feed(0f, -1f, 0f, 0f))
+        s.feed(0f, 0f, 0f, 0f)
+        // The stick: past half way, once; resting near the middle, nothing.
+        assertEquals(listOf(Pad.Down), s.feed(0f, 0f, 0.1f, 0.8f))
+        assertEquals(emptyList<Pad>(), s.feed(0f, 0f, 0.1f, 0.45f))
+        assertEquals(emptyList<Pad>(), s.feed(0f, 0f, 0f, 0.2f))
+        assertEquals(listOf(Pad.Down), s.feed(0f, 0f, 0f, 0.9f))
+        assertEquals(KeyEvent.KEYCODE_DPAD_LEFT, Pad.keyCode(Pad.Left))
     }
 }

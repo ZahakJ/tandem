@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The bottom-screen companion: no starting window or splash, no open/close animation (it fades itself in). -->
+    <!-- FocusTrampoline: nothing drawn, no animation, gone at once. -->
+    <style name="Tandem.Trampoline" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
     <style name="Tandem.Companion" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowDisablePreview">true</item>
         <item name="android:windowNoTitle">true</item>

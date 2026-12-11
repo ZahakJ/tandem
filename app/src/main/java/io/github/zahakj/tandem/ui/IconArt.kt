@@ -94,10 +94,10 @@ val TileArt.bare: TileArt get() = if (this is TileArt.Counted) base else this
 /** Colours for well-known systems (close to their own branding, a touch softer), so each icon is recognisable. */
 object SystemColors {
     private val known: Map<String, Long> = mapOf(
-        "n3ds" to 0xE8475A, "nds" to 0x7C8CF0, "switch" to 0xE8463C, "wiiu" to 0x16A3D4, "wii" to 0x47B8EA, "gc" to 0x6F5BD8,
+        "n3ds" to 0xE8475A, "nds" to 0x7C8CF0, "switch" to 0xE8463C, "switch2" to 0xC2182B, "wiiu" to 0x16A3D4, "wii" to 0x47B8EA, "gc" to 0x6F5BD8,
         "n64" to 0x2FA25A, "snes" to 0x8061C2, "nes" to 0xD2453C, "fds" to 0xE0663A, "gba" to 0x5B45D6, "gbc" to 0xF0B42A,
         "gb" to 0x86B04E, "virtualboy" to 0xC93A3A, "pokemini" to 0xF2C230, "gameandwatch" to 0xD9A23A,
-        "psx" to 0x7F8FD8, "ps2" to 0x2F5FD0, "ps3" to 0x4F6BC4, "psp" to 0x4C70B8, "psvita" to 0x2A7CD6,
+        "psx" to 0x7F8FD8, "ps2" to 0x2F5FD0, "ps3" to 0x4F6BC4, "ps4" to 0x2F6FD6, "psp" to 0x4C70B8, "psvita" to 0x2A7CD6,
         "genesis" to 0x2B78D0, "mastersystem" to 0xD94848, "gamegear" to 0x4458C8, "sg1000" to 0x4C8ED8, "sega32x" to 0xE8A33A,
         "segacd" to 0x2A9AA8, "saturn" to 0x5865C9, "dreamcast" to 0xF07F2E, "naomi" to 0xE88A3C, "atomiswave" to 0x3A9AD9,
         "xbox" to 0x2E9E3E, "xbox360" to 0x63BF3A, "windows" to 0x2B8BE6, "dos" to 0x3E9C6A, "arcade" to 0xF2803A,
@@ -128,7 +128,9 @@ fun tilePx(size: Dp): Int {
 @Composable
 fun rememberSizedRequest(file: File, px: Int): ImageRequest {
     val ctx = LocalContext.current
-    return remember(file, px) { sizedRequest(ctx, file, px) }
+    // A new picture saved over this path (Images.forget) makes a new request, so the screen loads it.
+    val stamp = Images.stampOf(file.path)
+    return remember(file, px, stamp) { sizedRequest(ctx, file, px) }
 }
 
 /**
@@ -140,9 +142,15 @@ object Images {
     @Volatile private var installed = false
     @Volatile private var app: android.content.Context? = null
 
-    /** Bumped by [forget]: a screen showing a picture by its path ([fresh]) loads it again. */
-    var saved by androidx.compose.runtime.mutableIntStateOf(0)
-        private set
+    /**
+     * How many times a new picture was saved over each path this session ([forget]). Every way a screen shows a
+     * picture by its path asks it ([fresh], [rememberSizedRequest], covers, Ken Burns, logos): the request changes
+     * with it, so a hero or box saved over the old one's path shows at once everywhere, not after a restart.
+     */
+    private val stamps = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+
+    /** The save count of [path] (state: a composable reading it loads the picture again after [forget]). */
+    fun stampOf(path: String): Int = stamps[path] ?: 0
 
     /**
      * [file] as an image model that changes when the picture at that path does: AsyncImage(file) keeps the old
@@ -151,7 +159,7 @@ object Images {
     @androidx.compose.runtime.Composable
     fun fresh(file: File): Any {
         val ctx = androidx.compose.ui.platform.LocalContext.current
-        val stamp = saved.let { file.lastModified() }
+        val stamp = stampOf(file.path)
         return androidx.compose.runtime.remember(file.path, stamp) {
             coil.request.ImageRequest.Builder(ctx).data(file).memoryCacheKey(file.path + "@" + stamp).build()
         }
@@ -171,7 +179,7 @@ object Images {
         }
         ArtPick.forget(file.path)
         CoverArts.forget()
-        android.os.Handler(android.os.Looper.getMainLooper()).post { saved++ }
+        android.os.Handler(android.os.Looper.getMainLooper()).post { stamps[file.path] = stampOf(file.path) + 1 }
     }
 
     fun install(ctx: android.content.Context) {

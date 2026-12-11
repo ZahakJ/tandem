@@ -169,7 +169,7 @@
     <string name="plaza_settings_cleared">广场又空啦。</string>
     <string name="plaza_settings_id">偶遇 ID</string>
     <string name="plaza_settings_id_none">尚未生成</string>
-    <string name="plaza_settings_id_help">你的“偶遇”密钥的安全码：%1$s。和 Concord 显示的一样，密钥永远不会离开这台设备。</string>
+    <string name="plaza_settings_id_help">你的“偶遇”密钥的安全码：%1$s。密钥永远不会离开这台设备。</string>
     <string name="plaza_settings_id_help_none">第一次打开“偶遇”时，会在这台设备上生成你的密钥。</string>
     <string name="plaza_settings_id_action">查看</string>
     <string name="plaza_settings_id_toast">安全码：%1$s</string>

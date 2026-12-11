@@ -288,9 +288,9 @@ class CoversShot {
         ActionMenuHost(true, onClose = {}) { liftSpec(TileMenuTarget(it.key, null), it, ctx) }
     }
 
-    /** The art picker on the Switch 2 game: each picture as it is. */
+    /** The bottom screen's page on the Switch 2 game: each picture as it is. */
     @Test fun artPicker() = shoot("en", "covers-artpicker-en", before = {
-        GameEditor.close(); GameEditor.edit(two); GameEditor.section = GameEditSection.Art; GameEditor.page = ScreenArtUi.PAGE
+        GameEditor.close(); GameEditor.edit(two); GameEditor.section = GameEditSection.Art; GameEditor.page = ScreenArtUi.page(io.github.zahakj.tandem.data.ArtScreen.Bottom)
     }) { GameEditorOverlays() }
 }
 

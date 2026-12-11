@@ -139,6 +139,11 @@
     <string name="play_peanuts_see_app">see its app</string>
     <!-- Carrying a Switch save between Eden Duo and Peanuts (apps' names). %1$s what went wrong. -->
     <string name="play_save_failed">Couldn\'t bring the save across: %1$s. Both saves are as they were</string>
+    <!-- Why a save couldn't be carried across, in play_save_failed's %1$s. -->
+    <string name="play_save_why_root">root isn\'t available</string>
+    <string name="play_save_why_read">couldn\'t read the save</string>
+    <string name="play_save_why_copy">the copy failed</string>
+    <string name="play_save_why_user">Eden Duo has no user yet</string>
     <string name="play_save_from_eden">Carried on from your Eden Duo save</string>
     <string name="play_save_from_native">Carried on from your native save</string>
     <string name="play_cant_see_running">Can\'t check for running games without Shizuku</string>
@@ -154,4 +159,16 @@
     <string name="play_hidden_tucked">Hidden games are tucked away</string>
     <!-- Why something online didn't happen, wherever a failure is shown. -->
     <string name="play_private_offline">Private mode is on, so Tandem stays offline</string>
+    <string name="play_capture_shot_title">Screenshot saved</string>
+    <string name="play_capture_shot_line">Copied: paste it anywhere</string>
+    <string name="play_capture_clip_title">Clip saved</string>
+    <string name="play_capture_clip_line">In the Gallery</string>
+    <string name="play_capture_clip_line_silent">In the Gallery, without sound</string>
+    <string name="play_capture_failed">Couldn\'t capture</string>
+    <string name="play_capture_notice_setting">Capture notice</string>
+    <string name="play_capture_notice_setting_help">A small card on the bottom screen when a screenshot or clip is saved, with a picture of it, never over the game. Off, captures save quietly; one that fails still says why.</string>
+    <string name="play_capture_clip_starting">Starting…</string>
+    <string name="play_capture_clip_recording">Recording a clip</string>
+    <string name="play_capture_clip_starting_line">%1$d seconds · Clip again stops it</string>
+    <string name="play_capture_saved_short">Saved</string>
 </resources>

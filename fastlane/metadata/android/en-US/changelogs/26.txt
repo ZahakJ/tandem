@@ -1,0 +1,5 @@
+Tandem 0.14.3
+- The Handbook in Arabic, French, Japanese, Chinese and Brazilian Portuguese.
+- Switch 2 is a system of its own; both Eden Duo builds are recognised.
+- A custom Peanuts Native build shows as "Peanuts Native (custom build)".
+- Clearer wording in several languages, and messages that were stuck in English.
