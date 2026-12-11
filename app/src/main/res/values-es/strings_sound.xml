@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
+<resources>
+    <string name="sound_group">Sonido y música</string>
+    <string name="sound_group_theme_pack">Paquete de tema</string>
+    <string name="sound_pack_music">Música del paquete de tema</string>
+    <plurals name="sound_pack_music_help">
+        <item quantity="one">%1$s tiene %2$d canción propia. Si está activada, suena mientras sea tu tema, en lugar de la música elegida abajo.</item>
+        <item quantity="other">%1$s tiene %2$d canciones propias. Si está activada, suenan mientras sea tu tema, en lugar de la música elegida abajo.</item>
+    </plurals>
+    <string name="sound_pack_sounds">Sonidos del paquete de tema</string>
+    <string name="sound_pack_sounds_help">%1$s tiene sonidos de interfaz grabados propios. Si está activado, suenan mientras sea tu tema, en lugar del paquete de sonidos elegido abajo (los que le faltan siguen saliendo de ese paquete).</string>
+    <string name="sound_fallback">%1$s Se usa cuando el del paquete de tema está desactivado arriba.</string>
+    <string name="sound_ui">Sonidos de interfaz</string>
+    <string name="sound_ui_help">Clics, campanitas y el sonido de inicio al moverte. %1$s</string>
+    <string name="sound_ui_off_help">Desactivado: Tandem queda en silencio.</string>
+    <string name="sound_ui_custom_help">Personalizado: sonidos grabados que tengas, de los paquetes de sonido de Cocoon o de un paquete de tema. Elígelos abajo.</string>
+    <string name="sound_ui_custom">Personalizado</string>
+    <string name="sound_custom">Sonidos personalizados</string>
+    <string name="sound_custom_help">%1$s. Los sonidos que le faltan salen de %2$s.</string>
+    <string name="sound_volume">Volumen de sonidos</string>
+    <string name="sound_volume_help">Qué tan fuerte suenan los sonidos de interfaz, en relación con el volumen del sistema.</string>
+    <string name="sound_pip_voice">Voz de Pip</string>
+    <string name="sound_pip_voice_help">Pip balbucea un poco cuando tiene algo que contarte.</string>
+    <string name="sound_pip_hello">¡Hola! ¡Soy Pip!</string>
+    <string name="sound_music">Música</string>
+    <string name="sound_music_folder">Mi música</string>
+    <string name="sound_music_help_empty">Música mientras navegas; se desvanece y se detiene mientras corre un juego, y se calla cuando otra app reproduce algo. Mi música reproduce tus canciones de ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); ahora está vacía, así que suena la banda sonora integrada (%1$s). Los ritmos propios de Tandem: Plaza, marimba y escobillas; Lagoon, una bossa de kalimba al atardecer; o Terrace, guitarra punteada para la mañana.</string>
+    <plurals name="sound_music_help_found">
+        <item quantity="one">Música mientras navegas; se desvanece y se detiene mientras corre un juego, y se calla cuando otra app reproduce algo. Mi música reproduce tus canciones de ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); se encontró %1$d canción. Los ritmos propios de Tandem: Plaza, marimba y escobillas; Lagoon, una bossa de kalimba al atardecer; o Terrace, guitarra punteada para la mañana.</item>
+        <item quantity="other">Música mientras navegas; se desvanece y se detiene mientras corre un juego, y se calla cuando otra app reproduce algo. Mi música reproduce tus canciones de ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); se encontraron %1$d canciones. Los ritmos propios de Tandem: Plaza, marimba y escobillas; Lagoon, una bossa de kalimba al atardecer; o Terrace, guitarra punteada para la mañana.</item>
+    </plurals>
+    <string name="sound_music_folder_empty">Primero agrega canciones a ROMs/tandem/music</string>
+    <string name="sound_shuffle">Mi música en aleatorio</string>
+    <string name="sound_shuffle_help">Reproduce la carpeta de música en orden aleatorio.</string>
+    <string name="sound_music_volume">Volumen de música</string>
+    <string name="sound_music_volume_help">Qué tan fuerte suena la música.</string>
+    <string name="sound_next">Siguiente canción</string>
+    <string name="sound_next_none">Nada todavía</string>
+    <string name="sound_next_help">Salta a otra canción. %1$s.</string>
+    <string name="sound_music_off">Primero activa la música</string>
+    <string name="sound_bottom_muted">El volumen de la pantalla de abajo de tu consola está en cero, y eso también silencia a Tandem: súbelo en el asistente de doble pantalla (Pantalla inferior › Volumen).</string>
+    <string name="sound_source_pack">De %1$s, el paquete de tema</string>
+    <string name="sound_source_folder">De tu carpeta de música</string>
+    <string name="sound_source_builtin">Banda sonora integrada</string>
+    <string name="sound_now_your_music">Tu música</string>
+    <string name="sound_now_playing">Sonando</string>
+    <string name="sound_now_paused">En pausa</string>
+    <string name="sound_pack_modern">Moderno</string>
+    <string name="sound_pack_modern_blurb">Toques suaves y tonos delicados, cortos y bajos, como en una consola actual. El sonido propio de Tandem.</string>
+    <string name="sound_pack_playful">Alegre</string>
+    <string name="sound_pack_playful_blurb">Toques de marimba cristalina y campanitas cálidas: el set original y alegre de Tandem.</string>
+    <string name="sound_pack_chiptune">Chiptune</string>
+    <string name="sound_pack_chiptune_blurb">Bips de onda cuadrada y fanfarrias de monedas, como en una consola de 8 bits.</string>
+    <string name="sound_pack_bubbly">Burbujas</string>
+    <string name="sound_pack_bubbly_blurb">Gotas de agua redondas y chispas burbujeantes.</string>
+    <string name="sound_pack_minimal">Mínimo</string>
+    <string name="sound_pack_minimal_blurb">Bajo, corto y sutil. Casi no se nota.</string>
+    <string name="sound_pack_studio">Estudio</string>
+    <string name="sound_pack_studio_blurb">Fieltro y madera: toques graves y cálidos con un golpe suave, como un buen teclado.</string>
+    <string name="sound_pack_thock">Thock</string>
+    <string name="sound_pack_thock_blurb">Golpes profundos y apagados, como un teclado mecánico con buenos interruptores.</string>
+    <string name="sound_pack_glass">Cristal</string>
+    <string name="sound_pack_glass_blurb">Tonos de cristal limpios y brillantes que resuenan un poco más. Nítido y pulido.</string>
+    <string name="sound_pack_air">Aire</string>
+    <string name="sound_pack_air_blurb">Soplos suaves y tonos puros y redondos. Tranquilo y amplio.</string>
+    <string name="sound_mood_plaza">Marimba y escobillas en una plaza soleada</string>
+    <string name="sound_mood_lagoon">Una bossa de kalimba junto al agua al atardecer</string>
+    <string name="sound_mood_terrace">Guitarra punteada en una mañana soleada</string>
+    <string name="sound_mood_passby">Una pequeña fanfarria alegre para las buenas noticias</string>
+</resources>

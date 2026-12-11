@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
+<resources>
+    <string name="common_back">Atrás</string>
+    <string name="common_close">Cerrar</string>
+    <string name="common_choose">Elegir</string>
+    <string name="common_on">Activado</string>
+    <string name="common_off">Desactivado</string>
+    <string name="common_clear">Borrar</string>
+    <string name="common_size_free">%1$s libres</string>
+    <string name="common_percent">%1$d%%</string>
+    <string name="common_language">Idioma</string>
+    <string name="common_language_system">Predeterminado del sistema</string>
+    <string name="common_language_help">El idioma de Tandem. El predeterminado del sistema sigue al de Android. Donde aún falta una traducción, el texto aparece en inglés.</string>
+    <string name="common_list_sep">\", \"</string>
+</resources>

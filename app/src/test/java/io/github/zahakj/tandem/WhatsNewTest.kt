@@ -41,7 +41,7 @@ class WhatsNewTest {
         }
     }
 
-    /** Every string of strings_whatsnew.xml is in all five languages (the deck is read right after an update). */
+    /** Every string of strings_whatsnew.xml is in all six languages (the deck is read right after an update). */
     @Test fun everyDeckStringIsInEveryLanguage() {
         val res = listOf("src/main/res", "app/src/main/res").map(::File).first { it.isDirectory }
         fun keys(dir: String): Set<String> {
@@ -51,7 +51,7 @@ class WhatsNewTest {
         }
         val english = keys("values")
         assertTrue(english.isNotEmpty())
-        for (lang in listOf("values-ar", "values-ja", "values-zh-rCN", "values-fr")) {
+        for (lang in listOf("values-ar", "values-ja", "values-zh-rCN", "values-fr", "values-es")) {
             val missing = english - keys(lang)
             assertTrue("$lang/strings_whatsnew.xml misses $missing", missing.isEmpty())
         }

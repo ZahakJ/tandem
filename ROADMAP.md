@@ -46,5 +46,5 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 ## Milestone 5: release
 - [x] GitHub Actions builds and signed releases
 - [x] F-Droid metadata
-- [x] Translations (Arabic, Japanese, Chinese, French)
+- [x] Translations (Arabic, Japanese, Chinese, French, Brazilian Portuguese, Spanish)
 - [x] User guide and website, and the same guide inside the app (the Handbook)
