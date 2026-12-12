@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -263,7 +264,7 @@ private fun sourceGlyph(s: ScrapeSource) = when (s) {
     ScrapeSource.ScreenScraper -> Glyph.Cartridge
     ScrapeSource.LaunchBox -> Glyph.Layers
     ScrapeSource.Igdb -> Glyph.Gamepad
-    ScrapeSource.Iidb -> Glyph.Image
+    ScrapeSource.Iidb -> Glyph.Screens
     ScrapeSource.SteamGridDb -> Glyph.Grid
     ScrapeSource.Libretro -> Glyph.Image
     ScrapeSource.Hltb -> Glyph.Clock
@@ -274,7 +275,7 @@ private fun sourceColor(s: ScrapeSource): Color = when (s) {
     ScrapeSource.ScreenScraper -> Palette.Sky
     ScrapeSource.LaunchBox -> Palette.Butter
     ScrapeSource.Igdb -> Palette.Lavender
-    ScrapeSource.Iidb -> Palette.Sky
+    ScrapeSource.Iidb -> lerp(Palette.Peach, Palette.Lavender, 0.5f)
     ScrapeSource.SteamGridDb -> Palette.Mint
     ScrapeSource.Libretro -> Palette.Peach
     ScrapeSource.Hltb -> Palette.Accent
