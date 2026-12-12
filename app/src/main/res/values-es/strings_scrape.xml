@@ -448,6 +448,5 @@
     <string name="scrape_iidb_unavailable">No se pudo obtener arte de iiDB.</string>
     <string name="scrape_iidb_connected">Conectado a iiDB.</string>
     <string name="scrape_iidb_key_ask">Clave de API personal de iiDB</string>
-    <string name="scrape_card_credit">Créditos</string>
-    <string name="scrape_iidb_credit">Arte de iiDB, de iiSU: iidb.iisu.network</string>
+    <string name="scrape_iidb_credit">%1$s Arte de iiDB, de iiSU: iidb.iisu.network</string>
 </resources>

@@ -544,6 +544,5 @@
     <string name="scrape_iidb_unavailable">Impossible de récupérer les visuels d’iiDB.</string>
     <string name="scrape_iidb_connected">Connecté à iiDB.</string>
     <string name="scrape_iidb_key_ask">Clé API iiDB personnelle</string>
-    <string name="scrape_card_credit">Crédits</string>
-    <string name="scrape_iidb_credit">Visuels fournis par iiDB, d’iiSU : iidb.iisu.network</string>
+    <string name="scrape_iidb_credit">%1$s Visuels fournis par iiDB, d’iiSU : iidb.iisu.network</string>
 </resources>

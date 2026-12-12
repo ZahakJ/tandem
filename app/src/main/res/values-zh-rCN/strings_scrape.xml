@@ -436,6 +436,5 @@
     <string name="scrape_iidb_unavailable">没能从 iiDB 获取图片。</string>
     <string name="scrape_iidb_connected">已连上 iiDB。</string>
     <string name="scrape_iidb_key_ask">个人 iiDB API 密钥</string>
-    <string name="scrape_card_credit">致谢</string>
-    <string name="scrape_iidb_credit">图片来自 iiSU 的 iiDB：iidb.iisu.network</string>
+    <string name="scrape_iidb_credit">%1$s图片来自 iiSU 的 iiDB：iidb.iisu.network</string>
 </resources>

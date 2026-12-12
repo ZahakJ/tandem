@@ -437,6 +437,5 @@
     <string name="scrape_iidb_unavailable">iiDBからアートワークを取得できませんでした。</string>
     <string name="scrape_iidb_connected">iiDBにつながりました。</string>
     <string name="scrape_iidb_key_ask">iiDBの個人用APIキー</string>
-    <string name="scrape_card_credit">クレジット</string>
-    <string name="scrape_iidb_credit">アートワーク提供：iiSUのiiDB（iidb.iisu.network）</string>
+    <string name="scrape_iidb_credit">%1$sアートワーク提供：iiSUのiiDB（iidb.iisu.network）</string>
 </resources>

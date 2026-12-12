@@ -651,10 +651,13 @@ private fun HowTo(g: SourceGuide, modifier: Modifier) {
 @Composable
 private fun Facts(s: ScrapeSource, g: SourceGuide, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        InfoBox(Tx.s(R.string.scrape_card_gives), Tx.s(R.string.scrape_card_gives_text, s.gives), Glyph.Image, Palette.Mint)
-        InfoBox(Tx.s(R.string.scrape_card_sends), g.sends, Glyph.Eye, Palette.Lavender)
+        val gives = Tx.s(R.string.scrape_card_gives_text, s.gives)
         // iiDB's terms ask apps to credit it, linked to its site.
-        if (s == ScrapeSource.Iidb) InfoBox(Tx.s(R.string.scrape_card_credit), Tx.s(R.string.scrape_iidb_credit), Glyph.Heart, Palette.Peach)
+        InfoBox(
+            Tx.s(R.string.scrape_card_gives), if (s == ScrapeSource.Iidb) Tx.s(R.string.scrape_iidb_credit, gives) else gives,
+            Glyph.Image, Palette.Mint,
+        )
+        InfoBox(Tx.s(R.string.scrape_card_sends), g.sends, Glyph.Eye, Palette.Lavender)
         if (s == ScrapeSource.LaunchBox) {
             val info = LaunchBoxDb.info
             InfoBox(
