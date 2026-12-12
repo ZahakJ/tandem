@@ -333,7 +333,7 @@ private fun ArtStep(next: () -> Unit) {
     // each gives, so the step fits under its title.
     BoxWithConstraints {
         val columns = if (maxWidth >= 600.dp) 4 else 3
-        Box(Modifier.heightIn(max = 200.dp).verticalScroll(rememberScrollState())) {
+        Box(Modifier.heightIn(max = 212.dp).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
             SourceGrid(tiles, columns = columns, tileHeight = 92.dp, route = route, target = target, compact = true)
         }
     }

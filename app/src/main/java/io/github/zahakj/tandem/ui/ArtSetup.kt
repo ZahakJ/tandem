@@ -348,6 +348,8 @@ fun SourceGrid(
                 compact, onFocus = { onFocus(s) },
             )
         }
+        // A short last row keeps its tiles the size of the others.
+        repeat((columns - sources.size % columns) % columns) { Spacer(Modifier.weight(1f).height(tileHeight)) }
     }
 }
 
@@ -383,11 +385,12 @@ fun ArtSetupOverlay() {
                         )
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Spacer(Modifier.height(6.dp))
+                // The padding is room for the highlighted tile to grow, which the scroll would clip.
+                Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
                     SourceGrid(order, columns, tileHeight, WIZARD, target, compact = tileHeight < 124.dp) { ArtSetup.highlighted = it }
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     ButtonHint("A", Tx.s(R.string.scrape_setup_hint_set_up), Palette.Mint)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
