@@ -438,4 +438,14 @@
         <item quantity="other">Se encontró arte para %1$d de %2$d sistemas</item>
     </plurals>
     <string name="scrape_system_art_done_none">No se encontró arte para estos sistemas</string>
+    <string name="scrape_iidb_gives">Portadas, fondos, logos y capturas</string>
+    <string name="scrape_iidb_account">Cuenta personal de iiSU</string>
+    <string name="scrape_iidb_setup">Copia la clave de API de iiDB desde tu perfil de iiSU y pégala aquí. Para quitarla, guarda el campo vacío.</string>
+    <string name="scrape_iidb_sends">Título del juego, sistema y región preferida. Tu clave solo se envía a la API de iiDB.</string>
+    <string name="scrape_iidb_denied">iiDB denegó el acceso. Revisa tu clave de API personal.</string>
+    <string name="scrape_iidb_limited">iiDB alcanzó su límite de solicitudes. Inténtalo más tarde.</string>
+    <string name="scrape_iidb_key_error">Revisa la clave de iiDB en Configurar fuentes.</string>
+    <string name="scrape_iidb_unavailable">No se pudo obtener arte de iiDB.</string>
+    <string name="scrape_iidb_connected">Conectado a iiDB.</string>
+    <string name="scrape_iidb_key_ask">Clave de API personal de iiDB</string>
 </resources>

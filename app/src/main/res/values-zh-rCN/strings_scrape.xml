@@ -426,4 +426,14 @@
         <item quantity="other">%2$d 个平台中有 %1$d 个找到了图片</item>
     </plurals>
     <string name="scrape_system_art_done_none">这些平台都没找到图片</string>
+    <string name="scrape_iidb_gives">封面、背景、标志和截图</string>
+    <string name="scrape_iidb_account">个人 iiSU 账号</string>
+    <string name="scrape_iidb_setup">从你的 iiSU 个人资料里复制 iiDB API 密钥，粘贴到这里。保存为空即可移除。</string>
+    <string name="scrape_iidb_sends">游戏名、平台和首选地区。你的密钥只会发给 iiDB API。</string>
+    <string name="scrape_iidb_denied">iiDB 拒绝访问。检查一下你的个人 API 密钥。</string>
+    <string name="scrape_iidb_limited">iiDB 的请求次数到上限了，稍后再试。</string>
+    <string name="scrape_iidb_key_error">到「配置来源」里检查一下 iiDB 密钥。</string>
+    <string name="scrape_iidb_unavailable">没能从 iiDB 获取图片。</string>
+    <string name="scrape_iidb_connected">已连上 iiDB。</string>
+    <string name="scrape_iidb_key_ask">个人 iiDB API 密钥</string>
 </resources>

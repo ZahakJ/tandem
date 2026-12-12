@@ -427,4 +427,14 @@
         <item quantity="other">%2$d機種のうち%1$d機種のアートが見つかりました</item>
     </plurals>
     <string name="scrape_system_art_done_none">これらの機種のアートは見つかりませんでした</string>
+    <string name="scrape_iidb_gives">パッケージ、背景、ロゴ、スクリーンショット</string>
+    <string name="scrape_iidb_account">iiSUの個人アカウント</string>
+    <string name="scrape_iidb_setup">iiSUのプロフィールからiiDBのAPIキーをコピーして、ここに貼り付けます。空のまま保存すると削除されます。</string>
+    <string name="scrape_iidb_sends">ゲーム名、機種、優先する地域。キーはiiDBのAPIにだけ送られます。</string>
+    <string name="scrape_iidb_denied">iiDBにアクセスを断られました。個人用APIキーを確認してください。</string>
+    <string name="scrape_iidb_limited">iiDBのリクエスト上限に達しました。しばらくしてからもう一度どうぞ。</string>
+    <string name="scrape_iidb_key_error">取得元の設定でiiDBのキーを確認してください。</string>
+    <string name="scrape_iidb_unavailable">iiDBからアートワークを取得できませんでした。</string>
+    <string name="scrape_iidb_connected">iiDBにつながりました。</string>
+    <string name="scrape_iidb_key_ask">iiDBの個人用APIキー</string>
 </resources>
