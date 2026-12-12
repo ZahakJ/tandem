@@ -58,11 +58,13 @@ Ces services donnent des clés à une personne ou à un projet, et leurs conditi
 
 </details>
 
-### iiDB （clé API personnelle）
+### iiDB (clé API personnelle)
 
-Ouvre **Paramètres › Bibliothèque et illustrations › Configurer les sources › iiDB**. Choisis **Obtenir une clé**, connecte-toi à iiSU et colle la clé iiDB de ton profil. Pour la supprimer, enregistre le champ vide.
+Ouvre **Paramètres › Bibliothèque et visuels › Configurer les sources › iiDB**, puis <kbd>A</kbd> sur **Obtenir une clé**. Connecte-toi à iiSU, copie la clé iiDB de ton profil et colle-la dans **Clé API**. Tandem vérifie l’accès et garde la clé chiffrée sur cet appareil. Pour la retirer, enregistre le champ vide.
 
-iiDB télécharge les jaquettes, fonds, logos et captures des jeux reconnus. Les titres ambigus sont ignorés. L’ordre des sources et les images verrouillées sont respectés.
+iiDB récupère jaquettes, fonds, logos et captures pour les jeux reconnus ; les titres ambigus sont ignorés. Pour préférer ses visuels, remonte iiDB dans l’ordre des sources. Les modes de récupération et les visuels verrouillés fonctionnent comme d’habitude.
+
+iiDB est la base de visuels de jeux d’iiSU : [iidb.iisu.network](https://iidb.iisu.network).
 
 ### SteamGridDB (clé gratuite, idéal pour PC et Switch)
 
@@ -112,14 +114,14 @@ Une seule fenêtre réunit toutes les sources : les activer et les désactiver,
 | <kbd>L1</kbd> / <kbd>R1</kbd> sur une source | L’interroge plus tôt ou plus tard : la vignette se déplace d’une place, et le curseur avec |
 | <kbd>B</kbd> | OK |
 
-**L’ordre.** Un scraping demande tout à la première source, puis à chaque suivante seulement ce qui manque encore. L’ordre par défaut est ScreenScraper, LaunchBox, IGDB, SteamGridDB, Miniatures libretro, HowLongToBeat ; une source sans ses clés est tout simplement sautée, donc sans clé l’ordre revient en fait à LaunchBox, puis libretro.
+**L’ordre.** Un scraping demande tout à la première source, puis à chaque suivante seulement ce qui manque encore. L’ordre par défaut est ScreenScraper, LaunchBox, IGDB, SteamGridDB, Miniatures libretro, HowLongToBeat, iiDB ; une source sans ses clés est tout simplement sautée, donc sans clé l’ordre revient en fait à LaunchBox, puis libretro.
 
 <details>
 <summary>Ce que montrent l’état et la carte d’une source</summary>
 
 L’état d’une source : **Prête**, **Clé requise** (elle sera sautée), **Pas téléchargée** (LaunchBox), **✓ Ça marche** ou **✗ Test raté** après un test, **Téléchargement … %**, ou **Désactivée**.
 
-Sur une carte : les étapes, ce qu’elle fournit et envoie, les champs de clé (chacun indique **Non défini**, **Facultatif** ou **Enregistré ✓**, ou montre ce que tu as tapé ; <kbd>A</kbd> le modifie), puis **Désactiver** / **Activer**, **Télécharger** (LaunchBox), **Obtenir une clé** (SteamGridDB, IGDB, ScreenScraper), **Tester** et **OK**. Le bouton rempli, c’est l’étape suivante évidente : **Activer**, **Télécharger**, **Obtenir une clé** tant qu’une clé manque, ou **Tester** une fois les clés en place.
+Sur une carte : les étapes, ce qu’elle fournit et envoie, les champs de clé (chacun indique **Non défini**, **Facultatif** ou **Enregistré ✓**, ou montre ce que tu as tapé ; <kbd>A</kbd> le modifie), puis **Désactiver** / **Activer**, **Télécharger** (LaunchBox), **Obtenir une clé** (SteamGridDB, IGDB, ScreenScraper, iiDB), **Tester** et **OK**. Le bouton rempli, c’est l’étape suivante évidente : **Activer**, **Télécharger**, **Obtenir une clé** tant qu’une clé manque, ou **Tester** une fois les clés en place.
 
 **Obtenir une clé** ouvre la page qui délivre la clé dans le navigateur par défaut, sur l’écran du haut. À ton retour, la carte est là où tu l’as laissée, sur la clé. Si ce que tu as copié ressemble à une clé de cette source (SteamGridDB : 32 caractères, 0–9 et a–f ; Twitch : 30 lettres et chiffres), **Utiliser la clé copiée (b63…)** s’affiche au-dessus des champs, sélectionné, et un seul appui l’enregistre. Il montre les trois premiers caractères de la clé, jamais plus, et un champ secret reste sur **Enregistré ✓**. Android peut signaler que Tandem a lu le presse-papiers : il ne le lit que sur une carte à laquelle il manque encore une clé, et au retour d’**Obtenir une clé**.
 

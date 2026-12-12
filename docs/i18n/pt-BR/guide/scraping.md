@@ -58,11 +58,13 @@ Esses serviços entregam chaves a uma pessoa ou a um projeto, e os termos deles 
 
 </details>
 
-### iiDB （chave de API pessoal）
+### iiDB (chave de API pessoal)
 
-Abra **Configurações › Biblioteca e arte › Configurar fontes › iiDB**. Escolha **Obter uma chave**, entre no iiSU e cole a chave do seu perfil. Para removê-la, salve o campo vazio.
+Abra **Configurações › Biblioteca e arte › Configurar fontes › iiDB** e aperte <kbd>A</kbd> em **Obter chave**. Entre no iiSU, copie a chave do iiDB no seu perfil e cole em **Chave de API**. O Tandem confere o acesso e guarda a chave criptografada neste aparelho. Para removê-la, salve o campo vazio.
 
-O iiDB baixa capas, fundos, logotipos e capturas de jogos identificados. Títulos ambíguos são ignorados. A ordem das fontes e as travas de arte são respeitadas.
+O iiDB traz capas, fundos, logos e capturas de tela dos jogos que reconhece; títulos ambíguos são pulados. Para preferir a arte dele, suba o iiDB na ordem das fontes. Os modos de busca e as travas de arte funcionam como sempre.
+
+O iiDB é o banco de dados de arte de jogos do iiSU: [iidb.iisu.network](https://iidb.iisu.network).
 
 ### SteamGridDB (chave gratuita, melhor para PC e Switch)
 
@@ -112,14 +114,14 @@ Um só aviso reúne todas as fontes: ative e desative, adicione chaves, teste e 
 | <kbd>L1</kbd> / <kbd>R1</kbd> em uma fonte | Consulta antes ou depois: o bloco anda uma posição, e o cursor vai junto |
 | <kbd>B</kbd> | Concluir |
 
-**A ordem.** Uma busca pede tudo à primeira fonte, e depois a cada uma das seguintes só o que ainda falta. A ordem padrão é ScreenScraper, LaunchBox, IGDB, SteamGridDB, miniaturas do libretro, HowLongToBeat; uma fonte sem as chaves é simplesmente pulada, então, sem chaves, a ordem na prática é LaunchBox e depois libretro.
+**A ordem.** Uma busca pede tudo à primeira fonte, e depois a cada uma das seguintes só o que ainda falta. A ordem padrão é ScreenScraper, LaunchBox, IGDB, SteamGridDB, miniaturas do libretro, HowLongToBeat, iiDB; uma fonte sem as chaves é simplesmente pulada, então, sem chaves, a ordem na prática é LaunchBox e depois libretro.
 
 <details>
 <summary>O que o estado e o cartão de uma fonte mostram</summary>
 
 O estado de uma fonte: **Pronta**, **Requer chave** (ela será pulada), **Não baixado** (LaunchBox), **✓ Funciona** ou **✗ Teste falhou** depois de um teste, **Baixando …%** ou **Desativada**.
 
-Em um cartão: os passos, o que oferece e envia, os campos de chave (cada um diz **Não definida**, **Opcional** ou **Salva ✓**, ou mostra o que você digitou; <kbd>A</kbd> edita), depois **Desativar** / **Ativar**, **Baixar** (LaunchBox), **Obter chave** (SteamGridDB, IGDB, ScreenScraper), **Testar** e **Concluir**. O botão preenchido é o próximo passo óbvio: **Ativar**, **Baixar**, **Obter chave** enquanto falta uma chave, ou **Testar** com as chaves preenchidas.
+Em um cartão: os passos, o que oferece e envia, os campos de chave (cada um diz **Não definida**, **Opcional** ou **Salva ✓**, ou mostra o que você digitou; <kbd>A</kbd> edita), depois **Desativar** / **Ativar**, **Baixar** (LaunchBox), **Obter chave** (SteamGridDB, IGDB, ScreenScraper, iiDB), **Testar** e **Concluir**. O botão preenchido é o próximo passo óbvio: **Ativar**, **Baixar**, **Obter chave** enquanto falta uma chave, ou **Testar** com as chaves preenchidas.
 
 **Obter chave** abre no navegador padrão, na tela superior, a página que entrega a chave. Quando você volta, o cartão está onde você o deixou, na chave. Se o que você copiou parece a chave daquela fonte (SteamGridDB: 32 caracteres, 0–9 e a–f; Twitch: 30 letras e dígitos), **Usar a chave copiada (b63…)** aparece sobre os campos de chave, destacado, e um toque a salva. Ele mostra os três primeiros caracteres da chave, nunca mais que isso, e um campo secreto continua **Salva ✓**. O Android pode avisar que o Tandem leu a área de transferência: ele só a lê em um cartão em que ainda falta uma chave, e ao voltar de **Obter chave**.
 

@@ -58,11 +58,13 @@ Estos servicios dan claves a una persona o a un proyecto, y sus condiciones no p
 
 </details>
 
-### iiDB （clave de API personal）
+### iiDB (clave de API personal)
 
-Abre **Ajustes › Biblioteca y arte › Configurar fuentes › iiDB**. Elige **Obtener una clave**, inicia sesión en iiSU y pega la clave iiDB de tu perfil. Para quitarla, guarda el campo vacío.
+Abre **Ajustes › Biblioteca y arte › Configurar fuentes › iiDB** y pulsa <kbd>A</kbd> sobre **Conseguir una clave**. Inicia sesión en iiSU, copia la clave de iiDB de tu perfil y pégala en **Clave de API**. Tandem comprueba el acceso y guarda la clave cifrada en este dispositivo. Para quitarla, guarda el campo vacío.
 
-iiDB descarga portadas, fondos, logotipos y capturas para los juegos identificados. Omite los títulos ambiguos y respeta el orden de las fuentes y los bloqueos de arte.
+iiDB trae portadas, fondos, logos y capturas de los juegos que identifica; los títulos ambiguos se omiten. Si prefieres su arte, sube iiDB en el orden de las fuentes. Los modos de búsqueda y los bloqueos de arte funcionan como siempre.
+
+iiDB es la base de datos de arte de juegos de iiSU: [iidb.iisu.network](https://iidb.iisu.network).
 
 ### SteamGridDB (clave gratis, lo mejor para PC y Switch)
 
@@ -112,14 +114,14 @@ Una sola ventana reúne todas las fuentes: actívalas y desactívalas, agrega cl
 | <kbd>L1</kbd> / <kbd>R1</kbd> sobre una fuente | La consulta antes o después: el ícono se mueve un lugar, y el resaltado con él |
 | <kbd>B</kbd> | Listo |
 
-**El orden.** Un escrapeo le pide todo a la primera fuente, y a cada una de las siguientes solo lo que todavía falta. El orden predeterminado es ScreenScraper, LaunchBox, IGDB, SteamGridDB, Miniaturas de libretro, HowLongToBeat; una fuente sin sus claves simplemente se salta, así que sin claves el orden real es LaunchBox y luego libretro.
+**El orden.** Un escrapeo le pide todo a la primera fuente, y a cada una de las siguientes solo lo que todavía falta. El orden predeterminado es ScreenScraper, LaunchBox, IGDB, SteamGridDB, Miniaturas de libretro, HowLongToBeat, iiDB; una fuente sin sus claves simplemente se salta, así que sin claves el orden real es LaunchBox y luego libretro.
 
 <details>
 <summary>Qué muestran el estado y la tarjeta de una fuente</summary>
 
 El estado de una fuente: **Lista**, **Requiere clave** (se va a saltar), **Sin descargar** (LaunchBox), **✓ Funciona** o **✗ La prueba falló** después de Probar, **Descargando …%**, o **Desactivada**.
 
-En una tarjeta: los pasos, lo que da y envía, los campos de clave (cada uno dice **Sin configurar**, **Opcional** o **Guardado ✓**, o muestra lo que escribiste; <kbd>A</kbd> lo edita), y luego **Desactivar** / **Activar**, **Descargar** (LaunchBox), **Conseguir una clave** (SteamGridDB, IGDB, ScreenScraper), **Probar** y **Listo**. El botón relleno es el siguiente paso obvio: **Activar**, **Descargar**, **Conseguir una clave** mientras falte una clave, o **Probar** cuando ya están las claves.
+En una tarjeta: los pasos, lo que da y envía, los campos de clave (cada uno dice **Sin configurar**, **Opcional** o **Guardado ✓**, o muestra lo que escribiste; <kbd>A</kbd> lo edita), y luego **Desactivar** / **Activar**, **Descargar** (LaunchBox), **Conseguir una clave** (SteamGridDB, IGDB, ScreenScraper, iiDB), **Probar** y **Listo**. El botón relleno es el siguiente paso obvio: **Activar**, **Descargar**, **Conseguir una clave** mientras falte una clave, o **Probar** cuando ya están las claves.
 
 **Conseguir una clave** abre la página que entrega la clave en el navegador predeterminado, en la pantalla de arriba. Cuando vuelves, la tarjeta está donde la dejaste, sobre la clave. Si lo que copiaste parece una clave de esa fuente (SteamGridDB: 32 caracteres, 0–9 y a–f; Twitch: 30 letras y dígitos), **Usar la clave copiada (b63…)** aparece sobre los campos de clave, resaltado, y una pulsación la guarda. Muestra los tres primeros caracteres de la clave, nunca más, y un campo secreto se queda en **Guardado ✓**. Android puede avisar que Tandem leyó el portapapeles: solo lo lee en una tarjeta a la que aún le falta una clave, y al volver de **Conseguir una clave**.
 
