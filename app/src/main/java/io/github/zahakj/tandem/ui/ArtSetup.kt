@@ -48,6 +48,7 @@ import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.IidbKey
 import io.github.zahakj.tandem.data.KeyShapes
 import io.github.zahakj.tandem.data.LaunchBoxDb
 import io.github.zahakj.tandem.data.ScrapeConfig
@@ -99,6 +100,7 @@ object ArtSetup {
 
     /** The page where [s] hands out its key, which its card's Get a key opens; null for a source without one. */
     fun keyPage(s: ScrapeSource): String? = when (s) {
+        ScrapeSource.Iidb -> "https://accounts.iisu.network"
         ScrapeSource.SteamGridDb -> "https://www.steamgriddb.com/profile/preferences/api"
         ScrapeSource.Igdb -> "https://dev.twitch.tv/console/apps"
         ScrapeSource.ScreenScraper -> "https://www.screenscraper.fr"
@@ -162,6 +164,9 @@ private const val SHEET = "artsetup:sheet"
 class SourceGuide(val account: String, val steps: List<String>, val sends: String, val numbered: Boolean = true, val free: Boolean = false)
 
 fun guideFor(s: ScrapeSource): SourceGuide = when (s) {
+    ScrapeSource.Iidb -> SourceGuide(
+        Tx.s(R.string.scrape_iidb_account), listOf(Tx.s(R.string.scrape_iidb_setup)), Tx.s(R.string.scrape_iidb_sends),
+    )
     ScrapeSource.LaunchBox -> SourceGuide(
         Tx.s(R.string.scrape_guide_no_account),
         listOf(
@@ -236,7 +241,7 @@ private fun needs(s: ScrapeSource) = Tx.s(
         ScrapeSource.LaunchBox, ScrapeSource.Libretro, ScrapeSource.Hltb -> R.string.scrape_needs_none
         ScrapeSource.ScreenScraper -> R.string.scrape_needs_ss
         ScrapeSource.Igdb -> R.string.scrape_needs_igdb
-        ScrapeSource.SteamGridDb -> R.string.scrape_needs_key
+        ScrapeSource.Iidb, ScrapeSource.SteamGridDb -> R.string.scrape_needs_key
     },
 )
 
@@ -246,6 +251,7 @@ private fun tagline(s: ScrapeSource) = Tx.s(
         ScrapeSource.ScreenScraper -> R.string.scrape_tagline_ss
         ScrapeSource.LaunchBox -> R.string.scrape_tagline_lb
         ScrapeSource.Igdb -> R.string.scrape_tagline_igdb
+        ScrapeSource.Iidb -> R.string.scrape_iidb_gives
         ScrapeSource.SteamGridDb -> R.string.scrape_tagline_sgdb
         ScrapeSource.Libretro -> R.string.scrape_tagline_libretro
         ScrapeSource.Hltb -> R.string.scrape_tagline_hltb
@@ -257,6 +263,7 @@ private fun sourceGlyph(s: ScrapeSource) = when (s) {
     ScrapeSource.ScreenScraper -> Glyph.Cartridge
     ScrapeSource.LaunchBox -> Glyph.Layers
     ScrapeSource.Igdb -> Glyph.Gamepad
+    ScrapeSource.Iidb -> Glyph.Image
     ScrapeSource.SteamGridDb -> Glyph.Grid
     ScrapeSource.Libretro -> Glyph.Image
     ScrapeSource.Hltb -> Glyph.Clock
@@ -267,6 +274,7 @@ private fun sourceColor(s: ScrapeSource): Color = when (s) {
     ScrapeSource.ScreenScraper -> Palette.Sky
     ScrapeSource.LaunchBox -> Palette.Butter
     ScrapeSource.Igdb -> Palette.Lavender
+    ScrapeSource.Iidb -> Palette.Sky
     ScrapeSource.SteamGridDb -> Palette.Mint
     ScrapeSource.Libretro -> Palette.Peach
     ScrapeSource.Hltb -> Palette.Accent
@@ -375,7 +383,9 @@ fun ArtSetupOverlay() {
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                SourceGrid(order, columns, tileHeight, WIZARD, target, compact = tileHeight < 124.dp) { ArtSetup.highlighted = it }
+                Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    SourceGrid(order, columns, tileHeight, WIZARD, target, compact = tileHeight < 124.dp) { ArtSetup.highlighted = it }
+                }
                 Spacer(Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     ButtonHint("A", Tx.s(R.string.scrape_setup_hint_set_up), Palette.Mint)
@@ -418,6 +428,15 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
             TextEntry.ask(ask, if (secret) "" else value, secret = secret) { v -> ScrapeConfig.update { set(it, v) }; keyChanged() }
         }
     val keys: List<KeyField> = when (s) {
+        ScrapeSource.Iidb -> {
+            val save: (String) -> Unit = { value ->
+                runCatching { IidbKey.save(value) }.onSuccess { keyChanged() }
+                    .onFailure { Toasts.show(Tx.s(R.string.scrape_iidb_key_error)) }
+            }
+            listOf(KeyField("key", Tx.s(R.string.scrape_key_api), if (IidbKey.present) "saved" else "", secret = true, set = save) {
+                TextEntry.ask(Tx.s(R.string.scrape_iidb_key_ask), secret = true, onDone = save)
+            })
+        }
         ScrapeSource.ScreenScraper -> listOf(
             field("devid", Tx.s(R.string.scrape_key_dev_id), Tx.s(R.string.scrape_key_dev_id_ask), cfg.ssDevId) { c, v -> c.copy(ssDevId = v.trim()) },
             field("devpw", Tx.s(R.string.scrape_key_dev_pw), Tx.s(R.string.scrape_key_dev_pw_ask), cfg.ssDevPassword, secret = true) { c, v -> c.copy(ssDevPassword = v) },
@@ -441,6 +460,10 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
     var copied by remember(s) { mutableStateOf<String?>(null) }
     val saved = keys.associate { it.key to it.value }
     LaunchedEffect(s, returns) {
+        if (s == ScrapeSource.Iidb) {
+            ArtSetup.awaiting = null
+            return@LaunchedEffect
+        }
         val back = ArtSetup.awaiting == s
         if (keys.isEmpty() || (!back && ScrapeConfig.settings.configured(s))) return@LaunchedEffect
         copied = KeyShapes.keyText(ClipText.read(ctx))

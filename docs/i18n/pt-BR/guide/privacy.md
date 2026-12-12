@@ -40,6 +40,7 @@ O Tandem declara a permissão `INTERNET` do Android apenas para a busca de arte,
 | Miniaturas do libretro | Ativado por padrão, sem conta | A listagem da pasta de um sistema, uma vez por semana; depois, nomes de imagens montados a partir do nome do arquivo ou do título do jogo. |
 | ScreenScraper | Só com suas próprias credenciais | Seu login e ID de desenvolvedor e, para cada jogo, nome do arquivo, tamanho, sistema e checksum (para arquivos de até 64 MB), ou o título quando o arquivo não é reconhecido. |
 | IGDB | Só com seu próprio client ID e secret da Twitch | Seu client ID e secret (para a Twitch, em troca de um token de curta duração), depois o título e o sistema do jogo. |
+| iiDB | Só com sua própria chave de API | Título do jogo, sistema e região preferida. A chave só é enviada à API do iiDB e fica fora dos backups. |
 | SteamGridDB | Só com sua própria chave de API | Sua chave de API e o título do jogo. |
 | HowLongToBeat | Desativado até você ativar | O título do jogo. |
 | Arte dos sistemas: Wikidata e Wikimedia Commons | Quando você busca arte dos sistemas; sem conta | Wikidata: os ids do Wikidata dos seus sistemas, em uma consulta. Commons: os nomes de arquivo que o Wikidata devolveu. Depois, as imagens, pelos endereços. |

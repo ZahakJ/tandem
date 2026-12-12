@@ -40,6 +40,7 @@ This is exactly what each service receives. Each source can be switched off in *
 | libretro thumbnails | On by default, no account | A system's folder listing, once a week; then picture names made from your game's file name or title. |
 | ScreenScraper | Only with your own credentials | Your login and developer ID, and for each game its file name, size, system and checksum (for files up to 64 MB), or its title when the file isn't recognised. |
 | IGDB | Only with your own Twitch client ID and secret | Your client ID and secret (to Twitch, for a short-lived token), then the game's title and system. |
+| iiDB | Only with your own API key | Game title, system and preferred region. The API key is sent only to the iiDB API and stays out of backups. |
 | SteamGridDB | Only with your own API key | Your API key and the game's title. |
 | HowLongToBeat | Off until you switch it on | The game's title. |
 | System art: Wikidata and Wikimedia Commons | When you fetch system art; no account | Wikidata: the Wikidata ids of your systems, in one query. Commons: the file names Wikidata gave back. Then the pictures, by their addresses. |

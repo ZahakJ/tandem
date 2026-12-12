@@ -58,6 +58,12 @@ Estos servicios dan claves a una persona o a un proyecto, y sus condiciones no p
 
 </details>
 
+### iiDB （clave de API personal）
+
+Abre **Ajustes › Biblioteca y arte › Configurar fuentes › iiDB**. Elige **Obtener una clave**, inicia sesión en iiSU y pega la clave iiDB de tu perfil. Para quitarla, guarda el campo vacío.
+
+iiDB descarga portadas, fondos, logotipos y capturas para los juegos identificados. Omite los títulos ambiguos y respeta el orden de las fuentes y los bloqueos de arte.
+
 ### SteamGridDB (clave gratis, lo mejor para PC y Switch)
 
 Portadas, imágenes destacadas y logos hechos por la comunidad, buscados por título. Genial para juegos de PC y Switch: para Switch y Switch 2 pide primero sus portadas altas de 600 × 900, así la caja se ve como el estuche real.

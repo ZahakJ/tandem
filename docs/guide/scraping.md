@@ -49,7 +49,7 @@ Here is a whole run from start to finish. You have 40 Switch games, some with no
 
 ## Better coverage with free keys (optional)
 
-Three sources need a free key of your own. None is needed; each adds art the others may not have. LaunchBox, libretro thumbnails and HowLongToBeat need none.
+Four sources use personal credentials. None is needed; each adds art the others may not have. LaunchBox, libretro thumbnails and HowLongToBeat need none.
 
 <details>
 <summary>Why Tandem can't come with keys built in</summary>
@@ -57,6 +57,12 @@ Three sources need a free key of your own. None is needed; each adds art the oth
 These services hand out keys to a person or a project, and their terms don't allow publishing them. Tandem is open source, so a key built into it would be readable by anyone, shared by every user (one quota for all of them) and soon revoked. So each person registers their own free key, which also gives them their own quota.
 
 </details>
+
+### iiDB (personal API key)
+
+Open **Settings › Library & art › Set up sources › iiDB**. Choose **Get a key**, sign in to iiSU and copy the iiDB key from your profile. Paste it in **API key**. Tandem checks access and stores the key encrypted on this device. To remove it, save the field empty.
+
+A scrape can fetch box art, backgrounds, logos and screenshots for matched games. Ambiguous titles are skipped. Move iiDB earlier in the source list to prefer its art. The usual scrape modes and artwork locks apply.
 
 ### SteamGridDB (free key, best for PC and Switch)
 
@@ -106,14 +112,14 @@ One popup holds every source: turn them on and off, add keys, test them and choo
 | <kbd>L1</kbd> / <kbd>R1</kbd> on a source | Asks it earlier or later: the tile moves one place, and the highlight with it |
 | <kbd>B</kbd> | Done |
 
-**The order.** A scrape asks the first source for everything, then each next one only for what is still missing. The default order is ScreenScraper, LaunchBox, IGDB, SteamGridDB, libretro thumbnails, HowLongToBeat; a source without its keys is simply skipped, so with no keys the order is in effect LaunchBox, then libretro.
+**The order.** A scrape asks the first source for everything, then each next one only for what is still missing. The default order is ScreenScraper, LaunchBox, IGDB, SteamGridDB, libretro thumbnails, HowLongToBeat, iiDB; a source without its keys is simply skipped, so with no keys the order is in effect LaunchBox, then libretro.
 
 <details>
 <summary>What a source's state and card show</summary>
 
 A source's state: **Ready**, **Needs a key** (it will be skipped), **Not downloaded** (LaunchBox), **✓ Works** or **✗ Test failed** after a Test, **Downloading …%**, or **Off**.
 
-On a card: the steps, what it gives and sends, the key fields (each says **Not set**, **Optional** or **Saved ✓**, or shows what you typed; <kbd>A</kbd> edits it), then **Turn off** / **Turn on**, **Download** (LaunchBox), **Get a key** (SteamGridDB, IGDB, ScreenScraper), **Test** and **Done**. The filled button is the obvious next step: **Turn on**, **Download**, **Get a key** while a key is missing, or **Test** once the keys are in.
+On a card: the steps, what it gives and sends, the key fields (each says **Not set**, **Optional** or **Saved ✓**, or shows what you typed; <kbd>A</kbd> edits it), then **Turn off** / **Turn on**, **Download** (LaunchBox), **Get a key** (SteamGridDB, IGDB, ScreenScraper, iiDB), **Test** and **Done**. The filled button is the obvious next step: **Turn on**, **Download**, **Get a key** while a key is missing, or **Test** once the keys are in.
 
 **Get a key** opens the page that hands out the key in the default browser, on the top screen. When you come back, the card is where you left it, on the key. If what you copied looks like that source's key (SteamGridDB: 32 characters, 0–9 and a–f; Twitch: 30 letters and digits), **Use the copied key (b63…)** sits over the key fields, highlighted, and one press saves it. It shows the key's first three characters, never more, and a secret field stays **Saved ✓**. Android may say Tandem read the clipboard: it reads it only on a card still missing a key, and on coming back from **Get a key**.
 

@@ -40,6 +40,7 @@ Esto es exactamente lo que recibe cada servicio. Cada fuente se puede desactivar
 | Miniaturas de libretro | Activado por defecto, sin cuenta | La lista de la carpeta de un sistema, una vez por semana; luego, nombres de imágenes armados con el nombre de archivo o el título de tu juego. |
 | ScreenScraper | Solo con tus propias credenciales | Tu usuario y tu ID de desarrollador y, por cada juego, su nombre de archivo, tamaño, sistema y checksum (para archivos de hasta 64 MB), o su título cuando no se reconoce el archivo. |
 | IGDB | Solo con tu propio client ID y secret de Twitch | Tu client ID y tu secret (a Twitch, para un token de corta duración), y luego el título y el sistema del juego. |
+| iiDB | Solo con tu propia clave de API | Título del juego, sistema y región preferida. La clave se envía solo a la API de iiDB y queda fuera de las copias de seguridad. |
 | SteamGridDB | Solo con tu propia clave de API | Tu clave de API y el título del juego. |
 | HowLongToBeat | Desactivado hasta que lo activas | El título del juego. |
 | Arte de sistemas: Wikidata y Wikimedia Commons | Cuando descargas arte de sistemas; sin cuenta | Wikidata: los ids de Wikidata de tus sistemas, en una sola consulta. Commons: los nombres de archivo que devolvió Wikidata. Luego, las imágenes, por sus direcciones. |

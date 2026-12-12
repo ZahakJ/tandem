@@ -79,13 +79,14 @@ fun IgdbGame.urls(k: MediaKind): List<String> = when (k) {
  * The sources of one scrape run, each with its own pace, and switched off for the rest of the run when it says
  * so ([SourceDown]). [note] tells the user why.
  */
-class RunSources(
+internal class RunSources(
     val order: List<ScrapeSource>,
     private val options: ScrapeOptions,
     private val libretro: Libretro,
     ss: ScreenScraper?,
     ssThreads: Int,
     private val launchBox: Map<String, LbGame>,
+    private val iidb: IidbClient?,
     igdb: Igdb?,
     sgdb: SteamGridDb?,
     hltb: Hltb?,
@@ -95,6 +96,7 @@ class RunSources(
     @Volatile private var igdb = igdb
     @Volatile private var sgdb = sgdb
     @Volatile private var hltb = hltb
+    private val iidbGate = Semaphore(1)
     private val ssGate = Semaphore(ssThreads.coerceAtLeast(1))
     private val igdbGate = Semaphore(2)
     private val sgdbGate = Semaphore(2)
@@ -134,6 +136,7 @@ class RunSources(
     fun covers(src: ScrapeSource, game: Game): Boolean = when (src) {
         ScrapeSource.ScreenScraper -> ss != null && ScrapeSystems.screenScraper(game) != null
         ScrapeSource.LaunchBox -> ScrapeSystems.launchBox(game) != null && LaunchBoxDb.info != null
+        ScrapeSource.Iidb -> iidb != null
         ScrapeSource.Igdb -> igdb != null
         ScrapeSource.SteamGridDb -> sgdb != null
         ScrapeSource.Libretro -> ScrapeSystems.libretro(game) != null
@@ -141,10 +144,18 @@ class RunSources(
     }
 
     /** Looks [game] up in [src]. Null when the source isn't there or doesn't know the game. */
-    suspend fun lookup(src: ScrapeSource, game: Game): Hit? {
+    suspend fun lookup(src: ScrapeSource, game: Game, kinds: List<MediaKind>): Hit? {
         if (Privacy.isHidden(game)) return null
         val region = options.region
         return when (src) {
+            ScrapeSource.Iidb -> {
+                val client = iidb ?: return null
+                val art = guarded(src, iidbGate, 0) {
+                    client.artwork(nameOf(game), game.platform.title, region, kinds)
+                } ?: return null
+                if (art.values.none { it.isNotEmpty() }) return null
+                Hit(Details()) { kind -> art[kind].orEmpty() }
+            }
             ScrapeSource.ScreenScraper -> {
                 val s = ss ?: return null
                 val info = guarded(src, ssGate, 300) {

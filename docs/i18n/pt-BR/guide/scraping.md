@@ -58,6 +58,12 @@ Esses serviços entregam chaves a uma pessoa ou a um projeto, e os termos deles 
 
 </details>
 
+### iiDB （chave de API pessoal）
+
+Abra **Configurações › Biblioteca e arte › Configurar fontes › iiDB**. Escolha **Obter uma chave**, entre no iiSU e cole a chave do seu perfil. Para removê-la, salve o campo vazio.
+
+O iiDB baixa capas, fundos, logotipos e capturas de jogos identificados. Títulos ambíguos são ignorados. A ordem das fontes e as travas de arte são respeitadas.
+
 ### SteamGridDB (chave gratuita, melhor para PC e Switch)
 
 Capas, arte principal e logos feitos pela comunidade, encontrados pelo título. Ótimo para jogos de PC e Switch: para Switch e Switch 2, ele pede primeiro as capas altas de 600 × 900, para a caixa parecer o estojo de verdade.

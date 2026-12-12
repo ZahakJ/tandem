@@ -40,6 +40,7 @@ Tandem 声明 Android 的 `INTERNET` 权限，只用于刮削、RetroAchievement
 | libretro thumbnails | 默认开启，无需账号 | 每周一次某个平台的文件夹列表；之后是用游戏文件名或标题拼出的图片名。 |
 | ScreenScraper | 只在你填了自己的凭据时 | 你的登录信息和开发者 ID，以及每款游戏的文件名、大小、平台和校验值（文件不超过 64 MB 时），文件认不出来时改发标题。 |
 | IGDB | 只在你填了自己的 Twitch Client ID 和 Secret 时 | 你的 Client ID 和 Secret（发给 Twitch，换取一个短期令牌），然后是游戏标题和平台。 |
+| iiDB | 仅在你填写个人 API 密钥后 | 游戏标题、平台和首选地区。密钥只会发送到 iiDB API，不会包含在备份中。 |
 | SteamGridDB | 只在你填了自己的 API 密钥时 | 你的 API 密钥和游戏标题。 |
 | HowLongToBeat | 你开启之前一直关闭 | 游戏标题。 |
 | 平台图片：Wikidata 与 Wikimedia Commons | 刮削平台图片时；无需账号 | Wikidata：你的各个平台的 Wikidata ID，一次查询。Commons：Wikidata 返回的文件名。然后按地址下载图片。 |
