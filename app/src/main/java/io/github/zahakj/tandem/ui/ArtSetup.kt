@@ -242,7 +242,8 @@ private fun needs(s: ScrapeSource) = Tx.s(
         ScrapeSource.LaunchBox, ScrapeSource.Libretro, ScrapeSource.Hltb -> R.string.scrape_needs_none
         ScrapeSource.ScreenScraper -> R.string.scrape_needs_ss
         ScrapeSource.Igdb -> R.string.scrape_needs_igdb
-        ScrapeSource.Iidb, ScrapeSource.SteamGridDb -> R.string.scrape_needs_key
+        ScrapeSource.Iidb -> R.string.scrape_needs_iidb
+        ScrapeSource.SteamGridDb -> R.string.scrape_needs_key
     },
 )
 

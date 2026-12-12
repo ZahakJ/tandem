@@ -440,6 +440,7 @@
     <string name="scrape_system_art_done_none">Nenhuma arte encontrada para estes sistemas</string>
     <string name="scrape_iidb_gives">Capas, fundos, logos e capturas de tela</string>
     <string name="scrape_iidb_account">Conta pessoal do iiSU</string>
+    <string name="scrape_needs_iidb">Conta do iiSU</string>
     <string name="scrape_iidb_setup">Copie a chave de API do iiDB no seu perfil do iiSU e cole aqui. Para removê-la, salve o campo vazio.</string>
     <string name="scrape_iidb_sends">Título do jogo, sistema e região preferida. A sua chave vai só para a API do iiDB.</string>
     <string name="scrape_iidb_denied">O iiDB negou o acesso. Confira a sua chave de API pessoal.</string>
