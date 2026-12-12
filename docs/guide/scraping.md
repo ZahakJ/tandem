@@ -64,6 +64,8 @@ Open **Settings › Library & art › Set up sources › iiDB**. Choose **Get a 
 
 A scrape can fetch box art, backgrounds, logos and screenshots for matched games. Ambiguous titles are skipped. Move iiDB earlier in the source list to prefer its art. The usual scrape modes and artwork locks apply.
 
+iiDB is the game art database of iiSU: [iidb.iisu.network](https://iidb.iisu.network).
+
 ### SteamGridDB (free key, best for PC and Switch)
 
 Community-made covers, hero art and logos, matched by title. Great for PC and Switch games: for Switch and Switch 2 it asks for its tall 600 × 900 covers first, so the box looks like the real case.

@@ -554,4 +554,6 @@
     <string name="scrape_iidb_unavailable">Could not get artwork from iiDB.</string>
     <string name="scrape_iidb_connected">Connected to iiDB.</string>
     <string name="scrape_iidb_key_ask">Personal iiDB API key</string>
+    <string name="scrape_card_credit">Credit</string>
+    <string name="scrape_iidb_credit">Artwork from iiDB by iiSU: iidb.iisu.network</string>
 </resources>

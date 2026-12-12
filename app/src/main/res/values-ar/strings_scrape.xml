@@ -597,4 +597,6 @@
     <string name="scrape_iidb_unavailable">تعذّر جلب الصور من iiDB.</string>
     <string name="scrape_iidb_connected">تمّ الاتصال بـ iiDB.</string>
     <string name="scrape_iidb_key_ask">مفتاح iiDB API الشخصي</string>
+    <string name="scrape_card_credit">شكر وتقدير</string>
+    <string name="scrape_iidb_credit">الصور من iiDB التابع لـ iiSU: iidb.iisu.network</string>
 </resources>

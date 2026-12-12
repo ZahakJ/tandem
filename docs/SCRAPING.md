@@ -18,7 +18,7 @@ they belong to whoever registers them.
 | LaunchBox Games Database | None | Box art, clear logos, fanart, title screens, screenshots, some trailers, and details (name, description, genres, developer, publisher, year, players, rating). Strong for Switch, Wii U, Vita and PC. |
 | ScreenScraper | Developer credentials required, user login recommended | Matches the file by checksum: box art, fanart, logos, screenshots, video snaps and details |
 | IGDB (Twitch) | Free Twitch application (client ID + secret) | Covers, artwork, screenshots and details |
-| iiDB | Personal API key | Box art, backgrounds, logos and screenshots for matched games |
+| [iiDB](https://iidb.iisu.network) (by iiSU) | Personal API key | Box art, backgrounds, logos and screenshots for matched games |
 | SteamGridDB | Free API key | Community box grids, heroes and logos, matched by title |
 | libretro thumbnails | None | Box art, title screens and screenshots for classic systems |
 | HowLongToBeat | None (off until you turn it on) | Time to beat (main, main + extras, 100%), shown on the bottom screen |

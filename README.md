@@ -115,7 +115,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   time…); collections, favourites and Up next. Multi-disc games are one tile.
 - Search with filters by system, genre, year, rating, status and more.
 - A story too long for its box scrolls by itself when you rest on a game; **R3** reads it whole, on every layout.
-- Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB and SteamGridDB (your keys) and
+- Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB, SteamGridDB and
+  [iiDB](https://iidb.iisu.network) by iiSU (your keys) and
   HowLongToBeat, scraped in the background. **Get a key** opens the source's key page in the browser, and a key you
   copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
 - One edit screen per game: art, details, how it plays, where it lives. Its **Art** shows the top and bottom screens as they
