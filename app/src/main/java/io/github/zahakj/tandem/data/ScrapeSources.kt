@@ -641,8 +641,11 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
             .takeIf { it.isNotEmpty() }?.let { LibretroListing(LibretroHost.Server, it) }
     }.getOrNull()
 
-    /** One answer lists every folder of the system's repository, so each folder's list is saved from it. */
-    private fun listedByGitHub(system: String, folderName: String): LibretroListing? = runCatching {
+    /**
+     * One answer lists every folder of the system's repository, so each folder's list is saved from it. GitHub gives an
+     * address 60 such answers an hour without an account: once it refuses, it is left alone for an hour.
+     */
+    private fun listedByGitHub(system: String, folderName: String): LibretroListing? = if (System.currentTimeMillis() < LibretroHost.gitHubRetryAt) null else runCatching {
         val json = String(Net.bytes(LibretroHost.treeUrl(system), mapOf("Accept" to "application/vnd.github+json"), maxBytes = 32 shl 20))
         var asked: LibretroListing? = null
         for (name in folder.values.distinct()) {
@@ -651,6 +654,8 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
             if (name == folderName) asked = listing
         }
         asked
+    }.onFailure {
+        if (LibretroHost.refused(it)) LibretroHost.gitHubRetryAt = System.currentTimeMillis() + 3_600_000L
     }.getOrNull()
 
     /**
@@ -885,10 +890,11 @@ class ScreenScraper(private val s: ScrapeSettings) {
 
         /**
          * The region codes to take a text or picture from, best first: the chain's, with ScreenScraper's own "ss" (its
-         * screenshots) just before Japan.
+         * screenshots) at the neutral place when the chain has one, else just before Japan, or last when Japan is the
+         * region asked for.
          */
         fun regionOrder(chain: RegionChain): List<String> {
-            val at = chain.neutralIndex ?: return chain.codes.flatMap { if (it == Region.JP.code) listOf("ss", it) else listOf(it) }
+            val at = chain.neutralIndex ?: chain.codes.indexOf(Region.JP.code).takeIf { it > 0 } ?: chain.codes.size
             return chain.codes.take(at) + "ss" + chain.codes.drop(at)
         }
 

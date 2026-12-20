@@ -549,6 +549,7 @@ object Scraper {
                     },
                     trace = trace,
                     label = "${k.name} \"${g.title}\"",
+                    preferred = sources.promoted(k, g),
                 )
                 search.run()?.let { saved[k] = it.file }
                 if (search.offered) { offered = true; offeredKinds += k }

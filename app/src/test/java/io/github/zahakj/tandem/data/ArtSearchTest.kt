@@ -17,13 +17,24 @@ class ArtSearchTest {
     private val fetched = ArrayList<String>()
     private val lines = ArrayList<String>()
 
-    private fun search(offers: Map<ScrapeSource, List<RankedUrl>>, failing: Set<String> = emptySet()) = ArtSearch(
+    private fun search(offers: Map<ScrapeSource, List<RankedUrl>>, failing: Set<String> = emptySet(), preferred: ScrapeSource? = null) = ArtSearch(
         offers.keys.toList(),
         offer = { s -> asked += s; offers.getValue(s) },
         fetch = { _, art -> fetched += art.url; if (art.url in failing) null else File(art.url) },
         trace = { lines += it },
         label = "Box \"Game\"",
+        preferred = preferred,
     )
+
+    @Test fun theSourcePreferredForAKindIsTakenAsFoundWhateverItsRegion() = runBlocking {
+        val sgdb = ScrapeSource.SteamGridDb
+        val offers = linkedMapOf(sgdb to listOf(RankedUrl("sgdb-logo", 1)), ss to listOf(RankedUrl("ss-us", 0)))
+        assertEquals("sgdb-logo", search(offers, preferred = sgdb).run()!!.art.url)
+        assertEquals(listOf(sgdb), asked)
+        asked.clear()
+        // Without that preference the asked region wins, as for every other source.
+        assertEquals("ss-us", search(offers).run()!!.art.url)
+    }
 
     @Test fun theSourceThatHasTheAskedRegionBeatsAnEarlierOneThatDoesNot() = runBlocking {
         val found = search(linkedMapOf(

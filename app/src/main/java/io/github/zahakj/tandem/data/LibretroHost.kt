@@ -23,6 +23,12 @@ enum class LibretroHost(val marker: String) {
 
         /** GitHub's listing of every file in a system's repository, in one answer. */
         fun treeUrl(system: String): String = "https://api.github.com/repos/$ORG/${repository(system)}/git/trees/$BRANCH?recursive=1"
+
+        /** When GitHub's listings may be asked for again, after it refused one ([refused]); 0 while it answers. */
+        @Volatile var gitHubRetryAt = 0L
+
+        /** True when [error] is GitHub saying this address asked too much (403 or 429), not that a repository is missing. */
+        fun refused(error: Throwable): Boolean = error is HttpError && (error.code == 403 || error.code == 429)
     }
 }
 

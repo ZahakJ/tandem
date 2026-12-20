@@ -1,6 +1,8 @@
 package io.github.zahakj.tandem.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LibretroHostTest {
@@ -56,6 +58,13 @@ class LibretroHostTest {
             {"path":"Named_Boxarts/Pokemon Omega Ruby (USA) (En,Ja,Fr,De,Es,It,Ko).png","mode":"100644","type":"blob","sha":"a"},
             {"path":"Named_Boxarts/Pokemon Omega Ruby (USA) (En,Ja,Fr,De,Es,It,Ko) (Rev 2).png","mode":"120000","type":"blob","sha":"b"}]}"""
         assertEquals(listOf("Pokemon Omega Ruby (USA) (En,Ja,Fr,De,Es,It,Ko)"), LibretroListing.fromGitHubTree(json, "Named_Boxarts"))
+    }
+
+    @Test fun onlyARefusalStopsAskingGitHub() {
+        assertTrue(LibretroHost.refused(HttpError(403, "rate limit exceeded")))
+        assertTrue(LibretroHost.refused(HttpError(429, "")))
+        assertFalse(LibretroHost.refused(HttpError(404, "Not Found")))
+        assertFalse(LibretroHost.refused(java.io.IOException("timeout")))
     }
 
     @Test fun aSavedListingRemembersItsHost() {

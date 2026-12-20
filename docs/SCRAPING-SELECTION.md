@@ -45,7 +45,8 @@ equals keep their order. Every choice below is a `Ranking` with its own criteria
 - **Choosing for a run** (`ArtSearch`): the sources are asked in order for one kind. A picture of region rank 0 is
   taken at once and the sources after it are not asked. Otherwise every source is asked, and the picture with the best
   (region rank, language rank) wins, the earlier source on a tie. A source offers at most its first two pictures, and
-  one that does not download passes to the next.
+  one that does not download passes to the next. Where SteamGridDB is asked first for a kind it covers best (heroes and
+  logos of PC and modern consoles, `RunSources.promoted`), its picture is taken as found, whatever its region.
 - **Choosing for the chooser** (`Candidate.ordered`): every kind (box, hero, logo, title, gameplay…) is sorted by
   (region rank, language rank) across all sources; a tile shows its region as a note.
 
@@ -53,7 +54,7 @@ What each source does with the two preferences:
 
 | Source | Region | Language |
 |---|---|---|
-| ScreenScraper | each picture has a region code; order is the chain's codes with its own `ss` (screenshots) before Japan (or at the neutral place) | none per picture |
+| ScreenScraper | each picture has a region code; order is the chain's codes with its own `ss` (screenshots) before Japan (at the neutral place for Brazil, last when Japan is asked for) | none per picture |
 | LaunchBox | each image has region names, mapped by `Region.launchBox` | none per picture |
 | libretro-thumbnails | the region tags of the No-Intro name (`(USA, Europe)`, `(Brazil)`), the best tag counts | the language tags (`(En,Fr,Pt-BR)`) |
 | SteamGridDB | none: ranks neutral | each picture has a language, matched against the chain |
@@ -64,7 +65,7 @@ What each source does with the two preferences:
 whether the name carries a tag of the ROM's own file name, then fewer tags. The ROM's own region therefore only
 chooses between names that are otherwise equal. When thumbnails.libretro.com answers nothing for a system, the same
 files are read from the system's repository on GitHub (`LibretroHost`), and the cached listing remembers which host
-it came from.
+it came from. GitHub answers 60 listings an hour to one address; once it refuses, it is not asked again for an hour.
 
 ## Texts
 

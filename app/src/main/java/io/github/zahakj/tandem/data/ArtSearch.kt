@@ -6,7 +6,8 @@ import java.io.File
  * Finds one kind of picture for a game across the sources, in their order. A picture from the region the player asked
  * for ([RankedUrl.rank] 0) is taken as it is found, and the sources after it are not asked. Otherwise every source is
  * asked and the picture closest to that region wins, the earlier source on a tie, so a source that has the region
- * beats one that doesn't whatever their order.
+ * beats one that doesn't whatever their order. A source put first because it covers this kind best ([preferred])
+ * keeps that place: its picture is taken as it is found too, whatever its region.
  */
 internal class ArtSearch(
     private val sources: List<ScrapeSource>,
@@ -15,6 +16,8 @@ internal class ArtSearch(
     private val trace: ScrapeTrace = NoScrapeTrace,
     /** What is being searched, for the trace ("Box \"Game\""). */
     private val label: String = "",
+    /** The source asked first because it covers this kind best ([RunSources.promoted]), or null. */
+    private val preferred: ScrapeSource? = null,
 ) {
     class Found(val source: ScrapeSource, val art: RankedUrl, val file: File)
 
@@ -36,8 +39,8 @@ internal class ArtSearch(
             if (arts.isNotEmpty()) offered = true
             trace.line("$label: asked ${s.name}, " + if (arts.isEmpty()) "it offered nothing" else "it offered ${arts.joinToString { describe(it) }}")
             listed += arts.map { s to it }
-            arts.filter { it.rank == 0 }.firstNotNullOfOrNull { save(s, it) }?.let {
-                trace.line("$label: chose ${s.name} ${describe(it.art)}: the asked region, the sources after it are not asked")
+            arts.filter { it.rank == 0 || s == preferred }.firstNotNullOfOrNull { save(s, it) }?.let {
+                trace.line("$label: chose ${s.name} ${describe(it.art)}: ${if (it.art.rank == 0) "the asked region" else "the source preferred for this kind"}, the sources after it are not asked")
                 return it
             }
         }

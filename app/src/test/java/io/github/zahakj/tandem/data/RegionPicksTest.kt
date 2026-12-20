@@ -37,6 +37,9 @@ class RegionPicksTest {
     @Test fun screenScraperPutsItsOwnRegionJustBeforeJapan() {
         assertEquals(listOf("us", "wor", "eu", "ss", "jp"), ScreenScraper.regionOrder(RegionChain.of(Region.US)))
         assertEquals(listOf("br", "us", "ss", "eu", "wor", "jp"), ScreenScraper.regionOrder(RegionChain.of(Region.BR)))
+        // Japan asked for: its own pictures first, as before, and ScreenScraper's own last.
+        assertEquals(listOf("jp", "wor", "us", "eu", "ss"), ScreenScraper.regionOrder(RegionChain.of(Region.JP)))
+        assertEquals("jp", ScreenScraper.pick(game(media("ss", "ss"), media("jp", "jp")), MediaKind.Box, Region.JP)!!.url)
         assertNull(ScreenScraper.pick(game(), MediaKind.Box, Region.BR))
     }
 

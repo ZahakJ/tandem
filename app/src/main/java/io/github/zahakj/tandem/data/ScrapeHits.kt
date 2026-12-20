@@ -115,10 +115,16 @@ internal class RunSources(
     /** Sources to try for [kind] on [game]: SteamGridDB first for PC and Switch heroes and logos. */
     fun orderFor(kind: MediaKind, game: Game): List<ScrapeSource> {
         val list = order.filter { kind in it.kinds }
-        if ((kind == MediaKind.Hero || kind == MediaKind.Logo) && ScrapeSource.SteamGridDb in list && ScrapeSystems.prefersSteamGridDb(game.systemIds)) {
-            return listOf(ScrapeSource.SteamGridDb) + (list - ScrapeSource.SteamGridDb)
-        }
-        return list
+        val first = promoted(kind, game) ?: return list
+        return listOf(first) + (list - first)
+    }
+
+    /**
+     * The source [orderFor] puts first for [kind] whatever the user's order, because it covers that kind best for the
+     * game's system; null when the user's order stands. Its picture is taken as found ([ArtSearch]).
+     */
+    fun promoted(kind: MediaKind, game: Game): ScrapeSource? = ScrapeSource.SteamGridDb.takeIf {
+        (kind == MediaKind.Hero || kind == MediaKind.Logo) && it in order && kind in it.kinds && ScrapeSystems.prefersSteamGridDb(game.systemIds)
     }
 
     private suspend fun <T> guarded(src: ScrapeSource, gate: Semaphore?, pause: Long, block: () -> T): T? {
