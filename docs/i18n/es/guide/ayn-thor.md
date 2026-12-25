@@ -141,8 +141,8 @@ En ambos casos el mando se queda con el juego. Un juego que lee el teclado y el 
 
 #### Suspensión y notificaciones
 
-- **Pausar juegos en suspensión** (**Ajustes › Juego y sistema › Rendimiento y suspensión**, activado de forma predeterminada, requiere Shizuku corriendo como root): un minuto después de que se apaga la pantalla, los juegos que quedaron abiertos se pausan, para que el audio de un emulador no mantenga despierta la consola. Siguen donde estaban cuando la despiertas.
-- **Modo inmersión** (**Ajustes › Juego y sistema › Al jugar**, activado de forma predeterminada): mientras juegas, No interrumpir se activa con las reglas propias de Tandem, así que nada de Android se mete: ni notificaciones emergentes, ni sonidos, ni luces, ni vibraciones; solo las alarmas y el sonido del propio juego. Las notificaciones igual llegan a la barra para después. Al volver a Tandem, No interrumpir queda como estaba, y si lo activaste tú, nunca se toca.
+- **Pausar en suspensión** (**Ajustes › Al jugar › Rendimiento y suspensión**, activado de forma predeterminada, requiere Shizuku corriendo como root): un minuto después de que se apaga la pantalla, los juegos que quedaron abiertos se pausan, para que el audio de un emulador no mantenga despierta la consola. Siguen donde estaban cuando la despiertas.
+- **Modo inmersión** (**Ajustes › Al jugar**, activado de forma predeterminada): mientras juegas, No interrumpir se activa con las reglas propias de Tandem, así que nada de Android se mete: ni notificaciones emergentes, ni sonidos, ni luces, ni vibraciones; solo las alarmas y el sonido del propio juego. Las notificaciones igual llegan a la barra para después. Al volver a Tandem, No interrumpir queda como estaba, y si lo activaste tú, nunca se toca.
 
 <details>
 <summary>Permitir el Modo inmersión</summary>
@@ -185,8 +185,8 @@ Corre un juego exigente rápido y a todo ventilador, y todo lo demás fresco y s
 
 El centro de control de la Thor tiene un modo de rendimiento (Estándar, Rendimiento, Alto rendimiento), un modo del ventilador (Apagado, Silencioso, Inteligente, Deportivo o una velocidad personalizada) y una frecuencia de refresco para la pantalla de arriba (60 o 120 Hz). Tandem puede fijarlos mientras dura un juego y dejarlos como estaban cuando vuelves:
 
-- **Para todos los juegos:** **Ajustes › Juego y sistema › Rendimiento y suspensión**, las filas **Modo de rendimiento**, **Modo del ventilador** y **Frecuencia de refresco**. Cada una empieza en **Conservar**, que la deja como la pusiste en el centro de control.
-- **Para un juego:** <kbd>Y</kbd> sobre el juego › **Editar juego** › **Juego**, las mismas tres filas; <kbd>A</kbd> sobre una lista sus opciones. **Predeterminado** sigue los ajustes de arriba, **Conservar** la deja en paz diga lo que diga el predeterminado, y un valor es el propio de este juego.
+- **Para todos los juegos:** **Ajustes › Al jugar › Rendimiento y suspensión**, las filas **Modo de rendimiento**, **Modo del ventilador** y **Frecuencia de refresco**. Cada una empieza en **No cambiar**, que la deja como la pusiste en el centro de control.
+- **Para un juego:** <kbd>Y</kbd> sobre el juego › **Editar juego** › **Juego**, las mismas tres filas; <kbd>A</kbd> sobre una lista sus opciones. **Predeterminado** sigue los ajustes de arriba, **No cambiar** la deja en paz diga lo que diga el predeterminado, y un valor es el propio de este juego.
 
 Un juego de Switch exigente puede tener Alto rendimiento, Deportivo y 120 Hz mientras los de Game Boy se quedan en el tranquilo modo Estándar y a 60 Hz. El perfil del juego aparece como una línea en la pantalla de abajo mientras juegas (“Alto rendimiento · Deportivo · 120 Hz”).
 
@@ -212,7 +212,7 @@ Los números que muestra el panel de AYN vienen del emulador, que puede contar f
 
 1. Instala [Shizuku](https://shizuku.rikka.app/) e inícialo con **depuración inalámbrica** (necesita Wi-Fi para iniciar, no para seguir corriendo).
 2. Permite a Tandem, en su pantalla de configuración o después en la lista de apps autorizadas de Shizuku.
-3. **Ajustes › Juego y sistema › Al jugar › Continuar juegos abiertos** muestra **Listo** cuando funciona.
+3. **Ajustes › Al jugar › Al jugar › Continuar juegos abiertos** muestra **Listo** cuando funciona.
 
 > [!IMPORTANT]
 > Shizuku se detiene cuando la Thor se reinicia; vuelve a iniciarlo después de reiniciar. Hasta entonces, los juegos simplemente empiezan de cero.
@@ -238,6 +238,6 @@ Tandem sigue lo que Android reporte como A y B; si los sientes invertidos, revis
 
 ## Consejos
 
-- **Guarda los datos de Tandem junto a tus juegos.** **Ajustes › Juego y sistema › Tus datos › Respaldar** guarda favoritos, tiempo de juego, el look, el diseño del inicio y las elecciones de emulador en `ROMs/tandem/backup/`; **Restaurar** los devuelve en un dispositivo nuevo.
+- **Guarda los datos de Tandem junto a tus juegos.** **Ajustes › Tandem › Tus datos › Respaldar** guarda favoritos, tiempo de juego, el look, el diseño del inicio y las elecciones de emulador en `ROMs/tandem/backup/`; **Restaurar** los devuelve en un dispositivo nuevo.
 - **Oculta lo que no juegas:** <kbd>Y</kbd> sobre un juego › **Editar juego** › **Organizar** › **Ocultar este juego**.
 - **¿Ya escrapeaste con ES-DE?** Deja `ROMs/downloaded_media` donde está; Tandem usa el mismo arte.

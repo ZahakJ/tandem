@@ -763,7 +763,7 @@ fun PlazaBottomView() {
         CompositionLocalProvider(LocalInDock provides true) {
             AnimatedContent(
                 if (PlazaBottom.showMe) "me" else v?.key ?: "none", label = "plaza-bottom",
-                transitionSpec = { (fadeIn(Motion.fade(220)) + scaleIn(tween(260), initialScale = 0.96f)) togetherWith fadeOut(Motion.fade(160)) },
+                transitionSpec = { Motion.turn() },
             ) { which ->
                 Box(Modifier.fillMaxSize().padding(18.dp), contentAlignment = Alignment.Center) {
                     when (which) {
@@ -945,7 +945,7 @@ private fun FactRow(facts: List<Fact>, compact: Boolean) {
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(f.color))
             Spacer(Modifier.width(6.dp))
-            Text(f.text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ShrinkText(f.text, MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Muted, maxLines = 1, minScale = 0.7f)
         }
     }
 }

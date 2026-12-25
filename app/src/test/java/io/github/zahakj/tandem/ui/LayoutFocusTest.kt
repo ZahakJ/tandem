@@ -13,7 +13,18 @@ class LayoutFocusTest {
 
     @Test fun aGameWithoutATileLandsOnItsSystem() {
         assertEquals("s:switch", LayoutFocus.target("grid", zelda).home)
-        for (l in listOf("carousel", "list", "console")) assertEquals(l, "s:switch", LayoutFocus.target(l, zelda).home)
+        for (l in listOf("list", "console")) assertEquals(l, "s:switch", LayoutFocus.target(l, zelda).home)
+    }
+
+    /** The Carousel's boxes are games on reels: a key of a system or a collection would be no box's. */
+    @Test fun carouselLandsOnAGameOfTheRightReel() {
+        val t = LayoutFocus.target("carousel", zelda)
+        assertEquals("g:zelda", t.home)
+        assertEquals("s:switch", t.group)
+        val fav = LayoutFocus.target("carousel", LayoutSpot(collection = "fav"))
+        assertEquals("col:fav", fav.group)
+        assertEquals("No box is named after a collection: the reel's first box takes the highlight", null, fav.home)
+        assertEquals(null, LayoutFocus.target("carousel", LayoutSpot(system = "switch")).home)
     }
 
     @Test fun shelvesFindTheGameInContinue() {
@@ -52,7 +63,7 @@ class LayoutFocusTest {
 
     @Test fun aCollectionIsACollectionEverywhere() {
         val fav = LayoutSpot(collection = "fav")
-        for (l in listOf("grid", "shelves", "carousel", "list", "console")) assertEquals(l, "col:fav", LayoutFocus.target(l, fav).home)
+        for (l in listOf("grid", "shelves", "list", "console")) assertEquals(l, "col:fav", LayoutFocus.target(l, fav).home)
         assertEquals("col:fav", LayoutFocus.target("orbit", fav).group)
         assertEquals("col:fav", LayoutFocus.target("spotlight", fav).group)
     }

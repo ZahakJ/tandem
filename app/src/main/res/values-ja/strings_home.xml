@@ -29,14 +29,13 @@
     <string name="home_hero_running">● 起動中</string>
     <string name="home_clock_all_apps">すべてのアプリ</string>
     <string name="home_clock_date">M月d日（EEE）</string>
-    <string name="home_clock_battery">バッテリー%1$d%%</string>
 
     <string name="home_resume_continue">つづきから</string>
     <string name="home_resume_session">今回%1$sプレイ</string>
     <string name="home_resume_hint_resume">再開</string>
     <string name="home_resume_hint_switch">切り替え</string>
     <string name="home_resume_close_again">もう一度Yで「%1$s」を終了</string>
-    <string name="home_recent_off">「最近遊んだゲームのバー」はオフです。設定 › ホームとレイアウト</string>
+    <string name="home_recent_off">「最近遊んだゲームのバー」はオフです。じぶん好みに › つづきから</string>
     <string name="home_recent_title">最近遊んだゲーム</string>
     <string name="home_recent_hint_hide">隠す</string>
     <string name="home_recent_running">● 起動中</string>
@@ -97,7 +96,7 @@
     <string name="home_entry_resume">再開 · %1$s</string>
     <string name="home_empty_hidden">ゲームはすべて非表示です</string>
     <string name="home_empty_none">ゲームはまだありません</string>
-    <string name="home_empty_hidden_detail">設定 › プレイとシステム › プライバシーと非表示 › 非表示のゲームを表示</string>
+    <string name="home_empty_hidden_detail">設定 › Tandem › プライバシーと非表示 › 非表示のゲームを表示</string>
     <string name="home_empty_none_detail">Aでゲームが入っているフォルダを選んでください</string>
     <string name="home_empty_hidden_kind">非表示</string>
     <string name="home_empty_none_kind">ゲームのフォルダを選ぶ</string>
@@ -347,17 +346,17 @@
     <string name="home_explainer_not_now">あとで</string>
 
     <string name="home_play_title">ホームとプレイ</string>
-    <string name="home_play_use_home">Tandemをホーム画面にする</string>
-    <string name="home_play_use_home_help">ゲーム機のように、HomeボタンでTandemに戻れるようにします。いつものランチャーにはいつでも戻せます。</string>
+    <string name="home_play_use_home">ホームアプリ</string>
+    <string name="home_play_use_home_help">HOMEボタンでTandemを開きます。</string>
     <string name="home_play_needs_shizuku">Shizukuが必要</string>
     <string name="home_play_needs_shizuku_toast">Shizukuを起動して、Tandemを許可する必要があります</string>
     <string name="home_play_close_previous">前のゲームを終了</string>
-    <string name="home_play_close_previous_help">別のゲームを始めるとき、バックグラウンドで起動中のゲームを先に終了して、メモリやバッテリーを使わないようにします。Shizukuが必要です。</string>
-    <string name="home_play_ask_closing">終了する前に確認</string>
-    <string name="home_play_ask_closing_help">ゲームを始めると起動中のゲームが終了してしまうとき、先に確認します：そのゲームを再開するか、終了して新しいゲームを始めるか。Shizukuが必要です。</string>
+    <string name="home_play_close_previous_help">別のゲームを始めると、起動中のゲームを終了します。</string>
+    <string name="home_play_ask_closing">終了前に確認</string>
+    <string name="home_play_ask_closing_help">起動中のゲームを終了する前に確認します。</string>
     <string name="home_play_immersion">没入モード</string>
     <string name="home_play_immersion_needs">サイレントモードへのアクセスが必要</string>
-    <string name="home_play_immersion_help">ゲーム中はサイレントモードをオンにします：通知のポップアップ、音、バイブはなし、アラームだけ。Tandemに戻ると元どおりになります。「サイレントモードへのアクセス」でTandemを許可する必要があります。Shizukuがあれば、Tandemが自分で許可します。</string>
+    <string name="home_play_immersion_help">プレイ中は通知を鳴らしません。</string>
     <string name="home_play_immersion_allow">許可</string>
     <string name="home_play_immersion_on">没入モードはオンです</string>
     <string name="home_play_immersion_come_back">Tandemを許可して、戻ってきてください</string>
@@ -367,28 +366,28 @@
     </plurals>
     <string name="home_play_dock_help">ドックに置くアプリと、その順番を選びます。</string>
     <string name="home_play_screensaver">スクリーンセーバー</string>
-    <string name="home_play_screensaver_help">しばらくボタンを押さないでいると、ピップがお昼寝している夜空を、ゲームのパッケージがゆっくり流れていきます。画面の焼きつきも防げます。どのボタンでも起きます。</string>
+    <string name="home_play_screensaver_help">スクリーンセーバーが始まるまでの時間を選びます。</string>
     <plurals name="home_play_screensaver_after">
         <item quantity="other">%1$d分後</item>
     </plurals>
-    <string name="home_play_freeze">スリープ中はゲームを一時停止</string>
+    <string name="home_play_freeze">スリープ中は一時停止</string>
     <string name="home_play_needs_root">root版Shizukuが必要</string>
-    <string name="home_play_freeze_help">画面が消えて1分たつと、開いたままのゲームを一時停止します。エミュレーターの音声のせいで電池が減り続けることなく、本体がちゃんと眠れます。起こせば、そのままの場所からつづきが始まります。rootで動くShizukuが必要です。</string>
+    <string name="home_play_freeze_help">画面オフの間、開いているゲームを一時停止します。</string>
     <string name="home_play_needs_root_toast">rootで動くShizukuが必要です</string>
     <string name="home_play_private">プライベートモード</string>
-    <string name="home_play_private_help">非表示のゲーム・フォルダ・機種は、%1$sとPINで出すまで隠れたままで、Tandemはオフラインのままになります。オフにするときはPINを聞かれます。オフの間は、%1$sですぐにオンになります。</string>
-    <string name="home_play_offline">非表示のゲームはオフラインで</string>
+    <string name="home_play_private_help">非表示のゲームをロックし、Tandemをオフラインにします。</string>
+    <string name="home_play_offline">非表示ゲームはオフライン</string>
     <string name="home_play_offline_closes">終了するまで</string>
     <string name="home_play_offline_plays">プレイ中だけ</string>
-    <string name="home_play_offline_help">プライベートモードでは、非表示のゲームを遊んでいる間は機内モードをオンにして、ゲームがネットにつながらないようにします。「プレイ中だけ」：Tandemに戻るとオンラインに戻ります。「終了するまで」：ゲームがバックグラウンドで開いている間（そこで同期するかもしれません）も、アプリが終了するか非表示のゲームをしまうまでオフラインのままです。自分でオンにした機内モードはそのままです。Shizukuが必要です。</string>
-    <string name="home_play_offline_help_off">プライベートモードでは、非表示のゲームを遊んでいる間は機内モードをオンにして、ゲームがネットにつながらないようにします。「プレイ中だけ」：Tandemに戻るとオンラインに戻ります。「終了するまで」：ゲームがバックグラウンドで開いている間（そこで同期するかもしれません）も、アプリが終了するか非表示のゲームをしまうまでオフラインのままです。自分でオンにした機内モードはそのままです。Shizukuが必要です。プライベートモードでのみ使えます。</string>
+    <string name="home_play_offline_help">非表示のゲームのプレイ中、または終了するまで機内モードにします。</string>
+    <string name="home_play_offline_help_off">使うには、プライベートモードをオンにしてください。</string>
     <string name="home_play_pin">プライベートモードのPIN</string>
     <string name="home_play_pin_set">設定済み</string>
     <string name="home_play_pin_not_set">未設定</string>
-    <string name="home_play_pin_help">非表示のゲームを出したり、プライベートモードをオフにしたりする4〜6桁のPINを変えます。忘れたら、PIN入力画面でYを押すと24時間の待ち時間が始まり、そのあと新しいPINを決められます。</string>
+    <string name="home_play_pin_help">非表示のゲームのロックを解除するPINを変更します。</string>
     <string name="home_play_pin_change">変更</string>
     <string name="home_play_export">プレイ記録を書き出す</string>
-    <string name="home_play_export_help">プレイ履歴を表計算ファイル（CSV）にしてROMs/tandemに書き出します。</string>
+    <string name="home_play_export_help">プレイ記録を表計算ファイルに保存します。</string>
 
     <string name="home_collection_playing">プレイ中</string>
     <string name="home_collection_backlog">積みゲー</string>
@@ -422,7 +421,7 @@
     <string name="home_orbit_note_pin">アプリをドックにピン留めすると、ここに出てきます</string>
     <string name="home_orbit_settings">オービット</string>
     <string name="home_orbit_holds">オービットに乗せるもの</string>
-    <string name="home_orbit_holds_help">オービットをめぐるもの：機種、コレクション、Tandemのアプリ、またはその一部。L1とR1でグループを移動します。</string>
+    <string name="home_orbit_holds_help">オービットをめぐるものを選びます。</string>
     <string name="home_orbit_holds_all">機種・コレクション・アプリ</string>
     <string name="home_orbit_holds_games">機種とコレクション</string>
     <string name="home_orbit_holds_systems">機種のみ</string>
@@ -442,7 +441,7 @@
     </plurals>
     <string name="home_stage_settings">ステージ</string>
     <string name="home_stage_holds">ステージのページ</string>
-    <string name="home_stage_holds_help">L1とR1でめくるページ：機種、コレクション、Tandemのアプリ、またはその一部。「つづきから」がいつも最初です。</string>
+    <string name="home_stage_holds_help">表示するページを選びます。</string>
     <string name="home_stage_covers">パッケージの大きさ</string>
     <string name="home_stage_covers_help">下に並ぶパッケージの大きさ。Startからレイアウトを試している間はL2 / R2でも変えられます。</string>
     <string name="home_stage_covers_s">小</string>

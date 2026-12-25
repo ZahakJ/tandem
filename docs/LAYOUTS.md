@@ -39,7 +39,7 @@ Each layout opens folders its own way, kept per layout in `Look.gameViews` (`Loo
 | Icon grid, Orbit, Spotlight, Stage | Grid | A plain, fast grid of covers |
 | Prism | Grid | **Browse library** opens the folder from the end of the game list |
 
-The player overrides it per layout: **Settings › Home & layout › How games show › Folders open as**, Start ›
+The player overrides it per layout: **Settings › Make it yours › How games show › Folders open as**, Start ›
 **Folders open as** inside a folder, or the top bar's view chip. Each view keeps its own knobs: Grid its size, card
 shape and titles; Shelf its bookcase look; Case and Carousel the card shape; List none (it is dense on purpose).
 Shared looks carry the view of their layout.
@@ -71,7 +71,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   its own buttons, A Resume and Y Close game; Y asks in that hint (Again to close, four seconds) and the card says
   Close it?. A long press on the card opens its options. The shared pieces (LiveDot, LiveBadge, CloseHint in
   ui/LiveGame.kt) are the same on the Resume page, Now playing, the switcher and the bottom screen.
-- **Opens on:** Recent, or All games, or the tab it was left on this run (Home & layout › How games show › Systems
+- **Opens on:** Recent, or All games, or the tab it was left on this run (Make it yours › How games show › Systems
   open on, `Look.worldStart`).
 - **States:** a system never played opens on All games (empty tabs are dropped); no art leaves the system's ground;
   long names ellipsize in the header, whole on the bottom screen; RTL mirrors tabs and rows.

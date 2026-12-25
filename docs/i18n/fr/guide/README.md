@@ -8,53 +8,54 @@ Toutes les pages du guide, dans l’ordre de lecture. Si tu débutes, commence p
 
 | Page | Ce qu’on y trouve |
 | --- | --- |
-| [Bien démarrer](getting-started.md) | Installation, organisation de tes jeux, premier lancement et accueil de bienvenue, visuels sans compte, mises à jour |
-| [Tous les paramètres](settings.md) | Chaque ligne des Paramètres, page par page, avec sa valeur par défaut et ce qu’elle fait ; les réglages rapides |
-| [FAQ et dépannage](faq.md) | Questions fréquentes, configurer les visuels plus tard, et quoi vérifier quand quelque chose ne marche pas |
-| [Le Guide](handbook.md) | Ce guide dans Tandem : lire à la manette, la recherche, l’écran du bas, « En savoir plus » depuis les Paramètres |
+| [Bien démarrer](getting-started.md) | Installe Tandem et ajoute tes jeux |
+| [Tous les paramètres](settings.md) | Ce que fait chaque paramètre |
+| [FAQ et dépannage](faq.md) | Questions fréquentes et solutions |
+| [Le Guide](handbook.md) | Comment lire ce guide dans Tandem |
 
 ## Jouer
 
 | Page | Ce qu’on y trouve |
 | --- | --- |
-| [Les commandes, bouton par bouton](controls.md) | Chaque bouton sur chaque écran, le panneau Start, la barre du haut, les menus Y, la réassignation, les manettes, le tactile |
-| [Reprendre et Shizuku](resume.md) | Ramener un jeu lancé, fermer les jeux, et tout ce à quoi sert Shizuku |
-| [Jeux Switch : Eden Duo et Peanuts Native](switch.md) | Eden Duo, Peanuts Native (⚡ Native, Créer la version native), Asterwake, et une seule sauvegarde entre Eden Duo et Peanuts |
-| [Streamer depuis un PC à la maison](streaming.md) | Sunshine sur le PC, Moonlight sur la console, une vignette par jeu streamé |
-| [Bump et la Place](plaza.md) | Crée ton personnage (Moi), croise d’autres Tandem en Bluetooth, la Place, confidentialité et batterie |
+| [Les commandes, bouton par bouton](controls.md) | Chaque bouton sur chaque écran |
+| [Reprendre et Shizuku](resume.md) | Reviens à un jeu lancé, ou ferme-le |
+| [Jeux Switch : Eden Duo et Peanuts Native](switch.md) | Eden Duo, Peanuts Native et Asterwake |
+| [Streamer depuis un PC à la maison](streaming.md) | Joue à tes jeux PC avec Moonlight |
+| [Tes jeux sur ton PC : la Boutique](pc-games.md) | Récupère tes jeux depuis ton PC |
+| [Bump et la Place](plaza.md) | Crée ton personnage et fais des rencontres |
 
 ## À ton goût
 
 | Page | Ce qu’on y trouve |
 | --- | --- |
-| [Thèmes](themes.md) | Thèmes, dispositions de l’accueil (Orbite, Vedette…), la grille d’icônes, le relooking des dossiers, packs de thèmes, fonds d’écran, sons et musique |
-| [Widgets](widgets.md) | Les widgets de Tandem et les widgets Android, sur l’accueil, l’écran du bas et la grille |
-| [Applis Android](apps.md) | Le menu des applis, le tiroir, l’écran où s’ouvrent les applis, les déplacer |
-| [Notes](notes.md) | Des notes par jeu : texte, listes à cocher, glossaires, croquis, captures d’écran |
+| [Thèmes](themes.md) | Thèmes, dispositions, fonds et sons |
+| [Widgets](widgets.md) | Des widgets pour chaque écran |
+| [Applis Android](apps.md) | Ouvre tes applis sur l’écran de ton choix |
+| [Notes](notes.md) | Prends des notes pour chaque jeu |
 
 ## Bibliothèque
 
 | Page | Ce qu’on y trouve |
 | --- | --- |
-| [Ta bibliothèque](library.md) | Ton propre dossier de jeux, comment les jeux sont trouvés, fichiers de visuels, notices, jeux PC et Steam, collections, dossiers, statuts, trophées, stats, sauvegardes |
-| [Visuels et scraping](scraping.md) | Des visuels sans compte, les clés gratuites, configurer les sources, les options de scraping, quand un scraping ne trouve rien |
-| [Systèmes et émulateurs](platforms.md) | Les systèmes que connaît Tandem, l’écran Systèmes et émulateurs, et `platforms.json` |
-| [Importer depuis Cocoon et ES-DE](importing.md) | Récupérer titres, visuels, favoris et temps de jeu |
-| [Confidentialité et scraping](privacy.md) | Ce qui est stocké, ce qui part en ligne et vers qui, jeux masqués, mode privé, autorisations |
+| [Ta bibliothèque](library.md) | Jeux, collections, stats et sauvegardes |
+| [Visuels et scraping](scraping.md) | Trouve les visuels et infos de tes jeux |
+| [Systèmes et émulateurs](platforms.md) | Chaque système et ses émulateurs |
+| [Importer depuis Cocoon et ES-DE](importing.md) | Récupère titres, visuels et temps de jeu |
+| [Confidentialité et scraping](privacy.md) | Ce qui est stocké et ce qui part en ligne |
 
 ## Appareil
 
 | Page | Ce qu’on y trouve |
 | --- | --- |
-| [Installer Tandem sur l’AYN Thor](ayn-thor.md) | Émulateurs, l’écran du bas pendant le jeu, le Deck, profils de performances, Shizuku |
-| [Système : mémoire et stockage](system.md) | Ce qui tourne et ce qui remplit le stockage ; fermer des applis, faire le ménage, supprimer des fichiers |
-| [Moniteur Tandem](monitor.md) | La vraie fréquence d’images, les saccades, ce qui freine un jeu, le bouton central ou celui de ton choix |
+| [Installer Tandem sur l’AYN Thor](ayn-thor.md) | Configure les deux écrans et Shizuku |
+| [Système : mémoire et stockage](system.md) | Vois ce qui tourne et libère de la place |
+| [Moniteur Tandem](monitor.md) | Images par seconde, chaleur et énergie |
 
 ## Références
 
 | Page | Ce qu’on y trouve |
 | --- | --- |
-| [Compiler depuis les sources](building.md) | Compiler l’appli toi-même |
+| [Compiler depuis les sources](building.md) | Compile l’appli toi-même |
 | [Référence des paramètres](../../../SETTINGS.md) | Où chaque paramètre est stocké, pour les développeurs (en anglais) |
 | [Référence du scraping](../../../SCRAPING.md) | Sources, correspondances et fichiers en détail (en anglais) |
 | [Référence des thèmes](../../../THEMES.md) | Le format des packs de thèmes (en anglais) |

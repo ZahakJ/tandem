@@ -227,9 +227,9 @@ object MemoryPage {
         if (list.isEmpty()) { Toasts.show(Tx.s(R.string.system_mem_bulk_none)); return }
         val bytes = list.sumOf { it.app.rss }
         Confirm.ask(
-            Tx.p(R.plurals.system_mem_bulk_ask, list.size, list.size),
-            Tx.s(R.string.system_mem_bulk_detail, size(bytes)),
-            Tx.s(R.string.system_mem_bulk_yes),
+            { Tx.p(R.plurals.system_mem_bulk_ask, list.size, list.size) },
+            { Tx.s(R.string.system_mem_bulk_detail, size(bytes)) },
+            { Tx.s(R.string.system_mem_bulk_yes) },
         ) {
             var n = 0
             val before = info?.available ?: 0
@@ -360,7 +360,7 @@ private fun MemoryOverview(modifier: Modifier) {
                     ShrinkToFit(alignment = Alignment.CenterStart) {
                         Text(m?.let { size(it.available) } ?: "–", style = MaterialTheme.typography.headlineMedium, maxLines = 1)
                     }
-                    Text(m?.let { Tx.s(R.string.system_mem_of_total, size(it.total)) } ?: Tx.s(R.string.system_mem_reading), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(m?.let { Tx.s(R.string.system_mem_of_total, size(it.total)) } ?: "", style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -393,6 +393,8 @@ private fun MemoryShortcuts() {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         when {
             !MemoryPage.privileged -> ButtonHint("X", Tx.s(R.string.system_mem_shizuku_button), Palette.Sky, onClick = { askShizuku() })
+            // Nothing is said before it is known.
+            MemoryPage.rows == null -> Text("", style = MaterialTheme.typography.labelMedium)
             bulk.isEmpty() -> Text(Tx.s(R.string.system_mem_bulk_button_none), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             else -> ButtonHint("X", Tx.p(R.plurals.system_mem_bulk_button, bulk.size, bulk.size), Palette.Peach, onClick = { MemoryPage.closeBackground(ctx) })
         }
@@ -442,7 +444,7 @@ private fun MemoryList() {
     val rows = MemoryPage.rows
     val route = MemoryPage.ROUTE
     if (rows == null) {
-        PipNote(Tx.s(R.string.system_mem_looking), Tx.s(R.string.system_mem_looking_detail), mood = 1, modifier = Modifier.fillMaxSize())
+        SlowNote(Tx.s(R.string.system_mem_looking), Tx.s(R.string.system_mem_looking_detail), mood = 1, modifier = Modifier.fillMaxSize())
         return
     }
     val keys = rows.map { it.key }
@@ -549,7 +551,7 @@ internal fun MemoryBottom() {
 private fun MemoryBreakdown() {
     val m = MemoryPage.info
     if (m == null) {
-        PipNote(Tx.s(R.string.system_mem_reading), Tx.s(R.string.system_mem_looking_detail), mood = 1, modifier = Modifier.fillMaxSize())
+        SlowNote(Tx.s(R.string.system_mem_reading), Tx.s(R.string.system_mem_looking_detail), mood = 1, modifier = Modifier.fillMaxSize())
         return
     }
     val apps = MemoryPage.rows.orEmpty().filter { it.app.isApp }.sumOf { it.app.rss }.coerceAtMost(m.used)

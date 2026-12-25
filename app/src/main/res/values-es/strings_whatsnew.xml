@@ -12,11 +12,11 @@
         <item quantity="one">%1$d diapositiva</item>
         <item quantity="other">%1$d diapositivas</item>
     </plurals>
-    <string name="whatsnew_row_help">Un recorrido rápido por lo que trajo esta versión, diapositiva por diapositiva. Aparece solo una vez tras una actualización; A lo vuelve a mostrar.</string>
+    <string name="whatsnew_row_help">Mira lo que se agregó en esta versión.</string>
     <string name="whatsnew_row_action">Mostrar</string>
     <string name="whatsnew_switch">Mostrar novedades</string>
-    <string name="whatsnew_switch_help">Tras actualizar a una versión nueva, el recorrido por lo que trajo se abre solo una vez. Desactivado, nunca se abre; la fila de arriba igual lo muestra.</string>
-    <string name="whatsnew_sub_help">Esta versión y las nuevas: busca, actualiza y mira qué trajo cada una.</string>
+    <string name="whatsnew_switch_help">Muestra lo nuevo después de cada actualización.</string>
+    <string name="whatsnew_sub_help">Actualiza Tandem y mira las novedades.</string>
     <string name="whatsnew_preview_eyebrow">Llegó un Tandem nuevo</string>
     <string name="whatsnew_preview_size">Descarga de %1$s</string>
     <string name="whatsnew_preview_date">Salió el %1$s</string>
@@ -160,4 +160,32 @@
     <string name="whatsnew_0140_ps4_title">Hola, PS4</string>
     <string name="whatsnew_0140_ps4_body">Un sistema nuevo, PlayStation 4, con Bachata S4: un pequeño archivo de acceso directo por juego, con sus detalles de ScreenScraper.</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
+
+    <!-- 0.15 -->
+    <string name="whatsnew_0150_tagline">Tus juegos, a tu manera</string>
+    <string name="whatsnew_0150_shop_title">Te presentamos la Tienda</string>
+    <string name="whatsnew_0150_shop_body">Explora los juegos de tu propia PC y obtén el que quieras con solo pulsar un botón. Juega en cuanto esté listo.</string>
+    <string name="whatsnew_0150_shop_short">Tienda</string>
+    <!-- The saves slide: a set of its own -->
+    <string name="whatsnew_0150_studio_title">Hazlo tuyo</string>
+    <string name="whatsnew_0150_studio_body">Cambia tu inicio y mira el resultado al momento. Nada se queda hasta que lo guardes.</string>
+    <string name="whatsnew_0150_studio_short">Hazlo tuyo</string>
+    <string name="whatsnew_0150_wall_title">Tus propios fondos</string>
+    <string name="whatsnew_0150_wall_body">Usa una imagen, un GIF o un video. Cada pantalla puede tener el suyo.</string>
+    <string name="whatsnew_0150_wall_short">Fondos</string>
+    <!-- In the picture: the kinds of wallpaper. Keep short. -->
+    <string name="whatsnew_0150_wall_picture">Imagen</string>
+    <string name="whatsnew_0150_wall_video">Video</string>
+    <string name="whatsnew_0150_status_title">Tus estados y estrellas</string>
+    <string name="whatsnew_0150_status_body">Dales estrellas a tus juegos y crea tus propios estados. Solo pulsa Y sobre un juego.</string>
+    <string name="whatsnew_0150_status_short">Estados</string>
+    <!-- In the picture: two statuses a player made. Keep short. -->
+    <string name="whatsnew_0150_status_dropped">Abandonado</string>
+    <string name="whatsnew_0150_status_best">Juego del año</string>
+    <string name="whatsnew_0150_case_title">Cartuchos como los de verdad</string>
+    <string name="whatsnew_0150_case_body">En la vista Estuche, los juegos ahora se parecen a los cartuchos y discos reales.</string>
+    <string name="whatsnew_0150_case_short">Cartuchos</string>
+    <string name="whatsnew_0150_colour_title">Colores y teclado</string>
+    <string name="whatsnew_0150_colour_body">Elige cualquier color en la rueda o escribe su código. Las letras del teclado ahora están donde siempre.</string>
+    <string name="whatsnew_0150_colour_short">Colores y teclado</string>
 </resources>

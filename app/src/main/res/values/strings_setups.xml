@@ -2,10 +2,9 @@
 <!-- Look & feel › Setups: whole homes saved under a name, and the welcome's four starting points. -->
 <resources>
     <string name="setups_title">Setups</string>
-    <string name="setups_note">Whole homes, one press each</string>
     <string name="setups_save">Save this setup</string>
     <string name="setups_save_detail">Layout, look, dock, widgets</string>
-    <string name="setups_save_help">Keeps your home just as it is now under a name: the layout, the theme and every look setting, wallpapers, icons, the dock and the widgets. Come back to it with one press. Buttons, screens and sounds stay as they are.</string>
+    <string name="setups_save_help">Saves your home as it is now under a name.</string>
     <string name="setups_name_ask">Name this setup</string>
     <string name="setups_default_name">My setup</string>
     <string name="setups_default_numbered">My setup %1$d</string>

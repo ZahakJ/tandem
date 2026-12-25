@@ -69,7 +69,7 @@ Windows 上用 `gradlew.bat assembleDebug`（PowerShell 里是 `.\gradlew assemb
 你构建的版本用你自己的密钥签名，官方正式版用项目的密钥签名。两者的应用 ID 相同，所以 Android 不会让其中一个直接覆盖另一个：想换用另一个，得先卸载。
 
 > [!WARNING]
-> 卸载会删除 Tandem 的数据，所以请先备份（**设置 › 游玩与系统 › 我的数据 › 备份**）。
+> 卸载会删除 Tandem 的数据，所以请先备份（**设置 › Tandem › 我的数据 › 备份**）。
 
 ## 安装到设备上
 
@@ -85,7 +85,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -s Tandem
 ```
 
-在设备上，**设置 › 游玩与系统 › 更新 › 发送错误报告** 会保存同样的日志（已脱敏），不需要 adb。
+在设备上，**设置 › Tandem › 发送错误报告** 会保存同样的日志（已脱敏），不需要 adb。
 
 ## 测试
 

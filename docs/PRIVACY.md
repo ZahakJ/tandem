@@ -11,8 +11,13 @@ Only when you ask it to look something up online:
   "Find art" on a game's edit screen).
 - **Choose from results** on a game's edit screen, which asks every configured source for pictures of that one game.
 - **Test** on a source's setup card, which looks up one well-known game ("Super Mario Odyssey"), never yours.
-- **Fetch system art** (Settings › Look & feel › System icons, the Scrape library screen, or "From the web" in a
-  system's artwork studio), which fetches photos, logos and backdrops of the systems themselves (`SystemArtFetch.kt`).
+- **Fetch system art** (the Scrape library screen, or "From the web" in a system's artwork studio), which fetches photos,
+  logos and backdrops of the systems themselves (`SystemArtFetch.kt`). Choosing Console photos, Logos or Fanart backdrops
+  in Settings › Make it yours › Layout & icons › Icon art does the same when a system has no art yet: it starts when the
+  choice is kept with A, before the look is saved.
+- **Your own PC**, if you connect one (Settings › Library & art › PC games; `remote/`): the address you typed and no
+  other, when Tandem opens (at most every 15 minutes), when you ask, and to get a game. Plain http only to private
+  addresses, after a warning. See the guide's [Your games on your PC](guide/pc-games.md).
 - **Downloading the LaunchBox database**, only after you agree to it (the LaunchBox card, the welcome, or the
   question when you start a scrape that needs it). A scrape you start refreshes a month-old copy, only on Wi-Fi.
 
@@ -23,7 +28,7 @@ saved like scraped art (`data/SteamArt.kt`). It sends only the app id, needs no 
 hidden game and is blocked in private mode. Apart from the update check below, this is the one lookup Tandem makes
 without being asked; a failed one is tried again after the next scan.
 
-**Update check.** Once a day while Tandem is open (and when you press A on **Updates** in Settings › Play & system › Updates), Tandem asks GitHub's API for its latest release (`api.github.com/repos/ZahakJ/tandem/releases/latest`). The
+**Update check.** Once a day while Tandem is open (and when you press A on **Updates** in Settings › Tandem › Updates), Tandem asks GitHub's API for its latest release (`api.github.com/repos/ZahakJ/tandem/releases/latest`). The
 request carries nothing but Tandem's user agent; GitHub sees your IP address, as with any download. Only when you
 press **Update** does it download that release's APK and `SHA256SUMS` from github.com (`Updates.kt`). Opening the
 update popup (which only you do) also downloads the release's screenshots, the `whatsnew-*.webp|png` files attached to
@@ -31,7 +36,7 @@ it, from github.com to Tandem's cache, for the preview; they are deleted once th
 with **Check automatically** (next to Updates); it is blocked in private mode, and builds made with
 `-PselfUpdate=false` (for F-Droid) have no update check at all.
 
-**Get a look** (Settings › Look & feel) reads the community gallery when you open it: `index.json` from
+**Get a look** (Settings › Make it yours › Share) reads the community gallery when you open it: `index.json` from
 `raw.githubusercontent.com/ZahakJ/tandem-gallery/main/` (asked again only when it changed, by its ETag), the preview
 pictures of the looks it shows, and a look's `.tandem` file when you pick one (its SHA-256 and size are checked against
 the index before anything is installed). **From a link**, and a `tandem://look?url=…` link Tandem is opened with, download

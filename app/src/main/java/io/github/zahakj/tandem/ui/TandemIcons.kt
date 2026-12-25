@@ -31,7 +31,7 @@ import kotlin.math.sin
 
 enum class TIcon {
     // Built-in apps
-    Gallery, Journal, Notes, Themes, Stats, Trophy, UpNext, Files, Controller, Gear, Plaza, System, Handbook,
+    Gallery, Journal, Notes, Themes, Stats, Trophy, UpNext, Files, Controller, Gear, Plaza, System, Handbook, Shop,
     // Collections
     Heart, Flame, NewBox, Rewind, Sprout, Genres, AllApps, Week,
     // Genres
@@ -198,6 +198,12 @@ fun DrawScope.drawTIcon(icon: TIcon, s: Float, ink: Color, cut: Color) {
         TIcon.UpNext -> {
             rect(2.5f, 4f, 11f, 3f, 1.5f); rect(2.5f, 10.5f, 8f, 3f, 1.5f); rect(2.5f, 17f, 11f, 3f, 1.5f)
             poly(14.5f, 8.5f, 21.5f, 12f, 14.5f, 15.5f)
+        }
+        TIcon.Shop -> {
+            // A bag with an arrow coming down into it: your own games, fetched.
+            drawArc(ink, 180f, 180f, false, p(8f, 2.6f), Size(8f * u, 9f * u), style = stroke)
+            poly(4.6f, 7.6f, 19.4f, 7.6f, 20.8f, 21.4f, 3.2f, 21.4f)
+            punch { line(12f, 10.8f, 12f, 17f, hole, 2f * u); line(9.2f, 14.6f, 12f, 17.6f, hole, 2f * u); line(14.8f, 14.6f, 12f, 17.6f, hole, 2f * u) }
         }
         TIcon.Files -> {
             poly(2.5f, 6f, 2.5f, 20f, 21.5f, 20f, 21.5f, 8f, 11.5f, 8f, 9.5f, 5f, 2.5f, 5f)

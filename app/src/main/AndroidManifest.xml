@@ -51,6 +51,10 @@
     <!-- Pass while playing: Tandem Pass keeps going behind a game, with a notification, only when you turn it on. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- Getting your games from your PC (remote/, docs/guide/pc-games.md) goes on behind a game or with Tandem away. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- The same with the screens off: held only while a game is really coming (remote/Awake.kt). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Tandem Monitor (monitor/MonitorService.kt): its window over the bottom screen, and its quiet notification while
          the middle button is Tandem's. Allowed through Shizuku, or by you in Android's settings. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -222,6 +226,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+        <!-- Runs only while a game is being fetched from the PC you connected (remote/DownloadService.kt). -->
+        <service
+            android:name=".remote.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Tandem Pass while a game plays (pass/PassService.kt): only with "Pass while playing" on, with its notification. -->
         <service

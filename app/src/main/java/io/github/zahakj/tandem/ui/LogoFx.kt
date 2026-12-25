@@ -22,7 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -54,7 +56,7 @@ import kotlin.math.sqrt
 
 /*
  * Game logos with a little life, after the 3DS HOME menu's banners. Landing on a game, its logo pops in: it springs up
- * from half size with a squash and stretch (wide first, then tall, then settling), rises a few dp, and a glossy shine
+ * from half size to its own, never past it (wide first, then tall), rises a few dp, and a glossy shine
  * sweeps across it. After that it sways in a gentle 3D tilt and bobs, and every few seconds the shine passes again.
  *
  * The shine is a soft white band drawn over the logo with BlendMode.SrcAtop in the logo's own offscreen layer, so it
@@ -118,9 +120,69 @@ private fun rememberLogoAspect(logo: File?): Float? {
     return aspect
 }
 
+/** How light each logo read so far is (0 dark to 1 white, over the pixels it has), by path and date. */
+private val logoLights = java.util.concurrent.ConcurrentHashMap<String, Float>()
+
+/** How light [logo]'s own pixels are, from a small decode; null when it cannot be read. */
+private fun logoLight(logo: File): Float? {
+    val id = logo.path + ":" + logo.lastModified()
+    logoLights[id]?.let { return it }
+    val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    android.graphics.BitmapFactory.decodeFile(logo.path, bounds)
+    val side = maxOf(bounds.outWidth, bounds.outHeight)
+    if (side <= 0) return null
+    val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = Integer.highestOneBit((side / 64).coerceAtLeast(1)) }
+    val bmp = runCatching { android.graphics.BitmapFactory.decodeFile(logo.path, opts) }.getOrNull() ?: return null
+    val px = IntArray(bmp.width * bmp.height)
+    bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+    bmp.recycle()
+    var sum = 0f
+    var weight = 0f
+    for (p in px) {
+        val a = (p ushr 24) / 255f
+        if (a < 0.1f) continue
+        sum += a * (0.2126f * ((p shr 16) and 0xFF) + 0.7152f * ((p shr 8) and 0xFF) + 0.0722f * (p and 0xFF)) / 255f
+        weight += a
+    }
+    val light = if (weight > 0f) sum / weight else 0f
+    logoLights[id] = light
+    return light
+}
+
+/**
+ * A soft dark pane behind [game]'s logo where the ground under it is a light theme's pale one and the logo itself is
+ * light (white lettering): the same help white words get over bright art. Nothing on a dark theme or under a dark or
+ * coloured logo. Its feathered edge is an analytic blur recorded once, as [artScrim]'s is.
+ */
+@Composable
+fun Modifier.lightLogoShade(game: Game): Modifier {
+    if (Themes.live.dark) return this
+    val logo = remember(game.key, io.github.zahakj.tandem.data.Store.meta) { Libraries.of(game)?.logo(game) } ?: return this
+    var light by remember(logo) { mutableStateOf(logoLights[logo.path + ":" + logo.lastModified()]) }
+    LaunchedEffect(logo) { if (light == null) light = withContext(Dispatchers.IO) { logoLight(logo) ?: 0f } }
+    val depth = androidx.compose.animation.core.animateFloatAsState(if ((light ?: 0f) > 0.62f) 0.5f else 0f, Motion.fade(220), label = "logo-shade")
+    return drawWithCache {
+        val feather = 22.dp.toPx()
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.BLACK
+            maskFilter = android.graphics.BlurMaskFilter(feather, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        val padX = 12.dp.toPx(); val padY = 6.dp.toPx()
+        val r = android.graphics.RectF(-padX, -padY, size.width + padX, size.height + padY)
+        val corner = minOf(28.dp.toPx(), r.height() / 2f)
+        onDrawBehind {
+            val a = depth.value
+            if (a > 0.004f && size.width > 1f) {
+                paint.alpha = (a * 255f).toInt()
+                drawContext.canvas.nativeCanvas.drawRoundRect(r, corner, corner, paint)
+            }
+        }
+    }
+}
+
 /** A logo's size by area rather than by width (tall and wide logos look equally weighty), within the box. */
 private fun logoSize(aspect: Float, maxWidth: Dp, maxHeight: Dp): DpSize {
-    val scale = (Hero.logoScale / 0.7f).coerceIn(0.65f, 1.35f)
+    val scale = (Hero.logoScale / 0.7f).coerceIn(0.42f, 1.44f)
     val area = maxWidth.value * maxHeight.value * 0.5f * scale * scale
     var w = sqrt(area * aspect).coerceAtMost(maxWidth.value)
     var h = w / aspect
@@ -136,8 +198,10 @@ private fun logoSize(aspect: Float, maxWidth: Dp, maxHeight: Dp): DpSize {
 @Composable
 fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = true, steady: SteadyClock? = null): Modifier {
     val entering = Flair.entering
-    val pop = remember(key) { Animatable(if (entering && !SwapFx.busy) 0f else 1f) }
-    val settle = remember(key) { Animatable(if (entering && !SwapFx.busy) 0f else 1f) }
+    val along = LocalAlongPage.current
+    val brought = remember(key) { SwapFx.busy || along && PageAlong.settled }
+    val pop = remember(key) { Animatable(if (entering && !brought) 0f else 1f) }
+    val settle = remember(key) { Animatable(if (entering && !brought) 0f else 1f) }
     // Where the shine band is: 0..1 across the logo during a pass, -1 between passes.
     val shine = remember(key) { mutableFloatStateOf(-1f) }
     val swaying = sway && Flair.floating
@@ -149,8 +213,8 @@ fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = tru
     LaunchedEffect(key) {
         if (pop.value < 1f) {
             delay(entranceDelayMs)
-            launch { pop.animateTo(1f, spring(dampingRatio = 0.42f, stiffness = 330f)) }
-            launch { settle.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 150f)) }
+            launch { pop.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 330f)) }
+            launch { settle.animateTo(1f, spring(dampingRatio = 0.8f, stiffness = 150f)) }
             delay(240)
             shinePass(shine, FastOutSlowInEasing, steady != null)
         }
@@ -176,11 +240,9 @@ fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = tru
         val p = pop.value
         val q = settle.value
         alpha = (p * 2.4f).coerceIn(0f, 1f)
-        // Squash and stretch: the fast spring runs ahead of the slow one, so the logo goes wide, then tall, then rests.
-        val base = 0.5f + 0.5f * p
-        val stretch = ((p - q) * 0.45f).coerceIn(-0.2f, 0.2f)
-        scaleX = base * (1f + stretch)
-        scaleY = base * (1f - stretch)
+        val (sx, sy) = logoPop(p, q)
+        scaleX = sx
+        scaleY = sy
         translationY = (1f - q) * rise
         cameraDistance = 18f * density
         if (moving && steady != null) {
@@ -213,6 +275,16 @@ fun Modifier.logoLife(key: Any, entranceDelayMs: Long = 140, sway: Boolean = tru
             )
         }
     }
+}
+
+/**
+ * The logo's width and height, of its own size, while it pops in: the fast spring [p] runs ahead of the slow one [q], so
+ * it goes wide first, then tall. Never past its own size, or it runs off the screen's edge it stands against.
+ */
+internal fun logoPop(p: Float, q: Float): Pair<Float, Float> {
+    val base = 0.5f + 0.5f * p
+    val stretch = ((p - q) * 0.3f).coerceIn(-0.12f, 0.12f)
+    return (base * (1f + stretch)).coerceAtMost(1f) to (base * (1f - stretch)).coerceAtMost(1f)
 }
 
 /** Repeat passes glide in and out evenly; the entrance pass starts fast (FastOutSlowIn). */

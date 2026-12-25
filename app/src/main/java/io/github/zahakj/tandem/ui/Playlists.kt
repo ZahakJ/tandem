@@ -21,7 +21,7 @@ object Playlists {
 
     /** The disc sets without a playlist, in systems that take .m3u files (elsewhere it would be no game). */
     fun plans(games: List<Game> = Libraries.games): List<Plan> = games.mapNotNull { g ->
-        if (g.discs.size < 2 || Discs.PLAYLIST !in g.platform.extensions) return@mapNotNull null
+        if (g.remote != null || g.discs.size < 2 || Discs.PLAYLIST !in g.platform.extensions) return@mapNotNull null
         val f = Discs.playlistFor(g) ?: return@mapNotNull null
         Plan(g, f).takeIf { !f.exists() }
     }.sortedBy { it.game.title.lowercase() }
@@ -33,11 +33,11 @@ object Playlists {
         // Hidden games are written too, but never named.
         val named = plans.filter { !io.github.zahakj.tandem.Privacy.isHidden(it.game) }
         val shown = named.take(3)
-        val lines = shown.map { p ->
+        fun lines() = shown.map { p ->
             Tx.s(R.string.library_playlists_line, p.game.title, Tx.p(R.plurals.library_playlists_discs, p.game.discs.size), p.file.name)
         } + listOfNotNull((plans.size - shown.size).takeIf { it > 0 }?.let { Tx.p(R.plurals.library_playlists_more, it) })
         Confirm.ask(
-            Tx.p(R.plurals.library_playlists_ask, plans.size), lines.joinToString("\n"), Tx.s(R.string.library_playlists_yes),
+            { Tx.p(R.plurals.library_playlists_ask, plans.size) }, { lines().joinToString("\n") }, { Tx.s(R.string.library_playlists_yes) },
         ) { write(ctx, plans) }
     }
 

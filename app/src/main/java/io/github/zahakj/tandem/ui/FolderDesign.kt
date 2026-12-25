@@ -272,10 +272,7 @@ fun FolderDesignHost() {
                             targetState == null -> -1
                             else -> 1
                         } * toEnd
-                        if (still) androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(0)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(0))
-                        else (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(220, easing = Motion.EmphasizedDecelerate)) { dir * it / 6 } +
-                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)))
-                            .togetherWith(androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(150)) { -dir * it / 8 } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(110)))
+                        Motion.turn(dir)
                     },
                     label = "design-page",
                 ) { page ->
@@ -587,7 +584,7 @@ private fun choicesFor(
             webChoices(plain, base, page)?.let { addAll(it) }
             setChoices(plain, base, page)?.let { addAll(it) }
             for (g in strong.filter { Libraries.of(it)?.box(it) != null }.take(18)) icon("ref:game:${g.key}", g.title, base.copy(icon = FolderStyle.ICON_GAME, iconRef = "game:${g.key}"))
-            val apps = (plain.art as? TileArt.Folder)?.inside.orEmpty().filterIsInstance<TileArt.App>().take(12)
+            val apps = (plain.art.bare as? TileArt.Folder)?.inside.orEmpty().filterIsInstance<TileArt.App>().take(12)
             for (a in apps) icon("ref:app:${a.pkg}", Tx.s(R.string.grid_design_app_icon), base.copy(icon = FolderStyle.ICON_GAME, iconRef = "app:${a.pkg}"))
             for (t in TIcon.entries) icon("glyph:${t.name}", t.name, base.copy(icon = FolderStyle.ICON_GLYPH, glyph = t.name))
             for (e in Emojis) icon("emoji:$e", e, base.copy(icon = FolderStyle.ICON_EMOJI, emoji = e))
@@ -609,6 +606,13 @@ private fun choicesFor(
                 val argb = c.toArgb()
                 swatch("c:$argb", "", base.copy(color = argb, colorFromArt = false), c)
             }
+            // Any other colour: the picker, on the one it has, with the tile itself in each colour tried.
+            add(Choice("custom", Tx.s(R.string.look_colour_custom), base, action = {
+                ColourPicker.open(
+                    Tx.s(R.string.grid_design_colour), FolderLooks.restyle(plain, base).color,
+                    preview = { c -> StyledTile(plain, base.copy(color = c.toArgb(), colorFromArt = false), 104.dp) },
+                ) { c -> FolderDesign.save(FolderDesign.saved.copy(color = c.toArgb(), colorFromArt = false)); FolderDesign.done() }
+            }) { s -> AnyColourMark(Modifier.size(s * 0.62f)) })
         }
         FolderDesign.Page.Hero -> buildList {
             add(device)

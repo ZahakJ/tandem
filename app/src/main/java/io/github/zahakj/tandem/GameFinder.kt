@@ -329,8 +329,11 @@ class GameFinder(
         /** "switch-updates", "DLC", "Patches (3DS)": a folder of updates or add-ons, whose files aren't games of their own. */
         fun notGames(name: String): Boolean = name.lowercase().split(Regex("[^a-z0-9]+")).any { it in ADD_ONS }
 
-        /** "Mario Kart 7 (USA) (En,Fr,Es)" -> "Mario Kart 7". */
-        fun cleanTitle(stem: String): String =
-            stem.replace(Regex("""\s*[(\[][^)\]]*[)\]]"""), "").trim().ifEmpty { stem }
+        /** "Mario Kart 7 (USA) (En,Fr,Es)" -> "Mario Kart 7"; "Some_Game_[0100ABCD12340000]" -> "Some Game". */
+        fun cleanTitle(stem: String): String {
+            val t = stem.replace(Regex("""\s*[(\[][^)\]]*[)\]]"""), "").trim()
+            // Underscores in place of every space, as some dump tools write a name.
+            return (if ('_' in t && ' ' !in t) t.replace(Regex("_+"), " ").trim() else t).ifEmpty { stem }
+        }
     }
 }

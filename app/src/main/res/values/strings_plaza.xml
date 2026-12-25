@@ -168,48 +168,48 @@
 
     <!-- Settings › Play & system › Bump. Bump is the feature's name (bumping into someone): use your language's chosen word from its glossary. -->
     <string name="plaza_settings_title">Bump</string>
-    <string name="plaza_settings_sub_help">Meet other Tandems nearby: your character, your card and the Plaza.</string>
+    <string name="plaza_settings_sub_help">Meet other Tandem players nearby.</string>
     <string name="plaza_settings_on">Bump</string>
-    <string name="plaza_settings_on_help">Swaps a small card with other Tandems you bump into, over Bluetooth only. Nothing else leaves your handheld and nothing goes online. Off until you turn it on.</string>
+    <string name="plaza_settings_on_help">Swap cards with nearby Tandem players over Bluetooth.</string>
     <string name="plaza_settings_playing">Bump while playing</string>
-    <string name="plaza_settings_playing_help">Keeps bumping while a game is in front, with a notification. Off: Bump pauses in games, which saves battery.</string>
+    <string name="plaza_settings_playing_help">Keep meeting people while you play.</string>
     <string name="plaza_settings_me">Edit Me</string>
-    <string name="plaza_settings_me_help">Your character, name, greeting and favourite game.</string>
+    <string name="plaza_settings_me_help">Change your character, name and greeting.</string>
     <string name="plaza_settings_preview">What others see</string>
-    <string name="plaza_settings_preview_help">Exactly what your card carries, and what it never does.</string>
+    <string name="plaza_settings_preview_help">See what\'s on your card.</string>
     <string name="plaza_settings_preview_action">Show</string>
     <string name="plaza_settings_open">Open the Plaza</string>
-    <string name="plaza_settings_open_help">Everyone you\'ve bumped into, strolling about.</string>
+    <string name="plaza_settings_open_help">See everyone you\'ve met.</string>
     <string name="plaza_settings_blocked">Blocked people</string>
     <string name="plaza_settings_blocked_none">None</string>
     <plurals name="plaza_settings_blocked_n">
         <item quantity="one">%1$d blocked</item>
         <item quantity="other">%1$d blocked</item>
     </plurals>
-    <string name="plaza_settings_blocked_help">Blocked people never show on the Plaza, and their cards are refused and never answered. Hold A to unblock everyone.</string>
+    <string name="plaza_settings_blocked_help">Blocked people can\'t appear on your Plaza.</string>
     <string name="plaza_settings_blocked_none_toast">No one is blocked.</string>
     <string name="plaza_settings_unblock_action">Unblock all</string>
     <string name="plaza_unblock_title">Unblock everyone?</string>
-    <string name="plaza_unblock_detail">They can show on the Plaza again the next time you bump into them.</string>
+    <string name="plaza_unblock_detail">They can appear on your Plaza again.</string>
     <string name="plaza_settings_unblocked">Everyone is unblocked.</string>
     <string name="plaza_settings_clear">Clear Plaza</string>
-    <string name="plaza_settings_clear_help">Forgets everyone you\'ve met. Blocks, your card and your bump count stay.</string>
+    <string name="plaza_settings_clear_help">Remove everyone you\'ve met.</string>
     <string name="plaza_clear_title">Clear the Plaza?</string>
-    <string name="plaza_clear_detail">Everyone you\'ve met leaves the Plaza. This can\'t be undone.</string>
+    <string name="plaza_clear_detail">Everyone you\'ve met is removed; blocks and your card stay. This can\'t be undone.</string>
     <string name="plaza_clear_yes">Clear</string>
     <string name="plaza_settings_cleared">The Plaza is empty again.</string>
     <string name="plaza_settings_id">Bump ID</string>
     <string name="plaza_settings_id_none">Not made yet</string>
     <!-- %1$s is a safety number: groups of letters and digits, keep it as it is. -->
-    <string name="plaza_settings_id_help">The safety number of your Bump key: %1$s. The key never leaves this handheld.</string>
-    <string name="plaza_settings_id_help_none">Your Bump key is made on this handheld the first time you turn Bump on.</string>
+    <string name="plaza_settings_id_help">Your safety number: %1$s.</string>
+    <string name="plaza_settings_id_help_none">Turn on Bump to get your ID.</string>
     <string name="plaza_settings_id_action">Show</string>
     <!-- %1$s is the safety number. -->
     <string name="plaza_settings_id_toast">Safety number: %1$s</string>
     <string name="plaza_settings_id_lost">Can\'t be read</string>
-    <string name="plaza_settings_id_lost_help">This handheld\'s keystore can\'t open your Bump key any more. Start fresh makes a new key: people you\'ve met will see you as someone new.</string>
+    <string name="plaza_settings_id_lost_help">Make a new ID to keep using Bump.</string>
     <string name="plaza_settings_id_reset">Start fresh</string>
-    <string name="plaza_id_reset_title">Start fresh with a new key?</string>
+    <string name="plaza_id_reset_title">Make a new ID?</string>
     <string name="plaza_settings_id_reset_done">New Bump key made.</string>
 
     <!-- Toasts when turning it on. -->
@@ -289,4 +289,5 @@
     <string name="plaza_hint_wave">Wave</string>
     <string name="plaza_hint_waved">Waved</string>
     <string name="plaza_part_finish_hint">Two-tone uses the crest colour</string>
+    <string name="plaza_id_reset_detail">People you\'ve met will see you as someone new.</string>
 </resources>

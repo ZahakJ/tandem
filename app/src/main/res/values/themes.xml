@@ -40,4 +40,5 @@
     <style name="Tandem.Start.Cream"><item name="android:windowBackground">@color/start_cream</item><item name="android:statusBarColor">@color/start_cream</item><item name="android:navigationBarColor">@color/start_cream</item></style>
     <style name="Tandem.Start.Blush"><item name="android:windowBackground">@color/start_blush</item><item name="android:statusBarColor">@color/start_blush</item><item name="android:navigationBarColor">@color/start_blush</item></style>
     <style name="Tandem.Start.Lime"><item name="android:windowBackground">@color/start_lime</item><item name="android:statusBarColor">@color/start_lime</item><item name="android:navigationBarColor">@color/start_lime</item></style>
+    <style name="Tandem.Start.Mist"><item name="android:windowBackground">@color/start_mist</item><item name="android:statusBarColor">@color/start_mist</item><item name="android:navigationBarColor">@color/start_mist</item></style>
 </resources>

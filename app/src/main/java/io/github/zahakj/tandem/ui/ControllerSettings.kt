@@ -1,6 +1,5 @@
 package io.github.zahakj.tandem.ui
 
-import android.content.Intent
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -70,11 +69,7 @@ fun controllerSettings(): List<SettingSection> {
                 Tx.s(R.string.controls_home_button_help),
                 opens = true, action = Tx.s(R.string.controls_open), keywords = "guide xbox button mode accessibility emulator bluetooth gamepad",
                 en = "Controller Home button",
-            ) {
-                io.github.zahakj.tandem.A11yHeal.openingSettings(ctx)
-                val tries = listOf(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
-                for (i in tries) if (runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) break
-            },
+            ) { openAccessibility(ctx) },
             choice(
                 Tx.s(R.string.controls_hold_home), Glyph.Swap, Palette.Lavender, Tx.s(R.string.controls_hold_home_help),
                 listOf("switcher" to Tx.s(R.string.controls_hold_home_switcher), "recents" to Tx.s(R.string.controls_hold_home_recents)), cs.holdHome,
@@ -91,6 +86,7 @@ fun controllerSettings(): List<SettingSection> {
         val on = descriptor in cs.nintendo
         toggle(
             label, Glyph.Gamepad, Palette.Lavender, Tx.s(R.string.controls_pad_nintendo_help), on,
+            preview = { ToggleShowcase(on, Palette.Lavender) { v -> SwapButtonsScene(v, "A", "B", Tx.s(R.string.look_controls_does_open), Tx.s(R.string.common_back)) } },
         ) { set ->
             ControllerStore.update { s ->
                 if (set) s.copy(nintendo = s.nintendo + descriptor, names = s.names + (descriptor to name))
@@ -126,7 +122,7 @@ fun controllerSettings(): List<SettingSection> {
                 // Built-in, then each connected controller by name (two alike get numbered, as on Connected controllers).
                 listOf("" to Tx.s(R.string.controls_link_builtin)) + padChoices(pads),
                 linkState.linked.orEmpty(),
-                en = "Controller in games",
+                en = "Controller in games", alone = Tx.s(R.string.controls_no_pads_help),
             ) { v -> io.github.zahakj.tandem.PadLink.choose(v.ifEmpty { null }) }
                 .copy(keywords = "passthrough xbox bluetooth controller player 1 switch use this controller ${pads.joinToString(" ") { it.second }}"),
             toggle(
@@ -134,6 +130,7 @@ fun controllerSettings(): List<SettingSection> {
                 cs.usePads,
                 en = "Always use a connected pad",
             ) { on ->
+                if (on) io.github.zahakj.tandem.PadLink.askAgain()
                 ControllerStore.update { it.copy(usePads = on) }
                 io.github.zahakj.tandem.PadLink.devicesChanged()
             }.copy(keywords = "auto passthrough xbox bluetooth controller player 1"),
@@ -141,6 +138,6 @@ fun controllerSettings(): List<SettingSection> {
     }
     val linkNote = if (linkState.linked != null) Tx.s(R.string.controls_link_in_use, io.github.zahakj.tandem.PadLink.linked?.name.toString()) else null
     val link = SettingSection(Tx.s(R.string.controls_group_pad_link), linkRows, Glyph.Gamepad, note = linkNote, en = PadLinkGroup)
-    val controllers = SettingSection(Tx.s(R.string.controls_group_controllers), rows, Glyph.Gamepad, note = Tx.s(R.string.controls_pads_note), en = ControllersGroup)
+    val controllers = SettingSection(Tx.s(R.string.controls_group_controllers), rows, Glyph.Gamepad, en = ControllersGroup)
     return listOf(home, controllers, link)
 }

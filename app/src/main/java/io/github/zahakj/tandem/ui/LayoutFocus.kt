@@ -71,7 +71,13 @@ object LayoutFocus {
             }
             LayoutTarget("prism", group = category, item = if (s.app != null) "apps" else group(s))
         }
-        // Carousel, List and Console: one entry per system and collection.
+        // Carousel: a reel per system and collection, and its boxes are games ("g:" keys). The game on its system's
+        // reel; with no game, only the reel, and the Carousel lands on that reel's first box itself.
+        "carousel" -> LayoutTarget(
+            if (s.game != null && s.system != null) "g:${s.game}" else null,
+            group = s.system?.let { "s:$it" } ?: s.collection?.let { "col:$it" },
+        )
+        // List and Console: one entry per system and collection.
         else -> LayoutTarget(s.system?.let { "s:$it" } ?: s.collection?.let { "col:$it" })
     }
 }

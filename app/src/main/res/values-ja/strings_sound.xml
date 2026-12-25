@@ -5,41 +5,31 @@
     <string name="sound_group_theme_pack">テーマパック</string>
 
     <string name="sound_pack_music">テーマパックのBGM</string>
-    <plurals name="sound_pack_music_help">
-        <item quantity="other">「%1$s」には専用の曲が%2$d曲あります。オンにすると、このテーマを使っている間は下で選んだBGMの代わりに流れます。</item>
-    </plurals>
     <string name="sound_pack_sounds">テーマパックの操作音</string>
-    <string name="sound_pack_sounds_help">「%1$s」には専用の操作音があります。オンにすると、このテーマを使っている間は下で選んだサウンドパックの代わりに鳴ります（足りない音はそのパックから鳴ります）。</string>
-    <string name="sound_fallback">%1$s上のテーマパック専用の音をオフにしたときに使われます。</string>
+    <string name="sound_pack_sounds_help">%1$sの操作音を使います。</string>
+    <string name="sound_fallback">使うには、テーマパックの音をオフにしてください。</string>
 
     <string name="sound_ui">操作音</string>
-    <string name="sound_ui_help">カーソル移動のクリック音、決定のチャイム、ゲーム起動の音などです。%1$s</string>
-    <string name="sound_ui_off_help">オフにすると、Tandemは静かになります。</string>
-    <string name="sound_ui_custom_help">カスタム：手持ちの録音された音を使います。Cocoonのサウンドパックやテーマパックから、下で選べます。</string>
+    <string name="sound_ui_help">操作したときに鳴る音を選びます。</string>
     <string name="sound_ui_custom">カスタム</string>
     <string name="sound_custom">カスタム操作音</string>
-    <string name="sound_custom_help">%1$s。足りない音は「%2$s」から鳴ります。</string>
+    <string name="sound_custom_help">録音された操作音のパックを選びます。</string>
     <string name="sound_volume">操作音の音量</string>
-    <string name="sound_volume_help">システムの音量に対する、操作音の大きさです。</string>
+    <string name="sound_volume_help">操作音の大きさを調整します。</string>
     <string name="sound_pip_voice">ピップの声</string>
-    <string name="sound_pip_voice_help">伝えたいことがあると、ピップがちょっとだけおしゃべりします。</string>
+    <string name="sound_pip_voice_help">お知らせがあるとき、ピップがハミングします。</string>
     <string name="sound_pip_hello">こんにちは！ピップです！</string>
 
     <string name="sound_music">BGM</string>
     <string name="sound_music_folder">マイミュージック</string>
-    <string name="sound_music_help_empty">メニューを見ている間に流れるBGMです。ゲーム中はフェードアウトして止まり、ほかのアプリが音を流しているときは鳴りません。「マイミュージック」はROMs/tandem/musicにある自分の曲（MP3、OGG、Opus、FLAC、M4A、WAV）を流します。今は空なので、内蔵のサウンドトラック（%1$s）が流れます。Tandemのオリジナルは、マリンバとブラシの「Plaza」、夕暮れのカリンバ・ボサノバ「Lagoon」、朝にぴったり、指弾きギターの「Terrace」です。</string>
-    <plurals name="sound_music_help_found">
-        <item quantity="other">メニューを見ている間に流れるBGMです。ゲーム中はフェードアウトして止まり、ほかのアプリが音を流しているときは鳴りません。「マイミュージック」はROMs/tandem/musicにある自分の曲（MP3、OGG、Opus、FLAC、M4A、WAV）を流します。今は%1$d曲あります。Tandemのオリジナルは、マリンバとブラシの「Plaza」、夕暮れのカリンバ・ボサノバ「Lagoon」、朝にぴったり、指弾きギターの「Terrace」です。</item>
-    </plurals>
     <string name="sound_music_folder_empty">先にROMs/tandem/musicに曲を入れてください</string>
+    <string name="sound_music_folder_add">tandem/musicに追加</string>
     <string name="sound_shuffle">マイミュージックをシャッフル</string>
-    <string name="sound_shuffle_help">音楽フォルダの曲をランダムな順番で流します。</string>
+    <string name="sound_shuffle_help">曲をランダムな順番で再生します。</string>
     <string name="sound_music_volume">BGMの音量</string>
-    <string name="sound_music_volume_help">BGMの大きさです。</string>
+    <string name="sound_music_volume_help">BGMの大きさを調整します。</string>
     <string name="sound_next">次の曲</string>
     <string name="sound_next_none">まだありません</string>
-    <string name="sound_next_help">別の曲にスキップします。%1$s。</string>
-    <string name="sound_music_off">先にBGMをオンにしてください</string>
     <string name="sound_bottom_muted">本体の下画面の音量がゼロになっていて、Tandemの音も消えています。Dual screen assistant（Bottom screen › Volume）で上げてください。</string>
 
     <string name="sound_source_pack">テーマパック「%1$s」から</string>
@@ -69,15 +59,15 @@
     <string name="sound_pack_air">そよかぜ</string>
     <string name="sound_pack_air_blurb">やわらかな息づかいと、まるく澄んだ音色。おだやかで広がりのある音です。</string>
 
-    <string name="sound_mood_plaza">日なたの広場で、マリンバとブラシ</string>
-    <string name="sound_mood_lagoon">夕暮れの水辺で、カリンバのボサノバ</string>
-    <string name="sound_mood_terrace">晴れた朝に、ぽろぽろ指弾きギター</string>
+    <string name="sound_mood_plaza">日なたのマリンバ</string>
+    <string name="sound_mood_lagoon">夕暮れのカリンバ</string>
+    <string name="sound_mood_terrace">朝の指弾きギター</string>
     <string name="sound_mood_passby">うれしい知らせに、明るいファンファーレ</string>
     <string name="sound_game_previews">ゲームの試聴サウンド</string>
-    <string name="sound_game_previews_help">ゲームを選んだまま少し待つと、そのゲームのサウンドがちょこっと流れます。音源はiiDBから届くので、取得元の設定でiiDBのキーを入れ、これをオンにしてから情報を取得してください。</string>
+    <string name="sound_game_previews_help">ゲームの音が流れるまでの時間を選びます。</string>
+    <string name="sound_game_previews_needs">音はiiDBから取得します。「%1$s」でオンにしてください。</string>
     <string name="sound_game_preview_volume">試聴サウンドの音量</string>
-    <string name="sound_game_preview_volume_help">試聴サウンドの大きさです。流れているあいだはBGMが控えめになります。</string>
-    <string name="sound_game_preview_delay">試聴サウンドの待ち時間</string>
-    <string name="sound_game_preview_delay_help">ゲームを選んでから試聴サウンドが流れるまでの時間です。</string>
-    <string name="sound_game_preview_delay_value">%1$d ms</string>
+    <string name="sound_game_preview_volume_help">試聴サウンドの大きさを調整します。</string>
+    <string name="sound_music_help">メニューで流れるBGMを選びます。</string>
+    <string name="sound_pack_songs_help">%1$sのBGMを使います。</string>
 </resources>

@@ -138,10 +138,10 @@ object ScrapeUi {
         if (needs == null) { go(options); return }
         val metered = Scraper.metered()
         Confirm.ask(
-            Tx.s(R.string.scrape_lb_ask_title),
-            Tx.s(if (metered) R.string.scrape_lb_ask_text_metered else R.string.scrape_lb_ask_text, io.github.zahakj.tandem.data.LaunchBoxDb.APPROX_MB),
-            Tx.s(R.string.scrape_lb_ask_yes),
-            alt = Tx.s(R.string.scrape_lb_ask_skip),
+            { Tx.s(R.string.scrape_lb_ask_title) },
+            { Tx.s(if (metered) R.string.scrape_lb_ask_text_metered else R.string.scrape_lb_ask_text, io.github.zahakj.tandem.data.LaunchBoxDb.APPROX_MB) },
+            { Tx.s(R.string.scrape_lb_ask_yes) },
+            alt = { Tx.s(R.string.scrape_lb_ask_skip) },
             altAction = { go(options.copy(sources = options.sources - ScrapeSource.LaunchBox)) },
         ) { go(options.copy(downloadLaunchBox = true)) }
     }

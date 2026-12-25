@@ -38,7 +38,7 @@ Resume is the main reason, but once Shizuku is running and Tandem is allowed, ot
 | Feature | Without Shizuku |
 | --- | --- |
 | [Resume](#what-resume-does), the **● Running** badge, the game switcher | Games start fresh |
-| **Close previous game**, **Ask before closing a game**, **Close game** on the companion | Games are never closed by Tandem |
+| **Close previous game**, **Ask before closing**, **Close game** on the companion | Games are never closed by Tandem |
 | The companion's **Screenshot**, and **+ Screenshot** in [Notes](notes.md) | No screenshots from the bottom screen |
 | The companion's **Clip** starting without a permission prompt | Android asks for the microphone and screen capture |
 | The [Deck](ayn-thor.md#while-you-play) keyboard and trackpad | The Deck says **Needs Shizuku** |
@@ -51,8 +51,8 @@ Resume is the main reason, but once Shizuku is running and Tandem is allowed, ot
 | Giving itself Eden Duo's control permission for the **Game screen** button | Tandem can't grant it to itself |
 | [Peanuts Native](switch.md#peanuts-native): native Switch games and **Build native version** | Switch games play in Eden Duo or Eden |
 | A companion app's **Close it with the game** | The app stays open |
-| **Offline for hidden games** ([private mode](privacy.md#private-mode)) | Not available |
-| **Pause games in sleep** (needs Shizuku running **as root**) | Games keep running while the screen is off |
+| **Hidden games offline** ([private mode](privacy.md#private-mode)) | Not available |
+| **Pause in sleep** (needs Shizuku running **as root**) | Games keep running while the screen is off |
 | The [Switch save sync](switch.md#one-save-across-eden-duo-and-peanuts-native) (needs root) | Each app keeps its own save |
 
 ## Setting it up
@@ -62,7 +62,7 @@ A one-time setup, plus a quick restart of Shizuku after each reboot.
 1. Install Shizuku and open it.
 2. Start it. Without root, use **Start via wireless debugging** and follow its pairing steps (Wi-Fi is needed to start it, not to keep it running).
 3. Allow Tandem: on Tandem's setup screen (**Resume games** step) if Shizuku is already running, or later in Shizuku's list of authorized apps.
-4. **Settings › Play & system › Playing › Resume running games** shows **Ready** once it works.
+4. **Settings › Playing › Playing › Resume running games** shows **Ready** once it works.
 
 > [!IMPORTANT]
 > Shizuku doesn't survive a reboot on most devices: start it again after restarting.
@@ -87,7 +87,7 @@ When you press <kbd>A</kbd> on a game, Tandem:
 
 ### Close previous game
 
-**Settings › Play & system › Playing › Close previous game** (on by default) closes other emulators when you start a game, so a game left in the background doesn't use memory and battery. Turn it off to keep games in different emulators open; the [game switcher](controls.md) (hold <kbd>Select</kbd>) lists them.
+**Settings › Playing › Playing › Close previous game** (on by default) closes other emulators when you start a game, so a game left in the background doesn't use memory and battery. Turn it off to keep games in different emulators open; the [game switcher](controls.md) (hold <kbd>Select</kbd>) lists them.
 
 ### Tandem asks first
 
@@ -100,7 +100,7 @@ Before closing a game it started, Tandem asks. If a game Tandem started is still
 | **Cancel** (<kbd>B</kbd>) | Back to the library. |
 | **Don't ask again** (<kbd>Y</kbd>) | Stops asking. Nothing is closed this time; press <kbd>A</kbd> again to start. |
 
-This applies wherever you start a game: grids, search, collections, Up next, the Start panel, the game switcher and widgets. **Settings › Play & system › Playing › Ask before closing a game** brings the question back or turns it off.
+This applies wherever you start a game: grids, search, collections, Up next, the Start panel, the game switcher and widgets. **Settings › Playing › Playing › Ask before closing** brings the question back or turns it off.
 
 <details>
 <summary>When Tandem closes without asking</summary>

@@ -61,10 +61,10 @@ private var raVersion by mutableStateOf(0)
 /** Asks for the username, then the Web API key, checks them, and turns achievements on. */
 fun raSignIn() {
     if (io.github.zahakj.tandem.NetGate.closed) { Toasts.show(Tx.s(R.string.accounts_ra_offline)); return }
-    TextEntry.ask(Tx.s(R.string.accounts_ra_username), HomeStore.ra.user) { name ->
+    TextEntry.ask({ Tx.s(R.string.accounts_ra_username) }, HomeStore.ra.user) { name ->
         val user = name.trim()
         if (user.isEmpty()) return@ask
-        TextEntry.ask(Tx.s(R.string.accounts_ra_key), "", secret = true) { k ->
+        TextEntry.ask({ Tx.s(R.string.accounts_ra_key) }, "", secret = true, note = { Tx.s(R.string.accounts_ra_key_note) }) { k ->
             val key = k.trim()
             if (key.isEmpty()) return@ask
             Toasts.show(Tx.s(R.string.accounts_ra_checking))

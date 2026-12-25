@@ -140,8 +140,8 @@ Dans les deux cas, la manette reste au jeu. Un jeu qui lit le clavier et la sour
 
 #### Veille et notifications
 
-- **Pause des jeux en veille** (**Paramètres › Jeu et système › Performances et veille**, activé par défaut, demande Shizuku lancé en root) : une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause, pour que le son d’un émulateur ne garde pas la console éveillée. Ils reprennent là où ils en étaient quand tu la réveilles.
-- **Mode immersion** (**Paramètres › Jeu et système › En jeu**, activé par défaut) : pendant une partie, Ne pas déranger est activé avec les règles de Tandem, pour que rien d’Android ne vienne t’interrompre : ni notifications qui surgissent, ni sons, ni lumières, ni vibrations, seulement les alarmes et le son du jeu. Les notifications arrivent quand même dans le volet pour plus tard. En revenant dans Tandem, Ne pas déranger reprend son état d’avant, et celui que tu as activé toi-même n’est jamais touché.
+- **Pause en veille** (**Paramètres › En jeu › Performances et veille**, activé par défaut, demande Shizuku lancé en root) : une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause, pour que le son d’un émulateur ne garde pas la console éveillée. Ils reprennent là où ils en étaient quand tu la réveilles.
+- **Mode immersion** (**Paramètres › En jeu**, activé par défaut) : pendant une partie, Ne pas déranger est activé avec les règles de Tandem, pour que rien d’Android ne vienne t’interrompre : ni notifications qui surgissent, ni sons, ni lumières, ni vibrations, seulement les alarmes et le son du jeu. Les notifications arrivent quand même dans le volet pour plus tard. En revenant dans Tandem, Ne pas déranger reprend son état d’avant, et celui que tu as activé toi-même n’est jamais touché.
 
 <details>
 <summary>Autoriser le Mode immersion</summary>
@@ -184,8 +184,8 @@ Fais tourner un jeu gourmand à fond (et bruyamment), et tout le reste au frais 
 
 Le centre de contrôle de la Thor a un mode performance (Standard, Performance, Haute performance), un mode de ventilateur (Arrêt, Silencieux, Intelligent, Sport, ou une vitesse personnalisée) et une fréquence d’actualisation pour l’écran du haut (60 ou 120 Hz). Tandem peut les régler le temps d’une partie, et les remettre comme avant à ton retour :
 
-- **Pour tous les jeux :** **Paramètres › Jeu et système › Performances et veille**, les lignes **Mode performance**, **Mode du ventilateur** et **Fréquence d’actualisation**. Chacune démarre sur **Inchangé**, qui la laisse comme tu l’as réglée dans le centre de contrôle.
-- **Pour un jeu :** <kbd>Y</kbd> sur le jeu › **Modifier le jeu** › **Lancement**, les trois mêmes lignes ; <kbd>A</kbd> sur l’une d’elles liste ses options. **Par défaut** suit les paramètres ci-dessus, **Inchangé** n’y touche pas quoi que dise le réglage par défaut, et une valeur est propre à ce jeu.
+- **Pour tous les jeux :** **Paramètres › En jeu › Performances et veille**, les lignes **Mode performance**, **Mode du ventilateur** et **Fréquence d’actualisation**. Chacune démarre sur **Ne pas changer**, qui la laisse comme tu l’as réglée dans le centre de contrôle.
+- **Pour un jeu :** <kbd>Y</kbd> sur le jeu › **Modifier le jeu** › **Lancement**, les trois mêmes lignes ; <kbd>A</kbd> sur l’une d’elles liste ses options. **Par défaut** suit les paramètres ci-dessus, **Ne pas changer** n’y touche pas quoi que dise le réglage par défaut, et une valeur est propre à ce jeu.
 
 Un jeu Switch gourmand peut avoir Haute performance, Sport et 120 Hz pendant que les jeux Game Boy gardent le mode Standard tout calme et 60 Hz. Le profil du jeu s’affiche sur une ligne de l’écran du bas pendant la partie (« Haute performance · Sport · 120 Hz »).
 
@@ -211,7 +211,7 @@ Les chiffres du panneau d’AYN viennent de l’émulateur, qui peut compter des
 
 1. Installe [Shizuku](https://shizuku.rikka.app/) et lance-le avec le **débogage sans fil** (il faut le Wi-Fi pour le lancer, pas pour qu’il continue de tourner).
 2. Autorise Tandem, sur son écran de configuration ou plus tard dans la liste des applis autorisées de Shizuku.
-3. **Paramètres › Jeu et système › En jeu › Reprendre les jeux lancés** affiche **Prêt** quand ça marche.
+3. **Paramètres › En jeu › En jeu › Reprendre les jeux lancés** affiche **Prêt** quand ça marche.
 
 > [!IMPORTANT]
 > Shizuku s’arrête quand la Thor redémarre ; relance-le après chaque redémarrage. D’ici là, les jeux démarrent simplement depuis le début.
@@ -237,6 +237,6 @@ Tandem suit ce qu’Android annonce comme A et B ; s’ils te semblent inversé
 
 ## Astuces
 
-- **Garde les données de Tandem avec tes jeux.** **Paramètres › Jeu et système › Tes données › Sauvegarder** enregistre les favoris, le temps de jeu, l’apparence, la disposition de l’accueil et les choix d’émulateurs dans `ROMs/tandem/backup/` ; **Restaurer** les remet en place sur un nouvel appareil.
+- **Garde les données de Tandem avec tes jeux.** **Paramètres › Tandem › Tes données › Sauvegarder** enregistre les favoris, le temps de jeu, l’apparence, la disposition de l’accueil et les choix d’émulateurs dans `ROMs/tandem/backup/` ; **Restaurer** les remet en place sur un nouvel appareil.
 - **Masque ce à quoi tu ne joues pas :** <kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Ranger** › **Masquer ce jeu**.
 - **Déjà scrapé avec ES-DE ?** Laisse `ROMs/downloaded_media` où il est ; Tandem utilise les mêmes visuels.

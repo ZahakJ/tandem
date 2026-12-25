@@ -124,19 +124,19 @@
         <item quantity="one">%1$d widget</item>
         <item quantity="other">%1$d widgets</item>
     </plurals>
-    <string name="widgets_customize_help">Ajoute, déplace, redimensionne et retire des widgets : horloge, batterie, temps de jeu, stockage, prochains jeux et plus.</string>
+    <string name="widgets_customize_help">Ajoute, déplace, redimensionne ou retire des widgets.</string>
     <string name="widgets_home">Widgets sur l’accueil</string>
     <string name="widgets_none_yet">Aucun pour l’instant</string>
     <string name="widgets_home_help">Affiche tes widgets en haut de l’écran d’accueil.</string>
     <string name="widgets_grid">Widgets sur la grille</string>
     <!-- "Add here › Widget…" names a menu item, as written there. -->
-    <string name="widgets_grid_help">Où « Ajouter ici › Widget… » place un nouveau widget sur la grille d’icônes : dans sa propre case, de 1 à 2 cellules dans chaque sens, ou dans la rangée de widgets. Les widgets déjà placés restent où ils sont.</string>
+    <string name="widgets_grid_help">Choisis où vont les nouveaux widgets sur la grille.</string>
     <string name="widgets_grid_cells">En cases</string>
     <string name="widgets_grid_row">En rangée</string>
-    <string name="widgets_bottom">Écran du bas au repos</string>
+    <string name="widgets_bottom">Écran au repos</string>
     <!-- The value of Bottom screen when idle with no widgets: Pip's greeting shows. -->
     <string name="widgets_bottom_greeting">Salut de Pip</string>
-    <string name="widgets_bottom_help">Ce que montre l’écran du bas quand rien n’est sélectionné : le salut de Pip, ou les widgets de ton choix.</string>
+    <string name="widgets_bottom_help">Choisis ce qu’affiche l’écran du bas au repos.</string>
 
     <!-- Lengths of time in widgets: "45m", "2h 5m". -->
     <string name="widgets_minutes">%1$d min</string>
@@ -383,10 +383,13 @@
     <string name="widgets_volume_internal">Interne</string>
     <string name="widgets_volume_sd">Carte SD</string>
     <string name="widgets_row_to_grid">Mettre la rangée de widgets dans la grille</string>
-    <string name="widgets_row_to_grid_help">Les widgets de la rangée prennent place dans les cases, après tes tuiles, à leur taille. Range-les ensuite parmi les consoles : maintiens Y pour en déplacer un, Y dessus pour sa taille.</string>
+    <string name="widgets_row_to_grid_help">Transforme la rangée de widgets en tuiles sur la grille.</string>
     <plurals name="widgets_row_moved">
         <item quantity="one">%1$d widget est maintenant dans la grille</item>
         <item quantity="many">%1$d widgets sont maintenant dans la grille</item>
         <item quantity="other">%1$d widgets sont maintenant dans la grille</item>
     </plurals>
+    <string name="widgets_row_to_grid_ask">Déplacer les widgets sur la grille ?</string>
+    <string name="widgets_row_to_grid_detail">La rangée de widgets devient des tuiles sur ta grille.</string>
+    <string name="widgets_row_to_grid_yes">Déplacer</string>
 </resources>

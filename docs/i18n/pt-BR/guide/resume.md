@@ -38,7 +38,7 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando e o Tandem autorizad
 | Recurso | Sem o Shizuku |
 | --- | --- |
 | [Retomar](#what-resume-does), o selo **● Em execução**, o seletor de jogos | Os jogos começam do zero |
-| **Fechar o jogo anterior**, **Perguntar antes de fechar um jogo**, **Fechar jogo** no companheiro | O Tandem nunca fecha jogos |
+| **Fechar o jogo anterior**, **Perguntar antes de fechar**, **Fechar jogo** no companheiro | O Tandem nunca fecha jogos |
 | A **captura** do companheiro e a **+ Captura** nas [Notas](notes.md) | Sem capturas pela tela inferior |
 | O **clipe** do companheiro começar sem pedir permissão | O Android pede o microfone e a captura de tela |
 | O teclado e o trackpad do [Deck](ayn-thor.md#while-you-play) | O Deck diz **Requer Shizuku** |
@@ -51,8 +51,8 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando e o Tandem autorizad
 | Dar a si mesmo a permissão de controle do Eden Duo, para o botão **Tela do jogo** | O Tandem não consegue se conceder |
 | [Peanuts Native](switch.md#peanuts-native): jogos de Switch nativos e **Compilar versão nativa** | Os jogos de Switch rodam no Eden Duo ou no Eden |
 | O **Fechar junto com o jogo** de um app companheiro | O app continua aberto |
-| **Offline para jogos ocultos** ([modo privado](privacy.md#private-mode)) | Indisponível |
-| **Pausar jogos ao dormir** (precisa do Shizuku **como root**) | Os jogos continuam rodando com a tela apagada |
+| **Jogos ocultos offline** ([modo privado](privacy.md#private-mode)) | Indisponível |
+| **Pausar na suspensão** (precisa do Shizuku **como root**) | Os jogos continuam rodando com a tela apagada |
 | A [sincronização de saves do Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (precisa de root) | Cada app guarda o próprio save |
 
 ## Como configurar
@@ -62,7 +62,7 @@ Uma configuração única, mais um reinício rápido do Shizuku depois de cada v
 1. Instale o Shizuku e abra-o.
 2. Inicie-o. Sem root, use a opção de início por depuração sem fio e siga o pareamento (o Wi-Fi é preciso para iniciar, não para continuar rodando).
 3. Autorize o Tandem: na tela de configuração do Tandem (passo **Retomar jogos**), se o Shizuku já estiver rodando, ou depois, na lista de apps autorizados do Shizuku.
-4. **Configurações › Jogo e sistema › Jogando › Retomar jogos em execução** mostra **Pronto** quando funcionar.
+4. **Configurações › Jogando › Jogando › Retomar jogos em execução** mostra **Pronto** quando funcionar.
 
 > [!IMPORTANT]
 > Na maioria dos aparelhos o Shizuku não sobrevive a um reinício: inicie-o de novo depois de reiniciar.
@@ -87,7 +87,7 @@ Quando você aperta <kbd>A</kbd> em um jogo, o Tandem:
 
 ### Fechar o jogo anterior
 
-**Configurações › Jogo e sistema › Jogando › Fechar o jogo anterior** (ativado por padrão) fecha os outros emuladores quando você inicia um jogo, para que um jogo em segundo plano não gaste memória e bateria. Desative para manter jogos em emuladores diferentes abertos; o [seletor de jogos](controls.md) (segure <kbd>Select</kbd>) os lista.
+**Configurações › Jogando › Jogando › Fechar o jogo anterior** (ativado por padrão) fecha os outros emuladores quando você inicia um jogo, para que um jogo em segundo plano não gaste memória e bateria. Desative para manter jogos em emuladores diferentes abertos; o [seletor de jogos](controls.md) (segure <kbd>Select</kbd>) os lista.
 
 ### O Tandem pergunta antes
 
@@ -100,7 +100,7 @@ Antes de fechar um jogo que ele abriu, o Tandem pergunta. Se um jogo aberto por 
 | **Cancelar** (<kbd>B</kbd>) | Volta à biblioteca. |
 | **Não perguntar de novo** (<kbd>Y</kbd>) | Para de perguntar. Nada é fechado desta vez; aperte <kbd>A</kbd> de novo para iniciar. |
 
-Isso vale em qualquer lugar onde você inicia um jogo: grades, busca, coleções, Próximos, o painel do Start, o seletor de jogos e widgets. **Configurações › Jogo e sistema › Jogando › Perguntar antes de fechar um jogo** traz a pergunta de volta ou a desliga.
+Isso vale em qualquer lugar onde você inicia um jogo: grades, busca, coleções, Próximos, o painel do Start, o seletor de jogos e widgets. **Configurações › Jogando › Jogando › Perguntar antes de fechar** traz a pergunta de volta ou a desliga.
 
 <details>
 <summary>Quando o Tandem fecha sem perguntar</summary>

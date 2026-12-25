@@ -62,5 +62,5 @@
     <string name="handbook_missing">هذه الصفحة ليست في الدليل</string>
     <string name="handbook_no_browser">لا يوجد متصفّح لفتح %1$s</string>
     <string name="handbook_learn_more">اعرف المزيد</string>
-    <string name="handbook_row_help">دليل Tandem بكل صفحاته على جهازك: ابدأ من هنا، أو تعرّف إلى ما يفعله كل زر، أو اكتشف ما يغيّره أي إعداد. اضغط Y على أي إعداد ليفتح الجزء الخاص به. ويمكنك أيضًا تثبيت الدليل في شريط التطبيقات أو على الشبكة.</string>
+    <string name="handbook_row_help">تعرّف على كل ما في Tandem.</string>
 </resources>

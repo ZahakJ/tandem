@@ -138,7 +138,7 @@ needs it. Paths below are relative to `app/src/main/java/io/github/zahakj/tandem
   in a 100 × 120 box, height and build scaling the body under the head, `AvatarView` with blinks, bob and reactions),
   `ui/MeEditor.kt` (Me, `Route.Tool("me")`: the lit stage whose camera follows the highlighted part, picture tabs),
   `ui/PlazaScreen.kt` (the Plaza, `Route.Tool("plaza")`, its scene and floating name card, visitor menu, cards on the bottom screen through
-  `PlazaBottom`, the tile badge, arrivals), `ui/PassSettings.kt` (Settings › Play & system › Bump, the
+  `PlazaBottom`, the tile badge, arrivals), `ui/PassSettings.kt` (Settings › Tandem › Bump, the
   permission primer, What others see, the Start row).
 
 ## Data
@@ -173,6 +173,26 @@ per source), `ScrapeSources.kt` (network, saving media, libretro, ScreenScraper,
 `ScrapeConfig.kt` (settings and keys, in their own private file). `GameMeta.lockedFields` marks user edits a scrape
 keeps. UI: `ui/ScrapeScreen.kt`, `ui/ArtSetup.kt`, `ui/GameEditor.kt`. See [SCRAPING.md](SCRAPING.md) and
 [PRIVACY.md](PRIVACY.md).
+
+## Games on a PC
+
+`remote/`: the games someone keeps on their own PC, off until one is connected. Everything above `Source` (list, art,
+open a file with a range, optional hash) is the same for both kinds.
+
+- `Source.kt`: the interface, what can go wrong (`Trouble`). `FolderSource.kt`: a WebDAV folder, walked one level at a
+  time, folders with an unchanged tag taken from the last list. `RommSource.kt`: RomM 4.8 or later, paged, then only
+  what changed; pairing by code, read-only scopes.
+- `Address.kt` (what may be typed: https anywhere, http on private addresses only) and `Wire.kt` (a small HTTP/1.1
+  client over sockets: one origin, no redirects, bounded headers and bodies, a pinned certificate, closed at once by
+  private mode).
+- `SafePath.kt`: the server's names are checked, never cleaned up; `Unzip.kt`: the same for what is in a zip, with limits.
+- `RemoteIndex.kt`: files become games with the scanner's own rules (`GameFinder`, `SystemNames`), and are matched to
+  local ones by hash, or name in the same system. `Blend.kt`: puts them in the library's systems at the end of a scan.
+- `Queue.kt` (one download at a time, partial files in `.tandem-get` in the game folder, `If-Range`, size and hash checked,
+  renamed into place, never over a file), `Plan.kt` (where each file goes, room), `DownloadService.kt`.
+- `PcGames.kt`: the state the screens read. `PcConfig.kt`: the connection, sealed by `SecretSeal`, not backed up.
+- Screens: `ui/ShopScreen.kt`, `ui/ShopGet.kt`, `ui/ShopDownloads.kt`, `ui/ShopConnect.kt`, `ui/ShopPanel.kt`,
+  `ui/PcGamesSettings.kt`, and `ui/ShopMark.kt` (the cloud and the ring on a tile).
 
 ## UI foundations
 

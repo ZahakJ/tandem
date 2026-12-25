@@ -51,5 +51,5 @@
     <string name="handbook_missing">Essa página não está neste Guia</string>
     <string name="handbook_no_browser">Nenhum navegador para abrir %1$s</string>
     <string name="handbook_learn_more">Saiba mais</string>
-    <string name="handbook_row_help">O guia do Tandem, página por página, no seu portátil: comece por aqui, descubra o que um botão faz ou para que serve uma configuração. Y em qualquer configuração abre a parte dela. Você também pode colocar o Guia no dock ou na grade.</string>
+    <string name="handbook_row_help">Conheça tudo o que há no Tandem.</string>
 </resources>

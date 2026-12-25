@@ -132,9 +132,7 @@ class WeekRerollShot {
         val frames = ArrayList<Pair<Int, Bitmap>>()
         fun grab(ms: Int) {
             rule.waitForIdle()
-            val view = rule.activity.window.decorView
-            val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-            view.draw(Canvas(bmp))
+            val bmp = SettingsClarityShot.picture(rule.activity)
             File(dir, if (ms < 0) "week-reroll-before.png" else "week-reroll-%03d.png".format(ms)).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             frames += ms to bmp
         }

@@ -1,24 +1,26 @@
 # Temas
 
-Como mudar a cara do Tandem: temas, layouts do início, a grade de ícones, pacotes de tema, compartilhamento de visuais, papéis de parede, e sons e música. Está tudo no app **Temas** na grade do início e em **Configurações › Aparência**, **Configurações › Início e layout** e **Configurações › Som e música**. Toda mudança vale na hora, com uma transição suave e curta.
+Como mudar a cara do Tandem: temas, layouts do início, a grade de ícones, pacotes de tema, compartilhamento de visuais, papéis de parede, e sons e música. Está tudo no app **Temas** na grade do início e em **Configurações › Do seu jeito** e **Configurações › Som e música**. Toda mudança aparece na hora, com uma transição suave e curta; as de Do seu jeito ficam depois que você [salva](controls.md#make-it-yours).
 
 ## Temas embutidos
 
-O Tandem vem com três temas próprios; todo o resto vem de [pacotes de tema](#theme-packs).
+O Tandem vem com cinco temas próprios; todo o resto vem de [pacotes de tema](#theme-packs).
 
 - **Noite Pastel**, o padrão
-- **Papel**, um tema claro
+- **Papel**, um tema claro e quente
+- **Névoa**, um tema claro e fresco
 - **Preto OLED**
+- **Lareira**, um tema escuro e quente
 
-Qualquer tema pode vestir os extras do Tandem: os fundos animados (pixels, um LCD, cubos, um letreiro, uma estrada rumo ao sol, uma fazenda, luz de tochas e mais) estão todos lá como papéis de parede, e os estilos desenhados de ícones de sistemas (pixel, neon, LCD, cromado, plástico, adesivo, runa…) ficam em **Estilo de ícone**. Com um tema embutido, os blocos de sistemas mostram os ícones desenhados pelo próprio Tandem, a não ser que **Configurações › Aparência › Ícones de** escolha a arte de um pacote, ou que um [conjunto de arte](#art-sets) vista todos os sistemas.
+Qualquer tema pode vestir os extras do Tandem: os fundos animados (pixels, um LCD, cubos, um letreiro, uma estrada rumo ao sol, uma fazenda, luz de tochas e mais) estão todos lá como papéis de parede, e os estilos desenhados de ícones de sistemas (pixel, neon, LCD, cromado, plástico, adesivo, runa…) ficam em **Arte dos ícones**. Com um tema embutido, os blocos de sistemas mostram os ícones desenhados pelo próprio Tandem, a não ser que você escolha outra coisa em **Configurações › Do seu jeito › Layout e ícones › Arte dos ícones**: arte real, um [conjunto de arte](#art-sets), a arte de um pacote ou um estilo desenhado.
 
-**Como ajustar um tema.** Tudo o que um tema define pode ser mudado por cima dele em **Configurações › Aparência**:
+**Como ajustar um tema.** Tudo o que um tema define pode ser mudado por cima dele em **Configurações › Do seu jeito**:
 
 - a **Cor de destaque**, na qual o cursor também brilha
 - o **Estilo do cursor**: brilho, contorno, elevação ou pulso
 - a **Superfície**: sólida, vidro fosco ou com contorno
 - o **Papel de parede** de cada tela
-- o **Estilo de ícone** dos sistemas e o **Estilo de animação**
+- a **Arte dos ícones** dos sistemas e o **Estilo de animação**
 
 **Reduzir animações** acalma tudo, e **Redefinir aparência** volta ao tema como ele veio, mantendo os seus botões, telas, sons e música.
 
@@ -31,10 +33,10 @@ Quando a cor de destaque que você escolhe ficaria difícil de ver no tema, o Ta
 
 ## Conjuntos de arte
 
-Não é preciso pacote para ter sistemas bonitos: o Tandem desenha um **ícone**, uma **arte principal** (a imagem grande na outra tela) e um **logo** (o título sobre a arte principal) combinando para cada sistema que conhece, em um de quatro estilos. Escolha um em **Configurações › Aparência › Ícones de sistemas › Conjunto de arte**; o seletor mostra cada conjunto nos seus próprios sistemas, com a arte principal e o logo em cima e os ícones embaixo.
+Não é preciso pacote para ter sistemas bonitos: o Tandem desenha um **ícone**, uma **arte principal** (a imagem grande na outra tela) e um **logo** (o título sobre a arte principal) combinando para cada sistema que conhece, em um de quatro estilos. Escolha um em **Configurações › Do seu jeito › Layout e ícones › Arte dos ícones**; o seletor mostra cada conjunto nos seus próprios sistemas, com a arte principal e o logo em cima e os ícones embaixo.
 
-<!-- Screenshot to add: site/assets/screenshots/guide/art-sets-picker.webp, the Art set picker with the four sets on the handheld's own systems. -->
-<!-- Screenshot to add: site/assets/screenshots/guide/art-sets-bottom.webp, the bottom screen with a Neon Arcade hero and logo for a highlighted system. -->
+![Arte dos ícones em Do seu jeito: as opções em uma fileira, cada uma com sua imagem.](../../../../site/assets/screenshots/guide/art-sets-picker.webp "Arte dos ícones")
+![A tela de baixo com um sistema destacado, no conjunto Neon de Fliperama: uma cena luminosa e o nome em neon.](../../../../site/assets/screenshots/guide/art-sets-bottom.webp "Neon de Fliperama")
 
 | Conjunto | Como é |
 | --- | --- |
@@ -45,23 +47,23 @@ Não é preciso pacote para ter sistemas bonitos: o Tandem desenha um **ícone**
 
 Toda imagem é desenho do próprio Tandem: uma silhueta do *tipo* de aparelho (um modelo dobrável, um console, um disco, um gabinete…), cores da família do sistema e o nome simples dele. Nenhum logo, capa ou foto de console é copiado, então os conjuntos são seguros nas capturas de tela que você compartilha.
 
-- **Um sistema, outro conjunto.** <kbd>Y</kbd> em um sistema › **Editar** › **Aparência** › **Arte**: o estúdio lista os **Conjuntos do Tandem** para aquele sistema nas páginas Ícone, Arte principal e Título. O conjunto próprio de um sistema vale mais que o de todos os sistemas, e **Arte do pacote** mantém a arte do pacote (ou o ícone desenhado do Tandem) só para aquele sistema. **Tema** volta a seguir o conjunto de todos os sistemas.
+- **Um sistema, outro conjunto.** <kbd>Y</kbd> em um sistema › **Editar** › **Do seu jeito** › **Arte**: o estúdio lista os **Conjuntos do Tandem** para aquele sistema nas páginas Ícone, Arte principal e Título. O conjunto próprio de um sistema vale mais que o de todos os sistemas, e **Arte do pacote** mantém a arte do pacote (ou o ícone desenhado do Tandem) só para aquele sistema. **Tema** volta a seguir o conjunto de todos os sistemas.
 - **As suas imagens vêm primeiro.** Uma imagem que você envia como ícone, arte principal ou logo de um sistema aparece no lugar de qualquer conjunto, só naquela parte.
 - **Em todo lugar.** A grade, o Destaque, a tela inferior, a página Sistemas, a busca e os outros menus mostram o conjunto.
-- **Ou arte real.** Para ter fotos de consoles, logos e fundos de verdade em vez de desenhos, baixe-os com **Buscar arte dos sistemas** e escolha um estilo em **Configurações › Aparência › Ícones de sistemas › Arte real** (ou uma imagem por sistema em **Da web** no estúdio dele). A arte real vem antes do conjunto de todos os sistemas quando o sistema tem uma imagem adequada; o conjunto próprio de um sistema ainda vence. Ela fica no portátil e nunca vai em um visual compartilhado. Veja [Arte dos sistemas](scraping.md#system-art).
+- **Ou arte real.** Para ter fotos de consoles, logos e fundos de verdade em vez de desenhos, escolha **Fotos de consoles**, **Logos** ou **Fundos de fanart** em **Arte dos ícones** (ou uma imagem por sistema em **Da web** no estúdio dele). A arte real vem antes do conjunto de todos os sistemas quando o sistema tem uma imagem adequada; o conjunto próprio de um sistema ainda vence. Ela fica no portátil e nunca vai em um visual compartilhado. Veja [Arte dos sistemas](scraping.md#system-art).
 
 <details>
 <summary>Onde fica guardado, e o que viaja junto</summary>
 
-- O conjunto de todos os sistemas é uma configuração de aparência, então está em **Backup › Aparência** e em um visual compartilhado. A escolha própria de cada sistema e as suas imagens enviadas ficam guardadas com a grade de ícones (**Backup › Layout e pastas**); as imagens enviadas em si ficam em `ROMs/tandem/art/folders/`.
+- O conjunto de todos os sistemas é uma configuração de aparência, então está em **Backup › Do seu jeito** e em um visual compartilhado. A escolha própria de cada sistema e as suas imagens enviadas ficam guardadas com a grade de ícones (**Backup › Layout e pastas**); as imagens enviadas em si ficam em `ROMs/tandem/art/folders/`.
 - Um visual compartilhado leva só os nomes dos conjuntos, o de todos os sistemas e os dos sistemas com conjunto próprio. As imagens que você enviou nunca saem do portátil.
-- As imagens são desenhadas no portátil na primeira vez que são necessárias (um instante por sistema) e guardadas no cache do Tandem, sendo redesenhadas quando o tema muda de claro para escuro (e, no Mono Minimalista, quando a cor de destaque muda). Limpar o cache só faz com que sejam desenhadas de novo. Verificar de novo e **Ícones de** não mexem em nada disso.
+- As imagens são desenhadas no portátil na primeira vez que são necessárias (um instante por sistema) e guardadas no cache do Tandem, sendo redesenhadas quando o tema muda de claro para escuro (e, no Mono Minimalista, quando a cor de destaque muda). Limpar o cache só faz com que sejam desenhadas de novo. Verificar de novo não mexe em nada disso.
 
 </details>
 
 ## Layouts iniciais
 
-A galeria de layouts no topo de **Configurações › Início e layout** escolhe a cara da sua tela inicial. Experimente todos: voltar é um toque só. Mais rápido ainda, <kbd>Start</kbd> › **Layout** testa cada um ao vivo sobre o seu início, com o tamanho ao lado, e <kbd>B</kbd> recoloca o que você tinha (veja [Como trocar de layout](controls.md#switching-layouts)).
+**Configurações › Do seu jeito › Layout e ícones › Layout inicial** escolhe a cara da sua tela inicial. Experimente todos: voltar é um toque só. Mais rápido ainda, <kbd>Start</kbd> › **Layout** testa cada um ao vivo sobre o seu início, com o tamanho ao lado, e <kbd>B</kbd> recoloca o que você tinha (veja [Como trocar de layout](controls.md#switching-layouts)).
 
 | Layout | O que é |
 | --- | --- |
@@ -75,7 +77,7 @@ A galeria de layouts no topo de **Configurações › Início e layout** escolhe
 | **Palco** | Uma página para cada grupo, uma fileira de capas em cada, a arte do jogo selecionado atrás; <kbd>L1</kbd> / <kbd>R1</kbd> deslizam as páginas ([mais](#stage)) |
 | **Prism** | Mude de categoria na horizontal e percorra os itens na vertical ([mais](#prism)) |
 
-**Dentro de um sistema ou coleção**, os jogos aparecem como grade, lista, carrossel, lombadas em uma estante (**Estante**) ou cartuchos em um estojo (**Estojo**). Cada layout do início os abre do seu jeito (Prateleiras em uma estante, Carrossel em um carrossel, Biblioteca em uma lista, Console como o [mundo](#console) do sistema, os outros como grade) e lembra o que você escolher para ele em **Pastas abrem como**, ou passe por eles com o botão de exibição na barra superior (**▦ Grade**; ao lado de **Ordenar** no cabeçalho quando as pastas abrem como pop-ups). Você também escolhe o tamanho da grade, o formato do cartão (arredondado, quadrado, círculo, capa alta ou largo) e se os títulos aparecem.
+**Dentro de um sistema ou coleção**, os jogos aparecem como grade, lista, carrossel, lombadas em uma estante (**Estante**) ou cartuchos em um estojo (**Estojo**). Cada layout do início os abre do seu jeito (Prateleiras em uma estante, Carrossel em um carrossel, Biblioteca em uma lista, Console como o [mundo](#console) do sistema, os outros como grade) e lembra o que você escolher para ele em **Visualização dos jogos**, ou passe por eles com o botão de exibição na barra superior (**▦ Grade**; ao lado de **Ordenar** no cabeçalho quando as pastas abrem como pop-ups). Você também escolhe o tamanho da grade, o formato do cartão (arredondado, quadrado, círculo, capa alta ou largo) e se os títulos aparecem.
 
 ### Prism
 
@@ -90,7 +92,7 @@ A grade de ícones é o início mais parecido com o menu de um console: blocos g
 ![A grade de ícones no tema padrão Noite Pastel: ícones arredondados de sistemas em três fileiras e um dock com os apps do Tandem.](../../site/assets/screenshots/home-top.webp "A grade de ícones no Noite Pastel, o tema padrão")
 ![O cartão de título de Super Mario 3D Land na tela inferior: a arte do jogo pela tela com o logo na frente.](../../site/assets/screenshots/game-art-bottom.webp "O cartão de título de um jogo selecionado na outra tela")
 
-- **Tamanho:** **Tamanho dos ícones** (de 5 a 9 na largura), ou **Linhas de ícones** fixas de 1 a 5 (1 a 3 na tela inferior). <kbd>L1</kbd> / <kbd>R1</kbd> mudam o tamanho na própria grade.
+- **Tamanho:** **Tamanho dos ícones** (de 5 a 9 na largura). <kbd>L1</kbd> / <kbd>R1</kbd> o mudam na própria grade, e <kbd>L1</kbd> além do maior fixa as linhas, de 1 a 5 (1 a 3 na tela inferior).
 - **Rolagem** para o lado, por páginas, ou para cima e para baixo; além do arredondamento dos ícones (de Anguloso a Círculo, mostrado ao vivo; um bloco pode ter o próprio, veja [Cantos](controls.md#corners)), o espaço entre os ícones e os nomes sob eles.
 - **Pastas** suas: <kbd>Y</kbd> em um bloco › **Editar** › **Organizar** › **Mover para a pasta…**. As pastas abrem como pop-up ou página inteira, e você pode [personalizar cada uma](#folder-design). <kbd>Y</kbd> levanta um bloco onde ele está, com **Abrir** e **Editar** ao lado; segurar <kbd>Y</kbd> o pega para mover (veja [o levantar](controls.md#y-on-the-icon-grid-the-lift)).
 - **Espaços vazios** ficam depois do último ícone e onde algum foi tirado. <kbd>A</kbd> ou <kbd>Y</kbd> em um deles abre um cartãozinho com o Pip (Novo ›, Ordenar ›, Buscar, Editar grade ›, Configurações) para criar uma pasta ou adicionar algo ali mesmo, e ícones movidos podem ser soltos neles. <kbd>Start</kbd> › **Ordenar** › **Início: fechar os vazios** (ou <kbd>Y</kbd> em um espaço vazio › **Ordenar ›** › **Arrumar**) os fecha. Veja [Controles](controls.md#empty-spots).
@@ -126,7 +128,7 @@ A Órbita é o início próprio do Tandem: seus sistemas, depois suas coleções
 
 <kbd>Start</kbd>, o painel rápido (segure <kbd>Start</kbd>) e o painel lateral (<kbd>R2</kbd> fora do anel) funcionam como em todo início. A outra tela mostra o sistema, a coleção ou o jogo selecionado como de costume (**Configurações › Duas telas › Outra tela**).
 
-**Configurações da Órbita.** Duas linhas em **Configurações › Início e layout › Tela inicial** a moldam enquanto a Órbita está em uso: **O que a órbita leva** (sistemas, coleções e apps; sistemas e coleções; ou só sistemas) e **Cartão Continuar**.
+**Configurações da Órbita.** Duas linhas em **Configurações › Do seu jeito** a moldam enquanto a Órbita está em uso: **O que a órbita leva** (sistemas, coleções e apps; sistemas e coleções; ou só sistemas) e **Cartão Continuar**.
 
 <details>
 <summary>Toque, jogos ocultos e Reduzir animações</summary>
@@ -161,7 +163,7 @@ O Destaque é o início tranquilo, com o jogo em primeiro lugar: a arte do jogo 
 | <kbd>L1</kbd> / <kbd>R1</kbd> | O grupo anterior ou seguinte, a partir do topo |
 | <kbd>B</kbd> | Voltar ao topo do trilho; do topo, voltar a Jogados recentemente |
 
-**Configurações do Destaque.** Três linhas em **Configurações › Início e layout › Tela inicial** o moldam enquanto o Destaque está em uso:
+**Configurações do Destaque.** Três linhas em **Configurações › Do seu jeito** o moldam enquanto o Destaque está em uso:
 
 - **Trilho do Destaque:** esquerda ou direita; o layout inteiro se espelha.
 - **Fundo do Destaque:** a arte, a capa desfocada, ou só a cor do tema.
@@ -188,7 +190,7 @@ O Palco é horizontal nos dois sentidos: cada grupo é uma página própria, e c
 
 ![O Palco na página do Nintendo 3DS: a faixa de grupos no topo, o logo e as informações de Captain Toad: Treasure Tracker sobre a arte, uma fileira de capas de 3DS, e A Jogar, Y Opções, X Buscar.](../../site/assets/screenshots/guide/stage.webp "Palco")
 
-![Buscar na página do Nintendo 3DS no Palco: “mar” digitado no teclado do direcional, 16 jogos do Mario encontrados, A Ir até ele.](../../site/assets/screenshots/guide/stage-find.webp "X no Palco: Buscar em Nintendo 3DS")
+![A busca na página do Super Nintendo no Palco: “la” no teclado e, ao lado, só os jogos desse sistema.](../../site/assets/screenshots/guide/stage-find.webp "X no Palco: Buscar em Super Nintendo")
 
 | Aperte | O que faz |
 | --- | --- |
@@ -203,7 +205,7 @@ O Palco é horizontal nos dois sentidos: cada grupo é uma página própria, e c
 | <kbd>Select</kbd> | Surpreenda-me: desliza até a página do jogo e para nele |
 | <kbd>X</kbd> | **Buscar** nesta página: o teclado de busca e os filtros só sobre os jogos desta página; <kbd>A</kbd> em um resultado vai até ele aqui em vez de iniciá-lo (com **Configurações › Controles › Botão X** em **Trocar em todo lugar**, ele troca as telas) |
 
-**Configurações do Palco.** Três linhas em **Configurações › Início e layout › Tela inicial** o moldam enquanto o Palco está em uso: **O que o Palco leva** (sistemas, coleções e apps; sistemas e coleções; ou só sistemas), **Tamanho das capas** (pequeno, médio, grande; <kbd>L2</kbd> / <kbd>R2</kbd> enquanto experimenta layouts pelo <kbd>Start</kbd>) e **Fundo do Palco** (a arte, a capa desfocada, ou a cor do tema). Pelo toque, arraste para o lado para virar a página, toque em uma capa para selecioná-la e de novo para jogar, e toque em um nome da faixa para ir até lá. Com **Reduzir animações** as páginas se dissolvem uma na outra em vez de deslizar.
+**Configurações do Palco.** Três linhas em **Configurações › Do seu jeito** o moldam enquanto o Palco está em uso: **O que o Palco leva** (sistemas, coleções e apps; sistemas e coleções; ou só sistemas), **Tamanho das capas** (pequeno, médio, grande; <kbd>L2</kbd> / <kbd>R2</kbd> enquanto experimenta layouts pelo <kbd>Start</kbd>) e **Fundo do Palco** (a arte, a capa desfocada, ou a cor do tema). Pelo toque, arraste para o lado para virar a página, toque em uma capa para selecioná-la e de novo para jogar, e toque em um nome da faixa para ir até lá. Com **Reduzir animações** as páginas se dissolvem uma na outra em vez de deslizar.
 
 ### Carrossel
 
@@ -240,7 +242,7 @@ O Console é um painel. Abas no topo nomeiam as seções do início: **Continuar
 
 ![O Console com Pokémon Emerald ainda em execução: Jogando agora, 4:53 nesta sessão no RetroArch, A Retomar e Y Fechar jogo na área principal, um ponto ao lado de Continuar e ▶ 1 aberto na barra superior.](../../site/assets/screenshots/guide/console-running.webp "Um jogo ainda em execução")
 
-**Mundos dos sistemas.** <kbd>A</kbd> em um sistema transforma o Console inteiro no mundo daquele sistema: o chão ganha a cor do sistema, a arte enche o fundo, o logo (ou o nome) encabeça a tela, e as abas passam a ser as dele: **Recentes**, **Mais jogados**, **Todos os jogos** e **Mais** (as pastas dele, **Opções do sistema** com o emulador, e **Todos os jogos, como uma página**). <kbd>L1</kbd> / <kbd>R1</kbd> passam por elas, <kbd>B</kbd> volta a Sistemas no mesmo sistema. Um mundo abre em **Recentes** assim que você jogou algo ali; **Configurações › Início e layout › Como os jogos aparecem › Sistemas abrem em** troca para **Todos os jogos**, ou **Onde parei** (a aba onde você estava da última vez). Continuar fica no próprio Console, com todos os sistemas. Para abrir os sistemas como página, defina **Pastas abrem como** com outra exibição enquanto o Console for o seu layout.
+**Mundos dos sistemas.** <kbd>A</kbd> em um sistema transforma o Console inteiro no mundo daquele sistema: o chão ganha a cor do sistema, a arte enche o fundo, o logo (ou o nome) encabeça a tela, e as abas passam a ser as dele: **Recentes**, **Mais jogados**, **Todos os jogos** e **Mais** (as pastas dele, **Opções do sistema** com o emulador, e **Todos os jogos, como uma página**). <kbd>L1</kbd> / <kbd>R1</kbd> passam por elas, <kbd>B</kbd> volta a Sistemas no mesmo sistema. Um mundo abre em **Recentes** assim que você jogou algo ali; **Configurações › Do seu jeito › Jogos › Sistemas abrem em** troca para **Todos os jogos**, ou **Onde parei** (a aba onde você estava da última vez). Continuar fica no próprio Console, com todos os sistemas. Para abrir os sistemas como página, defina **Visualização dos jogos** com outra exibição enquanto o Console for o seu layout.
 
 ![O mundo do Nintendo 3DS no Console: o nome no topo, as abas Recentes, Mais jogados, Todos os jogos e Mais, o logo e as informações de Captain Toad: Treasure Tracker sobre a arte, uma fileira de capas de 3DS, e B Sistemas.](../../site/assets/screenshots/guide/console-world.webp "O mundo de um sistema")
 
@@ -248,7 +250,7 @@ O Console é um painel. Abas no topo nomeiam as seções do início: **Continuar
 
 ### Design de pasta
 
-Dê a qualquer pasta, sistema, coleção ou gênero da grade de ícones um visual próprio: <kbd>Y</kbd> nele › **Editar** › **Aparência**, depois **Arte**, **Cor**, **Arte principal** ou **Logo**. Cada um abre o estúdio de arte direto naquela página; **Cartão do nome**, **Formato**, **Cantos** e **Moldura da capa** mudam ali mesmo na tela de edição (veja [Controles](controls.md#the-edit-screen)).
+Dê a qualquer pasta, sistema, coleção ou gênero da grade de ícones um visual próprio: <kbd>Y</kbd> nele › **Editar** › **Do seu jeito**, depois **Arte**, **Cor**, **Arte principal** ou **Logo**. Cada um abre o estúdio de arte direto naquela página; **Cartão do nome**, **Formato**, **Cantos** e **Moldura da capa** mudam ali mesmo na tela de edição (veja [Controles](controls.md#the-edit-screen)).
 
 1. As páginas do estúdio (**Ícone**, **Cor**, **Arte principal**, **Título**) ficam como abas no topo; <kbd>L1</kbd> / <kbd>R1</kbd> deslizam de uma para a outra.
 2. **Enviar a sua própria** vem primeiro, um cartão na largura da página com todos os tipos de imagem aceitos e os tamanhos; depois as escolhas em grupos: o que é feito com o conteúdo da própria pasta, capas e ícones (ou arte de jogo), símbolos do Tandem, emoji e as suas imagens.
@@ -269,7 +271,7 @@ Dê a qualquer pasta, sistema, coleção ou gênero da grade de ícones um visua
 **As suas imagens** vêm de `ROMs/tandem/art/` (e de uma pasta abaixo), ou **Enviar a sua própria** abre o seletor do sistema e copia a imagem para `ROMs/tandem/art/folders/`:
 
 - PNG, JPEG, WebP e HEIC de até 24 MB. Elas são reduzidas ao entrar (768 pixels no lado maior para um ícone ou logo, 1920 para uma arte principal) e salvas como PNG (ícones, logos) ou JPEG (artes principais).
-- **GIF e WebP animado se mexem.** Até 8 MB e 1024 pixels no lado maior, mantidos como são. Eles tocam no bloco só enquanto ele está na tela e o Tandem está na frente, nunca enquanto um jogo roda, nunca com Reduzir animações, e param no quadro atual quando ninguém toca no Tandem há meio minuto. **Configurações › Início e layout › Formato da grade › Ícones animados**: **Sempre**, **Enquanto selecionado** (só o bloco em que o cursor está) ou **Desativado**. Uma imagem animada como arte principal ou logo mostra o primeiro quadro.
+- **GIF e WebP animado se mexem.** Até 8 MB e 1024 pixels no lado maior, mantidos como são. Eles tocam no bloco só enquanto ele está na tela e o Tandem está na frente, nunca enquanto um jogo roda, nunca com Reduzir animações, e param no quadro atual quando ninguém toca no Tandem há meio minuto. **Configurações › Do seu jeito › Layout e ícones › Ícones GIF**: **Sempre**, **Enquanto selecionado** (só o bloco em que o cursor está) ou **Desativado**. Uma imagem animada como arte principal ou logo mostra o primeiro quadro.
 
 Capas, mosaicos e imagens sempre aparecem inteiros dentro do bloco, sobre a cor da pasta, e um círculo deixa folga para nada ser cortado.
 
@@ -306,21 +308,21 @@ Vai fazer o seu próprio pacote? [O formato de tema](../../../THEMES.md) documen
 
 ## Pacotes de ícones de apps
 
-O Tandem também veste pacotes de ícones do Android: os grátis e os pagos feitos para Nova, Lawnchair e outros launchers, da Play Store, do F-Droid ou do GitHub. Instale um e escolha em **Configurações › Aparência › Ícones de apps › Pacote de ícones**. Todos os ícones de apps do Android mudam: o dock, Todos os apps, a grade de ícones, Jogos Android e o Companheiro.
+O Tandem também veste pacotes de ícones do Android: os grátis e os pagos feitos para Nova, Lawnchair e outros launchers, da Play Store, do F-Droid ou do GitHub. Instale um e escolha em **Configurações › Do seu jeito › Layout e ícones › Pacote de ícones**. Todos os ícones de apps do Android mudam: o dock, Todos os apps, a grade de ícones, Jogos Android e o Companheiro.
 
 - **Os apps que o pacote não cobre** ficam com o próprio ícone. Ligue **Vestir os outros apps** e eles ganham o fundo, a máscara e a moldura do pacote, se ele tiver.
 - **A sua imagem vem primeiro.** Um ícone que você escolheu para um app (**Escolher ícone** no menu dele) aparece no lugar do ícone do pacote.
-- **Ícones de sistemas são outra coisa.** Os pacotes de tema e **Ícones de** vestem os seus sistemas; um pacote de ícones só veste apps do Android.
-- **Nenhum** devolve a cada app o ícone de sempre. Um app novo, ou uma atualização do pacote, aparece sozinho.
+- **Ícones de sistemas são outra coisa.** Os pacotes de tema e **Arte dos ícones** vestem os seus sistemas; um pacote de ícones só veste apps do Android.
+- **Os do Android** devolve a cada app o ícone de sempre. Um app novo, ou uma atualização do pacote, aparece sozinho.
 - O pacote é uma configuração deste portátil: nunca entra num visual que você compartilha.
 
 ## Meus setups
 
-Um setup é a sua tela inicial inteira salva com um nome, para voltar a ela com um botão. A galeria **Meus setups** em **Configurações › Aparência** (abaixo dos pacotes de tema) tem três tipos de card, cada um uma miniatura viva da tela inicial que ele traz, no tema dela:
+Um setup é a sua tela inicial inteira salva com um nome, para voltar a ela com um botão. A aba **Meus setups** de **Configurações › Do seu jeito** tem três tipos de card, cada um uma miniatura viva da tela inicial que ele traz, no tema dela:
 
 - **Salvar este setup** guarda a tela inicial do jeito que está: o layout, o tema e todas as configurações de aparência, os papéis de parede, os ícones (arte dos sistemas e pacote de ícones de apps), o estilo da outra tela, o dock (os apps e se aparece) e os widgets. Dê um nome ou fique com o sugerido.
-- **Seus setups.** O <kbd>A</kbd> veste; o <kbd>A</kbd> de novo volta a como era. Segure o <kbd>A</kbd> para salvar por cima ou remover. Um pontinho marca o que está em uso.
-- **Pontos de partida**: as quatro telas iniciais da boas-vindas, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>A</kbd> de novo desfaz.
+- **Seus setups.** O <kbd>A</kbd> pergunta e veste; o <kbd>X</kbd> salva, o <kbd>Y</kbd> desfaz. **Gerenciar**, nessa pergunta, salva por cima ou remove. Um pontinho marca o que está em uso.
+- **Pontos de partida**: as quatro telas iniciais da boas-vindas, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>Y</kbd> desfaz.
 
 Vestir um setup nunca mexe nos seus jogos, botões, no papel das telas, nos sons nem na música. O Tandem faz antes um backup automático. Os setups ficam no portátil (`setups.json`) e não vão num visual compartilhado. A busca encontra cada um pelo nome.
 
@@ -328,7 +330,7 @@ Vestir um setup nunca mexe nos seus jogos, botões, no papel das telas, nos sons
 
 O seu visual é tudo o que está acima junto: o tema e as cores dele, a sua cor de destaque e o cursor, as imagens de
 papel de parede, os ícones de sistemas e coleções, o layout do início, as animações e o pacote de sons.
-**Configurações › Aparência › Compartilhar** junta tudo em um arquivo `.tandem` que qualquer pessoa pode usar, e
+**Configurações › Do seu jeito › Compartilhar** junta tudo em um arquivo `.tandem` que qualquer pessoa pode usar, e
 pega os de outras pessoas.
 
 **Compartilhar meu visual.** Dê um **Nome** e, se quiser, **Criado por** e uma **Descrição**. Depois:
@@ -355,13 +357,13 @@ fez, as cores e o que ele muda. Nada muda até **Usar este visual**. Depois:
   vigor; os seus jogos, botões, contas e telas ficam como estão;
 - a mensagem que avisa isso tem **Desfazer** (<kbd>Select</kbd>), e **Recolocar meu visual antigo** fica no topo de
   Obter um visual até o Tandem reiniciar;
-- o Tandem faz antes um backup automático, então **Configurações › Jogo e sistema › Seus dados › Restaurar** também
+- o Tandem faz antes um backup automático, então **Configurações › Tandem › Seus dados › Restaurar** também
   pode trazer de volta o visual anterior.
 
 Abrir **Obter um visual** é o único momento em que o Tandem lê a galeria, e o modo privado a mantém offline (um arquivo
 que você escolhe ainda funciona). Veja [Privacidade](privacy.md).
 
-**Visuais do Tandem.** «Obter um visual» agora é o primeiro card de **Configurações › Aparência**. Enquanto a galeria da comunidade estiver vazia (ou o Tandem offline), a página mostra seis visuais feitos pelo próprio Tandem: **Noite de bala**, **Fliperama neon**, **Tarde de papel**, **Meia-noite mono**, **Piquenique de pixels** e **Vidro estrelado**, cada um em miniatura viva com as cores dele. O <kbd>A</kbd> veste na hora nas duas telas (tema, destaque, papéis de parede, conjunto de arte, estilo de ícones, cursor e superfície); o <kbd>A</kbd> de novo tira e devolve o que você tinha. Nada é baixado.
+**Visuais do Tandem.** «Obter um visual» agora é o primeiro card de **Configurações › Do seu jeito**. Enquanto a galeria da comunidade estiver vazia (ou o Tandem offline), a página mostra seis visuais feitos pelo próprio Tandem: **Noite de bala**, **Fliperama neon**, **Tarde de papel**, **Meia-noite mono**, **Piquenique de pixels** e **Vidro estrelado**, cada um em miniatura viva com as cores dele. O <kbd>A</kbd> veste na hora nas duas telas (tema, destaque, papéis de parede, conjunto de arte, estilo de ícones, cursor e superfície); o <kbd>A</kbd> de novo tira e devolve o que você tinha. Nada é baixado.
 
 <details>
 <summary>A galeria, e as verificações pelas quais todo visual passa</summary>
@@ -383,9 +385,11 @@ um tema comum. O formato está em [o formato de tema](../../../THEMES.md#shared-
 
 ## Papéis de parede
 
-Para usar o seu próprio papel de parede, copie imagens ou vídeos para `ROMs/tandem/wallpapers/`. Eles aparecem em **Configurações › Aparência › Papel de parede** para qualquer das telas, ao lado dos fundos animados e de **Arte do jogo (desfocada)**.
+Cada tela pode ter um papel de parede seu: uma imagem, um GIF ou um vídeo. Em **Configurações › Do seu jeito › Papel de parede e telas**, abra o papel de parede da tela de cima ou de baixo e escolha **Sua própria imagem ou vídeo…**. O navegador do Tandem mostra o que ele consegue tocar (PNG, JPG, WebP, GIF, BMP, MP4, WebM, MKV, 3GP), copia o que você escolher para `ROMs/tandem/wallpapers/` e coloca nessa tela. Pelo mesmo navegador você chega ao app Arquivos e ao Fotos para o que estiver em outro lugar.
 
-Os vídeos tocam sem som e em repetição, e param sempre que o Tandem não está na tela, então nunca rodam enquanto você joga.
+O que você mesmo copiar para `ROMs/tandem/wallpapers/` aparece na mesma lista, ao lado dos fundos animados e de **Arte do jogo (desfocada)**.
+
+Os vídeos e os GIFs tocam sem som e em repetição. Ficam parados sob um menu, nas Configurações e com **Reduzir animações**, e param sempre que o Tandem não está na tela, então nunca rodam enquanto você joga.
 
 ## Som e música
 

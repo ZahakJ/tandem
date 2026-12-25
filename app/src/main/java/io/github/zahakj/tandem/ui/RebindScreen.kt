@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -117,9 +118,9 @@ fun RebindScreen() {
         }
     }
 
-    Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 22.dp)) {
+    Row(settingsPane) {
         LazyColumn(
-            Modifier.weight(1.3f).fillMaxHeight().fadingEdges(state),
+            Modifier.weight(SettingsGrid.List).fillMaxHeight().fadingEdges(state),
             state = state,
             contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -127,7 +128,7 @@ fun RebindScreen() {
             item(key = "h:all") { SettingsHeader(Tx.s(R.string.controls_rebind_title), note = Bindings.changed(map).takeIf { it > 0 }?.let { Tx.p(R.plurals.controls_rebind_changes, it) }) }
             item(key = RESET_ALL) {
                 FocusCard(
-                    Modifier.fillMaxWidth().takesFocus(route, RESET_ALL, target == RESET_ALL), glow = Palette.Peach, shape = RoundedCornerShape(16.dp),
+                    Modifier.fillMaxWidth().takesFocus(route, RESET_ALL, target == RESET_ALL), glow = Palette.Peach, shape = SettingsGrid.RowShape, lifts = false,
                     onFocus = {
                         FocusMemory.remember(route, RESET_ALL); focused = null
                         Selection.current = Selected.Setting(
@@ -144,7 +145,7 @@ fun RebindScreen() {
                         }
                     },
                 ) {
-                    Row(Modifier.fillMaxWidth().padding(start = rowIconInset, end = 12.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = SettingsGrid.RowHeight).padding(start = rowIconInset, end = SettingsGrid.RowEnd, top = SettingsGrid.RowPadding, bottom = SettingsGrid.RowPadding), verticalAlignment = Alignment.CenterVertically) {
                         GlyphChip(Glyph.Refresh, Palette.Peach)
                         Spacer(Modifier.width(12.dp))
                         Text(Tx.s(R.string.controls_rebind_reset_all), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -162,11 +163,7 @@ fun RebindScreen() {
                 }) { popup = Rebinding.Listening(c) }
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            Modifier.weight(0.8f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp).clip(RoundedCornerShape(24.dp))
-                .background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
-        ) { CommandDetails(focused, map, style) }
+        SettingsPanel { CommandDetails(focused, map, style) }
     }
 
     RebindPopup(
@@ -179,8 +176,8 @@ fun RebindScreen() {
 
 @Composable
 private fun CommandRow(c: Command, b: Binding?, style: String, focus: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    FocusCard(Modifier.fillMaxWidth().then(focus), glow = Palette.Lavender, shape = RoundedCornerShape(16.dp), onFocus = onFocus, onClick = onClick) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    FocusCard(Modifier.fillMaxWidth().then(focus), glow = Palette.Lavender, shape = SettingsGrid.RowShape, lifts = false, onFocus = onFocus, onClick = onClick) {
+        Row(Modifier.fillMaxWidth().heightIn(min = SettingsGrid.RowHeight).padding(start = rowIconInset, end = SettingsGrid.RowEnd, top = SettingsGrid.RowPadding, bottom = SettingsGrid.RowPadding), verticalAlignment = Alignment.CenterVertically) {
             Text(c.label, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (b != c.default) { Pill(Tx.s(R.string.controls_rebind_changed), Palette.Butter); Spacer(Modifier.width(8.dp)) }
             BindingGlyph(b, style)
@@ -230,9 +227,8 @@ private fun CommandDetails(c: Command?, map: Map<Command, Binding?>, style: Stri
             Spacer(Modifier.height(10.dp))
             Text(c.help, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 7, overflow = TextOverflow.Ellipsis)
         }
-        Spacer(Modifier.weight(1f))
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // On the details screen, like every Settings page's.
+        HintsBelow.Show(ownsA = true) {
             ButtonHint("A", Tx.s(if (c == null) R.string.controls_rebind_reset_all else R.string.controls_rebind_rebind), Palette.Mint)
             if (c != null) {
                 ButtonHint("X", Tx.s(R.string.controls_rebind_reset), Palette.Butter)

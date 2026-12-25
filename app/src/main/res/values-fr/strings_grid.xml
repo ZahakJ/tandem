@@ -436,6 +436,8 @@
     <string name="grid_view_shelf_sub">Des tranches sur des étagères en bois, une par dossier</string>
     <string name="grid_view_case_sub">Cartouches et disques dans un boîtier en mousse</string>
     <string name="grid_view_carousel_sub">Une jaquette à la fois, les autres qui pivotent</string>
+    <string name="grid_view_list_sub">Des lignes de noms, avec l’image du jeu sélectionné à côté</string>
+    <string name="grid_view_auto">Comme Vue des jeux</string>
     <!-- After X in a folder: "Shelf view". %1$s is the view's name. -->
     <string name="grid_view_switched">Vue : %1$s</string>
 
@@ -646,6 +648,10 @@
     <string name="grid_form_rating_help">La note du jeu sur cinq étoiles, d’après ses détails ou une récupération. Les jeux sans note sont écartés dès que l’une des deux est réglée.</string>
     <string name="grid_form_stars_at_least">★ %1$s ou plus</string>
     <string name="grid_form_stars_at_most">★ %1$s ou moins</string>
+    <string name="grid_form_my_rating_from">Ta note à partir de</string>
+    <string name="grid_form_my_rating_to">Ta note jusqu’à</string>
+    <string name="grid_form_my_rating_help">Les étoiles que tu as données. Les jeux sans ta note sont laissés de côté.</string>
+    <string name="grid_smart_my_rating">Ta note %1$s</string>
     <string name="grid_form_developer">Développeur contient</string>
     <string name="grid_form_developer_help">Les jeux dont le développeur contient ce texte, majuscules ou non : « Capcom », « Nintendo ». Les jeux sans développeur sont écartés.</string>
     <string name="grid_form_publisher">Éditeur contient</string>

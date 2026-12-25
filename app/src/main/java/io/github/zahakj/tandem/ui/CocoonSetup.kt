@@ -316,10 +316,15 @@ object CocoonSetup {
     private fun apply(ctx: Context, plan: Plan) {
         val defaults = GridCatalog(ctx, Libraries.all.orEmpty()).defaults
         val inFolders = plan.folders.flatMap { it.items }.toSet()
+        val left = defaults.filter { it !in plan.order && it !in inFolders }
+        // One taken off the grid by hand before stays off.
+        val off = IconGridStore.config.hidden.toSet()
+        fun stays(key: String) = key.startsWith("s:") && key !in off
         val grid = if (plan.order.isEmpty()) IconGridStore.config else IconGridConfig(
-            order = plan.order,
-            // Only what the backup's home shows goes on the grid (Y › Add to home brings any of the rest back).
-            hidden = defaults.filter { it !in plan.order && it !in inFolders },
+            // A system with games is never lost to an import: one the backup's home lacks goes after the rest.
+            order = plan.order + left.filter(::stays),
+            // Of everything else only what the backup's home shows goes on the grid (Y › Add to home brings the rest back).
+            hidden = left.filterNot(::stays),
             added = (plan.order + inFolders).filter { it !in defaults && !it.startsWith("folder:") }.distinct(),
             folders = plan.folders,
         )

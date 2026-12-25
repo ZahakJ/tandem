@@ -217,7 +217,6 @@
     <!-- The on-screen keyboards (search and text entry): keys and button hints. Keys are small: keep them short. -->
     <string name="menus_keyboard_space">Space</string>
     <string name="menus_keyboard_done">Done</string>
-    <string name="menus_keyboard_type">Type</string>
     <!-- Deletes the last letter. -->
     <string name="menus_keyboard_delete">Delete</string>
     <string name="menus_keyboard_cancel">Cancel</string>

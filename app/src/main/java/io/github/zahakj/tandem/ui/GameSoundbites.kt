@@ -78,6 +78,26 @@ internal object GameSoundbites {
         Music.soundbite(false)
     }
 
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var sampling: Runnable? = null
+
+    /** A moment of any clip at the volume now set, for the row that sets it; nothing while no game has one. */
+    fun sample(ctx: android.content.Context) {
+        sampling?.let(main::removeCallbacks)
+        val app = ctx.applicationContext
+        Thread({
+            val clip = SoundbiteCache.any(app) ?: return@Thread
+            val run = Runnable {
+                // The game highlighted before has let go of the player by now (GameSoundbiteEffect starts over on a change).
+                play(clip, Store.settings.look.gameSoundbiteVolume)
+                val own = player
+                main.postDelayed({ if (player === own) stop() }, 2500)
+            }
+            sampling = run
+            main.postDelayed(run, 200)
+        }, "tandem-soundbite").start()
+    }
+
     fun play(file: File, volume: Float) {
         player?.release() // never two at once, whoever forgot to stop the last
         val next = MediaPlayer()

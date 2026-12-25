@@ -200,7 +200,6 @@
     <!-- The on-screen keyboards (search and text entry): keys and button hints. Keys are small: keep them short. -->
     <string name="menus_keyboard_space">Espace</string>
     <string name="menus_keyboard_done">OK</string>
-    <string name="menus_keyboard_type">Saisir</string>
     <!-- Deletes the last letter. -->
     <string name="menus_keyboard_delete">Effacer</string>
     <string name="menus_keyboard_cancel">Annuler</string>

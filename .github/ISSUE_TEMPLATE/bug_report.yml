@@ -22,4 +22,4 @@ body:
     id: media
     attributes:
       label: Screenshot or video
-      description: Optional. Drag it in here. A bug report zip from Settings › Play & system › Updates › Send a bug report helps too.
+      description: Optional. Drag it in here. A bug report zip from Settings › Tandem › Bug report helps too.

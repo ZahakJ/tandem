@@ -109,6 +109,7 @@
     <string name="stats_library_shelf_beaten">Zerados e completos</string>
     <string name="stats_library_shelf_shelved">Na gaveta</string>
     <string name="stats_library_shelf_endless">Sem fim</string>
+    <string name="stats_library_shelf_top">Suas melhores notas</string>
     <string name="stats_library_just_started">acabou de começar</string>
     <string name="stats_ago_today">hoje</string>
     <string name="stats_ago_yesterday">ontem</string>

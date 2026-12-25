@@ -129,9 +129,9 @@ object BackupUi {
         val cats = restoring.intersect(s.manifest.holds)
         if (cats.isEmpty()) { Sounds.error(); Toasts.show(Tx.s(R.string.data_backup_pick_restore)); return }
         Confirm.hold(
-            Tx.s(R.string.data_backup_restore_ask, Tx.list(cats) { it.label }),
-            Tx.s(R.string.data_backup_restore_text),
-            Tx.s(R.string.data_backup_restore),
+            { Tx.s(R.string.data_backup_restore_ask, Tx.list(cats) { it.label }) },
+            { Tx.s(R.string.data_backup_restore_text) },
+            { Tx.s(R.string.data_backup_restore) },
         ) {
             close()
             val sources = Backups.capture(ctx)
@@ -153,7 +153,7 @@ object BackupUi {
     }
 
     fun askDelete(s: BackupSnapshot) {
-        Confirm.hold(Tx.s(R.string.data_backup_delete_ask), Tx.s(R.string.data_backup_delete_text, title(s), BackupFiles.summary(s.manifest)), Tx.s(R.string.data_backup_delete)) {
+        Confirm.hold({ Tx.s(R.string.data_backup_delete_ask) }, { Tx.s(R.string.data_backup_delete_text, title(s), BackupFiles.summary(s.manifest)) }, { Tx.s(R.string.data_backup_delete) }) {
             MainScope().launch {
                 val ok = withContext(Dispatchers.IO) { runCatching { BackupFiles.delete(s) }.getOrDefault(false) }
                 if (highlighted === s) highlighted = null

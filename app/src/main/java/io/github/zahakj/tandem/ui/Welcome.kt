@@ -139,7 +139,7 @@ fun WelcomeOverlay() {
             AnimatedContent(
                 steps[step],
                 // The next step comes in from the end side (the left in right to left).
-                transitionSpec = { (slideInHorizontally(Motion.move()) { if (rtl) -it / 6 else it / 6 } + fadeIn(tween(200))) togetherWith fadeOut(tween(120)) },
+                transitionSpec = { Motion.turn(if (rtl) -1 else 1) },
                 label = "welcome",
             ) { id ->
                 Column {

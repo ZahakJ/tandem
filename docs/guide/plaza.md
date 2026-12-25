@@ -11,9 +11,9 @@ before then.
 ## Getting started
 
 1. Open the **Plaza**: its tile on the icon grid (a pair of friends), <kbd>Start</kbd> › **Tools** › **Plaza**, or **Settings ›
-   Play & system › Bump › Open the Plaza**. The first time it opens **Me**, where you make your Duo.
+   Tandem › Bump › Open the Plaza**. The first time it opens **Me**, where you make your Duo.
 2. Make your Duo (below). Pip walks you through it in three short steps.
-3. Switch on **Settings › Play & system › Bump › Bump**. Tandem first says what Bluetooth is used for,
+3. Switch on **Settings › Tandem › Bump › Bump**. Tandem first says what Bluetooth is used for,
    then Android asks for **Nearby devices**. That is the only permission Bump needs; it never asks for your
    location.
 4. Take your handheld out. When another Tandem with Bump on comes within reach, you swap cards, hear the
@@ -136,7 +136,7 @@ Two Tandems find each other over Bluetooth LE and swap cards in about a second:
   Attempts that never bring a good card have a small budget of their own, so they can't use those up. A code already
   met isn't connected to again, and nor is someone you swapped with a few minutes ago.
 
-**Bump while playing** (Settings › Play & system › Bump) keeps bumping while a game is in front, with a
+**Bump while playing** (Settings › Tandem › Bump) keeps bumping while a game is in front, with a
 notification ("Bump is on"), and listens less often then: 6 seconds every minute and a half. Off (the default),
 Bump pauses whenever Tandem isn't in front: in games and in other apps. With the screen off it always pauses, Bump while playing or not, so the random code never goes stale while the handheld sleeps.
 
@@ -151,7 +151,7 @@ off, when the battery matters.
 
 - **What goes out**: your card, only to Tandems in Bluetooth reach, only while Bump is on: your character, name,
   greeting, favourite game's title (if you picked one), the title you played last (only if you share it), how many
-  Tandems you have bumped into, and the public key that signs it. **Settings › Play & system › Bump › What others
+  Tandems you have bumped into, and the public key that signs it. **Settings › Tandem › Bump › What others
   see** shows exactly that.
 - **What never goes out**: your location (Tandem doesn't ask for it), accounts, anything you typed, your library, play
   time, files, hidden games. Nothing at all goes online.

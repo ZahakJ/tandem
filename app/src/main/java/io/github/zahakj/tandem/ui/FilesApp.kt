@@ -89,13 +89,13 @@ fun FilesScreen() {
         val f = list.orEmpty().firstOrNull { it.path == FocusMemory.get(route) } ?: return@InterceptButtons true
         val size = if (f.isDirectory) FilesState.sizes[f.path] else f.length()
         val sized = size?.let { Tx.size(it) }
-        val detail = when {
+        fun detail() = when {
             f.isDirectory && sized != null -> Tx.s(R.string.apps_files_delete_folder_size, f.name, sized)
             f.isDirectory -> Tx.s(R.string.apps_files_delete_folder, f.name)
             sized != null -> Tx.s(R.string.apps_files_delete_file_size, f.name, sized)
             else -> Tx.s(R.string.apps_files_delete_file, f.name)
         }
-        Confirm.hold(Tx.s(R.string.apps_files_delete_ask, f.name), detail, Tx.s(R.string.apps_files_delete)) {
+        Confirm.hold({ Tx.s(R.string.apps_files_delete_ask, f.name) }, { detail() }, { Tx.s(R.string.apps_files_delete) }) {
             inBackground({ f.deleteRecursively() }) {
                 FilesState.sizes.remove(f.path)
                 FilesState.sizes.keys.filter { f.path.startsWith(it) }.forEach { FilesState.sizes.remove(it) }
@@ -122,7 +122,7 @@ fun FilesScreen() {
                 style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             when {
-                list == null -> PipNote(Tx.s(R.string.apps_files_looking), Tx.s(R.string.apps_files_reading, dir.name), mood = 1)
+                list == null -> SlowNote(Tx.s(R.string.apps_files_looking), Tx.s(R.string.apps_files_reading, dir.name), mood = 1)
                 list.isEmpty() -> EmptyNote(Tx.s(R.string.apps_files_empty, dir.name), if (FilesState.stack.isEmpty()) Tx.s(R.string.apps_files_go_back) else Tx.s(R.string.apps_files_up_folder), Modifier.takesFocus(route, "empty", true)) {
                     if (FilesState.stack.isEmpty()) Nav.back() else {
                         val left = FilesState.stack.removeAt(FilesState.stack.lastIndex)

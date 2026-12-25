@@ -223,6 +223,12 @@ website menus are quoted the way Steam France writes them.
 | Shelved | En pause | |
 | Endless | Sans fin | |
 | No status | Sans statut | |
+| New status | Nouveau statut | |
+| Your rating | Ta note | The stars a player gives; not the score found online |
+| Not rated | Pas de note | |
+| Top rated | Tes mieux notés | |
+| Keep stats, status and rating | Garder les stats, le statut et la note | |
+| Dropped, Personal GOTY… | Abandonné, mon GOTY… | |
 | Performance mode / fan | Mode performance / ventilateur | |
 | Quick looks (presets) | Looks express | Playful, French says « look » |
 | Welcome (first run) | Bienvenue | |
@@ -277,7 +283,6 @@ exact words, without the trailing `…`.
 | Paste | Coller | `home_spot_hint_paste` |
 | Show hidden games | Afficher les jeux masqués | `settings_library_hidden` |
 | Show hidden apps | Afficher les applis masquées | `home_apps_show_hidden` |
-| Type a colour… | Saisir une couleur… | `look_accent_type` |
 | Stats › By system / Achievements | Stats › Par système / Succès | stats area |
 | Settings › Look & feel › Themes / Theme packs / Clock / Video snaps / Language | Paramètres › Apparence › Thèmes / Packs de thèmes / Horloge / Aperçus vidéo / Langue | |
 | Settings › Home & layout › Home screen / Dock & widgets | Paramètres › Accueil et disposition › Écran d’accueil / Dock et widgets | |

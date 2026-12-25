@@ -108,7 +108,7 @@ object Setups {
     fun saveNew() {
         val taken = SetupStore.setups.map { it.name }
         val suggested = SetupRules.freeName(Tx.s(R.string.setups_default_name), taken) { Tx.s(R.string.setups_default_numbered, it) }
-        TextEntry.ask(Tx.s(R.string.setups_name_ask), suggested) { text ->
+        TextEntry.ask({ Tx.s(R.string.setups_name_ask) }, suggested) { text ->
             val name = text.trim().ifEmpty { suggested }
             val s = SetupRules.capture(SetupStore.newId(), name, System.currentTimeMillis(), Store.allSettings, HomeStore.settings, WidgetStore.config)
             SetupStore.update { it + s }
@@ -122,8 +122,8 @@ object Setups {
     /** Hold A on a saved setup: save the home as it is now over it, or remove it. */
     fun manage(s: SavedSetup) {
         Confirm.ask(
-            s.name, Tx.s(R.string.setups_manage_detail), Tx.s(R.string.setups_manage_save),
-            alt = Tx.s(R.string.setups_manage_remove),
+            { s.name }, { Tx.s(R.string.setups_manage_detail) }, { Tx.s(R.string.setups_manage_save) },
+            alt = { Tx.s(R.string.setups_manage_remove) },
             altAction = {
                 SetupStore.update { list -> list.filter { it.id != s.id } }
                 if (wearing == s.id) { wearing = null; before = null }
@@ -148,77 +148,7 @@ object Setups {
     ).joinParts()
 }
 
-/** The Setups gallery: save this one, yours, then the starting points. */
-@Composable
-fun SetupsRow(routeKey: String, target: String?, onFocusKey: (String) -> Unit) {
-    val ctx = LocalContext.current
-    val saved = SetupStore.setups
-    GalleryRow("setups", Setups.keys(), target) {
-        item(key = Setups.NEW_KEY) {
-            val key = Setups.NEW_KEY
-            FocusCard(
-                Modifier.width(SetupCardWidth).height(SetupCardHeight).galleryItem(key).takesFocus(routeKey, key, key == target),
-                glow = Palette.Mint, shape = RoundedCornerShape(18.dp),
-                onFocus = { onFocusKey(key) }, onClick = { Setups.saveNew() },
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    Box(Modifier.fillMaxWidth().weight(1f)) {
-                        // The home as it is now, under a big plus: this is what gets saved.
-                        LayoutPreview(Store.allSettings.look.homeLayout, Modifier.fillMaxSize(), rounded = false)
-                        Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
-                            GlyphChip(Glyph.Plus, Palette.Mint, 40.dp, round = true)
-                        }
-                    }
-                    CardFoot(Tx.s(R.string.setups_save), Tx.s(R.string.setups_save_detail), Palette.Mint, Palette.Card, false)
-                }
-            }
-        }
-        items(saved, key = { it.id }) { s ->
-            val key = Setups.key(s)
-            val spec = Themes.resolve(s.look)
-            FocusCard(
-                Modifier.width(SetupCardWidth).height(SetupCardHeight).galleryItem(key).takesFocus(routeKey, key, key == target),
-                glow = spec.accent, shape = RoundedCornerShape(18.dp),
-                onFocus = { onFocusKey(key) }, onLongPress = { Setups.manage(s) }, onClick = { Setups.press(ctx, s) },
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    LayoutPreview(s.look.homeLayout, Modifier.fillMaxWidth().weight(1f), rounded = false, look = s.look, theme = spec)
-                    CardFoot(s.name, Tx.s(R.string.setups_mine), spec.accent, spec.card, Setups.wearing == s.id || Setups.inUse(s), ink = spec.text)
-                }
-            }
-        }
-        items(Presets.all, key = { "preset:" + it.id }) { p ->
-            val key = Setups.presetKey(p)
-            FocusCard(
-                Modifier.width(SetupCardWidth).height(SetupCardHeight).galleryItem(key).takesFocus(routeKey, key, key == target),
-                glow = p.color, shape = RoundedCornerShape(18.dp),
-                onFocus = { onFocusKey(key) }, onClick = { Setups.forgetUndo(); Presets.press(ctx, p) },
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    LayoutPreview(p.layout, Modifier.fillMaxWidth().weight(1f), rounded = false, sketch = true)
-                    CardFoot(p.title, Tx.s(R.string.setups_starter), p.color, lerp(p.color, Palette.Night, 0.8f), p.matches(Store.allSettings.look, Store.allSettings))
-                }
-            }
-        }
-    }
-}
-
-private val SetupCardWidth = 176.dp
-private val SetupCardHeight = 138.dp
-
-/** A setup card's foot: its name, what kind it is, and a dot while it is the one in use. */
-@Composable
-private fun CardFoot(name: String, kind: String, color: Color, ground: Color, on: Boolean, ink: Color = Palette.Text) {
-    Row(Modifier.fillMaxWidth().background(ground).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(kind, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        if (on) Box(Modifier.size(9.dp).clip(CircleShape).background(color))
-    }
-}
-
-/** The side panel for a card in the Setups gallery. */
+/** A setup's card as a row, for search and the details screen. */
 fun setupGalleryRow(key: String): SettingRow? {
     if (key == Setups.NEW_KEY) return SettingRow(
         Tx.s(R.string.setups_save), Tx.s(R.string.setups_save_detail), Palette.Mint, Glyph.Save, Tx.s(R.string.setups_save_help),

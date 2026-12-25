@@ -6,7 +6,7 @@
     <!-- The Settings group on Look & feel, and its two rows. -->
     <string name="share_group">Share looks</string>
     <string name="share_title">Share my look</string>
-    <string name="share_row_help">Pack your whole look into one file: theme, colours, wallpaper, icons, layout and sounds. Never your games or accounts.</string>
+    <string name="share_row_help">Saves your look as one file, never your games or accounts.</string>
     <string name="share_get_title">Get a look</string>
     <string name="share_get_row_help">Try someone else\'s look: from a file, a link, or the community gallery.</string>
 

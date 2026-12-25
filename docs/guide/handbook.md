@@ -7,7 +7,7 @@ This guide, inside Tandem: every page of it, read with the pad on the handheld, 
 ## Opening it
 
 - **The dock.** A new Tandem has the Handbook in its dock: the pink tile with Pip peeking over a book. On the Handbook's own home, <kbd>Y</kbd> adds it to the dock or takes it off.
-- **Settings › Play & system › Updates › Handbook.**
+- **Settings › Tandem › Handbook.**
 - **Learn more** from any setting: highlight a row in Settings and press <kbd>Y</kbd>. The Handbook opens on that setting's row in [Every setting](settings.md), lit for a moment; <kbd>B</kbd> takes you back to the row.
 - **The icon grid.** **Start › New › Add to home…** lists the Handbook with Tandem's other apps.
 
@@ -33,7 +33,7 @@ A page reads the way it does here: headings, lists, tables, the guide's screensh
 
 Touch works too: tap a link, a fold or a picture.
 
-![Every setting opened from Learn more on Swap A and B: its row in the Controls table, with the A, B, X and Y buttons drawn in the text, and the part you're in and the buttons at the side.](../../site/assets/screenshots/guide/handbook-page.webp "A page: tables, links and real buttons") ![The bottom screen while reading Every setting: its contents, Controls lit, with Contents and Picture chips at the top.](../../site/assets/screenshots/guide/handbook-bottom.webp "The bottom screen: the contents")
+![Every setting opened at Swap A and B: its row in the Controls table, with the buttons drawn in the text.](../../site/assets/screenshots/guide/handbook-page.webp "A page: tables, links and real buttons") ![The bottom screen at the same moment: the page's contents, with Controls lit.](../../site/assets/screenshots/guide/handbook-bottom.webp "The bottom screen: the contents")
 
 The side of the screen shows the part you're in, how far through the page you are and how long it takes to read, and four buttons: picking a link (or what <kbd>A</kbd> does with it), turning pages, the contents and back. The others wait under the contents. While you read, <kbd>Start</kbd> is the Handbook's own: it opens the contents, as it opens **Go to page** in a game's manual; on the Handbook's home and in search it opens the Start panel, as in Tandem's other apps. Each page keeps its place: leave it and come back, even after a restart, and it opens where you stopped.
 
@@ -49,7 +49,7 @@ While you read, the bottom screen shows the page's contents with the part you're
 
 The Handbook's buttons, hints and sections are in Tandem's language. A page translated into it is read instead of the English one; every other page stays in English. Translated pages live in `docs/i18n/<language>/guide/` beside the English ones in `docs/guide/` ([Translating](../TRANSLATING.md)). A page in Arabic reads from the right; an English page keeps reading from the left, whatever the language.
 
-![This page in Arabic: the text and its list read from the right, the side panel on the right, with the Y and B buttons drawn inside the Arabic sentences.](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية: a translated page")
+![The Handbook's own page in Arabic: the text reads from the right, with buttons drawn inside the sentences.](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية: a translated page")
 
 ## How it's made
 

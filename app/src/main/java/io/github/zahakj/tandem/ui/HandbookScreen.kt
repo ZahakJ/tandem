@@ -196,7 +196,7 @@ object HandbookUi {
     }
 
     fun ask() {
-        TextEntry.ask(Tx.s(R.string.handbook_search), query, onChange = { query = it }) { query = it.trim() }
+        TextEntry.ask({ Tx.s(R.string.handbook_search) }, query, onChange = { query = it }) { query = it.trim() }
     }
 
     /** The page before or after this one in the guide's order. */

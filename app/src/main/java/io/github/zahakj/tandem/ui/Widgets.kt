@@ -423,7 +423,7 @@ object UpNext {
 
     /** Asks for a game name (or any note) with the on-screen keyboard. A name that matches one game adds that game. */
     fun ask() {
-        TextEntry.ask(Tx.s(R.string.widgets_upnext_ask)) { text ->
+        TextEntry.ask({ Tx.s(R.string.widgets_upnext_ask) }) { text ->
             val t = text.trim()
             if (t.isEmpty()) return@ask
             val pool = Collections.visibleGames()
@@ -441,7 +441,7 @@ object UpNext {
     }
 
     fun editNote(e: UpNextEntry) {
-        TextEntry.ask(Tx.s(R.string.widgets_upnext_edit_note), e.note.orEmpty()) { text ->
+        TextEntry.ask({ Tx.s(R.string.widgets_upnext_edit_note) }, e.note.orEmpty()) { text ->
             val t = text.trim()
             WidgetStore.update { c -> c.copy(upNext = if (t.isEmpty()) c.upNext - e else c.upNext.map { if (it == e) it.copy(note = t.take(60)) else it }) }
         }
@@ -637,7 +637,7 @@ fun HomeWidgetsRow(inset: Dp = 22.dp) {
     if (!WidgetStore.config.homeEnabled || list.isEmpty()) return
     val placed = Widgets.pack(list, WidgetArea.Top, Widgets.homeRows(list))
     val route = Route.Home.key
-    Column {
+    Column(Modifier.studioAnchor("widgets")) {
         SectionTitle(Tx.s(R.string.widgets_title), Palette.Butter, Modifier.padding(start = inset))
         val scroll = rememberScrollState()
         // Widgets scrolled sideways fade out at the edge instead of being cut; the padding is room for the highlight.
@@ -774,6 +774,7 @@ fun widgetsSettings(): SettingSection {
     val top = Widgets.list(WidgetArea.Top).size
     val bottom = Widgets.list(WidgetArea.Bottom).size
     val upNext = UpNext.entries().size
+    Pictures.toggles["Widgets on the home screen"] = { on -> HomeWidgetsScene(on) }
     return SettingSection(Tx.s(R.string.widgets_settings), en = "Widgets", rows = listOf(
             SettingRow(
                 Tx.s(R.string.widgets_customize), Tx.p(R.plurals.widgets_count, WidgetStore.widgets.size), Palette.Butter, Glyph.Grid,
@@ -782,10 +783,13 @@ fun widgetsSettings(): SettingSection {
             ) {
                 WidgetUi.editorTab = 0; Nav.go(Route.Widgets)
             },
+        ) + (
+            // Both rows are about the widgets along the top of the home: with none there, there is nothing to switch.
+            if (top == 0) emptyList() else listOf(
             SettingRow(
                 Tx.s(R.string.widgets_home), if (!c.homeEnabled) Tx.s(R.string.common_off) else if (top == 0) Tx.s(R.string.widgets_none_yet) else Tx.p(R.plurals.widgets_count, top), Palette.Butter, Glyph.Layers,
-                Tx.s(R.string.widgets_home_help), toggle = c.homeEnabled, en = "Widgets on the home screen",
-                preview = { ToggleShowcase(c.homeEnabled, Palette.Butter) { on -> HomeWidgetsScene(on) } },
+                Tx.s(R.string.widgets_home_help), toggle = c.homeEnabled,
+                preview = { ToggleShowcase(c.homeEnabled, Palette.Butter) { on -> HomeWidgetsScene(on) } }, en = "Widgets on the home screen",
             ) {
                 WidgetStore.update { it.copy(homeEnabled = !it.homeEnabled) }
             },
@@ -795,13 +799,16 @@ fun widgetsSettings(): SettingSection {
                 listOf("cells" to Tx.s(R.string.widgets_grid_cells), "row" to Tx.s(R.string.widgets_grid_row)), if (c.gridPlace == "row") "row" else "cells", // tx-ok: option ids
                 look = { v -> GridWidgetScene(v == "row") }, en = "Widgets on the grid",
             ) { v -> WidgetStore.update { it.copy(gridPlace = v) } }.copy(keywords = "widget grid cells row icon grid"),
+            )
         ) + (
             // On the icon grid, the old widget row can move into cells, among the consoles (GridWidgets.rowToCells).
             if (io.github.zahakj.tandem.data.Store.settings.look.homeLayout == "grid" && GridWidgets.rowWidgets().isNotEmpty()) listOf(
                 SettingRow(
                     Tx.s(R.string.widgets_row_to_grid), Tx.p(R.plurals.widgets_count, GridWidgets.rowWidgets().size), Palette.Butter, Glyph.Move,
                     Tx.s(R.string.widgets_row_to_grid_help), keywords = "widget row grid cells move consoles", en = "Move the widget row onto the grid",
-                ) { GridWidgets.rowToCells() },
+                ) {
+                    Confirm.ask({ Tx.s(R.string.widgets_row_to_grid_ask) }, { Tx.s(R.string.widgets_row_to_grid_detail) }, { Tx.s(R.string.widgets_row_to_grid_yes) }) { GridWidgets.rowToCells() }
+                },
             ) else emptyList()
         ) + listOf(
             SettingRow(

@@ -139,22 +139,22 @@ fun ShareLookScreen() {
     fun focus(title: String, value: String, help: String, color: Color) {
         Selection.current = Selected.Setting(title, value, help, color)
     }
-    Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 22.dp)) {
+    Row(settingsPane) {
         val scroll = rememberScrollState()
         Column(
-            Modifier.weight(1.1f).fillMaxHeight().fadingEdges(scroll).verticalScroll(scroll)
-                .padding(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = 40.dp),
+            Modifier.weight(SettingsGrid.List).fillMaxHeight().fadingEdges(scroll).verticalScroll(scroll)
+                .padding(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = SettingsGrid.ListBottom),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             SettingsHeader(Tx.s(R.string.share_about_heading), Tx.s(R.string.share_about_note))
             MenuRow(Tx.s(R.string.share_name), name, "name", route, target, Palette.Mint, Glyph.Pencil) {
-                TextEntry.ask(Tx.s(R.string.share_name), draft.name.ifBlank { spec.name }) { v -> draft = draft.copy(name = v.trim().take(60)); LookShare.saveDraft(ctx, draft) }
+                TextEntry.ask({ Tx.s(R.string.share_name) }, draft.name.ifBlank { spec.name }) { v -> draft = draft.copy(name = v.trim().take(60)); LookShare.saveDraft(ctx, draft) }
             }
             MenuRow(Tx.s(R.string.share_author), draft.author.ifBlank { Tx.s(R.string.share_author_none) }, "author", route, target, Palette.Mint, Glyph.Heart) {
-                TextEntry.ask(Tx.s(R.string.share_author_ask), draft.author) { v -> draft = draft.copy(author = v.trim().take(40)); LookShare.saveDraft(ctx, draft) }
+                TextEntry.ask({ Tx.s(R.string.share_author_ask) }, draft.author) { v -> draft = draft.copy(author = v.trim().take(40)); LookShare.saveDraft(ctx, draft) }
             }
             MenuRow(Tx.s(R.string.share_description), draft.description.ifBlank { Tx.s(R.string.share_description_none) }, "about", route, target, Palette.Mint, Glyph.Text) {
-                TextEntry.ask(Tx.s(R.string.share_description), draft.description) { v -> draft = draft.copy(description = v.trim().take(300)); LookShare.saveDraft(ctx, draft) }
+                TextEntry.ask({ Tx.s(R.string.share_description) }, draft.description) { v -> draft = draft.copy(description = v.trim().take(300)); LookShare.saveDraft(ctx, draft) }
             }
             Spacer(Modifier.height(6.dp))
             SettingsHeader(Tx.s(R.string.share_send_heading), Tx.s(R.string.share_send_note))
@@ -177,23 +177,19 @@ fun ShareLookScreen() {
                     LookQr.link != null -> LookQr.link = null
                     galleryId != null -> { LookQr.title = name; LookQr.link = GalleryUrls.page(galleryId!!) }
                     else -> Confirm.ask(
-                        Tx.s(R.string.share_qr_no_link), Tx.s(R.string.share_qr_no_link_body), Tx.s(R.string.share_gallery),
+                        { Tx.s(R.string.share_qr_no_link) }, { Tx.s(R.string.share_qr_no_link_body) }, { Tx.s(R.string.share_gallery) },
                     ) { openForm() }
                 }
             }
             MenuRow(Tx.s(R.string.share_gallery), null, "gallery", route, target, Palette.Peach, Glyph.Sparkle) {
-                Confirm.ask(Tx.s(R.string.share_gallery_ask), Tx.s(R.string.share_gallery_ask_body), Tx.s(R.string.share_gallery_go)) { openForm() }
+                Confirm.ask({ Tx.s(R.string.share_gallery_ask) }, { Tx.s(R.string.share_gallery_ask_body) }, { Tx.s(R.string.share_gallery_go) }) { openForm() }
             }
             // The other screen explains the page: what goes in, how the QR code and the gallery work.
             LaunchedEffect(name) {
                 focus(name, Tx.s(R.string.share_title), "${Tx.s(R.string.share_privacy)}\n\n${Tx.s(R.string.share_qr_help)} ${Tx.s(R.string.share_gallery_help)}", Palette.Mint)
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            Modifier.weight(0.9f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp).clip(RoundedCornerShape(24.dp))
-                .background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
-        ) {
+        SettingsPanel {
             val qr = LookQr.link
             if (qr != null) QrPanel(qr, LookQr.title) else ShareSummary(spec, name, draft.author)
         }
@@ -206,7 +202,7 @@ private fun ShareSummary(spec: ThemeSpec, name: String, author: String) {
     val look = Store.settings.look
     val art = ThemePacks.artSource
     Column(Modifier.fillMaxSize()) {
-        ThemeMiniature(spec, ThemePacks.byId(look.theme), Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 48.dp)
+        ThemeMiniature(Store.allSettings.look, Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 48.dp)
         Spacer(Modifier.height(10.dp))
         Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (author.isNotBlank()) Text(Tx.s(R.string.look_packs_by, author), style = MaterialTheme.typography.titleSmall, color = Palette.textOn(spec.accent, Palette.Card.copy(alpha = 0.72f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -323,7 +319,7 @@ fun GetLookScreen() {
     LaunchedEffect(Unit) { load(true) }
     // A look file at an address: nothing is fetched until the user says yes, seeing where it comes from.
     fun askWeb(url: String) = Confirm.ask(
-        Tx.s(R.string.share_link_ask), Tx.s(R.string.share_link_ask_web, Uri.parse(url).host.orEmpty()), Tx.s(R.string.share_link_get),
+        { Tx.s(R.string.share_link_ask) }, { Tx.s(R.string.share_link_ask_web, Uri.parse(url).host.orEmpty()) }, { Tx.s(R.string.share_link_get) },
     ) { staging { LookShare.fromUrl(ctx, url) } }
     // Opened from a link (a QR code, a web page): ask before going online for it.
     val link = LookShare.link
@@ -331,7 +327,7 @@ fun GetLookScreen() {
         if (link == null) return@LaunchedEffect
         LookShare.link = null
         when (link) {
-            is GalleryUrls.Link.Gallery -> Confirm.ask(Tx.s(R.string.share_link_ask), Tx.s(R.string.share_link_ask_gallery, link.id), Tx.s(R.string.share_link_get)) { fromGallery(link.id) }
+            is GalleryUrls.Link.Gallery -> Confirm.ask({ Tx.s(R.string.share_link_ask) }, { Tx.s(R.string.share_link_ask_gallery, link.id) }, { Tx.s(R.string.share_link_get) }) { fromGallery(link.id) }
             is GalleryUrls.Link.Web -> askWeb(link.url)
         }
     }
@@ -340,7 +336,7 @@ fun GetLookScreen() {
         if (uri != null) staging { LookShare.fromUri(ctx, uri) }
     }
     fun askLink() {
-        TextEntry.ask(Tx.s(R.string.share_from_link_ask), "https://") { text -> // tx-ok: the start of an address
+        TextEntry.ask({ Tx.s(R.string.share_from_link_ask) }, "https://") { text -> // tx-ok: the start of an address
             val t = text.trim()
             when (val l = GalleryUrls.parse(t)) {
                 is GalleryUrls.Link.Gallery -> fromGallery(l.id)
@@ -380,12 +376,12 @@ fun GetLookScreen() {
         },
     )
 
-    Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 22.dp)) {
+    Row(settingsPane) {
         LazyVerticalGrid(
             GridCells.Fixed(2),
-            Modifier.weight(1.3f).fillMaxHeight().fadingEdges(grid),
+            Modifier.weight(SettingsGrid.List).fillMaxHeight().fadingEdges(grid),
             state = grid,
-            contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = 40.dp),
+            contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = SettingsGrid.ListBottom),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -401,7 +397,7 @@ fun GetLookScreen() {
                         if (searching) GalleryState.query else Tx.s(R.string.share_search_detail), Glyph.Search, Palette.Butter, "a:search", target, route, { focused = null },
                     ) {
                         if (searching) GalleryState.query = ""
-                        else TextEntry.ask(Tx.s(R.string.share_search), GalleryState.query) { GalleryState.query = it.trim() }
+                        else TextEntry.ask({ Tx.s(R.string.share_search) }, GalleryState.query) { GalleryState.query = it.trim() }
                     }
                 }
             }
@@ -460,11 +456,7 @@ fun GetLookScreen() {
                 }
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            Modifier.weight(0.8f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp).clip(RoundedCornerShape(24.dp))
-                .background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
-        ) {
+        SettingsPanel {
             val e = all.firstOrNull { it.id == focused }
             val s = starters.firstOrNull { "starter:" + it.id == focused }
             when {

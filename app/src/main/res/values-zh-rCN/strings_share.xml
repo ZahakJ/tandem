@@ -3,7 +3,7 @@
 <resources>
     <string name="share_group">分享风格</string>
     <string name="share_title">分享我的风格</string>
-    <string name="share_row_help">把整套风格打包成一个文件：主题、颜色、壁纸、图标、布局和音效。你的游戏和账号绝不会放进去。</string>
+    <string name="share_row_help">把外观保存为一个文件，不含游戏和账号。</string>
     <string name="share_get_title">换个风格</string>
     <string name="share_get_row_help">试试别人的风格：来自文件、链接或社区画廊。</string>
 

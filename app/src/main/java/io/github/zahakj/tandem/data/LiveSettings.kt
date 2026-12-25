@@ -75,6 +75,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val gridHeroSplit: Float by field { look().gridHeroSplit }
     val gridAcross: Int by field { look().gridAcross }
     val gridRows: Int by field { look().gridRows }
+    val gridHighlight: Boolean by field { look().gridHighlight }
     val gridScroll: String by field { look().gridScroll }
     val gridRoundness: Float by field { look().gridRoundness }
     val gridGap: Float by field { look().gridGap }
@@ -92,6 +93,10 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val videoDelayMs: Int by field { look().videoDelayMs }
     val systemBar: Boolean by field { look().systemBar }
     val barButtons: String by field { look().barButtons }
+    val barHidden: List<String> by field { look().barHidden }
+    val zoomHint: Boolean by field { look().zoomHint }
+    val gameCounts: String by field { look().gameCounts }
+    val cornerButtons: Boolean by field { look().cornerButtons }
     val dockStyle: String by field { look().dockStyle }
     val dockTop: Boolean by field { look().dockTop }
     val dockAutoHide: Boolean by field { look().dockAutoHide }
@@ -111,6 +116,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val videoSnaps: Boolean by field { look().videoSnaps }
     val kenBurns: Boolean by field { look().kenBurns }
     val battery: Boolean by field { look().battery }
+    val batteryStyle: String? by field { look().batteryStyle }
     val topShortcuts: Boolean by field { look().topShortcuts }
     val clock: String by field { look().clock }
     val prompts: String by field { look().prompts }
@@ -136,9 +142,12 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val splash: Boolean by field { look().splash }
     val packParts: Map<String, PackParts> by field { look().packParts }
     val iconStyle: String? by field { look().iconStyle }
+    val font: String? by field { look().font }
 
     /** [Look.openView]. */
     val openView: String by field { look().openView }
     /** [Look.soundtrackId]. */
     val soundtrackId: String by field { look().soundtrackId }
+    /** [Look.batteryShow]. */
+    val batteryShow: String by field { look().batteryShow }
 }

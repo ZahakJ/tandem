@@ -1,0 +1,208 @@
+package io.github.zahakj.tandem.ui
+
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlin.coroutines.coroutineContext
+
+/**
+ * The page change: the page in front fades away, then the one coming fades in with a small move. Only [front] is ever
+ * drawn, so two pages can never be read over each other, whatever interrupts the change. The page coming is composed
+ * and laid out (unseen) from the first frame, so it is whole when it appears and takes the buttons at once.
+ */
+@Stable
+class PageTurn(first: Route) {
+    /** The page that shows: the old one while it leaves, then the new one. */
+    var front by mutableStateOf(first)
+        private set
+    /** How much of [front] shows. Read while drawing only. */
+    var fade by mutableFloatStateOf(0f)
+        private set
+    /** What is left of the arriving page's move, 1 to 0. */
+    private var lift by mutableFloatStateOf(0f)
+    /** 1 when the page came from the right, -1 from the left. */
+    private var side = 1f
+    private var went = 1f
+
+    /** How much of [route] shows: nothing until it is in front. */
+    fun shownOf(route: Route): Float = if (front == route) fade else 0f
+
+    /** Runs the change to [to] from wherever the last one had got to; cancelled and called again when interrupted. */
+    suspend fun turn(to: Route, from: Float) {
+        if (front == to && fade >= 1f) return
+        val out = Motion.turnOutMs
+        val into = Motion.turnInMs
+        val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+        if (into == 0 || scale == 0f) { front = to; fade = 1f; lift = 0f; return }
+        var last = withFrameNanos { it }
+        while (true) {
+            val now = withFrameNanos { it }
+            val ms = (now - last) / 1_000_000f / scale
+            last = now
+            if (front != to) {
+                fade -= ms / out
+                // Changed over at a trace of the page, not at nothing: no frame is ever empty.
+                if (fade <= TRACE) { front = to; fade = TRACE; went = TRACE; lift = if (Motion.still) 0f else 1f; side = from }
+            } else {
+                fade = (fade + ms / into).coerceAtMost(1f)
+                went = (went + ms / into).coerceAtMost(1f)
+                lift = if (Motion.still) 0f else 1f - LinearOutSlowInEasing.transform(went)
+                if (fade >= 1f && went >= 1f) { lift = 0f; return }
+            }
+        }
+    }
+
+    /**
+     * [route]'s layer. It arrives a touch larger, held at the edge it moves towards, and settles: it moves like a
+     * slide, but always covers the screen, so none of its edges is ever seen inside it.
+     */
+    fun layer(route: Route): Modifier = Modifier.graphicsLayer {
+        val mine = front == route
+        alpha = if (mine) fade else 0f
+        if (mine && lift > 0f) {
+            val s = 1f + PAGE_LIFT * Flair.amount * lift
+            scaleX = s
+            scaleY = s
+            transformOrigin = TransformOrigin(if (side > 0f) 0f else 1f, 0.5f)
+        }
+    }
+
+    private companion object {
+        const val TRACE = 0.12f
+        const val PAGE_LIFT = 0.03f
+    }
+}
+
+/** The page change of the screen this is on (App.kt); null outside it. */
+val LocalPageTurn = staticCompositionLocalOf<PageTurn?> { null }
+
+/** The page that shows here: [Nav.route], or the one still leaving. */
+@Composable
+fun frontRoute(): Route = LocalPageTurn.current?.front ?: Nav.route
+
+/**
+ * The library's page change, for the other screen: what it shows leaves and comes with the page, so both screens start
+ * and end together. Null while no library is on show (one behind another app stands still, and would hold this up).
+ */
+internal object PageAlong {
+    var turn by mutableStateOf<PageTurn?>(null)
+
+    /** The page is still leaving: the other screen keeps what it showed for it. */
+    val leaving: Boolean get() = turn.let { it != null && it.front != shownRoute() }
+
+    /** A page change is under way, either half of it. */
+    val turning: Boolean by derivedStateOf { turn.let { it != null && (it.front != shownRoute() || it.fade < 1f) } }
+
+    /**
+     * The new page has only just begun to show, so what goes with it comes along with it: a change beside it makes no
+     * change of its own, and nothing in it makes an entrance. Asked as things appear, never followed.
+     */
+    val brings: Boolean get() = Snapshot.withoutReadObservation { !stays && turn.let { it != null && (it.front != shownRoute() || it.fade < 0.5f || late < 0.5f) } }
+
+    /** What appears now makes no entrance: it comes with a page ([brings]), or is back from under a popup that closed. */
+    val settled: Boolean get() = brings || io.github.zahakj.tandem.Selection.returning
+
+    /** What the other screen shows is the same for both pages: it stays where it is, and a change in it is its own. */
+    var stays by mutableStateOf(false)
+
+    /** How much shows of what the new page has to say, when that came after the page itself: 0 until it is there. */
+    var late by mutableFloatStateOf(1f)
+
+    /** How much of the page shows. Read while drawing only. */
+    val fade: Float get() = turn?.fade ?: 1f
+
+    /** [value], or what it was when the page still leaving was the one open. */
+    @Composable
+    fun <T> kept(value: T): T {
+        val last = remember { arrayOf<Any?>(value) }
+        if (!leaving) last[0] = value
+        @Suppress("UNCHECKED_CAST")
+        return last[0] as T
+    }
+}
+
+/** Whether this is on the other screen, in what goes along with the page ([PageAlong]). */
+internal val LocalAlongPage = staticCompositionLocalOf { false }
+
+/** Follows [Nav.route] with one [PageTurn]. */
+@Composable
+internal fun rememberPageTurn(): PageTurn {
+    val turn = remember { PageTurn(shownRoute()) }
+    val life = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(turn, life) {
+        val watch = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_START) PageAlong.turn = turn
+            else if (e == Lifecycle.Event.ON_STOP && PageAlong.turn === turn) PageAlong.turn = null
+        }
+        // Told of the start at once when it is started already.
+        life.addObserver(watch)
+        onDispose {
+            life.removeObserver(watch)
+            if (PageAlong.turn === turn) PageAlong.turn = null
+        }
+    }
+    val route = shownRoute()
+    // Forward comes in from the end side: the right, or the left in right to left.
+    val sign = startSign
+    // A page standing in for the home (StudioPlace) comes as a page opened does, and goes as one left.
+    val standIn = StudioPlace.page()
+    val stood = remember { arrayOfNulls<Route>(1) }
+    val dir = when { standIn != null -> 1; stood[0] != null && route == Route.Home -> -1; else -> Nav.dir }
+    androidx.compose.runtime.SideEffect { stood[0] = standIn }
+    LaunchedEffect(route) { turn.turn(route, dir * sign) }
+    return turn
+}
+
+/**
+ * The same change for pages inside a page or a panel (AnimatedContent): the old one is gone before the new one comes.
+ * [side] is where the new one comes from: 1 the right, -1 the left, 0 no move. A few pixels only, less than the
+ * padding pages leave at their sides, so nothing is cut. [wide]: it runs off its box's edge (a row of covers), so it
+ * moves as a whole page does, a touch larger and settling, and always covers its box.
+ */
+fun Motion.turn(side: Int = 0, wide: Boolean = false): ContentTransform {
+    if (turnInMs == 0) return EnterTransition.None togetherWith ExitTransition.None
+    val fade = fadeIn(tween(turnInMs, turnOutMs, LinearEasing))
+    val enter = if (side == 0 || still) fade
+        else if (wide) fade + scaleIn(tween(turnInMs, turnOutMs, LinearOutSlowInEasing), 1.03f, TransformOrigin(if (side > 0) 0f else 1f, 0.5f))
+        else fade + slideInHorizontally(tween(turnInMs, turnOutMs, LinearOutSlowInEasing)) { side * it / 36 }
+    return enter togetherWith fadeOut(tween(turnOutMs, easing = LinearEasing))
+}
+
+/**
+ * The pages of a change from [turn]'s front to [to], but for those [kept] composed elsewhere. A page coming stays the
+ * same one as it takes the front: what it has loaded, its scrolling and its highlight go with it. (An `if` around the
+ * key would build it again at that moment, and show it empty for a frame.)
+ */
+@Composable
+internal fun TurningPages(turn: PageTurn, to: Route, kept: Set<Route>, page: @Composable (Route) -> Unit) {
+    for (route in listOf(turn.front, to).distinct().filter { it !in kept }) key(route) { page(route) }
+}

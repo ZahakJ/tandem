@@ -27,6 +27,7 @@
     <string name="data_sort_most">الأكثر لعبًا</string>
     <string name="data_sort_year">سنة الإصدار</string>
     <string name="data_sort_rating">التقييم</string>
+    <string name="data_sort_my_rating">تقييمك</string>
     <string name="data_sort_added">أُضيفت مؤخرًا</string>
 
     <string name="data_time_minutes">%1$dد</string>
@@ -37,7 +38,7 @@
     <string name="data_screen_bottom">السفلية</string>
 
     <string name="data_backup_games">بيانات الألعاب</string>
-    <string name="data_backup_games_blurb">المفضّلة، والتفاصيل، ووقت اللعب، والجلسات، واليوميات، والمجلدات المخفية</string>
+    <string name="data_backup_games_blurb">المفضّلة، والتفاصيل، والحالات، والتقييمات، ووقت اللعب، والجلسات، واليوميات، والمجلدات المخفية</string>
     <string name="data_backup_look">المظهر</string>
     <string name="data_backup_look_blurb">السمة، والألوان، والخلفيات، والأصوات، والحركة</string>
     <string name="data_backup_layout">التخطيط والمجلدات</string>

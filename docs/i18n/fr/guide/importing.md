@@ -7,7 +7,7 @@ Passer à Tandem ne devrait pas te coûter les titres, descriptions, favoris et 
 L’import se lance tout seul une fois, puis chaque fois que tu le demandes :
 
 - **Automatiquement, une fois,** la première fois que Tandem analyse tes jeux.
-- **Quand tu veux,** avec **Paramètres › Jeu et système › Tes données › Importer les infos**. Relance-le après avoir scrapé d’autres jeux dans ES-DE, ou après une nouvelle sauvegarde Cocoon.
+- **Quand tu veux,** avec **Paramètres › Tandem › Tes données › Importer les infos des jeux**. Relance-le après avoir scrapé d’autres jeux dans ES-DE, ou après une nouvelle sauvegarde Cocoon.
 
 L’import ne touche jamais aux fichiers qu’il lit, et ton ancien frontend continue de marcher.
 
@@ -65,10 +65,10 @@ Tandem n’écrase jamais ce qu’il a déjà :
 
 Ton look Cocoon peut venir aussi.
 
-Les packs de thèmes téléchargés dans Cocoon (dans `ROMs/themes`) apparaissent d’eux-mêmes dans **Paramètres › Apparence › Packs de thèmes**, avec leurs fonds d’écran, icônes des systèmes, bannières et logos. Tu peux aussi importer un pack depuis un dossier ou un `.zip`. Ce que Tandem lit dans un pack est dans [Thèmes](themes.md), avec l’[exemple du format](../../../example-cocoon-theme.json).
+Les packs de thèmes téléchargés dans Cocoon (dans `ROMs/themes`) apparaissent d’eux-mêmes dans **Paramètres › À ta façon › Découvrir › Packs de thèmes**, avec leurs fonds d’écran, icônes des systèmes, bannières et logos. Tu peux aussi importer un pack depuis un dossier ou un `.zip`. Ce que Tandem lit dans un pack est dans [Thèmes](themes.md), avec l’[exemple du format](../../../example-cocoon-theme.json).
 
-**Paramètres › Jeu et système › Tes données › Importer ma config Cocoon** va plus loin : depuis ta sauvegarde Cocoon la plus récente, il reprend l’agencement de la grille de l’accueil, les dossiers, le pack de thème et les réglages d’apparence. **Annuler l’import Cocoon** remet tout comme avant.
+**Paramètres › Tandem › Tes données › Importer la config Cocoon** va plus loin : depuis ta sauvegarde Cocoon la plus récente, il reprend l’agencement de la grille de l’accueil, les dossiers, le pack de thème et les réglages d’apparence. **Annuler l’import Cocoon** remet tout comme avant.
 
 ## Dans l’autre sens
 
-Partir est tout aussi simple. Les données de Tandem sont du JSON tout bête : **Paramètres › Jeu et système › Tes données › Sauvegarder** les écrit dans un dossier daté de `ROMs/tandem/backup/`, et n’importe quel outil peut les lire. Voir [Sauvegarder et restaurer](library.md#back-up-and-restore).
+Partir est tout aussi simple. Les données de Tandem sont du JSON tout bête : **Paramètres › Tandem › Tes données › Sauvegarder** les écrit dans un dossier daté de `ROMs/tandem/backup/`, et n’importe quel outil peut les lire. Voir [Sauvegarder et restaurer](library.md#back-up-and-restore).

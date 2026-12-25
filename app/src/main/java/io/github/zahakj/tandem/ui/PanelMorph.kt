@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
@@ -91,6 +92,7 @@ fun MorphBox(morph: PanelMorph, progress: () -> Float, content: @Composable () -
         return o.translate(-me.left, -me.top)
     }
     val tileSide = origin?.width ?: 0f
+    val card = Palette.Card
     val showArt by remember { derivedStateOf { progress() < 0.6f } }
     Box(
         Modifier.fillMaxSize()
@@ -111,6 +113,11 @@ fun MorphBox(morph: PanelMorph, progress: () -> Float, content: @Composable () -
                 // The panel's own shadow is clipped while it grows; this one stands in for it.
                 shadowElevation = shadow * q
                 alpha = 1f
+            }
+            // The panel's own card from the start, under what fades in: the grid behind never shows through it.
+            .drawBehind {
+                val q = progress().coerceIn(0f, 1f)
+                if (q < 0.999f) drawRect(card, alpha = (q / 0.12f).coerceIn(0f, 1f))
             },
     ) {
         Box(

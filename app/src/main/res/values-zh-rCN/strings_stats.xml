@@ -107,6 +107,7 @@
     <string name="stats_library_shelf_beaten">已通关和完美通关</string>
     <string name="stats_library_shelf_shelved">搁置</string>
     <string name="stats_library_shelf_endless">无尽</string>
+    <string name="stats_library_shelf_top">我的高分游戏</string>
     <string name="stats_library_just_started">刚开始</string>
     <string name="stats_ago_today">今天</string>
     <string name="stats_ago_yesterday">昨天</string>

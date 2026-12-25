@@ -7,7 +7,7 @@ Cambiarte a Tandem no debería costarte los títulos, descripciones, favoritos y
 La importación corre sola una vez, y de nuevo cada vez que se lo pides:
 
 - **Automáticamente, una vez,** la primera vez que Tandem busca tus juegos.
-- **Cada vez que se lo pides,** con **Ajustes › Juego y sistema › Tus datos › Importar detalles**. Vuelve a correrla después de escrapear más juegos en ES-DE o de hacer un respaldo nuevo en Cocoon.
+- **Cada vez que se lo pides,** con **Ajustes › Tandem › Tus datos › Importar detalles de juegos**. Vuelve a correrla después de escrapear más juegos en ES-DE o de hacer un respaldo nuevo en Cocoon.
 
 Importar nunca toca los archivos que lee, y tu frontend anterior sigue funcionando.
 
@@ -65,10 +65,10 @@ Tandem nunca sobrescribe lo que ya tiene:
 
 Tu look de Cocoon también se puede venir contigo.
 
-Los paquetes de tema que descargaste en Cocoon (en `ROMs/themes`) aparecen solos en **Ajustes › Aspecto › Paquetes de tema**, con sus fondos, íconos de sistemas, imágenes destacadas y logos. También puedes importar un paquete desde una carpeta o un `.zip`. Mira [Temas](themes.md) para saber qué lee Tandem de un paquete, y el [ejemplo del formato](../../../example-cocoon-theme.json).
+Los paquetes de tema que descargaste en Cocoon (en `ROMs/themes`) aparecen solos en **Ajustes › Hazlo tuyo › Descubrir › Paquetes de tema**, con sus fondos, íconos de sistemas, imágenes destacadas y logos. También puedes importar un paquete desde una carpeta o un `.zip`. Mira [Temas](themes.md) para saber qué lee Tandem de un paquete, y el [ejemplo del formato](../../../example-cocoon-theme.json).
 
-**Ajustes › Juego y sistema › Tus datos › Importar mi configuración de Cocoon** va más allá: de tu respaldo de Cocoon más reciente se trae la organización de la cuadrícula del inicio, las carpetas, el paquete de tema y los valores de apariencia. **Deshacer importación de Cocoon** deja todo como estaba.
+**Ajustes › Tandem › Tus datos › Importar configuración de Cocoon** va más allá: de tu respaldo de Cocoon más reciente se trae la organización de la cuadrícula del inicio, las carpetas, el paquete de tema y los valores de apariencia. **Deshacer importación de Cocoon** deja todo como estaba.
 
 ## Para el otro lado
 
-Irte es igual de fácil. Los datos de Tandem son JSON sencillo: **Ajustes › Juego y sistema › Tus datos › Respaldar** los escribe en una carpeta con fecha dentro de `ROMs/tandem/backup/`, y cualquier herramienta puede leerlos. Mira [Respaldar y restaurar](library.md#back-up-and-restore).
+Irte es igual de fácil. Los datos de Tandem son JSON sencillo: **Ajustes › Tandem › Tus datos › Respaldar** los escribe en una carpeta con fecha dentro de `ROMs/tandem/backup/`, y cualquier herramienta puede leerlos. Mira [Respaldar y restaurar](library.md#back-up-and-restore).

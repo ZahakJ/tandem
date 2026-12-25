@@ -38,7 +38,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -144,5 +144,21 @@ private val deck0140 = Deck(
         Slide("story", R.string.whatsnew_0140_story_title, R.string.whatsnew_0140_story_body, R.string.whatsnew_0140_story_short, Glyph.Scroll, Tint.Butter, 0) { StoryVisual() },
         Slide("art", R.string.whatsnew_0140_art_title, R.string.whatsnew_0140_art_body, R.string.whatsnew_0140_art_short, Glyph.Screens, Tint.Peach, 0) { ScreenArtVisual() },
         Slide("ps4", R.string.whatsnew_0140_ps4_title, R.string.whatsnew_0140_ps4_body, R.string.whatsnew_0140_ps4_short, Glyph.Disc, Tint.Lavender, 1) { Ps4Visual() },
+    ),
+)
+
+/**
+ * 0.15: the Shop, saves that follow you, Make it yours, your own wallpapers, statuses and stars, true cartridges, and
+ * any colour with the new keyboard. Pictures in Visuals015.kt.
+ */
+private val deck0150 = Deck(
+    "0.15.0", R.string.whatsnew_0150_tagline,
+    listOf(
+        Slide("shop", R.string.whatsnew_0150_shop_title, R.string.whatsnew_0150_shop_body, R.string.whatsnew_0150_shop_short, Glyph.Monitor, Tint.Peach, 1) { ShopVisual() },
+        Slide("studio", R.string.whatsnew_0150_studio_title, R.string.whatsnew_0150_studio_body, R.string.whatsnew_0150_studio_short, Glyph.Theme, Tint.Lavender, 1) { StudioVisual() },
+        Slide("wall", R.string.whatsnew_0150_wall_title, R.string.whatsnew_0150_wall_body, R.string.whatsnew_0150_wall_short, Glyph.Image, Tint.Sky, 0) { WallpapersVisual() },
+        Slide("status", R.string.whatsnew_0150_status_title, R.string.whatsnew_0150_status_body, R.string.whatsnew_0150_status_short, Glyph.Star, Tint.Butter, 1) { StatusVisual() },
+        Slide("case", R.string.whatsnew_0150_case_title, R.string.whatsnew_0150_case_body, R.string.whatsnew_0150_case_short, Glyph.Cartridge, Tint.Peach, 1) { CartridgesVisual() },
+        Slide("colour", R.string.whatsnew_0150_colour_title, R.string.whatsnew_0150_colour_body, R.string.whatsnew_0150_colour_short, Glyph.Keyboard, Tint.Mint, 0) { ColourKeysVisual() },
     ),
 )

@@ -275,7 +275,8 @@ object RetroAchievements {
         val wanted = setOf(norm(game.title), norm(game.fileTitle))
         val match = hash?.let { h -> list.firstOrNull { h in it.hashes } }
             ?: list.firstOrNull { !it.title.startsWith("~") && norm(it.title) in wanted }
-        HomeStore.updateRa { it.copy(matches = it.matches + (game.key to (match?.id ?: 0))) }
+        // A game still on the PC can only be matched by title; its file decides once it is here.
+        if (game.remote == null) HomeStore.updateRa { it.copy(matches = it.matches + (game.key to (match?.id ?: 0))) }
         return match?.id
     }
 

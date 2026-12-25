@@ -119,7 +119,7 @@ private fun Current(groups: List<StripGroup>, at: Int) {
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                g.label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), color = Palette.OnAccent,
+                g.label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), color = badgeInk(g.color, Themes.live),
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -133,14 +133,16 @@ private fun Chip(g: StripGroup, on: Boolean, onPick: ((String) -> Unit)?) {
         Modifier.height(26.dp).widthIn(max = 120.dp)
             .graphicsLayer { val s = 1f + 0.06f * lit; scaleX = s; scaleY = s }
             .clip(RoundedCornerShape(50))
-            .background(if (on) g.color else Palette.Card.copy(alpha = 0.62f))
+            // A tab not chosen sits on the card colour over the art: nearly solid on a light theme, whose dark words on a
+            // thin pale pill were lost on bright art.
+            .background(if (on) g.color else Palette.Card.copy(alpha = if (Themes.live.dark) 0.62f else 0.92f))
             .then(if (onPick != null) Modifier.swallowTaps { onPick(g.key) } else Modifier)
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             g.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold),
-            color = if (on) Palette.OnAccent else Palette.Text.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = if (on) badgeInk(g.color, Themes.live) else Palette.Text.copy(alpha = if (Themes.live.dark) 0.8f else 1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }

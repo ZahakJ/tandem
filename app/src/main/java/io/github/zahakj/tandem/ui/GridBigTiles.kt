@@ -99,9 +99,9 @@ internal fun BigTileArt(item: GridItem, w: Dp, h: Dp) {
         if (hero != null) {
             AsyncImage(sizedRequest(ctx, hero, px), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else if (art != null) {
-            // No wide art: the tile's own picture, big, on its colour.
+            // No wide art: the tile's own picture, big, on its colour. Its number of games is written out below.
             val s = min(w, h) * 0.78f
-            Box(Modifier.align(Alignment.Center).size(s).clip(RoundedCornerShape(s * 0.18f))) { TileArtView(item.art, s) }
+            Box(Modifier.align(Alignment.Center).size(s).clip(RoundedCornerShape(s * 0.18f))) { TileArtView(item.art.bare, s) }
         }
         // The words sit on a fall into the tile's own deep colour, never a grey band.
         Box(
@@ -125,7 +125,7 @@ internal fun BigTileArt(item: GridItem, w: Dp, h: Dp) {
             }
             if (item.detail.isNotEmpty()) Text(
                 item.detail, Modifier.align(Alignment.BottomEnd).darkChip().padding(horizontal = 8.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1,
+                style = MaterialTheme.typography.labelSmall, color = Palette.OnChip, maxLines = 1,
             )
         }
     }

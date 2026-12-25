@@ -489,7 +489,7 @@ private fun SessionsList() {
                     FocusMemory.remember(route, "all")
                 }
                 PillButton(if (only != null) Tx.s(R.string.stats_sessions_clear_these) else Tx.s(R.string.stats_sessions_clear_all), Palette.Peach, Modifier.takesFocus(route, "clear", target == "clear")) {
-                    Confirm.hold(if (only != null) Tx.s(R.string.stats_sessions_clear_these_ask, onlyTitle.orEmpty()) else Tx.s(R.string.stats_sessions_clear_all_ask), clearDetail(all, onlyTitle), Tx.s(R.string.common_clear)) {
+                    Confirm.hold({ if (only != null) Tx.s(R.string.stats_sessions_clear_these_ask, onlyTitle.orEmpty()) else Tx.s(R.string.stats_sessions_clear_all_ask) }, { clearDetail(all, onlyTitle) }, { Tx.s(R.string.common_clear) }) {
                         PlaySessions.clear(all)
                         Toasts.show(Tx.p(R.plurals.stats_sessions_cleared, all.size))
                     }

@@ -179,6 +179,9 @@ private fun PreparePrismEntry(entry: HomeEntry, w: Dp, h: Dp) {
 }
 
 /** Where Prism's lists sit: the start half (mirrored in right to left), below the rail's top. */
+/** Prism's names, counts and glyphs: white on a dark theme, the theme's text on a light one. */
+private val PrismInk: Color get() = if (Themes.live.dark) Color.White else Themes.live.text
+
 private val PrismListsStart = androidx.compose.ui.geometry.Rect(0f, 0.25f, 0.45f, 0.9f)
 
 @Composable
@@ -371,18 +374,24 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
         val axis = w * 0.228f
         val railY = h * 0.355f
         val selectedY = h * 0.618f
-        val accent = lerp(Palette.highlightFor(item.color), Color.White, 0.25f)
-        Box(Modifier.fillMaxSize().clipToBounds()) {
-            PrismAtmosphere(item, accent, still, focused, w, h, railY, axis, selectedY)
+        val accent = ringFor(Palette.highlightFor(item.color), Themes.live, 0.25f)
+        // What lies behind the lists is not cut to them: beside the Studio it stays the whole screen ([StudioStill]).
+        PrismAtmosphere(item, accent, still, focused, w, h, railY, axis, selectedY)
+        val stepping = StudioStep.of[LocalScreenSlot.current.ordinal].moving
+        Box(Modifier.fillMaxSize()) {
             // A soft dark band under the lists, deepest at the rail and gone by the far side, so the white names and
             // counts read on a bright wallpaper as well as a dark one.
             // Over bright art (measured, ArtSpot) a second band of the art's own dark colour joins it, as deep as the
             // art behind the lists needs; on dark art the band is as it was.
+            // A light theme's names are dark, so its band is of the theme's ground: nothing over its own pale wallpaper,
+            // a pale veil over dark art.
             val bandSpot = rememberArtSpot(PrismListsStart)
-            Box(Modifier.fillMaxSize().placeArtSpot(bandSpot).then(remember(bandSpot, direction) { Modifier.drawWithCache {
-                val band = listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.28f), Color.Transparent)
+            val lightGround = if (Themes.live.dark) null else Palette.Night.copy(alpha = 1f)
+            StudioStill { Box(Modifier.fillMaxSize().placeArtSpot(bandSpot).then(remember(bandSpot, direction, lightGround) { Modifier.drawWithCache {
+                val veil = lightGround ?: Color.Black
+                val band = listOf(veil.copy(alpha = 0.5f), veil.copy(alpha = 0.28f), veil.copy(alpha = 0f))
                 val base = Brush.horizontalGradient(if (direction > 0) band else band.reversed())
-                val ink = bandSpot.shade ?: Color.Black
+                val ink = lightGround ?: bandSpot.shade ?: Color.Black
                 val more = listOf(ink.copy(alpha = 0.45f), ink.copy(alpha = 0.3f), ink.copy(alpha = 0f))
                 val extra = Brush.horizontalGradient(if (direction > 0) more else more.reversed())
                 onDrawBehind {
@@ -390,9 +399,10 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
                     val a = bandSpot.need
                     if (a > 0.004f) drawRect(extra, alpha = a)
                 }
-            } }))
+            } })) }
             Box(
-                Modifier.fillMaxSize()
+                // The lists are cut to the home. Beside the Studio that edge lies inside the screen, and they fade out there.
+                Modifier.fillMaxSize().then(if (stepping) Modifier.edgeFade(false, StudioRowFade, { 0f }, { 1f }) else Modifier).clipToBounds()
                     .pointerInput(swipeStep, direction) {
                         var drag = 0f
                         detectHorizontalDragGestures(onDragStart = { drag = 0f }) { _, distance ->
@@ -455,7 +465,8 @@ private fun PrismPage.Draw(
     val textSize = with(LocalDensity.current) { (h * 0.042f).toSp() }
     val label = MaterialTheme.typography.bodyMedium.copy(
         fontSize = textSize, lineHeight = textSize * 1.15f,
-        shadow = Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 1.5f), 10f),
+        // Under white names a dark shadow; around a light theme's dark names a halo of its ground.
+        shadow = if (Themes.live.dark) Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 1.5f), 10f) else Shadow(Palette.Night.copy(alpha = 0.95f), Offset.Zero, 12f),
     )
     val railCount = if (games) systems.size else categories.size
     val headerStart = w - headerSystemBarWidth() - 24.dp
@@ -504,7 +515,7 @@ private fun PrismPage.Draw(
                 translationY = (h * 0.069f * d).toPx()
             }.focusProperties { canFocus = false }.pageClick { openItem() })
         if (system != null) {
-            GlyphIcon(Glyph.Back, Color.White, Modifier
+            GlyphIcon(Glyph.Back, PrismInk, Modifier
                 .offset(x = (thumbLeft - step) / 2, y = selectedY - step / 2)
                 .size(step).graphicsLayer { alpha = reveal(0.35f) }
                 .focusProperties { canFocus = false }.pageClick { back(system) }
@@ -546,22 +557,24 @@ private fun PrismPage.Draw(
                         when (val selected = entry.selected) {
                             is Selected.System -> SystemIcon(selected.library.platform, iconSize, icon)
                             is Selected.Group -> CollectionIcon(entry.key.removePrefix("col:"), entry.title, entry.color, iconSize, icon)
-                            else -> GlyphIcon(category.glyph, Color.White, icon)
+                            else -> GlyphIcon(category.glyph, PrismInk, icon)
                         }
                     }
                     val distance = { ease(abs(index - gamePosition.value)) }
                     val showCounts = end == right && entry.games.isNotEmpty()
-                    Box(Modifier.weight(1f)) {
+                    // The short name on the row's centre line, as its icon and its count are: the two lines of the
+                    // highlighted row (unseen here) are taller, and it sat at their top.
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         Text(if (entry.selected is Selected.System) entry.short else entry.title,
-                            Modifier.graphicsLayer { alpha = distance() }, color = Color.White, style = label,
+                            Modifier.graphicsLayer { alpha = distance() }, color = PrismInk, style = label,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Column(Modifier.graphicsLayer { alpha = 1f - distance() }) {
-                            Text(entry.title, color = Color.White, style = label.copy(
+                            Text(entry.title, color = PrismInk, style = label.copy(
                                 fontSize = textSize * 1.26f, lineHeight = textSize * 1.38f,
                                 fontWeight = FontWeight.SemiBold).forNames(),
                                 maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (entry.subtitle.isNotBlank()) {
-                                Text(entry.subtitle, color = lerp(entry.color, Color.White, 0.45f),
+                                Text(entry.subtitle, color = if (Themes.live.dark) lerp(entry.color, Color.White, 0.45f) else Contrast.readable(entry.color, Palette.Night.copy(alpha = 1f), Palette.Text),
                                     style = label.copy(fontSize = textSize * 0.82f),
                                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
@@ -570,8 +583,8 @@ private fun PrismPage.Draw(
                     if (end == right) {
                         if (showCounts) Text(entry.games.size.toString(), Modifier.graphicsLayer {
                             alpha = distance()
-                        }, color = Color.White, style = label)
-                        Text("  " + if (direction > 0) "\u203a" else "\u2039", color = Color.White, style = label)
+                        }, color = PrismInk, style = label)
+                        Text("  " + if (direction > 0) "\u203a" else "\u2039", color = PrismInk, style = label)
                     }
                 }
             }
@@ -602,10 +615,10 @@ private fun PrismPage.Draw(
                 if (games) {
                     val console = systems[index].selected as Selected.System
                     SystemIcon(console.library.platform, iconSize, icon)
-                } else GlyphIcon(categories[index].glyph, Color.White, icon)
+                } else GlyphIcon(categories[index].glyph, PrismInk, icon)
                 Text(if (games) systems[index].short else categories[index].name, Modifier.graphicsLayer {
                     alpha = reveal(0.55f) * (1f - ease(1.45f * abs(index - categoryPosition.value)))
-                }, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                }, color = PrismInk, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = label.copy(fontSize = textSize * 0.78f))
             }
         }
@@ -635,12 +648,13 @@ private fun PrismThumbnail(entry: HomeEntry, width: Dp, emphasis: () -> Float, m
                     AsyncImage(rememberSizedRequest(it, tilePx(width)), null, Modifier.fillMaxSize(),
                         alpha = 0.28f, contentScale = ContentScale.Crop)
                 }
-                GlyphIcon(Glyph.FolderOpen, Color.White, Modifier.fillMaxHeight(0.56f).aspectRatio(1f))
+                GlyphIcon(Glyph.FolderOpen, PrismInk, Modifier.fillMaxHeight(0.56f).aspectRatio(1f))
             }
         }
+        if (game != null) PcGameMark(game)
         // The outline travels with the image. It never jumps ahead of the animated highlight.
         Spacer(Modifier.matchParentSize().graphicsLayer { alpha = 0.14f + 0.86f * emphasis() }
-            .border(2.dp, Brush.verticalGradient(listOf(Color.White, lerp(entry.color, Color.White, 0.52f))), shape))
+            .border(2.dp, Brush.verticalGradient(listOf(PrismInk, ringFor(entry.color, Themes.live, 0.52f))), shape))
     }
 }
 
@@ -691,7 +705,7 @@ private fun PrismGameTitle(entry: HomeEntry, label: TextStyle, h: Dp, still: Boo
             Image(state.painter, entry.title, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit, alignment = Alignment.CenterStart)
         } else if (fallback) {
-            Text(entry.title, color = Color.White, style = label.copy(fontSize = label.fontSize * 1.26f,
+            Text(entry.title, color = PrismInk, style = label.copy(fontSize = label.fontSize * 1.26f,
                     lineHeight = label.fontSize * 1.36f, fontWeight = FontWeight.SemiBold).forNames(),
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -712,21 +726,21 @@ private fun PrismGameCaption(entry: HomeEntry, label: TextStyle, accent: Color, 
         }
         key(entry.game?.key, entry.game?.meta?.logo) { PrismGameTitle(entry, label, h, still) }
         Spacer(Modifier.fillMaxWidth().padding(vertical = h * 0.014f).height(1.dp).mirroredInRtl()
-            .background(Brush.horizontalGradient(listOf(Color.White, accent, accent.copy(alpha = 0f)))))
+            .background(Brush.horizontalGradient(listOf(PrismInk, accent, accent.copy(alpha = 0f)))))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(h * 0.014f)) {
             if (meta != null) {
                 GlyphIcon(Glyph.Clock, accent, Modifier.size(h * 0.037f))
                 val time = if (meta.playSeconds > 0) formatPlayTime(meta.playSeconds) else Tx.p(R.plurals.menus_time_short_minutes, 0)
                 Text(Tx.s(R.string.home_prism_play_time, Tx.s(R.string.screens_fact_play_time), time),
-                    color = Color.White, style = small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    color = PrismInk, style = small, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 meta.rating?.let {
                     Spacer(Modifier.width(h * 0.01f))
                     GlyphIcon(Glyph.Star, Palette.Butter, Modifier.size(h * 0.036f))
-                    Text("%.1f".format(Lang.locale, it * 5), color = Color.White, style = small, maxLines = 1)
+                    Text("%.1f".format(Lang.locale, it * 5), color = PrismInk, style = small, maxLines = 1)
                 }
                 if (meta.favorite) GlyphIcon(Glyph.Heart, Palette.Peach, Modifier.size(h * 0.037f))
             } else {
-                Text(entry.subtitle, color = Color.White, style = small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(entry.subtitle, color = PrismInk, style = small, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -738,12 +752,12 @@ private fun PrismIndex(index: Int, count: Int, position: State<Float>, accent: C
         Canvas(Modifier.width(78.dp).height(10.dp).mirroredInRtl()) {
             val y = center.y
             val x = size.width * (position.value.coerceIn(0f, (count - 1).toFloat()) + 0.5f) / count
-            drawLine(Color.White.copy(alpha = 0.28f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+            drawLine(PrismInk.copy(alpha = 0.28f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
             drawLine(accent, Offset(0f, y), Offset(x, y), 1.dp.toPx())
             drawCircle(accent.copy(alpha = 0.3f), 5.dp.toPx(), Offset(x, y))
-            drawCircle(Color.White, 2.5.dp.toPx(), Offset(x, y))
+            drawCircle(PrismInk, 2.5.dp.toPx(), Offset(x, y))
         }
-        Text("${index + 1} / $count", color = Color.White, style = label.copy(fontSize = label.fontSize * 0.80f))
+        Text("${index + 1} / $count", color = PrismInk, style = label.copy(fontSize = label.fontSize * 0.80f))
     }
 }
 

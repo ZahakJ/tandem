@@ -10,32 +10,22 @@
 
     <!-- The theme pack's own music and sounds. -->
     <string name="sound_pack_music">Theme pack music</string>
-    <!-- %1$s is the theme pack's name, %2$d how many songs it has. -->
-    <plurals name="sound_pack_music_help">
-        <item quantity="one">%1$s has %2$d song of its own. On, they play while it is your theme, instead of the music chosen below.</item>
-        <item quantity="other">%1$s has %2$d songs of its own. On, they play while it is your theme, instead of the music chosen below.</item>
-    </plurals>
     <string name="sound_pack_sounds">Theme pack sounds</string>
     <!-- %1$s is the theme pack's name. -->
-    <string name="sound_pack_sounds_help">%1$s has recorded UI sounds of its own. On, they play while it is your theme, instead of the sound pack chosen below (sounds it doesn\'t have still come from that pack).</string>
-    <!-- Added after a sound or music row's help while the theme pack has audio of its own: %1$s is that help. -->
-    <string name="sound_fallback">%1$s Used when the theme pack\'s own is switched off above.</string>
+    <string name="sound_pack_sounds_help">Play the sounds from %1$s.</string>
+    <string name="sound_fallback">Turn off the theme pack\'s audio to use this.</string>
 
     <!-- UI sounds: Off, one of the packs (sound_pack_… below) or Custom. -->
     <string name="sound_ui">UI sounds</string>
-    <!-- %1$s says more about the option in use: sound_ui_off_help, sound_ui_custom_help or the pack's description. -->
-    <string name="sound_ui_help">Clicks, chimes and the launch sound as you move around. %1$s</string>
-    <string name="sound_ui_off_help">Off, Tandem is quiet.</string>
-    <string name="sound_ui_custom_help">Custom: recorded sounds you have, from Cocoon\'s sound packs or a theme pack. Pick them below.</string>
+    <string name="sound_ui_help">Choose the sounds that play as you move around.</string>
     <!-- An option of UI sounds: recorded sounds. Short. -->
     <string name="sound_ui_custom">Custom</string>
     <string name="sound_custom">Custom sounds</string>
-    <!-- %1$s is the recorded set's name, %2$s the sound pack the missing sounds come from ("Modern"). -->
-    <string name="sound_custom_help">%1$s. Sounds it doesn\'t have come from %2$s.</string>
+    <string name="sound_custom_help">Choose a recorded sound pack.</string>
     <string name="sound_volume">Sound volume</string>
-    <string name="sound_volume_help">How loud the UI sounds are, compared with the system volume.</string>
+    <string name="sound_volume_help">Adjust how loud the sounds are.</string>
     <string name="sound_pip_voice">Pip\'s voice</string>
-    <string name="sound_pip_voice_help">Pip babbles a little when it has something to tell you.</string>
+    <string name="sound_pip_voice_help">Pip hums when it has something to say.</string>
     <!-- Pip's speech bubble in the Pip's voice preview. -->
     <string name="sound_pip_hello">Hi! I\'m Pip!</string>
 
@@ -43,24 +33,16 @@
     <string name="sound_music">Music</string>
     <!-- An option of Music: your own songs from the music folder. Short. -->
     <string name="sound_music_folder">My music</string>
-    <!-- Music's help while the music folder is empty: %1$s is the built-in groove that plays instead ("Plaza"). -->
-    <string name="sound_music_help_empty">Music while you browse; it fades out and stops while a game runs, and stays quiet when another app plays. My music plays your own songs from ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); it\'s empty right now, so the built-in soundtrack plays (%1$s). Tandem\'s own grooves: Plaza, marimba and brushes; Lagoon, a kalimba bossa at dusk; or Terrace, fingerpicked guitar for the morning.</string>
-    <!-- Music's help: %1$d is how many songs the music folder has. -->
-    <plurals name="sound_music_help_found">
-        <item quantity="one">Music while you browse; it fades out and stops while a game runs, and stays quiet when another app plays. My music plays your own songs from ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); %1$d song found. Tandem\'s own grooves: Plaza, marimba and brushes; Lagoon, a kalimba bossa at dusk; or Terrace, fingerpicked guitar for the morning.</item>
-        <item quantity="other">Music while you browse; it fades out and stops while a game runs, and stays quiet when another app plays. My music plays your own songs from ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV); %1$d songs found. Tandem\'s own grooves: Plaza, marimba and brushes; Lagoon, a kalimba bossa at dusk; or Terrace, fingerpicked guitar for the morning.</item>
-    </plurals>
     <string name="sound_music_folder_empty">Add songs to ROMs/tandem/music first</string>
+    <string name="sound_music_folder_add">Add to tandem/music</string>
     <string name="sound_shuffle">Shuffle my music</string>
-    <string name="sound_shuffle_help">Play the music folder in a random order.</string>
+    <string name="sound_shuffle_help">Play your songs in random order.</string>
     <string name="sound_music_volume">Music volume</string>
-    <string name="sound_music_volume_help">How loud the music plays.</string>
+    <string name="sound_music_volume_help">Adjust how loud the music is.</string>
     <string name="sound_next">Next song</string>
     <!-- Next song's value before any song has played. -->
     <string name="sound_next_none">Nothing yet</string>
     <!-- %1$s is where the music comes from (sound_source_…). -->
-    <string name="sound_next_help">Skip to another song. %1$s.</string>
-    <string name="sound_music_off">Turn on music first</string>
     <!-- The Sound & music group's aside on AYN handhelds whose bottom-screen volume is at zero. -->
     <string name="sound_bottom_muted">Your handheld\'s bottom-screen volume is at zero, and it mutes Tandem too: raise it in Dual screen assistant (Bottom screen › Volume).</string>
 
@@ -98,19 +80,19 @@
 
     <!-- The mood of each built-in groove: on its card in the Music picker (one short line) and under its title on the
          now-playing card. Plaza (the default): -->
-    <string name="sound_mood_plaza">Marimba and brushes in a sunny square</string>
+    <string name="sound_mood_plaza">Marimba in the sun</string>
     <!-- Lagoon: a kalimba picking the chords on a slow, dreamy bossa rhythm, evening by the water. -->
-    <string name="sound_mood_lagoon">A kalimba bossa by the water at dusk</string>
+    <string name="sound_mood_lagoon">Kalimba at dusk</string>
     <!-- Terrace: a fingerpicked nylon guitar letting its chords ring, a sunny morning outside. -->
-    <string name="sound_mood_terrace">Fingerpicked guitar on a sunny morning</string>
+    <string name="sound_mood_terrace">Guitar in the morning</string>
     <!-- Passby: the short jingle for good news, shared by all three. -->
     <string name="sound_mood_passby">A bright little fanfare for good news</string>
     <!-- Game soundbites (Sound & music › Music): a short clip of a game's sound, from the iiDB scraping source. "Set up sources" is scrape_sources_set_up. -->
     <string name="sound_game_previews">Game soundbites</string>
-    <string name="sound_game_previews_help">Rest on a game and it plays a little soundbite. The clips come from iiDB: add your iiDB key in Set up sources, turn this on, then scrape.</string>
+    <string name="sound_game_previews_help">Choose how soon a game\'s clip plays.</string>
+    <string name="sound_game_previews_needs">Clips come from iiDB. Turn it on in %1$s.</string>
     <string name="sound_game_preview_volume">Soundbite volume</string>
-    <string name="sound_game_preview_volume_help">How loud the soundbites play. The music steps back while one plays.</string>
-    <string name="sound_game_preview_delay">Soundbite delay</string>
-    <string name="sound_game_preview_delay_help">How long to rest on a game before its soundbite plays.</string>
-    <string name="sound_game_preview_delay_value">%1$d ms</string>
+    <string name="sound_game_preview_volume_help">Adjust how loud the soundbites are.</string>
+    <string name="sound_music_help">Choose the music that plays while you browse.</string>
+    <string name="sound_pack_songs_help">Play the music from %1$s.</string>
 </resources>

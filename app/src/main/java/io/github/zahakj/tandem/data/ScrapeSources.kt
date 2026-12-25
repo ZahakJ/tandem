@@ -110,16 +110,20 @@ object Net {
 // ---------------------------------------------------------------------------------------------------------------
 
 /**
- * Writes pictures and clips to ROMs/downloaded_media/<system>/<kind dir>/<file stem>.<ext>, scaled down first so
- * the library stays light, and remembers every file it wrote so "Clear downloaded media" only ever removes
- * Tandem's own downloads (never art from Cocoon, ES-DE or the user).
+ * Writes pictures and clips to ROMs/downloaded_media/<system>/<kind dir>/, scaled down first so the library stays
+ * light: a download as <file stem>.<ext>, which other frontends read too, a picture the player chose under a name of
+ * Tandem's own ([ArtNames]). Remembers every download as it wrote it ([DownloadList]), so "Clear downloaded media"
+ * only ever removes those (never art from Cocoon, ES-DE or the user).
  */
 object Media {
     private var manifest: File? = null
+    private var downloads: DownloadList? = null
     private val lock = Any()
     private val decodeLock = Any()
 
-    fun init(ctx: Context) { manifest = File(ctx.filesDir, "downloaded-media.txt") }
+    fun init(ctx: Context) {
+        manifest = File(ctx.filesDir, "downloaded-media.txt").also { if (downloads == null) downloads = DownloadList(it) }
+    }
 
     fun dirFor(game: Game, kind: MediaKind): File =
         File(Library.romsDir, "downloaded_media/${game.platform.artIds.firstOrNull() ?: game.platform.id}/${kind.dir}")
@@ -178,12 +182,12 @@ object Media {
     /**
      * Saves downloaded [data] for [game]. Pictures are decoded, scaled to the kind's size and re-encoded
      * (JPEG, or PNG when they have transparency); videos are saved as they are. Returns the file, or null when
-     * the data isn't a usable picture or clip.
+     * the data isn't a usable picture or clip. [chosen]: the player picked it, rather than a scrape.
      */
-    fun save(game: Game, kind: MediaKind, data: ByteArray, source: String? = null): File? =
-        saveFile(game, kind, data)?.also { noteSource(it, source) }
+    fun save(game: Game, kind: MediaKind, data: ByteArray, source: String? = null, chosen: Boolean = false): File? =
+        saveFile(game, kind, data, chosen)?.also { noteSource(it, source) }
 
-    private fun saveFile(game: Game, kind: MediaKind, data: ByteArray): File? {
+    private fun saveFile(game: Game, kind: MediaKind, data: ByteArray, chosen: Boolean): File? {
         val (bytes, ext) = if (kind == MediaKind.Video) {
             (clipExt(data) ?: return null).let { data to it }
         } else {
@@ -191,7 +195,7 @@ object Media {
             // memory (and garbage collection) the screens feel.
             synchronized(decodeLock) { encodeScaled(data, kind.maxPx, cutFor(game, kind)) } ?: return null
         }
-        return place(game, kind, ext) { it.writeBytes(bytes) }
+        return place(game, kind, ext, chosen) { it.writeBytes(bytes) }
     }
 
     /**
@@ -214,52 +218,99 @@ object Media {
     }
 
     /**
-     * Writes [game]'s [kind] as <file stem>.[ext] in its folder, through a temporary file. Another game's own pick
-     * (art locked by hand, a pinned screen picture) is never replaced or deleted: two copies of a game with the same
-     * name ("Zelda.xci" and "Zelda.nup") share a file stem, and the other one's goes beside it ([stemFor]).
+     * Writes [game]'s [kind] in its folder ([ArtPlace]). Another game's own pick (art locked by hand, a pinned screen
+     * picture) is never replaced or deleted. Clips always go under the plain name first.
      */
-    private fun place(game: Game, kind: MediaKind, ext: String, write: (File) -> Unit): File? {
+    private fun place(game: Game, kind: MediaKind, ext: String, chosen: Boolean = false, write: (File) -> Unit): File? {
         val dir = dirFor(game, kind).apply { mkdirs() }
-        val kept = keptByOthers(game.key)
-        val stem = stemFor(dir, game.stem, game.file.extension, kept)
-        val target = File(dir, "$stem.$ext")
-        val tmp = File(dir, ".$stem.$ext.part")
-        try { write(tmp) } catch (e: Exception) { tmp.delete(); throw e }
-        // Drop our older copy in another format, so the art index never picks a stale one.
-        dir.listFiles { f -> f.nameWithoutExtension == stem && f.name != target.name && f.path !in kept }?.forEach { it.delete() }
-        if (!tmp.renameTo(target)) { tmp.delete(); return null }
-        record(target)
-        synchronized(listings) { listings.remove(dir.path) }
-        // Often the same path as the picture it replaces: the screens drop what they kept of that one.
-        io.github.zahakj.tandem.ui.Images.forget(target, game.key)
+        val m = Store.get(game.key)
+        val own = chosen && kind != MediaKind.Video
+        // A scrape doesn't replace a picture this game has pinned to a screen either.
+        val kept = picks.ofOthers(game.key, game.stem, Store.meta) + if (own) emptyList() else listOfNotNull(m.topArt, m.bottomArt)
+        val target = ArtPlace(dir, game.stem, ownNames(game), kept, downloads)
+            .save(ext, own, locked = !chosen && kind.field in m.lockedFields, picks = picks.of(game.key, m, kind, Store.meta.keys), write = write) ?: return null
+        changed(target, game)
         return target
     }
 
-    /** Pictures other games than [gameKey] keep as their own picks: art locked by hand and pinned screen pictures. */
-    internal fun keptByOthers(gameKey: String, meta: Map<String, GameMeta> = Store.meta): Set<String> {
-        val out = HashSet<String>()
-        for ((key, m) in meta) {
-            if (key == gameKey) continue
-            for (k in MediaKind.entries) if (k.field in m.lockedFields) k.get(m)?.let(out::add)
-            m.topArt?.let(out::add)
-            m.bottomArt?.let(out::add)
+    /** The pictures the player chose. */
+    internal val picks by lazy {
+        ArtPicks(File(Library.romsDir, "downloaded_media")) { id ->
+            io.github.zahakj.tandem.Libraries.byId(id)?.platform?.let { listOf(it.artIds.firstOrNull() ?: it.id) }
         }
-        return out
+    }
+
+    /** The names (less the extension) [game]'s own pictures may have, see [ArtNames.own]. */
+    private fun ownNames(game: Game): List<String> = ArtNames.own(
+        game.stem, if (game.unpacked) "" else game.file.extension, game.platform.id, ArtNames.hasTwin(game.key, game.stem, Store.meta.keys),
+    )
+
+    /** The picture or clip at [f] is new or gone: often the same path as before, so the screens drop what they kept of it. */
+    private fun changed(f: File, game: Game) {
+        moved(f, game)
+        io.github.zahakj.tandem.ui.Images.forget(f, game.key)
+    }
+
+    /** The picture at [f] was set aside or put back, still the same one: what the screens decoded of it stays good, so Undo shows it at once. */
+    private fun moved(f: File, game: Game) {
+        synchronized(listings) { listings.remove(f.parent.orEmpty()) }
+        io.github.zahakj.tandem.FileChecks.forget(f.path)
+        io.github.zahakj.tandem.ui.CoverArts.forget(game.key, f.path)
+    }
+
+    /** [game]'s saved [kind] in its folder, with one of [exts]: its own, else the shared one. Reads the disk. */
+    fun saved(game: Game, kind: MediaKind, exts: List<String> = listOf("jpg", "png")): File? {
+        val dir = dirFor(game, kind)
+        for (name in ownNames(game) + game.stem) for (e in exts) File(dir, "$name.$e").let { if (it.isFile) return it }
+        return null
     }
 
     /**
-     * The name (less its extension) to save a picture as in [dir] for a game whose file stem is [stem]: that stem,
-     * unless a picture by that name is one another game keeps ([kept]); then the stem with the game file's extension
-     * after "__" ("Zelda__nup"), which the art index still reads as the same game's.
+     * Takes away the picture of [game]'s [kind] kept under Tandem's own name, if there is one, so the shared one
+     * shows again. It is only set aside at first: the answer puts it back, for Undo, within [ASIDE_MS].
      */
-    internal fun stemFor(dir: File, stem: String, fileExt: String, kept: Set<String>): String {
-        if (kept.isEmpty()) return stem
-        val taken = dir.listFiles().orEmpty().any { it.nameWithoutExtension == stem && it.path in kept }
-        return if (taken) "${stem}__${fileExt.lowercase().ifEmpty { "alt" }}" else stem
+    fun removeOwn(game: Game, kind: MediaKind): () -> Unit {
+        val m = Store.get(game.key)
+        val dir = dirFor(game, kind)
+        val names = ownNames(game)
+        val kept = picks.ofOthers(game.key, game.stem, Store.meta)
+        val all = dir.listFiles().orEmpty()
+        // Set aside by a Tandem that was closed before it could delete them.
+        all.filter { it.name.endsWith(REMOVED) && it.path !in aside }.forEach { it.delete() }
+        val files = all.filter { f ->
+            !f.name.startsWith(".") && f.path !in kept && ArtNames.isOwn(f.name) &&
+                (f.path == kind.get(m) || names.any { it.equals(f.nameWithoutExtension, ignoreCase = true) })
+        }
+        val moved = files.mapNotNull { f ->
+            if (f.path == m.topArt || f.path == m.bottomArt) keepPinned(game, f)
+            val to = File(dir, ".${f.name}$REMOVED")
+            aside += to.path
+            if (f.renameTo(to)) { moved(f, game); f to to } else { aside -= to.path; null }
+        }
+        if (moved.isEmpty()) return {}
+        Thread({
+            runCatching { Thread.sleep(ASIDE_MS) }
+            for ((_, to) in moved) { to.delete(); aside -= to.path }
+        }, "tandem-art-removed").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+        return { for ((f, to) in moved) if (!f.exists() && to.renameTo(f)) moved(f, game) }
     }
 
+    /** [f] is about to go but is also pinned to a screen: the pin gets a copy with the pictures added for [game]. */
+    private fun keepPinned(game: Game, f: File) {
+        val copy = File(ScreenArt.userDir(game).apply { mkdirs() }, "${game.stem}__${System.currentTimeMillis()}.${f.extension}")
+        if (runCatching { f.copyTo(copy) }.isFailure) return
+        Store.update(game.key) { m ->
+            m.copy(topArt = if (m.topArt == f.path) copy.path else m.topArt, bottomArt = if (m.bottomArt == f.path) copy.path else m.bottomArt)
+        }
+    }
+
+    /** The files [removeOwn] set aside just now. */
+    private val aside: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private const val REMOVED = ".removed"
+    private const val ASIDE_MS = 60_000L
+
     /** Copies a picture the user picked on the device. */
-    fun saveLocal(game: Game, kind: MediaKind, data: ByteArray): File? = save(game, kind, data, FROM_DEVICE)
+    fun saveLocal(game: Game, kind: MediaKind, data: ByteArray): File? = save(game, kind, data, FROM_DEVICE, chosen = true)
 
     /**
      * Saves a picture the user picked on the device for the art picker, beside the game's other art but in Tandem's
@@ -342,6 +393,9 @@ object Media {
         return sample
     }
 
+    /** [data] as a picture at most [maxPx] on a side, and its ending; null when it isn't one. One at a time, like every other here. */
+    internal fun scaled(data: ByteArray, maxPx: Int): Pair<ByteArray, String>? = synchronized(decodeLock) { encodeScaled(data, maxPx) }
+
     private fun encodeScaled(data: ByteArray, maxPx: Int, cut: Cut? = null): Pair<ByteArray, String>? = try {
         encodeScaledOrThrow(data, maxPx, cut)
     } catch (e: OutOfMemoryError) {
@@ -397,7 +451,7 @@ object Media {
         return (b.getPixel(0, 0) ushr 24) < 250 || (b.getPixel(b.width - 1, b.height - 1) ushr 24) < 250
     }
 
-    private fun record(f: File) = synchronized(lock) { manifest?.appendText(f.path + "\n") }
+    private fun record(f: File) { downloads?.add(f) }
 
     /** Where each saved picture came from (a source's name, or [FROM_DEVICE]), for the art picker. */
     private val sources = HashMap<String, String>()
@@ -432,25 +486,12 @@ object Media {
         sources[path]
     }
 
-    /** Files Tandem downloaded that still exist. */
-    fun downloaded(): List<File> = synchronized(lock) {
-        manifest?.takeIf { it.isFile }?.readLines().orEmpty().distinct().map(::File).filter { it.isFile }
-    }
+    /** Files Tandem downloaded that are still there as it left them. */
+    fun downloaded(): List<File> = downloads?.files().orEmpty()
 
-    /** Deletes Tandem's downloads, except files in [keep]. Returns (files deleted, bytes freed). */
-    fun clear(keep: Set<String>): Pair<Int, Long> = synchronized(lock) {
-        var n = 0
-        var bytes = 0L
-        val kept = mutableListOf<String>()
-        for (f in downloaded()) {
-            if (f.path in keep) { kept += f.path; continue }
-            val size = f.length()
-            if (f.delete()) { n++; bytes += size }
-        }
-        manifest?.writeText(kept.joinToString("") { "$it\n" })
-        synchronized(listings) { listings.clear() }
-        n to bytes
-    }
+    /** Deletes Tandem's downloads, except files in [keep] and those changed since. Returns (files deleted, bytes freed). */
+    fun clear(keep: Set<String>): Pair<Int, Long> =
+        (downloads?.clear(keep) ?: (0 to 0L)).also { synchronized(listings) { listings.clear() } }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -783,7 +824,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
             append("$base/jeuInfos.php?").append(auth()).append("&romtype=rom")
             append("&systemeid=$system")
             append("&romnom=").append(Net.enc(game.file.name))
-            append("&romtaille=").append(game.file.length())
+            append("&romtaille=").append(game.remote?.size?.coerceAtLeast(0) ?: game.file.length())
             if (hash != null) append("&crc=${hash.crc}&md5=${hash.md5}")
             if (serial != null) append("&serialnum=").append(Net.enc(serial))
         }

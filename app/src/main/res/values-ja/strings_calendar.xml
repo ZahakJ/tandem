@@ -2,7 +2,7 @@
 <!-- Japanese. Settings › Look &amp; feel › Calendar and the words of the Hijri and Chinese calendars. See docs/TRANSLATING.md and docs/i18n/glossary-ja.md. -->
 <resources>
     <string name="calendar_setting">暦法</string>
-    <string name="calendar_setting_help">Tandemのあらゆる場所で日付を表示する暦です。2つ選ぶと、2つ目は西暦の日付の横に、狭い場所では下に表示されます。保存される日付と書き出したファイルは西暦のままです。</string>
+    <string name="calendar_setting_help">日付に使う暦を選びます。</string>
     <string name="calendar_option_gregorian">西暦</string>
     <string name="calendar_option_hijri">ヒジュラ暦</string>
     <string name="calendar_option_chinese">中国暦</string>

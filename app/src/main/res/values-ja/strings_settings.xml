@@ -7,15 +7,14 @@
     <string name="settings_page_sound">サウンドとBGM</string>
     <string name="settings_page_controls">操作</string>
     <string name="settings_page_library">ライブラリとアート</string>
-    <string name="settings_page_play">プレイとシステム</string>
+    <string name="settings_page_play">プレイ</string>
 
     <string name="settings_page_look_blurb">テーマとテーマパック、色、壁紙、機種アイコン、動き、そして言語。</string>
     <string name="settings_page_home_blurb">ホームのレイアウトと画面、機種の中でのゲームの並び方、ドックとウィジェット、時計、スクリーンセーバー。</string>
-    <string name="settings_page_screens_blurb">メニュー中とプレイ中に、それぞれの画面に何を映すか。1画面か2画面か、画面の入れ替え、もう一方の画面のアート、アプリの画面移動。</string>
-    <string name="settings_page_sound_blurb">テーマパック専用のBGMと操作音、操作音、ピップの声、そしてマイミュージックや内蔵のサウンドトラック。</string>
-    <string name="settings_page_controls_blurb">ボタンガイド、A/BとX/Yの入れ替え、ボタン割り当て、コントローラー、デッキ。</string>
-    <string name="settings_page_library_blurb">ゲームフォルダ、再スキャンと並べ替え、機種とエミュレーター、アートワークとその取得元、RetroAchievementsとSteamのアカウント。</string>
-    <string name="settings_page_library_blurb_discord">ゲームフォルダ、再スキャンと並べ替え、機種とエミュレーター、アートワークとその取得元、RetroAchievements・Steam・Discordのアカウント。</string>
+    <string name="settings_page_screens_blurb">それぞれの画面に表示するものを選びます。</string>
+    <string name="settings_page_sound_blurb">操作音、BGM、音量を変更します。</string>
+    <string name="settings_page_controls_blurb">ボタンとコントローラーを設定します。</string>
+    <string name="settings_page_library_blurb">ゲーム、機種、アートワークを管理します。</string>
     <string name="settings_page_play_blurb">ゲームの再開と終了、パフォーマンス、プライバシーと非表示のゲーム、バックアップ、ホーム画面としてのTandem、アップデート。</string>
 
     <string name="settings_page_look_own_accent">アクセント変更</string>
@@ -26,7 +25,7 @@
     <string name="settings_page_home_grid">グリッド</string>
     <string name="settings_page_screens_single">上画面のみ</string>
     <string name="settings_page_screens_swapped">ライブラリは下画面</string>
-    <string name="settings_page_screens_details">下画面に詳細 · %1$s</string>
+    <string name="settings_page_screens_details">下画面：%1$s</string>
     <string name="settings_page_screens_details_mode">詳細</string>
     <string name="settings_page_sound_sounds_off">操作音オフ</string>
     <string name="settings_page_controls_prompts">%1$s風ガイド</string>
@@ -41,13 +40,8 @@
     <plurals name="settings_page_library_systems">
         <item quantity="other">%1$d機種</item>
     </plurals>
-    <plurals name="settings_page_library_sources">
-        <item quantity="other">取得元%1$d個オン</item>
-    </plurals>
     <string name="settings_page_play_resume_ready">再開OK</string>
     <string name="settings_page_play_resume_shizuku">再開にはShizukuが必要</string>
-    <string name="settings_page_play_home">ホーム画面</string>
-    <string name="settings_page_play_not_home">ホーム画面ではありません</string>
 
     <string name="settings_sub_wallpaper">壁紙</string>
     <string name="settings_sub_wallpaper_help">それぞれの画面の壁紙と、画像や動画をどれだけ暗くするか。</string>
@@ -62,21 +56,21 @@
     <string name="settings_sub_dock">ドックとウィジェット</string>
     <string name="settings_sub_dock_help">ホーム画面に並ぶアプリのドックと、そこに置くウィジェット。</string>
     <string name="settings_sub_art">アートと動画</string>
-    <string name="settings_sub_art_help">もう一方の画面のアート：プレビュー動画、動くアート、ロゴの大きさ、アートのフェード。</string>
+    <string name="settings_sub_art_help">ゲームのアートと動画の見せ方を変更します。</string>
     <string name="settings_sub_pads">接続中のコントローラー</string>
-    <string name="settings_sub_pads_help">BluetoothとUSBのコントローラー：それぞれのNintendo配置のボタン表記と、HOMEボタンの動作。</string>
+    <string name="settings_sub_pads_help">ほかのコントローラーを設定します。</string>
     <string name="settings_sub_deck">デッキ</string>
-    <string name="settings_sub_deck_help">デッキ：PCゲームやストリーミング用の、下画面のキーボードとトラックパッド。</string>
+    <string name="settings_sub_deck_help">画面のキーボードとトラックパッドを設定します。</string>
     <string name="settings_sub_accounts">アカウント</string>
-    <string name="settings_sub_accounts_help">RetroAchievementsとSteamの実績、Discordのステータス。</string>
+    <string name="settings_sub_accounts_help">ゲームのアカウントを連携します。</string>
     <string name="settings_sub_perf">パフォーマンスとスリープ</string>
-    <string name="settings_sub_perf_help">ゲーム中のパフォーマンスモード、ファン、リフレッシュレートと、スリープ中のゲームの一時停止。</string>
+    <string name="settings_sub_perf_help">性能、冷却、スリープを調整します。</string>
     <string name="settings_sub_privacy">プライバシーと非表示</string>
-    <string name="settings_sub_privacy_help">プライベートモードとそのPIN、非表示のゲームの表示、非表示のゲーム中のオフライン化。</string>
+    <string name="settings_sub_privacy_help">プライベートモードと非表示のゲームを管理します。</string>
     <string name="settings_sub_data">データ管理</string>
-    <string name="settings_sub_data_help">バックアップと復元、Cocoonの設定やgamelist.xmlの情報の取り込み、プレイ記録の書き出し。</string>
+    <string name="settings_sub_data_help">データをバックアップ、復元、取り込み、書き出しします。</string>
     <string name="settings_sub_dev">こだわり派向け</string>
-    <string name="settings_sub_dev_help">なめらかさの計測やテーマのチェック用のツールです。ふだんは使わなくて大丈夫。</string>
+    <string name="settings_sub_dev_help">なめらかさと負荷の数値を表示します。</string>
 
     <string name="settings_sub_grid_auto">段数は自動</string>
     <string name="settings_sub_dock_off">ドックオフ</string>
@@ -110,7 +104,7 @@
     <string name="settings_group_games_systems">ゲームと機種</string>
     <string name="settings_group_artwork_accounts">アートワークとアカウント</string>
     <string name="settings_group_playing">プレイ</string>
-    <string name="settings_group_tandem">Tandem</string>
+    <string name="settings_group_tandem">アップデートとデータ</string>
     <string name="settings_group_wallpaper">壁紙</string>
     <string name="settings_group_motion">動き</string>
     <string name="settings_group_grid_shape">グリッドの形</string>
@@ -132,12 +126,12 @@
     <string name="settings_group_not_placed">未配置</string>
     <string name="settings_group_other">その他</string>
     <string name="settings_group_buttons_note">Select長押し：ゲーム切り替え · Start長押し：クイック設定</string>
-    <string name="settings_group_pads_note">オン：Nintendo表記</string>
+    <string name="settings_group_pads_note">オンで任天堂配列になります</string>
     <string name="settings_buttons_note">%1$s：ゲーム切り替え · %2$s：クイック設定</string>
     <string name="settings_buttons_none">ボタンなし</string>
 
     <string name="settings_resume_page">再開ページ</string>
-    <string name="settings_resume_page_help">起動中のゲームがあると、グリッドの左に再開ページができて、ワンボタンでつづきに戻れます。「最初に開く」なら、ゲーム中にTandemへ戻るとそのページがすぐ開きます。オフにすると、起動中のゲーム専用のページはできません。</string>
+    <string name="settings_resume_page_help">グリッドの前に、起動中のゲームのページを表示します。</string>
     <string name="settings_resume_page_land">最初に開く</string>
 
     <string name="settings_a_switch">切り替え</string>
@@ -151,10 +145,10 @@
 
     <string name="settings_library">ライブラリ</string>
     <string name="settings_library_sort">ゲームの並び順</string>
-    <string name="settings_library_sort_help">各機種やコレクションの中でゲームが並ぶ順番です。</string>
+    <string name="settings_library_sort_help">ゲームを並べる順番を選びます。</string>
     <string name="settings_library_hidden">非表示のゲームを表示</string>
     <string name="settings_library_hidden_private">プライベート</string>
-    <string name="settings_library_hidden_help">Yで非表示にしたゲーム・フォルダ・機種は、これがオンでないと見えません。オンにすると薄く表示されます。Start › 非表示 に非表示にしたものがすべて並び、それぞれ再表示できます。プライベートモードではPINを聞かれます。</string>
+    <string name="settings_library_hidden_help">非表示にしたゲームやフォルダを表示します。</string>
     <string name="settings_library_rescan">ゲームを再スキャン</string>
     <string name="settings_library_rescan_looking">探しています…</string>
     <plurals name="settings_library_games">
@@ -164,12 +158,12 @@
         <item quantity="other">説明書%1$d冊</item>
     </plurals>
     <string name="settings_library_games_manuals">%1$s · %2$s</string>
-    <string name="settings_library_rescan_help">ゲームフォルダをもう一度調べて、コピーしたばかりのゲームと説明書を探します。Tandemに戻ってくるたびに自動でもチェックしています。説明書や攻略本は、ROMs/manuals/&lt;system&gt;/にゲームと同じ名前で入れてください（Pokemon Red.gbならPokemon Red.pdf）。PDF、画像のzipかフォルダ、テキストかMarkdownファイルが使えます。ゲームのYメニューやプレイ中の下画面で読めます。Y › 情報を編集 › 説明書 で選ぶこともできます。</string>
+    <string name="settings_library_rescan_help">新しいゲームと説明書を探します。</string>
 
     <string name="settings_data">データ管理</string>
-    <string name="settings_data_import">情報をインポート</string>
+    <string name="settings_data_import">ゲーム情報を読み込む</string>
     <string name="settings_data_importing">インポート中…</string>
-    <string name="settings_data_import_help">gamelist.xml（ES-DE、Cocoonのバックアップ）から、名前・説明・アートワークのリンクを読みこみます。埋まるのは空欄だけで、Tandemで変えたところはそのままです。</string>
+    <string name="settings_data_import_help">足りない情報をgamelist.xmlから補います。</string>
     <string name="settings_data_importing_details">情報をインポート中…</string>
     <plurals name="settings_data_imported">
         <item quantity="other">%1$d本のゲーム情報を読みこみました</item>
@@ -177,11 +171,11 @@
     <string name="settings_data_import_none">gamelist.xmlが見つかりません</string>
     <string name="settings_data_back_up">バックアップ</string>
     <string name="settings_data_saving">保存中…</string>
-    <string name="settings_data_back_up_help">ゲームの隣に新しいバックアップを保存します。ゲームのデータ、見た目、レイアウトとフォルダ、機種とエミュレーターが入ります。古いバックアップも残るので、入れ直したあとでもどれにでも戻れます。</string>
+    <string name="settings_data_back_up_help">設定とゲームの情報のコピーを保存します。</string>
     <string name="settings_data_restore">復元</string>
     <string name="settings_data_restoring">復元中…</string>
     <string name="settings_data_restore_pick">バックアップを選ぶ</string>
-    <string name="settings_data_restore_help">新しい順に並んだバックアップから一つ選び、戻す内容を選びます。復元の前に、今の状態を自動でバックアップしておきます。</string>
+    <string name="settings_data_restore_help">バックアップから設定とゲームの情報を戻します。</string>
     <string name="settings_job_busy">少しお待ちください、まだ作業中です…</string>
     <string name="settings_job_failed">うまくいきませんでした：%1$s</string>
     <string name="settings_job_unknown">原因不明の問題</string>
@@ -190,15 +184,15 @@
     <string name="settings_about_resume">起動中のゲームを再開</string>
     <string name="settings_about_resume_ready">準備OK</string>
     <string name="settings_about_resume_allow">Shizukuで許可</string>
-    <string name="settings_about_resume_help">Shizukuが動いていれば、まだ開いているゲームを選んだとき、最初からではなくつづきから戻れます。</string>
+    <string name="settings_about_resume_help">起動中のゲームに、そのまま戻ります。</string>
     <string name="settings_shizuku_on">再開オン：ゲームはやめたところからそのまま始まります</string>
     <string name="settings_shizuku_start">先にShizukuアプリを起動して、ここに戻ってきてください</string>
     <string name="settings_about_tandem">Tandemについて</string>
     <string name="settings_about_version">バージョン%1$s · GPL-3.0</string>
-    <string name="settings_about_help">無料のオープンソース（GPL-3.0）。広告なし、アカウントなし、トラッキングなし。データはこの端末の中だけにあります。</string>
+    <string name="settings_about_help">無料のオープンソースです。広告も追跡もありません。</string>
     <string name="settings_about_hi">愛をこめて、ずっと無料。ピップからこんにちは！</string>
     <string name="settings_updates">アップデート</string>
-    <string name="settings_updates_help">お使いのTandemは%1$sです。Aを押すと、新しいバージョンが出ていないかGitHubに確認します。「アップデート」でダウンロードし、本物のリリースか（チェックサムとTandemの署名鍵で）確かめてからインストールし、Tandemを再起動します。Shizukuがあれば確認なしでインストールし、なければ最初の一度だけ、Tandemからのインストールを許可するかAndroidが聞いてきます。%2$s</string>
+    <string name="settings_updates_help">お使いのTandemは%1$sです。</string>
     <string name="settings_updates_see">アップデートを見る</string>
     <string name="settings_updates_check">確認</string>
     <string name="settings_updates_auto">自動で確認</string>
@@ -206,22 +200,16 @@
     <string name="settings_picker_now">現在：%1$s</string>
 
     <string name="settings_showcase_in_use">使用中</string>
-    <string name="settings_showcase_play">遊ぶ</string>
-    <string name="settings_showcase_options">オプション</string>
-    <string name="settings_showcase_menu">メニュー</string>
     <string name="settings_showcase_continue">つづきから</string>
     <string name="settings_showcase_systems">機種</string>
     <string name="settings_showcase_collections">コレクション</string>
     <string name="settings_showcase_home">ホーム</string>
 
     <string name="settings_home_search">設定を検索</string>
-    <string name="settings_home_search_help">名前や、できることから設定を探せます：「bigger icons」「nintendo buttons」「music」。</string>
-    <string name="settings_home_search_panel">設定の名前の一部か、やりたいことを入力してください：「bigger icons」「nintendo」「quiet」「cocoon」。結果を選ぶとその設定へ直接移動し、どこにあるかも表示します。どの設定ページでもXで検索できます。</string>
+    <string name="settings_home_search_help">名前から設定を探します。</string>
     <string name="settings_home_pages">ページ</string>
 
     <string name="settings_search_box">⌕ 設定を検索</string>
-    <string name="settings_search_space">スペース</string>
-    <string name="settings_search_delete">削除</string>
     <string name="settings_search_results">結果</string>
     <string name="settings_search_go">移動</string>
     <string name="settings_search_keys">キー</string>
@@ -241,46 +229,61 @@
     <string name="settings_search_where_layouts">ホームとレイアウト › レイアウト</string>
     <string name="settings_search_where_scrape">ライブラリとアート › ライブラリの情報を取得</string>
     <string name="settings_search_where_sources">ライブラリとアート › 取得元の設定</string>
-    <string name="settings_search_where_stats">Start › ツール › 記録</string>
+    <string name="settings_search_where_stats">ツール › 記録</string>
     <string name="settings_search_theme">テーマ</string>
     <string name="settings_search_layout">レイアウト</string>
     <string name="settings_search_kinds">ダウンロードするアートワーク</string>
     <plurals name="settings_search_kinds_value">
         <item quantity="other">%1$d種類</item>
     </plurals>
-    <string name="settings_search_kinds_help">取得する画像の種類：パッケージ、ロゴ、キービジュアル、スクリーンショット、パッケージの立体画像、動画。「ライブラリの情報を取得」画面にあります。</string>
+    <string name="settings_search_kinds_help">ダウンロードするアートワークを選びます。</string>
     <string name="settings_search_region">優先する地域</string>
-    <string name="settings_search_region_help">この地域のパッケージと名前を優先して選びます。「ライブラリの情報を取得」画面の「地域と言語」にあります。</string>
+    <string name="settings_search_region_help">パッケージとゲーム名の地域を選びます。</string>
     <string name="settings_search_language">優先する言語</string>
-    <string name="settings_search_language_help">取得元に用意があれば、説明やジャンルをこの言語で取得します。「ライブラリの情報を取得」画面の「地域と言語」にあります。</string>
+    <string name="settings_search_language_help">ゲームの説明の言語を選びます。</string>
     <string name="settings_search_stats">プレイ記録</string>
-    <string name="settings_search_stats_help">日・機種・ゲームごとのプレイ時間、これまでのプレイ履歴、そして実績。プレイとシステム › データ管理 で書き出せます。</string>
+    <string name="settings_search_stats_help">プレイ時間と記録を確認します。</string>
     <string name="settings_search_source_help">%1$s。</string>
-    <string name="settings_updates_auto_help">Tandemを開いている間、1日1回新しいTandemを探し、見つかったらメッセージとStartパネルで一度だけお知らせします。GitHubに最新のバージョン番号を聞くだけで、「アップデート」を押すまで何もインストールしません。オフにすると、アップデートの項目でAを押して確認するまで、何も確認も表示もしません。プライベートモード中は確認しません。</string>
+    <string name="settings_updates_auto_help">1日1回、新しいバージョンをGitHubで確認します。</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
-    <string name="settings_sub_droiddeck_help">DroidDeckに入れたゲームを、どのストアのものでもそのままライブラリへ。</string>
+    <string name="settings_sub_droiddeck_help">DroidDeckのゲームをTandemから遊べます。</string>
     <string name="settings_sub_gamenative">GameNative</string>
-    <string name="settings_sub_gamenative_help">GameNativeでダウンロードしたゲームを、どのストアのものでもそのままライブラリへ。</string>
+    <string name="settings_sub_gamenative_help">GameNativeのゲームをTandemから遊べます。</string>
     <string name="settings_continue_card">「つづきから」カード</string>
-    <string name="settings_continue_card_help">起動中のゲームがないとき、アイコングリッドの先頭に最近遊んだゲームの大きなカードが出ます。カーソルを合わせてL2 / R2で切り替え、Aで遊び、Yでそのゲームのオプションを開きます。隠したゲームは出ません。起動中のゲームがあれば、カードはそのゲームの再開ページになります。</string>
-    <string name="settings_continue_flip">最近遊んだゲームを切り替える</string>
-    <string name="settings_continue_flip_help">「つづきから」カードでL2 / R2を押すと、最近遊んだゲームを順に切り替えられます。カードには点が出ます。オフにすると、カードには最後に遊んだゲームだけが出て、L2 / R2はホームのほかの場所と同じ動きになります（最近遊んだゲームのバーとサイドパネル）。</string>
+    <string name="settings_continue_card_help">グリッドの先頭に、最近のゲームのカードを置きます。</string>
+    <string name="settings_continue_flip">最近のゲームをめくる</string>
+    <string name="settings_continue_flip_help">「つづきから」カードで、L2 / R2で最近のゲームをめくります。</string>
     <string name="settings_sub_sort">並び順とディスク</string>
-    <string name="settings_sub_sort_help">ゲームの並び順と、複数ディスクのゲームのプレイリスト。</string>
+    <string name="settings_sub_sort_help">ゲームの並べ方を変更します。</string>
     <string name="settings_library_favs_first">お気に入りを先頭に</string>
-    <string name="settings_library_favs_first_help">お気に入りがどのリストでも先頭に来て（選んだ並び順で）、そのあとに残りが続きます。リストを開いたままお気に入りにしたゲームは、次に開いたときに移動するので、目の前で飛び回りません。</string>
+    <string name="settings_library_favs_first_help">お気に入りをリストの先頭に表示します。</string>
     <string name="settings_library_articles">「The」「A」を無視</string>
-    <string name="settings_library_articles_help">名前順で並べるとき、先頭の The・A・An を飛ばすので、The Legend of Zelda は L に入ります。Tandem や端末の言語に合わせて、フランス語の Le・La・Les・L’、ドイツ語の Der・Die・Das、スペイン語の El・La・Los・Las、アラビア語タイトルの先頭の ال も飛ばします。</string>
-    <string name="settings_report">不具合を報告</string>
+    <string name="settings_library_articles_help">名前順のとき、「The」などを飛ばして並べます。</string>
+    <string name="settings_report">不具合レポート</string>
     <string name="settings_report_value">自動送信はしません</string>
     <string name="settings_report_action">保存</string>
-    <string name="settings_report_help">Tandem のバージョン、端末と Android のバージョン、関係する設定、Tandem 自身のログを zip にまとめます。アカウントのキー、パスワード、メールアドレス、IP アドレス、ゲームの名前、フォルダやファイルの名前は先に取り除きます。共有するまで（GitHub の Issue やメールへ）、ほかのアプリからは読めない Tandem の非公開ストレージに置いておきます。</string>
+    <string name="settings_report_help">個人情報を除いたレポートを保存します。</string>
     <string name="settings_report_making">不具合レポートを保存中…</string>
     <string name="settings_report_failed">不具合レポートを保存できませんでした</string>
     <string name="settings_report_saved">不具合レポートができました</string>
-    <string name="settings_report_saved_detail">何も送信していません。ほかのアプリからも読めません。共有して GitHub の Issue やメールに添付してください。</string>
+    <string name="settings_report_saved_detail">端末、設定、機種、Tandemのログが入っています。キー、ログイン情報、ゲーム名、ファイル名は含まれません。共有しないかぎり送信されません。</string>
     <string name="settings_report_share">共有…</string>
     <string name="settings_report_share_failed">共有できませんでした。もう一度レポートを作って試してください</string>
     <string name="settings_sub_companion">おともとキャプチャ</string>
-    <string name="settings_sub_companion_help">プレイ中に中央ボタン（AYN Thor）かモニター用のボタンで開くもの、おともの列のアプリ、クリップに入れる声、スクショやクリップのお知らせ。</string>
+    <string name="settings_sub_companion_help">ゲームの横でできることを選びます。</string>
+    <string name="settings_group_between">ゲームのあいまに</string>
+    <string name="settings_page_playing_blurb">ゲームを始めるときと終えるときの動作を選びます。</string>
+    <string name="settings_page_tandem_blurb">更新、プライバシー、バックアップ、言語を管理します。</string>
+    <string name="settings_page_tandem">Tandem</string>
+    <string name="settings_hint_groups">グループ</string>
+    <string name="settings_group_more">その他</string>
+    <string name="settings_needs_motion">「%1$s」がオンです。オフにすると動きます。</string>
+    <!-- Everyday words search finds a setting by; never shown. Separate them with spaces. -->
+    <string name="settings_words_updates">更新 アップデート バージョン</string>
+    <string name="settings_words_achievements">実績 トロフィー</string>
+    <string name="settings_words_music">音楽 曲</string>
+    <string name="settings_words_battery">バッテリー 電池 充電 残量 パーセント</string>
+    <string name="settings_words_wifi">ワイファイ 無線 ネットワーク インターネット</string>
+    <string name="settings_words_loading">ロード 読み込み</string>
+    <string name="settings_words_screen_off">画面を消す 黒い画面</string>
 </resources>

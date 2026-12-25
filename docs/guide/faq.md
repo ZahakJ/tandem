@@ -22,7 +22,7 @@ Yes. Your games don't need to be in `ROMs`: pick any folder, on the device or an
 
 ### Can I use it as my home screen?
 
-Yes. **Settings › Play & system › Use Tandem as the Home screen** asks Android to make Tandem your Home app. Then the <kbd>Home</kbd> button brings you back to Tandem (to the Resume card if a game is still running), and your Android apps are in the apps drawer and the dock. See [Controls](controls.md#the-home-button).
+Yes. **Settings › Tandem › Home screen app** asks Android to make Tandem your Home app. Then the <kbd>Home</kbd> button brings you back to Tandem (to the Resume card if a game is still running), and your Android apps are in the apps drawer and the dock. See [Controls](controls.md#the-home-button).
 
 ### Can I keep using ES-DE or Cocoon?
 
@@ -36,7 +36,7 @@ Yes. Your installed Android games show up as their own system, every other app i
 
 Nothing is lost by skipping; everything in the welcome is in Settings. The no-account path is steps 1, 2 and 8; the rest are optional extras.
 
-1. **Settings › Library & art › Set up sources** (<kbd>Start</kbd> › **Settings**). The **Artwork & details setup** popup lists the sources in the order they are asked, each with its state.
+1. **Settings › Library & art › Set up sources** (<kbd>Start</kbd> › **Settings**). The **Set up sources** popup lists the sources in the order they are asked, each with its state.
 2. **LaunchBox (no account):** <kbd>A</kbd> on **LaunchBox**, then **Download (105 MB)** and **Download**. Wait for "LaunchBox is ready". This one download is all the no-account path needs; libretro thumbnails is always ready too.
 3. **SteamGridDB (optional, free key, best for PC and Switch):** <kbd>A</kbd> on **SteamGridDB**, then **Get a key**: the browser opens its API page. Copy the key, come back, and press **Use the copied key**.
 4. **ScreenScraper (optional):** it needs your own **developer ID and password** (ask for API access in screenscraper.fr's forum), entered on its card; **Your login** and **Your password** are optional and give you your own, bigger daily quota.
@@ -53,7 +53,7 @@ Those services hand keys to a person or a project, under terms that don't allow 
 
 ### I'm coming from Cocoon. Do I lose my art?
 
-No. Tandem reads the same `ROMs/downloaded_media` art, and the first scan brings over what your newest Cocoon backup's gamelists point to: titles, descriptions, favourites, play time and artwork. **Settings › Play & system › Your data › Import my Cocoon setup** also brings your home grid, folders and theme. See [Importing](importing.md). For the games Cocoon had no art for, LaunchBox (above) is the closest thing to Cocoon's no-setup scraper.
+No. Tandem reads the same `ROMs/downloaded_media` art, and the first scan brings over what your newest Cocoon backup's gamelists point to: titles, descriptions, favourites, play time and artwork. **Settings › Tandem › Your data › Import Cocoon setup** also brings your home grid, folders and theme. See [Importing](importing.md). For the games Cocoon had no art for, LaunchBox (above) is the closest thing to Cocoon's no-setup scraper.
 
 ### Where is a setting?
 
@@ -65,9 +65,9 @@ No. Without it Tandem works fully as a frontend; games start fresh each time. Sh
 
 ### How do I update Tandem, or turn off update notifications?
 
-Installed from GitHub Releases, Tandem checks once a day and tells you when a new version is out: a message once, and a **Tandem 0.6.1 is out** row in the Start panel. Press <kbd>A</kbd> on it, then **Update**; nothing installs before that. <kbd>A</kbd> on **Settings › Play & system › Updates › Updates** checks at once.
+Installed from GitHub Releases, Tandem checks once a day and tells you when a new version is out: a message once, and a **Tandem 0.6.1 is out** row in the Start panel. Press <kbd>A</kbd> on it, then **Update**; nothing installs before that. <kbd>A</kbd> on **Settings › Tandem › Updates › Updates** checks at once.
 
-To stop the daily check, its message and the Start panel row, switch **Settings › Play & system › Updates › Check automatically** off. Then update by hand whenever you like: <kbd>A</kbd> on **Updates**, then **Update**, or download the APK from the [releases page](https://github.com/ZahakJ/tandem/releases/latest). See [Software updates](getting-started.md#software-updates).
+To stop the daily check, its message and the Start panel row, switch **Settings › Tandem › Updates › Check automatically** off. Then update by hand whenever you like: <kbd>A</kbd> on **Updates**, then **Update**, or download the APK from the [releases page](https://github.com/ZahakJ/tandem/releases/latest). See [Software updates](getting-started.md#software-updates).
 
 ### Which app does a Switch game play in?
 
@@ -97,7 +97,7 @@ Go through these in order; the first few catch most cases.
 - **Is the folder in?** **Settings › Library & art › Game folders** lists every folder Tandem reads; **Pick your games folder…** adds one.
 - **Check the folder name:** it must name the system, for example `n3ds`, `3DS` or `Nintendo 3DS`. Names Tandem knows are in [Systems and emulators](platforms.md#what-comes-built-in). Files only one system plays (`.3ds`, `.nsp`, `.gba`…) are found in any folder, but disc images and archives (`.iso`, `.chd`, `.zip`…) need a folder named for their system.
 - **Check the file extension** against the system's list.
-- **Is the game hidden?** Turn on **Settings › Play & system › Privacy & hidden › Show hidden games**, or look in <kbd>Start</kbd> › **Hidden**.
+- **Is the game hidden?** Turn on **Settings › Tandem › Privacy & hidden › Show hidden games**, or look in <kbd>Start</kbd> › **Hidden**.
 - **Are the games on an SD card?** Add the card's games folder in **Settings › Library & art › Game folders**. See [Your own games folder](library.md#your-own-games-folder).
 - **Did you add the files while Tandem was open?** They should appear by themselves within a few seconds while Tandem is on screen (**Watch game folders**); otherwise **Settings › Library & art › Rescan games**.
 
@@ -134,7 +134,7 @@ That is the normal behaviour without [Shizuku](resume.md). If Shizuku is set up,
 
 ### A scrape gets no art
 
-- **Private mode is on.** It keeps Tandem offline: Pip says "Private mode keeps Tandem offline: no scraping or art lookups". Turn it off (**Settings › Play & system › Privacy & hidden › Private mode**, with your PIN), scrape, turn it back on.
+- **Private mode is on.** It keeps Tandem offline: Pip says "Private mode keeps Tandem offline: no scraping or art lookups". Turn it off (**Settings › Tandem › Privacy & hidden › Private mode**, with your PIN), scrape, turn it back on.
 - **No source can answer.** A source without its key is skipped, and libretro has nothing for Switch, Wii U or PC games. Download LaunchBox's index (**Set up sources › LaunchBox › Download**), or add a SteamGridDB key.
 - **LaunchBox's index isn't downloaded,** or was skipped with **Skip LaunchBox**: the scrape notes "LaunchBox needs its database". Download it, then scrape again. A system you added later needs **Download again**.
 - **ScreenScraper's quota is used up** for the day: the scrape says so and carries on with the other sources.
@@ -173,6 +173,6 @@ Sessions shorter than ten seconds don't count (the game still becomes your last 
 
 ### Reporting a bug
 
-Right after the problem happens, choose **Settings › Play & system › Updates › Send a bug report**. Tandem makes a zip with its version, your device and Android version, the settings that matter and its own log, with account keys, passwords, e-mail and IP addresses, game names and your folder and file names taken out. It stays in Tandem's private storage, where no other app can read it, and nothing is sent: share it from the popup.
+Right after the problem happens, choose **Settings › Tandem › Bug report**. Tandem makes a zip with its version, your device and Android version, the settings that matter and its own log, with account keys, passwords, e-mail and IP addresses, game names and your folder and file names taken out. It stays in Tandem's private storage, where no other app can read it, and nothing is sent: share it from the popup.
 
 Then open a [bug report](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), attach the zip, and say which emulator was involved and the steps that lead to the problem. (With a computer, `adb logcat -s Tandem` while it happens works too.)

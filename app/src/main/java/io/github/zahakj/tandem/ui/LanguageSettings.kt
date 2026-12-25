@@ -51,7 +51,7 @@ private val CalendarLabels = mapOf(
     CalendarChoice.GregorianChinese to R.string.calendar_option_gregorian_chinese,
 )
 
-/** The calendar dates are shown in: each option's card shows today in it. */
+/** The calendar dates are shown in: each option's card shows the same sample day in it. */
 @Composable
 private fun calendarRow(): SettingRow = choice(
     Tx.s(R.string.calendar_setting), Glyph.Clock, Palette.Butter, Tx.s(R.string.calendar_setting_help),
@@ -64,18 +64,18 @@ private fun calendarRow(): SettingRow = choice(
         "التقويم هجري ميلادي 历法 农历 阴历 公历 日历 暦 旧暦 西暦 ヒジュラ暦 カレンダー calendrier hégire lunaire",
 )
 
-/** Today in [c]: the date, and under it the second calendar's when there is one. */
+/** The sample day in [c]: the date, and under it the second calendar's when there is one. */
 @Composable
 private fun CalendarLook(c: CalendarChoice) {
-    val (first, second) = Dates.lines(System.currentTimeMillis(), DateKind.Date, c)
+    val (first, second) = Dates.lines(SampleTime.date.time, DateKind.Date, c)
     Column(
         Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ShrinkToFit(Modifier.fillMaxWidth()) {
-            Text(first, style = MaterialTheme.typography.titleMedium, color = Palette.Text, maxLines = 1, textAlign = TextAlign.Center)
+            Text(first, style = MaterialTheme.typography.headlineSmall, color = Palette.Text, maxLines = 1, textAlign = TextAlign.Center)
         }
         if (second != null) ShrinkToFit(Modifier.fillMaxWidth().padding(top = 2.dp)) {
-            Text(second, style = MaterialTheme.typography.labelLarge, color = Palette.Butter, maxLines = 1, textAlign = TextAlign.Center)
+            Text(second, style = MaterialTheme.typography.titleMedium, color = Palette.Butter, maxLines = 1, textAlign = TextAlign.Center)
         }
     }
 }
@@ -87,7 +87,7 @@ internal fun LanguageLook(tag: String) {
         val text = Hello[tag]
         if (text == null) Box(Modifier.fillMaxSize(0.4f)) { TIconGlyph(TIcon.Gear, Palette.Sky) }
         else ShrinkToFit {
-            Text(text, style = MaterialTheme.typography.headlineSmall.copy(localeList = LocaleList(tag)), color = Palette.Text, maxLines = 1)
+            Text(text, style = MaterialTheme.typography.displaySmall.copy(localeList = LocaleList(tag)), color = Palette.Text, maxLines = 1)
         }
     }
 }

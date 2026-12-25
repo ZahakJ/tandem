@@ -2,6 +2,9 @@ package io.github.zahakj.tandem.ui
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +51,12 @@ val FocusRoom = 20.dp
 /** Room to leave beside focusable items in a horizontal row. */
 val FocusRoomSide = 16.dp
 
+/** How far a row of the home fades out at its ends while the Studio is open (the home stands smaller in the screen). */
+val StudioRowFade = 56.dp
+
+/** The same at a row's very start, short of its first card. */
+val StudioRowLead = 12.dp
+
 /** How far a scrolling container fades out at an edge with more content behind it. */
 val FadeEdge = 22.dp
 
@@ -65,10 +74,18 @@ val TextInset = 12.dp
 @Composable
 fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge, dpad: Boolean = true): Modifier {
     val start = animateFloatAsState(if (state.canScrollBackward) 1f else 0f, Motion.timed(180), label = "fade-start")
-    val end = animateFloatAsState(if (state.canScrollForward) 1f else 0f, Motion.timed(180), label = "fade-end")
+    // Not over a last item that shows whole: only padding is under it.
+    val more by remember(state) { derivedStateOf { state.canScrollForward && !(state is LazyListState && state.showsLastWhole()) } }
+    val end = animateFloatAsState(if (more) 1f else 0f, Motion.timed(180), label = "fade-end")
     // Every lazy list and grid that scrolls with faded edges also steps Up and Down onto lines not laid out yet
     // (LazyDpad.kt); [dpad] false for one that moves its focus itself (the icon grid's slots).
-    return edgeFade(horizontal, length, { start.value }, { end.value }).let { if (dpad) it.lazyDpad(state) else it }
+    // Beside the Studio the home is drawn smaller, and a row ends inside the screen: it fades out over a longer
+    // stretch there, as it would run on past the screen's edge.
+    val long = if (horizontal && StudioStep.of[LocalScreenSlot.current.ordinal].moving && !io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen) maxOf(length, StudioRowFade) else length
+    // At its very start nothing is behind it, but a highlighted card's glow still ends where the row does: a short fade.
+    val stepping = long != length && state is LazyListState
+    return edgeFade(horizontal, long, { if (stepping && !state.canScrollBackward) 1f else start.value }, { end.value }, if (stepping && !state.canScrollBackward) StudioRowLead else long)
+        .let { if (dpad) it.lazyDpad(state) else it }
 }
 
 /**
@@ -76,7 +93,7 @@ fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, le
  * right edge in right to left). Read in the draw phase, so a changing fade never recomposes; the offscreen layer is
  * only used while something is fading.
  */
-fun Modifier.edgeFade(horizontal: Boolean, length: Dp, start: () -> Float, end: () -> Float): Modifier =
+fun Modifier.edgeFade(horizontal: Boolean, length: Dp, start: () -> Float, end: () -> Float, lead: Dp = length): Modifier =
     graphicsLayer {
         compositingStrategy = if (start() > 0.001f || end() > 0.001f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
     }.drawWithContent {
@@ -90,9 +107,11 @@ fun Modifier.edgeFade(horizontal: Boolean, length: Dp, start: () -> Float, end: 
         val len = minOf(px, main / 3f)
         if (len <= 0f) return@drawWithContent
         if (s > 0.001f) {
-            val brush = if (horizontal) Brush.horizontalGradient(0f to Color.Black.copy(alpha = 1f - s), 1f to Color.Black, startX = 0f, endX = len)
-            else Brush.verticalGradient(0f to Color.Black.copy(alpha = 1f - s), 1f to Color.Black, startY = 0f, endY = len)
-            drawRect(brush, Offset.Zero, if (horizontal) Size(len, size.height) else Size(size.width, len), blendMode = BlendMode.DstIn)
+            // The first edge in reading order may have a length of its own ([lead]).
+            val own = if (flip) len else minOf(lead.toPx(), main / 3f)
+            val brush = if (horizontal) Brush.horizontalGradient(0f to Color.Black.copy(alpha = 1f - s), 1f to Color.Black, startX = 0f, endX = own)
+            else Brush.verticalGradient(0f to Color.Black.copy(alpha = 1f - s), 1f to Color.Black, startY = 0f, endY = own)
+            drawRect(brush, Offset.Zero, if (horizontal) Size(own, size.height) else Size(size.width, own), blendMode = BlendMode.DstIn)
         }
         if (e > 0.001f) {
             val at = main - len
@@ -120,6 +139,12 @@ fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints 
 
 /** A soft shadow under text that sits on artwork, so it reads without a dark band behind it. */
 fun TextStyle.onArt(): TextStyle = copy(shadow = ArtBaseShadow)
+
+/**
+ * [onArt] for words in the theme's own colours: the dark shadow under a dark theme's light words; around a light theme's
+ * dark words a soft halo of the ground, as a dark shadow under dark words only smudges them.
+ */
+fun TextStyle.onArtInk(): TextStyle = if (Themes.live.dark) onArt() else halo(0f, 10f)
 
 /** [onArt]'s shadow growing with the art's brightness behind ([artShadow], [artText]): [onArt] itself at 0. */
 fun TextStyle.onArt(need: Float, maxBlurPx: Float): TextStyle = if (need <= 0f) onArt() else copy(shadow = artShadow(need, ArtBaseShadow, maxBlurPx))

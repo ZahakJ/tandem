@@ -4,7 +4,6 @@ import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
-import android.os.BatteryManager
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -81,6 +80,8 @@ val BottomModes: List<Pair<String, String>>
 
 /** A video snap for [game], if one has been downloaded: `ROMs/downloaded_media/<system>/videos/<game>.mp4`. */
 fun videoSnapFor(game: Game): File? {
+    // Tandem's own, when another app's clip has the plain name.
+    io.github.zahakj.tandem.data.Media.saved(game, io.github.zahakj.tandem.data.MediaKind.Video, listOf("mp4", "webm"))?.let { return it }
     for (id in game.platform.artIds) {
         for (dir in listOf("videos", "video", "videosnaps")) {
             for (ext in listOf("mp4", "webm", "mkv")) {
@@ -374,12 +375,6 @@ fun ArtWithInfo(game: Game, resumable: Boolean, info: @Composable ColumnScope.()
 fun ClockFace() {
     val ctx = LocalContext.current
     val now by rememberMinute()
-    val battery by produceState(-1) {
-        while (true) {
-            value = ctx.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-            delay(60_000)
-        }
-    }
     val hour = Calendar.getInstance().apply { time = now }.get(Calendar.HOUR_OF_DAY)
     val selected = when (val s = Selection.current) {
         is Selected.GameItem -> s.game.title
@@ -391,15 +386,17 @@ fun ClockFace() {
         Selected.Home -> null
     }
     Column(Modifier.fillMaxSize().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text(Clock.always(now), style = MaterialTheme.typography.displaySmall.copy(fontSize = 76.sp, lineHeight = 80.sp))
+        // With the clock switched off the date stands in its place.
+        val time = Clock.format(now)
+        if (time != null) Text(time, style = MaterialTheme.typography.displaySmall.copy(fontSize = 76.sp, lineHeight = 80.sp))
         Text(
             Dates.text(now.time, DateKind.Clock),
-            style = MaterialTheme.typography.titleLarge, color = Palette.Muted,
+            style = if (time == null) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge, color = if (time == null) Palette.Text else Palette.Muted,
         )
         Spacer(Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Pip(34.dp, mood = if (hour in 0..5) 2 else 0)
-            if (battery >= 0) Pill(Tx.s(R.string.home_clock_battery, battery), if (battery <= 20) Palette.Peach else Palette.Mint)
+            OwnBattery(MaterialTheme.typography.titleMedium, icon = 22.dp, ink = Palette.Mint)
         }
         if (selected != null) {
             Spacer(Modifier.height(18.dp))

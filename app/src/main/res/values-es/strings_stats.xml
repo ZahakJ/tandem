@@ -109,6 +109,7 @@
     <string name="stats_library_shelf_beaten">Terminados y completados</string>
     <string name="stats_library_shelf_shelved">Archivados</string>
     <string name="stats_library_shelf_endless">Sin fin</string>
+    <string name="stats_library_shelf_top">Tus mejor valorados</string>
     <string name="stats_library_just_started">recién empezado</string>
     <string name="stats_ago_today">hoy</string>
     <string name="stats_ago_yesterday">ayer</string>

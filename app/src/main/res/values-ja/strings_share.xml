@@ -3,7 +3,7 @@
 <resources>
     <string name="share_group">スタイルをシェア</string>
     <string name="share_title">わたしのスタイルをシェア</string>
-    <string name="share_row_help">テーマ、色、壁紙、アイコン、レイアウト、サウンドをまるごと1つのファイルに。ゲームやアカウントは入りません。</string>
+    <string name="share_row_help">見た目を1つのファイルに保存します。ゲームやアカウントは含みません。</string>
     <string name="share_get_title">スタイルをもらう</string>
     <string name="share_get_row_help">ほかの人のスタイルを試せます。ファイル、リンク、コミュニティギャラリーから。</string>
 

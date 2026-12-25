@@ -225,11 +225,13 @@ private var switcherGen by mutableIntStateOf(0)
  */
 fun closeRunning(ctx: Context, r: RunningGame, cued: Boolean = false, onDone: () -> Unit = {}) {
     if (cued) Sounds.prime(3000) else closeCue()
+    RunningClose.leaves(r.pkg)
     var ok = false
     inBackground({ ok = RunningGames.close(ctx, r.pkg) }) {
         // Done: said already by the press, so the toast doesn't pop again. Failed: that has its own sound.
         if (ok) Toasts.show(Tx.s(R.string.home_running_closed, r.shownTitle()), quiet = true)
         else { Sounds.error(); Toasts.show(Tx.s(R.string.home_running_close_failed)) }
+        RunningClose.left(r.pkg, ok)
         onDone()
     }
 }
@@ -366,7 +368,7 @@ private val SwitcherCardHeight = 150.dp
  * left to answer, so the question never outstays its window. Still under Reduce motion: the full bar until it expires.
  */
 @Composable
-private fun rememberTimeLeft(armed: Boolean): androidx.compose.runtime.State<Float> {
+internal fun rememberTimeLeft(armed: Boolean): androidx.compose.runtime.State<Float> {
     val left = remember { androidx.compose.animation.core.Animatable(0f) }
     val still = Store.settings.reduceMotion
     LaunchedEffect(armed, still) {
@@ -510,6 +512,20 @@ private fun SwitcherCard(r: RunningGame, armed: Boolean, doomed: Boolean, modifi
 @Composable
 fun NowPlayingCard(r: RunningGame) = NowPlayingCard(r, FocusMemory.get(Route.Home.key))
 
+/**
+ * [NowPlayingCard] for [r] as a part of a column: once its game is closed it fades and folds away, so what is under it
+ * moves up smoothly instead of jumping.
+ */
+@Composable
+fun NowPlayingSlot(r: RunningGame?) {
+    val last = remember { arrayOfNulls<RunningGame>(1) }
+    if (r != null) last[0] = r
+    AnimatedVisibility(
+        r != null, enter = androidx.compose.animation.EnterTransition.None,
+        exit = fadeOut(Motion.fade(200)) + androidx.compose.animation.shrinkVertically(Motion.timed(320)),
+    ) { (r ?: last[0])?.let { NowPlayingCard(it) } }
+}
+
 /** [target] is the home screen's focus target (see rememberFocusTarget). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -526,12 +542,12 @@ fun NowPlayingCard(r: RunningGame, target: String?) {
     // Y on the card closes the game (twice), as on the icon grid's Resume card; a long press does the same by touch.
     var resumeFocused by remember { mutableStateOf(false) }
     InterceptButtons(resumeFocused) { b -> if (b == Button.Y) { resumePageClose(ctx, r); true } else false }
-    Column(Modifier.bringIntoViewRequester(reveal).padding(horizontal = 22.dp)) {
+    Column(Modifier.bringIntoViewRequester(reveal).padding(horizontal = 22.dp).studioAnchor("hero")) {
         SectionTitle(Tx.s(R.string.home_now_title), Palette.Mint)
         Row(Modifier.fillMaxWidth().height(112.dp).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FocusCard(
                 Modifier.weight(1f).fillMaxHeight().onFocusChanged { resumeFocused = it.hasFocus }.takesFocus(route, "now:resume", target == "now:resume"),
-                glow = color,
+                glow = color, going = RunningClose.leaving == r.pkg,
                 onFocus = { Selection.current = Selected.GameItem(game) },
                 onLongPress = { resumePageClose(ctx, r) },
                 onClick = { RunningGames.resume(ctx, r) },
@@ -642,7 +658,9 @@ fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.D
         if (n > 0) TopChip(if (room >= TopChipsRoom) Tx.p(R.plurals.home_top_open, n).replace("▶", "").trim() else "$n", Palette.Mint, live = true) { Panels.openSwitcher() }
         // On a system or collection opened as a page, how its games show: grid, list, carousel, shelf or case.
         // Not on This week: its board is its own, the view never applies there.
-        if (Nav.route is Route.System || (Nav.route as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }) {
+        // With the page itself: the home's own buttons still take up the bar until it has gone.
+        val page = frontRoute()
+        if (page is Route.System || (page as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }) {
             val view = Store.settings.look.openView
             TopChip(Tx.s(R.string.home_top_view, GameViews.firstOrNull { it.first == view }?.second ?: Tx.s(R.string.home_view_grid)), Palette.Sky) {
                 Store.updateSettings { it.copy(look = it.look.withView(nextGameView(it.look.openView))) }

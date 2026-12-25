@@ -246,7 +246,7 @@ fun WeekBoardScreen(routeKey: String, popup: Boolean = false) {
             EmptyNote(
                 Tx.s(if (ThisWeek.enabled) R.string.week_none else R.string.week_off), Tx.s(R.string.week_none_action),
                 Modifier.takesFocus(routeKey, "empty", true),
-            ) { openSetting("home/games", WeekOnKey) }
+            ) { openSetting("play", WeekOnKey) }
         }
         return
     }
@@ -463,9 +463,9 @@ private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Un
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Pill(WeekText.tag(WeekSlot.Pick), WeekText.color(WeekSlot.Pick))
                         Spacer(Modifier.width(10.dp))
-                        Text(g.title, style = MaterialTheme.typography.titleLarge.forNames().onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(g.title, style = MaterialTheme.typography.titleLarge.forNames().onArtInk(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    WeekText.why(p)?.let { Text(it, style = MaterialTheme.typography.bodyMedium.onArt(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                    WeekText.why(p)?.let { Text(it, style = MaterialTheme.typography.bodyMedium.onArtInk(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }
@@ -513,10 +513,10 @@ fun ColumnScope.WeekReason(game: Game, onArt: Boolean, large: Boolean = false) {
     val c = WeekText.color(p.slot)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill(Tx.s(R.string.week_title), Palette.readable(c), if (onArt) Modifier.darkChip() else Modifier)
-        Text(WeekText.tag(p.slot), style = MaterialTheme.typography.labelLarge.let { if (onArt) it.onArt() else it }, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(WeekText.tag(p.slot), style = MaterialTheme.typography.labelLarge.let { if (onArt) it.onArtInk() else it }, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     val big = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
-    WeekText.why(p)?.let { Text(it, style = big.let { s -> if (onArt) s.onArt() else s }, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis) }
+    WeekText.why(p)?.let { Text(it, style = big.let { s -> if (onArt) s.onArtInk() else s }, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis) }
     val facts = WeekText.facts(p).take(3)
     if (facts.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (f in facts) if (onArt) Pill(f, Palette.readable(Palette.Sky), Modifier.darkChip()) else Pill(f, Palette.Sky)

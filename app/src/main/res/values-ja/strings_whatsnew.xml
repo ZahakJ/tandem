@@ -11,12 +11,12 @@
     <plurals name="whatsnew_row_slides">
         <item quantity="other">%1$d枚</item>
     </plurals>
-    <string name="whatsnew_row_help">このバージョンの新しいところを、スライドで手早くご案内。アップデートのあとに一度だけ自動で開きます。Aでもう一度見られます。</string>
+    <string name="whatsnew_row_help">このバージョンの新しい内容を見ます。</string>
     <string name="whatsnew_row_action">見る</string>
     <string name="whatsnew_switch">新機能を表示</string>
-    <string name="whatsnew_switch_help">新しいバージョンにアップデートしたあと、新機能のご案内が一度だけ自動で開きます。オフにすると開きません。上の項目からはいつでも見られます。</string>
+    <string name="whatsnew_switch_help">アップデートのあとに、新しい内容を表示します。</string>
 
-    <string name="whatsnew_sub_help">このバージョンと新しいバージョン。確認やアップデート、新機能のご案内もここから。</string>
+    <string name="whatsnew_sub_help">Tandemを更新し、新しい内容を確認します。</string>
 
     <string name="whatsnew_preview_eyebrow">新しいTandemが届きました！</string>
     <string name="whatsnew_preview_size">ダウンロード %1$s</string>
@@ -206,4 +206,32 @@
     <string name="whatsnew_0140_ps4_title">ようこそ、PS4</string>
     <string name="whatsnew_0140_ps4_body">新しい機種、PlayStation 4。Bachata S4で遊べます。ゲームごとに小さなショートカットファイルを1つ置けば、詳細はScreenScraperから。</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
+
+    <!-- 0.15 -->
+    <string name="whatsnew_0150_tagline">ゲームを、じぶん流に</string>
+    <string name="whatsnew_0150_shop_title">ショップができました</string>
+    <string name="whatsnew_0150_shop_body">パソコンにある自分のゲームを、ボタンひとつでダウンロード。準備ができたらすぐに遊べます。</string>
+    <string name="whatsnew_0150_shop_short">ショップ</string>
+    <!-- The saves slide: a set of its own -->
+    <string name="whatsnew_0150_studio_title">じぶん好みに</string>
+    <string name="whatsnew_0150_studio_body">ホームの変更を、その場で確認できます。保存するまでは、元のままです。</string>
+    <string name="whatsnew_0150_studio_short">じぶん好みに</string>
+    <string name="whatsnew_0150_wall_title">好きなものを壁紙に</string>
+    <string name="whatsnew_0150_wall_body">画像、GIF、動画を壁紙にできます。画面ごとに別々に選べます。</string>
+    <string name="whatsnew_0150_wall_short">壁紙</string>
+    <!-- In the picture: the kinds of wallpaper. Keep short. -->
+    <string name="whatsnew_0150_wall_picture">画像</string>
+    <string name="whatsnew_0150_wall_video">動画</string>
+    <string name="whatsnew_0150_status_title">ステータスと星</string>
+    <string name="whatsnew_0150_status_body">ゲームに星をつけたり、自分だけのステータスを作ったりできます。ゲームを選んでYを押してください。</string>
+    <string name="whatsnew_0150_status_short">ステータス</string>
+    <!-- In the picture: two statuses a player made. Keep short. -->
+    <string name="whatsnew_0150_status_dropped">やめた</string>
+    <string name="whatsnew_0150_status_best">今年の一本</string>
+    <string name="whatsnew_0150_case_title">カートリッジが本物そっくり</string>
+    <string name="whatsnew_0150_case_body">「ケース」表示のソフトが、本物のカートリッジやディスクに近い形になりました。</string>
+    <string name="whatsnew_0150_case_short">カートリッジ</string>
+    <string name="whatsnew_0150_colour_title">色もキーも思いどおり</string>
+    <string name="whatsnew_0150_colour_body">好きな色をカラーホイールで選んだり、コードで入力したりできます。キーボードの文字は見慣れた並びになりました。</string>
+    <string name="whatsnew_0150_colour_short">色とキーボード</string>
 </resources>

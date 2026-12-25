@@ -94,7 +94,7 @@ Tandem usa el arte que ya tienes, organizado como lo hacen ES-DE y frontends par
 ROMs/downloaded_media/<system>/<kind>/<game file name>.png
 ```
 
-Una imagen pertenece a un juego cuando su nombre es el nombre de archivo del juego sin la extensión: `Some Game.png` para `Some Game.3ds`. Lo que vaya después de un doble guion bajo se ignora, así que `Some Game__2.png` también coincide.
+Una imagen pertenece a un juego cuando su nombre es el nombre de archivo del juego sin la extensión: `Some Game.png` para `Some Game.3ds`. Lo que vaya después de un doble guion bajo se ignora, así que `Some Game__2.png` también coincide. La imagen que eliges en Tandem se guarda como `Some Game__tandem.png`: siempre se muestra primero, y otro frontend que guarde su propia `Some Game.png` nunca la reemplaza. **Quitar**, en su página, devuelve la compartida.
 
 | Para qué se usa | Carpetas que lee, en orden de preferencia |
 | --- | --- |
@@ -290,9 +290,9 @@ Los juegos ocultos quedan fuera de todo a menos que **Mostrar juegos ocultos** e
 Una fila solo aparece cuando algo encaja en ella. La pantalla de abajo dice en una frase por qué está ahí el juego resaltado (“Según HowLongToBeat, faltan unas 2 h.”, “Del mismo estudio que Hades, que terminaste: Supergiant Games.”), con los datos detrás como etiquetas (tiempo restante, logros, tu tiempo en su género, hasta tres). Con el tablero abierto (una página, o una ventana emergente en la cuadrícula de íconos) el motivo se ve en letra grande (en la cuadrícula, en lugar de la historia del juego) con una etiqueta **Esta semana** y el nombre de la fila, y las indicaciones de botones son las del tablero: <kbd>X</kbd> Volver a sortear, <kbd>Y</kbd> Opciones. Como página o ventana emergente, el tablero se ajusta a su altura: el banner y dos filas completas siempre se ven, las tarjetas crecen hasta ocupar el espacio que haya y la fila resaltada siempre se ve completa.
 
 - **Se queda igual toda la semana.** Las elecciones se sortean con la semana (de lunes a domingo) y un número creado una sola vez en tu consola, así que el tablero es el mismo cada vez que lo abres, y distinto al de cualquier otra persona. Un juego que empiezas sale de su fila (otro toma su lugar); una semana nueva trae un tablero nuevo. Los juegos mostrados en las últimas cuatro semanas quedan fuera mientras haya otra cosa que mostrar, y ningún sistema ni género llena el tablero.
-- <kbd>X</kbd> sobre una fila la vuelve a sortear, un poco más abajo en su lista: tantos juegos como tenía, todos distintos, y ninguno de los que acaba de mostrar mientras tenga otros. Cuando una fila ya mostró todo lo que tiene esta semana, se vuelve a llenar con los que mostró hace más tiempo. Nada más se mueve en el tablero: el resaltado se queda en la misma tarjeta, ahora con el juego nuevo. <kbd>Y</kbd> sobre una elección tiene **Otras elecciones para esta fila**, y **No sugerir este** (nunca se vuelve a sugerir, hasta **Ajustes › Restablecer sugerencias**), cada una con Deshacer. ¿Lo jugaste en otro lado? **Estado › Terminado** lo marca sin sesión de juego y el tablero sigue; **Agregar a A continuación** lo pone hasta arriba del tablero.
+- <kbd>X</kbd> sobre una fila la vuelve a sortear, un poco más abajo en su lista: tantos juegos como tenía, todos distintos, y ninguno de los que acaba de mostrar mientras tenga otros. Cuando una fila ya mostró todo lo que tiene esta semana, se vuelve a llenar con los que mostró hace más tiempo. Nada más se mueve en el tablero: el resaltado se queda en la misma tarjeta, ahora con el juego nuevo. <kbd>Y</kbd> sobre una elección tiene **Otras elecciones para esta fila**, y **No sugerir este** (nunca se vuelve a sugerir, hasta **Ajustes › Al jugar › Restablecer sugerencias**), cada una con Deshacer. ¿Lo jugaste en otro lado? **Estado › Terminado** lo marca sin sesión de juego y el tablero sigue; **Agregar a A continuación** lo pone hasta arriba del tablero.
 - <kbd>Select</kbd> (Sorpréndeme) cae primero en un juego del tablero de esta semana, cada uno una vez, y luego en un juego que nunca has jugado.
-- **Ajustes › Inicio y diseño › Cómo se ven los juegos › Elecciones semanales** apaga la colección; **Restablecer sugerencias** olvida los juegos que dijiste que no son para ti, lo que el tablero mostró últimamente y los sorteos de esta semana.
+- **Ajustes › Al jugar › Entre juegos › Elecciones semanales** apaga la colección; **Restablecer sugerencias** olvida los juegos que dijiste que no son para ti, lo que el tablero mostró últimamente y los sorteos de esta semana.
 - Todo se calcula en la consola con lo que Tandem ya sabe: tiempo de juego y sesiones, estados, favoritos, géneros, estudios, valoraciones, tiempos de HowLongToBeat que escrapeaste, logros ya consultados y cuándo se agregó cada juego. No se envía nada a ningún lado, y tus gustos se calculan desde cero cada vez, nunca se guardan. Los juegos ocultos nunca participan, ni siquiera mientras se están mostrando. Lo que sí guarda (la lista de “no es para mí”, lo que mostró últimamente, los sorteos de esta semana) está en `week.json`, se respalda con tus datos de juegos y nunca va en un look compartido.
 
 ## Carpetas del inicio
@@ -310,7 +310,7 @@ Crea tus propias carpetas en la cuadrícula de íconos para agrupar juegos, apps
 | Vista | Cómo se ve |
 | --- | --- |
 | Cuadrícula | Íconos, como en la cuadrícula del inicio |
-| Estante | Lomos en estantes, cada uno del color de su portada con el logo y el estado del juego; el resaltado gira para mostrar su portada en sus propias proporciones. Las carpetas de adentro tienen estantes propios. **Ajustes › Inicio y diseño › Cómo se ven los juegos › Aspecto del estante** elige un librero de madera, mate o abierto |
+| Estante | Lomos en estantes, cada uno del color de su portada con el logo y el estado del juego; el resaltado gira para mostrar su portada en sus propias proporciones. Las carpetas de adentro tienen estantes propios. **Ajustes › Hazlo tuyo › Juegos › Aspecto del estante** elige un librero de madera, mate o abierto |
 | Estuche | Cada juego como la cosa real de su sistema (una tarjeta de Switch, una tarjeta roja de Switch 2, un cartucho, un disco en su funda) en un estuche forrado de espuma, que se levanta al resaltarlo |
 | Carrusel | Una portada a la vez, las demás girando hacia atrás, con el nombre, el estado y el tiempo de juego debajo |
 
@@ -348,13 +348,14 @@ Una carpeta inteligente se llena sola a partir de reglas, como “RPG de 3DS sin
 | Cuántos | **Todos**, o 5, 10, 20 o 50 al azar de los que coinciden. La selección se mantiene hasta el siguiente arranque de Tandem. |
 | Emulador | Solo juegos que se inician con este emulador, por elección propia o por el predeterminado de su sistema. |
 | Valoración desde, Valoración hasta | La valoración del juego de cinco estrellas, en medias estrellas. Los juegos sin valoración quedan fuera en cuanto pones cualquiera de las dos. |
+| Tu valoración desde, Tu valoración hasta | Las estrellas que le diste al juego. Los que no has valorado quedan fuera en cuanto pones cualquiera de las dos. |
 | El desarrollador contiene, El editor contiene | Desarrolladores o editores que contienen este texto, sin importar mayúsculas (`Capcom`, `Square`). |
 | Jugado más de, Jugado menos de | Tiempo de juego, sumando todas las sesiones, en horas (de 1 a 100). Menos de incluye también los juegos nunca jugados. |
 | Última vez jugado | **En los últimos** 1, 7, 30, 90 o 365 días; **No en** 30, 90 o 365 días (incluidos los nunca jugados); o **Nunca**. |
 | Orden | A–Z, Jugados recientemente, Más jugados, Fecha de adición o Sistema. La carpeta mantiene este orden; el **Ordenar por** general no aplica. |
 | Abrir juegos en | **Arriba**, **Abajo** o **Predeterminado**. Los juegos que abras desde la carpeta se inician en esa pantalla, a menos que el juego tenga su propio ajuste de pantalla. |
 
-Para echar un vistazo rápido sin crear una carpeta, los filtros de la [búsqueda](controls.md#search) usan las mismas reglas: Sistema, Género, Año (por década), Valoración (como mínimo), Estado, Jugados y Favoritos, con o sin texto escrito.
+Para echar un vistazo rápido sin crear una carpeta, los filtros de la [búsqueda](controls.md#search) usan las mismas reglas: Sistema, Género, Año (por década), Valoración (como mínimo), Tu valoración (como mínimo), Estado, Jugados y Favoritos, con o sin texto escrito.
 
 <kbd>Y</kbd> sobre una carpeta inteligente tiene **Editar reglas…**, **Abrir juegos en** y, en Más, **Convertir en carpeta manual**, que guarda los juegos que tiene ahora como una carpeta normal (como accesos directos, así que siguen también donde ya estaban). En una carpeta normal, **Hacerla carpeta inteligente** abre el mismo formulario, empezando con los sistemas que tiene dentro.
 
@@ -373,9 +374,9 @@ Para echar un vistazo rápido sin crear una carpeta, los filtros de la [búsqued
 
 ## Orden y visualización
 
-<kbd>Y</kbd> en la pantalla de un sistema o colección, con una carpeta resaltada, abre el menú **Vista** (también en **Ajustes › Biblioteca y arte › Orden y discos** y **Ajustes › Inicio y diseño › Cómo se ven los juegos**).
+<kbd>Y</kbd> en la pantalla de un sistema o colección, con una carpeta resaltada, abre el menú **Vista** (también en **Ajustes › Biblioteca y arte › Orden y discos** y **Ajustes › Hazlo tuyo › Juegos**).
 
-- **Ordenar por**: Nombre, Jugados recientemente, Más jugados, Año de lanzamiento, Valoración, Agregados recientemente o Sistema (por sistema y luego por nombre: para colecciones que mezclan sistemas). Seguir jugando, Más jugados y Agregados recientemente mantienen su propio orden.
+- **Ordenar por**: Nombre, Jugados recientemente, Más jugados, Año de lanzamiento, Valoración, Tu valoración, Agregados recientemente o Sistema (por sistema y luego por nombre: para colecciones que mezclan sistemas). Seguir jugando, Más jugados y Agregados recientemente mantienen su propio orden.
 - **Los nombres se saltan el artículo inicial:** The Legend of Zelda va en la L, igual que la letra a la que saltan <kbd>L2</kbd> / <kbd>R2</kbd>. The, A y An del inglés siempre; Le, La, Les y L' en francés, Der, Die y Das en alemán, El, La, Los y Las en español cuando Tandem o la consola hablan ese idioma; ال al principio de un título en árabe. El japonés y el chino no tienen. **Ignorar “The” y “A”** en **Ajustes › Biblioteca y arte › Orden y discos** lo desactiva.
 - **Favoritos primero** (en la misma página, o <kbd>Start</kbd> › **Ordenar**) pone tus favoritos al principio de cada lista ordenada, cada parte en el orden elegido. Un juego que marcas como favorito con una lista abierta se mueve la próxima vez que la abras.
 - **Títulos de juegos**: muestra el nombre bajo cada ícono, o solo el arte.
@@ -488,6 +489,12 @@ Un juego pendiente, o sin estado, pasa solo a **Jugando** después de una sesió
 
 El estado aparece en la otra pantalla con el juego, junto a su tiempo de juego frente a la estimación de HowLongToBeat (cuando un escrapeo la trajo) y su progreso en RetroAchievements. **Jugando**, **Pendientes** y **Terminados** son colecciones que puedes poner en la cuadrícula de íconos, y las carpetas inteligentes pueden filtrar por estado.
 
+### Tus propios estados
+
+**Nuevo estado**, al final de la lista, crea uno tuyo: un nombre (de hasta 24 caracteres), un ícono y un color. <kbd>Start</kbd> lo guarda y se lo pone al juego. Puedes tener doce. En **Editar estados** los cambias o los borras; Tandem pregunta una vez y te dice cuántos juegos se quedarán sin estado.
+
+Aparecen donde aparecen los demás: en el juego, la búsqueda, las carpetas inteligentes, las colecciones y Estadísticas. No cuentan como terminados ni como pendientes, y Tandem nunca los cambia por su cuenta.
+
 ### Trofeos
 
 Tandem da sus propios trofeos, ganados con tus partidas y los estados de tus juegos en todos los sistemas, incluidos los de Switch y PC: 25 de bronce, plata y oro (juega una hora, termina cinco juegos, juega siete días seguidos, empieza un juego antes de las 7 de la mañana…) y uno de platino, **Maestro de Tandem**, por ganar todos los demás. Cada uno se celebra al ganarlo.
@@ -523,7 +530,7 @@ La lista se guarda en la consola después de descargarla, así que se abre al in
 
 Un juego de Steam (un acceso directo `.steam`, mira [Juegos de Windows y Steam](#windows-and-steam-games)) puede mostrar sus logros de Steam, igual que se muestran los de RetroAchievements en los juegos de consola. Configúralo en **Ajustes › Biblioteca y arte › Cuentas › Steam**:
 
-1. **Clave Web API de Steam**: tu propia clave de [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (cualquier nombre de dominio sirve). Se guarda en este dispositivo, fuera de los respaldos de Android, y solo va a Steam.
+1. **Clave API de Steam**: tu propia clave de [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (cualquier nombre de dominio sirve). Se guarda en este dispositivo, fuera de los respaldos de Android, y solo va a Steam.
 2. **Cuenta de Steam**: tu SteamID64, la dirección de tu perfil (`steamcommunity.com/profiles/…` o `…/id/name`) o tu nombre de perfil, que Tandem resuelve a través de Steam. Al iniciar sesión se consultan todos los juegos de Steam una vez.
 3. **Buscar logros** le vuelve a preguntar a Steam por todos los juegos de Steam. Si no, un juego se consulta cuando lo resaltas (como mucho cada diez minutos) y cuando vuelves de jugarlo (enseguida, o cuando hayan pasado dos minutos desde la última consulta). **Cerrar sesión** olvida la clave, la cuenta y todo lo descargado para ellas.
 
@@ -538,6 +545,14 @@ Luego:
 - **Cuando vuelves** de un juego de Steam, Tandem lo consulta en segundo plano y Pip te cuenta qué desbloqueaste: un mensaje por logro, con su ícono y qué tan raro es, para los tres primeros, y luego uno para el resto. No se dice nada la primera vez que se consulta un juego, así que iniciar sesión con cien logros ya conseguidos no hace ruido.
 
 Un juego de Steam transmitido ([un archivo `.moonlight`](streaming.md#a-tile-for-each-streamed-game)) se suma en cuanto su archivo tiene una línea `[steam] <app id>`. Los juegos ocultos nunca se consultan, y en modo privado no se envía nada. Lo que recibe Steam está en [Privacidad](privacy.md#what-is-sent-and-to-whom).
+
+## Tu valoración
+
+<kbd>Y</kbd> › **Tu valoración** le da a un juego de media estrella a cinco. <kbd>◀</kbd> <kbd>▶</kbd> avanzan de media en media, o desliza el dedo sobre las estrellas. <kbd>A</kbd> guarda, <kbd>X</kbd> la borra y <kbd>B</kbd> la deja como estaba. En el Diario, <kbd>X</kbd> valora el juego resaltado.
+
+Es solo tuya: el escrapeo nunca la toca, y la valoración descargada sigue en su lugar. Ordena y filtra por ella, úsala en carpetas inteligentes y encuentra lo mejor en **Tus mejor valorados**, en Estadísticas.
+
+Tus estados y valoraciones se quedan en la consola y en tus [respaldos](#back-up-and-restore). Nunca van en tu tarjeta de Bump ni en Discord.
 
 ## Tiempo de juego
 
@@ -555,12 +570,12 @@ La pantalla **Estadísticas** se abre desde <kbd>Start</kbd> › **Herramientas*
 | Pestaña | Qué muestra |
 | --- | --- |
 | Resumen | Tiempo de juego total, sesiones y rachas, una gráfica de 30 días, tus juegos más jugados y el tiempo de juego por sistema como mosaico (un cuadro por sistema, del tamaño de su parte). <kbd>A</kbd> sobre un sistema lista los juegos que has jugado en él, los más jugados primero; el cuadro que comparten los sistemas más pequeños (“6 más”) lista los juegos jugados en todos ellos |
-| Biblioteca | Tus juegos jugados por estado: Jugando, Pendientes, Terminados y completados, Archivados, Sin fin. **Ordena tus juegos jugados** recorre uno por uno los que no tienen estado, los más jugados primero |
+| Biblioteca | Tus juegos jugados por estado: Jugando, Pendientes, Terminados y completados, Archivados, Sin fin y tus propios estados, con **Tus mejor valorados** al principio en cuanto valoras un juego. **Ordena tus juegos jugados** recorre uno por uno los que no tienen estado, los más jugados primero |
 | Trofeos | La vitrina de los juegos que terminaste, y cada trofeo, con los que aún están bloqueados mostrando un anillo de cuánto te falta |
 | Sesiones | Cada sesión de juego (abajo) |
 | Logros | Tus RetroAchievements, si iniciaste sesión |
 
-**Exportar estadísticas de juego** (**Ajustes › Juego y sistema › Tus datos**) escribe el tiempo de juego, las veces jugado y la última partida de cada juego en `ROMs/tandem/play-stats.csv`.
+**Exportar estadísticas de juego** (**Ajustes › Tandem › Tus datos**) escribe el tiempo de juego, las veces jugado y la última partida de cada juego en `ROMs/tandem/play-stats.csv`.
 
 ### Editar sesiones
 
@@ -588,7 +603,7 @@ Después de cualquier cambio, el tiempo de juego, las veces jugado y la última 
 
 - El tiempo de juego importado de otro frontend no tiene sesiones, así que no se puede editar aquí y se queda como estaba; **Borrar historial de juego** lo borra.
 - Las notas del Diario se mueven con su sesión, se juntan cuando se unen dos sesiones y se van cuando se borra una sesión.
-- Las sesiones de un juego que borraste con **Conservar estadísticas de juego** se quedan en la lista con su título anterior, con su portada guardada si la hay.
+- Las sesiones de un juego que borraste con **Conservar estadísticas, estado y valoración** se quedan en la lista con su título anterior, con su portada guardada si la hay.
 - Las sesiones de juegos ocultos solo aparecen mientras se muestran los juegos ocultos, y en modo privado solo mientras están a la vista.
 
 </details>
@@ -599,7 +614,7 @@ Libera espacio sin levantarte del sillón: <kbd>Y</kbd> sobre un juego › **Edi
 
 - **Los archivos del juego,** con todas sus partes (abajo).
 - **Su arte descargado** (activado por defecto): cada imagen y clip con el nombre del juego en `ROMs/downloaded_media/<system>/<kind>/`. Si otro juego del mismo sistema tiene el mismo nombre de archivo, muestra el mismo arte, así que el arte se queda.
-- **El registro propio de Tandem**: sus detalles, favorito, entrada en A continuación, ícono de la cuadrícula del inicio, colecciones y memoria de carpetas ocultas. **Conservar estadísticas de juego** (desactivado por defecto) guarda su tiempo de juego, sesiones y notas del Diario para la app Estadísticas.
+- **El registro propio de Tandem**: sus detalles, favorito, entrada en A continuación, ícono de la cuadrícula del inicio, colecciones y memoria de carpetas ocultas. **Conservar estadísticas, estado y valoración** (activado en los juegos que están en la Tienda, desactivado en los demás) guarda su tiempo de juego, sesiones, notas del Diario, estado y tu valoración para la app Estadísticas.
 - **Las partidas guardadas se quedan en el emulador.** Tandem no sabe dónde las guarda cada emulador, así que nunca las toca.
 
 Mantén **Borrar** (<kbd>A</kbd>, o con el dedo) hasta que se llene el anillo; si sueltas antes, se cancela. Un aviso dice cuánto espacio se liberó.
@@ -633,7 +648,7 @@ Tandem guarda todo lo que sabe como archivos JSON sencillos en el almacenamiento
 
 - `library.json`: lo que sabe de cada juego: título, descripción, géneros, desarrollador, editor, año, jugadores, valoración, favorito, oculto, emulador elegido, rutas del arte e historial de juego.
 - `settings.json`: tus ajustes, incluidos el aspecto, las carpetas ocultas y la vigilancia de carpetas.
-- `icon-grid.json` (cuadrícula del inicio y carpetas), `home.json` (dock y ajustes del inicio), `widgets.json`, `sessions.json` (sesiones de juego), `journal.json`, `extras.json`, `trophies.json` (el día en que se ganó cada trofeo; no va en los respaldos, porque los trofeos se recalculan a partir de tus partidas), `systems.json` (emuladores elegidos, carpetas de sistema y las carpetas de juegos que agregaste), `app-prefs.json` (tus elecciones para las apps de Android, mira [Apps de Android](apps.md)), `controllers.json`, `scraping.json` y `manual-pages.json` (la página en la que se quedó cada manual).
+- `icon-grid.json` (cuadrícula del inicio y carpetas), `home.json` (dock y ajustes del inicio), `widgets.json`, `sessions.json` (sesiones de juego), `journal.json`, `own.json` (tus estados y valoraciones), `extras.json`, `trophies.json` (el día en que se ganó cada trofeo; no va en los respaldos, porque los trofeos se recalculan a partir de tus partidas), `systems.json` (emuladores elegidos, carpetas de sistema y las carpetas de juegos que agregaste), `app-prefs.json` (tus elecciones para las apps de Android, mira [Apps de Android](apps.md)), `controllers.json`, `scraping.json` y `manual-pages.json` (la página en la que se quedó cada manual).
 
 </details>
 
@@ -641,11 +656,11 @@ Tandem guarda todo lo que sabe como archivos JSON sencillos en el almacenamiento
 
 Guarda tus favoritos, tiempo de juego, diseño y ajustes en una carpeta que puedes copiar a donde sea, y recupéralos después.
 
-**Respaldar.** **Ajustes › Juego y sistema › Tus datos › Respaldar** guarda un respaldo nuevo en `ROMs/tandem/backup/<date_time>/`; los respaldos anteriores se quedan. Tú eliges qué entra, con cuatro tarjetas que <kbd>A</kbd> marca o desmarca:
+**Respaldar.** **Ajustes › Tandem › Tus datos › Respaldar** guarda un respaldo nuevo en `ROMs/tandem/backup/<date_time>/`; los respaldos anteriores se quedan. Tú eliges qué entra, con cuatro tarjetas que <kbd>A</kbd> marca o desmarca:
 
 | Parte | Contiene |
 |---|---|
-| Datos de juegos | Favoritos, detalles, tiempo de juego, sesiones de juego, diario, carpetas ocultas, emparejamientos de RetroAchievements |
+| Datos de juegos | Favoritos, detalles, estados, tus valoraciones, tiempo de juego, sesiones de juego, diario, carpetas ocultas, emparejamientos de RetroAchievements |
 | Aspecto | Tema, colores, fondos, sonidos, movimiento |
 | Diseño y carpetas | Cuadrícula de íconos, carpetas, dock, widgets |
 | Sistemas y emuladores | Emuladores elegidos, carpetas de sistema, elecciones de apps (pantalla, nombre, ícono), mandos, ajustes de escrapeo |
@@ -664,7 +679,7 @@ Guarda tus favoritos, tiempo de juego, diseño y ajustes en una carpeta que pued
 <details>
 <summary>Respaldos automáticos, qué tiene un respaldo y respaldos antiguos</summary>
 
-- **Respaldos automáticos.** Tandem guarda uno antes de restaurar, antes de **Importar mi configuración de Cocoon** y antes de **Restablecer aspecto**. Conserva los últimos cinco respaldos automáticos; los que haces tú se quedan hasta que los borres.
+- **Respaldos automáticos.** Tandem guarda uno antes de restaurar, antes de **Importar configuración de Cocoon** y antes de **Restablecer aspecto**. Conserva los últimos cinco respaldos automáticos; los que haces tú se quedan hasta que los borres.
 - **Qué tiene dentro.** Cada respaldo es una carpeta con los archivos de [arriba](#where-your-data-lives) más un `manifest.json` que lista lo que tiene, los conteos (juegos, íconos, carpetas, widgets, sesiones) y la versión de Tandem.
 - **Cada parte se restaura por separado:** si una no se puede leer, las demás se recuperan igual, y el mensaje dice cuál falló. Restaurar nunca desactiva el modo privado, y las claves que ya están en la consola se quedan cuando el respaldo no tiene ninguna.
 - **Respaldos antiguos.** Un respaldo hecho por un Tandem anterior (`library.json` y `settings.json` directamente en `ROMs/tandem/backup/`) aparece al final de la lista como **Copia anterior**.

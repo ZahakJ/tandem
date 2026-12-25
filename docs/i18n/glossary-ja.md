@@ -209,6 +209,12 @@ Two exceptions where Japan has its own word: **OLED** is 有機EL (what every Ja
 | Shelved | 中断中 | |
 | Endless | エンドレス | |
 | No status | ステータスなし | |
+| New status | 新しいステータス | |
+| Your rating | あなたの評価 | The stars a player gives; not the score found online |
+| Not rated | 評価なし | |
+| Top rated | 高評価のゲーム | |
+| Keep stats, status and rating | 記録・ステータス・評価は残す | |
+| Dropped, Personal GOTY… | やめた、マイGOTY… | |
 | Performance mode / fan | パフォーマンスモード / ファン | |
 | Rescan games | ゲームを再スキャン | |
 | Import details | 情報をインポート | |
@@ -249,7 +255,6 @@ exact words.
 | Show hidden games | 非表示のゲームを表示 | `settings_library_hidden` |
 | Show hidden apps | 非表示のアプリを表示 | `home_apps_show_hidden` |
 | Update (button) | アップデート | |
-| Type a colour… | 色を入力… | `look_accent_type` |
 | Paste | 貼り付け | `grid_spot_paste` |
 
 ## Swatches, wallpapers and styles

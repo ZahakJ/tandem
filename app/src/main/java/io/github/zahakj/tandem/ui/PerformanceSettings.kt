@@ -52,7 +52,7 @@ fun performanceSettings(): SettingSection {
                 keywords = PERF_KEYWORDS, en = "Performance profiles",
             ) { Toasts.show(Tx.s(R.string.play_perf_needs_shizuku_toast)) },
         )
-        else -> listOf(
+        else -> listOfNotNull(
             choice(
                 Tx.s(R.string.play_perf_mode), Glyph.Motion, Palette.Peach, Tx.s(R.string.play_perf_mode_help),
                 keepThen(PerformancePlan.modes.map { it.first }, PerformancePlan::modeName), shown(p.mode),
@@ -67,7 +67,8 @@ fun performanceSettings(): SettingSection {
                 Tx.s(R.string.play_perf_refresh), Glyph.Screens, Palette.Peach, Tx.s(R.string.play_perf_refresh_help),
                 keepThen(hz, PerformancePlan::hzName), shown(p.hz),
                 en = "Refresh rate",
-            ) { v -> set { it.copy(hz = v.toIntOrNull()) } }.copy(keywords = PERF_KEYWORDS),
+                // A screen with one rate has none to choose.
+            ) { v -> set { it.copy(hz = v.toIntOrNull()) } }.copy(keywords = PERF_KEYWORDS).takeIf { hz.size > 1 || p.hz != null },
         )
     }
     return SettingSection(Tx.s(R.string.play_perf_group), rows, en = "Performance while playing")
@@ -109,7 +110,7 @@ fun performanceActions(ctx: Context, g: Game): List<MenuAction> {
     val modes = PerformancePlan.modes.map { it.first }
     val fans = PerformancePlan.fans.map { it.first }
     val hz = Performance.supportedHz(ctx)
-    return listOf(
+    return listOfNotNull(
         MenuAction("perfmode", Tx.s(R.string.play_perf_mode), Glyph.Bolt, Palette.Peach, value = name(own.mode, base.mode, PerformancePlan::modeName), more = true, help = help,
             step = { by -> set(own.copy(mode = next(own.mode, modes, by))) },
             choices = options(own.mode, modes, base.mode, PerformancePlan::modeName) { v -> set(own.copy(mode = v)) }) {
@@ -124,6 +125,6 @@ fun performanceActions(ctx: Context, g: Game): List<MenuAction> {
             step = { by -> set(own.copy(hz = next(own.hz, hz, by))) },
             choices = options(own.hz, hz, base.hz, PerformancePlan::hzName) { v -> set(own.copy(hz = v)) }) {
             set(own.copy(hz = next(own.hz, hz)))
-        },
+        }.takeIf { hz.size > 1 || own.hz != null },
     )
 }

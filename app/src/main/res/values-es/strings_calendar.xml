@@ -2,7 +2,7 @@
 <!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
 <resources>
     <string name="calendar_setting">Calendario</string>
-    <string name="calendar_setting_help">El calendario en que se muestran las fechas en todo Tandem. Con dos, el segundo va junto a la fecha gregoriana, o debajo cuando hay poco espacio. Las fechas guardadas y los archivos exportados siguen en gregoriano.</string>
+    <string name="calendar_setting_help">Elige el calendario para las fechas.</string>
     <string name="calendar_option_gregorian">Gregoriano</string>
     <string name="calendar_option_hijri">Hégira</string>
     <string name="calendar_option_chinese">Chino</string>

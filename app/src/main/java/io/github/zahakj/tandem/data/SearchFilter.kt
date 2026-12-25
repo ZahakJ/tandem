@@ -15,20 +15,23 @@ data class SearchFilter(
     val yearTo: Int? = null,
     /** The lowest rating, 0..1 like [GameMeta.rating]. */
     val rating: Float? = null,
-    /** A [GameStatus] id, or [SmartRule.STATUS_NONE] for games without one. */
+    /** The lowest rating of the player's own, 0..1. */
+    val myRating: Float? = null,
+    /** A status's id ([GameStatus] or [OwnStatus]), or [SmartRule.STATUS_NONE] for games without one. */
     val status: String? = null,
     /** [SmartRule.PLAYED_ANY], [SmartRule.PLAYED_YES] or [SmartRule.PLAYED_NO]. */
     val played: String = SmartRule.PLAYED_ANY,
     val favorites: Boolean = false,
 ) {
     /** The filters, in the order their chips show. */
-    enum class Chip { System, Genre, Year, Rating, Status, Played, Favorites }
+    enum class Chip { System, Genre, Year, Rating, MyRating, Status, Played, Favorites }
 
     fun isSet(c: Chip): Boolean = when (c) {
         Chip.System -> system != null
         Chip.Genre -> genre != null
         Chip.Year -> yearFrom != null || yearTo != null
         Chip.Rating -> rating != null
+        Chip.MyRating -> myRating != null
         Chip.Status -> status != null
         Chip.Played -> played != SmartRule.PLAYED_ANY
         Chip.Favorites -> favorites
@@ -44,6 +47,7 @@ data class SearchFilter(
         Chip.Genre -> copy(genre = null)
         Chip.Year -> copy(yearFrom = null, yearTo = null)
         Chip.Rating -> copy(rating = null)
+        Chip.MyRating -> copy(myRating = null)
         Chip.Status -> copy(status = null)
         Chip.Played -> copy(played = SmartRule.PLAYED_ANY)
         Chip.Favorites -> copy(favorites = false)
@@ -56,6 +60,7 @@ data class SearchFilter(
         yearFrom = yearFrom,
         yearTo = yearTo,
         ratingFrom = rating,
+        myRatingFrom = myRating,
         statuses = listOfNotNull(status),
         played = played,
         favorites = favorites,

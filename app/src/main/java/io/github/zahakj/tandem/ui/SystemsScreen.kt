@@ -193,9 +193,15 @@ fun SystemsScreen() {
         // From the grid, the highlight goes to the new tab's grid (or its tab, when it's empty).
         if (moveFocus) Nav.focusTick++
     }
-    val search = { TextEntry.ask(Tx.s(R.string.library_systems_search), query, onChange = { query = it }) { query = it } }
+    // The tab the search was opened from and what it held: shown again when the search is cancelled or emptied.
+    var from by remember { mutableStateOf<Pair<SystemsTab, String>?>(null) }
+    val search = {
+        from = tab to q
+        TextEntry.ask({ Tx.s(R.string.library_systems_search) }, query, onChange = { query = it }) { query = it; from = null }
+    }
     // A search with nothing on this tab shows the tab that has some.
     LaunchedEffect(q) {
+        from?.let { (was, held) -> if (q == held) { SystemsMemory.tab = was; return@LaunchedEffect } }
         if (q.isNotEmpty() && found[tab].isNullOrEmpty()) SystemsTab.entries.firstOrNull { found[it].orEmpty().isNotEmpty() }?.let { SystemsMemory.tab = it }
     }
 

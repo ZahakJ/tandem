@@ -91,12 +91,14 @@ object PadLink {
 
     /** The user picked a pad, or null for the built-in controls. */
     fun choose(descriptor: String?) {
+        if (descriptor != null) askAgain()
         devicesChanged()
         dispatch(PadPlan.Event.Choose(descriptor))
     }
 
     /** The next choice, for the Controller tile: Built-in, then each connected pad. */
     fun cycle() {
+        askAgain()
         devicesChanged()
         if (state.pads.isEmpty()) { show(Tx.s(R.string.controls_padlink_no_pads)); return }
         dispatch(PadPlan.Event.Choose(PadPlan.next(state)))
@@ -107,7 +109,10 @@ object PadLink {
         main.postDelayed({ devicesChanged() }, GAME_SETTLE_MS)
     }
 
-    fun accept() = dispatch(PadPlan.Event.Accept)
+    fun accept() { askAgain(); dispatch(PadPlan.Event.Accept) }
+
+    /** The player turned this on: root may be asked for again, if it was refused before. */
+    fun askAgain() { app?.let(io.github.zahakj.tandem.monitor.RootShell::askAgain) }
     fun decline() = dispatch(PadPlan.Event.Decline)
 
     /** A game is in front: Tandem isn't, and a play session or the bottom-screen companion is open. */
@@ -284,13 +289,11 @@ object PadLink {
     }
 }
 
-/** Root through `su` (Magisk and the like), for when Shizuku isn't running. Asks the root app the first time. */
+/** Root through `su` (Magisk and the like), for when Shizuku isn't running. Asks the root app the first time (RootShell). */
 object Root {
-    private val places = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/debug_ramdisk/su", "/su/bin/su")
+    fun present(): Boolean = io.github.zahakj.tandem.monitor.RootShell.present()
 
-    fun present(): Boolean = places.any { File(it).exists() }
-
-    fun spawn(cmd: List<String>): Process? = if (!present()) null else runCatching {
+    fun spawn(cmd: List<String>): Process? = if (!io.github.zahakj.tandem.monitor.RootShell.allowed()) null else runCatching {
         // One line for `su -c`, each argument quoted (ShellCalls.kt), so the shell reads none of it.
         ProcessBuilder("su", "-c", shellLine(cmd)).start()
     }.getOrNull()

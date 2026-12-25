@@ -110,10 +110,12 @@ What Tandem picks up by itself:
 - **Your artwork.** Art in `ROMs/downloaded_media/` (ES-DE's layout) is used as it is.
 - **Your details.** The first scan reads ES-DE `gamelist.xml` files and Cocoon backups: titles, descriptions,
   genres, favourites, play time and art paths. It only fills gaps.
-- **Cocoon looks.** Cocoon theme packs show up in Settings, and **Import my Cocoon setup** brings over your home grid,
+- **Cocoon looks.** Cocoon theme packs show up in Settings, and **Import Cocoon setup** brings over your home grid,
   folders and theme (you can undo it).
 - **PC games.** Games installed in DroidDeck and GameNative join the Windows system, with their art (needs Shizuku
   with root).
+- **Games you keep on your PC.** Share the folder with one command, or connect RomM, and get the ones you want from
+  [the Shop](docs/guide/pc-games.md).
 
 No art yet? LaunchBox needs no account: one download and you can scrape. [Getting started](docs/guide/getting-started.md)
 walks through it, and [Importing](docs/guide/importing.md) has the details.
@@ -136,7 +138,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   kept only as a Peanuts `.nup` package count as games too; a game you have both ways shows once.
 - **Other app…** plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
 - Stream PC games with Moonlight; per-game performance and fan modes on AYN handhelds; Do Not Disturb while you play.
-  With AynRamScript installed, its last report and app watchlist sit in **Settings › Play & system › Performance & sleep**.
+  With AynRamScript installed, its last report and app watchlist sit in **Settings › Playing › Performance & sleep**.
 
 **Your library**
 
@@ -170,8 +172,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   (tabs, and each system opens as its own world, on the tab you choose), Orbit, Spotlight, Stage and Prism. L1 and R1 always make the next bigger
   move: a tab, a reel, a page, an order.
 - Covers drawn by one rule everywhere: the game's best picture for the spot, cropped to fill, never blown up.
-- Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own pictures and GIFs as
-  tile art, 15 widgets, picked from a gallery of live previews.
+- Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own picture, GIF or
+  video on each screen, your own pictures and GIFs as tile art, 15 widgets, picked from a gallery of live previews.
 - Real system art from the web, or Tandem's own drawn art sets.
 - Android icon packs (the ones made for Nova, Lawnchair and other launchers) on every app icon.
 - Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music. With iiDB,
@@ -266,6 +268,7 @@ The [guide index](docs/guide/README.md) lists every page. Good places to start:
 | [Systems and emulators](docs/guide/platforms.md) | The `platforms.json` reference |
 | [Switch games](docs/guide/switch.md) | Eden Duo, Peanuts Native and one save |
 | [Themes](docs/guide/themes.md) | Layouts, packs, art sets, sounds and music |
+| [The Shop](docs/guide/pc-games.md) | Your own games, from a folder on your PC or RomM |
 | [Bump and the Plaza](docs/guide/plaza.md) | Your character, bumping into other Tandems, privacy |
 | [System](docs/guide/system.md) | Memory and storage: closing apps, cleaning up, deleting files |
 | [Tandem Monitor](docs/guide/monitor.md) | The real frame rate, judder and what holds a game back |

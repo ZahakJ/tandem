@@ -155,6 +155,7 @@
     <string name="apps_journal_note_about">Uma nota sobre %1$s</string>
     <string name="apps_journal_logged">%1$s registrados</string>
     <string name="apps_journal_note">Nota</string>
+    <string name="apps_journal_rate">Dar nota</string>
     <string name="apps_journal_game_note">Nota do jogo</string>
     <string name="apps_journal_empty">Jogue algo e cada sessão aparece aqui, pronta para uma nota</string>
     <string name="apps_journal_day">%1$s · %2$s</string>

@@ -343,6 +343,8 @@
     <string name="grid_view_shelf_sub">木书架上的书脊，每个子文件夹一层</string>
     <string name="grid_view_case_sub">泡棉内衬盒里的卡带和光盘</string>
     <string name="grid_view_carousel_sub">一次一张封面，其余的转向两边</string>
+    <string name="grid_view_list_sub">名称列表，旁边是所选游戏的图片</string>
+    <string name="grid_view_auto">与“游戏视图”相同</string>
     <string name="grid_view_switched">%1$s视图</string>
 
     <string name="grid_delete_page">要删除 %1$s 吗？</string>
@@ -526,6 +528,10 @@
     <string name="grid_form_rating_help">游戏的五星评分，来自详情或抓取。只要设了其中一个，没有评分的游戏就不算在内。</string>
     <string name="grid_form_stars_at_least">★ %1$s 及以上</string>
     <string name="grid_form_stars_at_most">★ %1$s 及以下</string>
+    <string name="grid_form_my_rating_from">我的评分下限</string>
+    <string name="grid_form_my_rating_to">我的评分上限</string>
+    <string name="grid_form_my_rating_help">你自己打的星级。没打过分的游戏不会列入。</string>
+    <string name="grid_smart_my_rating">我的评分 %1$s</string>
     <string name="grid_form_developer">开发商包含</string>
     <string name="grid_form_developer_help">开发商名称包含这段文字的游戏，不分大小写：如“Capcom”“Nintendo”。没有开发商信息的游戏不算在内。</string>
     <string name="grid_form_publisher">发行商包含</string>

@@ -1,5 +1,20 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import androidx.activity.compose.BackHandler
@@ -7,6 +22,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -61,11 +77,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.GroupTarget
+import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.LaunchDisplay
 import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.Libraries
@@ -89,10 +109,15 @@ fun OverlayPanel(
     visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, blursBehindMenus: Boolean = false,
     /** The whole screen, edge to edge, with nothing showing round it (a folder opened Full page, FolderOpen). */
     fullscreen: Boolean = false,
+    /** A touch beside the panel, where that isn't simply closing it. */
+    onBeside: () -> Unit = onClose,
     content: @Composable () -> Unit,
-) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus, opaque = fullscreen) { progress ->
+) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus, opaque = fullscreen, onBeside = onBeside) { progress ->
     val inner: @Composable () -> Unit = { if (morph != null && progress != null) MorphBox(morph, progress) { content() } else content() }
-    if (fullscreen) Box(Modifier.fillMaxSize()) { inner() } else PopupRoom { inner() }
+    if (fullscreen) Box(Modifier.fillMaxSize()) { inner() } else PopupRoom {
+        val sheet = LocalSheet.current
+        Box(Modifier.onSizeChanged { sheet?.panel = it }, contentAlignment = Alignment.Center) { inner() }
+    }
 }
 
 /**
@@ -118,21 +143,33 @@ private fun Scrim(
     blursBehindMenus: Boolean = false,
     // Full page: the screen behind is covered, not dimmed.
     opaque: Boolean = false,
+    // The panel fills the screen but for its margin (told by one that doesn't use OverlayPanel, which measures it).
+    whole: Boolean = false,
+    onBeside: () -> Unit = onClose,
     content: @Composable (progress: (() -> Float)?) -> Unit,
 ) {
     val layer = rememberLayer(visible)
     val open by rememberUpdatedState(visible)
     if (visible) BackHandler(onBack = onClose)
-    AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (opaque) 1f else 0.72f)).clickable(onClick = onClose))
-    }
     // Reduce motion: no growing out of the tile, just a short fade.
     val moving = morph != null && Flair.entering
+    // Known once the panel is laid out, before it is first drawn.
+    val sheet = remember { Sheet() }
+    sheet.whole = when { side || moving -> false; opaque || whole -> true; else -> null }
+    val out = Motion.turnOutMs
+    val into = Motion.turnInMs
+    AnimatedVisibility(
+        visible,
+        enter = fadeIn(if (opaque) Motion.timed(out, easing = LinearEasing) else Motion.timed(180)),
+        exit = fadeOut(if (sheet.on) Motion.timed(out, into, LinearEasing) else Motion.timed(150, easing = androidx.compose.animation.core.LinearOutSlowInEasing)),
+    ) {
+        Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (opaque) 1f else 0.72f)).clickable(onClick = onBeside))
+    }
     val rtl = isRtl
     AnimatedVisibility(
         visible,
-        enter = when { moving -> EnterTransition.None; side -> sideIn(rtl); morph != null -> fadeIn(Motion.timed(140)); else -> popIn },
-        exit = when { moving -> ExitTransition.None; side -> sideOut(rtl); morph != null -> fadeOut(Motion.timed(120)); else -> popOut },
+        enter = if (side) sideIn(rtl) else EnterTransition.None,
+        exit = if (side) sideOut(rtl) else ExitTransition.None,
     ) {
         val progress = if (moving) {
             val p = transition.animateFloat({ spring(dampingRatio = 0.86f, stiffness = 420f, visibilityThreshold = 0.002f) }, label = "panel-morph") {
@@ -140,17 +177,93 @@ private fun Scrim(
             }
             p::value
         } else null
+        val still = Motion.still
+        // A small panel pops in over the screen.
+        val fade = transition.animateFloat({ if (targetState == EnterExitState.Visible) Motion.timed(if (still) 100 else 150) else Motion.fade(90) }, label = "panel-fade") {
+            if (it == EnterExitState.Visible) 1f else 0f
+        }
+        val pop = transition.animateFloat({
+            if (still) snap() else if (targetState == EnterExitState.Visible) spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium) else Motion.timed(100)
+        }, label = "panel-pop") { if (still) 1f else when (it) { EnterExitState.PreEnter -> 0.85f; EnterExitState.Visible -> 1f; EnterExitState.PostExit -> 0.95f } }
+        // One that fills the screen changes places with it, as a page does ([Sheet]).
+        val turn = transition.animateFloat({ if (targetState == EnterExitState.Visible || sheet.on) Motion.timed(Sheet.ms(out, into), easing = LinearEasing) else snap() }, label = "panel-turn") {
+            if (it == EnterExitState.Visible) 1f else 0f
+        }
+        if (!visible && sheet.on) DisposableEffect(Unit) {
+            val shown = { Sheet.content(turn.value, out, into) }
+            Sheet.leaving += shown
+            onDispose { Sheet.leaving -= shown }
+        }
+        val card = if (opaque) Palette.NightDeep else Palette.Card
         ProvideLayer(layer) {
             Box(
                 Modifier.fillMaxSize()
                     .onFocusChanged { Layers.focusIn(layer, it.hasFocus) }
                     .onPreviewKeyEvent { !open && it.isNavKey() }
                     .trapFocus()
-                    .menuBackdrop(blursBehindMenus),
-            ) { androidx.compose.runtime.CompositionLocalProvider(LocalBehindMenus provides blursBehindMenus) { content(progress) } }
+                    .menuBackdrop(blursBehindMenus)
+                    .onSizeChanged { sheet.screen = it }
+                    .drawBehind {
+                        if (sheet.on && turn.value < 1f) sheet.plate(this, turn.value, out, into, card, opaque)
+                    },
+            ) {
+                Box(
+                    if (side || moving) Modifier.fillMaxSize() else Modifier.fillMaxSize().graphicsLayer {
+                        val s = if (sheet.on) Sheet.scale(turn.value, out, into) else pop.value
+                        scaleX = s
+                        scaleY = s
+                        alpha = if (sheet.on) Sheet.content(turn.value, out, into) else fade.value
+                    },
+                ) {
+                    CompositionLocalProvider(LocalBehindMenus provides blursBehindMenus, LocalSheet provides sheet) { content(progress) }
+                }
+            }
         }
     }
 }
+
+/**
+ * A popup that takes up (nearly) the whole screen is read as a page, so it comes and goes as one (PageTurn.kt): its
+ * empty card first covers what is there, then what is on it appears; closing runs it backwards. The two are never
+ * read over each other.
+ */
+@Stable
+internal class Sheet {
+    var screen by mutableStateOf(IntSize.Zero)
+    /** The panel's own size, in the middle of the screen. */
+    var panel by mutableStateOf(IntSize.Zero)
+    /** Told rather than measured. */
+    var whole by mutableStateOf<Boolean?>(null)
+
+    val on: Boolean get() = whole ?: (screen.width > 0 && panel.width >= screen.width * 0.8f && panel.height >= screen.height * 0.7f)
+
+    fun plate(scope: DrawScope, turn: Float, out: Int, into: Int, color: Color, edge: Boolean): Unit = with(scope) {
+        val a = cover(turn, out, into)
+        if (edge) { drawRect(color, alpha = a); return }
+        val margin = PanelMargin.toPx() * 2
+        val full = Size(size.width - margin, size.height - margin)
+        val s = scale(turn, out, into)
+        val box = (if (panel == IntSize.Zero) full else Size(panel.width.toFloat(), panel.height.toFloat())) * s
+        drawRoundRect(color, Offset((size.width - box.width) / 2, (size.height - box.height) / 2), box, CornerRadius(30.dp.toPx() * s), alpha = a)
+    }
+
+    companion object {
+        /** Sheets on their way out, by how much of each still shows: what opens in their place waits for it. */
+        val leaving = mutableStateListOf<() -> Float>()
+
+        /** The panel's words start on the last faint third of the screen's, so there is no moment with neither. */
+        private fun lead(out: Int) = out * 2 / 3
+
+        fun ms(out: Int, into: Int) = lead(out) + into
+        // Without motion (both lengths 0) a panel is there or it isn't.
+        fun cover(turn: Float, out: Int, into: Int) = if (ms(out, into) == 0) turn else (turn * ms(out, into) / out.coerceAtLeast(1)).coerceIn(0f, 1f)
+        fun content(turn: Float, out: Int, into: Int) = if (ms(out, into) == 0) turn else ((turn * ms(out, into) - lead(out)) / into.coerceAtLeast(1)).coerceIn(0f, 1f)
+        fun scale(turn: Float, out: Int, into: Int) = if (Motion.still) 1f else 1f - 0.03f * (1f - LinearOutSlowInEasing.transform(cover(turn, out, into)))
+    }
+}
+
+/** The popup this is in, to tell it the panel's size. */
+private val LocalSheet = staticCompositionLocalOf<Sheet?> { null }
 
 /**
  * A popup row. Takes focus when its key was the last used, or [first] when nothing was. [glyph] puts an icon chip in
@@ -284,7 +397,8 @@ fun GameMenu() {
     // Keep showing the last game while the menu animates away.
     val shown = rememberLatest(game)
     ActionMenuHost(game != null, onClose = { Nav.closeMenus() }) spec@{
-        val g = shown ?: return@spec null
+        // One that has just come from the PC: the one on this device.
+        val g = shown?.let { io.github.zahakj.tandem.remote.PcGames.here(it) ?: it } ?: return@spec null
         val meta = g.meta
         val routeKey = "menu:${g.key}"
         val runningIn = runningOf(g)
@@ -292,12 +406,15 @@ fun GameMenu() {
         // No box art yet (a game just added): Edit… says so, since Find art is the first thing there.
         val noArt = remember(g.key, meta.box) { Libraries.of(g)?.box(g) == null }
         val actions = buildList {
-            add(MenuAction("play", Tx.s(if (running) R.string.menus_game_resume else R.string.menus_game_play), Glyph.Play, Palette.Mint) { Nav.closeOverlays(); Launcher.launch(ctx, g) })
+            // On the PC and not here (ShopGet.kt): A gets it, or shows how far it is.
+            if (g.remote != null) addAll(ShopUi.menuActions(g) { Nav.closeOverlays() })
+            else add(MenuAction("play", Tx.s(if (running) R.string.menus_game_resume else R.string.menus_game_play), Glyph.Play, Palette.Mint) { Nav.closeOverlays(); Launcher.launch(ctx, g) })
             // Still open: closing it sits right under Resume, wherever the menu was opened from.
             if (runningIn != null) add(closeGameAction(ctx, runningIn) { Nav.closeMenus() })
             add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach, value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
             val queued = UpNext.contains(g)
             add(StatusUi.action(g) { StatusUi.focusPage(routeKey, g); StatusUi.pageFor = g.key })
+            add(RatingUi.action(g, back = { FocusMemory.remember(routeKey + ":main", "myrating"); Nav.menuFor = g }) { Nav.closeMenus() })
             add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g) })
             // On this week's board: other picks for its row, and Don't suggest this (WeekBoardUi.kt).
             addAll(weekMenuActions(g) { Nav.closeMenus() })
@@ -414,6 +531,8 @@ fun GroupMenu() {
                 if (ordered) Toasts.show(Tx.s(R.string.menus_group_own_order_toast))
                 else Store.updateSettings { it.copy(sort = SortOrder.entries[(it.sort.ordinal + 1) % SortOrder.entries.size]) }
             })
+            // With a PC connected: every game, those here, or those on the PC (remote/).
+            ShopUi.showAction()?.let(::add)
             add(MenuAction("titles", Tx.s(R.string.menus_group_titles), Glyph.Text, Palette.Sky, value = onOff(s.showTitles),
                 help = Tx.s(R.string.menus_group_titles_help)) {
                 Titles.setGameTitles(!s.showTitles)
@@ -421,6 +540,11 @@ fun GroupMenu() {
             add(MenuAction("hidden", Tx.s(R.string.menus_group_hidden), Glyph.Eye, Palette.Lavender, value = if (Privacy.enabled) Tx.s(R.string.menus_group_private) else onOff(Privacy.showHidden),
                 help = Tx.s(if (Privacy.enabled) R.string.menus_group_private_help else R.string.menus_group_hidden_help)) {
                 toggleShowHidden()
+            })
+            // The Studio, from the homes with no empty space to press Y on (the icon grid's gaps have this row too): on
+            // the home it opens on the tiles, inside a system or a collection on how games are shown.
+            add(MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) {
+                Nav.closeMenus(); Studio.show(spot = if (Nav.route == Route.Home) StudioPlan.START else "games")
             })
         }
         val art: TileArt = IconGrid.spot?.takeIf { sp ->
@@ -431,8 +555,7 @@ fun GroupMenu() {
                 null -> false
             }
         }?.art ?: when (t) {
-            is GroupTarget.System -> IconPacks.systemIcon(t.platformId)?.let { TileArt.Picture(it) }
-                ?: TileArt.Monogram(Libraries.byId(t.platformId)?.platform?.shortName ?: "?", color)
+            is GroupTarget.System -> systemTileArt(t.platformId, Libraries.byId(t.platformId)?.platform?.shortName ?: "?", color)
             GroupTarget.Genres -> TileArt.Tandem(TIcon.Genres, color)
             else -> TileArt.Tandem(TIcon.Star, color)
         }
@@ -444,9 +567,10 @@ fun GroupMenu() {
 // Confirm
 
 data class ConfirmRequest(
-    val title: String, val detail: String, val yes: String, val action: () -> Unit,
+    /** The words are asked for as they are drawn, so they follow a change of language. */
+    val title: () -> String, val detail: () -> String, val yes: () -> String, val action: () -> Unit,
     /** An optional third choice between Cancel and [yes] ("Skip it this time"). */
-    val alt: String? = null, val altAction: () -> Unit = {},
+    val alt: (() -> String)? = null, val altAction: () -> Unit = {},
     /** Something that can't be undone: [yes] acts only when held (HoldConfirm.kt). */
     val hold: Boolean = false,
 )
@@ -463,16 +587,20 @@ internal fun toggleFavorite(g: Game) {
 object Confirm {
     var request by mutableStateOf<ConfirmRequest?>(null)
 
-    fun ask(title: String, detail: String, yes: String, alt: String? = null, altAction: () -> Unit = {}, action: () -> Unit) {
+    fun ask(title: () -> String, detail: () -> String, yes: () -> String, alt: (() -> String)? = null, altAction: () -> Unit = {}, action: () -> Unit) {
         FocusMemory.forget("confirm")
         request = ConfirmRequest(title, detail, yes, action, alt, altAction)
     }
+
+    /** [ask] with words that are what they are. */
+    fun ask(title: String, detail: String, yes: String, alt: String? = null, altAction: () -> Unit = {}, action: () -> Unit) =
+        ask({ title }, { detail }, { yes }, alt?.let { { it } }, altAction, action)
 
     /**
      * For something that can't be undone: the popup opens on [yes], which acts only once A (or a finger) has been
      * held down until its ring fills, so a stray press does nothing. B or Cancel backs out.
      */
-    fun hold(title: String, detail: String, yes: String, action: () -> Unit) {
+    fun hold(title: () -> String, detail: () -> String, yes: () -> String, action: () -> Unit) {
         FocusMemory.forget("confirm")
         FocusMemory.remember("confirm", "yes")
         request = ConfirmRequest(title, detail, yes, action, hold = true)
@@ -492,18 +620,18 @@ fun ConfirmOverlay() {
         PanelSurface(Modifier.width(if (r.alt != null) 560.dp else 470.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pip(60.dp, mood = 2)
-                Text(r.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(r.detail, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis)
+                Text(r.title(), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(r.detail(), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis)
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     PillButton(Tx.s(R.string.menus_confirm_cancel), Palette.Mint, Modifier.takesFocus("confirm", "no", target == "no")) { Confirm.close() }
-                    if (r.alt != null) PillButton(r.alt, Palette.Lavender, Modifier.takesFocus("confirm", "alt", target == "alt")) {
+                    if (r.alt != null) PillButton(r.alt.invoke(), Palette.Lavender, Modifier.takesFocus("confirm", "alt", target == "alt")) {
                         Confirm.close()
                         r.altAction()
                     }
-                    if (r.hold) HoldButton(r.yes, Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
+                    if (r.hold) HoldButton(r.yes(), Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
                         Confirm.close()
                         r.action()
-                    } else PillButton(r.yes, Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
+                    } else PillButton(r.yes(), Palette.Peach, Modifier.takesFocus("confirm", "yes", target == "yes")) {
                         Confirm.close()
                         r.action()
                     }
@@ -515,15 +643,6 @@ fun ConfirmOverlay() {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Search
-
-// The keys' names are their focus keys too; Space and Clear show in the language (keyLabel).
-private val KEYS = ("ABCDEFG" + "HIJKLMN" + "OPQRSTU" + "VWXYZ12" + "3456789" + "0").map { it.toString() } + listOf("Space", "⌫", "Clear")
-
-private fun keyLabel(k: String): String = when (k) {
-    "Space" -> Tx.s(R.string.menus_keyboard_space)
-    "Clear" -> Tx.s(R.string.common_clear)
-    else -> k
-}
 
 /** The search text stays between visits; Clear (or X) empties it. */
 object SearchState {
@@ -561,6 +680,7 @@ object SearchState {
     /** A on a result: Find goes to it, plain search plays it. */
     fun pick(ctx: android.content.Context, g: Game) {
         val to = jump
+        Selection.leaveBeneath()
         Nav.closeOverlays()
         if (to != null) { to(g); Sounds.select() } else Launcher.launch(ctx, g)
     }
@@ -581,13 +701,16 @@ fun SearchOverlay() {
     val ctx = LocalContext.current
     val open = Nav.search
     // X deletes a letter and Y opens the game menu for the highlighted result, while search is on top.
-    InterceptButtons(open && Nav.menuFor == null && Nav.groupMenu.not() && TextEntry.request == null && !GameEditor.isOpen && SearchState.sheet == null) { b ->
+    val typing = open && Nav.menuFor == null && Nav.groupMenu.not() && TextEntry.request == null && !GameEditor.isOpen && SearchState.sheet == null
+    KeyHold.Deletes(typing)
+    InterceptButtons(typing) { b ->
         when (b) {
             Button.X -> SearchState.query = SearchState.query.dropLast(1)
+            Button.R2, Button.SidePanel -> if (!SearchState.inResults) SearchState.query = spaced(SearchState.query)
             Button.Y -> (Selection.current as? Selected.GameItem)?.takeIf { SearchState.inResults && !SearchState.inFilters }?.let { Nav.openMenu(it.game) }
             // L1 / R1 move along the filter row while it has the focus.
             Button.L1, Button.R1 -> if (SearchState.inFilters) SearchFilters.move(if (b == Button.R1) 1 else -1)
-            else -> Unit
+            else -> if (SearchState.inResults && StoryReader.game == null) itemCommand(b)
         }
         true
     }
@@ -596,7 +719,7 @@ fun SearchOverlay() {
     val libs = Libraries.all
     val meta = Store.meta
     val only = SearchState.only
-    val index = remember(libs, meta, showHidden, open, only) {
+    val index = remember(libs, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden, open, only) {
         if (!open) emptyList() else {
             val tidied = HashMap<String, String>()
             Collections.visibleGames().let { all -> if (only == null) all else all.filter { it.key in only } }.map { Searchable(it, normalize(it.title), Collections.filterView(it, tidied)) }
@@ -605,7 +728,8 @@ fun SearchOverlay() {
     // Made once per index, not on every letter typed (the filter row keys its own work on the list it gets).
     val indexGames = remember(index) { index.map { it.game } }
     val indexViews = remember(index) { index.map { it.game to it.view } }
-    Scrim(open, onClose = { Nav.closeOverlays() }, blursBehindMenus = true) {
+    // A touch beside it closes it only while nothing is typed.
+    Scrim(open, onClose = { Nav.closeOverlays() }, blursBehindMenus = true, whole = true, onBeside = { if (SearchState.query.isEmpty()) Nav.closeOverlays() }) {
         val query = SearchState.query
         val q = normalize(query)
         val filter = SearchState.filter
@@ -625,11 +749,12 @@ fun SearchOverlay() {
         LaunchedEffect(results.isEmpty() && finds.isEmpty()) { if (results.isEmpty() && finds.isEmpty() && !SearchState.inFilters) SearchState.inResults = false }
         // B in the results goes back to the keyboard first.
         BackHandler(enabled = open && SearchState.inResults && Nav.menuFor == null) { SearchState.inResults = false; SearchState.inFilters = false }
-        val keyTarget = rememberFocusTarget("search", KEYS.map { "key:$it" })
+        val layout = remember(Lang.revision.intValue) { KeyLayout.search(keyTag) }
+        val keyTarget = rememberFocusTarget("search", layout.focusKeys)
         val resultKeys = finds.map { it.key } + results.map { it.key }
         val resultTarget = rememberFocusTarget("search:results", resultKeys)
         Row(Modifier.fillMaxSize().padding(PanelMargin).clip(RoundedCornerShape(26.dp)).background(Palette.Card).padding(14.dp)) {
-            Column(Modifier.width(310.dp).onFocusChanged { if (it.hasFocus) SearchState.inResults = false }) {
+            Column(Modifier.width(SearchKeysWidth).onFocusChanged { if (it.hasFocus) SearchState.inResults = false }) {
                 Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep).padding(12.dp)) {
                     if (query.isEmpty()) {
                         Text(SearchState.scope?.let { Tx.s(R.string.menus_search_find_in, it) } ?: Tx.s(R.string.menus_search_prompt), style = MaterialTheme.typography.titleLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -638,28 +763,10 @@ fun SearchOverlay() {
                     }
                 }
                 Spacer(Modifier.height(4.dp))
-                // A–Z in their usual order in every language.
-                LeftToRight { LazyVerticalGrid(GridCells.Fixed(7), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(KEYS, key = { it }, span = { k -> GridItemSpan(if (k.length > 1 || k == "⌫") 2 else 1) }) { k ->
-                        FocusCard(
-                            Modifier.height(34.dp).takesFocus("search", "key:$k", !SearchState.inResults && keyTarget == "key:$k"),
-                            glow = Palette.Mint, shape = RoundedCornerShape(10.dp), lifts = false,
-                            onClick = {
-                                SearchState.query = when (k) {
-                                    "⌫" -> query.dropLast(1)
-                                    "Clear" -> ""
-                                    // No leading or double spaces: they'd only make "no matches" look odd.
-                                    "Space" -> if (query.isBlank() || query.endsWith(" ")) query else "$query "
-                                    else -> query + k.lowercase()
-                                }
-                            },
-                        ) {
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(keyLabel(k), style = MaterialTheme.typography.titleSmall, maxLines = 1) }
-                        }
-                    }
-                } }
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SearchKeys(layout, "search", keyTarget.takeIf { !SearchState.inResults }, Palette.Mint, query) { SearchState.query = it }
+                if (!SearchState.inResults) KeyHints.Show(Modifier.padding(horizontal = 8.dp, vertical = 4.dp), open) {
                     ButtonHint("X", Tx.s(R.string.menus_keyboard_delete), Palette.Peach)
+                    ButtonHint("R2", Tx.s(R.string.menus_keyboard_space), Palette.Mint)
                     ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
                     if (resultKeys.isNotEmpty()) ButtonHint("◀▶", Tx.s(R.string.menus_search_results), Palette.Sky)
                 }
@@ -710,17 +817,23 @@ fun SearchOverlay() {
                             val at = resultKeys.indexOf(resultTarget)
                             KeepInView(grid, if (finds.isEmpty() || at < 0) at else if (at < finds.size) 0 else at - finds.size + 1)
                         }
+                        // How many games match in all (the grid shows the first SEARCH_SHOWN).
+                        val count = @Composable { Text(Tx.p(if (total > results.size) R.plurals.menus_search_matches_more else R.plurals.menus_search_matches, total), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1) }
+                        // Find: the group it searches and the count, on a line of their own (beside the hints they pushed B out).
+                        SearchState.scope?.let {
+                            Row(Modifier.padding(horizontal = 18.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(it, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                count()
+                            }
+                        }
                         Row(Modifier.padding(horizontal = 18.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            // Find: the group it searches, before the count.
-                            SearchState.scope?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp)) }
-                            // How many games match in all (the grid shows the first SEARCH_SHOWN).
-                            Text(Tx.p(if (total > results.size) R.plurals.menus_search_matches_more else R.plurals.menus_search_matches, total), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
+                            if (SearchState.scope == null) count()
                             Spacer(Modifier.weight(1f))
                             if (SearchState.inFilters) {
                                 ButtonHint("L1 R1", Tx.s(R.string.menus_search_filter_move), Palette.Sky)
                                 ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
                             } else {
-                                ButtonHint("A", Tx.s(if (SearchState.only != null) R.string.menus_search_go_to else R.string.menus_search_play), Palette.Mint)
+                                ButtonHint("A", results.firstOrNull { it.key == resultTarget }?.let(ShopWords::press) ?: Tx.s(if (SearchState.only != null) R.string.menus_search_go_to else R.string.menus_search_play), Palette.Mint)
                                 ButtonHint("Y", Tx.s(R.string.menus_search_options), Palette.Butter)
                             }
                             ButtonHint("B", Tx.s(R.string.menus_search_keys), Palette.Lavender)
@@ -741,9 +854,20 @@ fun SearchOverlay() {
 fun TailText(text: String, color: Color, caret: Boolean = true) {
     val scroll = rememberScrollState()
     LaunchedEffect(text, scroll.maxValue) { scroll.scrollTo(scroll.maxValue) }
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll, enabled = false), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, style = MaterialTheme.typography.titleLarge, color = color, maxLines = 1, softWrap = false)
-        if (caret) Text("▏", style = MaterialTheme.typography.titleLarge, color = Palette.Mint, maxLines = 1)
+    // Typed text runs its own way: a login reads left to right in an Arabic Tandem too, with the caret after its last letter.
+    val ways = text.map { Character.getDirectionality(it) }
+    val way = when (ways.firstOrNull { it == Character.DIRECTIONALITY_LEFT_TO_RIGHT || it == Character.DIRECTIONALITY_RIGHT_TO_LEFT || it == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC }) {
+        null -> if (text.any { it.isDigit() }) LayoutDirection.Ltr else LocalLayoutDirection.current
+        Character.DIRECTIONALITY_LEFT_TO_RIGHT -> LayoutDirection.Ltr
+        else -> LayoutDirection.Rtl
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+        CompositionLocalProvider(LocalLayoutDirection provides way) {
+            Row(Modifier.horizontalScroll(scroll, enabled = false), verticalAlignment = Alignment.CenterVertically) {
+                Text(text, style = MaterialTheme.typography.titleLarge, color = color, maxLines = 1, softWrap = false)
+                if (caret) Text("▏", style = MaterialTheme.typography.titleLarge, color = Palette.Mint, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -784,12 +908,12 @@ fun formatPlayLong(seconds: Long): String {
 fun addLaunchGame(ctx: android.content.Context, platformId: String) {
     val dir = io.github.zahakj.tandem.Libraries.byId(platformId)?.folders?.firstOrNull { it.isDirectory }
     if (dir == null) { Toasts.show(Tx.s(R.string.menus_group_add_launch_no_folder)); return }
-    TextEntry.ask(Tx.s(R.string.menus_group_add_launch_name)) { typed ->
+    TextEntry.ask({ Tx.s(R.string.menus_group_add_launch_name) }) { typed ->
         val title = typed.trim()
         val name = io.github.zahakj.tandem.CustomLaunch.fileName(title) ?: return@ask
         val file = java.io.File(dir, name)
         if (file.exists()) { Toasts.show(Tx.s(R.string.menus_group_add_launch_exists, title)); return@ask }
-        TextEntry.ask(Tx.s(R.string.menus_group_add_launch_line, title)) ask2@{ line ->
+        TextEntry.ask({ Tx.s(R.string.menus_group_add_launch_line, title) }) ask2@{ line ->
             val text = line.trim()
             if (text.isEmpty()) return@ask2
             val p = io.github.zahakj.tandem.CustomLaunch.parse(text, ctx.packageName)

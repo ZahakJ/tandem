@@ -53,5 +53,5 @@
     <string name="handbook_missing">Cette page n’est pas dans le guide</string>
     <string name="handbook_no_browser">Aucun navigateur pour ouvrir %1$s</string>
     <string name="handbook_learn_more">En savoir plus</string>
-    <string name="handbook_row_help">Tout le guide de Tandem, sur ta console : pour bien démarrer, retrouver un bouton ou comprendre un réglage. Appuie sur Y sur n’importe quel réglage pour ouvrir sa partie du guide. Tu peux aussi épingler le guide au dock ou à la grille.</string>
+    <string name="handbook_row_help">Découvre tout ce que Tandem sait faire.</string>
 </resources>

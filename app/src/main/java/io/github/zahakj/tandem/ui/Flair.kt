@@ -1,5 +1,8 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.State
@@ -205,24 +208,35 @@ fun Modifier.redealt(redeal: Redeal, row: Any, index: Int, reach: Dp = 28.dp): M
 /**
  * Rises in with a spring and a fade whenever [key] changes; [index] staggers several pieces (logo first, then the
  * card under it). [distance] is how far below it starts. [delayMs] replaces the stagger's wait (for long lists).
+ * [room]: for a card with a shadow, how far that reaches. It then fades as one picture: piece by piece, the shadow
+ * and what lies under the card show through it as hard-edged patches.
  */
 @Composable
-fun Modifier.riseIn(key: Any?, index: Int = 0, distance: Dp = 22.dp, fromScale: Float = 0.9f, delayMs: Long? = null): Modifier {
+fun Modifier.riseIn(key: Any?, index: Int = 0, distance: Dp = 22.dp, fromScale: Float = 0.9f, delayMs: Long? = null, room: Dp = 0.dp): Modifier {
     if (!Flair.entering) return this
     // Composed during a screen swap: the swap's own choreography brings it in (SwapFx.kt), so no second entrance.
-    val p = remember(key) { Animatable(if (SwapFx.busy) 1f else 0f) }
+    // The same on the other screen beside a page that opens (PageAlong).
+    val along = LocalAlongPage.current
+    val p = remember(key) { Animatable(if (SwapFx.busy || along && PageAlong.settled) 1f else 0f) }
     LaunchedEffect(key) {
         delay(delayMs ?: (index * 75L))
         p.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 240f))
     }
     val px = with(LocalDensity.current) { distance.toPx() } * Flair.amount.coerceAtMost(1.3f)
-    return graphicsLayer {
+    return roomFor(room).graphicsLayer {
         val v = p.value
-        fadeWhole(v.coerceIn(0f, 1f))
+        if (room > 0.dp) alpha = v.coerceIn(0f, 1f) else fadeWhole(v.coerceIn(0f, 1f))
         translationY = (1f - v) * px
         val s = fromScale + (1f - fromScale) * v
         scaleX = s; scaleY = s
-    }
+    }.then(if (room > 0.dp) Modifier.padding(room) else Modifier)
+}
+
+/** Makes the layers after this [room] larger on every side, without taking any more place. */
+private fun Modifier.roomFor(room: Dp): Modifier = if (room <= 0.dp) this else layout { m, c ->
+    val r = room.roundToPx()
+    val p = m.measure(c.offset(r * 2, r * 2))
+    layout((p.width - r * 2).coerceAtLeast(0), (p.height - r * 2).coerceAtLeast(0)) { p.place(-r, -r) }
 }
 
 /** Slides in sideways (for captions under a carousel): from the side the user moved towards. */

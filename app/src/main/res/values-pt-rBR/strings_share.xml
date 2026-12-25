@@ -3,7 +3,7 @@
 <resources>
     <string name="share_group">Compartilhar visuais</string>
     <string name="share_title">Compartilhar meu visual</string>
-    <string name="share_row_help">Reúna todo o seu visual em um único arquivo: tema, cores, papel de parede, ícones, layout e sons. Nunca seus jogos ou contas.</string>
+    <string name="share_row_help">Salva seu visual em um arquivo, nunca seus jogos ou contas.</string>
     <string name="share_get_title">Obter um visual</string>
     <string name="share_get_row_help">Experimente o visual de outra pessoa: de um arquivo, de um link ou da galeria da comunidade.</string>
     <string name="share_about_heading">Seu visual</string>

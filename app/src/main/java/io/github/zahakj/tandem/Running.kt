@@ -283,7 +283,7 @@ object RunningGames {
 
     /** `am force-stop` through `su`, when root may be asked (io.github.zahakj.tandem.monitor.RootShell). Blocking. */
     private fun rootStop(pkg: String): Boolean = runCatching {
-        if (!pkg.matches(Regex("[A-Za-z0-9_.]+")) || !io.github.zahakj.tandem.monitor.RootShell.worthTrying()) return false
+        if (!pkg.matches(Regex("[A-Za-z0-9_.]+")) || !io.github.zahakj.tandem.monitor.RootShell.allowed()) return false
         val p = ProcessBuilder("su", "-c", "am force-stop $pkg").redirectErrorStream(true).start()
         p.inputStream.readBytes()
         p.waitFor(15, java.util.concurrent.TimeUnit.SECONDS) && p.exitValue() == 0

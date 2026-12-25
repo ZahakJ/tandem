@@ -4,7 +4,7 @@ Widgets são pequenos cartões ao vivo: espaço livre, bateria, relógio, estat�
 
 ## Adicionar e arrumar
 
-O editor de widgets é onde você os adiciona, redimensiona e arruma. Abra por **Configurações › Início e layout › Dock e widgets › Personalizar widgets**, ou aperte <kbd>Y</kbd> em qualquer widget e escolha **Todos os widgets…**.
+O editor de widgets é onde você os adiciona, redimensiona e arruma. Abra por **Configurações › Do seu jeito › Widgets › Personalizar widgets**, ou aperte <kbd>Y</kbd> em qualquer widget e escolha **Todos os widgets…**.
 
 | Botão | No editor de widgets |
 | --- | --- |
@@ -36,9 +36,9 @@ Com a grade de ícones como início, os widgets também podem ficar na própria 
 
 1. <kbd>Start</kbd> › **Novo ›** › **Widget…** abre a [galeria de widgets](#the-widget-gallery). <kbd>X</kbd> em **Adicionar ao início**, <kbd>Y</kbd> num bloco › **Adicionar um widget aqui** e **Novo ›** › **Widget…** num espaço vazio também abrem.
 2. Um widget na grade cobre 1×1, 2×1, 1×2 ou 2×2 células; pequeno, médio, alto e largo são desenhados assim.
-3. <kbd>Y</kbd> nele dá **Opções do widget…** (as mesmas de cima) e **Editar**, que reúne tudo na página **Opções** (um widget tem pouco para páginas próprias de **Aparência** e **Organizar**): **Redimensionar** (<kbd>A</kbd> lista os tamanhos, com o atual marcado), as ações próprias e **Remover widget**. Segure <kbd>Y</kbd> para mover; enquanto move, <kbd>Y</kbd> muda para o próximo tamanho que couber.
+3. <kbd>Y</kbd> nele dá **Opções do widget…** (as mesmas de cima) e **Editar**, que reúne tudo na página **Opções** (um widget tem pouco para páginas próprias de **Do seu jeito** e **Organizar**): **Redimensionar** (<kbd>A</kbd> lista os tamanhos, com o atual marcado), as ações próprias e **Remover widget**. Segure <kbd>Y</kbd> para mover; enquanto move, <kbd>Y</kbd> muda para o próximo tamanho que couber.
 
-**Configurações › Início e layout › Dock e widgets › Widgets na grade** escolhe onde **Novo › Widget…** em um espaço vazio coloca um widget novo: **Em células** (o padrão) ou **Como linha**, na linha de widgets ao fim de uma grade vertical. Os já colocados ficam onde estão.
+**Configurações › Do seu jeito › Widgets › Widgets na grade** escolhe onde **Novo › Widget…** em um espaço vazio coloca um widget novo: **Em células** (o padrão) ou **Como linha**, na linha de widgets ao fim de uma grade vertical. Os já colocados ficam onde estão.
 
 ### A galeria de widgets
 
@@ -62,7 +62,7 @@ A grade de ícones também é um painel livre com seus consoles e widgets, nas f
 
 - **Consoles maiores:** <kbd>Y</kbd> em um console (ou coleção, pasta ou jogo) › **Tamanho**: 1×1, 2×1, 1×2 ou 2×2. Maior que uma célula, ele veste a arte larga do seu tema ou pacote de ícones (ou a que você baixou ou desenhou para ele), com o logo e o número de jogos.
 - **Mover:** segure <kbd>Y</kbd> em um bloco e leve-o com o direcional, ou segure com o dedo e arraste; <kbd>A</kbd> solta. Enquanto você move um bloco grande, <kbd>Y</kbd> muda o tamanho dele.
-- **Só consoles e widgets:** <kbd>Y</kbd> em um app › **Remover do início** deixa a grade só com seus sistemas. **Configurações › Início e layout › Dock e widgets › Levar a linha de widgets para a grade** põe os widgets da linha em células, depois dos seus blocos.
+- **Só consoles e widgets:** <kbd>Y</kbd> em um app › **Remover do início** deixa a grade só com seus sistemas. **Configurações › Do seu jeito › Widgets › Levar a linha de widgets para a grade** põe os widgets da linha em células, depois dos seus blocos.
 
 ## Os widgets
 
@@ -93,7 +93,7 @@ Todos os widgets do Tandem e o que <kbd>A</kbd> faz em cada um.
 
 Widgets de outros apps (previsão do tempo, calendário, tocador de música, lista de tarefas) ficam junto dos do Tandem: no início, na tela inferior e nas células da grade, no mesmo cartão, com a mesma moldura e o mesmo cursor.
 
-Para adicionar, escolha **Widget do Android** em qualquer lugar onde se adiciona um widget do Tandem: **+ Adicionar um widget** no editor (**Configurações › Início e layout › Dock e widgets › Personalizar widgets**, ou <kbd>Start</kbd> › **Novo › Widget…**), ou **Novo › Widget…** em um espaço vazio da grade. Um seletor lista os widgets dos apps instalados, agrupados por app, com a prévia e o espaço que ocupam (**2×1**, por exemplo). Aperte <kbd>A</kbd> em um:
+Para adicionar, escolha **Widget do Android** em qualquer lugar onde se adiciona um widget do Tandem: **+ Adicionar um widget** no editor (**Configurações › Do seu jeito › Widgets › Personalizar widgets**, ou <kbd>Start</kbd> › **Novo › Widget…**), ou **Novo › Widget…** em um espaço vazio da grade. Um seletor lista os widgets dos apps instalados, agrupados por app, com a prévia e o espaço que ocupam (**2×1**, por exemplo). Aperte <kbd>A</kbd> em um:
 
 1. Na primeira vez, o Android pergunta se o Tandem pode criar widgets e ler o conteúdo. Marque **Sempre permitir** para não perguntar de novo.
 2. Se o widget tiver uma tela de configuração própria (qual cidade, qual calendário), ela abre agora. Sair dela não adiciona nada.

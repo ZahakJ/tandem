@@ -85,7 +85,7 @@ internal fun SettingsHomeTile(
     onClick: () -> Unit,
     hint: @Composable () -> Unit,
 ) {
-    FocusCard(modifier, glow = Palette.Accent, shape = shape, onFocus = onFocus, onClick = onClick) { focused ->
+    FocusCard(modifier, glow = Palette.Accent, shape = shape, lifts = false, onFocus = onFocus, onClick = onClick) { focused ->
         val t = Themes.live
         val accent = Palette.Accent
         val ink = Palette.readable(accent)
@@ -214,14 +214,29 @@ private fun TileName(name: String, style: TextStyle, modifier: Modifier) {
 @Composable
 internal fun SettingsTileHint(id: String) {
     when (id) {
-        "look" -> ThemeSwatchHint()
-        "home" -> LayoutHint()
+        STUDIO_KEY -> Row(Modifier.fillMaxHeight(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { ThemeSwatchHint(); LayoutHint() }
         "screens" -> ScreensHint()
         "sound" -> EqualizerHint()
         "controls" -> FaceButtonsHint()
         "library" -> GameCountHint()
-        "play" -> BatteryHint()
+        "play" -> PlayHint()
+        "tandem" -> BatteryHint()
         else -> SearchHint()
+    }
+}
+
+/** Playing: a play mark in the accent on a little screen; it points right in every language, as play marks do. */
+@Composable
+private fun PlayHint() {
+    val accent = Palette.Accent
+    Canvas(Modifier.fillMaxHeight().aspectRatio(1.5f).miniScreen()) {
+        val r = size.height * 0.24f
+        val c = Offset(size.width / 2f, size.height / 2f)
+        val p = androidx.compose.ui.graphics.Path().apply {
+            moveTo(c.x - r * 0.7f, c.y - r); lineTo(c.x + r, c.y); lineTo(c.x - r * 0.7f, c.y + r); close()
+        }
+        drawCircle(accent.copy(alpha = 0.18f), r * 1.9f, c)
+        drawPath(p, accent)
     }
 }
 
@@ -232,7 +247,7 @@ private fun Modifier.miniScreen(): Modifier {
     return clip(shape).border(1.dp, Palette.Text.copy(alpha = 0.16f), shape)
 }
 
-/** Look & feel: a swatch of the live theme, its background, a card and the accent. */
+/** Make it yours: a swatch of the live theme, its background, a card and the accent. */
 @Composable
 private fun ThemeSwatchHint() {
     val t = Themes.live
@@ -255,7 +270,7 @@ private fun ThemeSwatchHint() {
     }
 }
 
-/** Home & layout: the home layout in use, as the layout gallery sketches it. */
+/** Make it yours: the home layout in use, as the layout gallery sketches it. */
 @Composable
 private fun LayoutHint() {
     val layout = Store.settings.look.homeLayout
@@ -412,7 +427,7 @@ private fun GameCountHint() {
     }
 }
 
-/** Play & system: the battery as it is now, and a dot when an update is waiting. */
+/** Tandem: the battery as it is now, and a dot when an update is waiting. */
 @Composable
 private fun BatteryHint() {
     val ctx = LocalContext.current

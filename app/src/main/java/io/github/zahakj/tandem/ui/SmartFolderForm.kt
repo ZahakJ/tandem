@@ -284,7 +284,7 @@ private fun RuleRows(choices: FormChoices, onHelp: (String?) -> Unit) {
     val rows = listOf(
         // The form's rows are keyed by the first of each pair, not by their labels, so they need no en.
         "name" to SettingRow(Tx.s(R.string.grid_form_name), f.name, Palette.Butter, Glyph.Text, help = Tx.s(R.string.grid_form_name_help), action = Tx.s(R.string.grid_form_type)) {
-            TextEntry.ask(Tx.s(R.string.grid_folder_name_title), f.name) { n -> n.trim().takeIf { it.isNotEmpty() }?.let { f.name = it } }
+            TextEntry.ask({ Tx.s(R.string.grid_folder_name_title) }, f.name) { n -> n.trim().takeIf { it.isNotEmpty() }?.let { f.name = it } }
         },
         "combine" to chooser(
             Tx.s(R.string.grid_form_combine), SmartRule.MATCHES, r.match, Palette.Butter, Glyph.Layers,
@@ -303,7 +303,7 @@ private fun RuleRows(choices: FormChoices, onHelp: (String?) -> Unit) {
             Tx.s(R.string.grid_form_pattern), r.pattern.ifEmpty { Tx.s(R.string.grid_form_pattern_anything) }, Palette.Mint, Glyph.Search,
             help = Tx.s(R.string.grid_form_pattern_help), action = Tx.s(R.string.grid_form_type),
         ) {
-            TextEntry.ask(Tx.s(R.string.grid_form_pattern), r.pattern, onChange = { t -> set { it.copy(pattern = t) } }) { t -> set { it.copy(pattern = t) } }
+            TextEntry.ask({ Tx.s(R.string.grid_form_pattern) }, r.pattern, onChange = { t -> set { it.copy(pattern = t) } }) { t -> set { it.copy(pattern = t) } }
         },
         "regex" to chooser(
             Tx.s(R.string.grid_form_match), listOf(false, true), r.regex, Palette.Mint, Glyph.Text,
@@ -323,7 +323,7 @@ private fun RuleRows(choices: FormChoices, onHelp: (String?) -> Unit) {
             set { it.copy(played = v) }
         },
         "status" to chooser(
-            Tx.s(R.string.grid_form_status), StatusChoices, r.statuses, Palette.Mint, Glyph.Trophy,
+            Tx.s(R.string.grid_form_status), statusChoices(r.statuses), r.statuses, Palette.Mint, Glyph.Trophy,
             Tx.s(R.string.grid_form_status_help),
             ::statusChoiceLabel,
         ) { v -> set { it.copy(statuses = v) } },
@@ -335,17 +335,25 @@ private fun RuleRows(choices: FormChoices, onHelp: (String?) -> Unit) {
             Tx.s(R.string.grid_form_rating_to), SmartRule.RATINGS, r.ratingTo, Palette.Peach, Glyph.Star,
             Tx.s(R.string.grid_form_rating_help), { v -> v?.let { SmartFolders.starsAtMost(it) } ?: Tx.s(R.string.grid_form_any) },
         ) { v -> set { it.copy(ratingTo = v, ratingFrom = it.ratingFrom?.takeIf { from -> v == null || from <= v }) } },
+        "myRatingFrom" to chooser(
+            Tx.s(R.string.grid_form_my_rating_from), SmartRule.MY_RATINGS, r.myRatingFrom, Palette.Butter, Glyph.Star,
+            Tx.s(R.string.grid_form_my_rating_help), { v -> v?.let { SmartFolders.starsAtLeast(it) } ?: Tx.s(R.string.grid_form_any) },
+        ) { v -> set { it.copy(myRatingFrom = v, myRatingTo = it.myRatingTo?.takeIf { to -> v == null || to >= v }) } },
+        "myRatingTo" to chooser(
+            Tx.s(R.string.grid_form_my_rating_to), SmartRule.MY_RATINGS, r.myRatingTo, Palette.Butter, Glyph.Star,
+            Tx.s(R.string.grid_form_my_rating_help), { v -> v?.let { SmartFolders.starsAtMost(it) } ?: Tx.s(R.string.grid_form_any) },
+        ) { v -> set { it.copy(myRatingTo = v, myRatingFrom = it.myRatingFrom?.takeIf { from -> v == null || from <= v }) } },
         "developer" to SettingRow(
             Tx.s(R.string.grid_form_developer), r.developer.ifBlank { Tx.s(R.string.grid_form_pattern_anything) }, Palette.Lavender, Glyph.Pencil,
             help = Tx.s(R.string.grid_form_developer_help), action = Tx.s(R.string.grid_form_type),
         ) {
-            TextEntry.ask(Tx.s(R.string.grid_form_developer), r.developer, onChange = { t -> set { it.copy(developer = t) } }) { t -> set { it.copy(developer = t.trim()) } }
+            TextEntry.ask({ Tx.s(R.string.grid_form_developer) }, r.developer, onChange = { t -> set { it.copy(developer = t) } }) { t -> set { it.copy(developer = t.trim()) } }
         },
         "publisher" to SettingRow(
             Tx.s(R.string.grid_form_publisher), r.publisher.ifBlank { Tx.s(R.string.grid_form_pattern_anything) }, Palette.Lavender, Glyph.Pencil,
             help = Tx.s(R.string.grid_form_publisher_help), action = Tx.s(R.string.grid_form_type),
         ) {
-            TextEntry.ask(Tx.s(R.string.grid_form_publisher), r.publisher, onChange = { t -> set { it.copy(publisher = t) } }) { t -> set { it.copy(publisher = t.trim()) } }
+            TextEntry.ask({ Tx.s(R.string.grid_form_publisher) }, r.publisher, onChange = { t -> set { it.copy(publisher = t) } }) { t -> set { it.copy(publisher = t.trim()) } }
         },
         "more" to chooser(
             Tx.s(R.string.grid_form_played_more), SmartRule.HOURS, r.playedMoreHours, Palette.Mint, Glyph.Clock,
@@ -554,7 +562,13 @@ fun SmartPreview() {
     }
 }
 
-/** The status choices for a rule, as the [SmartRule.statuses] each stands for. Finished takes completed games too. */
+/**
+ * The status choices for a rule, as the [SmartRule.statuses] each stands for. Finished takes completed games too; the
+ * player's own come last, and [now] stays a choice even when its status is gone.
+ */
+private fun statusChoices(now: List<String>): List<List<String>> =
+    (StatusChoices + io.github.zahakj.tandem.data.OwnStore.data.statuses.map { listOf(it.id) }).let { if (now in it) it else it + listOf(now) }
+
 private val StatusChoices: List<List<String>> = listOf(emptyList<String>()) +
     io.github.zahakj.tandem.data.GameStatus.entries.filter { it != io.github.zahakj.tandem.data.GameStatus.Completed }.map { s ->
         if (s == io.github.zahakj.tandem.data.GameStatus.Finished) listOf(s.id, io.github.zahakj.tandem.data.GameStatus.Completed.id) else listOf(s.id)
@@ -564,5 +578,5 @@ private fun statusChoiceLabel(v: List<String>): String = when {
     v.isEmpty() -> Tx.s(R.string.grid_form_any)
     v == listOf(SmartRule.STATUS_NONE) -> Tx.s(R.string.grid_form_status_none)
     v.size > 1 -> Tx.s(R.string.grid_form_status_finished)
-    else -> io.github.zahakj.tandem.data.GameStatus.of(v[0])?.label ?: Tx.s(R.string.grid_form_any)
+    else -> io.github.zahakj.tandem.data.statusOf(v[0])?.label ?: Tx.s(R.string.screens_status_unknown)
 }

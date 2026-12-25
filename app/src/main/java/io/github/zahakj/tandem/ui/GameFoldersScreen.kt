@@ -8,7 +8,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -142,13 +141,13 @@ fun GameFoldersScreen() {
         }
     }
 
-    Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 22.dp)) {
+    Row(settingsPane) {
         val grid = rememberRouteGridState(route)
         // The heading takes the grid's first place.
         KeepInView(grid, keys.indexOf(target) + 1)
         LazyVerticalGrid(
             columns = GridCells.Adaptive(250.dp),
-            modifier = Modifier.weight(1.3f).fillMaxHeight().fadingEdges(grid),
+            modifier = Modifier.weight(SettingsGrid.List).fillMaxHeight().fadingEdges(grid),
             state = grid,
             contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = 6.dp, bottom = 40.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -194,13 +193,9 @@ fun GameFoldersScreen() {
                 }
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            Modifier.weight(0.8f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp).clip(RoundedCornerShape(24.dp))
-                .background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
-        ) {
+        SettingsPanel {
             val f = focused
-            if (f != null && f in roots) RootDetails(f, counts[f] ?: 0, internal) else FoldersHelp(roots.size, counts[romsPath] ?: 0)
+            if (f != null && f in roots) RootDetails(f, counts[f] ?: 0, internal) else FoldersHelp()
         }
     }
 
@@ -436,15 +431,15 @@ private fun RootDetails(path: String, games: Int, internal: String) {
 }
 
 @Composable
-private fun FoldersHelp(extra: Int, romsGames: Int) {
+private fun FoldersHelp() {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Pip(72.dp, mood = 1)
         Spacer(Modifier.height(12.dp))
         Text(Tx.s(R.string.library_folders_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         Text(
-            if (extra == 0) Tx.p(R.plurals.library_folders_intro_roms, romsGames) else Tx.p(R.plurals.library_folders_intro_more, extra),
-            style = MaterialTheme.typography.bodyMedium, color = Palette.Muted,
+            Tx.s(R.string.library_folders_help),
+            style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
 }

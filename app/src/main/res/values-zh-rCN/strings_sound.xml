@@ -5,41 +5,31 @@
     <string name="sound_group_theme_pack">主题包</string>
 
     <string name="sound_pack_music">主题包音乐</string>
-    <plurals name="sound_pack_music_help">
-        <item quantity="other">%1$s 自带 %2$d 首曲子。开启后，使用这个主题时会播放它们，代替下面选的音乐。</item>
-    </plurals>
     <string name="sound_pack_sounds">主题包音效</string>
-    <string name="sound_pack_sounds_help">%1$s 自带一套录制的操作音效。开启后，使用这个主题时会播放它们，代替下面选的音效包（它没有的音效仍由那个音效包提供）。</string>
-    <string name="sound_fallback">%1$s关闭上方的主题包自带音频时使用。</string>
+    <string name="sound_pack_sounds_help">使用 %1$s 的音效。</string>
+    <string name="sound_fallback">关闭主题包的声音后才能使用。</string>
 
     <string name="sound_ui">操作音效</string>
-    <string name="sound_ui_help">移动和打开时的点击声、提示音和启动音效。%1$s</string>
-    <string name="sound_ui_off_help">关闭时，Tandem 静悄悄的。</string>
-    <string name="sound_ui_custom_help">自定义：使用你已有的录制音效，来自 Cocoon 的音效包或主题包。在下方挑选。</string>
+    <string name="sound_ui_help">选择操作时播放的音效。</string>
     <string name="sound_ui_custom">自定义</string>
     <string name="sound_custom">自定义音效</string>
-    <string name="sound_custom_help">%1$s。它没有的音效由 %2$s 提供。</string>
+    <string name="sound_custom_help">选择一个录制的音效包。</string>
     <string name="sound_volume">音效音量</string>
-    <string name="sound_volume_help">操作音效相对于系统音量的大小。</string>
+    <string name="sound_volume_help">调整音效的音量。</string>
     <string name="sound_pip_voice">Pip 的声音</string>
-    <string name="sound_pip_voice_help">Pip 有话要说时，会叽叽咕咕地念叨两句。</string>
+    <string name="sound_pip_voice_help">Pip 有话要说时会轻轻哼唱。</string>
     <string name="sound_pip_hello">嗨！我是 Pip！</string>
 
     <string name="sound_music">背景音乐</string>
     <string name="sound_music_folder">我的音乐</string>
-    <string name="sound_music_help_empty">浏览时播放的音乐；游戏运行时会淡出并停止，其他应用在放音乐时也会保持安静。“我的音乐”播放 ROMs/tandem/music 里你自己的歌（MP3、OGG、Opus、FLAC、M4A、WAV）；那里现在是空的，所以播放内置原声（%1$s）。Tandem 自带的有：Plaza，马林巴与鼓刷；Lagoon，黄昏水边的卡林巴波萨；以及 Terrace，清晨轻轻的指弹吉他。</string>
-    <plurals name="sound_music_help_found">
-        <item quantity="other">浏览时播放的音乐；游戏运行时会淡出并停止，其他应用在放音乐时也会保持安静。“我的音乐”播放 ROMs/tandem/music 里你自己的歌（MP3、OGG、Opus、FLAC、M4A、WAV）；已找到 %1$d 首。Tandem 自带的有：Plaza，马林巴与鼓刷；Lagoon，黄昏水边的卡林巴波萨；以及 Terrace，清晨轻轻的指弹吉他。</item>
-    </plurals>
     <string name="sound_music_folder_empty">请先把歌曲放进 ROMs/tandem/music</string>
+    <string name="sound_music_folder_add">放进 tandem/music</string>
     <string name="sound_shuffle">随机播放我的音乐</string>
-    <string name="sound_shuffle_help">按随机顺序播放音乐文件夹里的歌。</string>
+    <string name="sound_shuffle_help">以随机顺序播放你的歌曲。</string>
     <string name="sound_music_volume">音乐音量</string>
-    <string name="sound_music_volume_help">音乐播放的音量。</string>
+    <string name="sound_music_volume_help">调整音乐的音量。</string>
     <string name="sound_next">下一首</string>
     <string name="sound_next_none">还没有播放</string>
-    <string name="sound_next_help">跳到另一首歌。%1$s。</string>
-    <string name="sound_music_off">请先开启背景音乐</string>
     <string name="sound_bottom_muted">掌机的下屏音量调到了零，Tandem 也会因此静音：请在“双屏助手”（下屏 › 音量）中调高。</string>
 
     <string name="sound_source_pack">来自主题包 %1$s</string>
@@ -69,15 +59,15 @@
     <string name="sound_pack_air">空气</string>
     <string name="sound_pack_air_blurb">轻柔的气息和纯净圆润的音色。平静而开阔。</string>
 
-    <string name="sound_mood_plaza">阳光小广场，马林巴配鼓刷</string>
-    <string name="sound_mood_lagoon">黄昏水边，卡林巴轻摇波萨</string>
-    <string name="sound_mood_terrace">晴朗早晨，轻轻的指弹吉他</string>
+    <string name="sound_mood_plaza">阳光下的马林巴</string>
+    <string name="sound_mood_lagoon">黄昏的卡林巴</string>
+    <string name="sound_mood_terrace">清晨的指弹吉他</string>
     <string name="sound_mood_passby">好消息来啦，一小段欢快的旋律</string>
     <string name="sound_game_previews">游戏试听片段</string>
-    <string name="sound_game_previews_help">在一款游戏上停一会儿，就会响起它的一小段声音。片段来自 iiDB：先在「配置来源」里填好 iiDB 密钥，打开这项，再刮削一次。</string>
+    <string name="sound_game_previews_help">选择多久后播放游戏片段。</string>
+    <string name="sound_game_previews_needs">片段来自 iiDB。请在“%1$s”中开启。</string>
     <string name="sound_game_preview_volume">试听片段音量</string>
-    <string name="sound_game_preview_volume_help">试听片段播放的音量。片段响起时，背景音乐会自动让一让。</string>
-    <string name="sound_game_preview_delay">试听延迟</string>
-    <string name="sound_game_preview_delay_help">选中一款游戏后，要停留多久才开始播放它的试听片段。</string>
-    <string name="sound_game_preview_delay_value">%1$d ms</string>
+    <string name="sound_game_preview_volume_help">调整试听片段的音量。</string>
+    <string name="sound_music_help">选择浏览时播放的音乐。</string>
+    <string name="sound_pack_songs_help">播放 %1$s 的音乐。</string>
 </resources>

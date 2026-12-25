@@ -69,4 +69,4 @@ Enquanto um app ocupa a tela superior, a inferior mostra a biblioteca do Tandem 
 
 ## Onde isso fica guardado
 
-As escolhas por app ficam em `app-prefs.json`, ao lado dos outros dados do Tandem. **Configurações › Jogo e sistema › Seus dados › Fazer backup** as salva junto de **Sistemas e emuladores**.
+As escolhas por app ficam em `app-prefs.json`, ao lado dos outros dados do Tandem. **Configurações › Tandem › Seus dados › Fazer backup** as salva junto de **Sistemas e emuladores**.

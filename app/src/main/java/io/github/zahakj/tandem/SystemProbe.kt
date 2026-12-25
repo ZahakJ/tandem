@@ -56,7 +56,8 @@ object MemoryProbe {
     fun pss(ctx: Context, pkg: String): Long? {
         if (pkg == ctx.packageName && !Shell.ready()) {
             val am = ctx.getSystemService(ActivityManager::class.java) ?: return null
-            return am.getProcessMemoryInfo(intArrayOf(Process.myPid())).firstOrNull()?.totalPss?.toLong()?.times(1024)
+            // Its answer may be null, and asking fails while Android itself is going down: then the size is left out.
+            return runCatching { am.getProcessMemoryInfo(intArrayOf(Process.myPid()))?.firstOrNull() }.getOrNull()?.totalPss?.toLong()?.times(1024)
         }
         return Shell.run("dumpsys", "meminfo", pkg)?.let(MemoryMap::parsePss)
     }

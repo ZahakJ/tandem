@@ -8,7 +8,7 @@
     <string name="system_hint_tabs">بدّل التبويب</string>
     <string name="system_start_row">الذاكرة والتخزين</string>
     <string name="system_start_sub">%1$s · %2$s</string>
-    <string name="system_search_words">memory ram storage disk space apps processes task manager cleanup delete</string>
+    <string name="system_search_words">ذاكرة رام تخزين قرص مساحة تطبيقات عمليات مدير المهام تنظيف حذف memory ram storage disk space apps processes task manager cleanup delete</string>
 
     <string name="system_mem_free_now">الذاكرة المتاحة</string>
     <string name="system_mem_of_total">من %1$s</string>

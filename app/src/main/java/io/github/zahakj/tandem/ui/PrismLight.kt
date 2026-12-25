@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -54,15 +55,16 @@ internal fun BoxScope.PrismAtmosphere(
     val live = rememberAmbient(!still && focused && Motion.style != AnimationStyle.Minimal &&
         !Nav.overlayOpen && Layers.top == null, livelyOnly = true)
     val rtl = isRtl
-    PrismGameBackdrop(entry.game, w, h, still)
+    StudioStill { PrismGameBackdrop(entry.game, w, h, still) }
 
-    Image(remember { prismSilk() }, null,
+    // The silk is part of what lies behind: it runs the whole screen's width while the lists step back.
+    StudioStill { Image(remember { prismSilk() }, null,
         Modifier.offset(y = h * 0.39f).fillMaxWidth().height(h * 0.55f).graphicsLayer {
             val phase = if (live) Ambient.pingPong(6500, lively = true) - 0.5f else 0f
             translationY = size.height * phase * 0.1f
             scaleY = 1f + phase * 0.15f
             scaleX = if (rtl) -1f else 1f
-        }, colorFilter = ColorFilter.tint(accent), contentScale = ContentScale.FillBounds)
+        }, colorFilter = ColorFilter.tint(accent), contentScale = ContentScale.FillBounds) }
     for (y in listOf(railY, selectedY)) {
         val r = h * if (y == railY) 0.16f else 0.245f
         Spacer(Modifier.offset(x = axis - r, y = y - r).size(r * 2)
@@ -211,9 +213,12 @@ private fun prismSilk(): ImageBitmap {
                 cubicTo(w * 0.34f, h * (0.05f - 0.32f * t),
                     w * 0.43f, h * (1.42f - 0.42f * t), w, h * (0.25f + 0.37f * t))
             }
-            drawPath(strand, light, 0.035f, Stroke(h * 0.065f))
-            drawPath(strand, light, if (i == 0) 0.67f else 0.24f - 0.014f * i, Stroke(1.25f))
+            drawPath(strand, Color.White, 0.035f, Stroke(h * 0.065f))
+            drawPath(strand, Color.White, if (i == 0) 0.67f else 0.24f - 0.014f * i, Stroke(1.25f))
         }
+        // The light along the silk, once over all of it. On each faint strand it had only the last few of the mask's 256
+        // levels to run through: every strand stepped at the same places, and together they showed as upright bands.
+        drawRect(light, blendMode = BlendMode.DstIn)
     }
     return mask
 }

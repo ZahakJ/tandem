@@ -24,6 +24,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
@@ -261,6 +262,19 @@ class ArtLight(private val luma: FloatArray, /** Its darker parts' colour, deepe
 
     private val shadeLuma = 0.2126f * shade.red + 0.7152f * shade.green + 0.0722f * shade.blue
 
+    /** The darkest and the brightest tenth (encoded luma) of the share [l], [t], [r], [b] of the picture. */
+    fun span(l: Float, t: Float, r: Float, b: Float): FloatArray {
+        val c0 = (l.coerceIn(0f, 1f) * COLS).toInt().coerceIn(0, COLS - 1)
+        val c1 = (kotlin.math.ceil(r.coerceIn(0f, 1f) * COLS).toInt() - 1).coerceIn(c0, COLS - 1)
+        val r0 = (t.coerceIn(0f, 1f) * ROWS).toInt().coerceIn(0, ROWS - 1)
+        val r1 = (kotlin.math.ceil(b.coerceIn(0f, 1f) * ROWS).toInt() - 1).coerceIn(r0, ROWS - 1)
+        val v = FloatArray((c1 - c0 + 1) * (r1 - r0 + 1))
+        var i = 0
+        for (y in r0..r1) for (x in c0..c1) v[i++] = luma[y * COLS + x]
+        v.sort()
+        return floatArrayOf(v[((v.size - 1) * 0.1f).toInt()], v[((v.size - 1) * 0.9f).toInt()])
+    }
+
     companion object {
         const val COLS = 32
         const val ROWS = 18
@@ -335,12 +349,12 @@ object ArtLights {
         if (data is java.io.File) data.path + "@" + Images.stampOf(data.path) else data.toString()
 
     /** [model] (a file or a Coil request) as shown cropped into a box of [aspect] at [align]. */
-    suspend fun measure(ctx: android.content.Context, model: Any, aspect: Float, align: Alignment, rtl: Boolean): ArtLight? {
+    suspend fun measure(ctx: android.content.Context, model: Any, aspect: Float, align: Alignment, rtl: Boolean, settle: Boolean = true): ArtLight? {
         if (aspect <= 0f) return null
         val data = (model as? coil.request.ImageRequest)?.data ?: model
         val key = keyOf(data) + "|" + (aspect * 50).toInt() + "|" + align + "|" + rtl
         cache.get(key)?.let { return it }
-        kotlinx.coroutines.delay(SETTLE_MS)
+        if (settle) kotlinx.coroutines.delay(SETTLE_MS)
         return kotlinx.coroutines.withContext(thread) {
             cache.get(key) ?: run {
                 val t0 = android.os.SystemClock.currentThreadTimeMillis()
@@ -365,6 +379,12 @@ object ArtLights {
 
     /** About 64 px of the picture: a file by its own downscale, anything else through Coil at that size. */
     private suspend fun small(ctx: android.content.Context, data: Any): android.graphics.Bitmap? {
+        // A video (a wallpaper): a frame of it, from the still kept for it anyway. A copy, as the caller lets it go.
+        if (data is java.io.File && data.extension.lowercase() in ThemePacks.videoExtensions) return runCatching {
+            val still = (WallpaperSurfaces.standIn?.invoke(data) ?: Stills.cached(data, true) ?: Stills.cached(data, false) ?: Stills.load(data, true))?.asAndroidBitmap() ?: return null
+            val w = 64; val h = (64f * still.height / still.width.coerceAtLeast(1)).toInt().coerceAtLeast(1)
+            android.graphics.Bitmap.createScaledBitmap(still, w, h, true).let { if (it === still) still.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else it }
+        }.getOrNull()
         if (data is java.io.File) return runCatching {
             val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
             android.graphics.BitmapFactory.decodeFile(data.path, o)
@@ -385,6 +405,9 @@ object ArtLights {
 class ArtReport internal constructor(val slot: ScreenSlot, /** A wallpaper: under any art, whichever came last. */ val floor: Boolean = false) {
     var bounds by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
     var light by androidx.compose.runtime.mutableStateOf<ArtLight?>(null)
+    /** The file it shows, and whether that has been measured (with or without a result). */
+    var path: String? = null
+    var done by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /** The backdrops on screen now, newest last. */
@@ -405,6 +428,9 @@ object ArtUnder {
         }
         return null
     }
+
+    /** The wallpaper on [slot] that shows the file at [path], measured or not yet. */
+    fun floor(slot: ScreenSlot, path: String): ArtReport? = reports.lastOrNull { it.slot == slot && it.floor && it.path == path }
 
     /** [ArtLight.need] of whatever art is under [rect] on [slot]; 0 with none. */
     fun need(slot: ScreenSlot, rect: androidx.compose.ui.geometry.Rect, lightText: Boolean): Float {
@@ -440,11 +466,18 @@ fun rememberArtReport(model: Any?, alignment: Alignment = Alignment.Center, floo
     val slot = LocalScreenSlot.current
     val rtl = isRtl
     val report = remember(slot) { ArtReport(slot, floor) }
+    report.path = (model as? java.io.File)?.path
     androidx.compose.runtime.DisposableEffect(report) { ArtUnder.add(report); onDispose { ArtUnder.remove(report) } }
     val aspect = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val a = aspect.floatValue
     androidx.compose.runtime.LaunchedEffect(model, a, alignment, rtl) {
-        if (a > 0f) report.light = runCatching { ArtLights.measure(ctx, model, a, alignment, rtl) }.getOrNull()
+        if (a <= 0f) return@LaunchedEffect
+        // A wallpaper is measured at once and counted with the pictures a fade of the whole look waits for (ArtLoads):
+        // what is read against it (the icon grid's strip) is decided before the wallpaper shows.
+        if (floor) ArtLoads.begin()
+        try { report.light = runCatching { ArtLights.measure(ctx, model, a, alignment, rtl, settle = !floor) }.getOrNull() }
+        finally { if (floor) ArtLoads.end() }
+        report.done = true
     }
     return remember(report) {
         Modifier.onGloballyPositioned { c ->
@@ -543,14 +576,18 @@ fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
     val dark = spot.lightText
     val ground = Palette.Night
     // Remembered: a recomposition around it (the Start panel opening) neither rebuilds the brush nor redraws.
-    return placed.then(remember(spot, shape, dark, ground) { Modifier.drawWithCache {
+    val step = StudioStep.of[LocalScreenSlot.current.ordinal]
+    return placed.then(remember(spot, shape, dark, ground, step) { Modifier.drawWithCache {
         val ink = (if (dark) spot.shade ?: Color.Black else ground.copy(alpha = 1f))
         val box = spot.box.value
         val rect = spot.rect.value
         val clear = ink.copy(alpha = 0f)
+        // The places are the screen's. A home drawn smaller (beside the Studio) has them that much smaller than this
+        // node's own px, so they are brought back: the scrim still starts at the screen's edges.
+        val v = step.scale().let { if (it < 0.9995f) it else 1f }
         // The words' share of this node, in its own px.
-        val l = rect.left - box.left; val t = rect.top - box.top
-        val rw = rect.width; val rh = rect.height
+        val l = (rect.left - box.left) / v; val t = (rect.top - box.top) / v
+        val rw = rect.width / v; val rh = rect.height / v
         when (shape) {
             ArtScrim.Soft -> {
                 // A rounded pane of the art's shade just past the words, its edge blurred away (an analytic round-rect
@@ -575,11 +612,11 @@ fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
             }
             else -> {
                 // From the screen's top edge (above this node) to a word-height past the words.
-                val top = -box.top
+                val top = -box.top / v
                 val end = t + rh + rh * 1.4f
                 val brush = Brush.verticalGradient(0f to ink.copy(alpha = ArtLight.COVER_MAX), ((t + rh - top) / (end - top)).coerceIn(0.05f, 0.95f) to ink.copy(alpha = 0.46f), 1f to clear, startY = top, endY = end)
-                val x0 = -box.left
-                val wide = maxOf(spot.rootWidth, size.width + box.left)
+                val x0 = -box.left / v
+                val wide = maxOf(spot.rootWidth / v, size.width + box.left / v)
                 onDrawWithContent {
                     val a = spot.need
                     if (a > 0.004f) drawRect(brush, androidx.compose.ui.geometry.Offset(x0, top), androidx.compose.ui.geometry.Size(wide, end - top), alpha = a)
@@ -630,6 +667,17 @@ fun TextStyle.artText(): TextStyle {
 /** A light theme's halo: the ground around dark words, widening with [need]. */
 fun TextStyle.halo(need: Float, maxBlurPx: Float): TextStyle =
     copy(shadow = Shadow(Palette.Night.copy(alpha = 0.9f + 0.1f * need), Offset.Zero, 10f + (maxBlurPx - 10f).coerceAtLeast(0f) * need))
+
+/**
+ * A shadow for the theme's own words over art: [artShadow]'s dark one under a dark theme's light words; under a light
+ * theme's dark words a halo of the ground instead, and none at all where the art needs no help (a dark shadow behind
+ * dark letters is only a smudge).
+ */
+fun wordShadow(need: Float, base: Shadow?, maxBlurPx: Float): Shadow? = when {
+    Themes.live.dark -> artShadow(need, base, maxBlurPx)
+    need <= 0f -> null
+    else -> Shadow(Palette.Night.copy(alpha = 0.9f + 0.1f * need), Offset.Zero, 10f + (maxBlurPx - 10f).coerceAtLeast(0f) * need)
+}
 
 /**
  * [base] (null: none) as a shadow that grows with [need] into a wide soft glow of [ink]: [base] itself at 0, so text

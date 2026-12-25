@@ -22,7 +22,7 @@ Sí. Tus juegos no tienen que estar en `ROMs`: elige cualquier carpeta, en el di
 
 ### ¿Puedo usarlo como pantalla de inicio?
 
-Sí. **Ajustes › Juego y sistema › Usar Tandem como app de inicio** le pide a Android que haga de Tandem tu app de inicio. Desde entonces, el botón <kbd>Home</kbd> te devuelve a Tandem (a la tarjeta Continuar si un juego sigue abierto), y tus apps de Android están en el cajón de apps y en el dock. Mira [Controles](controls.md#the-home-button).
+Sí. **Ajustes › Tandem › App de inicio** le pide a Android que haga de Tandem tu app de inicio. Desde entonces, el botón <kbd>Home</kbd> te devuelve a Tandem (a la tarjeta Continuar si un juego sigue abierto), y tus apps de Android están en el cajón de apps y en el dock. Mira [Controles](controls.md#the-home-button).
 
 ### ¿Puedo seguir usando ES-DE o Cocoon?
 
@@ -36,7 +36,7 @@ Sí. Tus juegos de Android instalados aparecen como su propio sistema, todas las
 
 No pierdes nada por saltártelas; todo lo de la bienvenida está en Ajustes. El camino sin cuenta son los pasos 1, 2 y 8; los demás son extras opcionales.
 
-1. **Ajustes › Biblioteca y arte › Configurar fuentes** (<kbd>Start</kbd> › **Ajustes**). La ventana **Configuración de arte y detalles** lista las fuentes en el orden en que se consultan, cada una con su estado.
+1. **Ajustes › Biblioteca y arte › Configurar fuentes** (<kbd>Start</kbd> › **Ajustes**). La ventana **Configurar fuentes** lista las fuentes en el orden en que se consultan, cada una con su estado.
 2. **LaunchBox (sin cuenta):** <kbd>A</kbd> sobre **LaunchBox**, luego **Descargar (105 MB)** y **Descargar**. Espera a que diga “LaunchBox está listo”. Esta única descarga es todo lo que necesita el camino sin cuenta; las miniaturas de libretro también están siempre listas.
 3. **SteamGridDB (opcional, clave gratis, ideal para PC y Switch):** <kbd>A</kbd> sobre **SteamGridDB**, luego **Conseguir una clave**: el navegador abre su página de API. Copia la clave, vuelve y presiona **Usar la clave copiada**.
 4. **ScreenScraper (opcional):** necesita tu propio **ID y contraseña de desarrollador** (pide acceso a la API en el foro de screenscraper.fr), que se ingresan en su tarjeta; **Tu usuario** y **Tu contraseña** son opcionales y te dan tu propia cuota diaria, más grande.
@@ -53,7 +53,7 @@ Esos servicios dan claves a una persona o a un proyecto, con condiciones que no 
 
 ### Vengo de Cocoon. ¿Pierdo mi arte?
 
-No. Tandem lee el mismo arte de `ROMs/downloaded_media`, y el primer escaneo trae lo que apuntan los gamelists de tu respaldo de Cocoon más reciente: títulos, descripciones, favoritos, tiempo de juego y arte. **Ajustes › Juego y sistema › Tus datos › Importar mi configuración de Cocoon** también trae tu cuadrícula de inicio, tus carpetas y tu tema. Mira [Importar](importing.md). Para los juegos que no tenían arte en Cocoon, LaunchBox (arriba) es lo más parecido al escrapeador sin configuración de Cocoon.
+No. Tandem lee el mismo arte de `ROMs/downloaded_media`, y el primer escaneo trae lo que apuntan los gamelists de tu respaldo de Cocoon más reciente: títulos, descripciones, favoritos, tiempo de juego y arte. **Ajustes › Tandem › Tus datos › Importar configuración de Cocoon** también trae tu cuadrícula de inicio, tus carpetas y tu tema. Mira [Importar](importing.md). Para los juegos que no tenían arte en Cocoon, LaunchBox (arriba) es lo más parecido al escrapeador sin configuración de Cocoon.
 
 ### ¿Dónde está un ajuste?
 
@@ -65,9 +65,9 @@ No. Sin él, Tandem funciona completo como frontend; los juegos empiezan de cero
 
 ### ¿Cómo actualizo Tandem, o apago los avisos de actualización?
 
-Si lo instalaste desde GitHub Releases, Tandem revisa una vez al día y te avisa cuando sale una versión nueva: un mensaje, una sola vez, y una fila **Ya salió Tandem 0.6.1** en el panel Start. Presiona <kbd>A</kbd> sobre ella y luego **Actualizar**; nada se instala antes de eso. <kbd>A</kbd> sobre **Ajustes › Juego y sistema › Actualizaciones › Actualizaciones** revisa al instante.
+Si lo instalaste desde GitHub Releases, Tandem revisa una vez al día y te avisa cuando sale una versión nueva: un mensaje, una sola vez, y una fila **Ya salió Tandem 0.6.1** en el panel Start. Presiona <kbd>A</kbd> sobre ella y luego **Actualizar**; nada se instala antes de eso. <kbd>A</kbd> sobre **Ajustes › Tandem › Actualizaciones › Actualizaciones** revisa al instante.
 
-Para quitar la revisión diaria, su mensaje y la fila del panel Start, desactiva **Ajustes › Juego y sistema › Actualizaciones › Buscar automáticamente**. Después actualiza a mano cuando quieras: <kbd>A</kbd> sobre **Actualizaciones** y luego **Actualizar**, o descarga el APK desde la [página de versiones](https://github.com/ZahakJ/tandem/releases/latest). Mira [Actualizaciones de software](getting-started.md#software-updates).
+Para quitar la revisión diaria, su mensaje y la fila del panel Start, desactiva **Ajustes › Tandem › Actualizaciones › Buscar automáticamente**. Después actualiza a mano cuando quieras: <kbd>A</kbd> sobre **Actualizaciones** y luego **Actualizar**, o descarga el APK desde la [página de versiones](https://github.com/ZahakJ/tandem/releases/latest). Mira [Actualizaciones de software](getting-started.md#software-updates).
 
 ### ¿En qué app se juega un juego de Switch?
 
@@ -97,7 +97,7 @@ Revisa esto en orden; lo primero resuelve la mayoría de los casos.
 - **¿Está la carpeta?** **Ajustes › Biblioteca y arte › Carpetas de juegos** lista todas las carpetas que lee Tandem; **Elige tu carpeta de juegos…** agrega una.
 - **Revisa el nombre de la carpeta:** tiene que nombrar el sistema, por ejemplo `n3ds`, `3DS` o `Nintendo 3DS`. Los nombres que conoce Tandem están en [Sistemas y emuladores](platforms.md#what-comes-built-in). Los archivos que juega un solo sistema (`.3ds`, `.nsp`, `.gba`…) se encuentran en cualquier carpeta, pero las imágenes de disco y los archivos comprimidos (`.iso`, `.chd`, `.zip`…) necesitan una carpeta con el nombre de su sistema.
 - **Revisa la extensión del archivo** contra la lista del sistema.
-- **¿Está oculto el juego?** Activa **Ajustes › Juego y sistema › Privacidad y ocultos › Mostrar juegos ocultos**, o busca en <kbd>Start</kbd> › **Ocultos**.
+- **¿Está oculto el juego?** Activa **Ajustes › Tandem › Privacidad y ocultos › Mostrar juegos ocultos**, o busca en <kbd>Start</kbd> › **Ocultos**.
 - **¿Los juegos están en una tarjeta SD?** Agrega la carpeta de juegos de la tarjeta en **Ajustes › Biblioteca y arte › Carpetas de juegos**. Mira [Tu propia carpeta de juegos](library.md#your-own-games-folder).
 - **¿Agregaste los archivos con Tandem abierto?** Deberían aparecer solos en unos segundos mientras Tandem está en pantalla (**Vigilar carpetas de juegos**); si no, **Ajustes › Biblioteca y arte › Volver a buscar juegos**.
 
@@ -134,7 +134,7 @@ Es lo normal sin [Shizuku](resume.md). Si ya configuraste Shizuku, mira [la solu
 
 ### Un escrapeo no trae arte
 
-- **El modo privado está activado.** Mantiene a Tandem sin conexión: Pip dice “El modo privado mantiene a Tandem sin conexión: sin escrapeo ni búsqueda de arte”. Desactívalo (**Ajustes › Juego y sistema › Privacidad y ocultos › Modo privado**, con tu PIN), escrapea y vuelve a activarlo.
+- **El modo privado está activado.** Mantiene a Tandem sin conexión: Pip dice “El modo privado mantiene a Tandem sin conexión: sin escrapeo ni búsqueda de arte”. Desactívalo (**Ajustes › Tandem › Privacidad y ocultos › Modo privado**, con tu PIN), escrapea y vuelve a activarlo.
 - **Ninguna fuente puede responder.** Una fuente sin su clave se salta, y libretro no tiene nada para juegos de Switch, Wii U o PC. Descarga el índice de LaunchBox (**Configurar fuentes › LaunchBox › Descargar**) o agrega una clave de SteamGridDB.
 - **El índice de LaunchBox no está descargado,** o lo saltaste con **Omitir LaunchBox**: el escrapeo avisa “LaunchBox necesita su base de datos”. Descárgalo y vuelve a escrapear. Un sistema que agregaste después necesita **Descargar de nuevo**.
 - **Se acabó la cuota de ScreenScraper** del día: el escrapeo lo dice y sigue con las otras fuentes.
@@ -173,6 +173,6 @@ Las sesiones de menos de diez segundos no cuentan (aunque el juego sí pasa a se
 
 ### Reportar un error
 
-Justo después de que pase el problema, elige **Ajustes › Juego y sistema › Actualizaciones › Enviar un reporte de error**. Tandem crea un zip con su versión, tu dispositivo y tu versión de Android, los ajustes que importan y su propio registro, sin claves de cuentas, contraseñas, correos ni direcciones IP, nombres de juegos, ni los nombres de tus carpetas y archivos. Se queda en el almacenamiento privado de Tandem, donde ninguna otra app puede leerlo, y no se envía nada: compártelo desde la ventana emergente.
+Justo después de que pase el problema, elige **Ajustes › Tandem › Reporte de error**. Tandem crea un zip con su versión, tu dispositivo y tu versión de Android, los ajustes que importan y su propio registro, sin claves de cuentas, contraseñas, correos ni direcciones IP, nombres de juegos, ni los nombres de tus carpetas y archivos. Se queda en el almacenamiento privado de Tandem, donde ninguna otra app puede leerlo, y no se envía nada: compártelo desde la ventana emergente.
 
 Luego abre un [reporte de error](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), adjunta el zip y di qué emulador estaba involucrado y los pasos que llevan al problema. (Con una computadora, `adb logcat -s Tandem` mientras pasa también sirve.)

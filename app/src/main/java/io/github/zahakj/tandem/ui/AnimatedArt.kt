@@ -58,6 +58,25 @@ object AnimatedArt {
         runCatching { file.inputStream().use { s -> ArtUpload.kind(head(s))?.animated == true } }.getOrDefault(false)
     }
 
+    private var tilesFor: Map<String, io.github.zahakj.tandem.data.FolderStyle>? = null
+    private var tilesAny = false
+
+    /**
+     * Whether any tile wears a picture that moves (a GIF or animated WebP uploaded as its icon): the setting for
+     * them is only offered then. Looked at once per change of the tiles' designs.
+     */
+    fun anyTile(styles: Map<String, io.github.zahakj.tandem.data.FolderStyle> = io.github.zahakj.tandem.data.IconGridStore.config.styles): Boolean {
+        if (styles !== tilesFor) {
+            tilesAny = movingIcons(styles) { isAnimated(it) }
+            tilesFor = styles
+        }
+        return tilesAny
+    }
+
+    /** The rule of [anyTile]: a design whose icon is an uploaded file that is there and that [moves]. */
+    internal fun movingIcons(styles: Map<String, io.github.zahakj.tandem.data.FolderStyle>, moves: (File) -> Boolean): Boolean =
+        styles.values.any { s -> s.icon == io.github.zahakj.tandem.data.FolderStyle.ICON_FILE && s.iconFile?.let { f -> File(f).let { it.isFile && moves(it) } } == true }
+
     private fun head(s: java.io.InputStream): ByteArray {
         val b = ByteArray(ArtUpload.HEAD)
         var n = 0

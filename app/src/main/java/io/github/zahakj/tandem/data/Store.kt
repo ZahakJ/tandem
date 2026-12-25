@@ -104,7 +104,9 @@ enum class SortOrder(@androidx.annotation.StringRes private val labelRes: Int) {
     Name(R.string.data_sort_name), Recent(R.string.data_sort_recent), MostPlayed(R.string.data_sort_most),
     Year(R.string.data_sort_year), Rating(R.string.data_sort_rating), Added(R.string.data_sort_added),
     /** By system, then by name: for lists that mix systems (collections); one system's list reads as by name. */
-    System(R.string.data_sort_system);
+    System(R.string.data_sort_system),
+    /** The player's own rating (OwnStore), the best first; [Rating] is the downloaded one. */
+    MyRating(R.string.data_sort_my_rating);
 
     val label: String get() = Tx.s(labelRes)
 }
@@ -264,6 +266,8 @@ object Store {
 
     fun updateSettings(change: (Settings) -> Settings) {
         synchronized(this) { allSettings = change(allSettings) }
+        // A draft of the look (Draft.kt) keeps it in memory until it is committed.
+        if (Draft.on) return
         val snapshot = allSettings
         writer.execute { atomicWrite(settingsFile) { json.encodeToString(snapshot) } }
     }
@@ -275,6 +279,9 @@ object Store {
     fun previewSettings(change: (Settings) -> Settings) {
         synchronized(this) { allSettings = change(allSettings) }
     }
+
+    /** Waits for every write asked for so far (tests). */
+    internal fun flush() { writer.submit {}.get() }
 
     private val metaQueued = java.util.concurrent.atomic.AtomicBoolean(false)
 

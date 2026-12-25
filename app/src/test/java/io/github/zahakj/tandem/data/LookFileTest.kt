@@ -125,6 +125,7 @@ class LookFileTest {
             "orbitContinue", "stageGroups", "stageCovers", "stageBackdrop", "gameView", "folderPopup", "fullscreenFolders", "cardShape", "shelfLook", "gridSize", "gridHeroSplit",
             "gridAcross", "gridRows", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
             "dockStyle", "dockTop", "dockAutoHide", "dockBackground", "dockCount", "dockIconShape",
+            "barHidden", "zoomHint", "cornerButtons", "gameCounts",
             "bottomMode", "heroSplit", "heroLogoScale", "heroFolderLogoScale", "heroGradient", "kenBurns", "soundPack", "soundtrack",
         )
         assertEquals(expected, fields)
@@ -173,6 +174,21 @@ class LookFileTest {
         assertFalse(LookFile.localOnly("/storage/emulated/0/ROMs/tandem/packs/neon/systems/gba/icon.png"))
         assertFalse(LookFile.allowed("tandem/art/systems/gba/wiki-photo.jpg"))
         assertFalse(LookFile.allowed("systems/gba/wiki-photo.jpg"))
+    }
+
+    /** What is hidden at the top travels; a look made before these settings, or an id Tandem doesn't know, hides nothing. */
+    @Test fun hiddenTopIconsTravel() {
+        val mine = Look(barHidden = listOf("stats", "journal"), zoomHint = false, cornerButtons = false)
+        val got = SharedLook.of(mine, Settings(), ExtrasSettings(), "theme", "theme").applyTo(Look())
+        assertEquals(mine.barHidden, got.barHidden)
+        assertFalse(got.zoomHint)
+        assertFalse(got.cornerButtons)
+        assertEquals(mine, SharedLook().applyTo(mine))
+        assertEquals("all", SharedLook.of(Look(gameCounts = "all"), Settings(), ExtrasSettings(), "theme", "theme").applyTo(Look()).gameCounts)
+        assertNull(SharedLook(gameCounts = "some").sanitized().gameCounts)
+        assertEquals(listOf("gallery"), SharedLook(barHidden = listOf("gallery", "../x", "gallery")).sanitized().barHidden)
+        val old = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }.decodeFromString(Look.serializer(), "{}")
+        assertTrue(old.barHidden.isEmpty() && old.zoomHint && old.cornerButtons && old.gameCounts == "smart")
     }
 
     @Test fun wallpaperPathsNeverTravel() {
@@ -384,6 +400,7 @@ class LookFileTest {
         assertEquals(IconStyle.entries.map { it.id }, Ids.iconStyle.toList())
         assertEquals(BackdropStyle.entries.map { it.id }, Ids.backdrop.toList())
         assertEquals(SoundPack.entries.map { it.id }, Ids.soundPack.toList())
+        assertEquals(io.github.zahakj.tandem.ui.SystemBar.ids, Ids.bar.toList())
     }
 
     companion object {

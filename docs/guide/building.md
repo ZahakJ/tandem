@@ -69,7 +69,7 @@ A release build without the Discord SDK stops and says so, unless you pass `-Pta
 Your builds are signed with your own key; official releases with the project's. Both use the same app id, so Android won't install one over the other: switching between them means uninstalling first.
 
 > [!WARNING]
-> Uninstalling deletes Tandem's data, so back up first (**Settings › Play & system › Your data › Back up**).
+> Uninstalling deletes Tandem's data, so back up first (**Settings › Tandem › Your data › Back up**).
 
 ## Installing on a device
 
@@ -85,7 +85,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -s Tandem
 ```
 
-On the device, **Settings › Play & system › Updates › Send a bug report** saves the same lines, redacted, without adb.
+On the device, **Settings › Tandem › Bug report** saves the same lines, redacted, without adb.
 
 ## Tests
 

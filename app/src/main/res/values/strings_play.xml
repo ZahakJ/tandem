@@ -16,29 +16,29 @@
     <!-- A refresh rate: "120 Hz". -->
     <string name="play_perf_hz">%1$d Hz</string>
     <!-- Leave the value as it is. Short. -->
-    <string name="play_perf_keep">Keep</string>
+    <string name="play_perf_keep">Don\'t change</string>
     <!-- Settings › Play & system › Performance & sleep. -->
     <string name="play_perf_group">Performance while playing</string>
     <string name="play_perf_profiles">Performance profiles</string>
     <string name="play_perf_ayn_only">AYN devices only</string>
-    <string name="play_perf_ayn_only_help">On an AYN handheld, Tandem can set the performance mode, fan mode and refresh rate while a game plays, per game or for all of them. This device doesn\'t have AYN\'s modes, so there is nothing to set here.</string>
+    <string name="play_perf_ayn_only_help">These settings need an AYN device.</string>
     <string name="play_perf_ayn_only_toast">This device doesn\'t have AYN\'s performance modes</string>
     <string name="play_perf_needs_shizuku">Needs Shizuku</string>
-    <string name="play_perf_needs_shizuku_help">Set the performance mode, fan mode and refresh rate while a game plays, and put them back after. Tandem changes them the way AYN\'s control centre does; Android lets only the shell write those keys, so this needs Shizuku running with Tandem allowed.</string>
+    <string name="play_perf_needs_shizuku_help">Start Shizuku to change speed, fan and refresh rate.</string>
     <string name="play_perf_needs_shizuku_toast">This needs Shizuku running, with Tandem allowed</string>
     <string name="play_perf_mode">Performance mode</string>
-    <string name="play_perf_mode_help">The AYN performance mode while a game plays: Standard, Performance or High performance. Keep leaves whatever is set. It goes back to how it was when you come back to Tandem; a game\'s own choice (Y on the game) wins over this.</string>
+    <string name="play_perf_mode_help">Choose the performance mode for games.</string>
     <string name="play_perf_fan">Fan mode</string>
-    <string name="play_perf_fan_help">The fan while a game plays: Off, Quiet, Smart or Sport. Keep leaves whatever is set, and a custom speed from AYN\'s app is always left alone.</string>
+    <string name="play_perf_fan_help">Choose how the fan runs during games.</string>
     <string name="play_perf_refresh">Refresh rate</string>
-    <string name="play_perf_refresh_help">The top screen\'s refresh rate while a game plays. 60 Hz saves battery and heat; 120 Hz is smoother for games that can run that fast. Keep leaves whatever is set.</string>
+    <string name="play_perf_refresh_help">Choose the top screen\'s refresh rate during games.</string>
     <!-- Y on a game › More…: the game's own profile. "Default" follows Settings. -->
     <string name="play_perf_default">Default</string>
     <!-- %1$s what Settings has, like "Sport" or "Keep". -->
     <string name="play_perf_default_is">Default · %1$s</string>
     <string name="play_perf_as_in_settings">As in Settings: %1$s</string>
     <string name="play_perf_keep_sub">Leaves it as it is</string>
-    <string name="play_perf_game_help">For this game only; Default follows Settings › Play &amp; system › Performance &amp; sleep.</string>
+    <string name="play_perf_game_help">For this game only; Default follows Settings › Playing › Performance &amp; sleep.</string>
     <!-- Screenshots and clips of the game on the other screen (the companion's buttons, or a button bound to them). -->
     <string name="play_shot_saved">Screenshot saved and copied: paste it anywhere</string>
     <string name="play_shot_needs_shizuku">Screenshots need Shizuku</string>
@@ -100,7 +100,7 @@
     <string name="play_close_played">%1$s · played %2$s this time</string>
     <!-- %1$s a system's short name, %2$s an app. -->
     <string name="play_close_where">%1$s · %2$s</string>
-    <string name="play_close_never_ask">I won\'t ask again. Turn it back on in Settings › Play &amp; system › Playing</string>
+    <string name="play_close_never_ask">I won\'t ask again. Turn it back on in Settings › Playing</string>
     <!-- What Pip says as the question appears. -->
     <string name="play_close_pip">Wait, a game is still running</string>
     <plurals name="play_close_more">
@@ -169,7 +169,7 @@
     <string name="play_capture_clip_line_silent">In the Gallery, without sound</string>
     <string name="play_capture_failed">Couldn\'t capture</string>
     <string name="play_capture_notice_setting">Capture notice</string>
-    <string name="play_capture_notice_setting_help">A small card on the bottom screen when a screenshot or clip is saved, with a picture of it, never over the game. Off, captures save quietly; one that fails still says why.</string>
+    <string name="play_capture_notice_setting_help">Show a card when a screenshot or clip is saved.</string>
     <string name="play_capture_clip_starting">Starting…</string>
     <string name="play_capture_clip_recording">Recording a clip</string>
     <string name="play_capture_clip_starting_line">%1$d seconds · Clip again stops it</string>

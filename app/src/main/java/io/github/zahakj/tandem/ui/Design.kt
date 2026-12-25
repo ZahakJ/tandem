@@ -97,6 +97,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.data.Store
 import kotlin.math.min
@@ -123,6 +124,11 @@ object Palette {
     val Accent get() = Themes.live.accent
     val accents get() = Themes.live.accents
 
+    /** The fill of a chip laid over artwork ([darkChip]). */
+    val Chip get() = chipFill(Themes.live)
+    /** Plain words and glyphs on a [Chip]: white on a dark theme, the theme's text on a light one. */
+    val OnChip get() = chipInk(Themes.live)
+
     /** The standard card shape for the current theme. */
     val cardShape: Shape get() = RoundedCornerShape(Themes.live.corner.dp)
 
@@ -141,6 +147,46 @@ object Palette {
 
     fun highlightFor(own: Color): Color = if (Store.settings.look.highlightColor == "accent") Accent else own
 }
+
+/**
+ * A chip over artwork in [t]: its deepest ground, see-through enough to belong to the picture. A light theme's is
+ * more solid, so its deep accents and dark words keep their contrast over dark art.
+ */
+internal fun chipFill(t: ThemeSpec): Color = t.backgroundDeep.copy(alpha = if (t.dark) 0.78f else 0.92f)
+
+/** Plain words on [chipFill]. */
+internal fun chipInk(t: ThemeSpec): Color = if (t.dark) Color.White else t.text
+
+/**
+ * Words on a tile filled with [fill], a colour mixed with the theme's ground. A dark theme keeps [light] (white, or a
+ * tint of it) wherever it stands out as a bold label (3:1), as it always drew; a light theme, whose tile is pale, takes
+ * it only at 4.5:1 and otherwise shifts it towards the theme's text until it reads as body text.
+ */
+internal fun inkOn(fill: Color, light: Color, t: ThemeSpec): Color {
+    val f = Contrast.over(fill, t.background.copy(alpha = 1f))
+    val c = light.copy(alpha = 1f)
+    if (Contrast.ratio(c, f) >= (if (t.dark) Contrast.LARGE else Contrast.BODY)) return light
+    for (i in 1..10) { val m = lerp(c, t.text.copy(alpha = 1f), i / 10f); if (Contrast.ratio(m, f) >= Contrast.BODY) return m }
+    return if (Contrast.ratio(Color.White, f) >= Contrast.ratio(Color.Black, f)) Color.White else Color.Black
+}
+
+/**
+ * The highlight ring around an item whose highlight colour is [color]. A dark theme draws it as it always did: the
+ * colour lightened towards white by [lighten]. A light theme has pale grounds a lightened ring melts into, so there
+ * the colour itself is deepened towards the theme's text until it stands out (3:1) from every surface.
+ */
+internal fun ringFor(color: Color, t: ThemeSpec, lighten: Float = 0f): Color {
+    if (t.dark) return if (lighten > 0f) lerp(color, Color.White, lighten) else color
+    val surfaces = Themes.surfaces(t)
+    fun ok(c: Color) = surfaces.all { Contrast.ratio(c, it) >= Contrast.LARGE }
+    val c = color.copy(alpha = 1f)
+    if (ok(c)) return c
+    for (i in 1..10) { val m = lerp(c, t.text.copy(alpha = 1f), i / 10f); if (ok(m)) return m }
+    return t.text
+}
+
+/** The letter on a button badge filled with [badge]: the theme's own ink on an accent where it reads, else black or white. */
+internal fun badgeInk(badge: Color, t: ThemeSpec): Color = Themes.onAccentFor(Contrast.over(badge, t.background.copy(alpha = 1f)), t)
 
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private fun nunito(weight: Int) = Font(
@@ -164,12 +210,12 @@ val Nunito = FontFamily(nunito(400), nunito(600), nunito(700), nunito(800), nuni
  * Latin game title or file name in an Arabic row would hug the left of its slot while the row runs from the right.
  * Text centred or aligned on purpose says so itself and keeps that. Left to right adds nothing.
  */
-internal fun tandemTypography(locales: androidx.compose.ui.text.intl.LocaleList, rtl: Boolean) = Typography().let { t ->
+internal fun tandemTypography(locales: androidx.compose.ui.text.intl.LocaleList, rtl: Boolean, family: FontFamily = Nunito) = Typography().let { t ->
     // Japanese breaks a line between phrases (Android 13+), not between any two characters: 「見た目と / 雰囲気」, never
     // 「見た目と雰囲 / 気」. Other languages keep Compose's own breaking.
     val ja = locales.firstOrNull()?.language == "ja"
     val phrases = androidx.compose.ui.text.style.LineBreak.Paragraph.copy(wordBreak = androidx.compose.ui.text.style.LineBreak.WordBreak.Phrase)
-    fun TextStyle.n() = copy(fontFamily = Nunito, localeList = locales)
+    fun TextStyle.n() = copy(fontFamily = family, localeList = locales)
         .let { if (ja) it.copy(lineBreak = phrases) else it }
         .let { if (rtl) it.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Right) else it }
     Typography(
@@ -218,7 +264,20 @@ fun TandemTheme(bare: Boolean = false, content: @Composable () -> Unit) {
     // Tandem's language (Tx.kt): the type's locale, and the layout direction (right to left for Arabic).
     val locale = io.github.zahakj.tandem.Lang.locale
     val direction = io.github.zahakj.tandem.Lang.layoutDirection
-    val typography = remember(locale, direction) { tandemTypography(androidx.compose.ui.text.intl.LocaleList(locale.toLanguageTag()), direction == androidx.compose.ui.unit.LayoutDirection.Rtl) }
+    // What is highlighted was put into words when it was highlighted: said again once the screens have the new language.
+    val revision = io.github.zahakj.tandem.Lang.revision.intValue
+    val spoken = remember { intArrayOf(revision) }
+    LaunchedEffect(revision) {
+        if (spoken[0] == revision) return@LaunchedEffect
+        spoken[0] = revision
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        io.github.zahakj.tandem.Selection.again()
+    }
+    // The type chosen in the Studio (Type.kt); Tandem's own unless another was picked.
+    val font = Store.settings.look.font
+    val typography = remember(locale, direction, font) {
+        tandemTypography(androidx.compose.ui.text.intl.LocaleList(locale.toLanguageTag()), direction == androidx.compose.ui.unit.LayoutDirection.Rtl, Fonts.family(font))
+    }
     CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
         MaterialTheme(colorScheme = scheme, typography = typography) {
             // On a screen stage the wallpaper (picture, video or drawn backdrop) is already behind everything, so the
@@ -412,6 +471,9 @@ val rowIconInset: Dp
 /** The room between the highlight ring's inner edge and a row's leading icon. */
 private val RowIconBreathing = 10.dp
 
+/** A [FocusCard] drawn as the highlighted one though it has no focus (and makes no sound): Settings drawn ahead (SettingsAhead.kt). */
+internal val LocalDrawnLit = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 @Composable
 fun FocusCard(
     modifier: Modifier = Modifier,
@@ -423,13 +485,17 @@ fun FocusCard(
     lifts: Boolean = true,
     /** No surface at rest: only the highlight draws one (the system bar's glyphs, SystemBar.kt). */
     bare: Boolean = false,
+    /** What it stands for is going away (a game being closed): it sinks, dims and lets go of its highlight. */
+    going: Boolean = false,
     onClick: () -> Unit,
     content: @Composable BoxScope.(focused: Boolean) -> Unit,
 ) {
     val theme = Themes.live
     val glowColor = Palette.highlightFor(glow)
     val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
+    val held by interaction.collectIsFocusedAsState()
+    val drawnLit = LocalDrawnLit.current
+    val focused = held || drawnLit
     var pressed by remember { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
     // Set in the same focus callback as onFocus, so a long press knows when the screen has seen the new highlight.
@@ -442,11 +508,15 @@ fun FocusCard(
     // Counted in FocusCards (per window) while it holds the focus, so a lost focus can be noticed and given back.
     var counted by remember { mutableStateOf(false) }
     val view = androidx.compose.ui.platform.LocalView.current
-    androidx.compose.runtime.DisposableEffect(view) { onDispose { if (counted) FocusCards.held(view.rootView, hasFocus, false) } }
+    // Its words for the details screen, asked for again when the language changes (Selection.again).
+    val onFocusNow by rememberUpdatedState(onFocus)
+    val say = remember { { onFocusNow() } }
+    androidx.compose.runtime.DisposableEffect(view) { onDispose { if (counted) FocusCards.held(view.rootView, hasFocus, false); io.github.zahakj.tandem.Selection.gone(say) } }
     // A card on the screen itself is where Down from the top bar can go back to.
     val layer = LocalLayer.current
     val topBar = LocalTopBar.current
     val onPage = !topBar && (layer == null || layer is KeptLayer)
+    val leaving = LocalScreenLeaving.current
     // A tap highlights a top-bar button on purpose (TopBarGate).
     fun tapFocus() { if (topBar) TopBarFocus.ask { requester.requestFocus() } else requester.requestFocus() }
     androidx.compose.runtime.DisposableEffect(onPage) {
@@ -461,9 +531,10 @@ fun FocusCard(
     // (wide cards grow less) and is worked out in the graphics layer from the laid-out size. (Keeping the width in
     // state made every card of a new screen compose twice: once, then again after its first measure.)
     val grow = animateFloatAsState(
-        when { pressed -> -1f; focused -> 1f; else -> 0f }, Motion.focus(), label = "card-scale",
+        when { pressed || going -> -1f; focused -> 1f; else -> 0f }, Motion.focus(), label = "card-scale",
     )
-    val lift = animateFloatAsState(if (focused) 1f else 0f, Motion.soft(), label = "card-lift")
+    val lift = animateFloatAsState(if (focused && !going) 1f else 0f, Motion.soft(), label = "card-lift")
+    val dim = animateFloatAsState(if (going) 1f else 0f, Motion.timed(280), label = "card-leaving")
     // A soft band of light sweeps across the card once each time it's highlighted.
     val shine = remember { Animatable(1f) }
     LaunchedEffect(focused) {
@@ -479,7 +550,7 @@ fun FocusCard(
     val thickness = with(density) { theme.highlightThickness.coerceAtLeast(2f).dp.toPx() }
     // A ring that can be seen on any theme: the item colour, pushed towards the text colour when it would melt into
     // the background, with a thin contrasting edge inside so it also reads over bright or busy art.
-    val ringColor = if (contrast(glowColor, theme.background) < 2.2f) lerp(glowColor, theme.text, 0.65f) else glowColor
+    val ringColor = if (!theme.dark) ringFor(glowColor, theme) else if (contrast(glowColor, theme.background) < 2.2f) lerp(glowColor, theme.text, 0.65f) else glowColor
     val edgeInk = if (ringColor.luminance() > 0.5f) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.55f)
     val hairline = with(density) { 1.dp.toPx() }
     val material = theme.material
@@ -496,7 +567,16 @@ fun FocusCard(
                 if (it.isFocused != counted) { counted = it.isFocused; FocusCards.held(view.rootView, hasFocus, it.isFocused) }
                 hasFocus[0] = it.isFocused
                 if (it.isFocused && onPage) TopBarFocus.noted(requester)
-                if (it.isFocused) { onFocus(); Sounds.move() } else pressed = false
+                if (it.isFocused) {
+                    Selection.by(say)
+                    // A card that says nothing of its own. Content that came late may hand the highlight on at once,
+                    // to the item that was asked for: that one speaks for the page.
+                    if (onPage && Selection.unsaid && !leaving() && (layer as? KeptLayer)?.dormant != true) {
+                        if (PageAlong.leaving) Selection.answered()
+                        else scope.launch { kotlinx.coroutines.delay(250); if (hasFocus[0]) Selection.answered() }
+                    }
+                    Sounds.move()
+                } else pressed = false
             }
             // Focus, keys and taps sit outside the lift and zoom below, so D-pad focus search measures where the
             // card really is: a lifted card made its neighbours look "below" it and Down jumped sideways.
@@ -538,7 +618,10 @@ fun FocusCard(
                 val l = lift.value
                 val g = grow.value
                 val w = size.width
-                val maxScale = if (w > 0f) min(focusScale, 1f + growPx / w) else 1f
+                // The room a wide card may grow into follows the zoom asked for, so each step shows on a card the room
+                // holds back: half of it below Lift (1.08), all of it there, and up to 10 dp more past it.
+                val room = growPx * ((focusScale - 1f) / 0.08f).coerceIn(0.5f, 1f) + ((focusScale - 1.08f) / 0.10f).coerceIn(0f, 1f) * 10f * this.density
+                val maxScale = if (w > 0f) min(focusScale, 1f + room / w) else 1f
                 val s = if (g >= 0f) 1f + g * (maxScale - 1f) else 1f + g * 0.05f
                 scaleX = s; scaleY = s
                 translationY = -l * liftDp * this.density
@@ -546,7 +629,7 @@ fun FocusCard(
                 clip = false
             }
             // Inside the lift, so the shadow rises and grows with the card; only outside it (issue #56).
-            .outerShadow(shape, { lift.value * shadowDp * density.density }, glowColor.copy(alpha = 0.35f), glowColor.copy(alpha = 0.9f))
+            .outerShadow(shape, { (if (lifts || bare) lift.value else if (counted || drawnLit) 1f else 0f) * shadowDp * density.density }, glowColor.copy(alpha = 0.35f), glowColor.copy(alpha = 0.9f))
             .drawWithCache {
                 // Shapes and brushes are built once per size or colour change, never per frame.
                 val edge = shape.createOutline(size, layoutDirection, this)
@@ -574,8 +657,12 @@ fun FocusCard(
                 onDrawWithContent {
                     drawOutline(edge, surface, alpha = if (bare) lift.value else 1f)
                     drawContent()
+                    // Over it, not a fade of the card: that would cut its shadow and highlight off at its edges.
+                    if (dim.value > 0f) drawOutline(edge, theme.background, alpha = 0.55f * dim.value)
                     if (rim != null) translate(hairline / 2f, hairline / 2f) { drawOutline(hair, rim, alpha = if (bare) lift.value else 1f, style = hairStroke) }
-                    val f = lift.value * (pulse?.value ?: 1f)
+                    // A row of a list (it doesn't lift) hands the ring on in the frame the highlight moves: fading, the
+                    // old row's ring rode along with the scroll before the new row's showed.
+                    val f = (if (lifts || bare) lift.value else if (counted || drawnLit) 1f else 0f) * (pulse?.value ?: 1f)
                     val sh = shine.value
                     if (sh in 0.001f..0.999f) {
                         val w = size.width; val x = -w * 0.6f + sh * w * 2.2f
@@ -672,14 +759,17 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
             DpadGlyph(horizontal = button == "◀▶", color = color)
         } else {
             val p = Prompts.of(button)
+            // The letter's ink comes from the badge it sits on, not from the accent: a badge keeps the theme's own colour
+            // when the accent is changed.
+            val badge = p.color ?: hintBadgeColor(button, color)
             // Longer labels (L1, R1) get a pill instead of a circle, so they're never squeezed.
             Box(
                 Modifier.height(20.dp).widthIn(min = 20.dp)
-                    .clip(if (p.square) RoundedCornerShape(6.dp) else RoundedCornerShape(50)).background(p.color ?: hintBadgeColor(button, color))
+                    .clip(if (p.square) RoundedCornerShape(6.dp) else RoundedCornerShape(50)).background(badge)
                     .padding(horizontal = if (p.glyph.length > 1) 5.dp else 0.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(p.glyph, color = p.onColor ?: Palette.OnAccent, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(p.glyph, color = p.onColor ?: badgeInk(badge, Themes.live), style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
         if (pictured) {
@@ -740,7 +830,7 @@ object Radius {
 @Composable
 fun HintPill(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(
-        modifier.heightIn(min = 36.dp).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
+        modifier.awayUnderKeys().heightIn(min = 36.dp).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = content,
     )
 }

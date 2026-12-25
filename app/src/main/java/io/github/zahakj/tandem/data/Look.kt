@@ -19,6 +19,8 @@ data class Look(
 
     // Overrides of the theme (null = theme decides).
     val highlight: String? = null,
+    /** The icon grid's tiles follow the highlight style too: on from the first style chosen, so a home kept from before looks as it did. */
+    val gridHighlight: Boolean = false,
     val highlightThickness: Float? = null,
     /** On the icon grid one ring travels from tile to tile on a spring instead of jumping (ui/TravelRing.kt). */
     val highlightTravel: Boolean = true,
@@ -124,6 +126,15 @@ data class Look(
     val systemBar: Boolean = true,
     /** The system bar's round buttons: "colourful" (each its own colour) or "muted" (one quiet tone). */
     val barButtons: String = "colourful",
+    /** The system bar's buttons that are put away, by built-in app id (SystemBar.ids): none, so a new one always shows. */
+    val barHidden: List<String> = emptyList(),
+    /** The icon grid's L1 and R1 around a magnifier, at the end of the strip above it. Both zoom with it hidden too. */
+    val zoomHint: Boolean = true,
+    /** The icon grid's X and Y in the corners beside the dock. Both work with them hidden too. */
+    val cornerButtons: Boolean = true,
+
+    /** Which folders on the icon grid wear their number of games: "off", "smart" (smart folders) or "all" (ui/GameCounts). */
+    val gameCounts: String = "smart",
 
     // The apps dock.
     /** "bar" (floating bar), "shelf" (a row like the others) or "minimal" (icons only). */
@@ -164,6 +175,8 @@ data class Look(
     val kenBurns: Boolean = true,
 
     val battery: Boolean = true,
+    /** How the battery shows ([BatteryShow]); null in settings from before there was a choice ([batteryShow]). */
+    val batteryStyle: String? = null,
     /** The Stats and Quick buttons in the top bar (Start and R2 already open them, so off unless asked for). */
     val topShortcuts: Boolean = false,
     /** "system", "12", "24", "off". */
@@ -220,6 +233,8 @@ data class Look(
     val packParts: Map<String, PackParts> = emptyMap(),
     /** System icon style for drawn icons ("neon", "pixel"...), or null for the theme's own. */
     val iconStyle: String? = null,
+    /** The type everything is set in: null for Tandem's own (Nunito), or one of the handheld's families (ui/Type.kt). */
+    val font: String? = null,
 ) {
     /** How a system or collection opens on the home layout in use (see [gameViews]). */
     val openView: String get() = gameViews[homeLayout] ?: defaultGameView(homeLayout)
@@ -228,6 +243,12 @@ data class Look(
     fun withView(view: String): Look = copy(gameViews = gameViews + (homeLayout to view))
 
     val soundtrackId: String get() = soundtrack?.takeIf { it in io.github.zahakj.tandem.audio.Tracks.ids } ?: io.github.zahakj.tandem.audio.Tracks.DEFAULT
+
+    /** How the battery shows. Older settings only had it on, the percentage, or off. */
+    val batteryShow: String get() = batteryStyle?.takeIf { it in BatteryShow.ids } ?: if (battery) BatteryShow.PERCENT else BatteryShow.OFF
+
+    /** With the battery shown as [how]; [battery] goes along, for an older Tandem reading these settings. */
+    fun withBattery(how: String): Look = copy(batteryStyle = how, battery = how != BatteryShow.OFF)
 }
 
 /**
@@ -258,3 +279,12 @@ data class PackParts(
     /** The pack's own UI sounds (a recorded sound pack), played while it is the theme. */
     val sounds: Boolean = true,
 )
+
+/** The ways the battery shows beside the clock (Settings › Make it yours › Battery). */
+object BatteryShow {
+    const val OFF = "off"
+    const val ICON = "icon"
+    const val PERCENT = "percent"
+    const val BOTH = "both"
+    val ids = listOf(OFF, ICON, PERCENT, BOTH)
+}

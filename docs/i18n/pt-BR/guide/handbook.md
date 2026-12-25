@@ -7,7 +7,7 @@ Este guia, dentro do Tandem: todas as páginas, lidas com o controle no portáti
 ## Como abrir
 
 - **O dock.** Um Tandem novo tem o Guia no dock: o bloco rosa com o Pip espiando por cima de um livro. No início do próprio Guia, <kbd>Y</kbd> o adiciona ao dock ou o tira.
-- **Configurações › Jogo e sistema › Atualizações › Guia.**
+- **Configurações › Tandem › Guia.**
 - **Saiba mais** em qualquer configuração: destaque uma linha nas Configurações e aperte <kbd>Y</kbd>. O Guia abre na linha daquela configuração em [Todas as configurações](settings.md), acesa por um instante; <kbd>B</kbd> leva você de volta à linha.
 - **A grade de ícones.** **Start › Novo › Adicionar ao início…** lista o Guia junto dos outros apps do Tandem.
 
@@ -33,7 +33,7 @@ A página se lê como aqui: títulos, listas, tabelas, as capturas de tela do gu
 
 O toque também funciona: toque em um link, trecho recolhido ou imagem.
 
-![Todas as configurações aberta pelo Saiba mais de Trocar A e B: a linha dela na tabela de Controles, com os botões A, B, X e Y desenhados no texto, e a parte onde você está e os botões na lateral.](../../site/assets/screenshots/guide/handbook-page.webp "Uma página: tabelas, links e botões de verdade") ![A tela inferior durante a leitura de Todas as configurações: o sumário, com Controles aceso, e os chips Sumário e Imagem no alto.](../../site/assets/screenshots/guide/handbook-bottom.webp "A tela inferior: o sumário")
+![Todas as configurações aberto em Trocar A e B: a linha na tabela de Controles, com os botões desenhados no texto.](../../site/assets/screenshots/guide/handbook-page.webp "Uma página: tabelas, links e botões de verdade") ![A tela de baixo no mesmo momento: o sumário da página, com Controles aceso.](../../site/assets/screenshots/guide/handbook-bottom.webp "A tela inferior: o sumário")
 
 A lateral da tela mostra a parte em que você está, quanto da página já passou e quanto tempo a leitura leva, além de quatro botões: escolher um link (ou o que o <kbd>A</kbd> faz com ele), virar páginas, o sumário e voltar. Os outros ficam abaixo do sumário. Enquanto você lê, o <kbd>Start</kbd> é do próprio Guia: ele abre o sumário, como abre **Ir para a página** no manual de um jogo; no início do Guia e na busca ele abre o painel do Start, como nos outros apps do Tandem. Cada página guarda o lugar: saia e volte, mesmo depois de reiniciar, e ela abre onde você parou.
 
@@ -49,7 +49,7 @@ Enquanto você lê, a tela inferior mostra o sumário da página com a parte atu
 
 Os botões, dicas e seções do Guia seguem o idioma do Tandem. Uma página traduzida para ele é lida no lugar da versão em inglês; as outras continuam em inglês. As traduções ficam em `docs/i18n/<language>/guide/`, ao lado das páginas em inglês em `docs/guide/` ([Translating](../../../TRANSLATING.md)). Uma página em árabe se lê da direita para a esquerda; uma página em inglês continua da esquerda, qualquer que seja o idioma.
 
-![Esta página em árabe: o texto e a lista lidos da direita, o painel lateral à direita, com os botões Y e B desenhados dentro das frases em árabe.](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية: uma página traduzida")
+![A página do próprio Guia em árabe: o texto é lido da direita, com botões desenhados dentro das frases.](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية: uma página traduzida")
 
 ## Como é feito
 

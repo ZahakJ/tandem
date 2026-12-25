@@ -154,7 +154,7 @@ mando al juego; <kbd>L1</kbd> / <kbd>R1</kbd>, a cada lado de las pestañas, cam
 
 ![La pestaña Compañero mientras corre Pokémon Emerald: Pip, el nombre del juego, su tiempo y Cerrar juego, la tarjeta del Monitor; en Este juego, Captura, Clip, Notas y Logros; en Apps, Todas las apps y Elegir; y brillo, volumen y Wi-Fi abajo.](../../site/assets/screenshots/guide/companion-panel-game.webp "El compañero")
 
-**Ajustes › Dos pantallas › Compañero y capturas › El botón central abre** puede hacer que caiga directo en el Monitor.
+**Ajustes › Controles › Botón central › Mostrar primero al jugar** puede hacer que caiga directo en el Monitor.
 
 Sobre Peanuts+ (plus158 en adelante), el compañero puede guardar la segunda pantalla del juego mientras una app que
 abriste está en la pantalla de abajo, y **Juego** la trae de vuelta. Una app abierta desde el compañero se muestra en
@@ -228,7 +228,7 @@ Los interruptores son los de AYN, puestos tal como los pone el panel de AYN, as�
 valores. Necesitan [Shizuku](resume.md): Android solo deja que el shell cambie los ajustes de AYN. Sin él no se pueden
 cambiar, y el monitor igual funciona.
 
-**Ajustes › Dos pantallas › Tandem Monitor › Botón central** puede devolver el botón:
+**Ajustes › Controles › Botón central › El botón central abre** puede devolver el botón:
 
 - **Panel de Tandem** (el predeterminado).
 - **Panel de AYN**: como siempre fue.
@@ -270,15 +270,15 @@ Todo lo que tiene el panel de AYN y dónde está en el de Tandem: en la página 
 El sistema de AYN avisa a su asistente de cada pulsación, haga lo que haga Tandem con el botón. Así que, de entrada, el
 panel de AYN se abre con el de Tandem y Tandem lo cierra al instante: aparece de golpe y nada de AYN se toca.
 
-Para quitar ese destello, activa **Desactivar el panel de AYN** (en Ajustes, junto a **También si Tandem no es la
-pantalla de inicio**; necesita Shizuku). Tandem desactiva entonces solo el servicio del panel del asistente, y solo
+Para quitar ese destello, activa **Ocultar panel de AYN** (en Ajustes, junto a **Fuera
+de Tandem**; necesita Shizuku). Tandem desactiva entonces solo el servicio del panel del asistente, y solo
 mientras se cumplan las tres cosas: Tandem es tu pantalla de inicio, su panel tiene el botón central y esa opción está
 activada. En cuanto falla una (eliges otra pantalla de inicio, devuelves el botón o apagas la opción), el panel de AYN
 vuelve; también vuelve si el panel de Tandem deja de responder, así el botón nunca queda muerto. Mientras está
 desactivado, el paso extra de volumen de AYN más allá del máximo y el mínimo (el nivel de su segundo altavoz) también
 descansa.
 
-Android guarda ese cambio aunque Tandem ya no esté, así que apaga **Desactivar el panel de AYN** antes de desinstalar
+Android guarda ese cambio aunque Tandem ya no esté, así que apaga **Ocultar panel de AYN** antes de desinstalar
 Tandem o borrar sus datos. Si el panel de AYN aparece desactivado cuando no debería (las versiones anteriores de Tandem lo
 desactivaban a todo el mundo, issue #73), Tandem lo reactiva solo: en el siguiente arranque, tras una actualización,
 cuando arranca Shizuku, o al momento con **Recuperar el panel de AYN**. Si quitaste Tandem primero, esto devuelve el
@@ -286,7 +286,7 @@ panel de AYN (con adb); luego reinicia el Thor: `adb shell pm default-state com.
 
 ## Abrirlo con cualquier botón
 
-**Ajustes › Dos pantallas › Tandem Monitor › Abrir el Monitor con** decide qué abre el panel sobre un juego:
+**Ajustes › Controles › Botón central › Botón del Monitor** decide qué abre el panel sobre un juego:
 
 - **Botón central** (solo en la Thor, y es su predeterminado): el botón central, como arriba.
 - **Elegir un botón…**: presiona A y luego el botón que quieras; cualquiera sirve, incluso una tecla del sistema como
@@ -299,7 +299,7 @@ panel de AYN (con adb); luego reinicia el Thor: `adb shell pm default-state com.
 
 Elegir un botón en la Thor le devuelve el botón central al panel de AYN.
 
-![Ajustes › Dos pantallas › Tandem Monitor en la Thor, con A sobre Abrir el Monitor con: tres tarjetas, Botón central (marcada), Elegir un botón… y Desactivado.](../../site/assets/screenshots/guide/monitor-open-with.webp "Abrir el Monitor con, en la Thor")
+![Ajustes › Controles › Botón central, con Botón del Monitor abierto en tarjetas: Botón central, Elegir un botón… y Desactivado.](../../site/assets/screenshots/guide/monitor-open-with.webp "Botón del Monitor, en la Thor")
 
 ![Ajustes › Dos pantallas › Tandem Monitor en una Retroid Pocket: Abrir el Monitor con en Tu botón, Botón (Select, en color durazno: falta activar el acceso) y Gesto (Pulsar, Doble pulsación, Mantener) en Doble pulsación, con la ayuda al lado.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Abrir el Monitor con, en una Retroid Pocket (una ilustración)")
 
@@ -321,8 +321,8 @@ elijas un botón; hasta entonces, el proceso del monitor no se queda en segundo 
 ## En Sistema
 
 **Sistema › Monitor** (<kbd>R1</kbd> desde Almacenamiento) muestra el mismo panel en la pantalla de arriba mientras
-Sistema está abierto, midiendo los frames del propio Tandem, con **Mostrar en la pantalla de abajo**, **Frames por
-segundo al jugar**, lo que hace el botón central y el último cierre inesperado del monitor, si alguna vez tuvo uno. La
+Sistema está abierto, midiendo los frames del propio Tandem, con **Mostrar en la pantalla de abajo**, **Frames
+por segundo**, lo que hace el botón central y el último cierre inesperado del monitor, si alguna vez tuvo uno. La
 pantalla de abajo muestra un vistazo en vivo al resto de la consola: la memoria libre, las apps que más ocupan y el
 almacenamiento libre.
 
@@ -334,17 +334,20 @@ almacenamiento libre.
 
 **Ajustes › Dos pantallas › Tandem Monitor**:
 
-- **Abrir el Monitor con** ([arriba](#opening-it-with-any-button)): el botón central, un botón que eliges con su
-  gesto, o desactivado. Con un botón elegido: **Botón** y **Gesto**.
-- **Botón central** ([arriba](#the-middle-button)), en la Thor, mientras abre el Monitor.
 - **Frames por segundo al jugar**: los fps en el compañero durante los juegos. Desactivado de forma predeterminada.
 - **Gráfico de tiempos de frame**, **Tarjeta de GPU**, **Tarjeta de CPU**, **Tarjeta de temperatura**, **Tarjeta de
   energía**, **Tarjeta de memoria**: todas activadas de forma predeterminada; apaga las que no mires.
-- **Costo del propio monitor**: una línea pequeña con lo que cuesta el propio monitor y lo último que envió el botón
+- **Uso del Monitor** (Tandem › Para curiosos): una línea pequeña con lo que cuesta el propio monitor y lo último que envió el botón
   central.
 
-**Ajustes › Dos pantallas › Compañero y capturas › El botón central abre** (**Tu botón abre** con un botón elegido):
+**Ajustes › Controles › Botón central › Mostrar primero al jugar**:
 **Compañero** (el predeterminado) o **Monitor**, en un juego.
+
+**Ajustes › Controles › Botón central**:
+
+- **Botón del Monitor** ([arriba](#opening-it-with-any-button)): el botón central, un botón que eliges con su
+  gesto, o desactivado. Con un botón elegido: **Tu botón** y **Gesto**.
+- **El botón central abre** ([arriba](#the-middle-button)), en la Thor, mientras abre el Monitor.
 
 ## Lo que cuesta
 
@@ -367,7 +370,7 @@ El monitor está hecho para que el juego no lo note:
   paran. Los números cambian una vez por segundo (cada dos segundos en la etiqueta de fps del compañero). El panel se
   corre un píxel de vez en cuando para cuidar la OLED.
 - Corre en un proceso propio: si alguna vez se cierra inesperadamente, Tandem no, y vuelve solo.
-- **Costo del propio monitor** muestra las cifras medidas, cada una como parte de un núcleo de CPU durante el último
+- **Uso del Monitor** muestra las cifras medidas, cada una como parte de un núcleo de CPU durante el último
   minuto: solo el muestreo, el proceso completo del monitor con su dibujo, y el shell. En la pestaña Monitor de Sistema
   el muestreo corre dentro de Tandem, así que la cifra del medio ahí es todo Tandem con la pantalla que dibuja (medido
   en la Thor: cerca del 23%, casi todo dibujo; el muestreo, cerca del 1%).
@@ -397,7 +400,7 @@ solo se muestran la memoria, la batería, las frecuencias y algunas temperaturas
 
 Para ver qué capa está midiendo, lee la etiqueta de registro `TandemMonitor`: `Monitor follows <package>` dice la app, y
 `Monitor times <package> on layer <name>` la capa, con las capas que descartó y por qué (sin frames, o el último hace
-mucho). Estas líneas salen una vez por cambio; con **Costo del propio monitor** activado, se registra cada revisión de
+mucho). Estas líneas salen una vez por cambio; con **Uso del Monitor** activado, se registra cada revisión de
 las capas.
 
 </details>

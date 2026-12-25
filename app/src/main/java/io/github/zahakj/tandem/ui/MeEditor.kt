@@ -551,8 +551,8 @@ private class TabSlot(shown: Boolean) {
  * no focus while dormant. A tab switch was a whole new tab (some forty choice cards) composed and measured in the
  * frame the slide starts, on every visit; now it shows a tab that is already there, and the choices that don't change
  * skip. The tabs not seen yet are made ahead, nearest first, one every few frames at a quiet moment after Me opens.
- * Same look as before: the new tab fades in over 200 ms rising from a fourteenth of its height (the spring of
- * slideInVertically), the old one fades out over 120 ms.
+ * Same look as before: the old tab is gone first, then the new one fades in rising from a fourteenth of its height
+ * (the spring of slideInVertically).
  */
 @Composable
 private fun TabStack(current: MeTab, modifier: Modifier, content: @Composable (tab: MeTab, active: Boolean) -> Unit) {
@@ -592,9 +592,9 @@ private fun TabStack(current: MeTab, modifier: Modifier, content: @Composable (t
                                 slot.slide.snapTo(1f / 14f)
                                 slot.slide.animateTo(0f, androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow, visibilityThreshold = 0.0005f))
                             }
-                            slot.alpha.animateTo(1f, Motion.fade(200))
+                            slot.alpha.animateTo(1f, Motion.timed(Motion.turnInMs, Motion.turnOutMs))
                         } else {
-                            slot.alpha.animateTo(0f, Motion.fade(120))
+                            slot.alpha.animateTo(0f, Motion.fade(Motion.turnOutMs))
                             slot.slide.snapTo(0f)
                         }
                     }
@@ -871,7 +871,7 @@ private fun MeCardTab(me: MeCard, change: (MeCard) -> Unit) {
             Tx.s(R.string.plaza_card_name), displayName(me.name).takeIf { me.name.isNotBlank() } ?: Tx.s(R.string.plaza_card_name_empty),
             "name", "$ROUTE:card", target, Palette.Peach, Glyph.Text,
         ) {
-            TextEntry.ask(Tx.s(R.string.plaza_card_name_ask), me.name) { typed -> change(me.copy(name = CardCodec.cleanName(typed))) }
+            TextEntry.ask({ Tx.s(R.string.plaza_card_name_ask) }, me.name) { typed -> change(me.copy(name = CardCodec.cleanName(typed))) }
         }
         MenuRow(Tx.s(R.string.plaza_card_greeting), Tx.s(greetingRes(me.greeting)), "greeting", "$ROUTE:card", target, Palette.Sky, Glyph.Bell) { picking = "greeting" }
         MenuRow(

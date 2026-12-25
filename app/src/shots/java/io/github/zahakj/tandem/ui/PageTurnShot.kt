@@ -1,0 +1,683 @@
+package io.github.zahakj.tandem.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import io.github.zahakj.tandem.Lang
+import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.data.Store
+import kotlinx.coroutines.launch
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import kotlin.math.abs
+
+/**
+ * Tandem itself on both screens (the bottom one beside the top one), taken through its page changes a 16 ms frame at a
+ * time. For every frame it works out how much of the page leaving and of the page coming can be seen, from the
+ * pictures: two pages at once, or neither, fails. turn/<name>.png is the strip, turn/<name>.txt the numbers.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w1580dp-h540dp-land-mdpi")
+class PageTurnShot {
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
+    private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots", "turn").apply { mkdirs() } }
+    private val wrong = ArrayList<String>()
+    private val log = StringBuilder()
+
+    private fun settle(ms: Int = 1500) {
+        Snapshot.sendApplyNotifications()
+        repeat(ms / 100) { rule.mainClock.advanceTimeBy(100); rule.waitForIdle(); Thread.sleep(8) }
+    }
+
+    private fun shot() = SettingsClarityShot.picture(rule.activity)
+
+    /** What stands out from its surroundings in [r] of [b], a quarter of the size: words and edges, not the wallpaper. */
+    private fun detail(b: Bitmap, r: Rect): FloatArray {
+        val w = r.width() / 4; val h = r.height() / 4
+        val small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        Canvas(small).drawBitmap(b, r, Rect(0, 0, w, h), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        val px = IntArray(w * h); small.getPixels(px, 0, w, 0, 0, w, h)
+        small.recycle()
+        val g = FloatArray(w * h) { val c = px[it]; ((c shr 16 and 255) + (c shr 8 and 255) + (c and 255)) / 3f }
+        val out = FloatArray(w * h)
+        for (y in 0 until h) for (x in 0 until w) {
+            var sum = 0f; var n = 0
+            for (yy in maxOf(0, y - 3)..minOf(h - 1, y + 3)) for (xx in maxOf(0, x - 3)..minOf(w - 1, x + 3)) { sum += g[yy * w + xx]; n++ }
+            out[y * w + x] = g[y * w + x] - sum / n
+        }
+        return out
+    }
+
+    private fun dot(a: FloatArray, b: FloatArray): Double { var s = 0.0; for (i in a.indices) s += a[i] * b[i]; return s }
+
+    /** How much of [a] and of [b] is in [f] (least squares), or null where the two are too alike to tell apart. */
+    private fun parts(f: FloatArray, a: FloatArray, b: FloatArray): Pair<Double, Double>? {
+        val aa = dot(a, a); val bb = dot(b, b); val ab = dot(a, b)
+        val det = aa * bb - ab * ab
+        if (det < 0.5 * aa * bb || aa < 2000 || bb < 2000) return null
+        val fa = dot(f, a); val fb = dot(f, b)
+        return (fa * bb - fb * ab) / det to (fb * aa - fa * ab) / det
+    }
+
+    private val top = Rect(0, 26, 960, 540)
+    private val bottom = Rect(960, 0, 1580, 540)
+
+    /** All that is kept of a frame: its measurements and a small picture. The whole one is let go at once. */
+    private inner class Frame(whole: Bitmap) {
+        private val up = detail(whole, top)
+        private val low = detail(whole, bottom)
+        val small: Bitmap = Bitmap.createScaledBitmap(whole, 790, 270, true)
+        init { whole.recycle() }
+        fun of(side: String) = if (side == "top") up else low
+    }
+
+    /** How much of what [f] shows is in neither [a] nor [b]; nothing for a frame with too little on it to say. */
+    private fun other(f: FloatArray, a: FloatArray, b: FloatArray): Double? {
+        val ff = dot(f, f)
+        if (ff < 4000) return null
+        val aa = dot(a, a); val bb = dot(b, b); val ab = dot(a, b)
+        val det = aa * bb - ab * ab
+        val fa = dot(f, a); val fb = dot(f, b)
+        if (det < 0.05 * aa * bb) return 1 - fa * fa / aa / ff
+        val pa = (fa * bb - fb * ab) / det; val pb = (fb * aa - fa * ab) / det
+        return 1 - (pa * fa + pb * fb) / ff
+    }
+
+    /** As on a first opening after a start: no picture read or decoded yet. */
+    private fun cold() {
+        HomeLayoutsShot().loader()
+        for (n in listOf("known", "last", "sizes")) CoverArts::class.java.getDeclaredField(n).apply { isAccessible = true }.get(CoverArts).let { (it as MutableMap<*, *>).clear() }
+        CoverArts::class.java.getDeclaredField("warmedFor").apply { isAccessible = true }.set(CoverArts, null)
+    }
+
+    /**
+     * [then]: presses during the change, by frame. The page it ends on is taken once it has settled. [only]: nothing
+     * but the page left and the page opened ever shows on that screen (a third page, one of them scrolled elsewhere).
+     * [together]: both screens change at the same time.
+     */
+    private fun change(name: String, frames: Int = 18, strict: Boolean = true, only: List<String> = emptyList(), together: Boolean = true, shared: Double = 0.35, dark: Int = 2, then: Map<Int, () -> Unit> = emptyMap(), go: () -> Unit) {
+        val a = Frame(shot())
+        go()
+        Snapshot.sendApplyNotifications()
+        val list = ArrayList<Frame>()
+        for (i in 0 until frames.coerceAtMost(24)) {
+            then[i]?.let { it(); Snapshot.sendApplyNotifications() }
+            rule.mainClock.advanceTimeByFrame()
+            list += Frame(shot())
+        }
+        settle()
+        val b = Frame(shot())
+        val spans = HashMap<String, IntRange>()
+        for (side in listOf("top", "bottom")) {
+            val seen = list.map { parts(it.of(side), a.of(side), b.of(side)) }
+            if (side in only) {
+                val rest = list.map { other(it.of(side), a.of(side), b.of(side)) }
+                log.append("$name $side else: ").append(rest.joinToString(" ") { v -> v?.let { "%.2f".format(it) } ?: "-" }).append('\n')
+                // A list's faded edge begins as the albums come: these pictures, drawn without a graphics chip, miss the
+                // list for that one frame.
+                val edges = name == "gallery-grid"
+                rest.forEachIndexed { i, v -> if (v != null && v > 0.6 && !(edges && seen[i]?.let { it.first < 0.05 && it.second in 0.05..0.6 } == true)) wrong += "$name $side frame $i: something else (%.2f)".format(v) }
+            }
+            log.append("$name $side: ").append(seen.joinToString(" ") { p -> p?.let { "%.2f/%.2f".format(it.first, it.second) } ?: "alike" }).append('\n')
+            if (!strict || then.isNotEmpty()) continue
+            // Half gone, and half there.
+            val from = seen.indexOfFirst { it != null && it.first < 0.5 }
+            val to = seen.indexOfFirst { it != null && it.second > 0.5 }
+            if (from >= 0 && to >= 0) spans[side] = from..to
+            var blank = 0
+            seen.forEachIndexed { i, p ->
+                // The bottom screen may well show the same for both.
+                if (p == null) { if (side == "top") wrong += "$name frame $i: the pages can't be told apart"; return@forEachIndexed }
+                // What both pages have in common (the wallpaper's own detail) counts for a tenth or so in each.
+                if (minOf(p.first, p.second) > shared) wrong += "$name $side frame $i: both pages (%.2f, %.2f)".format(p.first, p.second)
+                // The first two frames of a page are faint and a touch larger: too little to measure (onlyOnePage does).
+                blank = if (maxOf(p.first, p.second) < 0.05) blank + 1 else 0
+                if (blank > dark) wrong += "$name $side frame $i: neither page (%.2f, %.2f)".format(p.first, p.second)
+            }
+        }
+        val up = spans["top"]; val low = spans["bottom"]
+        if (together && up != null && low != null) {
+            log.append("$name frames: top $up, bottom $low\n")
+            // The friend on the Plaza's bottom screen sways: from one frame to the next they are not the same picture.
+            val sways = name == "page-plaza-back"
+            if (!sways && abs(up.first - low.first) > 2 || abs(up.last - low.last) > 2) wrong += "$name: top $up, bottom $low"
+        }
+        val pick = listOf(a) + list + b
+        val cols = 4; val w = 790; val h = 270
+        val sheet = Bitmap.createBitmap(cols * (w + 6), (pick.size + cols - 1) / cols * (h + 6), Bitmap.Config.ARGB_8888)
+        val c = Canvas(sheet); c.drawColor(android.graphics.Color.WHITE)
+        val p = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+        pick.forEachIndexed { i, s ->
+            val x = i % cols * (w + 6); val y = i / cols * (h + 6)
+            c.drawBitmap(s.small, x.toFloat(), y.toFloat(), p)
+            s.small.recycle()
+        }
+        File(dir, "$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        sheet.recycle()
+    }
+
+    private fun open(layout: String, tag: String = "en", more: () -> Unit = {}) {
+        SettingsClarityShot.start(ApplicationProvider.getApplicationContext())
+        HomeLayoutsShot().apply { library(); loader() }
+        Lang.choose(tag)
+        Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true, look = it.look.copy(homeLayout = layout)) }
+        more()
+        // Nothing left open by the test before.
+        StartMenu.close(); FolderPopup.close(); GameEditor.close(); SettingsSearch.close(); IconGrid.openFolder = null; TextEntry.request = null; TopBarFocus.returnTo = null
+        while (Nav.back()) Unit
+        Nav.route = Route.Home
+        // Handed out anew: what held the focus in that test is gone.
+        Nav.focusTick++
+        io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.Home
+        // The clock begins again with each test.
+        Nav::class.java.getDeclaredField("lastGo").apply { isAccessible = true }.setLong(Nav, 0L)
+        rule.mainClock.autoAdvance = false
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(369f / 320f, 1f), LocalLibraryGuest provides true) {
+                Row(Modifier.fillMaxSize().background(Color.Black)) {
+                    val d = LocalDensity.current
+                    Box(Modifier.width(with(d) { 960.toDp() }).fillMaxHeight().clipToBounds()) {
+                        Themes.Driver()
+                        SwapStage(ScreenSlot.Top) { TandemTheme { Box(Modifier.fillMaxSize()) { Main(1) } } }
+                    }
+                    Box(Modifier.width(with(d) { 620.toDp() }).fillMaxHeight().clipToBounds()) {
+                        SwapStage(ScreenSlot.Bottom) { TandemTheme { BottomContent() } }
+                    }
+                }
+            }
+        }
+        settle(6000)
+    }
+
+    private fun visit(r: Route) { Nav.goNow(r); settle(); Nav.back(); settle() }
+
+    private fun done(name: String) {
+        File(dir, "$name.txt").writeText(log.toString() + wrong.joinToString("\n", "\nWRONG\n"))
+        while (Nav.back()) Unit
+        if (Studio.open) Studio.close()
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    private fun home(layout: String, tag: String = "en", more: () -> Unit = {}) {
+        val id = "$layout-$tag"
+        open(layout, tag, more)
+        visit(Route.Settings)
+        change("$id-to-settings") { Nav.goNow(Route.Settings) }
+        change("$id-back") { Nav.back() }
+        change("$id-twice", then = mapOf(3 to { Nav.back() }, 6 to { Nav.goNow(Route.Settings) }, 12 to { Nav.back() })) { Nav.goNow(Route.Settings) }
+        done("home-$id")
+    }
+
+    @Test fun grid() = home("grid")
+    @Test fun gridArabic() = home("grid", "ar")
+    @Test fun carousel() = home("carousel")
+    @Test fun console() = home("console")
+    @Test fun prism() = home("prism")
+    @Test fun stage() = home("stage")
+    @Test fun spotlight() = home("spotlight")
+    @Test fun orbit() = home("orbit")
+    @Test fun list() = home("list")
+    @Test fun shelves() = home("shelves")
+    @Test fun consoleArabic() = home("console", "ar")
+
+    /** Every page there is, from the home or from Settings, and back. */
+    @Test fun pages() {
+        open("carousel")
+        val pages = listOf(
+            "system" to Route.System("snes"), "collection" to Route.Collection("fav"), "genres" to Route.Genres, "apps" to Route.Apps,
+            "stats" to Route.Stats, "widgets" to Route.Widgets, "gallery" to Route.Tool("gallery"), "plaza" to Route.Tool("plaza"),
+            "system-app" to Route.Tool(SystemUi.ID),
+            "handbook" to HandbookUi.route,
+        )
+        for ((n, r) in pages) { visit(r); change("page-$n") { Nav.goNow(r) }; change("page-$n-back") { Nav.back() } }
+        done("pages")
+    }
+
+    @Test fun settingsPages() {
+        open("carousel")
+        Nav.goNow(Route.Settings); settle()
+        val pages = SettingsCategories.ids.map { it to SettingsCategories.route(it) } +
+            listOf("themepacks" to Route.ThemePacks, "getlook" to Route.GetLook, "sharelook" to Route.ShareLook, "gamefolders" to Route.GameFolders, "systems" to Route.Systems, "rebind" to Route.Rebind, "scrape" to Route.Scrape)
+        for ((n, r) in pages) { visit(r); change("settings-$n") { Nav.goNow(r) }; change("settings-$n-back") { Nav.back() } }
+        // L1 and R1: from one page to the next.
+        Nav.goNow(pages[0].second); settle()
+        change("settings-r1") { Nav.replace(pages[1].second, 1) }
+        change("settings-l1") { Nav.replace(pages[0].second, -1) }
+        done("settings-pages")
+    }
+
+    /** Folders in a popup, as a page and over the whole screen; Start, search, the keyboard, a game's menu. */
+    @Test fun panels() {
+        open("grid")
+        val r = Route.System("snes")
+        // One that fills the screen changes places with it like a page; a small one opens over it.
+        fun over(name: String, strict: Boolean = true, only: List<String> = emptyList(), shut: () -> Unit, go: () -> Unit) {
+            go(); settle(); shut(); settle()
+            change(name, strict = strict, only = only, together = false, go = go); change("$name-back", strict = strict, only = only, together = false, go = shut)
+        }
+        val g = Libraries.all.orEmpty().first().games.first()
+        for (how in listOf("popup", "fullscreen")) {
+            Store.updateSettings { it.copy(look = it.look.copy(gridFolders = how)) }; settle()
+            over("folder-$how", shut = { FolderPopup.close() }) { FolderPopup.open(r) }
+            if (how == "popup") {
+                FolderPopup.open(r); settle()
+                over("edit-in-folder", only = listOf("top"), shut = { GameEditor.close() }) { GameEditor.edit(g) }
+                FolderPopup.close(); settle()
+            }
+        }
+        over("edit", only = listOf("top"), shut = { GameEditor.close() }) { GameEditor.edit(g) }
+        over("start", strict = false, shut = { StartMenu.close() }) { StartMenu.show() }
+        over("search", shut = { Nav.closeOverlays() }) { Nav.search = true }
+        over("keyboard", strict = false, shut = { TextEntry.request = null; Nav.focusTick++ }) { TextEntry.ask({ "Name" }) {} }
+        over("game", strict = false, shut = { Nav.closeMenus() }) { Nav.openMenu(g) }
+        Nav.goNow(Route.Settings); settle()
+        over("settings-search", shut = { SettingsSearch.close() }) { SettingsSearch.show() }
+        done("panels")
+    }
+
+    /** The Gallery with pictures in it and the Handbook, from the icon grid: the other screen goes from one to the other. */
+    @Test fun galleryAndHandbook() {
+        val shots = File(android.os.Environment.getExternalStorageDirectory(), "ROMs/screenshots").apply { mkdirs() }
+        open("grid") {
+            Libraries.all.orEmpty().take(3).flatMap { it.games.take(3) }.forEachIndexed { i, g ->
+                val from = File(g.meta.hero!!)
+                from.copyTo(File(shots, "${g.title}.png"), overwrite = true).setLastModified(1_760_000_000_000L - i * 86_400_000L)
+            }
+        }
+        for ((n, r) in listOf("gallery" to Route.Tool("gallery"), "handbook" to HandbookUi.route)) {
+            // The first time nothing is known: neither the pictures nor where it opens.
+            change("$n-first", strict = false) { Nav.goNow(r) }
+            assertTrue("$n: no pictures", n != "gallery" || GalleryUi.shots?.isNotEmpty() == true)
+            Nav.back(); settle()
+            change("$n-grid", only = listOf("bottom")) { Nav.goNow(r) }
+            change("$n-grid-back", only = listOf("bottom")) { Nav.back() }
+        }
+        done("gallery-handbook")
+    }
+
+    /**
+     * The other screen over a second and more of a page change: it goes from what it had to what it ends on, once. What
+     * leaves never comes back, what comes never goes, nothing else shows between them, and when both are the same it
+     * stays. [at]: what happens on the way, by frame. [by]: the frame it is done at, nearly. [moves]: how much what it shows moves by itself.
+     */
+    private fun once(name: String, frames: Int = 80, moves: Double = 0.2, at: Map<Int, () -> Unit> = emptyMap(), by: Int? = null, go: () -> Unit) {
+        val a = Frame(shot())
+        val clock = java.time.Duration.ofMillis(16)
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(1))
+        go()
+        Snapshot.sendApplyNotifications()
+        val list = ArrayList<Frame>()
+        for (i in 0 until frames) {
+            at[i]?.let { it(); Snapshot.sendApplyNotifications() }
+            rule.mainClock.advanceTimeByFrame()
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(clock)
+            list += Frame(shot())
+        }
+        settle(3000)
+        val b = Frame(shot())
+        val old = a.of("bottom"); val new = b.of("bottom")
+        val aa = dot(old, old); val bb = dot(new, new); val ab = dot(old, new)
+        val same = aa < 2000 || bb < 2000 || ab * ab > 0.9 * aa * bb
+        var least = 1.0; var most = 0.0
+        val before = wrong.size
+        list.forEachIndexed { i, f ->
+            val now = f.of("bottom")
+            if (same) {
+                val here = dot(now, old) / aa
+                log.append(" %.2f".format(here))
+                if (here < 0.8 * dot(list[0].of("bottom"), old) / aa) wrong += "$name frame $i: the same thing dims (%.2f)".format(here)
+                return@forEachIndexed
+            }
+            val det = aa * bb - ab * ab
+            val was = (dot(now, old) * bb - dot(now, new) * ab) / det
+            val comes = (dot(now, new) * aa - dot(now, old) * ab) / det
+            log.append(" %.2f/%.2f".format(was, comes))
+            if (was > least + moves) wrong += "$name frame $i: the old view comes back (%.2f after %.2f)".format(was, least)
+            // The pictures' list is missed for one frame as it comes, as in change.
+            val edges = name.endsWith("gallery") && i > 0 && i + 1 < list.size && comes < 0.2 && most in 0.2..0.7
+            if (comes < most - moves && !edges) wrong += "$name frame $i: the new view goes (%.2f after %.2f)".format(comes, most)
+            least = minOf(least, was); most = maxOf(most, comes)
+            other(now, old, new)?.let { if (!edges && it > (if (moves > 0.2 && "plaza" in name) 0.8 else 0.6) && dot(now, now) > 0.15 * minOf(aa, bb)) wrong += "$name frame $i: something else (%.2f)".format(it) }
+        }
+        if (by != null) {
+            if (same) wrong += "$name: nothing to see change"
+            else { val now = list[by].of("bottom"); val comes = (dot(now, new) * aa - dot(now, old) * ab) / (aa * bb - ab * ab); 
+                // All there: more of it than of the old one, and as it is ten frames on (the picture and the logo never stop
+                // drifting, so it is never quite as it is seconds later).
+                val on = list[by + 10].of("bottom"); val like = dot(now, on) / kotlin.math.sqrt(dot(now, now) * dot(on, on))
+                if (comes < 0.6 || like < 0.97) wrong += "$name: not there by frame $by (%.2f, %.3f)".format(comes, like) }
+        }
+        // One line for each thing gone wrong, not one for each frame of it.
+        wrong.subList(before, wrong.size).groupBy { it.substringAfter(": ").substringBefore(" (") }.values.flatMap { it.drop(1) }.let { more -> wrong.removeAll(more.toSet()) }
+        log.append("  = $name${if (same) " (the same)" else ""}\n")
+        val pick = listOf(a) + list.filterIndexed { i, _ -> i < 20 || i % 5 == 0 } + b
+        val cols = 8; val w = 310; val h = 270
+        val sheet = Bitmap.createBitmap(cols * (w + 6), (pick.size + cols - 1) / cols * (h + 6), Bitmap.Config.ARGB_8888)
+        val c = Canvas(sheet); c.drawColor(android.graphics.Color.WHITE)
+        pick.forEachIndexed { i, s ->
+            val x = i % cols * (w + 6); val y = i / cols * (h + 6)
+            c.drawBitmap(s.small, Rect(480, 0, 790, 270), Rect(x, y, x + w, y + h), null)
+        }
+        (listOf(a, b) + list).forEach { it.small.recycle() }
+        File(dir, "$name.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        sheet.recycle()
+    }
+
+    /** Sessions with a note and without, an Up next list, pictures for the Gallery: something for every page to show. */
+    private fun played() {
+        val games = Libraries.all.orEmpty().flatMap { it.games }
+        val hour = 3_600_000L
+        val now = System.currentTimeMillis()
+        io.github.zahakj.tandem.data.HomeStore.editSessions { games.take(7).mapIndexed { i, g -> io.github.zahakj.tandem.data.PlaySession(g.key, now - (7 - i) * 11 * hour, 1500L + i * 700) } }
+        val last = io.github.zahakj.tandem.data.HomeStore.sessions.last()
+        io.github.zahakj.tandem.data.ExtrasStore.updateNotes { it.copy(sessions = mapOf("${last.k}@${last.s}" to "Found the lighthouse key at last. Next time: up the stairs behind the bakery, then the bell."), games = mapOf(last.k to "Playing on the harder setting.")) }
+        io.github.zahakj.tandem.data.WidgetStore.update { it.copy(upNext = games.drop(3).take(3).map { g -> io.github.zahakj.tandem.data.UpNextEntry(g.key, added = 1) }) }
+        val shots = File(android.os.Environment.getExternalStorageDirectory(), "ROMs/screenshots").apply { mkdirs() }
+        games.take(6).forEachIndexed { i, g -> File(g.meta.hero!!).copyTo(File(shots, "${g.title}.png"), overwrite = true).setLastModified(1_760_000_000_000L - i * 86_400_000L) }
+    }
+
+    /** Pictures are read within the frame that asks for them: what is filmed is the change, not how fast this machine reads. */
+    private fun atOnce() = HomeLayoutsShot().loader(kotlinx.coroutines.Dispatchers.Unconfined)
+
+    private val bar = listOf("stats", "achievements", PlazaUi.ID, "upnext", ShopUi.ID, "gallery", HandbookUi.ID, "journal", io.github.zahakj.tandem.ThisWeek.ID)
+
+    /** Every page opened from the top bar, its button's card on the other screen, and back to it. */
+    private fun fromTheBar(layout: String) {
+        val shop = ShopShot()
+        try {
+            open(layout) { shop.connect(); played(); atOnce() }
+            for (id in bar) {
+                // The Handbook and This week have no button: opened with another's card showing.
+                val button = id.takeIf { it in SystemBar.shownIds() } ?: "stats"
+                TopBarFocus.returnTo = button; Nav.focusTick++; settle()
+                val card = io.github.zahakj.tandem.Selected.Bar(button)
+                org.junit.Assert.assertEquals(card, io.github.zahakj.tandem.Selection.current)
+                val sways = if (id == PlazaUi.ID) 0.5 else 0.2
+                once("bar-$layout-$id", moves = sways) {
+                    TopBarFocus.returnTo = button
+                    if (id == io.github.zahakj.tandem.ThisWeek.ID) Nav.go(Route.Collection(id)) else SystemBar.open(rule.activity, id)
+                }
+                assertTrue("$id did not open", Nav.route != Route.Home)
+                once("bar-$layout-$id-back", moves = 0.5) { Nav.back() }
+                org.junit.Assert.assertEquals(card, io.github.zahakj.tandem.Selection.current)
+            }
+            done("bar-$layout")
+        } finally { shop.over() }
+    }
+
+    @Test fun barPagesGrid() = fromTheBar("grid")
+    @Test fun barPagesConsole() = fromTheBar("console")
+
+    /** A page with nothing to highlight until its content comes, late; and one with nothing at all. */
+    @Test fun lateContent() {
+        val shop = ShopShot()
+        try {
+            open("grid") { shop.connect(); played(); atOnce() }
+            fun card() { TopBarFocus.returnTo = "stats"; Nav.focusTick++; settle() }
+            card()
+            // The Shop sorts its lists off the main thread: every thread there is busy until frame 45.
+            val free = java.util.concurrent.CountDownLatch(1)
+            val busy = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+            once("late", frames = 110, at = mapOf(45 to { free.countDown(); Thread.sleep(400); org.robolectric.shadows.ShadowLooper.idleMainLooper() })) {
+                repeat(256) { busy.launch { free.await() } }
+                Nav.goNow(ShopUi.route)
+            }
+            Nav.back(); card()
+            once("nothing", frames = 160) { Nav.goNow(Route.Tool("gone")) }
+            // Left before it said anything: nothing leaves, and the home's comes with it.
+            Nav.back(); card()
+            Nav.goNow(Route.Tool("gone")); repeat(40) { Snapshot.sendApplyNotifications(); rule.mainClock.advanceTimeByFrame() }
+            once("nothing-back", moves = 0.5) { Nav.back() }
+            card()
+            Nav.goNow(Route.Tool("gone")); settle(3000)
+            val now = io.github.zahakj.tandem.Selection.current
+            if (now != io.github.zahakj.tandem.Selected.Home) wrong += "nothing: still on ${now::class.simpleName}, focus in ${FocusMemory.get(Nav.route.key)}"
+            done("late")
+        } finally { shop.over() }
+    }
+
+    /** The game highlighted on the home is the one the page opens on: its details stay. */
+    @Test fun theSameGameStays() {
+        open("console") { played() }
+        val g = Libraries.byKey(io.github.zahakj.tandem.data.WidgetStore.config.upNext.first().key!!)!!
+        io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.GameItem(g); settle(3000)
+        once("same") { Nav.goNow(Route.Tool("upnext")) }
+        org.junit.Assert.assertEquals(io.github.zahakj.tandem.Selected.GameItem(g), io.github.zahakj.tandem.Selection.current)
+        done("same")
+    }
+
+    /** A folder and search closed: the other screen has the page's own again as soon as the popup has gone. */
+    @Test fun popupsClose() {
+        open("grid")
+        // Another game than the folder's first: a highlight of the page's own, as its focused tile leaves it.
+        val under = io.github.zahakj.tandem.Selection.current
+        val first = Libraries.all.orEmpty().first { it.platform.id == "snes" }.games
+        FolderPopup.open(Route.System("snes")); settle(3000)
+        assertTrue("the folder highlights nothing", io.github.zahakj.tandem.Selection.current is io.github.zahakj.tandem.Selected.GameItem)
+        first.firstOrNull { io.github.zahakj.tandem.Selected.GameItem(it) != under }?.let { io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.GameItem(it) }
+        settle(3000)
+        once("folder-close", moves = 0.5, by = 14) { FolderPopup.back() }
+        val home = io.github.zahakj.tandem.Selection.current
+        Nav.search = true; settle(); SearchState.query = "ma"; settle(3000)
+        assertTrue("search highlights nothing", io.github.zahakj.tandem.Selection.current is io.github.zahakj.tandem.Selected.GameItem)
+        once("search-close", moves = 0.5, by = 14) { Nav.closeOverlays() }
+        org.junit.Assert.assertEquals(home, io.github.zahakj.tandem.Selection.current)
+        SearchState.query = ""
+        done("popups")
+    }
+
+    /** One list in Start gives way to another, and to search: never two to read at once. */
+    @Test fun startLists() {
+        open("grid")
+        StartMenu.show(); settle(3000)
+        // The panel both lists lie on counts for some more in each.
+        change("start-tools", together = false, shared = 0.4) { StartMenu.page = "tools" }
+        change("start-tools-back", together = false, shared = 0.4) { StartMenu.page = null }
+        // Search brings its own panel before its words: that is what shows for a frame longer.
+        change("start-search", together = false, dark = 4) { StartMenu.go { Nav.search = true } }
+        Nav.closeOverlays()
+        done("start")
+    }
+
+    /** B from a tool opened in Start › Tools: what stands beside the panel waits until the tool has gone. */
+    @Test fun toolBackToStart() {
+        open("grid")
+        fun tool() { StartMenu.show(); StartMenu.page = "tools"; settle(); StartMenu.goTool("shop") { Nav.goNow(ShopUi.route) }; settle() }
+        tool(); Nav.back(); settle()
+        assertTrue(StartMenu.open)
+        StartMenu.close(); settle(); tool()
+        change("tool-back") { Nav.back() }
+        assertTrue(StartMenu.open)
+        done("tool-back")
+    }
+
+    /** The keyboard names what it searches in the language picked. */
+    @Test fun searchTitleIsTranslated() {
+        val titles = LinkedHashMap<String, String?>()
+        open("grid")
+        Nav.goNow(Route.Systems); settle()
+        for (tag in listOf("en", "ar", "es", "fr", "ja", "pt-BR", "zh-CN")) {
+            Lang.choose(tag); settle()
+            io.github.zahakj.tandem.Buttons.press(io.github.zahakj.tandem.Button.X); settle()
+            titles[tag] = TextEntry.request?.title?.invoke()
+            TextEntry.request = null; Nav.focusTick++; settle()
+        }
+        Lang.choose("en")
+        assertTrue("$titles", titles.values.none { it == null } && titles.values.toSet().size == titles.size)
+    }
+
+    /** A folder of the icon grid, first opened: a cover that is there stays there. And Read more works in it. */
+    @Test fun coversStay() {
+        open("grid")
+        val games = Libraries.all.orEmpty().first { it.platform.id == "snes" }.games
+        val id = io.github.zahakj.tandem.data.IconGridStore.createFolder("Games", games.map { "game:${it.key}" }, null, io.github.zahakj.tandem.data.GridShown(emptyList(), emptySet(), 4), 0)
+        settle()
+        IconGrid.openFolder = id; settle()
+        val whole = Frame(shot()).of("top")
+        IconGrid.openFolder = null; settle()
+        val empty = Frame(shot()).of("top")
+        for (round in 1..3) {
+            cold()
+            IconGrid.openFolder = id
+            Snapshot.sendApplyNotifications()
+            var best = 0.0
+            val seen = ArrayList<Double>()
+            repeat(60) { i ->
+                rule.mainClock.advanceTimeByFrame(); Thread.sleep(6)
+                val now = parts(Frame(shot()).of("top"), empty, whole)?.second ?: return@repeat
+                seen += now
+                if (now < best - 0.12) wrong += "covers $round frame $i: from %.2f to %.2f".format(best, now)
+                best = maxOf(best, now)
+            }
+            log.append("covers $round: ").append(seen.joinToString(" ") { "%.2f".format(it) }).append('\n')
+            if (best < 0.8) wrong += "covers $round: never whole (%.2f)".format(best)
+            settle(); IconGrid.openFolder = null; settle()
+        }
+        IconGrid.openFolder = id; settle()
+        io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.GameItem(games.first { !it.meta.description.isNullOrBlank() })
+        io.github.zahakj.tandem.Buttons.press(io.github.zahakj.tandem.Button.Story); settle()
+        if (StoryReader.game == null) wrong += "Read more did nothing in a folder"
+        StoryReader.close(); IconGrid.openFolder = null; settle()
+        done("covers")
+    }
+
+    /** Make it yours, from Settings and back to it, and from the home. */
+    @Test fun studio() {
+        open("grid")
+        Nav.goNow(Route.Settings); settle()
+        Studio.show(); settle(); Studio.close(); settle()
+        Nav.goNow(Route.Settings); settle()
+        change("studio-from-settings", strict = false) { Studio.show() }
+        change("studio-close", strict = false) { Studio.close() }
+        // The same with a part being picked, where the home also steps back.
+        Nav.goNow(Route.Settings); settle()
+        change("studio-picking-from-settings", strict = false) { Studio.show(spot = "dock") }
+        change("studio-picking-close", strict = false) { Studio.close() }
+        // Left without saving a change: from the question straight to the home, on both screens.
+        Studio.show(); settle()
+        Store.updateSettings { it.copy(look = it.look.copy(gridScroll = if (it.look.gridScroll == "vertical") "paged" else "vertical")) }
+        settle(600)
+        Studio.close(); settle()
+        change("studio-dont-save", frames = 24, strict = false) { Studio.leaveWith(1) }
+        done("studio")
+    }
+
+    /** The Shop, with a PC's games in it: opened and left from the home and from Settings, and its downloads. */
+    @Test fun shop() {
+        val shop = ShopShot()
+        try {
+            open("grid") { shop.connect() }
+            for ((n, r) in listOf("shop" to ShopUi.route, "shop-settings" to Route.SettingsPage(ShopUi.SETTINGS))) {
+                visit(r); change(n) { Nav.goNow(r) }; change("$n-back") { Nav.back() }
+            }
+            Nav.goNow(ShopUi.route); settle()
+            val downloads = Route.Tool(ShopUi.DOWNLOADS)
+            visit(downloads); change("shop-downloads") { Nav.goNow(downloads) }; change("shop-downloads-back") { Nav.back() }
+            done("shop")
+        } finally { shop.over() }
+    }
+
+    /** The other screen: from one highlighted thing to the next. */
+    @Test fun details() {
+        open("console")
+        val games = Libraries.all.orEmpty().first().games
+        fun on(s: io.github.zahakj.tandem.Selected) { io.github.zahakj.tandem.Selection.current = s }
+        on(io.github.zahakj.tandem.Selected.GameItem(games[0])); settle(2500)
+        on(io.github.zahakj.tandem.Selected.GameItem(games[1])); settle(2500)
+        change("details-game", strict = false) { on(io.github.zahakj.tandem.Selected.GameItem(games[0])) }
+        change("details-system", strict = false) { on(io.github.zahakj.tandem.Selected.System(Libraries.all.orEmpty()[1])) }
+        done("details")
+    }
+
+    /**
+     * The change by itself, with a red page and a blue one that fill the screen on black: in every frame the whole
+     * screen is one colour (an edge of a page inside it would show black), only one page shows, and one always does.
+     */
+    @Config(sdk = [34], qualifiers = "w160dp-h90dp-land-mdpi")
+    @Test fun onlyOnePageAndNoEdge() {
+        SettingsClarityShot.start(ApplicationProvider.getApplicationContext())
+        rule.mainClock.autoAdvance = false
+        lateinit var turn: PageTurn
+        var on by androidx.compose.runtime.mutableStateOf<Route>(Route.Home)
+        var side = 1f
+        rule.setContent {
+            turn = androidx.compose.runtime.remember { PageTurn(Route.Home) }
+            androidx.compose.runtime.LaunchedEffect(on) { turn.turn(on, side) }
+            Box(Modifier.fillMaxSize().background(Color.Black)) {
+                for ((r, c) in listOf(Route.Home to Color.Red, Route.Settings to Color.Blue, Route.Stats to Color.Green)) Box(Modifier.fillMaxSize().then(turn.layer(r)).background(c))
+            }
+        }
+        fun check(what: String) {
+            val b = shot()
+            val px = intArrayOf(b.getPixel(0, 0), b.getPixel(b.width - 1, 0), b.getPixel(0, b.height - 1), b.getPixel(b.width - 1, b.height - 1), b.getPixel(b.width / 2, b.height / 2))
+            b.recycle()
+            if (px.toSet().size > 1) wrong += "$what: an edge shows (${px.joinToString { Integer.toHexString(it) }})"
+            val shown = listOf(px[0] shr 16 and 255, px[0] shr 8 and 255, px[0] and 255)
+            if (shown.count { it > 0 } > 1) wrong += "$what: two pages $shown"
+            if (shown.max() < 25) wrong += "$what: nothing shows $shown"
+        }
+        val live = Themes::class.java.declaredFields.first { it.name == "live\$delegate" }.apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        val theme = live.get(Themes) as androidx.compose.runtime.MutableState<ThemeSpec>
+        settle(600)
+        for (style in AnimationStyle.entries) for ((intensity, reduce, from) in listOf(Triple(0, false, 1f), Triple(1, true, -1f), Triple(2, false, -1f))) {
+            theme.value = theme.value.copy(animation = style)
+            io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(intensity = intensity) }
+            Store.updateSettings { it.copy(reduceMotion = reduce) }
+            side = from
+            val name = "$style $intensity ${if (reduce) "reduced" else ""} $from"
+            // There, and back; then there with B after 2 to 7 frames, and a third page before that has come back.
+            for (stop in listOf(0, 2, 5, 7)) {
+                on = Route.Settings; Snapshot.sendApplyNotifications()
+                repeat(if (stop == 0) 16 else stop) { rule.mainClock.advanceTimeByFrame(); check("$name there $stop/$it") }
+                if (stop == 0 && turn.fade < 1f) wrong += "$name: not done after 16 frames"
+                on = if (stop % 2 == 1) Route.Stats else Route.Home; Snapshot.sendApplyNotifications()
+                repeat(4) { rule.mainClock.advanceTimeByFrame(); check("$name on $stop/$it") }
+                on = Route.Home; Snapshot.sendApplyNotifications()
+                repeat(16) { rule.mainClock.advanceTimeByFrame(); check("$name back $stop/$it") }
+                if (turn.front != Route.Home || turn.fade < 1f) wrong += "$name: not back"
+            }
+        }
+        done("alone")
+    }
+
+    /** A page is built once: the one coming is the same one when it is in front, from a kept page or from another. */
+    @Test fun aPageIsBuiltOnce() {
+        rule.mainClock.autoAdvance = false
+        val turn = PageTurn(Route.Home)
+        var on by androidx.compose.runtime.mutableStateOf<Route>(Route.Home)
+        val built = ArrayList<Route>()
+        rule.setContent {
+            androidx.compose.runtime.LaunchedEffect(on) { turn.turn(on, 1f) }
+            TurningPages(turn, on, setOf(Route.Home)) { r -> androidx.compose.runtime.remember { built += r } }
+        }
+        for (r in listOf(Route.Stats, Route.Genres, Route.Home)) { on = r; settle(600) }
+        org.junit.Assert.assertEquals(listOf<Route>(Route.Stats, Route.Genres), built)
+    }
+}

@@ -32,18 +32,18 @@
     <plurals name="library_settings_systems_value">
         <item quantity="other">%1$d機種</item>
     </plurals>
-    <string name="library_settings_systems_help">機種のオン・オフ、機種ごとのエミュレーターとゲームを起動する画面を選び、フォルダを追加します。</string>
+    <string name="library_settings_systems_help">機種のオン・オフとエミュレーターを設定します。</string>
     <string name="library_settings_apps">Androidアプリ</string>
     <string name="library_settings_apps_value">ゲームとアプリ</string>
-    <string name="library_settings_apps_help">この端末のすべてのアプリ。ゲームのアプリに印をつけると、「Androidゲーム」に並びます。</string>
+    <string name="library_settings_apps_help">ゲームとして扱うアプリを選びます。</string>
     <string name="library_settings_single">1画面モード</string>
     <string name="library_settings_single_one">オン · 1画面</string>
-    <string name="library_settings_single_help">2つ目の画面にはさわらず（オフのままでも）、上画面だけを使います。ゲームもいつも上画面で始まります。</string>
+    <string name="library_settings_single_help">上画面だけを使います。</string>
     <string name="library_settings_single_only_one">画面が1つしか見つからないので、ゲームはいつもその画面で始まります</string>
     <string name="library_settings_single_off">両方の画面を使っています</string>
     <string name="library_settings_single_on">今は上画面だけです。ゲームも上画面で始まります</string>
     <string name="library_settings_apps_open">アプリを開く画面</string>
-    <string name="library_settings_apps_open_help">専用の画面（Y › いつも開く画面）が決まっていないアプリを開く場所。「自動」は起動した画面で開きます。下画面をタッチすれば下画面で、コントローラーならライブラリのある画面で開きます。ゲームは自分の画面設定のままです。</string>
+    <string name="library_settings_apps_open_help">アプリを開く画面を選びます。</string>
     <string name="library_settings_apps_open_one">上画面 · 1画面</string>
     <string name="library_settings_apps_open_only_one">画面が1つしか見つからないので、アプリはその画面で開きます</string>
     <string name="library_settings_move">「戻る」長押しで移動</string>
@@ -54,11 +54,11 @@
     <string name="library_settings_move_off">オフ</string>
     <string name="library_settings_move_apps">アプリ</string>
     <string name="library_settings_move_games">アプリ＋ゲーム</string>
-    <string name="library_settings_move_help">アプリを開いているときに「戻る」を少し長押しすると、もう一方の画面へ移り、次からはそちらで開きます。すぐにもう一度長押しすると元に戻ります。「アプリ＋ゲーム」なら前面のゲームも移動し、「アプリ」ならゲームはいつもその場に残ります。ShizukuとコントローラーのHOMEボタンのサービス（操作）が必要です。</string>
+    <string name="library_settings_move_help">「戻る」長押しで、アプリをもう一方の画面に移します。</string>
     <string name="library_settings_voice">クリップに声を入れる</string>
-    <string name="library_settings_voice_help">おとも画面の「クリップ」（下画面）で録画するとき、ゲームの音といっしょにマイクの声も録音します。オフならゲームの音だけ。クリップ以外では何も聞いていません。</string>
+    <string name="library_settings_voice_help">ゲームのクリップに声を録音します。それ以外では録音しません。</string>
     <string name="library_settings_launch">起動アニメーション</string>
-    <string name="library_settings_launch_help">エミュレーターが起動する間、ゲームのアートがちょっと華やかにズームアップします。オフにするとすぐに起動します。</string>
+    <string name="library_settings_launch_help">ゲームの起動時に短いアニメーションを流します。</string>
     <string name="library_start_on">起動する画面</string>
     <string name="library_bottom_screen">下画面</string>
     <string name="library_top_screen">上画面</string>
@@ -112,22 +112,22 @@
     <string name="library_folders_took_out">%1$sを外しました。ゲームは見えなくなりますが、情報は残っています</string>
     <string name="library_folders_where">ゲームの置き場所</string>
     <string name="library_folders_roms_detail">Tandem専用のフォルダ · いつも含まれます</string>
-    <string name="library_folders_roms_help">内部ストレージにあるTandem専用のフォルダで、Tandemのデータもここに置かれます。ゲームも必ず読みこみますが、ゲームを入れておく必要はありません。</string>
+    <string name="library_folders_roms_help">Tandem専用のフォルダです。いつも入っています。</string>
     <string name="library_folders_options">オプション</string>
     <string name="library_folders_roms_always">ROMsフォルダはいつも含まれます。その横にゲームのフォルダを追加してください</string>
     <string name="library_folders_not_there">今は見つかりません</string>
     <string name="library_folders_copies_only">コピーのみ</string>
-    <string name="library_folders_help_there">ゲームは機種のフォルダ名（3DS、gba、PlayStation 2…）か、ファイルの種類から見つけます。Yでまた外せます。</string>
-    <string name="library_folders_help_gone">カードかフォルダがマウントされていません。マウントされれば、ゲームは自動で戻ってきます。</string>
+    <string name="library_folders_help_there">Yでこのフォルダを外します。ゲームの情報は残ります。</string>
+    <string name="library_folders_help_gone">フォルダが見つかりません。戻ればゲームも戻ります。</string>
     <string name="library_folders_no_games">まだゲームが見つかっていません</string>
     <string name="library_folders_pick">ゲームのフォルダを選ぶ</string>
     <string name="library_folders_pick_value">SDカードか本体</string>
-    <string name="library_folders_pick_help">ゲームが入っているフォルダを選んでください：機種ごとのフォルダでも、1機種だけのフォルダでも、全部まとめてでも。</string>
+    <string name="library_folders_pick_help">ゲームが入っているフォルダを選びます。</string>
     <string name="library_folders_pick_action">選ぶ</string>
     <string name="library_folders_rescan">ゲームをもう一度探す</string>
     <string name="library_folders_looking">ゲームを探しています…</string>
     <string name="library_folders_take_out">外す</string>
-    <string name="library_folders_take_out_note">外すとゲームが見えなくなります。情報は残り、数秒間は「元に戻す」で戻せます。</string>
+    <string name="library_folders_take_out_note">ゲームは見えなくなりますが、情報は残ります。</string>
     <string name="library_folders_roms_tree_internal">エミュレーターが内部ストレージのどこにあるゲームでも開けるようになりました。ゲームのフォルダがROMsでなければ、それも選んでください</string>
     <string name="library_folders_roms_tree">ROMsはいつも含まれます。エミュレーターがそのゲームを開けるようになりました</string>
     <string name="library_folders_is_roms">それはROMsフォルダで、もともと含まれています</string>
@@ -140,30 +140,24 @@
     </plurals>
     <string name="library_folders_other">ほかのフォルダ</string>
     <string name="library_folders_pick_card">ゲームのフォルダを選ぶ…</string>
-    <string name="library_folders_pick_card_detail">本体でもSDカードでも、並び方は自由</string>
+    <string name="library_folders_pick_card_detail">本体またはSDカード</string>
     <string name="library_folders_sd_out">SDカードが抜かれています。カードを戻すまでゲームは隠れますが、戻せば自動で出てきます。</string>
     <string name="library_folders_gone">今はフォルダが見つかりません。戻るまでゲームは隠れています。</string>
-    <string name="library_folders_copy_one">ここのゲームは%1$sにもある同じファイルなので、そちらから1回だけ表示しています。何も失われていません。気になるなら、どちらかのフォルダからコピーを消してください。</string>
+    <string name="library_folders_copy_one">このゲームは%1$sにもあるので、1回だけ表示します。</string>
     <plurals name="library_folders_copy_many">
-        <item quantity="other">ここの%1$d本のゲームは%2$sにもある同じファイルなので、それぞれそちらから1回だけ表示しています。何も失われていません。気になるなら、どちらかのフォルダからコピーを消してください。</item>
+        <item quantity="other">この%1$d本のゲームは%2$sにもあるので、1回だけ表示します。</item>
     </plurals>
-    <string name="library_folders_none_here">ここではまだゲームが見つかりません。ゲームは機種名のフォルダ（3DS、GBA、PS2…）から見つけます。1つの機種でしか遊べないファイル（.3ds、.nsp、.gba…）はどこにあっても見つかります。</string>
+    <string name="library_folders_none_here">まだゲームがありません。フォルダに3DSやPS2などの機種名を付けてください。</string>
     <string name="library_folders_plus_copies">ほかに%1$s。そちらから表示しています。</string>
-    <string name="library_folders_art_note">アートワークはまずこのフォルダのdownloaded_mediaから、次にROMs/downloaded_mediaから読みこみます。Yでフォルダを外せます。ゲームの情報は残ります。</string>
+    <string name="library_folders_art_note">このフォルダのdownloaded_mediaにあるアートワークを先に使います。</string>
     <string name="library_folders_title">ゲームフォルダ</string>
-    <plurals name="library_folders_intro_roms">
-        <item quantity="other">ゲームが入っているフォルダをTandemに教えてください。本体でもSDカードでも、並び方は自由です：機種ごとのフォルダでも、1機種だけのフォルダでも、全部まとめてでも。どのフォルダのゲームも同じ機種にまとまります。今はROMsだけで、ゲームは%1$d本です。</item>
-    </plurals>
-    <plurals name="library_folders_intro_more">
-        <item quantity="other">ゲームが入っているフォルダをTandemに教えてください。本体でもSDカードでも、並び方は自由です：機種ごとのフォルダでも、1機種だけのフォルダでも、全部まとめてでも。どのフォルダのゲームも同じ機種にまとまります。今はROMsとほか%1$d個のフォルダが入っています。</item>
-    </plurals>
     <string name="library_folders_roms_only">ROMsのみ</string>
     <plurals name="library_folders_roms_plus">
         <item quantity="other">ROMs＋%1$dフォルダ</item>
     </plurals>
-    <string name="library_folders_help">ゲームが入っているフォルダ。本体でもSDカードでも、並び方は自由です。Tandem専用のROMsフォルダはいつも含まれます。どのフォルダのゲームも同じ機種にまとまり、見つからないフォルダ（カードが抜かれているなど）は戻るまで飛ばします。</string>
+    <string name="library_folders_help">ゲームが入っているフォルダを選びます。</string>
     <string name="library_folders_watch">ゲームフォルダを見張る</string>
-    <string name="library_folders_watch_help">USBやMTPでコピーしたゲームや、差し直したSDカードに気づいて、再スキャンなしで数秒後に表示します。Tandemが画面に出ているときだけで、バックグラウンドでは何も動きません。</string>
+    <string name="library_folders_watch_help">コピーした新しいゲームをすぐに追加します。</string>
 
     <string name="library_edit_title_field">タイトル</string>
     <string name="library_edit_year">発売年</string>
@@ -206,8 +200,9 @@
     <string name="library_art_updated">%1$sを更新しました ✨</string>
     <string name="library_art_download_failed">それはダウンロードできませんでした。ほかのものを試してください</string>
     <string name="library_art_looking">すべての取得元を探しています…</string>
-    <string name="library_art_nothing">このゲームのものはオンラインで見つかりませんでした。設定でScreenScraperかSteamGridDBのアカウントを追加すると、もっと見つかります。</string>
-    <string name="library_art_nothing_note">%1$s。このゲームのものはオンラインで見つかりませんでした。設定でScreenScraperかSteamGridDBのアカウントを追加すると、もっと見つかります。</string>
+    <string name="library_art_nothing">このゲームのものはオンラインで見つかりませんでした。</string>
+    <string name="library_art_nothing_note">%1$s。このゲームのものはオンラインで見つかりませんでした。</string>
+    <string name="library_art_nothing_tip">SteamGridDBなら、無料のキーでもっと見つかります。</string>
     <plurals name="library_art_found">
         <item quantity="other">%1$d件見つかりました</item>
     </plurals>
@@ -337,7 +332,8 @@
     <string name="library_delete_no_art">ダウンロードしたアートはありません。</string>
     <string name="library_delete_saves">セーブはエミュレーターに残ります。どこに保存されているか、Tandemにはわからないためです。</string>
     <string name="library_delete_forgets">Tandemはこのゲームを忘れます：お気に入り、次に遊ぶ、ホームのグリッド、コレクション、非表示のリスト。</string>
-    <string name="library_delete_keep_stats">プレイ記録は残す</string>
+    <string name="library_delete_keep_stats">記録・ステータス・評価は残す</string>
+    <string name="library_delete_keep_stats_off">オフにすると、プレイ時間、日記のひとこと、ステータス、評価は消えます。</string>
     <string name="library_delete_android_asks">アンインストールの前にAndroidが確認します。</string>
     <string name="library_delete_cant_undo">元に戻せません。</string>
     <string name="library_delete_cancel">キャンセル</string>
@@ -393,7 +389,7 @@
     <string name="library_cocoon_folder">フォルダ</string>
     <string name="library_cocoon_no_backup">ROMs/backupsにCocoonのバックアップが見つかりませんでした。先にCocoonの設定でバックアップを作ってください</string>
     <string name="library_cocoon_backup_reason">Cocoonの取り込み</string>
-    <string name="library_cocoon_here">Cocoonの設定がやってきました ✨ 設定 › プレイとシステム › データ管理 › Cocoonの取り込みを元に戻す で戻せます</string>
+    <string name="library_cocoon_here">Cocoonの設定がやってきました ✨ 設定 › Tandem › データ管理 › Cocoonの取り込みを元に戻す で戻せます</string>
     <string name="library_cocoon_in">Cocoonのホームとテーマを取り込みました ✨</string>
     <string name="library_cocoon_in_skipped">Cocoonのホームとテーマを取り込みました ✨（%1$sは対応するものがありませんでした）</string>
     <string name="library_cocoon_undo">元に戻す</string>
@@ -404,10 +400,10 @@
     <string name="library_cocoon_reading">読みこみ中…</string>
     <string name="library_cocoon_no_backup_value">バックアップが見つかりません</string>
     <string name="library_cocoon_backup_of">%1$sのバックアップ</string>
-    <string name="library_cocoon_import_help">CocoonのホームをTandemに：同じタイルとフォルダを同じ順番で、Cocoonの列、そして2つの動画壁紙・アイコン・キービジュアル・ロゴの入ったテーマパック。ROMs/backupsにあるいちばん新しいバックアップを読みこみます。元に戻すこともできます。</string>
+    <string name="library_cocoon_import_help">Cocoonのレイアウト、テーマ、ドックを取り込みます。</string>
     <string name="library_cocoon_import_action">取り込む</string>
     <string name="library_cocoon_undo_row">Cocoonの取り込みを元に戻す</string>
-    <string name="library_cocoon_undo_help">Cocoonの設定を取り込む前のホームのグリッド、見た目、ドックに戻します。</string>
+    <string name="library_cocoon_undo_help">取り込む前の状態に戻します。</string>
     <string name="library_cocoon_title">Cocoonから</string>
     <string name="library_hidden_system_gone">機種 · 見つかりません</string>
     <string name="library_hidden_folder_gone">フォルダ · 見つかりません</string>
@@ -433,14 +429,13 @@
     </plurals>
     <string name="library_droiddeck_not_installed">DroidDeckが入っていません</string>
     <string name="library_droiddeck_needs_root">rootが必要</string>
-    <string name="library_droiddeck_help_shared">DroidDeckがライブラリをTandemに共有してくれるので、Steamもほかのストアも、ゲームがアートごとPCゲームの仲間入り。Aでもう一度のぞきます。</string>
-    <string name="library_droiddeck_help_root">いまはrootで読んでいます。DroidDeckがライブラリを自分だけで持っているからです。ほかのアプリに共有してくれるようになれば、rootなしで読めます。Aでもう一度のぞきます。</string>
-    <string name="library_droiddeck_help_not_installed">DroidDeckが入っていません。インストールしてSteamやほかのストアのゲームを入れれば、ここに自動で並びます。</string>
-    <string name="library_droiddeck_help_needs_root">DroidDeckのライブラリを読むにはrootが必要です（DroidDeckがほかのアプリに共有するようになるまで）。Shizukuをrootで動かしてから、Aでもう一度のぞきます。</string>
-    <string name="library_droiddeck_help_off">オフ：DroidDeckのゲームはライブラリに並びません。プレイ時間はちゃんと残ります。</string>
-    <string name="library_droiddeck_help_checking">DroidDeckをのぞいています…</string>
+    <string name="library_droiddeck_help_shared">DroidDeckのゲームがライブラリに入っています。</string>
+    <string name="library_droiddeck_help_not_installed">DroidDeckを入れると、ここにゲームが表示されます。</string>
+    <string name="library_droiddeck_help_needs_root">DroidDeckのゲームを表示するには、Shizukuをrootで起動してください。</string>
+    <string name="library_droiddeck_help_off">DroidDeckのゲームはライブラリに入れていません。</string>
+    <string name="library_droiddeck_help_checking">DroidDeckのゲームを探しています…</string>
     <string name="library_droiddeck_show">DroidDeckのゲームを表示</string>
-    <string name="library_droiddeck_show_help">DroidDeckに入れたゲームが、Steam、Epic、GOGほかどのストアのものでも、DroidDeckのアートつきで自動的にPCゲームに並び、そのままDroidDeckで起動します。向こうでアンインストールすると消えますが、プレイ時間は残ります。</string>
+    <string name="library_droiddeck_show_help">DroidDeckのゲームをライブラリに表示します。</string>
 
     <string name="library_gamenative_status">GameNativeのライブラリ</string>
     <plurals name="library_gamenative_found">
@@ -448,15 +443,15 @@
     </plurals>
     <string name="library_gamenative_not_installed">GameNativeが入っていません</string>
     <string name="library_gamenative_needs_root">rootが必要</string>
-    <string name="library_gamenative_help_root">rootで読んでいます。GameNativeがライブラリを自分だけで持っているからです。読むのはコピーだけで、GameNative本体のファイルには一切さわりません。Aでもう一度のぞきます。</string>
-    <string name="library_gamenative_help_not_installed">GameNativeが入っていません。インストールしてSteam、Epic、GOG、Amazonのゲームをダウンロードすれば、ここに自動で並びます。</string>
-    <string name="library_gamenative_help_needs_root">GameNativeのライブラリを読むにはrootが必要です。Shizukuをrootで動かしてから、Aでもう一度のぞきます。</string>
-    <string name="library_gamenative_help_off">オフ：GameNativeのゲームはライブラリに並びません。プレイ時間はちゃんと残ります。</string>
-    <string name="library_gamenative_help_checking">GameNativeをのぞいています…</string>
+    <string name="library_gamenative_help_root">GameNativeのゲームがライブラリに入っています。</string>
+    <string name="library_gamenative_help_not_installed">GameNativeを入れると、ここにゲームが表示されます。</string>
+    <string name="library_gamenative_help_needs_root">GameNativeのゲームを表示するには、Shizukuをrootで起動してください。</string>
+    <string name="library_gamenative_help_off">GameNativeのゲームはライブラリに入れていません。</string>
+    <string name="library_gamenative_help_checking">GameNativeのゲームを探しています…</string>
     <string name="library_gamenative_show">GameNativeのゲームを表示</string>
-    <string name="library_gamenative_show_help">GameNativeでダウンロードしたSteam、Epic、GOG、Amazonのゲームが自動的にPCゲームに並び、そのままGameNativeで起動します。DroidDeckにもあるゲームはタイル1枚にまとまり、最後に遊んだほうで起動します。向こうでアンインストールすると消えますが、プレイ時間は残ります。</string>
-    <string name="library_playlists_row">プレイリストを作る（.m3u）</string>
-    <string name="library_playlists_help">複数ディスクのゲームはすでに1枚のタイルにまとまっています。エミュレーターによっては .m3u プレイリストがないとディスクを入れ替えられないので、まだないゲームのディスクの横に作ります。ファイルの移動や名前の変更はしません。元に戻すには、作った .m3u を消すだけです。</string>
+    <string name="library_gamenative_show_help">GameNativeのゲームをライブラリに表示します。</string>
+    <string name="library_playlists_row">プレイリストを作成</string>
+    <string name="library_playlists_help">複数ディスクのゲームで、ディスクを交換できるようにします。</string>
     <string name="library_playlists_none">必要なし</string>
     <plurals name="library_playlists_count">
         <item quantity="other">未作成 %1$d 本</item>
@@ -606,5 +601,8 @@
     <string name="library_pictures_title_for">%1$sの画像</string>
     <plurals name="library_pictures_count">
         <item quantity="other">%1$d枚</item>
+    </plurals>
+    <plurals name="library_pictures_count_files">
+        <item quantity="other">%1$d件</item>
     </plurals>
 </resources>

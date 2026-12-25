@@ -29,7 +29,7 @@ fun discordSettings(): SettingSection {
             ) {
                 if (linked) Toasts.show(Tx.s(R.string.accounts_discord_connected_toast))
                 else Confirm.ask(
-                    Tx.s(R.string.accounts_discord_ask_title), Tx.s(R.string.accounts_discord_ask_text), Tx.s(R.string.accounts_discord_connect),
+                    { Tx.s(R.string.accounts_discord_ask_title) }, { Tx.s(R.string.accounts_discord_ask_text) }, { Tx.s(R.string.accounts_discord_connect) },
                 ) {
                     val activity = ctx as? Activity ?: MainActivity.live?.get()
                     if (activity != null) DiscordPresence.link(activity)

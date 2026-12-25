@@ -38,7 +38,7 @@ Continuar es el motivo principal, pero una vez que Shizuku está en marcha y Tan
 | Función | Sin Shizuku |
 | --- | --- |
 | [Continuar](#what-resume-does), la insignia **● Abierto**, el selector de juegos | Los juegos arrancan de nuevo |
-| **Cerrar el juego anterior**, **Preguntar antes de cerrar un juego**, **Cerrar juego** en el compañero | Tandem nunca cierra juegos |
+| **Cerrar el juego anterior**, **Preguntar antes de cerrar**, **Cerrar juego** en el compañero | Tandem nunca cierra juegos |
 | La **Captura** del compañero, y **+ Captura** en [Notas](notes.md) | No hay capturas desde la pantalla de abajo |
 | El **Clip** del compañero empieza sin pedir permiso | Android pide el micrófono y la captura de pantalla |
 | El teclado y el trackpad del [Deck](ayn-thor.md#while-you-play) | El Deck dice **Requiere Shizuku** |
@@ -51,8 +51,8 @@ Continuar es el motivo principal, pero una vez que Shizuku está en marcha y Tan
 | Darse a sí mismo el permiso de control de Eden Duo para el botón **Pantalla del juego** | Tandem no puede dárselo solo |
 | [Peanuts Native](switch.md#peanuts-native): juegos de Switch nativos y **Compilar versión nativa** | Los juegos de Switch se juegan en Eden Duo o Eden |
 | **Cerrarla con el juego**, en la app complementaria de un juego | La app se queda abierta |
-| **Sin conexión para juegos ocultos** ([modo privado](privacy.md#private-mode)) | No disponible |
-| **Pausar juegos en suspensión** (requiere Shizuku corriendo **como root**) | Los juegos siguen corriendo con la pantalla apagada |
+| **Juegos ocultos sin conexión** ([modo privado](privacy.md#private-mode)) | No disponible |
+| **Pausar en suspensión** (requiere Shizuku corriendo **como root**) | Los juegos siguen corriendo con la pantalla apagada |
 | La [sincronización de partidas de Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (requiere root) | Cada app conserva su propia partida |
 
 ## Configurarlo
@@ -62,7 +62,7 @@ Se configura una sola vez, y después de cada reinicio hay que volver a iniciar 
 1. Instala Shizuku y ábrelo.
 2. Inícialo. Sin root, usa **Start via wireless debugging** y sigue sus pasos de vinculación (el Wi-Fi hace falta para iniciarlo, no para que siga corriendo).
 3. Dale permiso a Tandem: en la pantalla de configuración de Tandem (paso **Continuar juegos**) si Shizuku ya está en marcha, o después en la lista de apps autorizadas de Shizuku.
-4. **Ajustes › Juego y sistema › Al jugar › Continuar juegos abiertos** muestra **Listo** cuando ya funciona.
+4. **Ajustes › Al jugar › Al jugar › Continuar juegos abiertos** muestra **Listo** cuando ya funciona.
 
 > [!IMPORTANT]
 > En la mayoría de los dispositivos Shizuku no sobrevive a un reinicio: vuelve a iniciarlo después de reiniciar.
@@ -87,7 +87,7 @@ Cuando presionas <kbd>A</kbd> en un juego, Tandem:
 
 ### Cerrar el juego anterior
 
-**Ajustes › Juego y sistema › Al jugar › Cerrar el juego anterior** (activado de forma predeterminada) cierra los otros emuladores cuando inicias un juego, para que un juego olvidado en segundo plano no gaste memoria ni batería. Desactívalo para mantener abiertos juegos en emuladores distintos; el [selector de juegos](controls.md) (mantén <kbd>Select</kbd>) los lista.
+**Ajustes › Al jugar › Al jugar › Cerrar el juego anterior** (activado de forma predeterminada) cierra los otros emuladores cuando inicias un juego, para que un juego olvidado en segundo plano no gaste memoria ni batería. Desactívalo para mantener abiertos juegos en emuladores distintos; el [selector de juegos](controls.md) (mantén <kbd>Select</kbd>) los lista.
 
 ### Tandem pregunta primero
 
@@ -100,7 +100,7 @@ Antes de cerrar un juego que inició, Tandem pregunta. Si un juego que Tandem in
 | **Cancelar** (<kbd>B</kbd>) | Vuelve a la biblioteca. |
 | **No volver a preguntar** (<kbd>Y</kbd>) | Deja de preguntar. Esta vez no se cierra nada; presiona <kbd>A</kbd> otra vez para iniciar. |
 
-Esto aplica donde sea que inicies un juego: cuadrículas, búsqueda, colecciones, A continuación, el panel Start, el selector de juegos y los widgets. **Ajustes › Juego y sistema › Al jugar › Preguntar antes de cerrar un juego** trae la pregunta de vuelta o la desactiva.
+Esto aplica donde sea que inicies un juego: cuadrículas, búsqueda, colecciones, A continuación, el panel Start, el selector de juegos y los widgets. **Ajustes › Al jugar › Al jugar › Preguntar antes de cerrar** trae la pregunta de vuelta o la desactiva.
 
 <details>
 <summary>Cuándo Tandem cierra sin preguntar</summary>

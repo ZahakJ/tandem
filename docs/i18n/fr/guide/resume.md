@@ -51,8 +51,8 @@ La reprise est la raison principale, mais une fois Shizuku lancé et Tandem auto
 | Se donner l’autorisation de contrôle d’Eden Duo pour le bouton **Écran du jeu** | Tandem ne peut pas se l’accorder |
 | [Peanuts Native](switch.md#peanuts-native) : les jeux Switch natifs et **Créer la version native** | Les jeux Switch tournent dans Eden Duo ou Eden |
 | **La fermer avec le jeu**, pour l’appli acolyte d’un jeu | L’appli reste ouverte |
-| **Hors ligne pour les masqués** ([mode privé](privacy.md#private-mode)) | Indisponible |
-| **Pause des jeux en veille** (il faut Shizuku lancé **en root**) | Les jeux continuent de tourner écran éteint |
+| **Jeux masqués hors ligne** ([mode privé](privacy.md#private-mode)) | Indisponible |
+| **Pause en veille** (il faut Shizuku lancé **en root**) | Les jeux continuent de tourner écran éteint |
 | La [synchro des sauvegardes Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (il faut le root) | Chaque appli garde sa propre sauvegarde |
 
 ## La mise en place
@@ -62,7 +62,7 @@ La reprise est la raison principale, mais une fois Shizuku lancé et Tandem auto
 1. Installe Shizuku et ouvre-le.
 2. Démarre-le. Sans root, passe par **Démarrer via le débogage sans fil** et suis ses étapes d’association (il faut le Wi-Fi pour le démarrer, pas pour qu’il continue de tourner).
 3. Autorise Tandem : sur l’écran de configuration de Tandem (étape **Reprendre les jeux**) si Shizuku tourne déjà, ou plus tard dans la liste des applis autorisées de Shizuku.
-4. **Paramètres › Jeu et système › En jeu › Reprendre les jeux lancés** affiche **Prêt** une fois que tout marche.
+4. **Paramètres › En jeu › En jeu › Reprendre les jeux lancés** affiche **Prêt** une fois que tout marche.
 
 > [!IMPORTANT]
 > Sur la plupart des appareils, Shizuku ne survit pas à un redémarrage : relance-le après chaque redémarrage.
@@ -87,7 +87,7 @@ Quand tu appuies sur <kbd>A</kbd> sur un jeu, Tandem :
 
 ### Fermer le jeu précédent
 
-**Paramètres › Jeu et système › En jeu › Fermer le jeu précédent** (activé par défaut) ferme les autres émulateurs quand tu lances un jeu, pour qu’un jeu oublié en arrière-plan ne gaspille ni mémoire ni batterie. Désactive-le pour garder ouverts des jeux dans différents émulateurs ; le [sélecteur de jeux](controls.md) (<kbd>Select</kbd> maintenu) les liste.
+**Paramètres › En jeu › En jeu › Fermer le jeu précédent** (activé par défaut) ferme les autres émulateurs quand tu lances un jeu, pour qu’un jeu oublié en arrière-plan ne gaspille ni mémoire ni batterie. Désactive-le pour garder ouverts des jeux dans différents émulateurs ; le [sélecteur de jeux](controls.md) (<kbd>Select</kbd> maintenu) les liste.
 
 ### Tandem demande d’abord
 
@@ -100,7 +100,7 @@ Avant de fermer un jeu qu’il a lancé, Tandem demande. Si un jeu lancé par Ta
 | **Annuler** (<kbd>B</kbd>) | Retour à la bibliothèque. |
 | **Ne plus demander** (<kbd>Y</kbd>) | Arrête de demander. Rien n’est fermé cette fois-ci ; appuie de nouveau sur <kbd>A</kbd> pour lancer. |
 
-Ça vaut partout où tu lances un jeu : grilles, recherche, collections, Prochains jeux, panneau Start, sélecteur de jeux et widgets. **Paramètres › Jeu et système › En jeu › Demander avant de fermer** fait revenir la question ou la désactive.
+Ça vaut partout où tu lances un jeu : grilles, recherche, collections, Prochains jeux, panneau Start, sélecteur de jeux et widgets. **Paramètres › En jeu › En jeu › Demander avant de fermer** fait revenir la question ou la désactive.
 
 <details>
 <summary>Quand Tandem ferme sans demander</summary>

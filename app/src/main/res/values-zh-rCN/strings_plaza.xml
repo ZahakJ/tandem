@@ -136,45 +136,45 @@
     <string name="plaza_start_off">“偶遇”已关闭</string>
 
     <string name="plaza_settings_title">偶遇</string>
-    <string name="plaza_settings_sub_help">和附近的 Tandem 相遇：你的形象、名片和广场。</string>
+    <string name="plaza_settings_sub_help">遇见附近的其他 Tandem 玩家。</string>
     <string name="plaza_settings_on">偶遇</string>
-    <string name="plaza_settings_on_help">只通过蓝牙，和偶遇的其他 Tandem 交换一张小名片。除此之外什么都不会离开你的设备，也不会联网。打开前一直是关闭的。</string>
+    <string name="plaza_settings_on_help">通过蓝牙与附近的 Tandem 玩家交换名片。</string>
     <string name="plaza_settings_playing">游戏时也偶遇</string>
-    <string name="plaza_settings_playing_help">游戏在前台时也继续偶遇，并显示一条通知。关闭则游戏时暂停，更省电。</string>
+    <string name="plaza_settings_playing_help">游戏时也能继续遇见别人。</string>
     <string name="plaza_settings_me">编辑“我”</string>
-    <string name="plaza_settings_me_help">你的形象、名字、招呼语和最爱的游戏。</string>
+    <string name="plaza_settings_me_help">更改你的角色、名字和问候语。</string>
     <string name="plaza_settings_preview">别人看到的样子</string>
-    <string name="plaza_settings_preview_help">名片上到底有什么，又绝不会有什么。</string>
+    <string name="plaza_settings_preview_help">查看你的名片内容。</string>
     <string name="plaza_settings_preview_action">查看</string>
     <string name="plaza_settings_open">打开广场</string>
-    <string name="plaza_settings_open_help">偶遇过的所有人，都在这里散步。</string>
+    <string name="plaza_settings_open_help">看看你遇见过的所有人。</string>
     <string name="plaza_settings_blocked">已屏蔽的人</string>
     <string name="plaza_settings_blocked_none">无</string>
     <plurals name="plaza_settings_blocked_n">
         <item quantity="other">已屏蔽 %1$d 人</item>
     </plurals>
-    <string name="plaza_settings_blocked_help">被屏蔽的人不会出现在广场上，他们的名片会被拒收，也不会得到回应。按住 A 可解除全部屏蔽。</string>
+    <string name="plaza_settings_blocked_help">已屏蔽的人不会出现在你的广场。</string>
     <string name="plaza_settings_blocked_none_toast">没有屏蔽任何人。</string>
     <string name="plaza_settings_unblock_action">全部解除</string>
     <string name="plaza_unblock_title">解除所有屏蔽？</string>
-    <string name="plaza_unblock_detail">下次偶遇时，他们可能会再次出现在广场上。</string>
+    <string name="plaza_unblock_detail">他们可以再次出现在你的广场。</string>
     <string name="plaza_settings_unblocked">已解除所有屏蔽。</string>
     <string name="plaza_settings_clear">清空广场</string>
-    <string name="plaza_settings_clear_help">忘掉遇见过的所有人。屏蔽、你的名片和偶遇次数都会保留。</string>
+    <string name="plaza_settings_clear_help">移除你遇见过的所有人。</string>
     <string name="plaza_clear_title">清空广场？</string>
-    <string name="plaza_clear_detail">遇见过的人都会离开广场。此操作无法撤销。</string>
+    <string name="plaza_clear_detail">将移除你遇见过的所有人，屏蔽名单和你的名片会保留。此操作无法撤销。</string>
     <string name="plaza_clear_yes">清空</string>
     <string name="plaza_settings_cleared">广场又空啦。</string>
     <string name="plaza_settings_id">偶遇 ID</string>
     <string name="plaza_settings_id_none">尚未生成</string>
-    <string name="plaza_settings_id_help">你的“偶遇”密钥的安全码：%1$s。密钥永远不会离开这台设备。</string>
-    <string name="plaza_settings_id_help_none">第一次打开“偶遇”时，会在这台设备上生成你的密钥。</string>
+    <string name="plaza_settings_id_help">你的安全号码：%1$s。</string>
+    <string name="plaza_settings_id_help_none">开启偶遇后即可获得 ID。</string>
     <string name="plaza_settings_id_action">查看</string>
     <string name="plaza_settings_id_toast">安全码：%1$s</string>
     <string name="plaza_settings_id_lost">无法读取</string>
-    <string name="plaza_settings_id_lost_help">这台掌机的密钥库再也打不开你的“偶遇”密钥了。“重新开始”会生成新的密钥：你遇见过的人会把你当成新朋友。</string>
+    <string name="plaza_settings_id_lost_help">创建新的 ID 才能继续使用偶遇。</string>
     <string name="plaza_settings_id_reset">重新开始</string>
-    <string name="plaza_id_reset_title">用新密钥重新开始？</string>
+    <string name="plaza_id_reset_title">创建新的 ID？</string>
     <string name="plaza_settings_id_reset_done">已生成新的“偶遇”密钥。</string>
 
     <string name="plaza_on_toast">“偶遇”已开启，愿你处处有惊喜！</string>
@@ -238,4 +238,5 @@
     <string name="plaza_hint_wave">打招呼</string>
     <string name="plaza_hint_waved">已打招呼</string>
     <string name="plaza_part_finish_hint">双色款会用上头冠的颜色</string>
+    <string name="plaza_id_reset_detail">遇见过你的人会把你当成新朋友。</string>
 </resources>

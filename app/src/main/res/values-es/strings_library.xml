@@ -31,18 +31,18 @@
         <item quantity="one">%1$d sistema</item>
         <item quantity="other">%1$d sistemas</item>
     </plurals>
-    <string name="library_settings_systems_help">Activa o desactiva sistemas, elige el emulador de cada sistema y en qué pantalla inician sus juegos, y agrega carpetas extra.</string>
+    <string name="library_settings_systems_help">Activa o desactiva sistemas y elige sus emuladores.</string>
     <string name="library_settings_apps">Apps de Android</string>
     <string name="library_settings_apps_value">Juegos y apps</string>
-    <string name="library_settings_apps_help">Todas las apps del dispositivo. Marca las que son juegos para que aparezcan en el sistema Juegos Android.</string>
+    <string name="library_settings_apps_help">Elige qué apps cuentan como juegos.</string>
     <string name="library_settings_single">Una sola pantalla</string>
     <string name="library_settings_single_one">Activado · una pantalla</string>
-    <string name="library_settings_single_help">Deja tranquila (o apagada) la segunda pantalla y usa solo la de arriba. Los juegos también inician siempre en la de arriba.</string>
+    <string name="library_settings_single_help">Usa solo la pantalla de arriba.</string>
     <string name="library_settings_single_only_one">Solo se encontró una pantalla, así que los juegos siempre inician en ella</string>
     <string name="library_settings_single_off">Usando ambas pantallas</string>
     <string name="library_settings_single_on">Ahora solo la pantalla de arriba; los juegos también inician ahí</string>
     <string name="library_settings_apps_open">Las apps abren en</string>
-    <string name="library_settings_apps_open_help">Dónde abre una app salvo que tenga pantalla propia (Y › Abrir siempre en). Auto: la pantalla desde la que la inicias. Un toque en la pantalla de abajo la abre ahí; con el mando, abre donde está la biblioteca. Los juegos conservan su propia pantalla.</string>
+    <string name="library_settings_apps_open_help">Elige en qué pantalla se abren las apps.</string>
     <string name="library_settings_apps_open_one">Arriba · una pantalla</string>
     <string name="library_settings_apps_open_only_one">Solo se encontró una pantalla, así que las apps abren en ella</string>
     <string name="library_settings_move">Mantener Atrás para mover</string>
@@ -53,11 +53,11 @@
     <string name="library_settings_move_off">Desactivado</string>
     <string name="library_settings_move_apps">Apps</string>
     <string name="library_settings_move_games">Apps + juegos</string>
-    <string name="library_settings_move_help">Mantén Atrás un momento con una app abierta y pasa a la otra pantalla, y desde entonces abre ahí. Mantenlo otra vez poco después para deshacer. Apps y juegos: un juego al frente también se mueve; con Apps, un juego siempre se queda donde está. Requiere Shizuku y el servicio Botón Home del mando (Controles).</string>
+    <string name="library_settings_move_help">Mantén Atrás para mover una app a la otra pantalla.</string>
     <string name="library_settings_voice">Voz en los clips</string>
-    <string name="library_settings_voice_help">Un clip del compañero del juego (Clip, en la pantalla de abajo) graba tu voz del micrófono junto con el sonido del juego. Desactivado graba solo el juego. Fuera de un clip no se escucha nada.</string>
+    <string name="library_settings_voice_help">Graba tu voz en los clips de juego, y en ningún otro momento.</string>
     <string name="library_settings_launch">Animación de inicio</string>
-    <string name="library_settings_launch_help">El arte del juego se agranda con un pequeño adorno mientras arranca su emulador. Desactivado inicia los juegos directo.</string>
+    <string name="library_settings_launch_help">Muestra una animación corta al iniciar un juego.</string>
     <string name="library_start_on">Iniciar en</string>
     <string name="library_bottom_screen">Pantalla de abajo</string>
     <string name="library_top_screen">Pantalla de arriba</string>
@@ -108,22 +108,22 @@
     <string name="library_folders_took_out">%1$s quitada. Sus juegos quedan fuera de la vista; sus detalles se conservan</string>
     <string name="library_folders_where">Dónde están los juegos</string>
     <string name="library_folders_roms_detail">Carpeta propia de Tandem · siempre incluida</string>
-    <string name="library_folders_roms_help">La carpeta propia de Tandem en el almacenamiento interno, donde guarda sus datos. También se revisa siempre en busca de juegos, aunque no necesita tener ninguno.</string>
+    <string name="library_folders_roms_help">La carpeta de Tandem. Siempre está incluida.</string>
     <string name="library_folders_options">Opciones</string>
     <string name="library_folders_roms_always">La carpeta ROMs siempre está incluida. Agrega tus carpetas de juegos junto a ella</string>
     <string name="library_folders_not_there">No está ahora</string>
     <string name="library_folders_copies_only">Solo copias</string>
-    <string name="library_folders_help_there">Los juegos se encuentran por las carpetas de sus sistemas (3DS, gba, PlayStation 2…) o por su tipo de archivo. Y la vuelve a quitar.</string>
-    <string name="library_folders_help_gone">La tarjeta o carpeta no está montada. Sus juegos vuelven solos cuando lo esté.</string>
+    <string name="library_folders_help_there">Y quita esta carpeta. Los detalles de sus juegos se conservan.</string>
+    <string name="library_folders_help_gone">Esta carpeta no está. Sus juegos vuelven cuando vuelva.</string>
     <string name="library_folders_no_games">Todavía no se encontraron juegos</string>
     <string name="library_folders_pick">Elige tu carpeta de juegos</string>
     <string name="library_folders_pick_value">Tarjeta SD o dispositivo</string>
-    <string name="library_folders_pick_help">Elige la carpeta donde están tus juegos: una carpeta por sistema, la carpeta de un sistema, o juegos de todo tipo juntos.</string>
+    <string name="library_folders_pick_help">Elige la carpeta donde están tus juegos.</string>
     <string name="library_folders_pick_action">Elegir</string>
     <string name="library_folders_rescan">Buscar juegos de nuevo</string>
     <string name="library_folders_looking">Buscando juegos…</string>
     <string name="library_folders_take_out">Quitarla</string>
-    <string name="library_folders_take_out_note">Al quitarla se ocultan sus juegos; sus detalles se conservan, y Deshacer (por unos segundos) la trae de vuelta.</string>
+    <string name="library_folders_take_out_note">Sus juegos se ocultan. Sus detalles se conservan.</string>
     <string name="library_folders_roms_tree_internal">Ahora los emuladores pueden abrir juegos de cualquier parte del almacenamiento interno. Elige también tu carpeta de juegos si no es ROMs</string>
     <string name="library_folders_roms_tree">ROMs siempre está incluida. Ahora los emuladores pueden abrir sus juegos</string>
     <string name="library_folders_is_roms">Esa es la carpeta ROMs, que siempre está incluida</string>
@@ -137,34 +137,26 @@
     </plurals>
     <string name="library_folders_other">otras carpetas</string>
     <string name="library_folders_pick_card">Elige tu carpeta de juegos…</string>
-    <string name="library_folders_pick_card_detail">En el dispositivo o una tarjeta SD, organizada como sea</string>
+    <string name="library_folders_pick_card_detail">En el dispositivo o una tarjeta SD</string>
     <string name="library_folders_sd_out">La tarjeta SD no está. Sus juegos quedan ocultos hasta que vuelva, y regresan solos.</string>
     <string name="library_folders_gone">La carpeta no está ahora. Sus juegos quedan ocultos hasta que vuelva.</string>
-    <string name="library_folders_copy_one">El juego de aquí ya está en %1$s: el mismo archivo, así que se lista una vez, desde ahí. No se pierde nada; quita la copia de una de las carpetas si quieres.</string>
+    <string name="library_folders_copy_one">Este juego ya está en %1$s, así que aparece una sola vez.</string>
     <plurals name="library_folders_copy_many">
-        <item quantity="one">El %1$d juego de aquí ya está en %2$s: el mismo archivo, así que se lista una vez, desde ahí. No se pierde nada; quita la copia de una de las carpetas si quieres.</item>
-        <item quantity="other">Los %1$d juegos de aquí ya están en %2$s: los mismos archivos, así que cada uno se lista una vez, desde ahí. No se pierde nada; quita las copias de una de las carpetas si quieres.</item>
+        <item quantity="one">Este juego ya está en %2$s, así que aparece una sola vez.</item>
+        <item quantity="other">Estos %1$d juegos ya están en %2$s, así que cada uno aparece una sola vez.</item>
     </plurals>
-    <string name="library_folders_none_here">Todavía no se encontraron juegos aquí. Los juegos se encuentran en carpetas con el nombre de su sistema (3DS, GBA, PS2…), y los archivos que solo juega un sistema (.3ds, .nsp, .gba…) se encuentran en cualquier lugar.</string>
+    <string name="library_folders_none_here">Aún no hay juegos. Ponle a cada carpeta el nombre de su sistema, como 3DS o PS2.</string>
     <string name="library_folders_plus_copies">Además, %1$s, listados desde ahí.</string>
-    <string name="library_folders_art_note">El arte se lee primero de la carpeta downloaded_media de esta carpeta, y luego de ROMs/downloaded_media. Y quita la carpeta; los detalles de sus juegos se conservan.</string>
+    <string name="library_folders_art_note">Primero se usa el arte de downloaded_media en esta carpeta.</string>
     <string name="library_folders_title">Carpetas de juegos</string>
-    <plurals name="library_folders_intro_roms">
-        <item quantity="one">Indícale a Tandem la carpeta donde están tus juegos, en el dispositivo o en una tarjeta SD, organizada como sea: una carpeta por sistema, la carpeta de un sistema, o todo junto. Sus juegos se suman a los mismos sistemas. Por ahora solo está ROMs, con %1$d juego.</item>
-        <item quantity="other">Indícale a Tandem la carpeta donde están tus juegos, en el dispositivo o en una tarjeta SD, organizada como sea: una carpeta por sistema, la carpeta de un sistema, o todo junto. Sus juegos se suman a los mismos sistemas. Por ahora solo está ROMs, con %1$d juegos.</item>
-    </plurals>
-    <plurals name="library_folders_intro_more">
-        <item quantity="one">Indícale a Tandem la carpeta donde están tus juegos, en el dispositivo o en una tarjeta SD, organizada como sea: una carpeta por sistema, la carpeta de un sistema, o todo junto. Sus juegos se suman a los mismos sistemas. Ahora están ROMs y %1$d carpeta más.</item>
-        <item quantity="other">Indícale a Tandem la carpeta donde están tus juegos, en el dispositivo o en una tarjeta SD, organizada como sea: una carpeta por sistema, la carpeta de un sistema, o todo junto. Sus juegos se suman a los mismos sistemas. Ahora están ROMs y %1$d carpetas más.</item>
-    </plurals>
     <string name="library_folders_roms_only">Solo ROMs</string>
     <plurals name="library_folders_roms_plus">
         <item quantity="one">ROMs + %1$d carpeta</item>
         <item quantity="other">ROMs + %1$d carpetas</item>
     </plurals>
-    <string name="library_folders_help">Las carpetas donde están tus juegos: elige cualquier carpeta, en el dispositivo o en una tarjeta SD, organizada como sea. ROMs, la carpeta propia de Tandem, siempre está incluida. Sus juegos se suman a los mismos sistemas, y una carpeta que no está (la tarjeta no está puesta) se omite hasta que vuelva.</string>
+    <string name="library_folders_help">Elige las carpetas donde están tus juegos.</string>
     <string name="library_folders_watch">Vigilar carpetas de juegos</string>
-    <string name="library_folders_watch_help">Detecta juegos copiados por USB o MTP, o una tarjeta SD que vuelves a poner, y los muestra unos segundos después sin buscar de nuevo. Solo mientras Tandem está en pantalla; nada corre en segundo plano.</string>
+    <string name="library_folders_watch_help">Agrega los juegos nuevos apenas se copian.</string>
     <string name="library_edit_title_field">Título</string>
     <string name="library_edit_year">Año</string>
     <string name="library_edit_year_ask">Año de lanzamiento (p. ej. 1998)</string>
@@ -206,8 +198,9 @@
     <string name="library_art_updated">%1$s actualizado ✨</string>
     <string name="library_art_download_failed">No se pudo descargar esa, prueba otra</string>
     <string name="library_art_looking">Buscando en todas las fuentes…</string>
-    <string name="library_art_nothing">No se encontró nada en línea para este. Agregar una cuenta de ScreenScraper o SteamGridDB en Ajustes encuentra más.</string>
-    <string name="library_art_nothing_note">%1$s. No se encontró nada en línea para este. Agregar una cuenta de ScreenScraper o SteamGridDB en Ajustes encuentra más.</string>
+    <string name="library_art_nothing">No se encontró nada en línea para este.</string>
+    <string name="library_art_nothing_note">%1$s. No se encontró nada en línea para este.</string>
+    <string name="library_art_nothing_tip">SteamGridDB conoce más juegos, con una clave gratis.</string>
     <plurals name="library_art_found">
         <item quantity="one">%1$d encontrado</item>
         <item quantity="other">%1$d encontrados</item>
@@ -338,7 +331,8 @@
     <string name="library_delete_no_art">No hay arte descargado.</string>
     <string name="library_delete_saves">Las partidas guardadas se quedan en el emulador: Tandem no sabe dónde las guarda cada uno.</string>
     <string name="library_delete_forgets">Tandem olvida el juego: favorito, A continuación, cuadrícula de inicio, colecciones y listas de ocultos.</string>
-    <string name="library_delete_keep_stats">Conservar estadísticas de juego</string>
+    <string name="library_delete_keep_stats">Conservar estadísticas, estado y valoración</string>
+    <string name="library_delete_keep_stats_off">Desactivado: se pierden el tiempo de juego, las notas del Diario, el estado y tu valoración.</string>
     <string name="library_delete_android_asks">Android pregunta antes de desinstalar.</string>
     <string name="library_delete_cant_undo">Esto no se puede deshacer.</string>
     <string name="library_delete_cancel">Cancelar</string>
@@ -394,21 +388,21 @@
     <string name="library_cocoon_folder">Carpeta</string>
     <string name="library_cocoon_no_backup">No encontré una copia de Cocoon en ROMs/backups. Primero crea una en los ajustes de Cocoon</string>
     <string name="library_cocoon_backup_reason">Importación de Cocoon</string>
-    <string name="library_cocoon_here">Tu configuración de Cocoon está aquí ✨ Ajustes › Juego y sistema › Tus datos › Deshacer importación de Cocoon la devuelve</string>
+    <string name="library_cocoon_here">Tu configuración de Cocoon está aquí ✨ Ajustes › Tandem › Tus datos › Deshacer importación de Cocoon la devuelve</string>
     <string name="library_cocoon_in">Tu inicio y tu tema de Cocoon ya están ✨</string>
     <string name="library_cocoon_in_skipped">Tu inicio y tu tema de Cocoon ya están ✨ (sin equivalente para %1$s)</string>
     <string name="library_cocoon_undo">Deshacer</string>
     <string name="library_cocoon_undo_label">Se importó el inicio de Cocoon</string>
     <string name="library_cocoon_nothing_to_undo">No hay importación de Cocoon que deshacer</string>
     <string name="library_cocoon_undone">De vuelta a como estaba antes de importar Cocoon</string>
-    <string name="library_cocoon_import">Importar mi configuración de Cocoon</string>
+    <string name="library_cocoon_import">Importar de Cocoon</string>
     <string name="library_cocoon_reading">Leyendo…</string>
     <string name="library_cocoon_no_backup_value">No se encontró copia</string>
     <string name="library_cocoon_backup_of">Copia del %1$s</string>
-    <string name="library_cocoon_import_help">Tu inicio de Cocoon en Tandem: los mismos íconos y carpetas en el mismo orden, las filas de Cocoon, y tu paquete de tema con ambos fondos de video, íconos, imágenes destacadas y logos. Lee la copia más nueva de ROMs/backups. Puedes deshacerlo.</string>
+    <string name="library_cocoon_import_help">Trae tu diseño, tema y dock de Cocoon.</string>
     <string name="library_cocoon_import_action">Importar</string>
     <string name="library_cocoon_undo_row">Deshacer importación de Cocoon</string>
-    <string name="library_cocoon_undo_help">Devuelve la cuadrícula de inicio, el aspecto y el dock que tenías antes de importar tu configuración de Cocoon.</string>
+    <string name="library_cocoon_undo_help">Vuelve a la configuración de antes de importar.</string>
     <string name="library_cocoon_title">De Cocoon</string>
     <string name="library_hidden_system_gone">Sistema · no encontrado</string>
     <string name="library_hidden_folder_gone">Carpeta · no encontrada</string>
@@ -438,14 +432,13 @@
     </plurals>
     <string name="library_droiddeck_not_installed">DroidDeck no está instalado</string>
     <string name="library_droiddeck_needs_root">Requiere root</string>
-    <string name="library_droiddeck_help_shared">DroidDeck comparte su biblioteca con Tandem, así que sus juegos, de Steam y de todas las demás tiendas, se suman a tus juegos de PC, con arte y todo. Presiona A para buscar de nuevo.</string>
-    <string name="library_droiddeck_help_root">Por ahora se lee con root, porque DroidDeck no comparte su biblioteca. Cuando DroidDeck la comparta con otras apps, Tandem la leerá sin root. Presiona A para buscar de nuevo.</string>
-    <string name="library_droiddeck_help_not_installed">DroidDeck no está instalado. Instálalo, agrega ahí un juego de Steam o de cualquier otra tienda, y aparecerá aquí solo.</string>
-    <string name="library_droiddeck_help_needs_root">Requiere root para leer la biblioteca de DroidDeck (hasta que DroidDeck la comparta con otras apps). Ejecuta Shizuku con root y presiona A para buscar de nuevo.</string>
-    <string name="library_droiddeck_help_off">Desactivado: los juegos de DroidDeck quedan fuera de tu biblioteca. Tu tiempo de juego en ellos se conserva.</string>
-    <string name="library_droiddeck_help_checking">Echando un vistazo dentro de DroidDeck…</string>
+    <string name="library_droiddeck_help_shared">Los juegos de DroidDeck están en tu biblioteca.</string>
+    <string name="library_droiddeck_help_not_installed">Instala DroidDeck para ver sus juegos aquí.</string>
+    <string name="library_droiddeck_help_needs_root">Inicia Shizuku con root para ver los juegos de DroidDeck.</string>
+    <string name="library_droiddeck_help_off">Los juegos de DroidDeck no están en tu biblioteca.</string>
+    <string name="library_droiddeck_help_checking">Buscando juegos de DroidDeck…</string>
     <string name="library_droiddeck_show">Mostrar juegos de DroidDeck</string>
-    <string name="library_droiddeck_show_help">Los juegos instalados en DroidDeck, de Steam, Epic, GOG y todas las demás tiendas, se suman solos a tus juegos de PC, con el arte de DroidDeck, e inician directo en DroidDeck. Si desinstalas uno ahí, sale; su tiempo de juego se queda.</string>
+    <string name="library_droiddeck_show_help">Muestra los juegos de DroidDeck en tu biblioteca.</string>
     <string name="library_gamenative_status">Biblioteca de GameNative</string>
     <plurals name="library_gamenative_found">
         <item quantity="one">%1$d juego encontrado</item>
@@ -453,15 +446,15 @@
     </plurals>
     <string name="library_gamenative_not_installed">GameNative no está instalado</string>
     <string name="library_gamenative_needs_root">Requiere root</string>
-    <string name="library_gamenative_help_root">Se lee con root, porque GameNative no comparte su biblioteca. Tandem lee una copia y nunca toca la de GameNative. Presiona A para buscar de nuevo.</string>
-    <string name="library_gamenative_help_not_installed">GameNative no está instalado. Instálalo, descarga ahí un juego de Steam, Epic, GOG o Amazon, y aparecerá aquí solo.</string>
-    <string name="library_gamenative_help_needs_root">Requiere root para leer la biblioteca de GameNative. Ejecuta Shizuku con root y presiona A para buscar de nuevo.</string>
-    <string name="library_gamenative_help_off">Desactivado: los juegos de GameNative quedan fuera de tu biblioteca. Tu tiempo de juego en ellos se conserva.</string>
-    <string name="library_gamenative_help_checking">Echando un vistazo dentro de GameNative…</string>
+    <string name="library_gamenative_help_root">Los juegos de GameNative están en tu biblioteca.</string>
+    <string name="library_gamenative_help_not_installed">Instala GameNative para ver sus juegos aquí.</string>
+    <string name="library_gamenative_help_needs_root">Inicia Shizuku con root para ver los juegos de GameNative.</string>
+    <string name="library_gamenative_help_off">Los juegos de GameNative no están en tu biblioteca.</string>
+    <string name="library_gamenative_help_checking">Buscando juegos de GameNative…</string>
     <string name="library_gamenative_show">Mostrar juegos de GameNative</string>
-    <string name="library_gamenative_show_help">Los juegos descargados en GameNative, de Steam, Epic, GOG o Amazon, se suman solos a tus juegos de PC e inician directo en GameNative. Un juego que también tiene DroidDeck es un solo ícono que inicia donde lo jugaste por última vez. Si desinstalas uno ahí, sale; su tiempo de juego se queda.</string>
-    <string name="library_playlists_row">Crear listas (.m3u)</string>
-    <string name="library_playlists_help">Los juegos en varios discos ya aparecen como un solo ícono. Algunos emuladores solo cambian de disco con una lista .m3u: esto escribe una junto a los discos de cada juego que no la tiene. Ningún archivo se mueve ni se renombra; para deshacer, borra el .m3u que creó.</string>
+    <string name="library_gamenative_show_help">Muestra los juegos de GameNative en tu biblioteca.</string>
+    <string name="library_playlists_row">Crear listas de discos</string>
+    <string name="library_playlists_help">Permite que los emuladores cambien de disco en juegos de varios discos.</string>
     <string name="library_playlists_none">No hace falta</string>
     <plurals name="library_playlists_count">
         <item quantity="one">%1$d juego sin lista</item>
@@ -618,5 +611,10 @@
         <item quantity="one">%1$d imagen</item>
         <item quantity="many">%1$d imágenes</item>
         <item quantity="other">%1$d imágenes</item>
+    </plurals>
+    <plurals name="library_pictures_count_files">
+        <item quantity="one">%1$d archivo</item>
+        <item quantity="many">%1$d archivos</item>
+        <item quantity="other">%1$d archivos</item>
     </plurals>
 </resources>

@@ -99,13 +99,13 @@
     <string name="accounts_discord_status">Statut Discord</string>
     <string name="accounts_discord_connected">Connecté</string>
     <string name="accounts_discord_connect">Connecter</string>
-    <string name="accounts_discord_status_help">Pendant que tu joues, ton statut Discord affiche le jeu, son système et depuis combien de temps tu y joues. Jamais pour les jeux masqués, et rien du tout quand le mode privé est activé.</string>
+    <string name="accounts_discord_status_help">Montre à tes amis à quoi tu joues.</string>
     <!-- "Disconnect Discord" names the row below it. -->
     <string name="accounts_discord_connected_toast">Connecté. « Déconnecter Discord » est juste en dessous</string>
     <string name="accounts_discord_ask_title">Montrer à quoi tu joues sur Discord ?</string>
-    <string name="accounts_discord_ask_text">Discord s’ouvre et te demande d’autoriser Tandem. Ensuite, ton statut affiche le jeu auquel tu joues, le temps de la partie. Tu peux te déconnecter ici quand tu veux.</string>
+    <string name="accounts_discord_ask_text">Pendant que tu joues, Discord reçoit le nom du jeu, sa jaquette et l’heure de début. Les jeux masqués ne sont jamais envoyés.</string>
     <string name="accounts_discord_disconnect">Déconnecter Discord</string>
-    <string name="accounts_discord_disconnect_help">Arrêter d’afficher à quoi tu joues, et oublier le lien avec ton compte Discord sur cet appareil.</string>
+    <string name="accounts_discord_disconnect_help">Retire ton compte Discord de cet appareil.</string>
     <string name="accounts_discord_disconnected">Déconnecté de Discord</string>
     <string name="accounts_discord_linked">Discord connecté. Ton statut affiche à quoi tu joues</string>
     <string name="accounts_discord_cancelled">Discord n’a pas été connecté</string>
@@ -121,19 +121,19 @@
     <string name="accounts_ra_signed_in">Connecté en tant que %1$s 🏆</string>
     <string name="accounts_ra_account">Compte</string>
     <string name="accounts_ra_sign_in">Se connecter</string>
-    <string name="accounts_ra_account_help">Connecte-toi avec ton nom d’utilisateur RetroAchievements et ta clé Web API (retroachievements.org › Settings › Keys) pour voir tes trophées ici, dans les stats et sur l’écran du bas. Jamais pour les jeux masqués.</string>
+    <string name="accounts_ra_account_help">Connecte-toi avec ton nom d’utilisateur et ta clé Web API.</string>
     <string name="accounts_ra_show">Afficher les succès</string>
-    <string name="accounts_ra_show_help">Affiche les succès d’un jeu et ta progression. Désactivé, Tandem ne parle plus du tout à RetroAchievements.</string>
+    <string name="accounts_ra_show_help">Affiche les succès et ta progression dans les jeux.</string>
     <string name="accounts_ra_rematch">Réassocier les jeux</string>
     <!-- How many of your games were matched to a RetroAchievements game. -->
     <plurals name="accounts_ra_matched">
         <item quantity="one">%1$d associé</item>
         <item quantity="other">%1$d associés</item>
     </plurals>
-    <string name="accounts_ra_rematch_help">Oublie à quel jeu RetroAchievements chacun des tiens correspondait, et refait les correspondances au fil de ta navigation. Pratique après avoir remplacé des fichiers ROM.</string>
+    <string name="accounts_ra_rematch_help">Efface les associations et recherche à nouveau tes jeux.</string>
     <string name="accounts_ra_rematch_toast">Je réassocie tes jeux au fil de ta navigation</string>
     <string name="accounts_ra_sign_out">Se déconnecter</string>
-    <string name="accounts_ra_sign_out_help">Oublier ton compte RetroAchievements sur cet appareil.</string>
+    <string name="accounts_ra_sign_out_help">Retire ton compte de cet appareil.</string>
     <string name="accounts_ra_signed_out">Déconnecté de RetroAchievements</string>
     <!-- One unlock in the recent list: "10 pts · hardcore · 2024-05-01". %2$s the date. -->
     <plurals name="accounts_ra_unlock_line">
@@ -172,13 +172,13 @@
     <!-- A game's achievements: all earned. Short. -->
     <string name="accounts_achievements_mastered">Maîtrisé ✨</string>
     <!-- Steam achievements (Steam is a name, never translated). Settings › Library & art › Accounts › Steam. -->
-    <string name="accounts_steam_key">Clé Web API Steam</string>
+    <string name="accounts_steam_key">Clé API Steam</string>
     <!-- The key's value. Short. -->
     <string name="accounts_steam_key_set">Définie</string>
     <string name="accounts_steam_key_not_set">Non définie</string>
-    <string name="accounts_steam_key_help">Ta propre clé, sur steamcommunity.com/dev/apikey (n’importe quel nom de domaine fera l’affaire). Tandem ne l’envoie qu’à Steam, avec l’identifiant de ton compte et ceux de tes jeux Steam, pour lire tes succès. Elle reste sur cet appareil, hors des sauvegardes d’Android.</string>
+    <string name="accounts_steam_key_help">Nécessaire pour afficher tes succès Steam.</string>
     <string name="accounts_steam_account">Compte Steam</string>
-    <string name="accounts_steam_account_help">Ton SteamID64, l’adresse de ton profil ou ton nom de profil (recherché via Steam). Les détails de tes jeux doivent être publics dans les paramètres de confidentialité de Steam. Jamais pour les jeux masqués, et rien en mode privé.</string>
+    <string name="accounts_steam_account_help">Saisis ton SteamID, l’adresse ou le nom de ton profil.</string>
     <string name="accounts_steam_look_up">Chercher les succès</string>
     <string name="accounts_steam_looking">Recherche…</string>
     <!-- How many Steam games are known. -->
@@ -186,8 +186,8 @@
         <item quantity="one">%1$d jeu</item>
         <item quantity="other">%1$d jeux</item>
     </plurals>
-    <string name="accounts_steam_look_up_help">Interroge Steam tout de suite sur chaque jeu Steam de ta bibliothèque. Sinon, un jeu est vérifié quand tu le sélectionnes ou quand tu reviens d’une partie.</string>
-    <string name="accounts_steam_sign_out_help">Oublier ta clé et ton compte Steam sur cet appareil, ainsi que les succès récupérés avec.</string>
+    <string name="accounts_steam_look_up_help">Récupère les derniers succès de tes jeux Steam.</string>
+    <string name="accounts_steam_sign_out_help">Retire ton compte Steam, sa clé et les succès enregistrés de cet appareil.</string>
     <string name="accounts_steam_signed_out">Déconnecté de Steam</string>
     <!-- The keyboard's titles. -->
     <string name="accounts_steam_key_ask">Clé Web API Steam (steamcommunity.com/dev/apikey)</string>
@@ -335,4 +335,7 @@
     <string name="accounts_ra_hints_show">Voir les indices</string>
     <string name="accounts_ra_hints_more">Plus · %1$d sur %2$d</string>
     <string name="accounts_ra_hints_more_short">Plus</string>
+    <string name="accounts_steam_key_note">Envoyée uniquement à Steam, avec ton compte et les ID de tes jeux. Conservée sur cet appareil.</string>
+    <string name="accounts_steam_account_note">Les détails de tes jeux doivent être publics sur Steam. Les jeux masqués ne sont jamais consultés.</string>
+    <string name="accounts_ra_key_note">Envoyée uniquement à RetroAchievements, avec ton nom d’utilisateur et les ID des jeux associés. Conservée sur cet appareil.</string>
 </resources>

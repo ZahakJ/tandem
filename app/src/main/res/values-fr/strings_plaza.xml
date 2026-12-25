@@ -146,18 +146,18 @@
     <string name="plaza_start_off">Bump est désactivé</string>
 
     <string name="plaza_settings_title">Bump</string>
-    <string name="plaza_settings_sub_help">Rencontre les Tandem du coin : ton personnage, ta carte et la Place.</string>
+    <string name="plaza_settings_sub_help">Rencontre d’autres joueurs Tandem proches.</string>
     <string name="plaza_settings_on">Bump</string>
-    <string name="plaza_settings_on_help">Échange une petite carte avec les autres Tandem que tu croises, en Bluetooth uniquement. Rien d’autre ne quitte ta console et rien ne passe par internet. Désactivé tant que tu ne l’actives pas.</string>
+    <string name="plaza_settings_on_help">Échange des cartes avec les joueurs Tandem proches, en Bluetooth.</string>
     <string name="plaza_settings_playing">Bump pendant le jeu</string>
-    <string name="plaza_settings_playing_help">Continue de croiser du monde quand un jeu est au premier plan, avec une notification. Désactivé : tout se met en pause en jeu, ce qui ménage la batterie.</string>
+    <string name="plaza_settings_playing_help">Continue de croiser du monde pendant que tu joues.</string>
     <string name="plaza_settings_me">Modifier mon Moi</string>
-    <string name="plaza_settings_me_help">Ton personnage, ton nom, ta salutation et ton jeu préféré.</string>
+    <string name="plaza_settings_me_help">Change ton personnage, ton nom et ton message.</string>
     <string name="plaza_settings_preview">Ce que les autres voient</string>
-    <string name="plaza_settings_preview_help">Ce que ta carte contient exactement, et ce qu’elle ne contient jamais.</string>
+    <string name="plaza_settings_preview_help">Vois ce que contient ta carte.</string>
     <string name="plaza_settings_preview_action">Voir</string>
     <string name="plaza_settings_open">Ouvrir la Place</string>
-    <string name="plaza_settings_open_help">Toutes les personnes croisées, qui se baladent.</string>
+    <string name="plaza_settings_open_help">Retrouve tous ceux que tu as croisés.</string>
     <string name="plaza_settings_blocked">Personnes bloquées</string>
     <string name="plaza_settings_blocked_none">Aucune</string>
     <plurals name="plaza_settings_blocked_n">
@@ -165,28 +165,28 @@
         <item quantity="many">%1$d de bloquées</item>
         <item quantity="other">%1$d bloquées</item>
     </plurals>
-    <string name="plaza_settings_blocked_help">Les personnes bloquées n’apparaissent jamais sur la Place ; leurs cartes sont refusées et restent sans réponse. Maintiens A pour débloquer tout le monde.</string>
+    <string name="plaza_settings_blocked_help">Les personnes bloquées n’apparaissent pas sur ta Place.</string>
     <string name="plaza_settings_blocked_none_toast">Personne n’est bloqué.</string>
     <string name="plaza_settings_unblock_action">Tout débloquer</string>
     <string name="plaza_unblock_title">Débloquer tout le monde ?</string>
-    <string name="plaza_unblock_detail">Ils pourront revenir sur la Place la prochaine fois que vous vous croiserez.</string>
+    <string name="plaza_unblock_detail">Ces personnes pourront réapparaître sur ta Place.</string>
     <string name="plaza_settings_unblocked">Tout le monde est débloqué.</string>
     <string name="plaza_settings_clear">Vider la Place</string>
-    <string name="plaza_settings_clear_help">Oublie toutes les personnes croisées. Les blocages, ta carte et ton compteur restent.</string>
+    <string name="plaza_settings_clear_help">Retire toutes les personnes croisées.</string>
     <string name="plaza_clear_title">Vider la Place ?</string>
-    <string name="plaza_clear_detail">Toutes les personnes croisées quittent la Place. C’est définitif.</string>
+    <string name="plaza_clear_detail">Toutes les personnes croisées sont retirées ; les blocages et ta carte restent. Cette action est irréversible.</string>
     <string name="plaza_clear_yes">Vider</string>
     <string name="plaza_settings_cleared">La Place est de nouveau vide.</string>
     <string name="plaza_settings_id">ID Bump</string>
     <string name="plaza_settings_id_none">Pas encore créé</string>
-    <string name="plaza_settings_id_help">Le numéro de sécurité de ta clé Bump : %1$s. La clé ne quitte jamais cette console.</string>
-    <string name="plaza_settings_id_help_none">Ta clé Bump est créée sur cette console la première fois que tu actives Bump.</string>
+    <string name="plaza_settings_id_help">Ton numéro de sécurité : %1$s.</string>
+    <string name="plaza_settings_id_help_none">Active Bump pour obtenir ton ID.</string>
     <string name="plaza_settings_id_action">Voir</string>
     <string name="plaza_settings_id_toast">Numéro de sécurité : %1$s</string>
     <string name="plaza_settings_id_lost">Illisible</string>
-    <string name="plaza_settings_id_lost_help">Le keystore de cette console ne peut plus ouvrir ta clé Bump. Repartir de zéro crée une nouvelle clé : les gens que tu as croisés te verront comme quelqu’un de nouveau.</string>
+    <string name="plaza_settings_id_lost_help">Crée un nouvel ID pour continuer à utiliser Bump.</string>
     <string name="plaza_settings_id_reset">Repartir de zéro</string>
-    <string name="plaza_id_reset_title">Repartir de zéro avec une nouvelle clé ?</string>
+    <string name="plaza_id_reset_title">Créer un nouvel ID ?</string>
     <string name="plaza_settings_id_reset_done">Nouvelle clé Bump créée.</string>
 
     <string name="plaza_on_toast">Bump est activé. Bonnes rencontres !</string>
@@ -254,4 +254,5 @@
     <string name="plaza_hint_wave">Saluer</string>
     <string name="plaza_hint_waved">Salué</string>
     <string name="plaza_part_finish_hint">Le bicolore prend la couleur de la crête</string>
+    <string name="plaza_id_reset_detail">Les personnes déjà croisées te verront comme quelqu’un de nouveau.</string>
 </resources>

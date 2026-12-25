@@ -160,7 +160,6 @@
 
     <string name="menus_keyboard_space">スペース</string>
     <string name="menus_keyboard_done">完了</string>
-    <string name="menus_keyboard_type">入力</string>
     <string name="menus_keyboard_delete">削除</string>
     <string name="menus_keyboard_cancel">キャンセル</string>
     <string name="menus_keyboard_show">表示</string>

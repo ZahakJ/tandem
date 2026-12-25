@@ -29,11 +29,11 @@ object StartLook {
     private val STYLES = intArrayOf(
         R.style.Tandem_Start, R.style.Tandem_Start_Black, R.style.Tandem_Start_Navy, R.style.Tandem_Start_Violet,
         R.style.Tandem_Start_Slate, R.style.Tandem_Start_Green, R.style.Tandem_Start_Warm, R.style.Tandem_Start_Cream,
-        R.style.Tandem_Start_Blush, R.style.Tandem_Start_Lime,
+        R.style.Tandem_Start_Blush, R.style.Tandem_Start_Lime, R.style.Tandem_Start_Mist,
     )
     val COLORS = intArrayOf(
         DEFAULT, 0xFF000000.toInt(), 0xFF06101F.toInt(), 0xFF140B27.toInt(), 0xFF141626.toInt(), 0xFF0D1811.toInt(),
-        0xFF150D0F.toInt(), 0xFFF0E6D1.toInt(), 0xFFFBEBF5.toInt(), 0xFF93B40F.toInt(),
+        0xFF150D0F.toInt(), 0xFFF0E6D1.toInt(), 0xFFFBEBF5.toInt(), 0xFF93B40F.toInt(), 0xFFE2E8EF.toInt(),
     )
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

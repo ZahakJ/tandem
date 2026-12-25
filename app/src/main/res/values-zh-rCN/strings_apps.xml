@@ -141,6 +141,7 @@
     <string name="apps_journal_note_about">关于 %1$s 的笔记</string>
     <string name="apps_journal_logged">已记录 %1$s</string>
     <string name="apps_journal_note">笔记</string>
+    <string name="apps_journal_rate">评分</string>
     <string name="apps_journal_game_note">游戏笔记</string>
     <string name="apps_journal_empty">去玩点什么吧，每次游玩都会出现在这里，等你写上几句</string>
     <string name="apps_journal_day">%1$s · %2$s</string>

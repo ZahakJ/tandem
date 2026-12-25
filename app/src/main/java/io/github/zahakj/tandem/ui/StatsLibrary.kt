@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.Color
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Launcher
@@ -37,7 +40,11 @@ import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.data.GameStatus
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.TimeToBeat
+import io.github.zahakj.tandem.data.OwnStatus
+import io.github.zahakj.tandem.data.OwnStore
+import io.github.zahakj.tandem.data.everyStatus
 import io.github.zahakj.tandem.data.playStatus
+import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.everPlayed
@@ -59,8 +66,18 @@ private class Catalog(games: List<Game>) {
     /** HowLongToBeat's main story for the backlog games that have one, and how many of them do. */
     val backlogTimed = backlog.mapNotNull { it.meta.timeToBeat?.main?.takeIf { s -> s > 0 } }
     /** Games with play history but no status yet. */
-    val untracked = games.count { it.meta.playStatus == null && it.meta.everPlayed }
+    val untracked = games.count { it.meta.status == null && it.meta.everPlayed }
+    /** The games of each of the player's own statuses, the latest given first. */
+    val own: List<Pair<OwnStatus, List<Game>>> = OwnStore.data.statuses
+        .map { s -> s to games.filter { it.meta.status == s.id }.sortedByDescending { it.meta.statusAt } }.filter { it.second.isNotEmpty() }
+    /** The player's best-rated games. */
+    val top = games.filter { it.myRating != null }.sortedWith(compareByDescending<Game> { it.myRating }.thenBy { Library.nameKey(it) }).take(TOP)
+
+    private companion object { const val TOP = 20 }
 }
+
+/** A row of games in the Library tab: [caption] is said under each. */
+private class Shelf(val id: String, val title: String, val games: List<Game>, val color: Color, val caption: (Game) -> String)
 
 /**
  * Stats › Library: your games by where you are with them. Four tiles (A opens that collection), then a shelf for each
@@ -71,26 +88,30 @@ fun LibraryTab() {
     val ctx = LocalContext.current
     val route = "stats:library"
     val games = Collections.visibleGames()
-    val cat = remember(games, Store.meta, Privacy.view) { Catalog(games.filter { Privacy.canShow(it) }) }
-    val shelves = listOf(
-        Triple("playing", R.string.stats_library_shelf_playing, cat.playing to GameStatus.Playing),
-        Triple("backlog", R.string.stats_library_shelf_backlog, cat.backlog to GameStatus.Backlog),
-        Triple("beaten", R.string.stats_library_shelf_beaten, cat.beaten to GameStatus.Finished),
-        Triple("shelved", R.string.stats_library_shelf_shelved, cat.shelved to GameStatus.Shelved),
-        Triple("endless", R.string.stats_library_shelf_endless, cat.endless to GameStatus.Endless),
-    ).filter { it.third.first.isNotEmpty() }
+    val cat = remember(games, Store.meta, OwnStore.data, Privacy.view) { Catalog(games.filter { Privacy.canShow(it) }) }
+    fun shelf(id: String, title: Int, games: List<Game>, s: GameStatus) = Shelf(id, Tx.s(R.string.stats_library_shelf, Tx.s(title), games.size), games, s.color) { shelfCaption(it, s) }
+    val shelves = (listOf(
+        shelf("playing", R.string.stats_library_shelf_playing, cat.playing, GameStatus.Playing),
+        shelf("backlog", R.string.stats_library_shelf_backlog, cat.backlog, GameStatus.Backlog),
+        shelf("beaten", R.string.stats_library_shelf_beaten, cat.beaten, GameStatus.Finished),
+        Shelf("top", Tx.s(R.string.stats_library_shelf_top), cat.top, Palette.Butter) { g -> g.myRating?.let { "★ ${RatingUi.stars(it)}" }.orEmpty() },
+        shelf("shelved", R.string.stats_library_shelf_shelved, cat.shelved, GameStatus.Shelved),
+        shelf("endless", R.string.stats_library_shelf_endless, cat.endless, GameStatus.Endless),
+    ) + cat.own.map { (s, games) ->
+        Shelf(s.id, Tx.s(R.string.stats_library_shelf, s.name, games.size), games, s.color) { if (it.meta.playSeconds >= 60) formatPlayTime(it.meta.playSeconds) else s.name }
+    }).filter { it.games.isNotEmpty() }
     val tiles = listOf("t:playing", "t:backlog", "t:beaten", "t:completed")
-    val keys = tiles + listOfNotNull("untracked".takeIf { cat.untracked > 0 }) + shelves.flatMap { (id, _, p) -> p.first.map { "$id:${it.key}" } }
+    val keys = tiles + listOfNotNull("untracked".takeIf { cat.untracked > 0 }) + shelves.flatMap { s -> s.games.map { "${s.id}:${it.key}" } }
     val target = rememberFocusTarget(route, keys)
     val list = rememberRouteListState(route)
     val targetItem = when {
         target == null -> -1
         target in tiles -> 0
         target == "untracked" -> 1
-        else -> (if (cat.untracked > 0) 2 else 1) + shelves.indexOfFirst { target.startsWith(it.first + ":") }.coerceAtLeast(0)
+        else -> (if (cat.untracked > 0) 2 else 1) + shelves.indexOfFirst { target.startsWith(it.id + ":") }.coerceAtLeast(0)
     }
     KeepInView(list, targetItem)
-    if (cat.by.isEmpty() && cat.untracked == 0) {
+    if (shelves.isEmpty() && cat.untracked == 0) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyNote(Tx.s(R.string.stats_library_empty), Tx.s(R.string.stats_overview_go_back), Modifier.takesFocus(route, "empty", true), mood = 1) { Nav.back() }
         }
@@ -143,14 +164,13 @@ fun LibraryTab() {
                 }
             }
         }
-        for ((id, title, pair) in shelves) item("shelf:$id") {
-            val (list, status) = pair
+        for (s in shelves) item("shelf:${s.id}") {
             Column {
-                SectionTitle(Tx.s(R.string.stats_library_shelf, Tx.s(title), list.size), status.color)
+                SectionTitle(s.title, s.color)
                 val row = rememberLazyListState()
                 LazyRow(Modifier.fadingEdges(row, horizontal = true).focusRow(), state = row, horizontalArrangement = Arrangement.spacedBy(14.dp), contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom)) {
-                    items(list, key = { it.key }) { g ->
-                        val key = "$id:${g.key}"
+                    items(s.games, key = { it.key }) { g ->
+                        val key = "${s.id}:${g.key}"
                         Column(Modifier.width(104.dp)) {
                             GameCard(
                                 g, Modifier.size(104.dp).takesFocus(route, key, key == target),
@@ -158,7 +178,7 @@ fun LibraryTab() {
                                 onClick = { Launcher.launch(ctx, g) }, titles = TitleSpot.HomeRow,
                             )
                             Spacer(Modifier.height(4.dp))
-                            CoverCaption(shelfCaption(g, status), status.color)
+                            CoverCaption(s.caption(g), s.color)
                         }
                     }
                 }
@@ -215,7 +235,7 @@ object StatusSorter {
     var done by androidx.compose.runtime.mutableIntStateOf(0)
 
     fun open() {
-        val keys = Collections.visibleGames().filter { Privacy.canShow(it) && it.meta.playStatus == null && it.meta.everPlayed }
+        val keys = Collections.visibleGames().filter { Privacy.canShow(it) && it.meta.status == null && it.meta.everPlayed }
             .sortedByDescending { it.meta.playSeconds }.map { it.key }
         if (keys.isEmpty()) { Toasts.show(Tx.s(R.string.stats_sorter_none)); return }
         done = 0
@@ -246,7 +266,8 @@ fun StatusSorterPopup() {
         val g = remember(keys.firstOrNull(), io.github.zahakj.tandem.Libraries.all) { keys.firstOrNull()?.let { io.github.zahakj.tandem.Libraries.byKey(it) } }
         if (g == null) { androidx.compose.runtime.LaunchedEffect(keys) { StatusSorter.next() }; return@OverlayPanel }
         val route = StatusSorter.ROUTE
-        val choices = GameStatus.entries.map { it.id } + "skip"
+        val statuses = everyStatus()
+        val choices = statuses.map { it.id } + "skip"
         val target = rememberFocusTarget(route, choices)
         PanelSurface(Modifier.width(720.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -272,7 +293,14 @@ fun StatusSorterPopup() {
                 }
                 Spacer(Modifier.width(18.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (s in GameStatus.entries) {
+                    // The built-in ones fit; with the player's own the list scrolls over Skip.
+                    val scroll = androidx.compose.foundation.rememberScrollState()
+                    // Spaced so that the last row in view is half a row, which says there are more.
+                    val more = statuses.size > GameStatus.entries.size
+                    PaddedScrolling(12.dp) { Column(
+                        Modifier.heightIn(max = 252.dp).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (more) 8.dp else 4.dp),
+                    ) { for (s in statuses) {
                         FocusCard(
                             Modifier.fillMaxWidth().height(36.dp).takesFocus(route, s.id, s.id == target), glow = s.color,
                             shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
@@ -283,12 +311,12 @@ fun StatusSorterPopup() {
                                 Box(Modifier.size(24.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(50))) { StatusMarkArt(s) }
                                 Spacer(Modifier.width(10.dp))
                                 Text(s.label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                Text(s.blurb, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
+                                Text((s as? GameStatus)?.blurb.orEmpty(), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
                             }
                         }
-                    }
+                    } } }
                     FocusCard(
-                        Modifier.fillMaxWidth().height(34.dp).takesFocus(route, "skip", target == "skip"), glow = Palette.Lavender,
+                        Modifier.padding(horizontal = 12.dp).fillMaxWidth().height(34.dp).takesFocus(route, "skip", target == "skip"), glow = Palette.Lavender,
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
                         onFocus = { FocusMemory.remember(route, "skip") }, onClick = { StatusSorter.next() },
                     ) {

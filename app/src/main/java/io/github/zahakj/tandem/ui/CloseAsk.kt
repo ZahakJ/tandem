@@ -187,10 +187,10 @@ private fun SingleHeader(a: CloseAsk, r: RunningGame, e: CloseCheck.Entry, title
             }
             Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
                 val kicker = if (e.hidden) Tx.s(R.string.play_close_kicker) else Tx.s(R.string.play_close_kicker_in, r.appName.uppercase(Lang.locale))
-                Text(kicker, style = MaterialTheme.typography.labelMedium.onArt(), color = Palette.Peach, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(title, style = MaterialTheme.typography.titleLarge.onArt(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(kicker, style = MaterialTheme.typography.labelMedium.onArtInk(), color = Palette.Peach, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleLarge.onArtInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!e.hidden) r.detail()?.let {
-                    Text(it, style = MaterialTheme.typography.labelMedium.onArt(), color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(it, style = MaterialTheme.typography.labelMedium.onArtInk(), color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

@@ -91,7 +91,10 @@ fun rememberIsVisible(): Boolean {
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun LoopingVideo(file: File, modifier: Modifier = Modifier, paused: Boolean = false, surface: Boolean = false, onReady: (Boolean) -> Unit = {}) {
+fun LoopingVideo(
+    file: File, modifier: Modifier = Modifier, paused: Boolean = false, surface: Boolean = false, onReady: (Boolean) -> Unit = {},
+    cover: Boolean = true, onSurface: (SurfaceView, Boolean) -> Unit = { _, _ -> },
+) {
     if (!rememberIsVisible()) return
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -117,17 +120,20 @@ fun LoopingVideo(file: File, modifier: Modifier = Modifier, paused: Boolean = fa
             onReady(false)
         }
     }
-    val cover = animateFloatAsState(if (ready) 0f else 1f, tween(if (kept != null) 0 else 450), label = "video-in")
+    // A player kept from before shows its frame at once: nothing more to wait for.
+    androidx.compose.runtime.LaunchedEffect(player) { if (kept != null) onReady(true) }
+    val veil = animateFloatAsState(if (ready) 0f else 1f, tween(if (kept != null) 0 else 450), label = "video-in")
     if (surface) {
         val night = Palette.NightDeep
         Box(modifier.fillMaxSize()) {
             AndroidView(
-                factory = { c -> SurfaceView(c).also { player.setVideoSurfaceView(it) } },
+                factory = { c -> SurfaceView(c).also { player.setVideoSurfaceView(it); onSurface(it, true) } },
                 modifier = Modifier.coverCrop(videoSize),
-                onRelease = { player.clearVideoSurfaceView(it) },
+                onRelease = { onSurface(it, false); player.clearVideoSurfaceView(it) },
             )
             // Until the first frame: the screen's night colour, fading away (a SurfaceView can't fade itself).
-            Box(Modifier.fillMaxSize().drawBehind { val a = cover.value; if (a > 0.001f) drawRect(night, alpha = a) })
+            // Without [cover] the caller holds something of its own over the video until then.
+            if (cover) Box(Modifier.fillMaxSize().drawBehind { val a = veil.value; if (a > 0.001f) drawRect(night, alpha = a) })
         }
     } else {
         AndroidView(
@@ -144,7 +150,7 @@ fun LoopingVideo(file: File, modifier: Modifier = Modifier, paused: Boolean = fa
                     view = this
                 }
             },
-            modifier = modifier.fillMaxSize().graphicsLayer { alpha = 1f - cover.value },
+            modifier = modifier.fillMaxSize().graphicsLayer { alpha = 1f - veil.value },
             onRelease = { player.clearVideoTextureView(it) },
         )
     }
@@ -344,13 +350,14 @@ object Stills {
  * Nothing shows until it is ready (it is usually made ahead, see [Stills]).
  */
 @Composable
-fun WallpaperStill(file: File, soft: Boolean, modifier: Modifier = Modifier, alpha: () -> Float = { 1f }, delayMs: Long = 0) {
+fun WallpaperStill(file: File, soft: Boolean, modifier: Modifier = Modifier, alpha: () -> Float = { 1f }, delayMs: Long = 0, onShown: () -> Unit = {}) {
     val bmp by produceState(Stills.cached(file, soft), file, soft) {
         if (value != null) return@produceState
         if (delayMs > 0) delay(delayMs)
         value = Stills.load(file, soft)
     }
     val b = bmp ?: return
+    androidx.compose.runtime.LaunchedEffect(b) { onShown() }
     Image(
         b, null, modifier.fillMaxSize().graphicsLayer { this.alpha = alpha() },
         contentScale = ContentScale.Crop, filterQuality = if (soft) FilterQuality.Low else FilterQuality.Medium,

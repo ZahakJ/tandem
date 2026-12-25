@@ -91,6 +91,14 @@ object ConsoleWorld {
     /** The return (MainActivity.returnCount) ConsoleLanding last landed for. */
     var landedFor = -1
 
+    /** In [platformId]'s world, or out of it (null), without a sound: Make it yours shows an option there (StudioPlace). */
+    internal fun standIn(platformId: String?) {
+        if (system == platformId) return
+        system = platformId
+        FocusMemory.forget(Route.Home.key)
+        Nav.focusTick++
+    }
+
     /** Out without a sound or a place to land (another layout, a second Home press). */
     fun reset() { system = null }
 
@@ -184,14 +192,18 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
     val tabs = remember(lib, Store.meta, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue, io.github.zahakj.tandem.RunningGames.list) { worldTabs(ctx, lib, color) }
     val keys = remember(tabs) { tabs.flatMap { t -> t.entries.map { it.key } } }
     // The remembered entry (L1 / R1 and a tab tap move it, then tick) says which tab is open.
-    val remembered = Nav.focusTick.let { FocusMemory.get(route) }?.takeIf { it in keys }
+    // Shown for an option of Make it yours (StudioPlace): nobody moves in it, and it opens again on the tab each value
+    // of Systems open on tried says.
+    val standIn = StudioPlace.world() == id
+    val remembered = if (standIn) null else Nav.focusTick.let { FocusMemory.get(route) }?.takeIf { it in keys }
     // Where the world opens: Settings › Home & layout › Systems open on (Recent, All games or the tab it was left on).
-    var focusedKey by remember(id) {
+    val startKey = if (standIn) Store.settings.look.worldStart else null
+    var focusedKey by remember(id, startKey) {
         val start = WorldStart.tab(tabs.map { it.id }, Store.settings.look.worldStart, ConsoleWorld.lastTab[id])
         mutableStateOf(remembered ?: tabs.getOrNull(start)?.entries?.firstOrNull()?.key)
     }
     // Moving along a row stays in its tab: derived, so the world recomposes when the tab changes, not on every step.
-    val tab by remember(tabs, remembered) {
+    val tab by remember(tabs, remembered, startKey) {
         androidx.compose.runtime.derivedStateOf { val anchor = remembered ?: focusedKey; tabs.indexOfFirst { t -> t.entries.any { it.key == anchor } }.coerceAtLeast(0) }
     }
     val row = tabs.getOrNull(tab)?.entries.orEmpty()
@@ -221,12 +233,14 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
 
     Box(Modifier.fillMaxSize()) {
         // The world's ground: the system's colour deepened into the theme's night, opaque, up under the top bar.
-        Box(
-            Modifier.fillMaxSize().underTopBar().background(
-                Brush.verticalGradient(listOf(lerp(color, Palette.Night.copy(alpha = 1f), 0.5f), lerp(color, Palette.Night.copy(alpha = 1f), 0.86f))),
-            ),
-        )
-        ConsoleBackdrop(back)
+        StudioStill {
+            Box(
+                Modifier.fillMaxSize().underTopBar().background(
+                    Brush.verticalGradient(listOf(lerp(color, Palette.Night.copy(alpha = 1f), 0.5f), lerp(color, Palette.Night.copy(alpha = 1f), 0.86f))),
+                ),
+            )
+            ConsoleBackdrop(back)
+        }
         Column(Modifier.fillMaxSize()) {
             WorldHeader(lib.platform.name, systemLogo, color, Modifier.padding(start = 26.dp, end = 26.dp, top = 4.dp))
             ConsoleTabs(
@@ -235,7 +249,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
                 live = liveTab(tabs.map { it.strip }, tabs.flatMap { it.entries }),
             )
             ConsoleWordsRoom(Modifier.weight(1f)) { room -> shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) } }
-            AnimatedContent(tab, label = "world-row", transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }) { t ->
+            AnimatedContent(tab, label = "world-row", transitionSpec = { Motion.turn() }) { t ->
                 val items = tabs.getOrNull(t)?.entries.orEmpty()
                 ConsoleRow(items, items, route) { e ->
                     FocusMemory.remember(route, e.key); focusedKey = e.key

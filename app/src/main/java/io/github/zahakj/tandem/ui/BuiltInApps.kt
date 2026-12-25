@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +76,7 @@ object BuiltInApps {
         BuiltInApp("notes", R.string.apps_notes_title, R.string.apps_notes_blurb, TIcon.Notes, Color(0xFF5FB58C)) {
             NotesUi.reset(); Nav.go(Route.Tool("notes"))
         },
-        BuiltInApp("themes", R.string.apps_themes_title, R.string.apps_themes_blurb, TIcon.Themes, Color(0xFF9A6CF0)) { Nav.go(Route.Appearance) },
+        BuiltInApp("themes", R.string.apps_themes_title, R.string.apps_themes_blurb, TIcon.Themes, Color(0xFF9A6CF0)) { Studio.show(tab = Studio.Tab.Discover) },
         BuiltInApp("stats", R.string.apps_stats_title, R.string.apps_stats_blurb, TIcon.Stats, Color(0xFF2EB5A6)) { StatsTabs.tab = StatsTabs.OVERVIEW; Nav.go(Route.Stats) },
         BuiltInApp("achievements", R.string.apps_achievements_title, R.string.apps_achievements_blurb, TIcon.Trophy, Color(0xFFE6B92E)) {
             StatsTabs.tab = StatsTabs.TROPHIES; Nav.go(Route.Stats)
@@ -89,6 +90,8 @@ object BuiltInApps {
         BuiltInApp(PlazaUi.ID, R.string.plaza_app_title, R.string.plaza_app_blurb, TIcon.Plaza, Color(0xFFEF7F7A)) { PlazaUi.open() },
         // The Handbook: the guide, read here (HandbookScreen.kt). Off the home grid until put there; in the dock of a new Tandem.
         BuiltInApp(HandbookUi.ID, R.string.handbook_title, R.string.handbook_blurb, TIcon.Handbook, Color(0xFFE0789F), onHome = false) { HandbookUi.open() },
+        // The Shop: the games on your PC (ShopScreen.kt). In the system bar once a PC is connected.
+        BuiltInApp(ShopUi.ID, R.string.shop_title, R.string.shop_blurb, TIcon.Shop, Color(0xFF2FA8A0), onHome = false) { ShopUi.open() },
         BuiltInApp("settings", R.string.apps_settings_title, R.string.apps_settings_blurb, TIcon.Gear, Color(0xFF8A94B8), onHome = false) { Nav.go(Route.Settings) },
     )
 
@@ -108,6 +111,8 @@ fun ToolScreen(route: Route.Tool) {
         SystemUi.ID -> SystemScreen()
         PlazaUi.ID -> PlazaScreen()
         HandbookUi.ID -> HandbookScreen()
+        ShopUi.ID -> ShopScreen()
+        ShopUi.DOWNLOADS -> DownloadsScreen()
         MeEditor.ROUTE_ID -> MeEditorScreen()
         else -> PipNote(Tx.s(R.string.apps_gone_title), Tx.s(R.string.apps_gone), mood = 2)
     }
@@ -190,6 +195,8 @@ fun UpNextScreen() {
     // Keyed by the entry itself (not its place), so after a removal the highlight goes to the neighbour.
     val keys = entries.map { (e, _) -> "${e.added}:${e.key ?: e.note}" }
     val target = rememberFocusTarget(route, keys)
+    // The last one taken off: the other screen lets go of it too.
+    LaunchedEffect(entries.isEmpty()) { if (entries.isEmpty()) Selection.current = Selected.Home }
     InterceptButtons(toolActive("upnext")) { b ->
         when (b) {
             Button.X -> { UpNext.ask(); true }
@@ -203,10 +210,12 @@ fun UpNextScreen() {
         }
     }
     ToolScaffold(app, Tx.p(R.plurals.apps_upnext_entries, entries.size), hints = {
-        ButtonHint("A", Tx.s(R.string.apps_upnext_play), Palette.Mint)
+        if (entries.isNotEmpty()) ButtonHint("A", Tx.s(R.string.apps_upnext_play), Palette.Mint)
         ButtonHint("X", Tx.s(R.string.apps_upnext_add), Palette.Sky)
-        ButtonHint("Y", Tx.s(R.string.apps_upnext_remove), Palette.Peach)
-        ButtonHint("Select", Tx.s(R.string.apps_upnext_clear_played), Palette.Lavender)
+        if (entries.isNotEmpty()) {
+            ButtonHint("Y", Tx.s(R.string.apps_upnext_remove), Palette.Peach)
+            ButtonHint("Select", Tx.s(R.string.apps_upnext_clear_played), Palette.Lavender)
+        }
     }) {
         if (entries.isEmpty()) {
             EmptyNote(
@@ -239,13 +248,13 @@ fun UpNextScreen() {
 /** The chips a tool screen shows across its top (filters, groups), focusable with the D-pad. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ToolChips(route: String, chips: List<Pair<String, String>>, selected: String, target: String?, color: Color, onPick: (String) -> Unit) {
+fun ToolChips(route: String, chips: List<Pair<String, String>>, selected: String, target: String?, color: Color, onFocus: () -> Unit = {}, onPick: (String) -> Unit) {
     FlowRow(Modifier.fillMaxWidth().padding(horizontal = FocusRoomSide, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((id, label) in chips) {
             val on = id == selected
             FocusCard(
                 Modifier.height(34.dp).takesFocus(route, "chip:$id", "chip:$id" == target), glow = color, shape = RoundedCornerShape(50),
-                onClick = { onPick(id) },
+                onFocus = onFocus, onClick = { onPick(id) },
             ) {
                 Box(
                     Modifier.fillMaxHeight().background(if (on) color.copy(alpha = 0.3f) else Color.Transparent).padding(horizontal = 14.dp),

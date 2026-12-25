@@ -90,6 +90,7 @@ import io.github.zahakj.tandem.ui.fadeWhole
 import io.github.zahakj.tandem.ui.fadingEdges
 import io.github.zahakj.tandem.ui.isRtl
 import io.github.zahakj.tandem.ui.rememberFocusTarget
+import io.github.zahakj.tandem.ui.turn
 import io.github.zahakj.tandem.ui.rememberLatest
 import io.github.zahakj.tandem.ui.showcaseStill
 import io.github.zahakj.tandem.ui.sideStep
@@ -272,9 +273,7 @@ private fun DeckPanel(d: Deck) {
         val dir = WhatsNew.dir
         // Forward: the new slide comes in from the end side (the left in right to left); back, from the start side.
         val spec: androidx.compose.animation.AnimatedContentTransitionScope<Int>.() -> androidx.compose.animation.ContentTransform = {
-            if (still || Motion.style == AnimationStyle.Off) fadeIn(tween(160)) togetherWith fadeOut(tween(100))
-            else (slideInHorizontally(tween(380)) { (it / 3 * dir * sign).toInt() } + fadeIn(tween(260))) togetherWith
-                (slideOutHorizontally(tween(320)) { (-it / 4 * dir * sign).toInt() } + fadeOut(tween(180)))
+            Motion.turn((dir * sign).toInt())
         }
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
             val fit = rememberWordsFit(d, maxWidth, maxHeight)

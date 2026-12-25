@@ -47,5 +47,5 @@
     <string name="handbook_missing">这本手册里没有那一页</string>
     <string name="handbook_no_browser">没有可以打开 %1$s 的浏览器</string>
     <string name="handbook_learn_more">了解更多</string>
-    <string name="handbook_row_help">Tandem 的整本指南都在掌机上：从这里上手、查查某个按键，或弄清某项设置是做什么的。在任意设置上按 Y，就会跳到它的说明。玩家手册也可以放进程序坞或网格。</string>
+    <string name="handbook_row_help">了解 Tandem 的一切。</string>
 </resources>

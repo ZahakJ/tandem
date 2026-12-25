@@ -118,17 +118,17 @@
         <item quantity="many">%1$d أداة</item>
         <item quantity="other">%1$d أداة</item>
     </plurals>
-    <string name="widgets_customize_help">أضف الأدوات وانقلها وغيّر حجمها وأزلها: الساعة، والبطارية، ووقت اللعب، والتخزين، و«على الدور»، وغيرها.</string>
+    <string name="widgets_customize_help">أضف الأدوات أو انقلها أو غيّر حجمها أو احذفها.</string>
     <string name="widgets_home">الأدوات على الشاشة الرئيسية</string>
     <string name="widgets_none_yet">لا شيء بعد</string>
     <string name="widgets_home_help">اعرض أدواتك أعلى الشاشة الرئيسية.</string>
     <string name="widgets_grid">الأدوات على الشبكة</string>
-    <string name="widgets_grid_help">أين يضع «أضف هنا › أداة…» على شبكة الأيقونات الأداة الجديدة: في مكان خاص بها، من خلية إلى خليتين في كل اتجاه، أو في صف الأدوات. والأدوات الموضوعة من قبل تبقى مكانها.</string>
+    <string name="widgets_grid_help">اختر مكان الأدوات الجديدة على الشبكة.</string>
     <string name="widgets_grid_cells">في خلايا</string>
     <string name="widgets_grid_row">في صف</string>
-    <string name="widgets_bottom">الشاشة السفلية حين تكون خاملة</string>
+    <string name="widgets_bottom">شاشة الانتظار</string>
     <string name="widgets_bottom_greeting">التحية</string>
-    <string name="widgets_bottom_help">ما تعرضه الشاشة السفلية حين لا يكون شيء محدّدًا: تحية بيب، أو أدوات تختارها.</string>
+    <string name="widgets_bottom_help">اختر ما تعرضه الشاشة السفلية عند الانتظار.</string>
 
     <string name="widgets_minutes">%1$dد</string>
     <string name="widgets_hours_minutes">%1$dس %2$dد</string>
@@ -353,7 +353,7 @@
     <string name="widgets_volume_internal">الداخلية</string>
     <string name="widgets_volume_sd">بطاقة SD</string>
     <string name="widgets_row_to_grid">انقل صفّ الأدوات إلى الشبكة</string>
-    <string name="widgets_row_to_grid_help">تصير أدوات الصفّ خانات في الشبكة بعد بلاطاتك وبأحجامها. رتّبها بين الأجهزة كما تحب: اضغط Y مطوّلًا لتحريك أداة، وY عليها لتغيير حجمها.</string>
+    <string name="widgets_row_to_grid_help">يحوّل صف الأدوات إلى مربعات على الشبكة.</string>
     <plurals name="widgets_row_moved">
         <item quantity="zero">لم تُنقل أي أداة</item>
         <item quantity="one">صارت أداة واحدة على الشبكة</item>
@@ -362,4 +362,7 @@
         <item quantity="many">صارت %1$d أداة على الشبكة</item>
         <item quantity="other">صارت %1$d أداة على الشبكة</item>
     </plurals>
+    <string name="widgets_row_to_grid_ask">نقل الأدوات إلى الشبكة؟</string>
+    <string name="widgets_row_to_grid_detail">يصبح صف الأدوات مربعات على شبكتك.</string>
+    <string name="widgets_row_to_grid_yes">نقل</string>
 </resources>

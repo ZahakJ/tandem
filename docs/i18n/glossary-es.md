@@ -145,6 +145,12 @@ as they are there.
 | Stats & trophies / Play stats / Play time | Estadísticas y trofeos / Estadísticas de juego / Tiempo de juego | |
 | Status / No status | Estado / Sin estado | |
 | Backlog / Playing / Finished / Completed / Shelved / Endless | Pendientes / Jugando / Terminados / Completados / Archivados / Sin fin | |
+| New status | Nuevo estado | |
+| Your rating | Tu valoración | The stars a player gives; not the score found online |
+| Not rated | Sin valorar | |
+| Top rated | Tus mejor valorados | |
+| Keep stats, status and rating | Conservar estadísticas, estado y valoración | |
+| Dropped, Personal GOTY… | Abandonado, mi GOTY… | |
 | Time to beat | Duración | HowLongToBeat |
 | Performance mode | Modo de rendimiento | |
 | Immersion mode | Modo inmersión | |

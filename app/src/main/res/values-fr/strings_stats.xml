@@ -160,6 +160,7 @@
     <string name="stats_library_shelf_beaten">Terminés et complétés</string>
     <string name="stats_library_shelf_shelved">En pause</string>
     <string name="stats_library_shelf_endless">Sans fin</string>
+    <string name="stats_library_shelf_top">Tes mieux notés</string>
     <!-- Under a game on the Playing shelf with no progress known. -->
     <string name="stats_library_just_started">tout juste commencé</string>
     <!-- When a game was finished, under it on its shelf. -->

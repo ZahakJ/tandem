@@ -53,9 +53,16 @@ Always judge smoothness on the release build; a debug build of Compose is severa
 
 ## Screen changes
 
+- **A page change is a fade-through** (`PageTurn` in ui/PageTurn.kt): the old page is gone before the new one shows, on a
+  still wallpaper, in 220 ms (`Motion.turnOutMs`, then `Motion.turnInMs`; a plain, shorter fade with Reduce motion). The
+  new page is composed and laid out from the first frame and has the buttons at once. Only alpha and a small scale move,
+  in the layer. Pages inside a page or a panel change with `Motion.turn()`, the same thing for `AnimatedContent`.
+  The bottom screen goes along (`PageAlong`): its details leave and come with the page, so both screens start and end
+  together. Its short wait (`DetailsSkim`) is only for skimming through items. `PageTurnShot` steps through the changes
+  frame by frame.
 - **Home and the first Settings screen stay composed** (`KeptScreen` in ui/App.kt) and measured while hidden.
   A hidden kept screen is not placed or drawn, cannot take focus, and its lifecycle is capped at CREATED
-  (`CappedLifecycleOwner`), so its videos and loops stop. Showing it is only a fade and slide in the graphics layer.
+  (`CappedLifecycleOwner`), so its videos and loops stop. Showing it only changes its graphics layer.
   Settings is composed ahead once Tandem is idle after start, or when the Start panel opens.
 - **The Start panel is composed ahead** once Tandem has been idle 4 s, kept measured but not placed (not drawn, out of
   focus's reach), so the press that opens it only slides it in (composing it then took 25 to 30 ms). Its memory and
@@ -84,6 +91,14 @@ Always judge smoothness on the release build; a debug build of Compose is severa
 - **Settings pages reuse the first Settings screen's catalog** (`SharedCatalog` in ui/SettingsCatalog.kt): that
   screen stays composed while a page is open and builds every page's rows for its tiles anyway, so a page (and
   search) takes them from there instead of composing every feature's rows again in the frame that opens it.
+  Nothing in the catalog may read `Nav.route` plainly: one row that did had every page change build all of it again
+  (4 to 7 ms in the frame that builds the page). Ask through `derivedStateOf`.
+- **Settings is drawn once ahead after an install or update** (`SettingsAhead` in ui/SettingsAhead.kt). Android empties
+  the app's shader cache then, and the first opening had the GPU compile about 14 shaders, most of them in one frame.
+  Once Tandem is idle, the first screen's tiles and its panel are drawn a part at a time under the cover the Start
+  panel is drawn ahead under (`StartMenu.prime`), fading and then whole, for each needs its own shaders. A press stops it
+  at once. The first opening's worst frame went from 73 to 101 ms to 53 to 65 ms; with the cache filled it is about 35.
+  To measure it, reinstall: only then is the cache empty (`dumpsys gfxinfo` after the first opening).
 - **A theme change is one crossfade** (`ThemeFade` in ui/SwapFx.kt): both screens' pictures are taken, the new theme
   goes on in one frame under them and they fade out. Blending the colours instead recomposed everything that reads
   the theme on every frame (about 20 ms per screen per frame: 20 to 30 fps for half a second). The blend is still
@@ -380,7 +395,7 @@ lambdas), so a merged name may stand for another class with the same body.
 
 ### Frame timing overlay
 
-**Settings › Play & system › For tinkerers › Frame timing overlay** turns on JankStats for the top screen: a corner
+**Settings › Tandem › For tinkerers › Frame timing overlay** turns on JankStats for the top screen: a corner
 readout of frames, slow frames and the worst frame. Every frame longer than twice the display's frame time is
 logged with the route, open popup and swap state, with a summary every 10 seconds:
 

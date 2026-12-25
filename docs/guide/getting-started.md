@@ -30,7 +30,7 @@ Once a day while Tandem is open, it asks GitHub for the number of its latest rel
 - a message says so once (**Tandem 0.6.1 is out · open Start to update**), never over a game;
 - a quiet **Tandem 0.6.1 is out** row waits in the Start panel until you update.
 
-![The Start panel with the Tandem 0.6.1 is out row, A to update.](../../site/assets/screenshots/guide/update-start-row.webp "A new version in the Start panel")
+![The Start panel with a row saying a new Tandem is out.](../../site/assets/screenshots/guide/update-start-row.webp "A new version in the Start panel")
 
 To update:
 
@@ -42,16 +42,16 @@ Tandem restarts on the new version with your data as it was.
 
 ![The update popup: Tandem 0.6.1 is out, its release notes, and the Update and Not now buttons.](../../site/assets/screenshots/guide/update-popup.webp "A new version, ready to install")
 
-**Checking by hand.** In **Settings › Play & system › Updates**, <kbd>A</kbd> on **Updates** asks GitHub at once and shows where things stand: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the notes and Update), the download's progress, or what went wrong.
+**Checking by hand.** In **Settings › Tandem › Updates**, <kbd>A</kbd> on **Updates** asks GitHub at once and shows where things stand: *Up to date*, *0.6.1 available* (<kbd>A</kbd> opens the notes and Update), the download's progress, or what went wrong.
 
-![Settings › Play & system › Updates: Handbook, Updates (0.13.1 · Up to date, highlighted, with what it does beside it), What's new in 0.13, Show what's new, Check automatically and Send a bug report.](../../site/assets/screenshots/guide/about-updates.webp "Updates in Settings")
+![Settings › Tandem › Updates: Updates highlighted, with Check automatically and What's new under it.](../../site/assets/screenshots/guide/about-updates.webp "Updates in Settings")
 
 <details>
 <summary>How the download is checked, and turning the automatic check off</summary>
 
 Before installing, Tandem checks the APK against the release's `SHA256SUMS` and against Tandem's own signing key, so only a genuine release goes in.
 
-Switch **Settings › Play & system › Updates › Check automatically** off and Tandem never asks GitHub by itself: no message, no Start panel row, and it updates only when you press <kbd>A</kbd> on **Updates** and then **Update**. Private mode skips the automatic check too.
+Switch **Settings › Tandem › Updates › Check automatically** off and Tandem never asks GitHub by itself: no message, no Start panel row, and it updates only when you press <kbd>A</kbd> on **Updates** and then **Update**. Private mode skips the automatic check too.
 
 You can also update by hand: download the new `tandem-<version>.apk` from the [releases page](https://github.com/ZahakJ/tandem/releases/latest) and open it, or let [Obtainium](https://obtainium.imranr.dev/) do it. Builds made without the updater have none at all.
 
@@ -63,7 +63,7 @@ The first time you open a new version (0.12, 0.13, 0.14…), Pip shows what it b
 
 - <kbd>◀</kbd> <kbd>▶</kbd>, <kbd>L1</kbd> <kbd>R1</kbd> or a swipe go back and forth (in Arabic, <kbd>◀</kbd> is the next slide); <kbd>A</kbd> is **Next**, then **Let's play!** on the last one; <kbd>B</kbd> closes it. A tap on a dot or on a name on the bottom screen goes straight there.
 - It shows once per version. A bug-fix update (0.9.1, 0.9.2) shows nothing new; if you skip versions, you see only the one you now have. A new install skips it (the welcome is your tour).
-- **Settings › Play & system › Updates › What's new in …** (your version) shows it again whenever you like, and **Show what's new** (next to it) turns the automatic one off.
+- **Settings › Tandem › Updates › What's new in …** (your version) shows it again whenever you like, and **Show what's new** (next to it) turns the automatic one off.
 - With **Reduce motion** on, the slides swap with a fade and the pictures hold still.
 
 ## Put your games in place
@@ -118,22 +118,22 @@ Then Tandem scans your folders. The first time, it also looks for ES-DE gamelist
 
 After the first scan, Pip walks you through a few choices. Every step can be skipped: <kbd>A</kbd> chooses, <kbd>B</kbd> goes back a step (on the first step, **Skip all**). It shows once, and everything in it is in Settings later.
 
-1. **Which language do you prefer?** English, العربية, 日本語, 简体中文, Français, Español or Português (Brasil), each card greeting you in its own script. English starts highlighted. Picking one switches both screens at once, so the rest of the welcome is in that language; **Settings › Look & feel › Language** changes it later (and also offers System default).
+1. **Which language do you prefer?** English, العربية, 日本語, 简体中文, Français, Español or Português (Brasil), each card greeting you in its own script. English starts highlighted. Picking one switches both screens at once, so the rest of the welcome is in that language; **Settings › Tandem › Language** changes it later (and also offers System default).
 2. **Which home feels like yours?** Four starting looks, drawn live:
    - **Cozy shelves**: rows of recent games, systems and collections.
    - **Orbit**: systems on an orbit of round icons.
    - **Icon grid look**: a dense grid of icons like the 3DS (first when Cocoon files are found).
    - **Minimal**: a compact list, no music.
 
-   **Settings › Home & layout** has all nine layouts any time, and **Start › Layout** tries them live on your own home.
+   **Settings › Make it yours** has all nine layouts any time, and **Start › Layout** tries them live on your own home.
 3. **I found your Cocoon things** (only when Cocoon files are on the device): **Bring my Cocoon setup over** copies your Cocoon home, dock and theme from its newest backup, or **Wear** its theme pack.
 4. **Artwork & details**: the art sources, no-account ones first. **Get LaunchBox (105 MB, Wi-Fi)** downloads LaunchBox's index for art with no account; <kbd>A</kbd> on a source shows how to set it up. Skipping is fine: see [Get artwork](#get-artwork).
 5. **Pick up right where you left off**: allow Tandem in Shizuku for [resume](resume.md), or **Skip for now**.
 6. **Make Tandem your Home screen?** Then <kbd>Home</kbd> always brings you back to Tandem. Android asks you to confirm.
 7. **All set. Let's play!** The four buttons worth knowing: <kbd>Y</kbd> options, <kbd>X</kbd> search (or swap screens on the home), <kbd>Start</kbd> the Start panel (hold it for quick settings), <kbd>Select</kbd> surprise me (hold it for the game switcher).
 
-![The welcome's home step: Which home feels like yours?, with four homes drawn side by side.](../../site/assets/screenshots/guide/welcome-home.webp "The welcome: pick a home")
-![The welcome's Artwork & details step: six source tiles, LaunchBox and libretro ready with no account, the others needing a key or turned off, and Next.](../../site/assets/screenshots/guide/welcome-art.webp "The welcome: artwork sources")
+![The welcome: pick a home, each one drawn as a small picture.](../../site/assets/screenshots/guide/welcome-home.webp "The welcome: pick a home")
+![The welcome's art step: a tile for each source, with what it needs, and Next.](../../site/assets/screenshots/guide/welcome-art.webp "The welcome: artwork sources")
 
 ## Get artwork
 
@@ -147,7 +147,7 @@ You can get most box art, logos and descriptions without an account.
 >
 > It is the closest thing to Cocoon's zero-setup scraper: no account, no key, and games are looked up on the handheld.
 
-That gives most systems box art, logos, hero art, screenshots and descriptions. For more, free keys of your own for SteamGridDB (best for PC and Switch), IGDB and ScreenScraper are optional, and so is iiDB with an iiSU account (it also brings the clips for **Game soundbites**). [Artwork and scraping](scraping.md) has every step, a worked example, and what to do when a scrape finds nothing.
+That gives most systems box art, logos, hero art, screenshots and descriptions. For more, free keys of your own for SteamGridDB (best for PC and Switch) and IGDB are optional, and so is iiDB with an iiSU account (it also brings the clips for **Game soundbites**). [Artwork and scraping](scraping.md) has every step, a worked example, and what to do when a scrape finds nothing.
 
 <details>
 <summary>Why Tandem can't come with keys built in</summary>

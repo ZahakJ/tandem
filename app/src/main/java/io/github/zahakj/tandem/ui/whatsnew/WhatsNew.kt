@@ -156,7 +156,7 @@ fun shortVersion(v: String): String = v.removeSuffix(".0").ifEmpty { v }
 /** The side panel's preview of the deck: its slides' pictures in turn, each named. */
 @Composable
 private fun DeckShowcase(deck: Deck) {
-    Showcase(deck.slides.map { Tx.s(it.short) }, -1, color = Palette.Butter) { i ->
+    Showcase(deck.slides.map { Tx.s(it.short) }, -1, color = Palette.Butter, aspect = DesignW / DesignH) { i ->
         DesignBox { deck.slides[i].visual() }
     }
 }

@@ -9,10 +9,10 @@
     <string name="screens_companion_deck">Deck: keyboard &amp; trackpad</string>
     <!-- Settings › Play & system › Performance & sleep › Screen off. -->
     <string name="screens_off_group">Screen off</string>
-    <string name="screens_off_while_playing">Bottom screen while playing</string>
-    <string name="screens_off_while_playing_help">What the bottom screen shows while a game plays on the top one: the game\'s art, Tandem\'s companion, Screen off (black and still until you tap it, the biggest battery saving on this screen) or nothing at all, for an emulator that draws there itself. 3DS and DS emulators keep their own screen whatever this says. Y on a system or a game chooses for that one alone.</string>
+    <string name="screens_off_while_playing">Bottom screen</string>
+    <string name="screens_off_while_playing_help">Choose what the bottom screen shows during games.</string>
     <string name="screens_off_after">Off after</string>
-    <string name="screens_off_after_help">Minutes without a touch on the bottom screen before it goes dark while a game plays, whatever it shows, until you tap it. Never keeps the dimmed art or companion up all game long. With Screen off, this is also how long a tap lights the screen.</string>
+    <string name="screens_off_after_help">Choose when the bottom screen turns off during games.</string>
     <string name="screens_off_never">Never</string>
     <plurals name="screens_off_after_minutes">
         <item quantity="one">After %1$d min</item>
@@ -99,7 +99,6 @@
     <string name="screens_comp_hour">An hour already! Having fun?</string>
     <string name="screens_comp_half_hour">Half an hour in. Nice rhythm!</string>
     <!-- The battery: "Charging 80%". -->
-    <string name="screens_comp_charging">Charging %1$d%%</string>
     <string name="screens_comp_game_art">Game art</string>
     <string name="screens_comp_tap_to_close">Tap to close</string>
     <string name="screens_comp_close_game">Close game</string>
@@ -132,6 +131,42 @@
     <string name="screens_status_no_status">No status</string>
     <!-- Play time against HowLongToBeat: "12 h of ~40 h". %1$s and %2$s are times. -->
     <string name="screens_status_progress">%1$s of ~%2$s</string>
+    <string name="screens_status_new">New status</string>
+    <string name="screens_status_full">Up to %1$d statuses of your own</string>
+    <string name="screens_status_edit">Edit statuses</string>
+    <string name="screens_status_edit_one">Edit status</string>
+    <string name="screens_status_own_name">Name</string>
+    <string name="screens_status_own_hint">Dropped, Personal GOTY…</string>
+    <string name="screens_status_own_icon">Icon</string>
+    <string name="screens_status_own_color">Colour</string>
+    <string name="screens_status_own_choose">Choose</string>
+    <string name="screens_status_own_save">Save</string>
+    <string name="screens_status_own_delete">Delete</string>
+    <string name="screens_status_own_name_first">Give it a name first</string>
+    <string name="screens_status_own_taken">That name is taken</string>
+    <string name="screens_status_own_delete_ask">Delete “%1$s”?</string>
+    <string name="screens_status_own_delete_none">No game has this status.</string>
+    <plurals name="screens_status_own_delete_games">
+        <item quantity="one">%1$d game loses it.</item>
+        <item quantity="other">%1$d games lose it.</item>
+    </plurals>
+    <string name="screens_status_own_deleted">%1$s deleted</string>
+    <string name="screens_status_unknown">Another status</string>
+    <string name="screens_status_unknown_sub">From another copy of Tandem</string>
+    <string name="screens_rating">Your rating</string>
+    <string name="screens_rating_none">Not rated</string>
+    <string name="screens_rating_chip">Your rating ★ %1$s</string>
+    <string name="screens_rating_change">Change</string>
+    <string name="screens_rating_save">Save</string>
+    <string name="screens_rating_clear">Clear</string>
+    <string name="screens_rating_cleared">Rating cleared</string>
+    <string name="screens_rating_said">%1$s: ★ %2$s</string>
+    <string name="screens_rating_out_of">%1$s of 5 stars</string>
+    <string name="screens_rating_words_1">Not for me</string>
+    <string name="screens_rating_words_2">It was okay</string>
+    <string name="screens_rating_words_3">Good fun</string>
+    <string name="screens_rating_words_4">Really great</string>
+    <string name="screens_rating_words_5">Unforgettable!</string>
     <!-- At the end of a game's line of facts. %1$s the time played, alone ("3 h") or against HowLongToBeat ("3 h of ~40 h"). -->
     <string name="screens_played_fact">%1$s played</string>
     <!-- After the L1 / R1 buttons on the icon grid: they make the icons bigger or smaller (keep it short) -->
@@ -170,7 +205,7 @@
     <string name="screens_comp_apps_edit_line">Up to %1$d apps on the companion\'s row. Everything else is in All apps.</string>
     <string name="screens_comp_apps_open_line">Opens on this screen, beside the game</string>
     <string name="screens_comp_apps_setting">Companion apps</string>
-    <string name="screens_comp_apps_setting_help">The few apps on the companion\'s row while you play (up to %1$d). They open on the bottom screen, beside the game; every other app is in All apps at the end of the row. In the companion, Y on the row chooses them too.</string>
+    <string name="screens_comp_apps_setting_help">Choose up to %1$d apps to keep beside your game.</string>
     <string name="screens_comp_apps_none">None</string>
     <string name="screens_comp_tools">This game</string>
     <string name="screens_comp_no_game">Nothing playing</string>

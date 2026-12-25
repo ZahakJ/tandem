@@ -7,7 +7,7 @@
     <string name="tune_group_highlight">التحديد والبطاقات</string>
 
     <string name="tune_thickness">عرض إطار التحديد</string>
-    <string name="tune_thickness_help">ما مدى عرض الإطار حول ما تقف عليه. كل إطار في Tandem يتبعه، حتى إطار هذا السطر، فتنقّل بين الخيارات وشاهده يتغيّر أمامك.</string>
+    <string name="tune_thickness_help">يحدّد سُمك حلقة التحديد.</string>
     <string name="tune_thickness_hairline">رفيع كالشعرة</string>
     <string name="tune_thickness_thin">رفيع</string>
     <string name="tune_thickness_regular">عادي</string>
@@ -15,7 +15,7 @@
     <string name="tune_thickness_chunky">سميك جدًا</string>
 
     <string name="tune_zoom">تكبير التحديد</string>
-    <string name="tune_zoom_help">كم تكبر البطاقة حين تقف عليها: تبقى مكانها، أو تتقدّم قليلًا، أو تقفز إليك.</string>
+    <string name="tune_zoom_help">يحدّد مقدار تكبير البطاقة عند تحديدها.</string>
     <string name="tune_zoom_none">ثابتة</string>
     <string name="tune_zoom_nudge">لمسة</string>
     <string name="tune_zoom_lift">ترتفع</string>
@@ -23,13 +23,15 @@
     <string name="tune_zoom_big">قفزة كبيرة</string>
 
     <string name="tune_corners">زوايا البطاقات</string>
-    <string name="tune_corners_help">ما مدى استدارة البطاقات والمربعات واللوحات، من الحادّة إلى الناعمة كالحصى.</string>
+    <string name="tune_corners_help">اختر مدى استدارة البطاقات واللوحات.</string>
 
     <string name="tune_dock_shape">شكل أيقونات الشريط</string>
     <string name="tune_dock_shape_help">الشكل الذي يقصّ عليه شريط التطبيقات أيقوناته.</string>
 
     <string name="tune_dock_count">عدد أيقونات الشريط</string>
-    <string name="tune_dock_count_help">كم تطبيقًا يتّسع له الشريط. «كل التطبيقات» يأتي بعدها دائمًا.</string>
+    <string name="tune_dock_count_help">يحدّد أقصى عدد من التطبيقات يعرضه الشريط.</string>
+    <!-- The value of Dock icons: the dock shows this many apps at most. -->
+    <string name="tune_dock_count_up_to">حتى %1$d</string>
     <plurals name="tune_dock_count_n">
         <item quantity="zero">بلا تطبيقات</item>
         <item quantity="one">تطبيق واحد</item>
@@ -39,13 +41,9 @@
         <item quantity="other">%1$d تطبيق</item>
     </plurals>
 
-    <string name="tune_dock_background">خلفية الشريط</string>
-    <string name="tune_dock_background_help">شريط ناعم خلف الأيقونات، أو أيقونات تطفو وحدها. نمط «أيقونات فقط» لا خلفية له أبدًا.</string>
-    <string name="tune_dock_background_bar">شريط</string>
-    <string name="tune_dock_background_none">عائمة</string>
 
     <string name="tune_folder_logo">حجم شعار المجلد</string>
-    <string name="tune_folder_logo_help">كم يكون عرض شعار المنصّة أو المجلد فوق صورته على الشاشة الأخرى. حجم Tandem المعتاد يناسب أغلب الصور.</string>
+    <string name="tune_folder_logo_help">يحدّد عرض الشعار فوق صورته.</string>
     <string name="tune_folder_logo_auto">حجم Tandem</string>
     <string name="tune_folder_logo_small">صغير</string>
     <string name="tune_folder_logo_medium">متوسط</string>

@@ -338,7 +338,10 @@ private fun NotebookScreen(book: Notebook) {
     val color = bookColor(book, app.color)
     val kinds = NotesUi.Kind.entries.map { "new:${it.name}" to Tx.s(R.string.apps_notes_new_kind, it.label) }
     val rows = notes.orEmpty().map { it.file.path }
-    val target = rememberFocusTarget(route, kinds.map { "chip:${it.first}" } + rows)
+    // A game's notebook: the player's rating beside the notes (RatingUi.kt).
+    val game = NoteStore.gameOf(book)
+    val chips = kinds + listOfNotNull(game?.let { "rate" to (RatingUi.chip(it) ?: Tx.s(R.string.screens_rating)) })
+    val target = rememberFocusTarget(route, chips.map { "chip:${it.first}" } + rows)
     InterceptButtons(toolActive("notes")) { b ->
         when (b) {
             Button.X -> {
@@ -356,7 +359,7 @@ private fun NotebookScreen(book: Notebook) {
         ButtonHint("B", Tx.s(R.string.apps_notes_notebooks), Palette.Lavender)
     }) {
         Column(Modifier.fillMaxSize()) {
-            ToolChips(route, kinds, "", target, color) { id -> NotesUi.create(book, NotesUi.Kind.valueOf(id.removePrefix("new:"))) }
+            ToolChips(route, chips, "", target, color) { id -> if (id == "rate") game?.let { RatingUi.open(it) } else NotesUi.create(book, NotesUi.Kind.valueOf(id.removePrefix("new:"))) }
             val list = notes
             when {
                 list == null -> Unit

@@ -191,6 +191,12 @@ the word from Steam Deck.
 | Shelved | 搁置 | |
 | Endless | 无尽 | |
 | No status | 无状态 | |
+| New status | 新建状态 | |
+| Your rating | 我的评分 | The stars a player gives; not the score found online |
+| Not rated | 未评分 | |
+| Top rated | 我的高分游戏 | |
+| Keep stats, status and rating | 保留统计、状态和评分 | |
+| Dropped, Personal GOTY… | 弃坑、我的年度最佳… | |
 | Performance mode / fan | 性能模式 / 风扇 | AYN's own Chinese words |
 | Import details | 导入资料 | |
 | Quick looks (presets) | 一键风格 | |
@@ -242,7 +248,6 @@ exact words.
 | Swap A and B / Swap X and Y | 交换 A 和 B / 交换 X 和 Y | `look_controls_swap_ab/xy` |
 | Video snaps | 预览视频 | `look_bottom_video_snaps` |
 | Update (button) | 更新 | `accounts_update_update` |
-| Type a colour… | 输入颜色… | `look_accent_type` |
 | Set up sources | 配置来源 | `scrape_sources_set_up` |
 | Settings pages and groups | 外观与风格 › 主题、游玩与系统 › 隐私与隐藏、游玩与系统 › 游玩、游戏库与图片 › 账号… | `settings_page_*`, `settings_group_*`, `settings_sub_*` |
 

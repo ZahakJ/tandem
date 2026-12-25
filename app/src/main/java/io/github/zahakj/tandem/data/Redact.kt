@@ -72,7 +72,7 @@ class Redactor(
             "dev", "lib", "lib64", "framework", "home", "tmp", "etc", "roms", "tandem", "reports", "downloaded_media", "manuals", "notes",
             "screenshots", "clips", "backups", "backup", "platforms", "themes", "bios", "saves", "states", "covers", "box2dfront",
             "hero", "logo", "logos", "marquees", "wheel", "fanart", "screenshot_title", "titlescreens", "videos", "icon",
-            "io.github.zahakj.tandem", "base.apk", "platforms.json", "settings.json", "library.json", "home.json",
+            "io.github.zahakj.tandem", "base.apk", "platforms.json", "settings.json", "library.json", "own.json", "home.json",
             "sessions.json", "icon-grid.json", "download", "documents", "pictures", "music", "movies", "dcim", "0",
         )
         private val CONTENT = Regex("""(content://[A-Za-z0-9._-]+)/\S+""", RegexOption.IGNORE_CASE)

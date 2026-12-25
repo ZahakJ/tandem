@@ -6,51 +6,31 @@
     <string name="sound_group_theme_pack">حزمة السمة</string>
 
     <string name="sound_pack_music">موسيقى حزمة السمة</string>
-    <plurals name="sound_pack_music_help">
-        <item quantity="zero">لدى %1$s %2$d أغنية خاصة بها. عند التفعيل، تُعزف ما دامت سمتك بدل الموسيقى المختارة أدناه.</item>
-        <item quantity="one">لدى %1$s أغنية خاصة بها. عند التفعيل، تُعزف ما دامت سمتك بدل الموسيقى المختارة أدناه.</item>
-        <item quantity="two">لدى %1$s أغنيتان خاصتان بها. عند التفعيل، تُعزفان ما دامت سمتك بدل الموسيقى المختارة أدناه.</item>
-        <item quantity="few">لدى %1$s %2$d أغانٍ خاصة بها. عند التفعيل، تُعزف ما دامت سمتك بدل الموسيقى المختارة أدناه.</item>
-        <item quantity="many">لدى %1$s %2$d أغنية خاصة بها. عند التفعيل، تُعزف ما دامت سمتك بدل الموسيقى المختارة أدناه.</item>
-        <item quantity="other">لدى %1$s %2$d أغنية خاصة بها. عند التفعيل، تُعزف ما دامت سمتك بدل الموسيقى المختارة أدناه.</item>
-    </plurals>
     <string name="sound_pack_sounds">أصوات حزمة السمة</string>
-    <string name="sound_pack_sounds_help">لدى %1$s أصوات واجهة مسجّلة خاصة بها. عند التفعيل، تُسمع ما دامت سمتك بدل حزمة الأصوات المختارة أدناه (وما ينقصها من أصوات يأتي من تلك الحزمة).</string>
-    <string name="sound_fallback">%1$s يُستخدم حين تُعطّل أصوات حزمة السمة أعلاه.</string>
+    <string name="sound_pack_sounds_help">شغّل أصوات %1$s.</string>
+    <string name="sound_fallback">أوقف صوت حزمة السمة لاستخدام هذا.</string>
 
     <string name="sound_ui">أصوات الواجهة</string>
-    <string name="sound_ui_help">نقرات ورنّات وصوت التشغيل وأنت تتنقّل. %1$s</string>
-    <string name="sound_ui_off_help">عند التعطيل، يلتزم Tandem الصمت.</string>
-    <string name="sound_ui_custom_help">مخصّصة: أصوات مسجّلة عندك، من حزم أصوات Cocoon أو من حزمة سمة. اخترها أدناه.</string>
+    <string name="sound_ui_help">اختر الأصوات التي تسمعها أثناء التنقّل.</string>
     <string name="sound_ui_custom">مخصّصة</string>
     <string name="sound_custom">أصوات مخصّصة</string>
-    <string name="sound_custom_help">%1$s. وما ينقصها من أصوات يأتي من «%2$s».</string>
+    <string name="sound_custom_help">اختر حزمة أصوات مسجّلة.</string>
     <string name="sound_volume">مستوى الأصوات</string>
-    <string name="sound_volume_help">مدى ارتفاع أصوات الواجهة مقارنةً بمستوى صوت النظام.</string>
+    <string name="sound_volume_help">اضبط ارتفاع الأصوات.</string>
     <string name="sound_pip_voice">صوت بيب</string>
-    <string name="sound_pip_voice_help">يثرثر بيب قليلًا حين يكون لديه ما يخبرك به.</string>
+    <string name="sound_pip_voice_help">يدندن بيب حين يكون لديه ما يقوله.</string>
     <string name="sound_pip_hello">أهلًا! أنا بيب!</string>
 
     <string name="sound_music">الموسيقى</string>
     <string name="sound_music_folder">موسيقاي</string>
-    <string name="sound_music_help_empty">موسيقى ترافقك وأنت تتصفّح؛ تخفت وتتوقف حين تبدأ لعبة، وتصمت حين يشغّل تطبيق آخر صوتًا. «موسيقاي» تشغّل أغانيك من ROMs/tandem/music (MP3 وOGG وOpus وFLAC وM4A وWAV)؛ المجلد فارغ الآن، لذا تُعزف الموسيقى المدمجة (%1$s). موسيقى Tandem الخاصة: Plaza، ماريمبا وفرشاة طبول؛ أو Lagoon، بوسا هادئة على الكاليمبا عند الغروب؛ أو Terrace، غيتار بأطراف الأصابع لصباح مشمس.</string>
-    <plurals name="sound_music_help_found">
-        <item quantity="zero">موسيقى ترافقك وأنت تتصفّح؛ تخفت وتتوقف حين تبدأ لعبة، وتصمت حين يشغّل تطبيق آخر صوتًا. «موسيقاي» تشغّل أغانيك من ROMs/tandem/music (MP3 وOGG وOpus وFLAC وM4A وWAV)؛ لم أجد أي أغنية بعد. موسيقى Tandem الخاصة: Plaza، ماريمبا وفرشاة طبول؛ أو Lagoon، بوسا هادئة على الكاليمبا عند الغروب؛ أو Terrace، غيتار بأطراف الأصابع لصباح مشمس.</item>
-        <item quantity="one">موسيقى ترافقك وأنت تتصفّح؛ تخفت وتتوقف حين تبدأ لعبة، وتصمت حين يشغّل تطبيق آخر صوتًا. «موسيقاي» تشغّل أغانيك من ROMs/tandem/music (MP3 وOGG وOpus وFLAC وM4A وWAV)؛ وجدت أغنية واحدة. موسيقى Tandem الخاصة: Plaza، ماريمبا وفرشاة طبول؛ أو Lagoon، بوسا هادئة على الكاليمبا عند الغروب؛ أو Terrace، غيتار بأطراف الأصابع لصباح مشمس.</item>
-        <item quantity="two">موسيقى ترافقك وأنت تتصفّح؛ تخفت وتتوقف حين تبدأ لعبة، وتصمت حين يشغّل تطبيق آخر صوتًا. «موسيقاي» تشغّل أغانيك من ROMs/tandem/music (MP3 وOGG وOpus وFLAC وM4A وWAV)؛ وجدت أغنيتين. موسيقى Tandem الخاصة: Plaza، ماريمبا وفرشاة طبول؛ أو Lagoon، بوسا هادئة على الكاليمبا عند الغروب؛ أو Terrace، غيتار بأطراف الأصابع لصباح مشمس.</item>
-        <item quantity="few">موسيقى ترافقك وأنت تتصفّح؛ تخفت وتتوقف حين تبدأ لعبة، وتصمت حين يشغّل تطبيق آخر صوتًا. «موسيقاي» تشغّل أغانيك من ROMs/tandem/music (MP3 وOGG وOpus وFLAC وM4A وWAV)؛ وجدت %1$d أغانٍ. موسيقى Tandem الخاصة: Plaza، ماريمبا وفرشاة طبول؛ أو Lagoon، بوسا هادئة على الكاليمبا عند الغروب؛ أو Terrace، غيتار بأطراف الأصابع لصباح مشمس.</item>
-        <item quantity="many">موسيقى ترافقك وأنت تتصفّح؛ تخفت وتتوقف حين تبدأ لعبة، وتصمت حين يشغّل تطبيق آخر صوتًا. «موسيقاي» تشغّل أغانيك من ROMs/tandem/music (MP3 وOGG وOpus وFLAC وM4A وWAV)؛ وجدت %1$d أغنية. موسيقى Tandem الخاصة: Plaza، ماريمبا وفرشاة طبول؛ أو Lagoon، بوسا هادئة على الكاليمبا عند الغروب؛ أو Terrace، غيتار بأطراف الأصابع لصباح مشمس.</item>
-        <item quantity="other">موسيقى ترافقك وأنت تتصفّح؛ تخفت وتتوقف حين تبدأ لعبة، وتصمت حين يشغّل تطبيق آخر صوتًا. «موسيقاي» تشغّل أغانيك من ROMs/tandem/music (MP3 وOGG وOpus وFLAC وM4A وWAV)؛ وجدت %1$d أغنية. موسيقى Tandem الخاصة: Plaza، ماريمبا وفرشاة طبول؛ أو Lagoon، بوسا هادئة على الكاليمبا عند الغروب؛ أو Terrace، غيتار بأطراف الأصابع لصباح مشمس.</item>
-    </plurals>
     <string name="sound_music_folder_empty">أضف أغاني إلى ROMs/tandem/music أولًا</string>
+    <string name="sound_music_folder_add">أضف إلى tandem/music</string>
     <string name="sound_shuffle">تشغيل موسيقاي عشوائيًا</string>
-    <string name="sound_shuffle_help">شغّل مجلد الموسيقى بترتيب عشوائي.</string>
+    <string name="sound_shuffle_help">شغّل أغانيك بترتيب عشوائي.</string>
     <string name="sound_music_volume">مستوى الموسيقى</string>
-    <string name="sound_music_volume_help">مدى ارتفاع صوت الموسيقى.</string>
+    <string name="sound_music_volume_help">اضبط ارتفاع الموسيقى.</string>
     <string name="sound_next">الأغنية التالية</string>
     <string name="sound_next_none">لا شيء بعد</string>
-    <string name="sound_next_help">انتقل إلى أغنية أخرى. %1$s.</string>
-    <string name="sound_music_off">شغّل الموسيقى أولًا</string>
     <string name="sound_bottom_muted">مستوى صوت الشاشة السفلية في جهازك على الصفر، وهذا يكتم Tandem أيضًا: ارفعه من «مساعد الشاشة المزدوجة» (الشاشة السفلية › مستوى الصوت).</string>
 
     <string name="sound_source_pack">من %1$s، حزمة السمة</string>
@@ -80,15 +60,15 @@
     <string name="sound_pack_air">نسيم</string>
     <string name="sound_pack_air_blurb">أنفاس ناعمة ونغمات نقية مستديرة. هادئة ورحبة.</string>
 
-    <string name="sound_mood_plaza">ماريمبا وفرشاة طبول في ساحة مشمسة</string>
-    <string name="sound_mood_lagoon">بوسا على الكاليمبا عند الماء وقت الغروب</string>
-    <string name="sound_mood_terrace">غيتار بأطراف الأصابع في صباح مشمس</string>
+    <string name="sound_mood_plaza">ماريمبا تحت الشمس</string>
+    <string name="sound_mood_lagoon">كاليمبا عند الغروب</string>
+    <string name="sound_mood_terrace">غيتار في الصباح</string>
     <string name="sound_mood_passby">نغمة قصيرة مبهجة للأخبار السعيدة</string>
     <string name="sound_game_previews">مقاطع الألعاب الصوتية</string>
-    <string name="sound_game_previews_help">توقّف قليلًا عند لعبة فتُسمعك مقطعًا صوتيًا قصيرًا منها. المقاطع تأتي من iiDB: أضِف مفتاح iiDB في إعداد المصادر، وفعّل هذا الخيار، ثم اجلب بيانات ألعابك.</string>
+    <string name="sound_game_previews_help">اختر متى يبدأ مقطع اللعبة.</string>
+    <string name="sound_game_previews_needs">تأتي المقاطع من iiDB. شغّله من «%1$s».</string>
     <string name="sound_game_preview_volume">مستوى المقاطع الصوتية</string>
-    <string name="sound_game_preview_volume_help">مدى ارتفاع صوت المقاطع. تخفت الموسيقى قليلًا حتى ينتهي المقطع.</string>
-    <string name="sound_game_preview_delay">مهلة المقطع الصوتي</string>
-    <string name="sound_game_preview_delay_help">كم تبقى عند اللعبة قبل أن يبدأ مقطعها الصوتي.</string>
-    <string name="sound_game_preview_delay_value">%1$d ms</string>
+    <string name="sound_game_preview_volume_help">اضبط ارتفاع المقاطع الصوتية.</string>
+    <string name="sound_music_help">اختر الموسيقى التي تسمعها أثناء التصفّح.</string>
+    <string name="sound_pack_songs_help">شغّل موسيقى %1$s.</string>
 </resources>

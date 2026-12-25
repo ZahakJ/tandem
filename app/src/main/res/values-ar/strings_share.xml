@@ -3,7 +3,7 @@
 <resources>
     <string name="share_group">شارك إطلالتك</string>
     <string name="share_title">شارك إطلالتي</string>
-    <string name="share_row_help">ضع إطلالتك كلها في ملف واحد: السمة والألوان والخلفية والأيقونات والتخطيط والأصوات. لا ألعابك ولا حساباتك أبدًا.</string>
+    <string name="share_row_help">يحفظ مظهرك في ملف واحد، دون ألعابك أو حساباتك.</string>
     <string name="share_get_title">جرّب إطلالة</string>
     <string name="share_get_row_help">جرّب إطلالة غيرك: من ملف أو رابط أو من معرض المجتمع.</string>
 

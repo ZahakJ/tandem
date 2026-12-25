@@ -94,7 +94,7 @@ Tandem uses the artwork you already have, laid out the way ES-DE and similar fro
 ROMs/downloaded_media/<system>/<kind>/<game file name>.png
 ```
 
-A picture belongs to a game when its name is the game's file name without the extension: `Some Game.png` for `Some Game.3ds`. Anything after a double underscore is ignored, so `Some Game__2.png` matches too.
+A picture belongs to a game when its name is the game's file name without the extension: `Some Game.png` for `Some Game.3ds`. Anything after a double underscore is ignored, so `Some Game__2.png` matches too. A picture you choose in Tandem is saved as `Some Game__tandem.png`: it always shows first, and another frontend saving its own `Some Game.png` never replaces it. **Remove** on the picture goes back to the shared one.
 
 | Used for | Folders it reads, in order of preference |
 | --- | --- |
@@ -290,9 +290,9 @@ Hidden games are left out of everything unless **Show hidden games** is on.
 A row shows only when something fits it. The bottom screen says why the highlighted game is there in a sentence ("About 2 h left by HowLongToBeat.", "Same studio as Hades, which you finished: Supergiant Games."), with the facts behind it as chips (time left, achievements, your time in its genre, up to three). While the board is open (a page, or a popup on the icon grid) the reason shows in large type (on the icon grid, in place of the game's story) with a **This week** chip and the row's name, and the button hints are the board's own: <kbd>X</kbd> Re-roll, <kbd>Y</kbd> Options. As a page or a popup the board fits its height: the banner and two whole rows always show, the cards growing into the room there is, and the highlighted row always shows whole.
 
 - **It stays put all week.** The picks are drawn with the week (Monday to Sunday) and a number made once on your handheld, so the board is the same every time you open it, and different from anyone else's. A game you start leaves its row (another takes its place); a new week brings a new board. Games shown in the last four weeks stay out while there is anything else to show, and no one system or genre fills the board.
-- <kbd>X</kbd> on a row draws it again, a little further down its list: as many games as it had, all different, and none it just showed while it has others. Once a row has shown everything it has this week, it fills up again with the ones it showed longest ago. Nothing else on the board moves: the highlight stays on the same card, now with the new game in it. <kbd>Y</kbd> on a pick has **Other picks for this row** and **Don't suggest this** (it is never suggested again, until **Settings › Reset suggestions**), each with Undo. Played it elsewhere? **Status › Finished** marks it without a play session and the board moves on; **Add to Up next** puts it at the top of the board.
+- <kbd>X</kbd> on a row draws it again, a little further down its list: as many games as it had, all different, and none it just showed while it has others. Once a row has shown everything it has this week, it fills up again with the ones it showed longest ago. Nothing else on the board moves: the highlight stays on the same card, now with the new game in it. <kbd>Y</kbd> on a pick has **Other picks for this row** and **Don't suggest this** (it is never suggested again, until **Settings › Playing › Reset suggestions**), each with Undo. Played it elsewhere? **Status › Finished** marks it without a play session and the board moves on; **Add to Up next** puts it at the top of the board.
 - <kbd>Select</kbd> (Surprise me) lands on a game from this week's board first, each once, then on a game you've never played.
-- **Settings › Home & layout › How games show › Weekly picks** switches the collection off; **Reset suggestions** forgets the games you said aren't for you, what the board showed lately and this week's re-rolls.
+- **Settings › Playing › Between games › Weekly picks** switches the collection off; **Reset suggestions** forgets the games you said aren't for you, what the board showed lately and this week's re-rolls.
 - It is worked out on the handheld from what Tandem already knows: play time and sessions, statuses, favourites, genres, studios, ratings, HowLongToBeat times you scraped, achievements already fetched, and when each game was added. Nothing is sent anywhere, and your taste is counted afresh each time, never stored. Hidden games never take part, even while they are showing. What it keeps (the not-for-me list, what it showed lately, this week's re-rolls) is in `week.json`, backed up with your game data and never in a shared look.
 
 ## Home folders
@@ -310,7 +310,7 @@ Make your own folders on the icon grid to group games, apps and systems however 
 | View | What it looks like |
 | --- | --- |
 | Grid | Tiles, as on the home grid |
-| Shelf | Spines on shelves, each in its cover's colour with the game's logo and status; the highlighted one swings round to show its cover in the cover's own proportions. Folders inside get shelves of their own. **Settings › Home & layout › How games show › Shelf look** picks a wood, matte or open bookcase |
+| Shelf | Spines on shelves, each in its cover's colour with the game's logo and status; the highlighted one swings round to show its cover in the cover's own proportions. Folders inside get shelves of their own. **Settings › Make it yours › Games › Shelf look** picks a wood, matte or open bookcase |
 | Case | Each game as the real thing for its system (a Switch card, a red Switch 2 card, a cartridge, a disc in a sleeve) in a foam-lined case, lifting out when highlighted |
 | Carousel | One cover at a time, the others turning away, with the name, status and play time under it |
 
@@ -348,13 +348,14 @@ A smart folder fills itself from rules, like "Unplayed 3DS RPGs" or "Pokémon". 
 | How many | **All**, or a random 5, 10, 20 or 50 of the matches. The pick stays the same until Tandem next starts. |
 | Emulator | Only games that start with this emulator, by their own choice or their system's default. |
 | Rating from, Rating up to | The game's rating out of five stars, in half stars. Games without a rating are left out once either is set. |
+| Your rating from, Your rating up to | The stars you gave the game. Games you haven't rated are left out once either is set. |
 | Developer has, Publisher has | Developers or publishers containing this text, in any case (`Capcom`, `Square`). |
 | Played more than, Played less than | Play time, all sessions together, in hours (1 to 100). Less than takes games never played too. |
 | Last played | **In the last** 1, 7, 30, 90 or 365 days; **Not in** 30, 90 or 365 days (games never played too); or **Never**. |
 | Sort | A–Z, Recently played, Most played, Date added or System. The folder keeps this order; the global **Sort by** doesn't apply. |
 | Open games on | **Top**, **Bottom** or **Default**. Games opened from inside the folder start on that screen, unless the game has its own screen setting. |
 
-For a quick look without making a folder, [search](controls.md#search)'s filters use the same rules: System, Genre, Year (by decade), Rating (at least), Status, Played and Favorites, with or without text typed.
+For a quick look without making a folder, [search](controls.md#search)'s filters use the same rules: System, Genre, Year (by decade), Rating (at least), Your rating (at least), Status, Played and Favorites, with or without text typed.
 
 <kbd>Y</kbd> on a smart folder has **Edit rules…**, **Open games on** and, under More, **Convert to manual folder**, which keeps the games it holds now as an ordinary folder (as shortcuts, so they stay wherever else they are too). On an ordinary folder, **Make this a smart folder** opens the same form, starting from the systems inside it.
 
@@ -373,9 +374,9 @@ For a quick look without making a folder, [search](controls.md#search)'s filters
 
 ## Sorting and display
 
-<kbd>Y</kbd> on a system or collection screen, while a folder is highlighted, opens the **View** menu (also in **Settings › Library & art › Sorting & discs** and **Settings › Home & layout › How games show**).
+<kbd>Y</kbd> on a system or collection screen, while a folder is highlighted, opens the **View** menu (also in **Settings › Library & art › Sorting & discs** and **Settings › Make it yours › Games**).
 
-- **Sort by**: Name, Recently played, Most played, Release year, Rating, Recently added or System (by system, then name: for collections that mix systems). Continue playing, Most played and Recently added keep their own order.
+- **Sort by**: Name, Recently played, Most played, Release year, Rating, Your rating, Recently added or System (by system, then name: for collections that mix systems). Continue playing, Most played and Recently added keep their own order.
 - **Names skip a leading article:** The Legend of Zelda sorts under L, and so does the letter <kbd>L2</kbd> / <kbd>R2</kbd> jump to. English The, A and An always; Le, La, Les and L' in French, Der, Die and Das in German, El, La, Los and Las in Spanish when Tandem or the device speaks that language; ال at the start of an Arabic title. Japanese and Chinese have none. **Ignore “The” and “A”** in **Settings › Library & art › Sorting & discs** switches it off.
 - **Favorites first** (same page, or <kbd>Start</kbd> › **Sort**) puts your favorites at the top of every sorted list, each part in the chosen order. A game you favorite while a list is open moves the next time you open it.
 - **Game titles**: show the name under each tile, or only the art.
@@ -488,6 +489,12 @@ A game in the backlog, or with no status, becomes **Playing** by itself after a 
 
 The status shows on the other screen with the game, beside its play time against HowLongToBeat's estimate (when a scrape fetched one) and its RetroAchievements progress. **Playing**, **Backlog** and **Finished** are collections you can put on the icon grid, and smart folders can pick by status.
 
+### Your own statuses
+
+**New status**, at the end of the list, makes one of your own: a name (up to 24 characters), an icon and a colour. <kbd>Start</kbd> saves it and gives it to the game. You can have twelve. **Edit statuses** changes or deletes them; Tandem asks once and says how many games will be left without a status.
+
+They show up everywhere the others do: on the game, in search, in smart folders, as collections and in Stats. They count as neither finished nor backlog, and Tandem never changes one by itself.
+
 ### Trophies
 
 Tandem gives its own trophies, earned from your play and your games' statuses on every system, Switch and PC games included: 25 of them in bronze, silver and gold (play an hour, finish five games, play seven days in a row, start a game before 7 in the morning…) and a platinum **Tandem master** for earning all the others. Each one is celebrated as you earn it.
@@ -523,7 +530,7 @@ The list is kept on the handheld after it is fetched, so it opens at once and in
 
 A Steam game (a `.steam` shortcut, see [Windows and Steam games](#windows-and-steam-games)) can show its Steam achievements, the way RetroAchievements show for console games. Set it up in **Settings › Library & art › Accounts › Steam**:
 
-1. **Steam Web API key**: your own key from [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name will do). It's kept on this device, out of Android's backups, and goes only to Steam.
+1. **Steam API key**: your own key from [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (any domain name will do). It's kept on this device, out of Android's backups, and goes only to Steam.
 2. **Steam account**: your SteamID64, your profile address (`steamcommunity.com/profiles/…` or `…/id/name`) or your profile name, which Tandem resolves through Steam. Signing in looks every Steam game up once.
 3. **Look up achievements** asks Steam about every Steam game again. Otherwise a game is looked up when you highlight it (at most every ten minutes) and when you come back from playing it (right away, or once two minutes have passed since it was last looked up). **Sign out** forgets the key, the account and everything fetched for them.
 
@@ -538,6 +545,14 @@ Then:
 - **When you come back** from a Steam game, Tandem looks it up in the background and Pip tells you what you unlocked: one message per achievement, with its icon and how rare it is, for the first three, then one for the rest. Nothing is said the first time a game is looked up, so signing in with a hundred achievements already earned stays quiet.
 
 A streamed Steam game ([a `.moonlight` file](streaming.md#a-tile-for-each-streamed-game)) joins in once its file has a `[steam] <app id>` line. Hidden games are never looked up, and nothing is sent in private mode. What Steam receives is in [Privacy](privacy.md#what-is-sent-and-to-whom).
+
+## Your rating
+
+<kbd>Y</kbd> › **Your rating** gives a game half a star to five. <kbd>◀</kbd> <kbd>▶</kbd> move by half a star, or slide a finger over the stars. <kbd>A</kbd> saves, <kbd>X</kbd> clears it, <kbd>B</kbd> leaves it as it was. In the Journal, <kbd>X</kbd> rates the highlighted game.
+
+It is yours alone: scraping never touches it, and the downloaded rating keeps its own place. Sort and filter by it, use it in smart folders, and find your best under **Top rated** in Stats.
+
+Your statuses and ratings stay on the handheld and in your [backups](#back-up-and-restore). They are never on your Bump card or on Discord.
 
 ## Play time
 
@@ -555,12 +570,12 @@ The **Stats** screen opens from the **Stats** button in the system bar, <kbd>Sta
 | Tab | What it shows |
 | --- | --- |
 | Overview | Total play time, sessions and streaks, a 30-day chart, your most played games, and play time by system as a mosaic (a box per system, sized by its share). <kbd>A</kbd> on a system lists the games you have played on it, most played first; the box the smallest systems share ("6 more") lists the games played on all of them |
-| Library | Your played games by status: Playing, Backlog, Finished and completed, Shelved, Endless. **Sort your played games** goes through the ones without a status one at a time, most played first |
+| Library | Your played games by status: Playing, Backlog, Finished and completed, Shelved, Endless and your own statuses, with **Top rated** first once you have rated a game. **Sort your played games** goes through the ones without a status one at a time, most played first |
 | Trophies | The cabinet of games you finished, and every trophy, the ones still locked with a ring showing how far along you are |
 | Sessions | Every play session (below) |
 | Achievements | Your RetroAchievements, when signed in |
 
-**Export play stats** (**Settings › Play & system › Your data**) writes each game's play time, play count and last played to `ROMs/tandem/play-stats.csv`.
+**Export play stats** (**Settings › Tandem › Your data**) writes each game's play time, play count and last played to `ROMs/tandem/play-stats.csv`.
 
 ### Editing sessions
 
@@ -588,7 +603,7 @@ After any change, the game's play time, play count and last played are worked ou
 
 - Play time imported from another frontend has no sessions, so it can't be edited here and stays as it was; **Reset play history** clears it.
 - Journal notes move with their session, are joined when two sessions merge, and go when a session is deleted.
-- Sessions of a game you deleted with **Keep play stats** stay in the list under its old title, with its stored cover when there is one.
+- Sessions of a game you deleted with **Keep stats, status and rating** stay in the list under its old title, with its stored cover when there is one.
 - Sessions of hidden games show only while hidden games are shown, and in private mode only while they are revealed.
 
 </details>
@@ -599,7 +614,7 @@ Free up space from the couch: <kbd>Y</kbd> on a game › **Edit game** › **Res
 
 - **The game's files,** with all their parts (below).
 - **Its downloaded art** (on by default): every picture and clip named after the game in `ROMs/downloaded_media/<system>/<kind>/`. If another game of the same system has the same file name, it shows the same art, so the art stays.
-- **Tandem's own record**: its details, favourite, Up next entry, home grid tile, collections and hidden-folder memory. **Keep play stats** (off by default) keeps its play time, sessions and Journal notes for the Stats app.
+- **Tandem's own record**: its details, favourite, Up next entry, home grid tile, collections and hidden-folder memory. **Keep stats, status and rating** (on for games the Shop has, off for the others) keeps its play time, sessions, Journal notes, status and your rating for the Stats app.
 - **Saves stay in the emulator.** Tandem doesn't know where each emulator keeps them, so it never touches them.
 
 Hold **Delete** (<kbd>A</kbd>, or a finger) until its ring fills; letting go sooner cancels. A toast says how much space was freed.
@@ -633,7 +648,7 @@ Tandem keeps everything it knows as plain JSON files in its private app storage.
 
 - `library.json`: what it knows about each game: title, description, genres, developer, publisher, year, players, rating, favorite, hidden, chosen emulator, artwork paths and play history.
 - `settings.json`: your settings, including the look, hidden folders and folder watching.
-- `icon-grid.json` (home grid and folders), `home.json` (dock and home settings), `widgets.json`, `sessions.json` (play sessions), `journal.json`, `extras.json`, `trophies.json` (the day each trophy was earned; not in backups, since trophies are worked out again from your play), `systems.json` (emulator choices, system folders and the game folders you added), `app-prefs.json` (your choices for Android apps, see [Android apps](apps.md)), `controllers.json`, `scraping.json` and `manual-pages.json` (the page each manual was left at).
+- `icon-grid.json` (home grid and folders), `home.json` (dock and home settings), `widgets.json`, `sessions.json` (play sessions), `journal.json`, `own.json` (your statuses and ratings), `extras.json`, `trophies.json` (the day each trophy was earned; not in backups, since trophies are worked out again from your play), `systems.json` (emulator choices, system folders and the game folders you added), `app-prefs.json` (your choices for Android apps, see [Android apps](apps.md)), `controllers.json`, `scraping.json` and `manual-pages.json` (the page each manual was left at).
 
 </details>
 
@@ -641,11 +656,11 @@ Tandem keeps everything it knows as plain JSON files in its private app storage.
 
 Save your favourites, play time, layout and settings to a folder you can copy anywhere, and put them back later.
 
-**Backing up.** **Settings › Play & system › Your data › Back up** saves a new backup in `ROMs/tandem/backup/<date_time>/`; older backups stay. You choose what goes in, as four cards that <kbd>A</kbd> ticks or unticks:
+**Backing up.** **Settings › Tandem › Your data › Back up** saves a new backup in `ROMs/tandem/backup/<date_time>/`; older backups stay. You choose what goes in, as four cards that <kbd>A</kbd> ticks or unticks:
 
 | Part | Holds |
 |---|---|
-| Game data | Favourites, details, play time, play sessions, journal, hidden folders, RetroAchievements matches |
+| Game data | Favourites, details, statuses, your ratings, play time, play sessions, journal, hidden folders, RetroAchievements matches |
 | Look | Theme, colours, wallpapers, sounds, motion |
 | Layout & folders | Icon grid, folders, dock, widgets |
 | Systems & emulators | Emulator choices, system folders, app choices (screen, name, icon), controllers, scraping settings |
@@ -664,7 +679,7 @@ Save your favourites, play time, layout and settings to a folder you can copy an
 <details>
 <summary>Automatic backups, what a backup holds, and older backups</summary>
 
-- **Automatic backups.** Tandem saves one before a restore, before **Import my Cocoon setup**, and before **Reset look**. It keeps the last five automatic backups; backups you make yourself stay until you delete them.
+- **Automatic backups.** Tandem saves one before a restore, before **Import Cocoon setup**, and before **Reset look**. It keeps the last five automatic backups; backups you make yourself stay until you delete them.
 - **What's inside.** Each backup is a folder of the files [above](#where-your-data-lives) plus a `manifest.json` listing what is inside, the counts (games, tiles, folders, widgets, sessions) and Tandem's version.
 - **Each part is restored on its own:** if one can't be read, the others still go back, and the message says which. Restoring never switches private mode off, and keys already on the device stay when the backup has none.
 - **Older backups.** A backup made by an older Tandem (`library.json` and `settings.json` directly in `ROMs/tandem/backup/`) shows at the end of the list as **Older backup**.

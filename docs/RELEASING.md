@@ -171,7 +171,7 @@ gh api -X POST repos/REPO/environments/release/deployment-branch-policies -f nam
 4. Tick off what shipped in `ROADMAP.md`.
 5. For any new feature or UI/UX change, update `README.md`, the landing page (`site/index.html`), the guide
    (`docs/guide/`) and the screenshots and videos in `site/assets/screenshots/` (retake any that no longer match, on
-   the handheld, in [the public look](#whats-new); see its `README.md`). Drop what was removed or renamed. Move
+   the handheld, with `scripts/pictures.mjs`; see its `README.md`). Drop what was removed or renamed. Move
    features that were marked "coming in" into the main list. Bump the version on the landing page's top line
    (`<span class="kicker">` in `site/index.html`) and the one named in the guide's What's new lines
    (`getting-started.md`, `settings.md`).
@@ -258,7 +258,7 @@ locally instead. Tandem's own releases are made this way.
    ```
 
 7. Check the release page: the APK installs over the previous one, `sha256sum -c SHA256SUMS` passes, and Settings ›
-   Play & system › Updates on a handheld running the previous version shows the update with its cards and pictures.
+   Tandem › Updates on a handheld running the previous version shows the update with its cards and pictures.
 
 ## What's new
 
@@ -283,7 +283,7 @@ it. To write one:
    [TRANSLATING.md](TRANSLATING.md) and the glossaries): the test checks every language has every string.
 4. Add the `Deck` to `Decks.all` in `ui/whatsnew/Decks.kt`, after the older ones.
 
-To see it on the handheld: Settings › Play & system › **What's new in x.Y** (and search finds "what's new"), or make it
+To see it on the handheld: Settings › Tandem › Updates › **What's new in x.Y** (and search finds "what's new"), or make it
 open by itself again by taking `"whatsNewSeen"` out of Tandem's `files/settings.json`.
 
 **Screenshots for the preview (optional).** Attach pictures named `whatsnew-*.webp` (or `.png`) to the GitHub release,
@@ -327,7 +327,7 @@ The attestation says where the file was built, and the commit it names can be re
 vouch for the code itself. The release notes repeat the command, but notes can be edited after publishing, so this
 page is the reference.
 
-To see how a release looks to players (the Start panel row, the popup, Settings › Play & system › Updates), build a Tandem that thinks it is
+To see how a release looks to players (the Start panel row, the popup, Settings › Tandem › Updates), build a Tandem that thinks it is
 older: `./gradlew assembleDebug -PupdateFrom=0.6.0`. It checks for updates as if it were 0.6.0, so the latest release
 shows up as new; a debug build can't install it (the signing keys differ), so Update stops with a message.
 

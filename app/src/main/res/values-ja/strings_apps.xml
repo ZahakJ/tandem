@@ -142,6 +142,7 @@
     <string name="apps_journal_note_about">「%1$s」についてのひとこと</string>
     <string name="apps_journal_logged">合計%1$s</string>
     <string name="apps_journal_note">ひとこと</string>
+    <string name="apps_journal_rate">評価</string>
     <string name="apps_journal_game_note">ゲームのひとこと</string>
     <string name="apps_journal_empty">何か遊ぶと、1回ごとにここに並びます。ひとことを添えてどうぞ</string>
     <string name="apps_journal_day">%1$s · %2$s</string>

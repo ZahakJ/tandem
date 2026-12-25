@@ -50,7 +50,7 @@ import kotlin.math.min
  */
 object WebArt {
     /** Raised whenever the making changes, so old pictures are never shown again. */
-    private const val VERSION = 1
+    private const val VERSION = 2
     const val ICON_PX = 384
     const val HERO_W = 1920
     const val HERO_H = 1080
@@ -169,9 +169,12 @@ object WebArt {
             // A backdrop: fills the hero, cut evenly on the long side.
             c.drawBitmap(art, cover(art.width, art.height, w, h), Rect(0, 0, w, h), paint)
         } else {
-            backdrop(c, w, h, color, slot)
             val subject = if (kind == WebKind.Photo || kind == WebKind.Controller) cutWhite(art) else art
             val opaque = !hasClearEdge(subject)
+            // A logo in much the same colour as its system's ground (a blue mark on a blue tile) gets a deep or a
+            // pale ground of that colour instead, so it reads.
+            val ground = if (slot == ArtSlot.Icon && !opaque && (kind == WebKind.Logo || kind == WebKind.Icon)) readableGround(subject, color) else color
+            backdrop(c, w, h, ground, slot)
             // The box the subject fits in: most of an icon; the middle of a hero, clear of the bottom screen's cut.
             val box = if (slot == ArtSlot.Hero) {
                 val bw = if (kind == WebKind.Banner) 1180f else 1040f
@@ -215,6 +218,34 @@ object WebArt {
         }.getOrDefault(false)
         canvas.recycle()
         if (ok) tmp.renameTo(out) else tmp.delete()
+    }
+
+    /** The mean colour of what [bmp] draws (its pixels that aren't see-through), or null when it draws nothing. */
+    private fun meanInk(bmp: Bitmap): Color? {
+        val step = max(1, max(bmp.width, bmp.height) / 64)
+        var r = 0L; var g = 0L; var b = 0L; var n = 0L
+        var y = 0
+        while (y < bmp.height) {
+            var x = 0
+            while (x < bmp.width) {
+                val p = bmp.getPixel(x, y)
+                if ((p ushr 24) > 128) { r += (p shr 16) and 255; g += (p shr 8) and 255; b += p and 255; n++ }
+                x += step
+            }
+            y += step
+        }
+        return if (n == 0L) null else Color((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
+    }
+
+    /** [color], or a deep or pale tone of it when [subject] would not stand out on it (under 2.2 to 1). */
+    internal fun readableGround(subject: Bitmap, color: Color): Color = meanInk(subject)?.let { groundFor(it, color) } ?: color
+
+    /** The ground for a mark whose colour is [ink] on a system whose colour is [color]. */
+    internal fun groundFor(ink: Color, color: Color): Color {
+        if (Contrast.ratio(ink, color) >= 2.2f) return color
+        val deep = lerp(color, Color.Black, 0.74f)
+        val pale = lerp(color, Color.White, 0.8f)
+        return if (Contrast.ratio(ink, deep) >= Contrast.ratio(ink, pale)) deep else pale
     }
 
     /** The cut-out alone ([subjectBehind]): trimmed, at most [SUBJECT_PX] a side, its shadow below it. */

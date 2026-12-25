@@ -158,6 +158,7 @@
     <string name="stats_library_shelf_beaten">المُنهاة والمكتملة</string>
     <string name="stats_library_shelf_shelved">مؤجّلة</string>
     <string name="stats_library_shelf_endless">بلا نهاية</string>
+    <string name="stats_library_shelf_top">الأعلى تقييمًا عندك</string>
     <string name="stats_library_just_started">بدأت للتو</string>
     <string name="stats_ago_today">اليوم</string>
     <string name="stats_ago_yesterday">أمس</string>

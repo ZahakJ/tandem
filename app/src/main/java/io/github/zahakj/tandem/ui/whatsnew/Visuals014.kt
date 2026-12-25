@@ -132,8 +132,10 @@ internal fun CompanionVisual() {
             if (comp) CompanionPage(lit)
             else Box(Modifier.fillMaxSize()) {
                 SampleCover(4, Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Palette.NightDeep.copy(alpha = 0.6f)))))
-                Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                Column(
+                    Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Palette.NightDeep.copy(alpha = 0.6f)))).padding(16.dp),
+                    verticalArrangement = Arrangement.Bottom,
+                ) {
                     Text("Moss Garden", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold).onArt(), color = Palette.Text, maxLines = 1) // tx-ok: a made-up game
                     Spacer(Modifier.height(4.dp))
                     Pill(Tx.s(R.string.screens_comp_playing, formatPlayTime(42 * MIN14)), Palette.Mint, filled = true)

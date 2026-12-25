@@ -43,6 +43,9 @@ class PackagingTest {
         assertNull(Packaging.of(listOf("windows", "arcade")))
         assertEquals("MEGA DRIVE", Packaging.of(listOf("genesis"), Region.EU)?.wordmark)
         assertEquals("SEGA GENESIS", Packaging.of(listOf("genesis"), Region.US)?.wordmark)
+        assertEquals(1f, Packaging.of(listOf("saturn"), Region.JP)!!.coverRatio, 0.01f)
+        assertEquals("SUPER FAMICOM", Packaging.of(listOf("snes"), Region.JP)?.wordmark)
+        assertEquals(3, listOf(Region.US, Region.EU, Region.JP).map { Packaging.of(listOf("dreamcast"), it)!!.band }.distinct().size)
         assertTrue(Packaging.of(listOf("nds"), Region.EU)!!.spineMm > Packaging.of(listOf("nds"))!!.spineMm)
     }
 

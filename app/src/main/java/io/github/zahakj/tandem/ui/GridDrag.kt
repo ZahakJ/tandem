@@ -159,7 +159,7 @@ object GridDrag {
      * [before] runs first in the same undo step (a tile brought over from another grid).
      */
     internal fun makeFolder(held: String, other: String, from: String?, zone: String?, item: GridItem?, before: () -> Unit = {}) {
-        TextEntry.ask(Tx.s(R.string.grid_folder_name_title), Tx.s(R.string.grid_folder_default)) { typed ->
+        TextEntry.ask({ Tx.s(R.string.grid_folder_name_title) }, Tx.s(R.string.grid_folder_default)) { typed ->
             val n = typed.trim().ifEmpty { Tx.s(R.string.grid_folder_unnamed) }
             var made = ""
             // Undo labels are saved with the grid, so they stay in the language they were made in.

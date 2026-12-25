@@ -31,18 +31,18 @@
     <plurals name="library_settings_systems_value">
         <item quantity="other">%1$d 个平台</item>
     </plurals>
-    <string name="library_settings_systems_help">开启或关闭平台，为每个平台选择模拟器和游戏启动的屏幕，并添加额外的文件夹。</string>
+    <string name="library_settings_systems_help">开启或关闭平台，并选择模拟器。</string>
     <string name="library_settings_apps">Android 应用</string>
     <string name="library_settings_apps_value">游戏和应用</string>
-    <string name="library_settings_apps_help">设备上的所有应用。把游戏标记出来，它们就会出现在 Android 游戏平台里。</string>
+    <string name="library_settings_apps_help">选择哪些应用算作游戏。</string>
     <string name="library_settings_single">单屏</string>
     <string name="library_settings_single_one">开 · 单屏</string>
-    <string name="library_settings_single_help">不碰第二块屏幕（或让它关着），只用上屏。游戏也总是在上屏启动。</string>
+    <string name="library_settings_single_help">只使用上屏。</string>
     <string name="library_settings_single_only_one">只找到一块屏幕，游戏总会在它上面启动</string>
     <string name="library_settings_single_off">正在使用两块屏幕</string>
     <string name="library_settings_single_on">现在只用上屏；游戏也在那里启动</string>
     <string name="library_settings_apps_open">应用打开屏幕</string>
-    <string name="library_settings_apps_open_help">应用在哪块屏幕打开，除非它自己指定了屏幕（Y › 固定屏幕）。自动：从哪块屏幕启动就在哪块打开。在下屏点按会在下屏打开；用手柄则在游戏库所在的屏幕打开。游戏保留自己的屏幕设置。</string>
+    <string name="library_settings_apps_open_help">选择应用在哪个屏幕打开。</string>
     <string name="library_settings_apps_open_one">上屏 · 单屏</string>
     <string name="library_settings_apps_open_only_one">只找到一块屏幕，应用总会在它上面打开</string>
     <string name="library_settings_move">长按返回键移动</string>
@@ -53,11 +53,11 @@
     <string name="library_settings_move_off">关</string>
     <string name="library_settings_move_apps">应用</string>
     <string name="library_settings_move_games">应用 + 游戏</string>
-    <string name="library_settings_move_help">应用打开时长按返回键片刻，它就会移到另一块屏幕，以后也在那里打开。很快再长按一次可以撤销。“应用 + 游戏”：前台的游戏也会移动；选“应用”时，游戏始终留在原地。需要 Shizuku 和手柄 Home 键服务（操控）。</string>
+    <string name="library_settings_move_help">长按返回键，把应用移到另一块屏幕。</string>
     <string name="library_settings_voice">片段录制人声</string>
-    <string name="library_settings_voice_help">在游戏助手里录片段（下屏的“片段”）时，会同时录下麦克风里你的声音和游戏声音。关闭则只录游戏。只在录片段时收音。</string>
+    <string name="library_settings_voice_help">仅在录制游戏片段时录下你的声音。</string>
     <string name="library_settings_launch">启动动画</string>
-    <string name="library_settings_launch_help">模拟器启动时，游戏图片会带着一点小花样放大。关闭后游戏直接启动。</string>
+    <string name="library_settings_launch_help">游戏启动时播放一段短动画。</string>
     <string name="library_start_on">启动屏幕</string>
     <string name="library_bottom_screen">下屏</string>
     <string name="library_top_screen">上屏</string>
@@ -111,22 +111,22 @@
     <string name="library_folders_took_out">已移除 %1$s。它的游戏暂时看不到，但资料都还保留着</string>
     <string name="library_folders_where">游戏放在哪里</string>
     <string name="library_folders_roms_detail">Tandem 自己的文件夹 · 始终包含</string>
-    <string name="library_folders_roms_help">Tandem 在内部存储上的专属文件夹，用来存它的数据。它也始终会被扫描游戏，但不放游戏也没关系。</string>
+    <string name="library_folders_roms_help">Tandem 的专属文件夹，始终包含在内。</string>
     <string name="library_folders_options">选项</string>
     <string name="library_folders_roms_always">ROMs 文件夹始终包含在内。把你的游戏文件夹添加在它旁边吧</string>
     <string name="library_folders_not_there">现在不在</string>
     <string name="library_folders_copies_only">只有副本</string>
-    <string name="library_folders_help_there">按平台文件夹（3DS、gba、PlayStation 2…）或文件类型识别游戏。按 Y 可以再移除它。</string>
-    <string name="library_folders_help_gone">存储卡或文件夹没有挂载。挂载后游戏会自动回来。</string>
+    <string name="library_folders_help_there">按 Y 移除这个文件夹，游戏资料会保留。</string>
+    <string name="library_folders_help_gone">找不到这个文件夹。它回来后，游戏也会回来。</string>
     <string name="library_folders_no_games">还没找到游戏</string>
     <string name="library_folders_pick">选择你的游戏文件夹</string>
     <string name="library_folders_pick_value">SD 卡或本机</string>
-    <string name="library_folders_pick_help">选择你放游戏的文件夹：每个平台一个文件夹、只放一个平台的文件夹，或所有游戏放在一起都行。</string>
+    <string name="library_folders_pick_help">选择你放游戏的文件夹。</string>
     <string name="library_folders_pick_action">选择</string>
     <string name="library_folders_rescan">重新找游戏</string>
     <string name="library_folders_looking">正在找游戏…</string>
     <string name="library_folders_take_out">移除</string>
-    <string name="library_folders_take_out_note">移除后它的游戏会隐藏起来，但资料都会保留；几秒内按“撤销”就能找回来。</string>
+    <string name="library_folders_take_out_note">它的游戏会隐藏，资料会保留。</string>
     <string name="library_folders_roms_tree_internal">现在模拟器能打开内部存储上任何位置的游戏了。如果你的游戏文件夹不是 ROMs，也把它选上吧</string>
     <string name="library_folders_roms_tree">ROMs 始终包含在内。现在模拟器能打开它里面的游戏了</string>
     <string name="library_folders_is_roms">这就是 ROMs 文件夹，它始终包含在内</string>
@@ -139,30 +139,24 @@
     </plurals>
     <string name="library_folders_other">其他文件夹</string>
     <string name="library_folders_pick_card">选择你的游戏文件夹…</string>
-    <string name="library_folders_pick_card_detail">本机或 SD 卡上，怎么摆放都行</string>
+    <string name="library_folders_pick_card_detail">本机或 SD 卡</string>
     <string name="library_folders_sd_out">SD 卡已拔出。插回去之前它的游戏会隐藏，插回后会自动回来。</string>
     <string name="library_folders_gone">这个文件夹现在不在。在它回来之前，它的游戏会隐藏。</string>
-    <string name="library_folders_copy_one">这里的游戏已经在 %1$s 里了：同一个文件，所以只从那里列出一次。什么都没丢；想的话可以从其中一个文件夹删掉副本。</string>
+    <string name="library_folders_copy_one">这款游戏已在 %1$s 中，所以只列出一次。</string>
     <plurals name="library_folders_copy_many">
-        <item quantity="other">这里的 %1$d 款游戏已经在 %2$s 里了：同样的文件，所以每款只从那里列出一次。什么都没丢；想的话可以从其中一个文件夹删掉副本。</item>
+        <item quantity="other">这 %1$d 款游戏已在 %2$s 中，所以每款只列出一次。</item>
     </plurals>
-    <string name="library_folders_none_here">这里还没找到游戏。游戏会在以平台命名的文件夹（3DS、GBA、PS2…）里被找到；只有一个平台能玩的文件（.3ds、.nsp、.gba…）放在哪里都能找到。</string>
+    <string name="library_folders_none_here">还没找到游戏。请用平台名给文件夹命名，例如 3DS 或 PS2。</string>
     <string name="library_folders_plus_copies">另有 %1$s，从那里列出。</string>
-    <string name="library_folders_art_note">图片先从这个文件夹的 downloaded_media 读取，再从 ROMs/downloaded_media 读取。按 Y 移除这个文件夹；它的游戏资料会保留。</string>
+    <string name="library_folders_art_note">优先使用这个文件夹里 downloaded_media 中的图片。</string>
     <string name="library_folders_title">游戏文件夹</string>
-    <plurals name="library_folders_intro_roms">
-        <item quantity="other">告诉 Tandem 你的游戏放在哪个文件夹，本机或 SD 卡都行，怎么摆放都行：每个平台一个文件夹、只放一个平台的文件夹，或所有类型放在一起。它们的游戏会归入相同的平台。目前只有 ROMs，里面有 %1$d 款游戏。</item>
-    </plurals>
-    <plurals name="library_folders_intro_more">
-        <item quantity="other">告诉 Tandem 你的游戏放在哪个文件夹，本机或 SD 卡都行，怎么摆放都行：每个平台一个文件夹、只放一个平台的文件夹，或所有类型放在一起。它们的游戏会归入相同的平台。目前包含 ROMs 和另外 %1$d 个文件夹。</item>
-    </plurals>
     <string name="library_folders_roms_only">仅 ROMs</string>
     <plurals name="library_folders_roms_plus">
         <item quantity="other">ROMs + %1$d 个文件夹</item>
     </plurals>
-    <string name="library_folders_help">你放游戏的文件夹：本机或 SD 卡上的任意文件夹，怎么摆放都行。Tandem 自己的 ROMs 文件夹始终包含在内。它们的游戏会归入相同的平台；不在的文件夹（比如卡被拔了）会先跳过，回来后再读。</string>
+    <string name="library_folders_help">选择存放游戏的文件夹。</string>
     <string name="library_folders_watch">监视游戏文件夹</string>
-    <string name="library_folders_watch_help">发现通过 USB 或 MTP 拷进来的游戏，或重新插回的 SD 卡，几秒后就显示出来，不用重新扫描。只在 Tandem 显示在屏幕上时生效；不会在后台运行。</string>
+    <string name="library_folders_watch_help">新游戏复制进来后立即添加。</string>
 
     <string name="library_edit_title_field">标题</string>
     <string name="library_edit_year">年份</string>
@@ -205,8 +199,9 @@
     <string name="library_art_updated">%1$s已更新 ✨</string>
     <string name="library_art_download_failed">这张下载不了，换一张试试</string>
     <string name="library_art_looking">正在翻遍所有来源…</string>
-    <string name="library_art_nothing">网上没找到这款游戏的图片。在设置里添加 ScreenScraper 或 SteamGridDB 账号能找到更多。</string>
-    <string name="library_art_nothing_note">%1$s。网上没找到这款游戏的图片。在设置里添加 ScreenScraper 或 SteamGridDB 账号能找到更多。</string>
+    <string name="library_art_nothing">网上没找到这款游戏的图片。</string>
+    <string name="library_art_nothing_note">%1$s。网上没找到这款游戏的图片。</string>
+    <string name="library_art_nothing_tip">SteamGridDB 收录更多游戏，只需免费密钥。</string>
     <plurals name="library_art_found">
         <item quantity="other">找到 %1$d 张</item>
     </plurals>
@@ -336,7 +331,8 @@
     <string name="library_delete_no_art">没有已下载的图片。</string>
     <string name="library_delete_saves">存档留在模拟器里：Tandem 不知道每个模拟器把存档放在哪里。</string>
     <string name="library_delete_forgets">Tandem 会忘掉这款游戏：收藏、接下来玩、主页网格、合集和隐藏列表。</string>
-    <string name="library_delete_keep_stats">保留游玩统计</string>
+    <string name="library_delete_keep_stats">保留统计、状态和评分</string>
+    <string name="library_delete_keep_stats_off">关闭后，游玩时长、日记笔记、状态和评分都会丢失。</string>
     <string name="library_delete_android_asks">卸载前 Android 会先询问。</string>
     <string name="library_delete_cant_undo">此操作无法撤销。</string>
     <string name="library_delete_cancel">取消</string>
@@ -392,21 +388,21 @@
     <string name="library_cocoon_folder">文件夹</string>
     <string name="library_cocoon_no_backup">在 ROMs/backups 里没找到 Cocoon 备份。请先在 Cocoon 的设置里备份一份</string>
     <string name="library_cocoon_backup_reason">Cocoon 导入</string>
-    <string name="library_cocoon_here">你的 Cocoon 配置搬过来了 ✨ 设置 › 游玩与系统 › 我的数据 › 撤销 Cocoon 导入 可以恢复原样</string>
+    <string name="library_cocoon_here">你的 Cocoon 配置搬过来了 ✨ 设置 › Tandem › 我的数据 › 撤销 Cocoon 导入 可以恢复原样</string>
     <string name="library_cocoon_in">你的 Cocoon 主页和主题已就位 ✨</string>
     <string name="library_cocoon_in_skipped">你的 Cocoon 主页和主题已就位 ✨（%1$s 在 Tandem 里没有对应项）</string>
     <string name="library_cocoon_undo">撤销</string>
     <string name="library_cocoon_undo_label">导入了 Cocoon 主页</string>
     <string name="library_cocoon_nothing_to_undo">没有可撤销的 Cocoon 导入</string>
     <string name="library_cocoon_undone">已恢复到 Cocoon 导入之前</string>
-    <string name="library_cocoon_import">导入我的 Cocoon 配置</string>
+    <string name="library_cocoon_import">导入 Cocoon 配置</string>
     <string name="library_cocoon_reading">正在读取…</string>
     <string name="library_cocoon_no_backup_value">没找到备份</string>
     <string name="library_cocoon_backup_of">%1$s 的备份</string>
-    <string name="library_cocoon_import_help">把你的 Cocoon 主页搬进 Tandem：同样的图块和文件夹、同样的顺序，Cocoon 的各行，还有你的主题包，连同两张视频壁纸、图标、主视觉图和标志。读取 ROMs/backups 里最新的备份。可以撤销。</string>
+    <string name="library_cocoon_import_help">导入你在 Cocoon 中的布局、主题和程序坞。</string>
     <string name="library_cocoon_import_action">导入</string>
     <string name="library_cocoon_undo_row">撤销 Cocoon 导入</string>
-    <string name="library_cocoon_undo_help">恢复导入 Cocoon 配置之前的主页网格、外观和程序坞。</string>
+    <string name="library_cocoon_undo_help">恢复导入前的配置。</string>
     <string name="library_cocoon_title">来自 Cocoon</string>
     <string name="library_hidden_system_gone">平台 · 未找到</string>
     <string name="library_hidden_folder_gone">文件夹 · 未找到</string>
@@ -432,14 +428,13 @@
     </plurals>
     <string name="library_droiddeck_not_installed">未安装 DroidDeck</string>
     <string name="library_droiddeck_needs_root">需要 root</string>
-    <string name="library_droiddeck_help_shared">DroidDeck 把游戏库分享给了 Tandem，它的游戏不管来自 Steam 还是别的商店，都连同图片一起进了 PC 游戏。按 A 再看一眼。</string>
-    <string name="library_droiddeck_help_root">目前靠 root 读取，因为 DroidDeck 还不把游戏库分享给别的应用。等它开放分享，Tandem 就不再需要 root。按 A 再看一眼。</string>
-    <string name="library_droiddeck_help_not_installed">还没安装 DroidDeck。装好它，在里面装个 Steam 或其他商店的游戏，就会自动出现在这里。</string>
-    <string name="library_droiddeck_help_needs_root">需要 root 才能读取 DroidDeck 的游戏库（直到 DroidDeck 向其他应用开放分享）。以 root 运行 Shizuku，再按 A 看一眼。</string>
-    <string name="library_droiddeck_help_off">已关闭：DroidDeck 的游戏不进游戏库，游玩时间照样保留。</string>
-    <string name="library_droiddeck_help_checking">正在瞄一眼 DroidDeck…</string>
+    <string name="library_droiddeck_help_shared">DroidDeck 的游戏已在你的游戏库中。</string>
+    <string name="library_droiddeck_help_not_installed">安装 DroidDeck 后即可在此看到它的游戏。</string>
+    <string name="library_droiddeck_help_needs_root">以 root 运行 Shizuku 才能看到 DroidDeck 的游戏。</string>
+    <string name="library_droiddeck_help_off">DroidDeck 的游戏不会加入你的游戏库。</string>
+    <string name="library_droiddeck_help_checking">正在查找 DroidDeck 的游戏…</string>
     <string name="library_droiddeck_show">显示 DroidDeck 游戏</string>
-    <string name="library_droiddeck_show_help">装在 DroidDeck 里的游戏，不管来自 Steam、Epic、GOG 还是别的商店，都会自动加入 PC 游戏，带上 DroidDeck 的图片，一按就在 DroidDeck 里启动。在那边卸载后它就离开，游玩时间还在。</string>
+    <string name="library_droiddeck_show_help">在游戏库中显示 DroidDeck 的游戏。</string>
 
     <string name="library_gamenative_status">GameNative 游戏库</string>
     <plurals name="library_gamenative_found">
@@ -447,15 +442,15 @@
     </plurals>
     <string name="library_gamenative_not_installed">未安装 GameNative</string>
     <string name="library_gamenative_needs_root">需要 root</string>
-    <string name="library_gamenative_help_root">靠 root 读取，因为 GameNative 把游戏库留给自己用。Tandem 只读一份副本，绝不碰 GameNative 自己的文件。按 A 再看一眼。</string>
-    <string name="library_gamenative_help_not_installed">还没安装 GameNative。装好它，在里面下载个 Steam、Epic、GOG 或 Amazon 的游戏，就会自动出现在这里。</string>
-    <string name="library_gamenative_help_needs_root">需要 root 才能读取 GameNative 的游戏库。以 root 运行 Shizuku，再按 A 看一眼。</string>
-    <string name="library_gamenative_help_off">已关闭：GameNative 的游戏不进游戏库，游玩时间照样保留。</string>
-    <string name="library_gamenative_help_checking">正在瞄一眼 GameNative…</string>
+    <string name="library_gamenative_help_root">GameNative 的游戏已在你的游戏库中。</string>
+    <string name="library_gamenative_help_not_installed">安装 GameNative 后即可在此看到它的游戏。</string>
+    <string name="library_gamenative_help_needs_root">以 root 运行 Shizuku 才能看到 GameNative 的游戏。</string>
+    <string name="library_gamenative_help_off">GameNative 的游戏不会加入你的游戏库。</string>
+    <string name="library_gamenative_help_checking">正在查找 GameNative 的游戏…</string>
     <string name="library_gamenative_show">显示 GameNative 游戏</string>
-    <string name="library_gamenative_show_help">在 GameNative 里下载的 Steam、Epic、GOG、Amazon 游戏会自动加入 PC 游戏，一按就在 GameNative 里启动。DroidDeck 里也有的游戏只占一个图块，从你上次玩它的那边启动。在那边卸载后它就离开，游玩时间还在。</string>
-    <string name="library_playlists_row">生成播放列表（.m3u）</string>
-    <string name="library_playlists_help">多光盘游戏本来就只显示为一个图块。有些模拟器只有借助 .m3u 播放列表才能换盘：这里会在还没有播放列表的游戏光盘旁边写一个。不会移动或重命名任何文件；想撤销，删掉生成的 .m3u 即可。</string>
+    <string name="library_gamenative_show_help">在游戏库中显示 GameNative 的游戏。</string>
+    <string name="library_playlists_row">生成光盘列表</string>
+    <string name="library_playlists_help">让模拟器能在多光盘游戏中换盘。</string>
     <string name="library_playlists_none">无需生成</string>
     <plurals name="library_playlists_count">
         <item quantity="other">%1$d 款游戏尚无</item>
@@ -605,5 +600,8 @@
     <string name="library_pictures_title_for">给%1$s选张图</string>
     <plurals name="library_pictures_count">
         <item quantity="other">%1$d 张图片</item>
+    </plurals>
+    <plurals name="library_pictures_count_files">
+        <item quantity="other">%1$d 个文件</item>
     </plurals>
 </resources>

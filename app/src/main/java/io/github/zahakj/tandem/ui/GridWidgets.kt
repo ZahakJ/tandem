@@ -207,11 +207,14 @@ object GridWidgets {
     /**
      * Moves the widget row onto the grid: each of its widgets becomes a widget in cells, at its size where there is
      * room (else a smaller one), after the tiles already placed. A widget shown on both screens stays on the bottom
-     * one and a copy goes on the grid. Returns how many moved.
+     * one and a copy goes on the grid. A widget the grid already has (the same kind with the same options) only leaves
+     * the row: the grid never gets a second one of it. Returns how many moved.
      */
     fun rowToCells(): Int {
-        val row = rowWidgets()
-        if (row.isEmpty()) return 0
+        val all = rowWidgets()
+        if (all.isEmpty()) return 0
+        val onGrid = WidgetStore.widgets.filter { it.place == WidgetPlace.Grid }
+        val row = movers(all, onGrid)
         val shown = homeShown()
         val lanes = shown.lanes.takeIf { it > 0 } ?: IconGrid.autoRows.coerceAtLeast(1)
         val vertical = IconGrid.vertical
@@ -224,7 +227,7 @@ object GridWidgets {
         val used = GridSlots.trim(shown.slots).size
         val from = (used + lanes - 1) / lanes * lanes
         val placed = GridSizes.placeAll(shown.slots, lanes, config.spans.filterKeys { it in shown.present }, wants, vertical, from = from, page = shown.page)
-        val ids = row.map { it.id }.toSet()
+        val ids = all.map { it.id }.toSet()
         // No Undo step: Undo brings back the grid and its own widgets, not the row these came from.
         run {
             WidgetStore.updateWidgets { list ->
@@ -245,6 +248,10 @@ object GridWidgets {
         Toasts.show(Tx.p(R.plurals.widgets_row_moved, moved.size, moved.size))
         return moved.size
     }
+
+    /** The widgets of [row] that go onto a grid holding [onGrid]: all but the ones it already has a twin of. */
+    internal fun movers(row: List<Widget>, onGrid: List<Widget>): List<Widget> =
+        row.filter { w -> onGrid.none { it.type == w.type && it.options == w.options } }.distinctBy { it.type to it.options }
 
     /** Takes the widget off the grid and forgets it. */
     fun remove(key: String) {

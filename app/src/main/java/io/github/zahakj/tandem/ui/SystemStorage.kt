@@ -296,7 +296,7 @@ object StoragePage {
     }
 
     fun clearTandemCache(ctx: Context) {
-        Confirm.hold(Tx.s(R.string.system_disk_tandem_clear_ask), Tx.s(R.string.system_disk_tandem_clear_detail), Tx.s(R.string.system_disk_tandem_clear)) {
+        Confirm.hold({ Tx.s(R.string.system_disk_tandem_clear_ask) }, { Tx.s(R.string.system_disk_tandem_clear_detail) }, { Tx.s(R.string.system_disk_tandem_clear) }) {
             var freed = 0L
             inBackground({ freed = StorageProbe.clearOwnCache(ctx) }) {
                 Sounds.confirm()
@@ -341,9 +341,9 @@ object StoragePage {
                         else -> null
                     }
                     Confirm.hold(
-                        Tx.s(R.string.system_disk_delete_ask, e.title),
-                        listOfNotNull(what, warning).joinToString("\n\n"),
-                        Tx.s(R.string.system_disk_delete),
+                        { Tx.s(R.string.system_disk_delete_ask, e.title) },
+                        { listOfNotNull(what, warning).joinToString("\n\n") },
+                        { Tx.s(R.string.system_disk_delete) },
                     ) { delete(ctx, e, f, n, holds > 0) }
                 }
             }
@@ -834,7 +834,7 @@ internal fun StorageBottom() {
     val e = rememberSettled(StoragePage.focused) { it.key }
     Column(Modifier.fillMaxSize()) {
         if (r == null) {
-            PipNote(Tx.s(R.string.system_disk_looking), Tx.s(R.string.system_disk_looking_detail), mood = 1, modifier = Modifier.fillMaxWidth().weight(1f))
+            SlowNote(Tx.s(R.string.system_disk_looking), Tx.s(R.string.system_disk_looking_detail), mood = 1, modifier = Modifier.fillMaxWidth().weight(1f))
             return@Column
         }
         val split = r.split

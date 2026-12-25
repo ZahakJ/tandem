@@ -11,10 +11,10 @@ pedida.
 ## Como começar
 
 1. Abra a **Plaza**: o bloco dela na grade de ícones (uma dupla de amigos), <kbd>Start</kbd> › **Ferramentas** › **Plaza**, ou
-   **Configurações › Jogo e sistema › Esbarrão › Abrir a Plaza**. Na primeira vez abre o **Eu**, onde você cria o seu
+   **Configurações › Tandem › Esbarrão › Abrir a Plaza**. Na primeira vez abre o **Eu**, onde você cria o seu
    Duo.
 2. Crie o seu Duo (abaixo). O Pip guia você em três passos curtos.
-3. Ative **Configurações › Jogo e sistema › Esbarrão › Esbarrão**. O Tandem primeiro diz para que o Bluetooth é usado,
+3. Ative **Configurações › Tandem › Esbarrão › Esbarrão**. O Tandem primeiro diz para que o Bluetooth é usado,
    depois o Android pede **Dispositivos por perto**. É a única permissão do Esbarrão; ele nunca pede a sua
    localização.
 4. Leve o portátil para a rua. Quando outro Tandem com o Esbarrão ligado chega ao alcance, vocês trocam cartões, você
@@ -142,7 +142,7 @@ Dois Tandems se acham por Bluetooth LE e trocam cartões em cerca de um segundo:
   cheio que esteja. Tentativas que nunca trazem um cartão válido têm uma cota pequena só delas, então não gastam essas.
   Um código já encontrado não é conectado de novo, nem alguém com quem você trocou há poucos minutos.
 
-**Esbarrão ao jogar** (Configurações › Jogo e sistema › Esbarrão) continua esbarrando com um jogo na frente, com uma
+**Esbarrão ao jogar** (Configurações › Tandem › Esbarrão) continua esbarrando com um jogo na frente, com uma
 notificação ("Esbarrão ativado"), e escuta menos: 6 segundos a cada um minuto e meio. Desligado (o padrão), o Esbarrão pausa sempre que o
 Tandem não está na frente: em jogos e outros apps. Com a tela apagada ele sempre pausa, com ou sem essa opção, para o código aleatório nunca envelhecer enquanto o portátil dorme.
 
@@ -157,7 +157,7 @@ Esbarrão desligado, quando a bateria importar.
 
 - **O que sai**: o seu cartão, só para Tandems ao alcance do Bluetooth e só com o Esbarrão ligado: personagem, nome,
   saudação, título do jogo favorito (se escolheu), título do último jogado (só se você compartilhar), quantos Tandems
-  você encontrou e a chave pública que o assina. **Configurações › Jogo e sistema › Esbarrão › O que
+  você encontrou e a chave pública que o assina. **Configurações › Tandem › Esbarrão › O que
   os outros veem** mostra exatamente o que eles veem.
 - **O que nunca sai**: a sua localização (o Tandem não a pede), contas, nada que você digitou, a biblioteca, o tempo
   de jogo, arquivos, jogos ocultos. Nada vai para a internet.

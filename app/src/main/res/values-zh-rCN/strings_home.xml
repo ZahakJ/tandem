@@ -29,14 +29,13 @@
     <string name="home_hero_running">● 运行中</string>
     <string name="home_clock_all_apps">所有应用</string>
     <string name="home_clock_date">M\'月\'d\'日\' EEEE</string>
-    <string name="home_clock_battery">电量 %1$d%%</string>
 
     <string name="home_resume_continue">继续游玩</string>
     <string name="home_resume_session">本次已玩 %1$s</string>
     <string name="home_resume_hint_resume">继续</string>
     <string name="home_resume_hint_switch">切换</string>
     <string name="home_resume_close_again">再按一次 Y 关闭 %1$s</string>
-    <string name="home_recent_off">“最近玩过”栏已关闭。设置 › 主页与布局</string>
+    <string name="home_recent_off">“最近玩过”栏已关闭。装扮成你的 › 继续游玩</string>
     <string name="home_recent_title">最近玩过</string>
     <string name="home_recent_hint_hide">隐藏</string>
     <string name="home_recent_running">● 运行中</string>
@@ -97,7 +96,7 @@
     <string name="home_entry_resume">继续游戏 · %1$s</string>
     <string name="home_empty_hidden">所有游戏都隐藏了</string>
     <string name="home_empty_none">还没有游戏</string>
-    <string name="home_empty_hidden_detail">设置 › 游玩与系统 › 隐私与隐藏 › 显示隐藏的游戏</string>
+    <string name="home_empty_hidden_detail">设置 › Tandem › 隐私与隐藏 › 显示隐藏的游戏</string>
     <string name="home_empty_none_detail">按 A 选择你放游戏的文件夹</string>
     <string name="home_empty_hidden_kind">已隐藏</string>
     <string name="home_empty_none_kind">选择你的游戏文件夹</string>
@@ -347,17 +346,17 @@
     <string name="home_explainer_not_now">以后再说</string>
 
     <string name="home_play_title">主页与游玩</string>
-    <string name="home_play_use_home">把 Tandem 设为主屏幕</string>
-    <string name="home_play_use_home_help">让 Home 键带你回到 Tandem，就像游戏主机一样。随时可以换回原来的桌面。</string>
+    <string name="home_play_use_home">主屏幕应用</string>
+    <string name="home_play_use_home_help">按 Home 键打开 Tandem。</string>
     <string name="home_play_needs_shizuku">需要 Shizuku</string>
     <string name="home_play_needs_shizuku_toast">这需要 Shizuku 正在运行，并已授权 Tandem</string>
     <string name="home_play_close_previous">关闭上一个游戏</string>
-    <string name="home_play_close_previous_help">启动另一款游戏时，先关掉还在后台运行的那款，免得它占内存、耗电。需要 Shizuku。</string>
-    <string name="home_play_ask_closing">关闭游戏前询问</string>
-    <string name="home_play_ask_closing_help">启动游戏会关掉一款还在运行的游戏时，Tandem 会先问你：继续玩它，还是关掉它开新的。需要 Shizuku。</string>
+    <string name="home_play_close_previous_help">启动另一个游戏时关闭当前游戏。</string>
+    <string name="home_play_ask_closing">关闭前询问</string>
+    <string name="home_play_ask_closing_help">关闭运行中的游戏前先确认。</string>
     <string name="home_play_immersion">沉浸模式</string>
     <string name="home_play_immersion_needs">需要勿扰模式权限</string>
-    <string name="home_play_immersion_help">游戏时自动开启勿扰模式：没有通知弹窗、提示音和振动，只有闹钟会响。回到 Tandem 时恢复原样。需要在“勿扰模式权限”中允许 Tandem；有 Shizuku 时 Tandem 会自己授权。</string>
+    <string name="home_play_immersion_help">游戏时屏蔽通知。</string>
     <string name="home_play_immersion_allow">允许</string>
     <string name="home_play_immersion_on">沉浸模式已开启</string>
     <string name="home_play_immersion_come_back">请允许 Tandem，然后回来</string>
@@ -367,28 +366,28 @@
     </plurals>
     <string name="home_play_dock_help">选择哪些应用放在程序坞里，以及它们的顺序。</string>
     <string name="home_play_screensaver">屏保</string>
-    <string name="home_play_screensaver_help">一段时间没按键后，你的游戏封面会在夜空中缓缓飘过，Pip 在一旁打盹，也不会烧屏。按任意键唤醒。</string>
+    <string name="home_play_screensaver_help">选择屏保何时开始。</string>
     <plurals name="home_play_screensaver_after">
         <item quantity="other">%1$d 分钟后</item>
     </plurals>
-    <string name="home_play_freeze">休眠时暂停游戏</string>
+    <string name="home_play_freeze">休眠时暂停</string>
     <string name="home_play_needs_root">需要 root 模式的 Shizuku</string>
-    <string name="home_play_freeze_help">熄屏一分钟后，开着的游戏会被暂停，掌机才能真正休眠，不会因为模拟器的音频一直耗电。唤醒后游戏会从原处接着运行。需要以 root 运行 Shizuku。</string>
+    <string name="home_play_freeze_help">屏幕关闭时暂停已打开的游戏。</string>
     <string name="home_play_needs_root_toast">这需要以 root 运行 Shizuku</string>
     <string name="home_play_private">隐私模式</string>
-    <string name="home_play_private_help">隐藏的游戏、文件夹和平台会一直藏着，直到用 %1$s 加上你的 PIN 把它们请出来；Tandem 也会保持离线。关闭隐私模式需要 PIN。隐私模式关闭时，按 %1$s 会立刻开启它。</string>
-    <string name="home_play_offline">玩隐藏游戏时断网</string>
+    <string name="home_play_private_help">锁住隐藏的游戏，并让 Tandem 保持离线。</string>
+    <string name="home_play_offline">隐藏游戏离线</string>
     <string name="home_play_offline_closes">直到关闭</string>
     <string name="home_play_offline_plays">游戏时</string>
-    <string name="home_play_offline_help">隐私模式下，玩隐藏的游戏时会开启飞行模式，游戏里的任何东西都连不上网。“游戏时”：回到 Tandem 就恢复联网。“直到关闭”：游戏在后台开着（可能同步）时仍保持离线，直到它的应用关闭，或你把隐藏的游戏藏起来。你自己开的飞行模式不受影响。需要 Shizuku。</string>
-    <string name="home_play_offline_help_off">隐私模式下，玩隐藏的游戏时会开启飞行模式，游戏里的任何东西都连不上网。“游戏时”：回到 Tandem 就恢复联网。“直到关闭”：游戏在后台开着（可能同步）时仍保持离线，直到它的应用关闭，或你把隐藏的游戏藏起来。你自己开的飞行模式不受影响。需要 Shizuku。仅在隐私模式下生效。</string>
+    <string name="home_play_offline_help">玩隐藏游戏时，或直到其关闭前，使用飞行模式。</string>
+    <string name="home_play_offline_help_off">开启隐私模式后才能使用。</string>
     <string name="home_play_pin">隐私模式 PIN</string>
     <string name="home_play_pin_set">已设置</string>
     <string name="home_play_pin_not_set">未设置</string>
-    <string name="home_play_pin_help">更改用来显示隐藏游戏和关闭隐私模式的 4 到 6 位 PIN。忘了？在 PIN 键盘上按 Y 开始 24 小时等待，之后就能设置新的 PIN。</string>
+    <string name="home_play_pin_help">更改解锁隐藏游戏的 PIN。</string>
     <string name="home_play_pin_change">更改</string>
     <string name="home_play_export">导出游玩统计</string>
-    <string name="home_play_export_help">把你的游玩记录写成表格文件（CSV），保存到 ROMs/tandem。</string>
+    <string name="home_play_export_help">将游玩记录保存为表格。</string>
 
     <string name="home_collection_playing">在玩</string>
     <string name="home_collection_backlog">待玩</string>
@@ -422,7 +421,7 @@
     <string name="home_orbit_note_pin">把应用固定到程序坞，就能在这里看到它们</string>
     <string name="home_orbit_settings">轨道</string>
     <string name="home_orbit_holds">轨道上放什么</string>
-    <string name="home_orbit_holds_help">绕着轨道转的是什么：你的平台、合集和 Tandem 的应用，或者少放几样。L1 和 R1 在分组之间跳转。</string>
+    <string name="home_orbit_holds_help">选择绕轨道转的内容。</string>
     <string name="home_orbit_holds_all">平台、合集、应用</string>
     <string name="home_orbit_holds_games">平台和合集</string>
     <string name="home_orbit_holds_systems">仅平台</string>
@@ -442,7 +441,7 @@
     </plurals>
     <string name="home_stage_settings">舞台</string>
     <string name="home_stage_holds">舞台页面</string>
-    <string name="home_stage_holds_help">L1 和 R1 翻动的页面：你的平台、合集和 Tandem 的应用，或其中一部分。“继续游玩”总在最前面。</string>
+    <string name="home_stage_holds_help">选择要显示的页面。</string>
     <string name="home_stage_covers">封面大小</string>
     <string name="home_stage_covers_help">底部封面的大小。从 Start 试布局时，L2 / R2 也能调整它。</string>
     <string name="home_stage_covers_s">小</string>

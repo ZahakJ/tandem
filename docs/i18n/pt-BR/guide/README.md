@@ -11,53 +11,54 @@ elas ficam no [Guia](handbook.md) do Tandem.
 
 | Página | O que há nela |
 | --- | --- |
-| [Primeiros passos](getting-started.md) | Instalar, organizar os jogos, primeira abertura e boas-vindas, arte sem conta, atualizações |
-| [Todas as configurações](settings.md) | Cada linha das Configurações, página por página, com o padrão e o que faz; configurações rápidas |
-| [Perguntas e problemas](faq.md) | Perguntas comuns, configurar a arte depois e o que conferir quando algo não funciona |
-| [O Guia](handbook.md) | Este guia dentro do Tandem: leitura com o controle, busca, a tela inferior, Saiba mais a partir das Configurações |
+| [Primeiros passos](getting-started.md) | Instale o Tandem e adicione seus jogos |
+| [Todas as configurações](settings.md) | O que cada configuração faz |
+| [Perguntas e problemas](faq.md) | Perguntas comuns e soluções |
+| [O Guia](handbook.md) | Como ler este guia no Tandem |
 
 ## Jogando
 
 | Página | O que há nela |
 | --- | --- |
-| [Referência dos botões](controls.md) | Cada botão em cada tela, o painel do Start, a barra superior, menus do Y, remapeamento, controles, toque |
-| [Retomar e Shizuku](resume.md) | Trazer de volta um jogo aberto, fechar jogos e tudo o mais para que o Shizuku é usado |
-| [Jogos de Switch](switch.md) | Eden Duo, Peanuts Native, Asterwake e um só save entre o Eden Duo e o Peanuts |
-| [Streaming de um PC de casa](streaming.md) | Sunshine no PC, Moonlight no portátil, um bloco por jogo transmitido |
-| [Esbarrão e a Plaza](plaza.md) | Crie o seu personagem (Eu), encontre outros Tandems esbarrando neles por Bluetooth, a Plaza, privacidade e bateria |
+| [Referência dos botões](controls.md) | Cada botão em cada tela |
+| [Retomar e Shizuku](resume.md) | Volte a um jogo aberto ou feche-o |
+| [Jogos de Switch](switch.md) | Eden Duo, Peanuts Native e Asterwake |
+| [Streaming de um PC de casa](streaming.md) | Jogue os jogos do PC com o Moonlight |
+| [Seus jogos no seu PC: a Loja](pc-games.md) | Baixe seus próprios jogos do seu PC |
+| [Esbarrão e a Plaza](plaza.md) | Crie um personagem e conheça jogadores |
 
 ## Do seu jeito
 
 | Página | O que há nela |
 | --- | --- |
-| [Temas](themes.md) | Temas, layouts do início (Órbita, Destaque…), a grade de ícones, pastas, pacotes de tema, papéis de parede, sons e música |
-| [Widgets](widgets.md) | Widgets do Tandem e do Android, no início, na tela inferior e na grade |
-| [Apps do Android](apps.md) | O menu de apps, a gaveta, em qual tela os apps abrem, como movê-los |
-| [Notas](notes.md) | Notas por jogo: texto, listas de tarefas, glossários, desenhos, capturas de tela |
+| [Temas](themes.md) | Temas, layouts, papéis de parede e sons |
+| [Widgets](widgets.md) | Widgets para todas as telas |
+| [Apps do Android](apps.md) | Abra apps em qualquer uma das telas |
+| [Notas](notes.md) | Escreva notas para cada jogo |
 
 ## Biblioteca
 
 | Página | O que há nela |
 | --- | --- |
-| [Sua biblioteca](library.md) | A sua pasta de jogos, como os jogos são encontrados, arquivos de arte, manuais, jogos de PC e Steam, coleções, pastas, status, troféus, estatísticas, backups |
-| [Arte e busca de detalhes](scraping.md) | Arte sem conta, chaves gratuitas, configuração das fontes, opções de busca, quando a busca não acha nada |
-| [Sistemas e emuladores](platforms.md) | Os sistemas que o Tandem conhece, a tela Sistemas e emuladores e o `platforms.json` |
-| [Importar do Cocoon e do ES-DE](importing.md) | Trazer títulos, arte, favoritos e tempo de jogo |
-| [Privacidade e busca de arte](privacy.md) | O que é guardado, o que vai para a internet e para quem, jogos ocultos, modo privado, permissões |
+| [Sua biblioteca](library.md) | Jogos, coleções e backups |
+| [Arte e busca de detalhes](scraping.md) | Busque arte e detalhes dos seus jogos |
+| [Sistemas e emuladores](platforms.md) | Cada sistema e seus emuladores |
+| [Importar do Cocoon e do ES-DE](importing.md) | Traga títulos, arte e tempo de jogo |
+| [Privacidade e busca de arte](privacy.md) | O que é guardado e o que vai para a internet |
 
 ## Dispositivo
 
 | Página | O que há nela |
 | --- | --- |
-| [Configurar no AYN Thor](ayn-thor.md) | Emuladores, a tela inferior durante o jogo, o Deck, perfis de desempenho, Shizuku |
-| [Sistema: memória e armazenamento](system.md) | O que está rodando e o que ocupa o armazenamento; fechar apps, limpar, apagar arquivos |
-| [Monitor do Tandem](monitor.md) | A taxa de quadros real, os engasgos, o que segura um jogo, o botão do meio ou o botão que você escolher |
+| [Configurar no AYN Thor](ayn-thor.md) | Configure as duas telas e o Shizuku |
+| [Sistema: memória e armazenamento](system.md) | Veja o que está rodando e libere espaço |
+| [Monitor do Tandem](monitor.md) | Veja quadros, calor e energia |
 
 ## Referência
 
 | Página | O que há nela |
 | --- | --- |
-| [Compilar do código-fonte](building.md) | Compilar o app você mesmo |
+| [Compilar do código-fonte](building.md) | Compile o app você mesmo |
 | [Referência das configurações](../../../SETTINGS.md) | Onde cada configuração é guardada, para desenvolvedores |
 | [Referência da busca de arte](../../../SCRAPING.md) | Fontes, correspondência e arquivos em detalhe |
 | [Referência dos temas](../../../THEMES.md) | O formato do pacote de tema |

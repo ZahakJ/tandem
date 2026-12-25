@@ -757,7 +757,7 @@ object Scraper {
     suspend fun use(game: Game, c: Candidate): Boolean = withContext(Dispatchers.IO) {
         if (Privacy.isHidden(game)) return@withContext false
         val file = try {
-            runInterruptible { Media.save(game, c.kind, Net.bytes(c.url), c.source) }
+            runInterruptible { Media.save(game, c.kind, Net.bytes(c.url), c.source, chosen = true) }
         } catch (e: Throwable) { rethrowCancel(e)
             null
         } ?: return@withContext false
@@ -779,12 +779,18 @@ object Scraper {
                 .let { if (kind == MediaKind.Box) it.copy(coverUrl = CoverUrl.safe(url)) else it }
         }
 
-    /** Goes back to whatever art the game had before (the folder art), unlocking it. */
-    fun resetArt(game: Game, kind: MediaKind) =
+    /**
+     * Goes back to the shared art in the folder, unlocking it; the picture saved for Tandem alone goes. The answer
+     * puts that file back (Undo).
+     */
+    fun resetArt(game: Game, kind: MediaKind): () -> Unit {
+        val back = Media.removeOwn(game, kind)
         Store.update(game.key) { m ->
             kind.set(m, null).copy(lockedFields = m.lockedFields - kind.field)
                 .let { if (kind == MediaKind.Box) it.copy(coverUrl = null) else it }
         }
+        return back
+    }
 
     // -----------------------------------------------------------------------------------------------------------
 
@@ -796,7 +802,7 @@ object Scraper {
      * files is cleared so the folder art shows again. Call off the main thread.
      */
     fun clearDownloaded(): Pair<Int, Long> {
-        val keep = Store.meta.values.flatMap { m -> MediaKind.entries.filter { it.field in m.lockedFields }.mapNotNull { it.get(m) } + listOfNotNull(m.topArt, m.bottomArt) }.toSet()
+        val keep = Media.picks.all(Store.meta)
         val result = Media.clear(keep)
         val changes = Store.meta.filter { (_, m) -> MediaKind.entries.any { k -> k.get(m)?.let { !File(it).isFile } == true } }
             .mapValues { { m: GameMeta -> MediaKind.entries.fold(m) { acc, k -> if (k.get(acc)?.let { !File(it).isFile } == true) k.set(acc, null) else acc } } }

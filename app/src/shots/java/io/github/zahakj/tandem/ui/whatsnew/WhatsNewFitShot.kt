@@ -50,9 +50,7 @@ class WhatsNewFitShot {
     private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
 
     private fun save(name: String) {
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val bmp = io.github.zahakj.tandem.ui.SettingsClarityShot.picture(rule.activity)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 

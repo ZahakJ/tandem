@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -144,7 +145,7 @@ fun fineTuneSettings(): SettingSection {
             "square" to Tx.s(R.string.home_card_shape_square),
         ),
         look.dockIconShape,
-        look = { id -> DockPreview(id, look.dockCount, look.dockBackground) },
+        look = { id -> DockPreview(id, 3, look.dockBackground, close = true, sample = true) },
         art = { id, ink -> Box(Modifier.size(17.dp).clip(dockArtShape(id)).background(ink)) },
         en = "Dock icon shape",
     ) { id -> updateLook { it.copy(dockIconShape = id) } }
@@ -152,33 +153,23 @@ fun fineTuneSettings(): SettingSection {
 
     val dockCount = choice(
         Tx.s(R.string.tune_dock_count), Glyph.Dots9, Palette.Mint, Tx.s(R.string.tune_dock_count_help),
-        (3..8).map { "$it" to Tx.p(R.plurals.tune_dock_count_n, it) }, look.dockCount.coerceIn(3, 8).toString(),
-        look = { id -> DockPreview(look.dockIconShape, id.toInt(), look.dockBackground) },
+        (3..8).map { "$it" to Tx.s(R.string.tune_dock_count_up_to, it) }, look.dockCount.coerceIn(3, 8).toString(),
+        look = { id -> DockPreview(look.dockIconShape, id.toInt(), true, close = true) },
         art = { id, ink -> Text(Tx.numbers(id), style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1) },
         en = "Dock icons",
     ) { id -> updateLook { it.copy(dockCount = id.toInt()) } }
         .copy(keywords = "dock how many apps number count icons")
 
-    val dockBackground = choice(
-        Tx.s(R.string.tune_dock_background), Glyph.Dock, Palette.Mint, Tx.s(R.string.tune_dock_background_help),
-        listOf("bar" to Tx.s(R.string.tune_dock_background_bar), "none" to Tx.s(R.string.tune_dock_background_none)),
-        if (look.dockBackground) "bar" else "none",
-        look = { id -> DockPreview(look.dockIconShape, look.dockCount, id == "bar") },
-        art = { id, ink -> DockBackgroundArt(id == "bar", ink) },
-        en = "Dock background",
-    ) { id -> updateLook { it.copy(dockBackground = id == "bar") } }
-        .copy(keywords = "dock background bar hide transparent floating behind")
-
     val folderLogo = choice(
         Tx.s(R.string.tune_folder_logo), Glyph.TextSize, Palette.Sky, Tx.s(R.string.tune_folder_logo_help),
         FolderLogos.map { idOf(it) to folderLogoName(it) }, idOf(nearest(FolderLogos, look.heroFolderLogoScale)),
-        look = { id -> LogoScene(id.toFloat().takeIf { it > 0f } ?: 0.72f) },
+        look = { id -> FolderLogoScene(id.toFloat().takeIf { it > 0f } ?: 0.72f) },
         art = { id, ink -> if (id.toFloat() <= 0f) AutoArt(ink) else LogoArt(id.toFloat(), ink) },
         en = "Folder logo size",
     ) { id -> updateLook { it.copy(heroFolderLogoScale = id.toFloat()) } }
         .copy(keywords = "folder system logo size other screen hero big small")
 
-    return SettingSection(Tx.s(R.string.tune_title), listOf(thickness, zoom, corners, dockShape, dockCount, dockBackground, folderLogo), en = "Fine-tune")
+    return SettingSection(Tx.s(R.string.tune_title), listOf(thickness, zoom, corners, dockShape, dockCount, folderLogo), en = "Fine-tune")
 }
 
 // --- On the row: each option as a small picture --------------------------------------------------------------
@@ -219,13 +210,6 @@ private fun dockArtShape(id: String): Shape = when (id) {
     "circle" -> CircleShape
     "square" -> RoundedCornerShape(1.5.dp)
     else -> RoundedCornerShape(5.5.dp)
-}
-
-/** Three dots on a soft bar, or floating bare. */
-@Composable
-private fun DockBackgroundArt(bar: Boolean, ink: Color) = Canvas(Modifier.size(width = 28.dp, height = 14.dp)) {
-    if (bar) drawRoundRect(ink.copy(alpha = 0.4f), Offset.Zero, size, CornerRadius(size.height / 2))
-    for (i in 0 until 3) drawCircle(ink, size.height * 0.24f, Offset(size.width * (0.25f + i * 0.25f), size.height / 2))
 }
 
 /** A logo as wide as [v] of the art it sits on. */
@@ -313,34 +297,38 @@ internal fun CornersScene(corner: Float) {
  * of the home.
  */
 @Composable
-internal fun DockPreview(shape: String, count: Int, background: Boolean) {
+internal fun DockPreview(shape: String, count: Int, background: Boolean, close: Boolean = false, sample: Boolean = false) {
     val ctx = LocalContext.current
     val apps = remember(io.github.zahakj.tandem.data.HomeStore.settings.dock) { Dock.pinned(ctx) }
-    Box(Modifier.fillMaxSize()) {
-        MiniScreen { t, u ->
-            miniTopBar(t, u)
-            miniTiles(t, u, 18 * u, 30 * u, n = 5)
-            miniTiles(t, u, 52 * u, 18 * u, n = 6, focus = -1)
-        }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        // The home behind the dock where the bar is what is shown; [close], the dock alone and big, for its icons.
+        if (close) Box(Modifier.fillMaxSize().background(Palette.NightDeep))
+        else LayoutPreview(Store.settings.look.homeLayout, Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f }, rounded = false, ownDock = false)
         val n = count.coerceIn(1, 8)
+        val gap = if (close) 7.dp else 5.dp
+        // Every place the same size, and all of them inside the picture however many there are.
+        val slot = minOf(if (close) 40.dp else 22.dp, (maxWidth * 0.92f - 10.dp - gap * n) / (n + 1)).coerceAtLeast(8.dp)
+        val cut = dockPreviewShape(shape, slot)
         Row(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
-                .then(if (background) Modifier.background(Palette.Card.copy(alpha = 0.78f), RoundedCornerShape(14.dp)) else Modifier)
+            Modifier.align(if (close) Alignment.Center else Alignment.BottomCenter).padding(bottom = if (close) 0.dp else 8.dp)
+                .then(if (background) Modifier.background(Palette.Card.copy(alpha = if (close) 1f else 0.78f), RoundedCornerShape(slot * 0.6f)) else Modifier)
                 .padding(5.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically,
         ) {
-            val shown = apps.take(n)
-            shown.forEach { pkg -> AppIcon(pkg, Modifier.size(22.dp).clip(dockPreviewShape(shape))) }
+            // For the shape, plain squares of colour: an app's own round icon would hide what the cut does.
+            val shown = if (sample) emptyList() else apps.take(n)
+            if (sample) repeat(n) { i -> Box(Modifier.size(slot).clip(cut).background(listOf(Palette.Peach, Palette.Sky, Palette.Lavender, Palette.Mint)[i % 4])) }
+            shown.forEach { pkg -> AppIcon(pkg, Modifier.size(slot).clip(cut)) }
             // Fewer apps pinned than the dock holds: the empty places as soft blanks, so the count still reads.
-            repeat(n - shown.size) { Box(Modifier.size(22.dp).clip(dockPreviewShape(shape)).background(Palette.Text.copy(alpha = 0.18f))) }
-            Box(Modifier.size(22.dp).clip(dockPreviewShape(shape)).background(Palette.Sky.copy(alpha = 0.22f)))
+            if (!sample) repeat(n - shown.size) { Box(Modifier.size(slot).clip(cut).background(Palette.Text.copy(alpha = 0.18f))) }
+            Box(Modifier.size(slot).clip(cut).background(Palette.Sky.copy(alpha = 0.22f)))
         }
     }
 }
 
-/** [dockShapeOf] at the preview's 22 dp (the real icons are 44 dp). */
-private fun dockPreviewShape(id: String): Shape = when (id) {
+/** [dockShapeOf] at the preview's size. */
+private fun dockPreviewShape(id: String, slot: androidx.compose.ui.unit.Dp): Shape = when (id) {
     "circle" -> CircleShape
-    "square" -> RoundedCornerShape(2.dp)
-    else -> RoundedCornerShape(7.dp)
+    "square" -> RoundedCornerShape(slot * 0.09f)
+    else -> RoundedCornerShape(slot * 0.32f)
 }

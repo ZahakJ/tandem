@@ -280,9 +280,9 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                 androidx.compose.animation.AnimatedContent(
                     which, label = "companion-mode",
                     transitionSpec = {
-                        if (motion) (androidx.compose.animation.fadeIn(tween(200, delayMillis = 60)) + androidx.compose.animation.scaleIn(tween(240), initialScale = 0.985f)) togetherWith
-                            androidx.compose.animation.fadeOut(tween(140))
-                        else androidx.compose.animation.fadeIn(tween(120)) togetherWith androidx.compose.animation.fadeOut(tween(120))
+                        if (motion) (androidx.compose.animation.fadeIn(tween(130, delayMillis = 90)) + androidx.compose.animation.scaleIn(tween(130, delayMillis = 90), initialScale = 0.985f)) togetherWith
+                            androidx.compose.animation.fadeOut(tween(90))
+                        else androidx.compose.animation.fadeIn(tween(90, delayMillis = 70)) togetherWith androidx.compose.animation.fadeOut(tween(70))
                     },
                 ) { w ->
                     when (w) {
@@ -475,7 +475,7 @@ private fun ArtFace(
             ) {
                 val now by rememberTick(dim, resumed)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (info.system.isNotEmpty()) Pill(info.system, androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f), Modifier.darkChip())
+                    if (info.system.isNotEmpty()) Pill(info.system, Contrast.readable(androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f), Palette.Chip, Palette.OnChip, Contrast.LARGE), Modifier.darkChip())
                     Pill(Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = !dim)), Palette.Mint, Modifier.darkChip())
                     fps?.let { FpsTag(it, Modifier.darkChip(), onTap = openMonitor) }
                 }
@@ -843,32 +843,20 @@ private fun toolLook(t: CompanionTool, clipStarting: Boolean = false): Triple<St
 
 /**
  * Close game, in the game's header: Tandem's two-press close (as the Console's hero and the Resume page have it). Once
- * pressed it asks, "Again to close", on the peach of closing, with a line running out with the time left to answer.
+ * pressed it asks, "Again to close", on the peach of closing, with the time left to answer in its outline ([closingPill]).
  * With the controller on the header it shows Y, the button that does it.
  */
 @Composable
 private fun CompanionCloseHint(armed: Boolean, lit: Boolean, yHint: Boolean, onTap: () -> Unit) {
-    val left = remember { Animatable(0f) }
-    LaunchedEffect(armed) {
-        if (armed) { left.snapTo(1f); left.animateTo(0f, tween(PressTwice.WINDOW_MS.toInt(), easing = LinearEasing)) } else left.snapTo(0f)
-    }
     val peach = Palette.Peach
     val shape = RoundedCornerShape(50)
     val label = Tx.s(if (armed) R.string.home_live_close_armed else R.string.screens_comp_close_game)
     Row(
         Modifier.height(32.dp).clip(shape)
-            .background(if (armed) androidx.compose.ui.graphics.lerp(peach, Palette.NightDeep, 0.72f) else peach.copy(alpha = 0.1f))
-            .then(if (armed) Modifier.border(1.5.dp, peach.copy(alpha = 0.9f), shape) else Modifier)
+            .background(peach.copy(alpha = if (armed) 0f else 0.1f))
             .companionLit(lit && !armed, shape)
-            .drawBehind {
-                val f = left.value
-                if (f > 0f) {
-                    val inset = size.height / 2f
-                    val y = size.height - 3.dp.toPx()
-                    drawLine(peach, Offset(inset, y), Offset(inset + (size.width - inset * 2) * f, y), 2.dp.toPx(), StrokeCap.Round)
-                }
-            }
-            // Room for the longer words of "again to close" (Arabic, French) and its countdown line under them.
+            .closingPill(armed)
+            // Room for the longer words of "again to close" (Arabic, French).
             .clickable(onClick = onTap).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -930,13 +918,22 @@ private fun PlayTabs(activity: CompanionActivity, companion: Boolean, modifier: 
                 if (keys) { Box(Modifier.padding(horizontal = 6.dp)) { ButtonHint("R1", "", Palette.Muted, tappable = false) } }
             }
         }
-        Spacer(Modifier.weight(1f))
+        // The battery and the clock, as much as there is room for; the Monitor has a battery of its own.
+        Box(Modifier.weight(1f).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterEnd) {
+            FirstThatFits(Modifier, { StatusChip(battery = !monitor) }, { StatusChip(battery = !monitor, clock = false) }, { StatusChip(battery = !monitor, clock = false, icon = true) })
+        }
         if (keys) Box(Modifier.darkChip().padding(horizontal = 12.dp, vertical = 6.dp)) {
             // On the Monitor, B goes back to the companion; on the companion it closes the panel.
             if (monitor) ButtonHint("B", Tx.s(R.string.common_back), Palette.Text, onClick = { activity.monitorBack() })
             else ButtonHint("B", Tx.s(R.string.common_close), Palette.Text, onClick = { activity.putBack() })
         }
     }
+}
+
+/** The battery and the clock on a chip, so they read on any art. */
+@Composable
+private fun StatusChip(battery: Boolean, clock: Boolean = true, icon: Boolean = false) {
+    if (statusWanted(battery, clock)) StatusReadout(Modifier.darkChip().padding(horizontal = 14.dp, vertical = 6.dp), battery = battery, clock = clock, icon = icon)
 }
 
 @Composable

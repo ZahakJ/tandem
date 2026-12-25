@@ -13,17 +13,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -50,7 +54,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.R
@@ -110,9 +114,26 @@ fun Showcase(labels: List<String>, current: Int, modifier: Modifier = Modifier, 
             Crossfade(i, animationSpec = Motion.timed(450), label = "showcase") { k -> Box(Modifier.fillMaxSize()) { frame(k) } }
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Caption(labels[i], i == current, color, Modifier.weight(1f))
-            if (n in 2..12) { Spacer(Modifier.width(8.dp)); Dots(n, i, current, color) }
+        // The dots give way to the names: every look has them, or none, by the longest name with its chip.
+        val measurer = rememberTextMeasurer()
+        val name = MaterialTheme.typography.titleSmall
+        val chip = MaterialTheme.typography.labelMedium
+        val inUse = Tx.s(R.string.settings_showcase_in_use)
+        val words = remember(labels, name, chip, inUse, LocalDensity.current) {
+            labels.maxOf { measurer.measure(it, name, maxLines = 1).size.width } + measurer.measure(inUse, chip, maxLines = 1).size.width
+        }
+        Layout({
+            Caption(labels[i], i == current, color, Modifier)
+            if (n in 2..12) Dots(n, i, current, color)
+        }, Modifier.fillMaxWidth()) { parts, constraints ->
+            val gap = 8.dp.roundToPx()
+            val dots = parts.getOrNull(1)?.measure(Constraints())?.takeIf { words + 24.dp.roundToPx() + gap + it.width <= constraints.maxWidth }
+            val caption = parts[0].measure(Constraints(maxWidth = (constraints.maxWidth - if (dots == null) 0 else dots.width + gap).coerceAtLeast(0)))
+            val h = maxOf(caption.height, dots?.height ?: 0)
+            layout(constraints.maxWidth, h) {
+                caption.placeRelative(0, (h - caption.height) / 2)
+                dots?.placeRelative(constraints.maxWidth - dots.width, (h - dots.height) / 2)
+            }
         }
     }
 }
@@ -154,7 +175,7 @@ private fun StillShowcase(labels: List<String>, current: Int, modifier: Modifier
 @Composable
 private fun Caption(label: String, inUse: Boolean, color: Color, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall, color = if (inUse) color else Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ShrinkText(label, MaterialTheme.typography.titleSmall, Modifier.weight(1f, fill = false), maxLines = 1, minScale = 0.6f, color = if (inUse) color else Palette.Text)
         if (inUse) {
             Spacer(Modifier.width(8.dp))
             Box(Modifier.clip(RoundedCornerShape(50)).background(color).padding(horizontal = 7.dp, vertical = 1.dp)) {
@@ -267,40 +288,45 @@ private fun <T> moveIn(style: AnimationStyle): FiniteAnimationSpec<T> = when (st
 @Composable
 internal fun HighlightScene(style: HighlightStyle) {
     val pulse = loopClock(1100)
+    val theme = Themes.live
+    val still = Themes.still
+    // The ring as the home draws it on this tile (Design.kt's ringFor), not a colour of the picture's own.
+    val ring = ringFor(Palette.highlightFor(theme.accents[1 % theme.accents.size]), theme, 0.62f)
     MiniScreen { t, u ->
         val n = 3
-        val gap = 10 * u
-        val w = minOf((size.width - 24 * u - gap * (n - 1)) / n, 46 * u)
+        val gap = 12 * u
+        val w = minOf((size.width - 28 * u - gap * (n - 1)) / n, 44 * u)
         val left = (size.width - (w * n + gap * (n - 1))) / 2
-        val y = (size.height - w) / 2 + 4 * u
+        val y = (size.height - w) / 2 + 3 * u
         val r = 6 * u
+        val line = 2.6f * u
+        val o = 3.4f * u
+        fun ringAt(x: Float, top: Float, out: Float, wide: Float, alpha: Float = 1f) =
+            drawRoundRect(ring, Offset(x - out, top - out), Size(w + 2 * out, w + 2 * out), CornerRadius(r + out), alpha = alpha, style = Stroke(wide))
         for (i in 0 until n) {
             val x = left + i * (w + gap)
             if (i != 1) { miniTile(t, x, y, w, w, i, r, alpha = 0.7f); continue }
-            val c = Offset(x + w / 2, y + w / 2)
             when (style) {
                 HighlightStyle.Glow -> {
-                    drawCircle(Brush.radialGradient(listOf(t.glow.copy(alpha = 0.85f), t.glow.copy(alpha = 0.25f), Color.Transparent), c, w * 1.05f), w * 1.05f, c)
-                    scale(1.1f, c) { miniTile(t, x, y, w, w, i, r) }
-                    drawRoundRect(t.glow.copy(alpha = 0.6f), Offset(x - u, y - u) - Offset(w * 0.05f, w * 0.05f), Size(w * 1.1f + 2 * u, w * 1.1f + 2 * u), CornerRadius(r * 1.2f), style = Stroke(1.2f * u))
+                    for (k in 0 until 6) ringAt(x, y, o + line / 2 + 2.2f * u * (k + 0.5f), 2.2f * u, 0.42f * (1f - k / 6f) * (1f - k / 6f))
+                    miniTile(t, x, y, w, w, i, r)
+                    ringAt(x, y, o, line)
                 }
                 HighlightStyle.Outline -> {
                     miniTile(t, x, y, w, w, i, r)
-                    val o = 3.5f * u
-                    drawRoundRect(t.glow, Offset(x - o, y - o), Size(w + 2 * o, w + 2 * o), CornerRadius(r + o), style = Stroke(3.6f * u))
+                    ringAt(x, y, o, line)
                 }
                 HighlightStyle.Lift -> {
-                    val lift = 10 * u
-                    drawRoundRect(Color.Black.copy(alpha = 0.55f), Offset(x + 3 * u, y + 6 * u), Size(w, w), CornerRadius(r))
-                    drawRoundRect(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent), Offset(c.x, y + w + 2 * u), w * 0.7f), Offset(x - 6 * u, y + w - 6 * u), Size(w + 12 * u, 16 * u))
-                    scale(1.14f, Offset(c.x, c.y - lift)) { miniTile(t, x, y - lift, w, w, i, r) }
+                    val up = 7 * u
+                    drawRoundRect(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent), Offset(x + w / 2, y + w + 3 * u), w * 0.7f), Offset(x - 6 * u, y + w - 5 * u), Size(w + 12 * u, 16 * u))
+                    miniTile(t, x, y - up, w, w, i, r)
+                    ringAt(x, y - up, o, line)
                 }
                 HighlightStyle.Pulse -> {
                     miniTile(t, x, y, w, w, i, r)
-                    val p = pulse.value
-                    val o = (2 + 9 * p) * u
-                    drawRoundRect(t.glow.copy(alpha = 1f - p), Offset(x - o, y - o), Size(w + 2 * o, w + 2 * o), CornerRadius(r + o), style = Stroke((3.2f - 2f * p) * u))
-                    drawRoundRect(t.glow, Offset(x - 2 * u, y - 2 * u), Size(w + 4 * u, w + 4 * u), CornerRadius(r + 2 * u), style = Stroke(1.6f * u))
+                    ringAt(x, y, o, line)
+                    val p = if (still) 0.5f else pulse.value
+                    ringAt(x, y, o + line + 6 * u * p, line * 0.6f, 0.85f - 0.5f * p)
                 }
             }
         }
@@ -403,6 +429,15 @@ internal fun StillnessScene(reduced: Boolean) {
         miniTopBar(t, u)
         val bob = if (reduced) 0f else sin(a * 2) * 2.4f * u
         miniBar(8 * u, 22 * u + bob, size.width * 0.38f, 7 * u, t.text)
+        // What moves is marked as moving, so the two pictures differ at any moment (and with motion held already).
+        if (!reduced) {
+            miniBar(8 * u, 31 * u, size.width * 0.38f, 7 * u, t.text, alpha = 0.3f)
+            miniBar(8 * u, 13 * u, size.width * 0.38f, 7 * u, t.text, alpha = 0.3f)
+        }
+        if (!reduced) for (i in 0..2) {
+            val x = size.width * (0.52f + i * 0.045f)
+            drawArc(t.text.copy(alpha = 0.75f - i * 0.2f), -50f, 100f, false, Offset(x, 10 * u), Size(14 * u, 30 * u), style = Stroke(3f * u, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        }
         miniTiles(t, u, 46 * u, 36 * u, n = 4)
     }
 }
@@ -469,6 +504,17 @@ private fun DrawScope.thor(): Thor {
 }
 
 /** The top and bottom screens' origin and size, inside the handheld [thorShell] draws. */
+/** The two screens without the handheld, the top one first, side by side across the picture. */
+private fun DrawScope.besides(): Pair<Pair<Offset, Size>, Pair<Offset, Size>> {
+    val gap = size.height * 0.08f
+    val h = minOf(size.height * 0.84f, (size.width - 3 * gap) / (16f / 9f + 1.15f))
+    val top = Size(h * 16f / 9f, h)
+    val bottom = Size(h * 1.15f, h)
+    val x = (size.width - top.width - gap - bottom.width) / 2f
+    val y = (size.height - h) / 2f
+    return (Offset(x, y) to top) to (Offset(x + top.width + gap, y) to bottom)
+}
+
 private fun DrawScope.screens(): Pair<Pair<Offset, Size>, Pair<Offset, Size>> {
     val d = thor()
     return (d.top.at to d.top.size) to (d.bottom.at to d.bottom.size)
@@ -526,6 +572,25 @@ private fun DrawScope.device(t: ThemeSpec, top: Shows, bottom: Shows, alpha: Flo
     thorShell(t)
     screen(t, a.first, a.second, top, alpha)
     screen(t, b.first, b.second, bottom, alpha)
+}
+
+/** The button of the handheld that is pressed in [ButtonScene]. */
+internal enum class Pressed { Middle, Face, Corner, None }
+
+/** The handheld with one of its buttons pressed: the middle one, one you picked, a corner of a screen, or none. */
+@Composable
+internal fun ButtonScene(pressed: Pressed) = MiniScreen(mirror = false) { t, u ->
+    device(t, Shows.Art, if (pressed == Pressed.None) Shows.Off else Shows.Companion, 1f)
+    val d = thor()
+    val s = d.unit
+    val at = when (pressed) {
+        Pressed.Middle -> Offset(d.body.at.x + 0.5f * s, d.body.at.y + d.body.size.height - 0.063f * s)
+        Pressed.Face -> Offset(d.body.at.x + 0.911f * s, d.body.at.y + 0.17f * s)
+        Pressed.Corner -> Offset(d.body.at.x + 0.5f * s, d.body.at.y + 0.26f * s)
+        Pressed.None -> return@MiniScreen
+    }
+    drawCircle(t.butter, 0.028f * s, at)
+    drawCircle(t.butter, 0.06f * s, at, style = Stroke(1.6f * u))
 }
 
 /** One screen of [DeviceScene] at [at] with [sz], showing [what]. */
@@ -637,8 +702,10 @@ internal fun SwapScene(style: String) {
     }
     MiniScreen { t, _ ->
         val k = p.value
-        val (a, b) = screens()
-        thorShell(t)
+        // A small picture has the two screens alone, side by side and as big as it holds; a big one, the handheld.
+        val close = size.height < 96.dp.toPx()
+        val (a, b) = if (close) besides() else screens()
+        if (!close) thorShell(t)
         fun pair(at: Offset, sz: Size, old: Shows, new: Shows, fromBelow: Boolean) {
             when (style) {
                 "push" -> clipRect(at.x, at.y, at.x + sz.width, at.y + sz.height) {
@@ -764,38 +831,27 @@ internal fun DimScene(dim: Float) {
     }
 }
 
-/** The four face buttons in a prompt [style], with what they do. */
-@Composable
-internal fun PromptsScene(style: String) {
-    Box(Modifier.fillMaxSize().background(Palette.Night), contentAlignment = Alignment.Center) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                "A" to R.string.settings_showcase_play, "B" to R.string.common_back, "X" to R.string.settings_hint_search, "Y" to R.string.settings_showcase_options,
-            ).forEach { (b, what) -> Badge(Prompts.physical(b, style), Tx.s(what)) }
-        }
-    }
-}
-
 /** Two buttons and what each does: [first] does [firstDoes] and [second] does [secondDoes], or swapped. */
 @Composable
 internal fun SwapButtonsScene(swapped: Boolean, first: String, second: String, firstDoes: String, secondDoes: String) {
     val style = Store.settings.look.prompts
     Box(Modifier.fillMaxSize().background(Palette.Night), contentAlignment = Alignment.Center) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Badge(Prompts.physical(if (swapped) second else first, style), firstDoes)
-            Badge(Prompts.physical(if (swapped) first else second, style), secondDoes)
+            Badge(Prompts.physical(if (swapped) second else first, style), firstDoes, hintBadgeColor(first, Palette.Mint))
+            Badge(Prompts.physical(if (swapped) first else second, style), secondDoes, hintBadgeColor(second, Palette.Mint))
         }
     }
 }
 
+/** A button and what it does; [color] is the one its hints wear, for a prompt style without colours of its own. */
 @Composable
-private fun Badge(p: PromptGlyph, label: String) {
+private fun Badge(p: PromptGlyph, label: String, color: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(30.dp).clip(if (p.square) RoundedCornerShape(8.dp) else CircleShape).background(p.color ?: Palette.Mint),
+            Modifier.size(42.dp).clip(if (p.square) RoundedCornerShape(11.dp) else CircleShape).background(p.color ?: color),
             contentAlignment = Alignment.Center,
-        ) { Text(p.glyph, style = MaterialTheme.typography.titleSmall, color = p.onColor ?: Palette.OnAccent, maxLines = 1) }
-        Spacer(Modifier.width(10.dp))
+        ) { Text(p.glyph, style = MaterialTheme.typography.titleLarge, color = p.onColor ?: Palette.OnAccent, maxLines = 1) }
+        Spacer(Modifier.width(12.dp))
         Text(label, style = MaterialTheme.typography.titleMedium, color = Palette.Text, maxLines = 1)
     }
 }
@@ -870,9 +926,11 @@ internal fun DeckScene(layout: String) {
 @Composable
 internal fun IconStyleScene(style: IconStyle) {
     val systems = previewSystems(3).take(3)
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))), contentAlignment = Alignment.Center) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))), contentAlignment = Alignment.Center) {
+        // Whole icons, however low the picture.
+        val side = minOf(64.dp, maxHeight - 12.dp, (maxWidth - 32.dp) / 3)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            systems.forEach { (id, short) -> DrawnIcon(short, Devices.of(id), Palette.forName(id), 64.dp, style = style) }
+            systems.forEach { (id, short) -> DrawnIcon(short, Devices.of(id), Palette.forName(id), side, style = style) }
         }
     }
 }
@@ -915,24 +973,29 @@ internal fun SystemTilesScene(style: String) {
 @Composable
 internal fun HomeRowsScene(order: List<String>) {
     val t = Themes.live
-    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(t.background, t.backgroundDeep))).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(t.background, t.backgroundDeep)))) {
+    // A low picture has no room for the names: every row is there, marked by its colour and its own shape of card.
+    val low = maxHeight < 110.dp
+    Column(Modifier.fillMaxSize().padding(if (low) 6.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(if (low) 4.dp else 6.dp)) {
         order.forEach { id ->
             val (name, c) = when (id) {
                 "continue" -> R.string.settings_showcase_continue to t.mint
                 "systems" -> R.string.settings_showcase_systems to t.lavender
                 else -> R.string.settings_showcase_collections to t.peach
             }
-            Text(Tx.s(name), style = MaterialTheme.typography.labelMedium, color = c, maxLines = 1)
+            if (!low) Text(Tx.s(name), style = MaterialTheme.typography.labelMedium, color = c, maxLines = 1)
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                val n = if (id == "continue") 3 else 5
+                if (low) Box(Modifier.width(4.dp).fillMaxHeight().clip(CircleShape).background(c))
+                val n = when (id) { "continue" -> 3; "systems" -> 7; else -> 5 }
                 repeat(n) { i ->
                     Box(
-                        Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(5.dp))
+                        Modifier.weight(1f).fillMaxSize().clip(if (id == "collections") CircleShape else RoundedCornerShape(5.dp))
                             .background(Brush.linearGradient(listOf(t.accents[(i + order.indexOf(id)) % t.accents.size], t.cardHigh))),
                     )
                 }
             }
         }
+    }
     }
 }
 
@@ -975,27 +1038,50 @@ internal fun NowPlayingScene(on: Boolean) {
 
 /** The apps dock: [show]n or not, in [style] ("bar", "shelf", "minimal"), on [top] or below, faded when [autoHide]. */
 @Composable
-internal fun DockScene(show: Boolean, style: String, top: Boolean, autoHide: Boolean) {
-    MiniScreen { t, u ->
-        miniTopBar(t, u)
-        val dockH = 14 * u
-        val tilesTop = if (show && top) 18 * u + dockH else 18 * u
-        miniTiles(t, u, tilesTop, 34 * u, n = 5)
-        miniTiles(t, u, tilesTop + 39 * u, 22 * u, n = 6, focus = -1)
-        if (!show) return@MiniScreen
-        val y = if (top) 16 * u else size.height - dockH - 3 * u
-        val alpha = if (autoHide) 0.35f else 1f
-        val n = if (autoHide) 4 else 6
-        val w = when (style) { "shelf" -> size.width; else -> size.width * (if (autoHide) 0.36f else 0.56f) }
-        val x = (size.width - w) / 2
-        when (style) {
-            "shelf" -> drawRect(t.card, Offset(0f, y), Size(size.width, dockH), alpha = alpha)
-            "minimal" -> Unit
-            else -> drawRoundRect(t.card, Offset(x, y), Size(w, dockH), CornerRadius(dockH / 2), alpha = alpha)
+internal fun DockScene(show: Boolean, style: String, top: Boolean, autoHide: Boolean, ground: Boolean = true) {
+    val layout = Store.settings.look.homeLayout
+    val t = Themes.live
+    Box(Modifier.fillMaxSize()) {
+        // The home in use, quiet behind its dock.
+        LayoutPreview(layout, Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f }, rounded = false, ownDock = false)
+        if (show) Canvas(Modifier.fillMaxSize().mirroredInRtl()) {
+            val u = size.height / 100f
+            val dockH = 14 * u
+            // Where this home keeps its dock: at the end of the Library's list, as the shelves' own row of apps, in
+            // Orbit's tray, and on the others as the bar, on top where it can be.
+            val inList = layout == "list"
+            val row = layout == "shelves"
+            val tray = layout == "orbit"
+            val y = if (top && (layout == "carousel" || layout == "console")) 4 * u else size.height - dockH - 3 * u
+            val faint = autoHide && !inList && !row && !tray
+            val alpha = if (faint) 0.35f else 1f
+            val n = if (faint) 4 else 6
+            val across = style == "shelf" && !inList && !row && !tray
+            val w = when { row -> size.width * 0.6f; inList -> size.width * 0.5f; across -> size.width; else -> size.width * (if (faint) 0.36f else 0.56f) }
+            val x = if (row || inList) 4 * u else (size.width - w) / 2
+            when {
+                row || ((style == "minimal" || !ground) && !tray) -> Unit
+                // Edged in the text colour: a bar in the card colour is lost on a home of the same tone.
+                across -> {
+                    drawRect(t.card, Offset(0f, y), Size(size.width, dockH), alpha = alpha)
+                    drawLine(t.text.copy(alpha = 0.4f * alpha), Offset(0f, y), Offset(size.width, y), 1.2f * u)
+                }
+                else -> {
+                    val r = CornerRadius(if (inList) dockH / 4 else dockH / 2)
+                    drawRoundRect(t.card, Offset(x, y), Size(w, dockH), r, alpha = alpha)
+                    drawRoundRect(t.text.copy(alpha = 0.4f * alpha), Offset(x, y), Size(w, dockH), r, style = Stroke(1.2f * u))
+                }
+            }
+            val span = if (across) size.width * 0.6f else w
+            val sx = if (across) (size.width - span) / 2 else x
+            // Every style but Icons only names its apps: a short line under each dot.
+            val named = style != "minimal" && !faint && !tray && !row && DockLooks.named(layout)
+            if (named) for (i in 0 until n) {
+                val cx = sx + span * (i + 0.5f) / n
+                drawLine(t.text.copy(alpha = 0.7f), Offset(cx - dockH * 0.2f, y + dockH * 0.8f), Offset(cx + dockH * 0.2f, y + dockH * 0.8f), 1.4f * u, androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+            for (i in 0 until n) drawCircle(t.accents[(i + 2) % t.accents.size], dockH * (if (faint) 0.22f else if (named) 0.24f else 0.3f), Offset(sx + span * (i + 0.5f) / n, y + dockH * (if (named) 0.4f else 0.5f)), alpha = alpha)
         }
-        val span = if (style == "shelf") size.width * 0.6f else w
-        val sx = (size.width - span) / 2
-        for (i in 0 until n) drawCircle(t.accents[(i + 2) % t.accents.size], dockH * (if (autoHide) 0.22f else 0.3f), Offset(sx + span * (i + 0.5f) / n, y + dockH / 2), alpha = alpha)
     }
 }
 
@@ -1049,53 +1135,3 @@ internal fun GridWidgetScene(row: Boolean) {
     }
 }
 
-/** The top bar with the clock in format [clock] ("system", "12", "24", "off") and the battery when [battery]. */
-@Composable
-internal fun TopBarScene(clock: String, battery: Boolean) {
-    val now by rememberMinute()
-    val text = when (clock) {
-        "off" -> null
-        "12" -> SimpleDateFormat("h:mm a", Lang.locale).format(now)
-        "24" -> SimpleDateFormat("HH:mm", Lang.locale).format(now)
-        else -> DateFormat.getTimeInstance(DateFormat.SHORT, Lang.locale).format(now)
-    }
-    Box(Modifier.fillMaxSize()) {
-        MiniScreen { t, u -> miniShelves(t, u, top = 34 * u) }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(Palette.Mint))
-            Spacer(Modifier.width(8.dp))
-            Text(Tx.s(R.string.settings_showcase_home), style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1)
-            Spacer(Modifier.weight(1f))
-            if (battery) {
-                Text(Tx.s(R.string.common_percent, 87), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1)
-                Spacer(Modifier.width(10.dp))
-            }
-            if (text != null) Text(text, style = MaterialTheme.typography.titleMedium, color = Palette.Text, maxLines = 1)
-        }
-    }
-}
-
-/** The small button reminder in the top screen's corner, or a clean corner. */
-@Composable
-internal fun CornerHintsScene(on: Boolean) {
-    Box(Modifier.fillMaxSize()) {
-        MiniScreen { t, u -> miniTopBar(t, u); miniShelves(t, u) }
-        if (on) Row(
-            Modifier.align(Alignment.BottomEnd).padding(8.dp).clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.9f))
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            listOf("A" to R.string.settings_a_open, "X" to R.string.settings_hint_search, "Start" to R.string.settings_showcase_menu).forEach { (b, res) ->
-                val what = Tx.s(res)
-                val p = Prompts.physical(b, Store.settings.look.prompts)
-                Box(Modifier.height(14.dp).widthIn(min = 14.dp).clip(RoundedCornerShape(50)).background(p.color ?: Palette.Mint).padding(horizontal = 3.dp), contentAlignment = Alignment.Center) {
-                    Text(p.glyph, style = MaterialTheme.typography.labelSmall, color = p.onColor ?: Palette.OnAccent, maxLines = 1)
-                }
-                Text(what, style = MaterialTheme.typography.labelSmall, color = Palette.Text, maxLines = 1)
-            }
-        }
-    }
-}

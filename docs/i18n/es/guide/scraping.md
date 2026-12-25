@@ -12,9 +12,9 @@ Dos fuentes funcionan sin registrarte en nada, y entre las dos cubren la mayorí
 - **LaunchBox** es una gran base de datos gratuita de juegos, con portadas, logos, fanart, capturas y detalles, fuerte tanto en sistemas modernos (Switch, Wii U, Vita, PC) como en clásicos. Tandem descarga su índice una vez y busca tus juegos en la propia consola, así que **no se envía nada sobre tus juegos a ningún lado**. Si vienes de Cocoon, cuyo escrapeador funciona sin configurar nada, esto es lo más parecido en Tandem.
 - **Miniaturas de libretro** siempre está lista. Es genial para sistemas clásicos y no tiene nada para juegos de Switch, Wii U o PC.
 
-![La ventana Configuración de arte y detalles: seis íconos de fuentes en el orden en que se consultan, de izquierda a derecha (ScreenScraper, LaunchBox, IGDB, SteamGridDB, Miniaturas de libretro y HowLongToBeat), cada uno con su ícono, lo que necesita, lo que da y su estado.](../../site/assets/screenshots/guide/set-up-sources.webp "Ajustes › Biblioteca y arte › Configurar fuentes")
+![Configurar fuentes: un mosaico por cada fuente de arte, en el orden en que se consultan, con lo que necesita y lo que da.](../../site/assets/screenshots/guide/set-up-sources.webp "Ajustes › Biblioteca y arte › Configurar fuentes")
 
-1. Abre **Ajustes › Biblioteca y arte** (<kbd>Start</kbd> › **Ajustes**) y presiona <kbd>A</kbd> sobre **Configurar fuentes**. La ventana **Configuración de arte y detalles** muestra cada fuente como un ícono, en el orden en que se consultan (de izquierda a derecha), con lo que necesita y su estado.
+1. Abre **Ajustes › Biblioteca y arte** (<kbd>Start</kbd> › **Ajustes**) y presiona <kbd>A</kbd> sobre **Configurar fuentes**. La ventana **Configurar fuentes** muestra cada fuente como un ícono, en el orden en que se consultan (de izquierda a derecha), con lo que necesita y su estado.
 2. Resalta **LaunchBox** (su estado dice **Sin descargar**) y presiona <kbd>A</kbd>. Su tarjeta explica lo que ofrece.
 3. Presiona <kbd>A</kbd> sobre **Descargar (105 MB)** y luego **Descargar** en la pregunta. Mejor por Wi-Fi; con una conexión medida, la pregunta te lo avisa. Pip dice “LaunchBox está listo: … juegos ✨” cuando termina. Solo se guardan tus sistemas.
 4. Opcional: **Probar** busca un juego conocido en el dispositivo y muestra ✓ con lo que encontró.
@@ -105,7 +105,7 @@ Cuánto dura un juego: historia principal, principal + extras y 100%, en la pant
 
 Una sola ventana reúne todas las fuentes: actívalas y desactívalas, agrega claves, pruébalas y elige en qué orden se consultan.
 
-**Ajustes › Biblioteca y arte › Configurar fuentes** abre la ventana **Configuración de arte y detalles** (la bienvenida del primer arranque tiene las mismas fuentes en su paso de arte y detalles). Las mismas fuentes también están en la pantalla de escrapeo, en **Fuentes**.
+**Ajustes › Biblioteca y arte › Configurar fuentes** abre la ventana **Configurar fuentes** (la bienvenida del primer arranque tiene las mismas fuentes en su paso de arte y detalles). Las mismas fuentes también están en la pantalla de escrapeo, en **Fuentes**.
 
 | En la lista | Qué hace |
 | --- | --- |
@@ -179,7 +179,7 @@ Resalta un ícono de arte y la nota junto a **Empezar a escrapear** dice qué es
 <details>
 <summary>Dónde se guardan las imágenes escrapeadas</summary>
 
-Las imágenes escrapeadas se guardan en `ROMs/downloaded_media/<system>/<kind>/`, con el mismo nombre que el archivo del juego, la estructura que lee ES-DE, y **Borrar medios descargados** solo quita lo que descargó Tandem. Hay más detalle sobre archivos, identificación y cada fuente en la [referencia de escrapeo](../../../SCRAPING.md); lo que recibe cada fuente está en [Privacidad](privacy.md#what-is-sent-and-to-whom).
+Las imágenes escrapeadas se guardan en `ROMs/downloaded_media/<system>/<kind>/`, con el mismo nombre que el archivo del juego, la estructura que lee ES-DE, y **Borrar medios descargados** solo quita lo que descargó Tandem. Si otra app ya tiene una imagen con ese nombre, o cambió la de Tandem, ese archivo se queda como está y la descarga se guarda al lado como `<game file name>__tandem`. Hay más detalle sobre archivos, identificación y cada fuente en la [referencia de escrapeo](../../../SCRAPING.md); lo que recibe cada fuente está en [Privacidad](privacy.md#what-is-sent-and-to-whom).
 
 </details>
 
@@ -188,13 +188,13 @@ Las imágenes escrapeadas se guardan en `ROMs/downloaded_media/<system>/<kind>/`
 El escrapeo descarga arte para tus **juegos**. El **arte de sistemas** es arte para **los sistemas mismos**: una foto de la consola, su logo, un banner, fanart o un fondo, un mando, el tipo de imágenes que otros frontends muestran en sus pantallas de sistemas. Igual que el escrapeo, solo se descarga cuando lo pides.
 
 > [!TIP]
-> **Arte real para todos los sistemas:** **Ajustes › Aspecto › Íconos de sistemas › Descargar arte de sistemas**, y luego **Arte real** › **Fotos de consolas**, **Logos** o **Fondos de fanart**.
+> **Arte real para todos los sistemas:** **Ajustes › Hazlo tuyo › Diseño e íconos › Arte de íconos**, y luego **Fotos de consolas**, **Logos** o **Fondos de fanart**.
 
-**Descargar arte de sistemas** está en tres lugares, y descarga para todos los sistemas de tu biblioteca o solo para uno:
+El arte de sistemas se descarga desde tres lugares, para todos los sistemas de tu biblioteca o solo para uno:
 
-- **Ajustes › Aspecto › Íconos de sistemas › Descargar arte de sistemas**: todos los sistemas. Presiona <kbd>A</kbd> otra vez mientras corre para detenerlo.
-- **Ajustes › Biblioteca y arte › Escrapear biblioteca**, al final: **Arte de sistemas › Descargar arte de sistemas**, todos los sistemas.
-- <kbd>Y</kbd> sobre un sistema › **Editar** › **Aspecto** › **Arte**: **De la web › Descargar de la web** en la página Ícono, Imagen destacada o Título, solo ese sistema.
+- **Ajustes › Hazlo tuyo › Diseño e íconos › Arte de íconos**: elegir arte real lo descarga para todos los sistemas, si alguno aún no tiene.
+- **Ajustes › Biblioteca y arte › Escrapear biblioteca**, al final: **Arte de sistemas › Descargar arte de sistemas**, todos los sistemas. Presiona <kbd>A</kbd> otra vez mientras corre para detenerlo.
+- <kbd>Y</kbd> sobre un sistema › **Editar** › **Hazlo tuyo** › **Arte**: **De la web › Descargar de la web** en la página Ícono, Imagen destacada o Título, solo ese sistema.
 
 La fila muestra cuánto lleva (**12/40**), y luego cuántos sistemas tienen arte; un aviso te dice cuándo empieza y cuándo termina. Con datos móviles pregunta primero; en modo privado no se ejecuta.
 
@@ -211,10 +211,10 @@ ScreenScraper e IGDB solo se consultan cuando están activados y configurados en
 
 ### Elegirlo
 
-- **Para todos los sistemas a la vez:** **Ajustes › Aspecto › Íconos de sistemas › Arte real**. **Fotos de consolas** pone la foto de cada consola en su ícono (ajustada sobre el color del sistema, nunca recortada; una foto tomada sobre blanco pierde el blanco de alrededor) y en su imagen destacada; **Logos** pone el logo en el ícono y el fanart o la foto en la imagen destacada; **Fondos de fanart** pone fanart (si no, un fondo, y si no, la foto) en la imagen destacada. Todos usan además el logo como título sobre la imagen destacada. Una foto de consola nunca queda tapada: donde el logo y la tarjeta del nombre irían sobre una imagen destacada, la otra pantalla los acomoda alrededor de la consola (el logo pequeño arriba, la consola en el medio, la tarjeta del nombre debajo; en una pantalla ancha, la consola de un lado y el logo y el nombre del otro), y el banner destacado de la cuadrícula de íconos pone la consola en el extremo opuesto al nombre. Los fondos siguen llenando la pantalla. Un sistema sin nada que le quede conserva lo que tenía. Un aviso ofrece **Deshacer**, y **Desactivado** devuelve lo que había antes: tu set de arte, el arte del paquete o los íconos dibujados por Tandem, todo intacto.
-- **Para un sistema:** <kbd>Y</kbd> › **Editar** › **Aspecto** › **Arte**. Las páginas Ícono, Imagen destacada y Título tienen un grupo **De la web** con todas las imágenes descargadas para ese sistema que sirven para la página, cada una mostrada tal como se verá, y con el nombre de lo que es y de dónde vino (**Foto de la consola · Wikimedia Commons**). La página Título solo enumera imágenes que pueden flotar sobre la imagen destacada (logos e íconos). **Tema** vuelve a seguir la elección para todos los sistemas; **Arte del paquete** deja a este sistema fuera de ella.
+- **Para todos los sistemas a la vez:** **Ajustes › Hazlo tuyo › Diseño e íconos › Arte de íconos**. **Fotos de consolas** pone la foto de cada consola en su ícono (ajustada sobre el color del sistema, nunca recortada; una foto tomada sobre blanco pierde el blanco de alrededor) y en su imagen destacada; **Logos** pone el logo en el ícono y el fanart o la foto en la imagen destacada; **Fondos de fanart** pone fanart (si no, un fondo, y si no, la foto) en la imagen destacada. Todos usan además el logo como título sobre la imagen destacada. Una foto de consola nunca queda tapada: donde el logo y la tarjeta del nombre irían sobre una imagen destacada, la otra pantalla los acomoda alrededor de la consola (el logo pequeño arriba, la consola en el medio, la tarjeta del nombre debajo; en una pantalla ancha, la consola de un lado y el logo y el nombre del otro), y el banner destacado de la cuadrícula de íconos pone la consola en el extremo opuesto al nombre. Los fondos siguen llenando la pantalla. Un sistema sin nada que le quede conserva lo que tenía. **Tema** vuelve al arte de tu tema.
+- **Para un sistema:** <kbd>Y</kbd> › **Editar** › **Hazlo tuyo** › **Arte**. Las páginas Ícono, Imagen destacada y Título tienen un grupo **De la web** con todas las imágenes descargadas para ese sistema que sirven para la página, cada una mostrada tal como se verá, y con el nombre de lo que es y de dónde vino (**Foto de la consola · Wikimedia Commons**). La página Título solo enumera imágenes que pueden flotar sobre la imagen destacada (logos e íconos). **Tema** vuelve a seguir la elección para todos los sistemas; **Arte del paquete** deja a este sistema fuera de ella.
 
-El orden, de más fuerte a más débil: una imagen que subiste tú, luego la elección propia de un sistema (una imagen de la web, un set de arte o **Arte del paquete**), luego **Arte real** para todos los sistemas, luego el [set de arte](themes.md#art-sets) para todos los sistemas, luego el arte del paquete, y por último el ícono dibujado por Tandem.
+El orden, de más fuerte a más débil: una imagen que subiste tú, luego la elección propia de un sistema (una imagen de la web, un set de arte o **Arte del paquete**), y luego **Arte de íconos** para todos los sistemas. Donde el arte real no tiene una imagen adecuada, se ve lo que habías elegido antes (un [set de arte](themes.md#art-sets), el arte de un paquete) o, si no, el ícono dibujado por Tandem.
 
 Los íconos se hacen cuadrados sobre el color del sistema, con aire alrededor de la imagen; las imágenes destacadas llenan 16:9 para la pantalla de arriba con la consola centrada, así la pantalla de abajo (que muestra el centro de una imagen destacada) también la tiene completa; las imágenes grandes se reducen (como máximo 1920 píxeles de ancho para los fondos, 1280 para el resto).
 
@@ -223,7 +223,7 @@ Los íconos se hacen cuadrados sobre el color del sistema, con aire alrededor de
 
 - Las imágenes se guardan en `ROMs/tandem/art/systems/<system>/`, con nombre según fuente y tipo (`wiki-photo.jpg`, `ss-logo.png`, `ra-icon.png`), con un `credits.json` al lado que dice de dónde vino cada una, quién la hizo y con qué licencia, según la fuente. ES-DE y Cocoon solo guardan arte de sistemas dentro de los temas, así que no hay una estructura compartida que seguir. Aparecen junto con tus otras descargas: **Borrar medios descargados** también las quita, y los sistemas vuelven a mostrar lo que tenían antes.
 - El ícono y la imagen destacada hechos a partir de ellas se guardan en la caché de Tandem y se rehacen cuando hace falta.
-- **Arte real** es un ajuste de aspecto (**Respaldar › Aspecto**); la elección propia de cada sistema se guarda con la cuadrícula de íconos (**Respaldar › Diseño y carpetas**). Ni los reescaneos ni **Íconos desde** cambian ninguno de los dos. Un respaldo guarda las elecciones, no las imágenes: después de restaurar en otra consola, descarga el arte de sistemas ahí.
+- **Arte de íconos** es un ajuste de aspecto (**Respaldar › Hazlo tuyo**); la elección propia de cada sistema se guarda con la cuadrícula de íconos (**Respaldar › Diseño y carpetas**). Los reescaneos no cambian ninguno de los dos. Un respaldo guarda las elecciones, no las imágenes: después de restaurar en otra consola, descarga el arte de sistemas ahí.
 - **Se queda en la consola.** El arte de sistemas es trabajo de otras personas y marcas registradas de los fabricantes: nunca se incluye en un look compartido (ni las imágenes ni las elecciones), y Tandem no trae nada de él.
 
 </details>
@@ -234,7 +234,7 @@ Busca lo que ves en la columna izquierda; la derecha te dice por qué y qué hac
 
 | Lo que ves | Por qué, y qué hacer |
 | --- | --- |
-| “El modo privado mantiene a Tandem sin conexión: sin escrapeo ni búsqueda de arte” | El modo privado está activado y deja a Tandem sin conexión. Desactívalo en **Ajustes › Juego y sistema › Privacidad y ocultos › Modo privado** (te pide el PIN), escrapea y vuelve a activarlo |
+| “El modo privado mantiene a Tandem sin conexión: sin escrapeo ni búsqueda de arte” | El modo privado está activado y deja a Tandem sin conexión. Desactívalo en **Ajustes › Tandem › Privacidad y ocultos › Modo privado** (te pide el PIN), escrapea y vuelve a activarlo |
 | **Empezar a escrapear** en gris, “Activa al menos una fuente en Fuentes” | Todas las fuentes están desactivadas o sin su clave. Activa LaunchBox o libretro, o agrega una clave |
 | Los juegos de Switch, Wii U o PC no reciben nada | Sin claves, solo se consultan LaunchBox y libretro, y libretro no tiene nada para esos sistemas. Si elegiste **Omitir LaunchBox**, o su descarga falló, no quedó nadie a quien preguntar: descarga LaunchBox (arriba) y vuelve a escrapear, o agrega una clave de SteamGridDB |
 | Parece que nunca se consulta una fuente | No tiene clave (**Requiere clave**), así que se salta. Agrega la clave en su tarjeta y **Probar** |

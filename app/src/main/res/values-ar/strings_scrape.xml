@@ -103,7 +103,7 @@
     <string name="scrape_setup_details">التفاصيل</string>
     <string name="scrape_setup_game_details">تفاصيل الألعاب</string>
     <string name="scrape_setup_game_details_detail">الأسماء، والأوصاف، والأنواع، والسنة، واللاعبون…</string>
-    <string name="scrape_setup_game_details_needs">يحتاج مصدرًا: فعّل LaunchBox أو ScreenScraper أو IGDB أدناه</string>
+    <string name="scrape_setup_game_details_needs">يحتاج إلى مصدر. يعمل LaunchBox دون حساب.</string>
     <string name="scrape_setup_needs_hltb">يحتاج HowLongToBeat</string>
     <string name="scrape_setup_region_language">المنطقة واللغة</string>
     <string name="scrape_setup_region">المنطقة</string>
@@ -323,9 +323,9 @@
     <string name="scrape_settings_title">الصور والتفاصيل</string>
     <string name="scrape_settings_scrape">جلب صور المكتبة</string>
     <string name="scrape_settings_scrape_value">الصور والتفاصيل</string>
-    <string name="scrape_settings_scrape_help">نزّل الأغلفة والشعارات والصور البارزة والفيديوهات والأوصاف لألعابك، من LaunchBox وlibretro (بلا حساب)، وScreenScraper وIGDB وSteamGridDB وHowLongToBeat.</string>
+    <string name="scrape_settings_scrape_help">نزّل صورًا وأوصافًا لألعابك.</string>
     <string name="scrape_settings_sources_value">%1$d من %2$d مفعّلة</string>
-    <string name="scrape_settings_sources_help">إعداد الصور والتفاصيل: ما يقدّمه كل مصدر، وأيها يحتاج حسابًا، ومن أين تحصل على مفتاح مجاني، وزر «اختبار» لكل منها. ويغيّر أيضًا ترتيب سؤالها.</string>
+    <string name="scrape_settings_sources_help">اختر مصادر الصور والتفاصيل.</string>
     <string name="scrape_settings_clear">مسح الوسائط المنزّلة</string>
     <string name="scrape_settings_clear_none">لا شيء بعد</string>
     <plurals name="scrape_settings_clear_files">
@@ -336,7 +336,7 @@
         <item quantity="many">%1$d ملفًا · %2$s</item>
         <item quantity="other">%1$d ملف · %2$s</item>
     </plurals>
-    <string name="scrape_settings_clear_help">احذف ما نزّله الجلب، لمنصّة واحدة أو لكلها، لتحرير مساحة. يسألك أولًا.</string>
+    <string name="scrape_settings_clear_help">احذف الصور المنزّلة لتوفير مساحة.</string>
     <string name="scrape_settings_wait">انتظر حتى ينتهي الجلب أولًا</string>
     <string name="scrape_settings_nothing">لم يُنزّل شيء بعد</string>
 
@@ -365,27 +365,27 @@
     <string name="scrape_lb_failed">تعذّر تنزيل قاعدة بيانات LaunchBox. حاول مجددًا عبر Wi-Fi</string>
 
     <string name="scrape_guide_no_account">بلا حساب</string>
-    <string name="scrape_guide_lb_1">ينزّل Tandem قاعدة بيانات الألعاب المجانية من LaunchBox مرة واحدة (نحو %1$d MB، ويُفضّل Wi-Fi) ويحتفظ بمنصّاتك فقط.</string>
-    <string name="scrape_guide_lb_2">يُبحث عن الألعاب على هذا الجهاز. وتُحدَّث مرة شهريًا، حين تجلب عبر Wi-Fi.</string>
+    <string name="scrape_guide_lb_1">ينزّل Tandem قاعدة الألعاب المجانية مرة واحدة (نحو %1$d MB).</string>
+    <string name="scrape_guide_lb_2">تُحدَّث مرة شهريًا، حين تجلب عبر Wi-Fi.</string>
     <string name="scrape_guide_lb_sends">لا شيء عن ألعابك. الصور تأتي من images.launchbox-app.com.</string>
-    <string name="scrape_guide_ss_account">حساب مجاني + معرّف مطوّر</string>
+    <string name="scrape_guide_ss_account">يلزم معرّف مطوّر</string>
     <string name="scrape_guide_ss_1">اضغط «احصل على مفتاح» ليفتح screenscraper.fr، وأنشئ هناك حسابًا مجانيًا.</string>
-    <string name="scrape_guide_ss_2">اطلب الوصول إلى API في منتداهم («Demande d\'accès à l\'API») لتحصل على معرّف مطوّر وكلمة مرور. لا يستطيع Tandem أن يأتي بواحد جاهز.</string>
-    <string name="scrape_guide_ss_3">أدخل الاثنين أدناه (R1 يلصق على لوحة المفاتيح). وتسجيل دخولك الشخصي اختياري، لكنه يمنحك حصة يومية أكبر.</string>
+    <string name="scrape_guide_ss_2">اطلب الوصول إلى API في منتداهم («Demande d\'accès à l\'API») لتحصل على معرّف مطوّر وكلمة مرور.</string>
+    <string name="scrape_guide_ss_3">أدخل معرّف المطوّر وكلمة مروره أولًا، ثم بيانات دخولك.</string>
     <string name="scrape_guide_ss_sends">بيانات دخولك، ومعرّف المطوّر، واسم ملف كل لعبة وحجمه ومنصّته وبصمته.</string>
     <string name="scrape_guide_igdb_account">حساب Twitch مجاني</string>
     <string name="scrape_guide_igdb_1">اضغط «احصل على مفتاح» ليفتح dev.twitch.tv/console/apps، وسجّل الدخول (يطلب Twitch التحقّق بخطوتين أولًا).</string>
     <string name="scrape_guide_igdb_2">Register Your Application: أي اسم، وعنوان إعادة التوجيه http://localhost، والفئة Application Integration، ونوع العميل Confidential.</string>
-    <string name="scrape_guide_igdb_3">انسخ Client ID وعُد: «استخدم المفتاح المنسوخ» يضعه في مكانه. ثم New Secret، فانسخ، وعُد من جديد لأجل Client Secret.</string>
+    <string name="scrape_guide_igdb_3">انسخ Client ID، ثم عُد واضغط «استخدم المفتاح المنسوخ». وكرّر ذلك مع New Secret.</string>
     <string name="scrape_guide_igdb_sends">معرّف العميل والسر (إلى Twitch)، وعنوان كل لعبة.</string>
     <string name="scrape_guide_sgdb_account">حساب مجاني</string>
     <string name="scrape_guide_sgdb_1">اضغط «احصل على مفتاح»: يفتح steamgriddb.com على صفحة API مباشرةً. سجّل الدخول بحساب Steam.</string>
     <string name="scrape_guide_sgdb_2">أنشئ مفتاح API وانسخه (اضغط عليه مطوّلًا، ثم «نسخ»).</string>
-    <string name="scrape_guide_sgdb_3">عُد إلى Tandem واضغط «استخدم المفتاح المنسوخ». أو الصقه بـ R1 على لوحة المفاتيح.</string>
+    <string name="scrape_guide_sgdb_3">عُد واضغط «استخدم المفتاح المنسوخ».</string>
     <string name="scrape_guide_sgdb_sends">مفتاح API الخاص بك، وعنوان كل لعبة.</string>
     <string name="scrape_guide_libretro_1">جاهز دائمًا. رائع للمنصّات الكلاسيكية؛ ولا شيء فيه لألعاب Switch أو Wii U أو الكمبيوتر.</string>
     <string name="scrape_guide_libretro_sends">أسماء صور مأخوذة من اسم ملف كل لعبة أو عنوانها.</string>
-    <string name="scrape_guide_hltb_1">يستخدم البحث نفسه الذي يستخدمه موقع howlongtobeat.com. ليس واجهة API رسمية، فقد يتوقف عن العمل حين يتغيّر الموقع؛ وعندها يتخطّاه الجلب ببساطة.</string>
+    <string name="scrape_guide_hltb_1">يستخدم بحث موقع howlongtobeat.com. وقد يتوقف إن تغيّر الموقع.</string>
     <string name="scrape_guide_hltb_2">تظهر المدد على الشاشة السفلية.</string>
     <string name="scrape_guide_hltb_sends">عنوان كل لعبة.</string>
 
@@ -408,8 +408,7 @@
     <string name="scrape_tagline_libretro">مسح ضوئي لعلب حقيقية وشاشات عنوان للمنصّات الكلاسيكية</string>
     <string name="scrape_tagline_hltb">كم تستغرق اللعبة: القصة، والإضافات، و100%</string>
 
-    <string name="scrape_setup_title">إعداد الصور والتفاصيل</string>
-    <string name="scrape_setup_intro">يسأل الجلب هذه المصادر بالترتيب، كلًّا منها عمّا بقي ناقصًا فقط. LaunchBox وlibretro لا يحتاجان إلى حساب.</string>
+    <string name="scrape_setup_intro">تُستخدم المصادر بهذا الترتيب.</string>
     <string name="scrape_setup_hint_set_up">إعداد</string>
     <string name="scrape_setup_hint_order">قدّم / أخّر</string>
     <string name="scrape_setup_hint_done">تمّ</string>
@@ -463,7 +462,7 @@
     <string name="scrape_now_igdb_sign_in">أسجّل الدخول إلى IGDB…</string>
     <string name="scrape_note_igdb_unavailable">IGDB غير متاح</string>
     <string name="scrape_note_igdb_unreachable">تعذّر الوصول إلى IGDB، أستخدم المصادر الأخرى</string>
-    <string name="scrape_note_details_need">التفاصيل تحتاج تفعيل LaunchBox أو ScreenScraper أو IGDB</string>
+    <string name="scrape_note_details_need">تحتاج التفاصيل إلى مصدر. يعمل LaunchBox دون حساب</string>
     <string name="scrape_now_lb_downloading">أنزّل قاعدة بيانات LaunchBox…</string>
     <string name="scrape_now_lb_refreshing">أحدّث قاعدة بيانات LaunchBox…</string>
     <string name="scrape_now_lb_progress">قاعدة بيانات LaunchBox: %1$d%%</string>
@@ -579,4 +578,6 @@
     <string name="scrape_iidb_connected">تمّ الاتصال بـ iiDB.</string>
     <string name="scrape_iidb_key_ask">مفتاح iiDB API الشخصي</string>
     <string name="scrape_iidb_credit">%1$s الصور من iiDB التابع لـ iiSU: iidb.iisu.network</string>
+    <string name="scrape_guide_ss_note">يحتاج إلى معرّف مطوّر من ScreenScraper إضافةً إلى تسجيل الدخول. أما LaunchBox وlibretro فيعملان دون حساب.</string>
+    <string name="scrape_key_after_dev">أدخله أخيرًا</string>
 </resources>

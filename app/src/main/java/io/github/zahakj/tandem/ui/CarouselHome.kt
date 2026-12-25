@@ -99,6 +99,14 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
     val route = Route.Home.key
     val reels = remember(libs, Store.meta, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue) { reels(libs) }
     val reel = reels.firstOrNull { it.key == CarouselMode.reel } ?: reels.firstOrNull() ?: return
+    // The home's remembered item is always one of this reel's boxes while the Carousel is the layout on. Put on from
+    // another layout, the item remembered is that layout's (a grid tile, a collection): no box has that key, so a
+    // request for the highlight found nothing, the first box only looked chosen, and the other screen kept showing
+    // what the old layout had selected. Now the request lands on the reel's first box.
+    if (Store.settings.look.homeLayout == "carousel") androidx.compose.runtime.SideEffect {
+        val kept = FocusMemory.get(route)
+        if (reel.games.none { "g:${it.key}" == kept }) FocusMemory.remember(route, "g:${reel.games.first().key}")
+    }
     val items = remember(reel) {
         reel.games.map { g ->
             val m = g.meta
@@ -157,11 +165,11 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
     BackHandler(enabled = turned && Nav.route == Route.Home && !Nav.overlayOpen) { turned = false }
 
     Box(Modifier.fillMaxSize()) {
-        CarouselBackdrop(current)
+        StudioStill { CarouselBackdrop(current) }
         Column(Modifier.fillMaxSize()) {
             if (Store.settings.look.dockTop) DockBar()
             val now = if (Store.settings.look.nowPlaying) nowPlaying() else null
-            if (now != null) NowPlayingCard(now)
+            NowPlayingSlot(now)
             GroupStrip(
                 reels.map { StripGroup(it.key, it.label, it.color) }, reel.key, Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp), chips = 6,
             ) { key ->
@@ -217,7 +225,9 @@ private val CaptionRegion = androidx.compose.ui.geometry.Rect(0.2f, 0f, 0.8f, 0.
 private fun CarouselCaption(game: Game, turned: Boolean) {
     val running = RunningGames.list.any { it.game?.key == game.key }
     // Over bright art a soft scrim of the art's own dark colour gathers behind the logo and facts (ArtSpot).
-    val spot = rememberArtSpot(CaptionRegion)
+    // White words whatever the theme: a game's logo is its own picture, most often white, and a light theme's pale
+    // scrim behind it left a white logo faint. The scrim is then the art's own dark colour on every theme.
+    val spot = rememberArtSpot(CaptionRegion, white = true)
     Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp).artScrim(spot, ArtScrim.Soft), horizontalAlignment = Alignment.CenterHorizontally) {
       ProvideArtNeed(spot) {
         // Each caption draws its own game, so the one fading out keeps showing the game it was for.
@@ -226,20 +236,20 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
         ) { g ->
             val m = g.meta
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                HeroLogo(g, Modifier.widthIn(max = 360.dp), maxHeight = 46, textColor = Palette.Text)
+                HeroLogo(g, Modifier.widthIn(max = 360.dp), maxHeight = 46, textColor = Color.White)
                 val facts = listOfNotNull(
                     g.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },
                     m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
                 )
                 Text(
-                    facts.joinParts(), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.9f),
+                    facts.joinParts(), style = MaterialTheme.typography.titleSmall.artText(), color = Color.White.copy(alpha = 0.92f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                 )
             }
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            ButtonHint("A", Tx.s(if (running) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
+            ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
             if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
             ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
         }

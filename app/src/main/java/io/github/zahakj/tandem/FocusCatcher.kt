@@ -70,7 +70,7 @@ object FocusCatcher {
         val tap = arrayOf("input", "-d", displayId.toString(), "tap", x.toString(), y.toString())
         if (Shell.run(*tap) != null) return
         runCatching {
-            if (!io.github.zahakj.tandem.monitor.RootShell.worthTrying()) return
+            if (!io.github.zahakj.tandem.monitor.RootShell.allowed()) return
             ProcessBuilder("su", "-c", tap.joinToString(" ")).redirectErrorStream(true).start().waitFor()
         }
     }

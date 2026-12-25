@@ -105,17 +105,17 @@
         <item quantity="one">%1$d widget</item>
         <item quantity="other">%1$d widgets</item>
     </plurals>
-    <string name="widgets_customize_help">Adicione, mova, redimensione e remova widgets: relógio, bateria, tempo de jogo, armazenamento, Próximos e mais.</string>
+    <string name="widgets_customize_help">Adicione, mova, redimensione ou remova widgets.</string>
     <string name="widgets_home">Widgets na tela inicial</string>
     <string name="widgets_none_yet">Nenhum ainda</string>
     <string name="widgets_home_help">Mostra os seus widgets no alto da tela inicial.</string>
     <string name="widgets_grid">Widgets na grade</string>
-    <string name="widgets_grid_help">Onde Adicionar aqui › Widget… na grade de ícones coloca um novo widget: em um espaço próprio, de 1 a 2 células para cada lado, ou na linha de widgets. Widgets já colocados ficam onde estão.</string>
+    <string name="widgets_grid_help">Escolha onde os novos widgets ficam na grade.</string>
     <string name="widgets_grid_cells">Em células</string>
     <string name="widgets_grid_row">Como linha</string>
-    <string name="widgets_bottom">Tela inferior em repouso</string>
+    <string name="widgets_bottom">Tela em repouso</string>
     <string name="widgets_bottom_greeting">Saudação</string>
-    <string name="widgets_bottom_help">O que a tela inferior mostra quando nada está selecionado: a saudação do Pip, ou widgets que você escolher.</string>
+    <string name="widgets_bottom_help">Escolha o que a tela de baixo mostra em repouso.</string>
     <string name="widgets_minutes">%1$dm</string>
     <string name="widgets_hours_minutes">%1$dh %2$dm</string>
     <string name="widgets_under_minute">menos de 1m</string>
@@ -299,10 +299,13 @@
     <string name="widgets_volume_internal">Interno</string>
     <string name="widgets_volume_sd">Cartão SD</string>
     <string name="widgets_row_to_grid">Levar a linha de widgets para a grade</string>
-    <string name="widgets_row_to_grid_help">Os widgets da linha viram widgets em células, depois dos seus blocos, no tamanho deles. Depois é só arrumar entre os consoles: segure Y para mover e aperte Y neles para o tamanho.</string>
+    <string name="widgets_row_to_grid_help">Transforma sua fileira de widgets em blocos na grade.</string>
     <plurals name="widgets_row_moved">
         <item quantity="one">%1$d widget já está na grade</item>
         <item quantity="many">%1$d widgets já estão na grade</item>
         <item quantity="other">%1$d widgets já estão na grade</item>
     </plurals>
+    <string name="widgets_row_to_grid_ask">Mover os widgets para a grade?</string>
+    <string name="widgets_row_to_grid_detail">A fileira de widgets vira blocos na sua grade.</string>
+    <string name="widgets_row_to_grid_yes">Mover</string>
 </resources>

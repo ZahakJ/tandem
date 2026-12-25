@@ -108,7 +108,7 @@ object LayoutSwitch {
         }
         val look = Store.allSettings.look
         before = look
-        spot = spotOf(Selection.current)
+        spot = spotOf(Selection.page)
         index = options().indexOfFirst { it.first == current(look) }.coerceAtLeast(0)
         aDown = false
         bDown = false
@@ -194,6 +194,17 @@ object LayoutSwitch {
         return true
     }
 
+    /** Counts layouts kept with the highlight on the system bar (LayoutSwitchHost brings it down to the page). */
+    var keptTick by mutableStateOf(0)
+        private set
+
+    /** The highlight, asked for again on what was highlighted under the bar. */
+    internal fun aimKept() {
+        if (open) return
+        carryFocus(Store.settings.look.homeLayout)
+        Nav.focusTick++
+    }
+
     /** A: keeps the layout (and any size) on screen, saved. */
     fun keep() {
         if (!open) return
@@ -201,6 +212,8 @@ object LayoutSwitch {
         val saved = Store.allSettings
         Store.updateSettings { saved }
         Sounds.confirm()
+        // Opened from the system bar, the highlight is still up there: it comes down to what the layout was aimed at.
+        if (kind == Kind.Home && Selection.current is Selected.Bar) keptTick++
         finish()
     }
 
@@ -255,11 +268,20 @@ object LayoutSwitch {
         val t = LayoutFocus.target(layout, spot)
         t.home?.let { FocusMemory.remember(Route.Home.key, it) }
         when (layout) {
+            "carousel" -> t.group?.let { CarouselMode.reel = it }
             "orbit" -> t.group?.let { FocusMemory.remember(Orbit.ROUTE, it) }
             "spotlight" -> t.group?.let { SpotlightMode.rememberSpot(it, t.item.orEmpty()) }
             "stage" -> t.group?.let { StageMode.rememberSpot(it, t.item) }
             "prism" -> t.group?.let { PrismMemory.remember(it, t.item) }
         }
+    }
+
+    /** The highlight goes where [layout] shows [at]: for a layout put on from somewhere else (the Studio). */
+    internal fun aim(layout: String, at: Selected) {
+        val mine = spot
+        spot = spotOf(at)
+        carryFocus(layout)
+        spot = mine
     }
 
     private fun spotOf(s: Selected): LayoutSpot = when (s) {
@@ -373,6 +395,14 @@ fun LayoutSwitchHost() {
         if (!open) return@LaunchedEffect
         delay(260)
         LayoutSwitch.tryHighlighted()
+    }
+    // Asked for once the layout is there, and once more when it has been laid out (as the Studio does).
+    val kept = LayoutSwitch.keptTick
+    LaunchedEffect(kept) {
+        if (kept == 0) return@LaunchedEffect
+        LayoutSwitch.aimKept()
+        delay(120)
+        LayoutSwitch.aimKept()
     }
     // The layouts either side (and the one the try-on opened on) are composed ahead while it rests (LayoutWarm), one
     // per quiet moment once the layout just put on has risen in, so putting one of them on only places it. They are let

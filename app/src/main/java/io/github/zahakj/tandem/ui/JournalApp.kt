@@ -44,7 +44,7 @@ import java.util.Date
 
 private fun sessionKey(s: PlaySession) = "${s.k}@${s.s}"
 
-private fun dayLabel(time: Long): String {
+internal fun dayLabel(time: Long): String {
     val now = System.currentTimeMillis()
     return when {
         DateUtils.isToday(time) -> Tx.s(R.string.apps_journal_today)
@@ -96,28 +96,47 @@ fun JournalScreen() {
         "notes" -> lines.filterIsInstance<JournalLine.Session>().filter { notes.sessions[it.key] != null }.map { it.key }
         else -> lines.filterIsInstance<JournalLine.Session>().map { it.key }
     }
-    val keys = chips.map { "chip:${it.first}" } + rowKeys
+    // It opens on the latest entry.
+    val keys = rowKeys + chips.map { "chip:${it.first}" }
     val target = rememberFocusTarget("$route:$view", keys)
+    val shownRows = remember(view, lines, games, notes) {
+        when (view) {
+            "games" -> games.associate { (g, seconds, n) -> "game:${g.key}" to JournalEntry.Of(g, seconds, n) }
+            else -> lines.filterIsInstance<JournalLine.Session>().filter { view != "notes" || notes.sessions[it.key] != null }.associate { it.key to JournalEntry.Session(it.s, it.game) }
+        }
+    }
+    val all = remember(view, lines, games, notes) {
+        val rows = lines.filterIsInstance<JournalLine.Session>().filter { view != "notes" || notes.sessions[it.key] != null }
+        // The list holds the latest 600 sessions; the totals are of every one.
+        if (view == "notes") JournalEntry.All(chips[2].second, rows.sumOf { it.s.d }, rows.size, rows.map { it.game }.distinctBy { it.key })
+        else JournalEntry.All(app.title, games.sumOf { it.second }, games.sumOf { it.third }, games.map { it.first })
+    }
+    // Said as the page is composed, so the other screen comes in with it.
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        JournalBottom.entry = shownRows[target] ?: all
+        onDispose { JournalBottom.entry = null }
+    }
     fun editSession(line: JournalLine.Session) {
-        TextEntry.ask(Tx.s(R.string.apps_journal_note_for, line.game.title, formatPlayLong(line.s.d)), notes.sessions[line.key].orEmpty()) { t ->
+        TextEntry.ask({ Tx.s(R.string.apps_journal_note_for, line.game.title, formatPlayLong(line.s.d)) }, notes.sessions[line.key].orEmpty()) { t ->
             ExtrasStore.updateNotes { n -> n.copy(sessions = if (t.isBlank()) n.sessions - line.key else n.sessions + (line.key to t.trim().take(240))) }
         }
     }
     fun editGame(g: Game) {
-        TextEntry.ask(Tx.s(R.string.apps_journal_note_about, g.title), notes.games[g.key].orEmpty()) { t ->
+        TextEntry.ask({ Tx.s(R.string.apps_journal_note_about, g.title) }, notes.games[g.key].orEmpty()) { t ->
             ExtrasStore.updateNotes { n -> n.copy(games = if (t.isBlank()) n.games - g.key else n.games + (g.key to t.trim().take(400))) }
         }
     }
     InterceptButtons(toolActive("journal")) { b ->
         val at = FocusMemory.get("$route:$view")
-        if (b != Button.Y) return@InterceptButtons false
+        if (b != Button.Y && b != Button.X) return@InterceptButtons false
         val g = lines.filterIsInstance<JournalLine.Session>().firstOrNull { it.key == at }?.game ?: games.firstOrNull { "game:${it.first.key}" == at }?.first
-        g?.let { editGame(it) }
+        g?.let { if (b == Button.X) RatingUi.open(it) else editGame(it) }
         g != null
     }
     val total = remember(sessions) { sessions.sumOf { it.d } }
     ToolScaffold(app, if (sessions.isEmpty()) null else Tx.s(R.string.apps_journal_logged, formatPlayLong(total)), hints = {
         ButtonHint("A", Tx.s(R.string.apps_journal_note), Palette.Mint)
+        ButtonHint("X", Tx.s(R.string.apps_journal_rate), Palette.Sky)
         ButtonHint("Y", Tx.s(R.string.apps_journal_game_note), Palette.Butter)
         ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
     }) {
@@ -128,7 +147,7 @@ fun JournalScreen() {
             ) { Nav.back() }
         } else {
             Column(Modifier.fillMaxSize()) {
-                ToolChips("$route:$view", chips, view, target, app.color) { FocusMemory.remember("$route:$it", "chip:$it"); view = it }
+                ToolChips("$route:$view", chips, view, target, app.color, onFocus = { JournalBottom.entry = all; Selection.current = Selected.Home }) { FocusMemory.remember("$route:$it", "chip:$it"); view = it }
                 val state = rememberRouteListState("$route:$view")
                 val shownLines: List<Any> = when (view) {
                     "games" -> games
@@ -157,7 +176,7 @@ fun JournalScreen() {
                                     x.game.title, note ?: Tx.s(R.string.apps_journal_session, formatPlayLong(x.s.d), time, x.game.platform.shortName),
                                     SystemColors.of(x.game.platform.id), Modifier.takesFocus("$route:$view", x.key, x.key == target),
                                     tag = if (note != null) formatPlayTime(x.s.d) else null,
-                                    onFocus = { Selection.current = Selected.GameItem(x.game) }, onClick = { editSession(x) },
+                                    onFocus = { JournalBottom.entry = shownRows[x.key]; Selection.current = Selected.GameItem(x.game) }, onClick = { editSession(x) },
                                 ) { GameArt(x.game) }
                             }
                             is Triple<*, *, *> -> {
@@ -167,7 +186,7 @@ fun JournalScreen() {
                                     g.title, notes.games[g.key] ?: Tx.p(R.plurals.apps_journal_game_sessions, x.third as Int, x.third as Int, g.platform.name),
                                     SystemColors.of(g.platform.id), Modifier.takesFocus("$route:$view", k, k == target),
                                     tag = formatPlayTime(x.second as Long),
-                                    onFocus = { Selection.current = Selected.GameItem(g) }, onClick = { editGame(g) },
+                                    onFocus = { JournalBottom.entry = shownRows[k]; Selection.current = Selected.GameItem(g) }, onClick = { editGame(g) },
                                 ) { GameArt(g) }
                             }
                         }

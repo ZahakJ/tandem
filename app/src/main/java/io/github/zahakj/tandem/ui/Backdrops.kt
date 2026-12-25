@@ -1,6 +1,8 @@
 package io.github.zahakj.tandem.ui
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.ui.graphics.asImageBitmap
+import kotlinx.coroutines.flow.first
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.drawBehind
@@ -78,18 +80,166 @@ fun Wallpaper(slot: ScreenSlot, tint: Color, modifier: Modifier = Modifier) {
     // The same video on both screens is decoded once: the bottom screen shows a still frame of it.
     val shared = slot == ScreenSlot.Bottom && key.startsWith("file:") && isVideoKey(key) &&
         remember(look.wallTop, theme) { wallpaperKey(ScreenSlot.Top, look.wallTop, look.wallBottom, theme) } == key
-    Crossfade(key, modifier.fillMaxSize(), animationSpec = Motion.fade(600), label = "wallpaper") { k ->
-        when {
-            k.startsWith("file:") -> MediaWallpaper(File(k.removePrefix("file:")), look.wallDim, calm, shared, slot)
-            k == "hero" -> { HeroWallpaper(tint, theme.backdrop, calm); CalmVeil(calm) }
-            else -> {
-                // Under a popup that previews on the other screen (the folder designer), this screen's backdrop rests.
-                val under = Ambient.livePreview && (slot == ScreenSlot.Bottom) == ScreenRoles.libraryOnBottom
-                Backdrop(BackdropStyle.of(k) ?: theme.backdrop, tint, moving = !calm && !under)
-                CalmVeil(calm)
+    // The wallpaper before stays whole over the new one until that has its first frame, then fades (WallpaperHold):
+    // never a plain colour in between.
+    val dim = Palette.Night.copy(alpha = look.wallDim.coerceIn(0f, 0.9f))
+    val ground = Palette.NightDeep
+    val hold = remember { WallpaperHold(key, dim, ground) }
+    // What reads against the wallpaper (the icon grid's strip) goes by the one that is up, not the one chosen.
+    androidx.compose.runtime.DisposableEffect(hold, slot) {
+        hold.turn = WallpaperTurn.of[slot.ordinal].also { it.shown = hold.live; it.failed = hold.failed }
+        onDispose { hold.turn?.let { it.shown = null; it.failed = null }; hold.turn = null }
+    }
+    // The theme's veil and ground belong to the wallpaper they came with: the one held keeps its own until it has
+    // faded, so a change of theme never tints the old picture ahead of the fade.
+    if (key == hold.live) androidx.compose.runtime.SideEffect { hold.dim = dim; hold.ground = ground }
+    androidx.compose.runtime.LaunchedEffect(key) { hold.go(key, slot) }
+    Box(modifier.fillMaxSize()) {
+        val live = hold.live
+        val old = hold.old?.takeIf { it != live }
+        // A video can't fade (its frames go straight to the display), so one that was up stays underneath as it is
+        // and the new wallpaper fades in over it: the same picture at every step as the old one fading away, and
+        // never a still swapped in for the moving frames.
+        val under = hold.under
+        for (k in if (old == null) listOf(live) else if (under) listOf(old, live) else listOf(live, old)) androidx.compose.runtime.key(k) {
+            Box(Modifier.fillMaxSize().graphicsLayer {
+                alpha = if (hold.under) { if (k == hold.live && hold.old != null) 1f - hold.held() else 1f } else if (k == hold.live) 1f else hold.held()
+            }) {
+                when {
+                    // One that could not be read: the theme's drawn backdrop in its place.
+                    k.startsWith("file:") && k != hold.failed ->
+                        MediaWallpaper(File(k.removePrefix("file:")), if (k == key) dim else if (k == hold.live) hold.dim else hold.oldDim, if (k == key) ground else if (k == hold.live) hold.ground else hold.oldGround, calm, (shared && k == key) || (under && old != null && k == live), slot, shown = { hold.shown(k) }, broke = { hold.broke(k) })
+                    k == "hero" -> { HeroWallpaper(tint, theme.backdrop, calm); CalmVeil(calm); androidx.compose.runtime.LaunchedEffect(Unit) { hold.shown(k) } }
+                    else -> {
+                        // Under a popup that previews on the other screen (the folder designer), this screen's backdrop rests.
+                        val under = Ambient.livePreview && (slot == ScreenSlot.Bottom) == ScreenRoles.libraryOnBottom
+                        Backdrop(BackdropStyle.of(k) ?: theme.backdrop, tint, moving = !calm && !under)
+                        CalmVeil(calm)
+                        androidx.compose.runtime.LaunchedEffect(k == hold.failed) { hold.shown(k) }
+                    }
+                }
             }
         }
     }
+}
+
+/** What stands in for a wallpaper video where nothing can decode one. */
+internal object WallpaperSurfaces {
+    /** A picture shown in place of a video's frames, where nothing can decode one (a test). */
+    var standIn: ((File) -> androidx.compose.ui.graphics.ImageBitmap?)? = null
+
+    /** How long such a picture takes to come, as a video's first frame does. */
+    var standInWait = 0L
+}
+
+/**
+ * One screen's change of wallpaper. The new one ([live]) is put on underneath at once; what was up stays whole over
+ * it ([old]) until the new one has drawn its first frame, and only then fades away. A video can't fade: it stays
+ * [under] the new one, which fades in over it. A wallpaper that can't be read is [failed]: the drawn backdrop stands in.
+ */
+/**
+ * Which wallpaper is up on each screen: [shown] from the moment it starts to fade in over the one before (null: no
+ * wallpaper is drawn there), and [failed], the one that could not be read (the drawn backdrop stands in).
+ */
+internal class WallpaperTurn {
+    var shown by androidx.compose.runtime.mutableStateOf<String?>(null)
+    var failed by androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    companion object { val of = Array(2) { WallpaperTurn() } }
+}
+
+internal class WallpaperHold(first: String, dim: Color = Color.Transparent, ground: Color = Color.Black) {
+    /** Told which wallpaper is up as it changes. */
+    var turn: WallpaperTurn? = null
+        set(value) { field = value; value?.let { it.shown = live; it.failed = failed } }
+
+    /** The veil and the ground [live] was last drawn with as the chosen wallpaper, and those of the one held. */
+    var dim = dim
+    var ground = ground
+    var oldDim by androidx.compose.runtime.mutableStateOf(dim)
+        private set
+    var oldGround by androidx.compose.runtime.mutableStateOf(ground)
+        private set
+    var live by androidx.compose.runtime.mutableStateOf(first)
+        private set
+    var old by androidx.compose.runtime.mutableStateOf<String?>(null)
+        private set
+    /** [old] is a video: it is drawn beneath [live], and [live] comes in over it by as much as [held] has gone. */
+    var under by androidx.compose.runtime.mutableStateOf(false)
+        private set
+    var failed by androidx.compose.runtime.mutableStateOf<String?>(null)
+        private set
+    private val veil = androidx.compose.animation.core.Animatable(1f)
+    private var withLook by androidx.compose.runtime.mutableStateOf(false)
+
+    /**
+     * How much of what was up still shows, 1 to 0. Under a fade of the whole look (ThemeFade) it goes by that fade,
+     * so the wallpaper, the icons and the colours of a look change as one picture.
+     */
+    fun held(): Float = if (withLook) 1f - ThemeFade.gone.value else veil.value
+
+    private var ready by androidx.compose.runtime.mutableStateOf<String?>(null)
+    private var waiting = false
+
+    /** [k] has drawn: its picture is in, its video's first frame or a still of it is up. */
+    fun shown(k: String) { if (k == live) ready = k }
+
+    /** [k] can't be shown. Only while it is waited for: a video let go later is not a broken one. */
+    fun broke(k: String) { if (k == live && waiting && ready != k) failed = k }
+
+    suspend fun go(key: String, slot: ScreenSlot, video: (String) -> Boolean = { it.startsWith("file:") && isVideoKey(it) }) {
+        if (key == live) return
+        val covered = old != null
+        // Back to the one still held on top: it is simply the wallpaper again.
+        if (covered && old == key) { live = key; old = null; under = false; turn?.shown = key; return }
+        // What is seen now stays up: the wallpaper itself, or what was still held over it when this change came.
+        if (!covered || veil.value <= 0.5f) {
+            val from = live
+            oldDim = dim
+            oldGround = ground
+            old = from
+            under = video(from) && failed != from
+        }
+        veil.snapTo(1f)
+        withLook = false
+        ready = null
+        waiting = true
+        live = key
+        // Counted with the pictures a fade of the whole look waits for, so that fade holds the old look until this
+        // wallpaper is in as well (up to its own short limit).
+        var counted = true
+        ArtLoads.begin()
+        try {
+            val came = if (video(key)) kotlinx.coroutines.withTimeoutOrNull(VIDEO_WAIT_MS) { androidx.compose.runtime.snapshotFlow { ready == key || failed == key }.first { it } } != null
+            else { androidx.compose.runtime.snapshotFlow { ready == key || failed == key }.first { it }; true }
+            if (!came) failed = key
+            if (failed == key) androidx.compose.runtime.snapshotFlow { ready == key }.first { it }
+            // Drawn once under what is held, then shown: at once under a fade of the whole screen, which is the fade.
+            androidx.compose.runtime.withFrameNanos { }
+            counted = false
+            ArtLoads.end()
+            // From here the new one shows through.
+            turn?.failed = failed
+            turn?.shown = key
+            if (ThemeFade.busy && ThemeFade.gone.value <= 0.001f) {
+                // The old look's picture is still whole over everything: what is held here leaves with it.
+                withLook = true
+                // A picture held here is not drawn a second time by that fade (a drawn backdrop is: it is in the old colours there).
+                if (old?.startsWith("file:") == true) ThemeFade.wallKept(slot)
+                while (ThemeFade.busy) androidx.compose.runtime.withFrameNanos { }
+            } else veil.animateTo(0f, Motion.fade(600))
+        } finally {
+            if (counted) ArtLoads.end()
+            waiting = false
+        }
+        // Gone on its own count too, for a drawing between this and the next composition.
+        veil.snapTo(0f)
+        withLook = false
+        old = null
+        under = false
+    }
+
+    private companion object { const val VIDEO_WAIT_MS = 3000L }
 }
 
 /** What a screen's wallpaper setting comes to: "file:<path>", "hero" or a backdrop style id. Reads one stat. */
@@ -116,7 +266,8 @@ internal fun isVideoKey(key: String) = key.substringAfterLast('.').lowercase() i
  */
 @Composable
 private fun wallpaperCovered(slot: ScreenSlot): Boolean =
-    Nav.overlayOpen || Layers.top != null || io.github.zahakj.tandem.Screensaver.active || Ambient.settled || WallpaperCover.covers(slot)
+    Nav.overlayOpen || Layers.top != null || io.github.zahakj.tandem.Screensaver.active || Ambient.settled || WallpaperCover.covers(slot) ||
+        io.github.zahakj.tandem.data.Store.settings.reduceMotion
 
 /**
  * Screens whose wallpaper is hidden right now under something opaque that fills them (Spotlight's game art, once it
@@ -152,9 +303,10 @@ private fun CalmVeil(calm: Boolean) {
  * the other screen already plays.
  */
 @Composable
-private fun MediaWallpaper(file: File, dim: Float, calm: Boolean, shared: Boolean, slot: ScreenSlot) {
+private fun MediaWallpaper(file: File, dim: Color, ground: Color, calm: Boolean, shared: Boolean, slot: ScreenSlot, shown: () -> Unit = {}, broke: () -> Unit = {}) {
     val video = file.extension.lowercase() in ThemePacks.videoExtensions
-    Box(Modifier.fillMaxSize().background(Palette.NightDeep)) {
+    // A video is measured from a frame of it (ArtLights), so words straight on it are read against it as on a picture.
+    Box(Modifier.fillMaxSize().background(ground).then(if (video) rememberArtReport(file, floor = true) else Modifier)) {
         val held = calm || wallpaperCovered(slot)
         // Held for a while (covered by Spotlight's art, inside Settings, resting after minutes of no input): the
         // player and its decoder's buffers (tens of MB for a 1080p video) go, and a still frame stands in. Coming
@@ -164,18 +316,37 @@ private fun MediaWallpaper(file: File, dim: Float, calm: Boolean, shared: Boolea
             kotlinx.coroutines.delay(RELEASE_VIDEO_AFTER_MS)
             value = true
         }
-        var still by androidx.compose.runtime.remember(file) { androidx.compose.runtime.mutableStateOf(false) }
+        // A still of the video stands over it until its first frame is in, from the start as well: the video's
+        // surface is never seen empty.
+        var still by androidx.compose.runtime.remember(file) { androidx.compose.runtime.mutableStateOf(true) }
         androidx.compose.runtime.LaunchedEffect(released) { if (released) still = true }
+        val standIn = if (video) remember(file) { WallpaperSurfaces.standIn?.invoke(file) } else null
         when {
-            video && shared -> WallpaperStill(file, soft = false)
+            standIn != null -> { androidx.compose.foundation.Image(standIn, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop); androidx.compose.runtime.LaunchedEffect(file) { kotlinx.coroutines.delay(WallpaperSurfaces.standInWait); shown() } }
+            video && shared -> WallpaperStill(file, soft = false, onShown = shown)
             video -> {
-                if (!released) LoopingVideo(file, Modifier.fillMaxSize(), paused = held, surface = true, onReady = { if (it) still = false })
-                if (still) WallpaperStill(file, soft = false)
+                if (!released) LoopingVideo(
+                    file, Modifier.fillMaxSize(), paused = held, surface = true, cover = false,
+                    onReady = { if (it) { still = false; shown() } else broke() },
+                )
+                if (still) WallpaperStill(file, soft = false, onShown = shown)
             }
             // Measured once (ArtLights), so words straight on it (the idle clock) get the scrim and shadow it needs.
-            else -> AsyncImage(file, null, Modifier.fillMaxSize().then(rememberArtReport(file, floor = true)), contentScale = ContentScale.Crop)
+            // Counted while it is read (ArtLoads), so a fade to a new wallpaper waits for its picture.
+            else -> {
+                val picture = @Composable {
+                    AsyncImage(
+                        file, null, Modifier.fillMaxSize().then(rememberArtReport(file, floor = true)), contentScale = ContentScale.Crop,
+                        onLoading = { ArtLoads.begin() }, onSuccess = { ArtLoads.end(); shown() }, onError = { ArtLoads.end(); broke() },
+                    )
+                }
+                // A GIF moves, by the rules a video goes by: still while covered, inside Settings, resting, or with
+                // Reduce motion. Its first frame stays under it: up until it moves, and what gets measured.
+                picture()
+                if (remember(file) { OwnWallpaper.moves(file) }) MovingPicture(file, paused = held, Modifier.fillMaxSize())
+            }
         }
-        Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = dim.coerceIn(0f, 0.9f))))
+        Box(Modifier.fillMaxSize().background(dim))
         // Made ahead (a few seconds after the wallpaper shows), so opening Settings never waits for it.
         val a = animateFloatAsState(if (calm) 1f else 0f, Motion.fade(260), label = "calm-still")
         val ink = Palette.Night

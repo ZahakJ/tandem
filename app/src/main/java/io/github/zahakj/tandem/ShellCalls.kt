@@ -24,7 +24,7 @@ object ShellCalls {
     }
 
     private fun rootRun(line: String): String? = runCatching {
-        if (!io.github.zahakj.tandem.monitor.RootShell.worthTrying()) return null
+        if (!io.github.zahakj.tandem.monitor.RootShell.allowed()) return null
         val p = ProcessBuilder("su", "-c", line).redirectErrorStream(true).start()
         val out = p.inputStream.bufferedReader().readText()
         p.waitFor()

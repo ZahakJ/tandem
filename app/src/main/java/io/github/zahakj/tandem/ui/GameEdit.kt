@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -86,7 +87,6 @@ import io.github.zahakj.tandem.data.MetaField
 import io.github.zahakj.tandem.data.Scraper
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
-import io.github.zahakj.tandem.data.playStatus
 import io.github.zahakj.tandem.everPlayed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -126,9 +126,9 @@ internal fun gameArtFiles(g: Game): GameArtFiles {
     lib?.box(g)?.let { files[MediaKind.Box] = it }
     lib?.hero(g)?.let { files[MediaKind.Hero] = it }
     // The logo as it is, even one that isn't cut out (the other screen shows the name instead of such a logo).
-    (FileChecks.file(m.logo) ?: lib?.art?.find(ArtIndex.Kind.Logo, g))?.let { files[MediaKind.Logo] = it }
-    FileChecks.file(m.titleScreen)?.let { files[MediaKind.Title] = it }
-    FileChecks.file(m.screenshot)?.let { files[MediaKind.Gameplay] = it }
+    (FileChecks.shown(m.logo) ?: lib?.art?.find(ArtIndex.Kind.Logo, g, m.logo))?.let { files[MediaKind.Logo] = it }
+    FileChecks.shown(m.titleScreen)?.let { files[MediaKind.Title] = it }
+    FileChecks.shown(m.screenshot)?.let { files[MediaKind.Gameplay] = it }
     FileChecks.file(m.video)?.let { files[MediaKind.Video] = it }
     val fromMeta = GameEditPlan.SLOTS.filter { FileChecks.file(it.get(m)) != null }.toSet()
     val locked = GameEditPlan.SLOTS.filter { it.field in m.lockedFields }.toSet()
@@ -298,7 +298,7 @@ fun GameEditHost() {
     val sections = GameEditPlan.arrange(rows) { it.id }
     val gridPage = tileSpec?.page?.takeIf { IconGrid.choosingFolder }
 
-    InterceptButtons(visible && GameEditor.artFor == null && EmulatorPicker.game == null && TextEntry.request == null && Confirm.request == null && DeleteGame.request == null && ArtSetup.sheet == null && !ArtSetup.wizard) { b ->
+    InterceptButtons(visible && GameEditor.artFor == null && EmulatorPicker.game == null && TextEntry.request == null && Confirm.request == null && !StatusEditor.open && RatingUi.edit == null && DeleteGame.request == null && ArtSetup.sheet == null && !ArtSetup.wizard) { b ->
         when (b) {
             Button.L1, Button.R1 -> {
                 val keys = sections.keys.toList()
@@ -382,7 +382,7 @@ internal fun customLaunchAction(g: Game): MenuAction? {
         help = Tx.s(R.string.menus_game_launch_help),
         art = spec?.packageName?.takeIf { it != io.github.zahakj.tandem.LaunchSpec.ANY_APP }?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
     ) {
-        TextEntry.ask(Tx.s(R.string.menus_game_launch_ask), line.orEmpty()) { typed ->
+        TextEntry.ask({ Tx.s(R.string.menus_game_launch_ask) }, line.orEmpty()) { typed ->
             val text = typed.trim()
             if (text.isEmpty()) {
                 if (line != null) {
@@ -438,7 +438,7 @@ private fun editRows(
             sub = value?.replace('\n', ' ') ?: Tx.s(R.string.library_edit_not_set),
             help = Tx.s(R.string.library_gedit_field_help),
         ) {
-            TextEntry.ask(f.prompt, f.initial(meta, g)) { typed ->
+            TextEntry.ask({ f.prompt }, f.initial(meta, g)) { typed ->
                 val text = typed.trim().ifEmpty { null }
                 val updated = f.apply(Store.get(g.key), text)
                 if (updated == null) {
@@ -537,9 +537,10 @@ private fun editRows(
     add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach, value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
     add(StatusUi.action(g) {
         FocusMemory.forget(pageRoute("status"))
-        FocusMemory.remember(pageRoute("status"), "st:" + (g.meta.playStatus?.id ?: "none"))
+        FocusMemory.remember(pageRoute("status"), "st:" + StatusUi.currentRow(g))
         GameEditor.page = "status"
     })
+    add(RatingUi.action(g) {})
     val queued = UpNext.contains(g)
     add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g) })
     add(MenuAction("notes", Tx.s(R.string.menus_game_notes), icon = TIcon.Notes, color = Palette.Mint, help = Tx.s(R.string.menus_game_notes_help)) {
@@ -589,7 +590,7 @@ private fun editRows(
     })
     if (meta.everPlayed) add(MenuAction("reset", Tx.s(R.string.menus_game_reset), Glyph.Refresh, Palette.Peach, value = if (meta.playSeconds >= 60) formatPlayTime(meta.playSeconds) else null,
         help = Tx.s(R.string.menus_game_reset_help)) {
-        Confirm.hold(Tx.s(R.string.menus_game_reset_title), Tx.s(R.string.menus_game_reset_detail, g.title), Tx.s(R.string.menus_game_reset_yes)) {
+        Confirm.hold({ Tx.s(R.string.menus_game_reset_title) }, { Tx.s(R.string.menus_game_reset_detail, g.title) }, { Tx.s(R.string.menus_game_reset_yes) }) {
             Store.update(g.key) { it.copy(playSeconds = 0, playCount = 0, lastPlayed = 0) }
             HomeStore.forgetGame(g.key)
             Toasts.show(Tx.s(R.string.menus_game_reset_done))
@@ -597,9 +598,9 @@ private fun editRows(
     })
     // Files, art and Tandem's record, after a popup that lists them (DeleteGame.kt). Not for a game of DroidDeck's or
     // GameNative's library: it goes when it is uninstalled there.
-    if (!io.github.zahakj.tandem.AppLibraries.owns(g)) {
+    if (g.remote == null && !io.github.zahakj.tandem.AppLibraries.owns(g)) {
         val running = runningOf(g) != null
-        add(MenuAction("delete", Tx.s(if (g.platform.isApps) R.string.menus_game_uninstall else R.string.menus_game_delete), Glyph.Trash, Palette.Peach,
+        add(MenuAction("delete", Tx.s(if (g.platform.isApps) R.string.menus_game_uninstall else if (io.github.zahakj.tandem.remote.PcGames.onPc(g) != null) R.string.shop_remove else R.string.menus_game_delete), Glyph.Trash, Palette.Peach,
             value = if (running) Tx.s(R.string.menus_game_running) else null, sub = Tx.s(R.string.library_gedit_delete_sub),
             help = if (running) Tx.s(R.string.menus_game_running_help) else null) { DeleteGame.ask(ctx, g) })
     }
@@ -688,7 +689,7 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
                 Pip(pip, mood = mood, modifier = Modifier.align(Alignment.BottomEnd).offset(x = pip * 0.8f, y = pip * 0.02f).graphicsLayer { rotationZ = if (rtl) 6f else -6f })
             }
             Spacer(Modifier.height(10.dp))
-            Text(g.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.titleMedium.forNames().onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            Text(g.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.titleMedium.forNames().onArtInk(), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             Text(
                 listOfNotNull(g.platform.name, g.meta.year?.toString()).joinParts(), style = MaterialTheme.typography.labelMedium,
                 color = lerp(color, Palette.Text, 0.45f), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -769,9 +770,7 @@ private fun SectionPane(g: Game, art: GameArtFiles, sections: Map<GameEditSectio
                 targetState.startsWith("section:") -> -1
                 else -> 1
             } * toEnd
-            if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-            else (slideInHorizontally(tween(240, easing = Motion.EmphasizedDecelerate)) { dir * it / 4 } + fadeIn(tween(200)))
-                .togetherWith(slideOutHorizontally(tween(160)) { -dir * it / 6 } + fadeOut(tween(120)))
+            Motion.turn(dir)
         },
         label = "gedit-section",
     ) { key ->
@@ -801,7 +800,17 @@ private fun SectionPane(g: Game, art: GameArtFiles, sections: Map<GameEditSectio
     }
 }
 
+/** The usual scrolling to a highlighted row, but at once until the page is [open]. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private class OpensInPlace(pad: Float) : PaddedBringIntoView(pad) {
+    var open = false
+    @Suppress("DEPRECATION")
+    override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
+        get() = if (open) super.scrollAnimationSpec else androidx.compose.animation.core.snap()
+}
+
 /** A titled, scrolling column: the section's (or page's) name in its colour, a line about it, then [content]. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -> Unit)? = null, content: @Composable () -> Unit) {
     val state = rememberScrollState()
@@ -811,7 +820,13 @@ private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -
             if (onBack != null) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = onBack)
         }
         if (blurb != null) Text(blurb, Modifier.padding(start = 14.dp, end = 8.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Box(Modifier.fillMaxWidth().weight(1f).fadingEdges(state).verticalScroll(state)) { content() }
+        // It opens at the highlighted row: only moves made after that glide.
+        val pad = with(LocalDensity.current) { 40.dp.toPx() }
+        val spec = remember(pad) { OpensInPlace(pad) }
+        androidx.compose.runtime.LaunchedEffect(spec) { kotlinx.coroutines.delay(400); spec.open = true }
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
+            Box(Modifier.fillMaxWidth().weight(1f).fadingEdges(state).verticalScroll(state)) { content() }
+        }
     }
 }
 
@@ -966,7 +981,7 @@ private fun findSteps(g: Game, s: FindState, tools: EditTools): List<MenuAction>
     if (!s.stuck) return emptyList()
     return buildList {
         if (!io.github.zahakj.tandem.NetGate.closed) add(MenuAction("find-name", Tx.s(R.string.library_gedit_find_rename), Glyph.Pencil, Palette.Sky) {
-            TextEntry.ask(Tx.s(R.string.library_gedit_find_rename_ask), FindArt.names[g.key] ?: g.title) { typed -> FindArt.search(g, typed, s.shrunk) }
+            TextEntry.ask({ Tx.s(R.string.library_gedit_find_rename_ask) }, FindArt.names[g.key] ?: g.title) { typed -> FindArt.search(g, typed, s.shrunk) }
         })
         if (!io.github.zahakj.tandem.NetGate.closed) add(MenuAction("find-results", Tx.s(R.string.library_gedit_results), Glyph.Search, Palette.Sky) { GameEditor.chooseArt(g) })
         add(MenuAction("find-pick", Tx.s(R.string.library_gedit_pick), Glyph.Image, Palette.Mint) { tools.pickArt(MediaKind.Box) })
@@ -1186,9 +1201,10 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
         ) { tools.pickArt(k) })
         if (k in art.fromMeta) add(MenuAction("remove", Tx.s(R.string.library_gedit_remove), Glyph.Trash, Palette.Peach, sub = Tx.s(R.string.library_gedit_remove_sub)) {
             val before = Store.get(g.key)
-            Scraper.resetArt(g, k)
+            val putBack = Scraper.resetArt(g, k)
             Sounds.toggle(false)
             Undo.offer(Tx.s(R.string.library_gedit_removed, slotLabel(k))) {
+                putBack()
                 Store.update(g.key) { cur ->
                     k.set(cur, k.get(before)).copy(
                         lockedFields = if (k.field in before.lockedFields) cur.lockedFields + k.field else cur.lockedFields,

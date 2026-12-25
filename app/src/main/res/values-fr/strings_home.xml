@@ -43,8 +43,6 @@
     <!-- The bottom screen's clock style: the date under the clock, a date pattern (java SimpleDateFormat):
          EEEE the weekday, d the day, MMMM the month. Reorder them as your language writes a date. -->
     <string name="home_clock_date">EEEE d MMMM</string>
-    <!-- The battery level under the clock: "87% battery". -->
-    <string name="home_clock_battery">%1$d %% de batterie</string>
 
     <!-- The Resume card (the home page of a running game). Shown in capitals on purpose. -->
     <string name="home_resume_continue">CONTINUER</string>
@@ -55,7 +53,7 @@
     <!-- Y once on the Resume card: "Press Y again to close Celeste". -->
     <string name="home_resume_close_again">Appuie encore sur Y pour fermer %1$s</string>
     <!-- L2 with the Recently played strip turned off. "Settings › Home & layout" names where to turn it on. -->
-    <string name="home_recent_off">Le bandeau Joués récemment est désactivé. Paramètres › Accueil et disposition</string>
+    <string name="home_recent_off">Le bandeau Joués récemment est désactivé. À ta façon › Reprendre</string>
     <string name="home_recent_title">Joués récemment</string>
     <string name="home_recent_hint_hide">Masquer</string>
     <!-- Under a recently played game that is running now. Keep the dot. -->
@@ -137,7 +135,7 @@
     <!-- The home screen with nothing to show. -->
     <string name="home_empty_hidden">Tous les jeux sont masqués</string>
     <string name="home_empty_none">Pas encore de jeux</string>
-    <string name="home_empty_hidden_detail">Paramètres › Jeu et système › Confidentialité et masqués › Afficher les jeux masqués</string>
+    <string name="home_empty_hidden_detail">Paramètres › Tandem › Confidentialité et masqués › Afficher les jeux masqués</string>
     <string name="home_empty_none_detail">Choisis avec A le dossier où sont tes jeux</string>
     <string name="home_empty_hidden_kind">Masqués</string>
     <string name="home_empty_none_kind">Choisis ton dossier de jeux</string>
@@ -450,18 +448,18 @@
 
     <!-- Settings › Home & play: running games, the Home screen, the screensaver and privacy. -->
     <string name="home_play_title">Accueil et jeu</string>
-    <string name="home_play_use_home">Tandem comme écran d’accueil</string>
-    <string name="home_play_use_home_help">Le bouton Home te ramène à Tandem, comme sur une console. Tu peux revenir au lanceur habituel quand tu veux.</string>
+    <string name="home_play_use_home">Appli d’accueil</string>
+    <string name="home_play_use_home_help">Ouvre Tandem avec le bouton Home.</string>
     <!-- A row's value while the setting can't work without the Shizuku app. -->
     <string name="home_play_needs_shizuku">Requiert Shizuku</string>
     <string name="home_play_needs_shizuku_toast">Il faut que Shizuku tourne, avec Tandem autorisé</string>
     <string name="home_play_close_previous">Fermer le jeu précédent</string>
-    <string name="home_play_close_previous_help">Quand tu lances un autre jeu, celui qui tourne encore en arrière-plan est d’abord fermé, pour ne pas gaspiller mémoire et batterie. Requiert Shizuku.</string>
+    <string name="home_play_close_previous_help">Ferme le jeu en cours quand tu en lances un autre.</string>
     <string name="home_play_ask_closing">Demander avant de fermer</string>
-    <string name="home_play_ask_closing_help">Quand lancer un jeu fermerait celui qui tourne encore, Tandem te demande d’abord : le reprendre, ou le fermer et lancer le nouveau. Requiert Shizuku.</string>
+    <string name="home_play_ask_closing_help">Demande confirmation avant de fermer un jeu en cours.</string>
     <string name="home_play_immersion">Mode immersion</string>
     <string name="home_play_immersion_needs">Requiert l’accès à Ne pas déranger</string>
-    <string name="home_play_immersion_help">Pendant que tu joues, Ne pas déranger est activé : pas de notifications qui surgissent, ni sons ni vibrations, seulement les alarmes. Tout redevient comme avant quand tu reviens sur Tandem. Tandem doit être autorisé dans l’accès à Ne pas déranger ; avec Shizuku, il s’autorise tout seul.</string>
+    <string name="home_play_immersion_help">Coupe les notifications pendant que tu joues.</string>
     <!-- What A does on Immersion mode before Tandem is allowed. -->
     <string name="home_play_immersion_allow">Autoriser</string>
     <string name="home_play_immersion_on">Mode immersion activé</string>
@@ -474,34 +472,33 @@
     </plurals>
     <string name="home_play_dock_help">Choisis quelles applis vont dans le dock, et dans quel ordre.</string>
     <string name="home_play_screensaver">Économiseur d’écran</string>
-    <string name="home_play_screensaver_help">Après un moment sans toucher aux boutons, tes jaquettes dérivent doucement dans un ciel étoilé pendant que Pip fait la sieste, pour que rien ne marque l’écran. N’importe quel bouton le réveille.</string>
+    <string name="home_play_screensaver_help">Choisis quand l’économiseur d’écran démarre.</string>
     <!-- A screensaver option: it starts after this many minutes without a button press. -->
     <plurals name="home_play_screensaver_after">
         <item quantity="one">Après %1$d min</item>
         <item quantity="other">Après %1$d min</item>
     </plurals>
-    <string name="home_play_freeze">Pause des jeux en veille</string>
+    <string name="home_play_freeze">Pause en veille</string>
     <string name="home_play_needs_root">Requiert Shizuku en root</string>
-    <string name="home_play_freeze_help">Une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause : la console dort vraiment au lieu de se vider pour le son d’un émulateur. Ils reprennent exactement où ils en étaient à son réveil. Requiert Shizuku en root.</string>
+    <string name="home_play_freeze_help">Met les jeux ouverts en pause quand l’écran est éteint.</string>
     <string name="home_play_needs_root_toast">Il faut que Shizuku tourne en root</string>
     <string name="home_play_private">Mode privé</string>
-    <!-- %1$s is the button combination that shows hidden games, like "L1 + R1 + Select". -->
-    <string name="home_play_private_help">Les jeux, dossiers et systèmes masqués restent cachés jusqu’à ce que %1$s et ton code PIN les fassent sortir, et Tandem reste hors ligne. Le désactiver demande le code PIN. Tant qu’il est désactivé, %1$s l’active aussitôt.</string>
-    <string name="home_play_offline">Hors ligne pour les masqués</string>
+    <string name="home_play_private_help">Verrouille les jeux masqués et garde Tandem hors ligne.</string>
+    <string name="home_play_offline">Jeux masqués hors ligne</string>
     <string name="home_play_offline_closes">Jusqu’à la fermeture</string>
     <string name="home_play_offline_plays">Pendant la partie</string>
-    <string name="home_play_offline_help">En mode privé, le Mode Avion s’active pendant qu’un jeu masqué tourne, pour que rien dans le jeu ne puisse se connecter. Pendant la partie : retour en ligne dès que tu reviens sur Tandem. Jusqu’à la fermeture : toujours hors ligne tant que le jeu reste ouvert en arrière-plan, où il pourrait se synchroniser, jusqu’à ce que son appli soit fermée ou que tu ranges les jeux masqués. Si tu avais activé le Mode Avion toi-même, il reste activé. Requiert Shizuku.</string>
+    <string name="home_play_offline_help">Utilise le mode Avion pendant un jeu masqué, ou jusqu’à sa fermeture.</string>
     <!-- The same, while private mode is off. -->
-    <string name="home_play_offline_help_off">En mode privé, le Mode Avion s’active pendant qu’un jeu masqué tourne, pour que rien dans le jeu ne puisse se connecter. Pendant la partie : retour en ligne dès que tu reviens sur Tandem. Jusqu’à la fermeture : toujours hors ligne tant que le jeu reste ouvert en arrière-plan, où il pourrait se synchroniser, jusqu’à ce que son appli soit fermée ou que tu ranges les jeux masqués. Si tu avais activé le Mode Avion toi-même, il reste activé. Requiert Shizuku. Seulement en mode privé.</string>
+    <string name="home_play_offline_help_off">Active le mode privé pour utiliser cette option.</string>
     <string name="home_play_pin">Code PIN du mode privé</string>
     <string name="home_play_pin_set">Défini</string>
     <string name="home_play_pin_not_set">Non défini</string>
-    <string name="home_play_pin_help">Change le code PIN de 4 à 6 chiffres qui affiche les jeux masqués et désactive le mode privé. Oublié ? Y sur le pavé du code lance une attente de 24 heures, puis tu en choisis un nouveau.</string>
+    <string name="home_play_pin_help">Change le code PIN qui déverrouille les jeux masqués.</string>
     <!-- What A does on the PIN row. -->
     <string name="home_play_pin_change">Changer</string>
     <string name="home_play_export">Exporter les stats de jeu</string>
     <!-- ROMs/tandem is a folder's name: keep it. -->
-    <string name="home_play_export_help">Enregistre tes sessions de jeu dans un fichier tableur (CSV), dans ROMs/tandem.</string>
+    <string name="home_play_export_help">Enregistre ton historique de jeu dans un tableur.</string>
 
     <!-- Collections of games (home rows, smart lists). -->
     <string name="home_collection_playing">En cours</string>
@@ -547,7 +544,7 @@
     <!-- Settings › Home & layout › Home screen, while Orbit is the layout. -->
     <string name="home_orbit_settings">Orbite</string>
     <string name="home_orbit_holds">Sur l’orbite</string>
-    <string name="home_orbit_holds_help">Ce qui tourne sur l’orbite : tes systèmes, tes collections et les applis de Tandem, ou seulement une partie. L1 et R1 sautent d’un groupe à l’autre.</string>
+    <string name="home_orbit_holds_help">Choisis ce qui tourne sur l’orbite.</string>
     <string name="home_orbit_holds_all">Systèmes, collections, applis</string>
     <string name="home_orbit_holds_games">Systèmes et collections</string>
     <string name="home_orbit_holds_systems">Systèmes seulement</string>
@@ -569,7 +566,7 @@
     </plurals>
     <string name="home_stage_settings">Scène</string>
     <string name="home_stage_holds">Pages de la Scène</string>
-    <string name="home_stage_holds_help">Les pages que L1 et R1 font défiler : tes systèmes, tes collections et les applis de Tandem, ou moins. Continuer vient toujours en premier.</string>
+    <string name="home_stage_holds_help">Choisis les pages à afficher.</string>
     <string name="home_stage_covers">Taille des jaquettes</string>
     <string name="home_stage_covers_help">La taille des jaquettes en bas. L2 / R2 la changent aussi quand tu essaies les dispositions depuis Start.</string>
     <string name="home_stage_covers_s">Petite</string>

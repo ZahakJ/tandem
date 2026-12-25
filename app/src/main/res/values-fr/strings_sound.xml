@@ -10,32 +10,22 @@
 
     <!-- The theme pack's own music and sounds. -->
     <string name="sound_pack_music">Musique du pack de thème</string>
-    <!-- %1$s is the theme pack's name, %2$d how many songs it has. -->
-    <plurals name="sound_pack_music_help">
-        <item quantity="one">%1$s a %2$d morceau à lui. Activé, il joue tant que c’est ton thème, à la place de la musique choisie plus bas.</item>
-        <item quantity="other">%1$s a %2$d morceaux à lui. Activé, ils jouent tant que c’est ton thème, à la place de la musique choisie plus bas.</item>
-    </plurals>
     <string name="sound_pack_sounds">Sons du pack de thème</string>
     <!-- %1$s is the theme pack's name. -->
-    <string name="sound_pack_sounds_help">%1$s a ses propres sons d’interface enregistrés. Activé, ils jouent tant que c’est ton thème, à la place du pack de sons choisi plus bas (les sons qui lui manquent viennent toujours de ce pack).</string>
-    <!-- Added after a sound or music row's help while the theme pack has audio of its own: %1$s is that help. -->
-    <string name="sound_fallback">%1$s Utilisé quand celui du pack de thème est désactivé plus haut.</string>
+    <string name="sound_pack_sounds_help">Joue les sons de %1$s.</string>
+    <string name="sound_fallback">Désactive le son du pack de thème pour utiliser cette option.</string>
 
     <!-- UI sounds: Off, one of the packs (sound_pack_… below) or Custom. -->
     <string name="sound_ui">Sons de l’interface</string>
-    <!-- %1$s says more about the option in use: sound_ui_off_help, sound_ui_custom_help or the pack's description. -->
-    <string name="sound_ui_help">Clics, carillons et son de lancement pendant que tu te balades dans les menus. %1$s</string>
-    <string name="sound_ui_off_help">Désactivé, Tandem reste muet.</string>
-    <string name="sound_ui_custom_help">Perso : tes propres sons enregistrés, tirés des packs de sons de Cocoon ou d’un pack de thème. Choisis-les plus bas.</string>
+    <string name="sound_ui_help">Choisis les sons joués quand tu navigues.</string>
     <!-- An option of UI sounds: recorded sounds. Short. -->
     <string name="sound_ui_custom">Perso</string>
     <string name="sound_custom">Sons perso</string>
-    <!-- %1$s is the recorded set's name, %2$s the sound pack the missing sounds come from ("Modern"). -->
-    <string name="sound_custom_help">%1$s. Les sons qui lui manquent viennent de %2$s.</string>
+    <string name="sound_custom_help">Choisis un pack de sons enregistrés.</string>
     <string name="sound_volume">Volume des sons</string>
-    <string name="sound_volume_help">Le volume des sons de l’interface, par rapport au volume du système.</string>
+    <string name="sound_volume_help">Règle le volume des sons.</string>
     <string name="sound_pip_voice">Voix de Pip</string>
-    <string name="sound_pip_voice_help">Pip babille un peu quand il a quelque chose à te dire.</string>
+    <string name="sound_pip_voice_help">Pip fredonne quand il a quelque chose à dire.</string>
     <!-- Pip's speech bubble in the Pip's voice preview. -->
     <string name="sound_pip_hello">Salut ! Moi, c’est Pip !</string>
 
@@ -43,24 +33,16 @@
     <string name="sound_music">Musique</string>
     <!-- An option of Music: your own songs from the music folder. Short. -->
     <string name="sound_music_folder">Ma musique</string>
-    <!-- Music's help while the music folder is empty: %1$s is the built-in groove that plays instead ("Plaza"). -->
-    <string name="sound_music_help_empty">De la musique pendant que tu navigues ; elle s’estompe et s’arrête quand un jeu tourne, et se tait quand une autre appli joue. Ma musique lit tes propres morceaux depuis ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV) ; le dossier est vide pour l’instant, alors c’est la bande-son intégrée qui joue (%1$s). Côté Tandem : Plaza, marimba et balais ; Lagoon, une bossa au kalimba à la tombée du jour ; ou Terrace, des cordes pincées pleines de soleil pour le matin.</string>
-    <!-- Music's help: %1$d is how many songs the music folder has. -->
-    <plurals name="sound_music_help_found">
-        <item quantity="one">De la musique pendant que tu navigues ; elle s’estompe et s’arrête quand un jeu tourne, et se tait quand une autre appli joue. Ma musique lit tes propres morceaux depuis ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV) ; %1$d morceau trouvé. Côté Tandem : Plaza, marimba et balais ; Lagoon, une bossa au kalimba à la tombée du jour ; ou Terrace, des cordes pincées pleines de soleil pour le matin.</item>
-        <item quantity="other">De la musique pendant que tu navigues ; elle s’estompe et s’arrête quand un jeu tourne, et se tait quand une autre appli joue. Ma musique lit tes propres morceaux depuis ROMs/tandem/music (MP3, OGG, Opus, FLAC, M4A, WAV) ; %1$d morceaux trouvés. Côté Tandem : Plaza, marimba et balais ; Lagoon, une bossa au kalimba à la tombée du jour ; ou Terrace, des cordes pincées pleines de soleil pour le matin.</item>
-    </plurals>
     <string name="sound_music_folder_empty">Ajoute d’abord des morceaux dans ROMs/tandem/music</string>
+    <string name="sound_music_folder_add">Ajoute dans tandem/music</string>
     <string name="sound_shuffle">Ma musique en aléatoire</string>
-    <string name="sound_shuffle_help">Lit le dossier de musique dans le désordre.</string>
+    <string name="sound_shuffle_help">Joue tes morceaux dans un ordre aléatoire.</string>
     <string name="sound_music_volume">Volume de la musique</string>
-    <string name="sound_music_volume_help">Le volume de la musique.</string>
+    <string name="sound_music_volume_help">Règle le volume de la musique.</string>
     <string name="sound_next">Morceau suivant</string>
     <!-- Next song's value before any song has played. -->
     <string name="sound_next_none">Rien pour l’instant</string>
     <!-- %1$s is where the music comes from (sound_source_…). -->
-    <string name="sound_next_help">Passe à un autre morceau. %1$s.</string>
-    <string name="sound_music_off">Active d’abord la musique</string>
     <!-- The Sound & music group's aside on AYN handhelds whose bottom-screen volume is at zero. -->
     <string name="sound_bottom_muted">Le volume de l’écran du bas de ta console est à zéro, et ça coupe aussi Tandem : monte-le dans Dual screen assistant (Bottom screen › Volume).</string>
 
@@ -97,15 +79,15 @@
     <string name="sound_pack_air_blurb">Souffles légers et notes pures et rondes. Calme et aérien.</string>
 
     <!-- The mood of each built-in groove (Plaza, Lagoon, Terrace), then Passby's: -->
-    <string name="sound_mood_plaza">Marimba et balais sur une place au soleil</string>
-    <string name="sound_mood_lagoon">Bossa au kalimba au bord de l’eau, le soir</string>
-    <string name="sound_mood_terrace">Guitare en arpèges sous le soleil du matin</string>
+    <string name="sound_mood_plaza">Marimba au soleil</string>
+    <string name="sound_mood_lagoon">Kalimba au crépuscule</string>
+    <string name="sound_mood_terrace">Guitare du matin</string>
     <string name="sound_mood_passby">Une petite fanfare joyeuse pour les bonnes nouvelles</string>
     <string name="sound_game_previews">Extraits sonores</string>
-    <string name="sound_game_previews_help">Attarde-toi sur un jeu et il te joue un petit extrait. Les extraits viennent d’iiDB : ajoute ta clé iiDB dans Configurer les sources, active ceci, puis scrape tes jeux.</string>
+    <string name="sound_game_previews_help">Choisis au bout de combien de temps l’extrait démarre.</string>
+    <string name="sound_game_previews_needs">Les extraits viennent d’iiDB. Active-le dans « %1$s ».</string>
     <string name="sound_game_preview_volume">Volume des extraits</string>
-    <string name="sound_game_preview_volume_help">Le volume des extraits sonores. La musique se fait discrète pendant qu’un extrait joue.</string>
-    <string name="sound_game_preview_delay">Délai des extraits</string>
-    <string name="sound_game_preview_delay_help">Combien de temps rester sur un jeu avant que son extrait démarre.</string>
-    <string name="sound_game_preview_delay_value">%1$d ms</string>
+    <string name="sound_game_preview_volume_help">Règle le volume des extraits.</string>
+    <string name="sound_music_help">Choisis la musique jouée pendant que tu navigues.</string>
+    <string name="sound_pack_songs_help">Joue la musique de %1$s.</string>
 </resources>

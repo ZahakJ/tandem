@@ -140,7 +140,7 @@ button again (or <kbd>B</kbd>, **Close**) puts the bottom screen back as it was 
 
 ![The Companion tab while Pokémon Emerald runs: Pip, the game's name, its time and Close game, the Monitor card; under This game, Screenshot, Clip, Notes and Achievements; under Apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../../site/assets/screenshots/guide/companion-panel-game.webp "The companion")
 
-**Settings › Two screens › Companion & captures › Middle button opens** can make it land on the Monitor instead.
+**Settings › Controls › Middle button › Shown first in games** can make it land on the Monitor instead.
 
 Over a recent custom Peanuts Native build the companion can put the game's second screen away while an app you opened is on
 the bottom screen, and **Game** brings it back. An app opened from the companion shows on the bottom screen while the
@@ -208,7 +208,7 @@ The switches are AYN's, set the way AYN's panel sets them, so AYN's apps see the
 [Shizuku](resume.md): Android lets only the shell change AYN's settings. Without it they can't change, and the monitor
 still works.
 
-**Settings › Two screens › Tandem Monitor › Middle button** can give the button back:
+**Settings › Controls › Middle button › Middle button opens** can give the button back:
 
 - **Tandem's panel** (the default).
 - **AYN's panel**: as it always was.
@@ -250,14 +250,14 @@ Everything AYN's own panel has, and where it is in Tandem's: on the monitor page
 AYN's framework tells AYN's assistant about every press, whatever Tandem does with the key. So out of the box AYN's
 panel opens with Tandem's and Tandem closes it again at once: it flashes by, and nothing of AYN's is changed.
 
-To stop the flash, turn on **Switch off AYN's panel** (in Settings beside **Also when Tandem isn't Home**; needs
+To stop the flash, turn on **Hide AYN's panel** (in Settings beside **Works with other Home apps**; needs
 Shizuku). Tandem then switches off just the assistant's panel service, and only while all three hold: Tandem is your
 Home screen, its panel has the middle button, and that switch is on. The moment one stops holding (you pick another
 Home screen, give the button back, or turn the switch off), AYN's panel comes back; it also comes back whenever
 Tandem's panel isn't answering, so the button is never dead. While it's off, AYN's extra volume step past the top and
 bottom (its second speaker level) rests too.
 
-Android keeps that change even after Tandem is gone, so turn **Switch off AYN's panel** off before you uninstall
+Android keeps that change even after Tandem is gone, so turn **Hide AYN's panel** off before you uninstall
 Tandem or clear its data. If AYN's panel is found off when it shouldn't be (older Tandem releases switched it off for
 everyone, issue #73), Tandem switches it back on by itself: at the next boot, after an update, when Shizuku starts, or
 at once with **Restore AYN's panel**. If Tandem was removed first, this brings AYN's panel back (with adb), then
@@ -265,7 +265,7 @@ restart the Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.ser
 
 ## Opening it with any button
 
-**Settings › Two screens › Tandem Monitor › Open the Monitor with** decides what opens the panel over a game:
+**Settings › Controls › Middle button › Monitor button** decides what opens the panel over a game:
 
 - **Middle button** (the Thor only, and its default): the middle button, as above.
 - **Pick a button…**: press A, then the button you want; any button works, a system key such as Back too. Then pick
@@ -278,7 +278,7 @@ restart the Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.ser
 
 Picking a button on the Thor gives the middle button back to AYN's panel.
 
-![Settings › Two screens › Tandem Monitor on the Thor, with A on Open the Monitor with: three cards, Middle button (ticked), Pick a button… and Off.](../../site/assets/screenshots/guide/monitor-open-with.webp "Open the Monitor with, on the Thor")
+![Settings › Controls › Middle button, with Monitor button open as cards: Middle button, Pick a button… and Off.](../../site/assets/screenshots/guide/monitor-open-with.webp "Monitor button, on the Thor")
 
 ![Settings › Two screens › Tandem Monitor on a Retroid Pocket: Open the Monitor with set to Your button, Button (Select, in peach: access still to switch on) and Gesture (Press, Double press, Hold) on Double press, the help beside them.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Open the Monitor with, on a Retroid Pocket (an illustration)")
 
@@ -312,16 +312,19 @@ free memory, the apps holding the most, and free storage.
 
 **Settings › Two screens › Tandem Monitor**:
 
-- **Open the Monitor with** ([above](#opening-it-with-any-button)): the middle button, a button you pick with its
-  gesture, or off. With a picked button: **Button** and **Gesture**.
-- **Middle button** ([above](#the-middle-button)), on the Thor while it opens the Monitor.
 - **Frame rate while playing**: the frame rate in the companion during games. Off by default.
 - **Frame-time graph**, **GPU card**, **CPU card**, **Heat card**, **Power card**, **Memory card**: each on by default;
   switch off what you don't look at.
-- **Monitor's own cost**: a small line with what the monitor itself costs, and what the middle button last sent.
+- **Monitor usage** (Tandem › For tinkerers): a small line with what the monitor itself costs, and what the middle button last sent.
 
-**Settings › Two screens › Companion & captures › Middle button opens** (**Your button opens** with a picked button):
+**Settings › Controls › Middle button › Shown first in games**:
 **Companion** (the default) or **Monitor**, in a game.
+
+**Settings › Controls › Middle button**:
+
+- **Monitor button** ([above](#opening-it-with-any-button)): the middle button, a button you pick with its
+  gesture, or off. With a picked button: **Your button** and **Gesture**.
+- **Middle button opens** ([above](#the-middle-button)), on the Thor while it opens the Monitor.
 
 ## What it costs
 
@@ -341,7 +344,7 @@ The monitor is built so a game can't feel it:
   numbers change once a second (every two seconds for the companion's fps tag). The panel shifts by a pixel now and then to
   spare the OLED.
 - It runs in a process of its own: if it ever crashes, Tandem doesn't, and it comes back by itself.
-- **Monitor's own cost** shows the measured figures, each a share of one CPU core over the last minute: the sampling
+- **Monitor usage** shows the measured figures, each a share of one CPU core over the last minute: the sampling
   alone, the monitor's whole process with its drawing, and the shell. In System's Monitor tab the sampling runs inside
   Tandem, so the middle figure there is all of Tandem with the screen it draws (measured on the Thor: about 23 %, nearly
   all of it drawing; the sampling about 1 %).
@@ -370,6 +373,6 @@ there are no frames to time, and only memory, the battery, the clocks and some t
 
 To check which layer it times, read the log tag `TandemMonitor`: `Monitor follows <package>` names the app, and
 `Monitor times <package> on layer <name>` the layer, with the layers it passed over and why (no frames, or the last
-one long ago). These lines come once per change; with **Monitor's own cost** on, every look at the layers is logged.
+one long ago). These lines come once per change; with **Monitor usage** on, every look at the layers is logged.
 
 </details>

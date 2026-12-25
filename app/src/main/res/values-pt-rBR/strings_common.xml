@@ -11,7 +11,7 @@
     <string name="common_percent">%1$d%%</string>
     <string name="common_language">Idioma</string>
     <string name="common_language_system">Padrão do sistema</string>
-    <string name="common_language_help">O idioma em que o Tandem fala. “Padrão do sistema” segue o do Android. Onde ainda falta tradução, o texto aparece em inglês.</string>
+    <string name="common_language_help">Escolha o idioma do Tandem.</string>
     <string name="common_list_sep">", "</string>
     <string name="common_just_now">agora mesmo</string>
     <string name="common_minute_ago">há um minuto</string>

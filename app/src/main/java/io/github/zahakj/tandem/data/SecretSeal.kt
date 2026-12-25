@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import java.io.File
-import java.nio.file.Files
 import java.security.KeyStore
 import java.security.SecureRandom
 import java.util.Base64
@@ -106,9 +105,12 @@ object SecretSeal {
             if (wrapped == null) android.util.Log.w("Tandem", "Keystore unavailable, the key for saved logins is kept in the private folder")
             dir.mkdirs()
             val tmp = File(dir, "$FILE.${android.os.Process.myPid()}.tmp")
-            tmp.writeBytes(wrapped ?: (MAGIC + byteArrayOf(0) + raw))
-            // link() never replaces: should another process have made one meanwhile, its key is the one kept.
-            runCatching { Files.createLink(f.toPath(), tmp.toPath()) }
+            runCatching {
+                java.io.FileOutputStream(tmp).use { it.write(wrapped ?: (MAGIC + byteArrayOf(0) + raw)); it.fd.sync() }
+                // Tandem's other process may be making one too: the first is kept. (A hard link would say so by itself,
+                // but Android gives no app that right, so nothing was ever sealed on a new install.)
+                java.io.RandomAccessFile(File(dir, "$FILE.lock"), "rw").use { l -> l.channel.lock().use { if (!f.isFile) tmp.renameTo(f) } }
+            }.onFailure { android.util.Log.w("Tandem", "The key for saved logins can't be kept: ${it.javaClass.simpleName}") }
             tmp.delete()
         }
         val key = runCatching { unwrap(f.readBytes()) }

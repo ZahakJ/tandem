@@ -64,11 +64,19 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     private val lag = Animatable(Rect.Zero, Rect.VectorConverter)
     /** 0 while no tile here has the highlight, 1 while one has. */
     private val shown = Animatable(0f)
-    /** The overlay's place in the window, so the tiles' places can be turned into its coordinates. */
-    internal var origin: Offset = Offset.Zero
+    /** The overlay itself: the tiles' places are asked in its coordinates, where the ring is drawn. */
+    internal var overlay: LayoutCoordinates? = null
 
-    /** Where [c] is in the overlay, raised by [hop] (the lift of the tile the ring is on). */
-    private fun boxOf(c: LayoutCoordinates): Rect = c.boxInRoot().translate(-origin.x, -origin.y - hop)
+    /**
+     * Where [c] is in the overlay, raised by [hop] (the lift of the tile the ring is on). Asked of the overlay, not
+     * worked out from two places in the window: those are in the window's px, and with the grid drawn smaller (a
+     * scaled layer above both) they are not the overlay's own.
+     */
+    private fun boxOf(c: LayoutCoordinates): Rect {
+        val o = overlay?.takeIf { it.isAttached } ?: return c.boxInRoot().translate(0f, -hop)
+        val p = o.localPositionOf(c, Offset.Zero)
+        return Rect(p.x, p.y - hop, p.x + c.size.width, p.y - hop + c.size.height)
+    }
 
     /**
      * Tile [key] has the highlight and is laid out at [at] (its coordinates before its own grow and lift), with this
@@ -153,7 +161,7 @@ fun rememberTravelRing(enabled: Boolean = true): TravelRing? {
  * clock: the tiles fly in on their own then, and the ring waits for them).
  */
 fun Modifier.travelOverlay(ring: TravelRing, grow: () -> Float, gap: Float, hidden: () -> Boolean): Modifier =
-    onGloballyPositioned { ring.origin = it.positionInRoot() }.drawBehind { with(ring) { drawRing(grow(), gap, hidden()) } }
+    onGloballyPositioned { ring.overlay = it }.drawBehind { with(ring) { drawRing(grow(), gap, hidden()) } }
 
 /** A tile's box in the window, unclipped (a tile half scrolled out keeps its whole ring). */
 fun LayoutCoordinates.boxInRoot(): Rect = Rect(positionInRoot(), size.toSize())

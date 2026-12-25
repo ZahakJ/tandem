@@ -53,9 +53,7 @@ import io.github.zahakj.tandem.SecondaryHomeActivity
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Calendar
 import java.util.Date
@@ -64,7 +62,7 @@ import java.util.Date
  * Tandem's bottom-screen Home (SecondaryHome.kt): what the bottom screen shows when nothing else is there.
  *
  * Calm and cheap, like the game companion: a still picture (the bottom wallpaper, never a playing video or a moving
- * backdrop), a clock that changes once a minute, the battery once a minute, and one line on what is going on, set straight on
+ * backdrop), a clock that changes once a minute, the battery, and one line on what is going on, set straight on
  * the picture with no card. After a minute
  * without a touch it dims and only the minute clock and a burn-in drift of a pixel or two every 40 seconds remain; while dimmed,
  * the first touch only wakes it. Underneath Tandem's own bottom screen (a presentation, which covers it) it draws
@@ -183,44 +181,13 @@ private fun rememberMinute(resumed: Boolean) = produceState(System.currentTimeMi
 @Composable
 private fun Face(activity: SecondaryHomeActivity, dim: Boolean, resumed: Boolean) {
     val now by rememberMinute(resumed)
-    val battery by produceState(-1 to false, resumed) {
-        if (!resumed) return@produceState
-        while (true) {
-            value = withContext(Dispatchers.IO) { runCatching { SystemControls.battery(activity) }.getOrDefault(-1 to false) }
-            delay(60_000)
-        }
-    }
     val app = (SecondaryHome.front as? SecondaryHome.Front.App)?.pkg
     val label = remember(app) { app?.let { RunningGames.appLabel(activity, it) } }
     var moving by remember(app) { mutableStateOf(false) }
     // Straight on the wallpaper, no card: the clock, the date and battery, and one line saying what is going on.
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp)) {
         Spacer(Modifier.weight(1f))
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                Clock.always(Date(now)), color = Color.White,
-                style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.Light).overArt(),
-                maxLines = 1,
-            )
-            val (date, date2) = io.github.zahakj.tandem.Dates.lines(now, io.github.zahakj.tandem.DateKind.Today)
-            val (level, charging) = battery
-            val power = if (level >= 0) Tx.s(if (charging) R.string.screens_comp_charging else R.string.common_percent, level) else null
-            Text(
-                listOfNotNull(date, power).joinParts(), style = MaterialTheme.typography.titleSmall.overArt(),
-                color = if (level in 0..20 && !charging) Palette.Peach else Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            if (date2 != null) Text(date2, style = MaterialTheme.typography.labelMedium.overArt(), color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(22.dp))
-            // The one useful line: the app on the top screen, else a hello for the time of day.
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (app != null) AppIcon(app, Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)))
-                Text(
-                    if (app != null) listOfNotNull(label, Tx.s(R.string.screens_home_open_on_top)).joinParts() else hello(now),
-                    style = MaterialTheme.typography.titleMedium.overArt(), color = Color.White.copy(alpha = 0.9f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
+        HomeClock(now, app, label)
         Spacer(Modifier.weight(1.3f))
         // Hidden while dimmed, so a touch to wake never lands on one.
         Row(Modifier.fillMaxWidth().graphicsLayer { alpha = if (dim) 0f else 1f }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -235,6 +202,39 @@ private fun Face(activity: SecondaryHomeActivity, dim: Boolean, resumed: Boolean
             }
             val stock = remember { SecondaryHome.stockBottom(activity) != null }
             if (stock) Chip(Tx.s(R.string.screens_home_android_apps), Palette.Sky, enabled = !dim) { SecondaryHome.openStockBottom(activity) }
+        }
+    }
+}
+
+/** The time, the date and battery, and one line: the app on the top screen ([app], named [label]), else a hello. */
+@Composable
+internal fun HomeClock(now: Long, app: String?, label: String?) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // With the clock switched off the date stands in its place.
+        val time = Clock.format(Date(now))
+        if (time != null) Text(
+            time, color = Color.White,
+            style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.Light).overArt(),
+            maxLines = 1,
+        )
+        val (date, date2) = io.github.zahakj.tandem.Dates.lines(now, io.github.zahakj.tandem.DateKind.Today)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                date, Modifier.weight(1f, fill = false), style = (if (time == null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleSmall).overArt(),
+                color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            OwnBattery(MaterialTheme.typography.titleSmall.overArt(), ink = Color.White.copy(alpha = 0.8f))
+        }
+        if (date2 != null) Text(date2, style = MaterialTheme.typography.labelMedium.overArt(), color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(22.dp))
+        // The one useful line: the app on the top screen, else a hello for the time of day.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (app != null) AppIcon(app, Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)))
+            Text(
+                if (app != null) listOfNotNull(label, Tx.s(R.string.screens_home_open_on_top)).joinParts() else hello(now),
+                style = MaterialTheme.typography.titleMedium.overArt(), color = Color.White.copy(alpha = 0.9f),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

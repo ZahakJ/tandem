@@ -314,23 +314,14 @@ object ThemePacks {
      * otherwise the chosen theme pack or smart-folder pack.
      */
     val artSource: Pair<String, PackArt>?
-        get() {
-            val look = Store.settings.look
-            fun asset(p: AssetPack) = p.partsKey to p.art
-            fun theme(p: ThemePack) = p.id to p.art
-            return when (val choice = look.iconPack) {
-                ICONS_DRAWN -> null
-                "auto", "" -> {
-                    val own = byId(look.theme)
-                    when {
-                        own == null -> null
-                        own.art.isEmpty -> null
-                        else -> theme(own)
-                    }
-                }
-                else -> byId(choice)?.let(::theme) ?: assetPacks.firstOrNull { it.dir.name == choice }?.let(::asset)
-            }
-        }
+        get() = Store.settings.look.let { artSourceOf(it.iconPack, it.theme) }
+
+    /** [artSource] for a look whose Icons from is [iconPack] and whose theme is [theme]. */
+    fun artSourceOf(iconPack: String, theme: String): Pair<String, PackArt>? = when (iconPack) {
+        ICONS_DRAWN -> null
+        "auto", "" -> byId(theme)?.takeIf { !it.art.isEmpty }?.let { it.id to it.art }
+        else -> byId(iconPack)?.let { it.id to it.art } ?: assetPacks.firstOrNull { it.dir.name == iconPack }?.let { it.partsKey to it.art }
+    }
 
     /** The theme pack whose art is shown now, if the art comes from one. */
     val artPack: ThemePack? get() = artSource?.first?.let { byId(it) }
@@ -375,11 +366,39 @@ object ThemePacks {
      * art set's (SetArt.kt, when the system or Look.artSet picks one), else the pack's, or
      * null to draw Tandem's own. [style] is the system tile's style to decide by (a preview's draft); null reads the saved one.
      */
-    fun systemIcon(platformId: String, style: io.github.zahakj.tandem.data.FolderStyle? = null): File? {
-        WebArt.choice(platformId, style, io.github.zahakj.tandem.data.ArtSlot.Icon)?.let { return WebArt.file(platformId, it, io.github.zahakj.tandem.data.ArtSlot.Icon) }
-        SetArt.setOf(platformId, style)?.let { return SetArt.file(it, platformId, SetArt.Kind.Icon) }
-        return packSystemIcon(platformId)
+    fun systemIcon(platformId: String, style: io.github.zahakj.tandem.data.FolderStyle? = null): File? = iconFile(platformId, wear(platformId, style))
+
+    /** The look in use, as far as system icons go. */
+    fun liveIcons(): io.github.zahakj.tandem.data.IconLook =
+        Store.settings.look.let { io.github.zahakj.tandem.data.IconLook(it.systemArt, it.artSet, it.iconPack, it.iconStyle, it.theme) }
+
+    /**
+     * What system [platformId] wears under [look] (the look in use when left out): the one answer the home and every
+     * miniature of a look draw from (IconWears.of). [style]: the system tile's style to decide by, its saved one when
+     * null; [grid]: on the icon grid, where a tile's own design shows.
+     */
+    fun wear(
+        platformId: String, style: io.github.zahakj.tandem.data.FolderStyle? = null, look: io.github.zahakj.tandem.data.IconLook = liveIcons(), grid: Boolean = false,
+    ): io.github.zahakj.tandem.data.IconWear {
+        val own = style ?: (io.github.zahakj.tandem.data.IconGridStore.config.styles["s:$platformId"] ?: io.github.zahakj.tandem.data.FolderStyle.DEFAULT)
+        // The disk is read only when the system or every system has picked web art; the read follows new pictures.
+        val web = if (io.github.zahakj.tandem.data.IconWears.asksWeb(look, own)) {
+            io.github.zahakj.tandem.data.SystemArtFetch.revision
+            WebArt.available(platformId, io.github.zahakj.tandem.data.ArtSlot.Icon).keys
+        } else emptySet()
+        return io.github.zahakj.tandem.data.IconWears.of(look, own, grid, web) { packIconOf(look, platformId) != null }
     }
+
+    /** The picture [wear] is for system [platformId], or null: one drawn by Tandem, or one still being made. */
+    fun iconFile(platformId: String, wear: io.github.zahakj.tandem.data.IconWear, look: io.github.zahakj.tandem.data.IconLook = liveIcons()): File? = when (wear) {
+        is io.github.zahakj.tandem.data.IconWear.Web -> WebArt.file(platformId, wear.option, io.github.zahakj.tandem.data.ArtSlot.Icon)
+        is io.github.zahakj.tandem.data.IconWear.Set -> SetArt.file(wear.id, platformId, SetArt.Kind.Icon)
+        is io.github.zahakj.tandem.data.IconWear.Pack -> packIconOf(look, platformId)
+        else -> null
+    }
+
+    private fun packIconOf(look: io.github.zahakj.tandem.data.IconLook, platformId: String): File? =
+        artSourceOf(look.iconPack, look.theme)?.let { (key, art) -> if (parts(key).icons) art.system(systemIds(platformId), "icon") else null }
 
     /** A 16:9 hero picture for a system: its art set's, else the pack's. */
     fun systemHero(id: String, style: io.github.zahakj.tandem.data.FolderStyle? = null): File? {

@@ -412,7 +412,7 @@ private fun EditorPreview(item: GridItem, modifier: Modifier) {
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                item.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.titleMedium.onArt(),
+                item.title, Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.titleMedium.onArtInk(),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
             )
             Text(
@@ -523,9 +523,7 @@ private fun SectionPane(t: TileMenuTarget, spec: MenuSpec?, sections: Map<EditSe
                 targetState.startsWith("section:") -> -1
                 else -> 1
             } * toEnd
-            if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-            else (slideInHorizontally(tween(240, easing = Motion.EmphasizedDecelerate)) { dir * it / 4 } + fadeIn(tween(200)))
-                .togetherWith(slideOutHorizontally(tween(160)) { -dir * it / 6 } + fadeOut(tween(120)))
+            Motion.turn(dir)
         },
         label = "edit-section",
     ) { key ->

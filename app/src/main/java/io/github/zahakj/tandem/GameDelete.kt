@@ -186,14 +186,19 @@ object DeletePlanner {
             "mds" -> return listOfNotNull(sibling(dir, sheet.nameWithoutExtension + ".mdf"))
         }
         if (!sheet.isFile || sheet.length() > MAX_SHEET) return emptyList()
-        val lines = runCatching { sheet.readLines() }.getOrDefault(emptyList()).map { it.trim().removePrefix("﻿") }
-        val names = when (ext) {
+        val names = listedIn(ext, runCatching { sheet.readLines() }.getOrDefault(emptyList()))
+        return names.mapNotNull { n -> sibling(dir, n.replace('\\', '/')) }.distinct()
+    }
+
+    /** The names the text of a sheet of kind [ext] (cue, gdi, m3u) lists, as written. Pure. */
+    fun listedIn(ext: String, text: List<String>): List<String> {
+        val lines = text.map { it.trim().removePrefix("﻿") }
+        return when (ext) {
             "cue" -> lines.mapNotNull { l -> CUE_FILE.find(l)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } } }
             "gdi" -> lines.drop(1).mapNotNull { gdiTrack(it) }
             "m3u", "m3u8" -> lines.filter { it.isNotEmpty() && !it.startsWith("#") }
             else -> emptyList()
         }
-        return names.mapNotNull { n -> sibling(dir, n.replace('\\', '/')) }.distinct()
     }
 
     /** "3 45000 4 2352 \"track 03.bin\" 0" -> "track 03.bin". */

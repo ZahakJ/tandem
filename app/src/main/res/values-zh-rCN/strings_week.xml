@@ -101,12 +101,12 @@
 
     <string name="week_settings_group">本周推荐</string>
     <string name="week_settings_on">每周推荐</string>
-    <string name="week_settings_on_help">在所有显示合集的地方加入“本周推荐”合集：每周为你挑的游戏，各附理由。只在这台掌机上根据你的游戏库和游玩记录算出，什么都不会离开它。</string>
+    <string name="week_settings_on_help">每周从你的游戏库中推荐游戏。</string>
     <string name="week_settings_reset">重置推荐</string>
     <plurals name="week_settings_reset_value">
         <item quantity="other">%1$d 款不再推荐</item>
     </plurals>
-    <string name="week_settings_reset_help">找回你设为“别再推荐”的游戏，并忘掉最近推荐过的内容和本周的重抽记录。</string>
+    <string name="week_settings_reset_help">恢复不再推荐的游戏，并清除以往的推荐记录。</string>
     <string name="week_settings_reset_action">重置</string>
     <string name="week_settings_reset_done">推荐已重置</string>
 </resources>

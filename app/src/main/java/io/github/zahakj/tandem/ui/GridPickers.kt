@@ -72,7 +72,7 @@ internal fun GamePickPanel() {
     // With no games at all, the first button picks the folder they are in instead.
     val pickFolder = rememberGameFolderPicker()
     val close: () -> Unit = { IconGrid.pickingGames = null; Nav.focusTick++ }
-    val search: () -> Unit = { TextEntry.ask(Tx.s(R.string.grid_pick_find), query, onChange = { query = it }) { query = it } }
+    val search: () -> Unit = { TextEntry.ask({ Tx.s(R.string.grid_pick_find) }, query, onChange = { query = it }) { query = it } }
     val place: () -> Unit = place@{
         val t = shownTarget ?: return@place
         if (picked.isEmpty()) { Toasts.show(Tx.s(R.string.grid_pick_first)); Sounds.error(); return@place }

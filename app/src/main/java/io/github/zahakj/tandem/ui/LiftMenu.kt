@@ -38,7 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -155,9 +154,9 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                     .graphicsLayer { val p = lift().coerceIn(0f, 1f); alpha = p; translationY = (1f - p) * 12f * this.density },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ShrinkText(s.title, MaterialTheme.typography.titleMedium.onArt(), maxLines = 2, textAlign = TextAlign.Center)
+                ShrinkText(s.title, MaterialTheme.typography.titleMedium.onArtInk(), maxLines = 2, textAlign = TextAlign.Center)
                 if (!s.subtitle.isNullOrBlank()) Text(
-                    s.subtitle, style = MaterialTheme.typography.labelMedium.onArt(), color = lerp(s.color, Palette.Text, 0.45f),
+                    s.subtitle, style = MaterialTheme.typography.labelMedium.onArtInk(), color = lerp(s.color, Palette.Text, 0.45f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -174,7 +173,7 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                     val room = ((hPx - (PanelMargin + 22.dp).toPx() * 2) - size.height) / 2f
                     translationY = (cy - hPx / 2 - perch / 2).coerceIn(-room.coerceAtLeast(0f), room.coerceAtLeast(0f))
                 },
-            ) { LiftCard(s, right, lift) }
+            ) { if (rememberNextFrame(s.routeKey)) LiftCard(s, right, lift) }
         }
     }
 }
@@ -216,6 +215,8 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
         group != null -> "group:${group.id}"
         else -> "main"
     }
+    // A level opened or left: its highlight lands by itself, so no ticks until the player moves (before any row asks).
+    remember(level) { Sounds.hushLanding() }
     var focusedAction by remember { mutableStateOf<MenuAction?>(null) }
     val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
     Column {
@@ -244,9 +245,7 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
                 level,
                 transitionSpec = {
                     val forward = targetState != "main" && (initialState == "main" || targetState.startsWith("choose:") || targetState.startsWith("page:"))
-                    if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    else (slideInHorizontally(Motion.timed(230)) { (if (forward) it / 2 else -it / 2) * toEnd } + fadeIn(Motion.timed(170)))
-                        .togetherWith(slideOutHorizontally(Motion.timed(170)) { (if (forward) -it / 3 else it / 3) * toEnd } + fadeOut(Motion.timed(110)))
+                    Motion.turn(if (forward) toEnd else -toEnd)
                 },
                 modifier = Modifier.weight(1f, fill = false),
                 label = "lift-level",
@@ -259,7 +258,11 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
                         else -> ActionMenu.group = null
                     }
                 } }
+                // Where a level's rows come from is gone the moment it is left: it slides out with the rows it had, not
+                // as the level that is coming in.
+                val had = remember(key) { arrayOfNulls<List<MenuAction>>(1) }
                 val rows: List<MenuAction> = when {
+                    key != level && had[0] != null -> had[0]!!
                     key.startsWith("choose:") && choosing != null -> listOf(back(choosing.label)) + choosing.choices.orEmpty().mapIndexed { i, c ->
                         MenuAction("ch:$i", c.label, c.glyph ?: choosing.glyph, choosing.color, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
                             c.pick()
@@ -269,7 +272,7 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
                     key.startsWith("page:") && page != null -> listOf(back(page.title)) + page.actions
                     key.startsWith("group:") && group != null -> listOf(back(group.label)) + group.children.orEmpty()
                     else -> s.actions
-                }
+                }.also { had[0] = it }
                 val scroll = androidx.compose.foundation.rememberScrollState()
                 PaddedScrolling(LiftListRoom) { LiftRows(routeKey, rows, onFocus = { focusedAction = it }, scroll = scroll) }
             }
@@ -375,7 +378,12 @@ internal fun LiftRows(
     scroll: androidx.compose.foundation.ScrollState? = null,
 ) {
     val tops = remember(routeKey) { mutableStateMapOf<Int, Float>() }
-    var focused by remember(routeKey) { mutableIntStateOf(-1) }
+    // By id: a row appearing or going away above it moves the highlight along with its row. Its place is kept for the
+    // moment between a pressed row going away and the next one taking the highlight.
+    var focusedId by remember(routeKey) { mutableStateOf<String?>(null) }
+    val lastAt = remember(routeKey) { intArrayOf(-1) }
+    val focused = rows.indexOfFirst { it.id == focusedId }.let { if (it >= 0) it else lastAt[0].coerceAtMost(rows.lastIndex) }
+    lastAt[0] = focused
     val glide = remember(routeKey) { Glide() }
     val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
     val at = tops[focused]
@@ -406,13 +414,14 @@ internal fun LiftRows(
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            rows.forEachIndexed { i, a ->
+            // Each row is its own, not whatever stands at its place: a row that goes away takes only its own focus with it.
+            rows.forEachIndexed { i, a -> androidx.compose.runtime.key(a.id) {
                 LiftRow(
                     a, routeKey, a.id == target, i,
                     Modifier.onPlaced { tops[i] = it.positionInParent().y },
-                    onFocused = { focused = i; onFocus(a) },
+                    onFocused = { focusedId = a.id; onFocus(a) },
                 )
-            }
+            } }
         }
     }
 }
@@ -428,7 +437,9 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
     val click: () -> Unit = {
         when {
             a.children != null -> {
-                FocusMemory.forget(routeKey.substringBeforeLast(":main") + ":group:" + a.id)
+                // On what is chosen now (a status), else its first row.
+                val at = routeKey.substringBeforeLast(":main") + ":group:" + a.id
+                a.children.firstOrNull { it.value == "✓" }?.let { FocusMemory.remember(at, it.id) } ?: FocusMemory.forget(at)
                 ActionMenu.group = a.id
                 Sounds.select()
             }
@@ -443,7 +454,7 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
     val color = a.color
     Row(
         modifier.fillMaxWidth().height(LiftRowHeight)
-            .riseIn(routeKey, index, 8.dp, 0.96f)
+            .riseIn(routeKey, index, 8.dp, 0.96f, delayMs = menuRowDelay(index, wanted))
             .takesFocus(routeKey, a.id, wanted)
             .focusRequester(requester)
             .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, LiftRowHeight / 2) else Modifier)

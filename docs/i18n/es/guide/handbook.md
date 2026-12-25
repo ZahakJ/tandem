@@ -7,7 +7,7 @@ Esta guía, dentro de Tandem: todas sus páginas, para leer con el mando en la c
 ## Abrirla
 
 - **El dock.** Un Tandem recién instalado tiene la Guía en su dock: el ícono rosa con Pip asomándose sobre un libro. En la portada de la Guía, <kbd>Y</kbd> la agrega al dock o la quita.
-- **Ajustes › Juego y sistema › Actualizaciones › Guía.**
+- **Ajustes › Tandem › Guía.**
 - **Saber más** desde cualquier ajuste: resalta una fila en Ajustes y presiona <kbd>Y</kbd>. La Guía se abre en la fila de ese ajuste en [Todos los ajustes](settings.md), iluminada un momento; <kbd>B</kbd> te devuelve a la fila.
 - **La cuadrícula de íconos.** **Start › Nuevo › Agregar al inicio…** muestra la Guía junto con las otras apps de Tandem.
 
@@ -33,7 +33,7 @@ Una página se lee igual que aquí: títulos, listas, tablas, las capturas de la
 
 El táctil también funciona: toca un enlace, un desplegable o una imagen.
 
-![Todos los ajustes abierto desde Saber más en Intercambiar A y B: su fila en la tabla de Controles, con los botones A, B, X e Y dibujados en el texto, y al costado la parte en la que estás y los botones.](../../site/assets/screenshots/guide/handbook-page.webp "Una página: tablas, enlaces y botones de verdad") ![La pantalla de abajo mientras lees Todos los ajustes: su índice, con Controles iluminado, y los chips Índice e Imagen arriba.](../../site/assets/screenshots/guide/handbook-bottom.webp "La pantalla de abajo: el índice")
+![Todos los ajustes abierto en Intercambiar A y B: su fila en la tabla de Controles, con los botones dibujados en el texto.](../../site/assets/screenshots/guide/handbook-page.webp "Una página: tablas, enlaces y botones de verdad") ![La pantalla inferior en ese momento: el índice de la página, con Controles iluminado.](../../site/assets/screenshots/guide/handbook-bottom.webp "La pantalla de abajo: el índice")
 
 El costado de la pantalla muestra la parte en la que estás, cuánto llevas de la página y cuánto tarda en leerse, y cuatro botones: elegir un enlace (o lo que hace <kbd>A</kbd> con él), pasar páginas, el índice y atrás. Los demás esperan debajo del índice. Mientras lees, <kbd>Start</kbd> es de la Guía: abre el índice, igual que abre **Ir a la página** en el manual de un juego; en la portada de la Guía y en la búsqueda abre el panel Start, como en las otras apps de Tandem. Cada página recuerda dónde ibas: si sales y vuelves, incluso después de reiniciar, se abre donde te detuviste.
 
@@ -49,7 +49,7 @@ Mientras lees, la pantalla de abajo muestra el índice de la página con la part
 
 Los botones, indicaciones y secciones de la Guía están en el idioma de Tandem. Una página traducida a ese idioma se lee en lugar de la inglesa; las demás páginas se quedan en inglés. Las páginas traducidas viven en `docs/i18n/<language>/guide/` junto a las inglesas en `docs/guide/` ([Traducir](../../../TRANSLATING.md)). Una página en árabe se lee de derecha a izquierda; una página en inglés se sigue leyendo de izquierda a derecha, sea cual sea el idioma.
 
-![Esta página en árabe: el texto y su lista se leen de derecha a izquierda, el panel lateral a la derecha, con los botones Y y B dibujados dentro de las frases en árabe.](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية: una página traducida")
+![La página de la propia Guía en árabe: el texto se lee desde la derecha, con botones dibujados dentro de las frases.](../../site/assets/screenshots/guide/handbook-arabic.webp "العربية: una página traducida")
 
 ## Cómo se hace
 

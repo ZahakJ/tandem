@@ -222,6 +222,16 @@ object ActionMenu {
     fun focusAt(coords: LayoutCoordinates?, round: Float = 0.16f) {
         if (coords != null) { origin = coords; originRound = round }
     }
+
+    /**
+     * The place as it is now, to put back later: a page opened from a menu has rows of its own that take the highlight,
+     * and the menu opened again from there would lift one of those.
+     */
+    fun place(): () -> Unit {
+        val at = origin
+        val round = originRound
+        return { if (at?.isAttached == true) { origin = at; originRound = round } }
+    }
 }
 
 /**
@@ -290,6 +300,23 @@ fun Modifier.recordWallpaper(slot: ScreenSlot): Modifier {
     }
 }
 
+/**
+ * False for the first frame only. A menu answers the press with the dim and the item rising at once, and makes its rows
+ * in the frame after: together they took longer than a frame, and the press waited for all of it.
+ */
+@Composable
+internal fun rememberNextFrame(key: Any?): Boolean {
+    var on by remember(key) { mutableStateOf(false) }
+    LaunchedEffect(key) { androidx.compose.runtime.withFrameNanos {}; on = true }
+    return on
+}
+
+/**
+ * When row [index] of a menu comes in: one after another, but all within a few frames, and the [wanted] one (the row the
+ * highlight lands on) at once, so there is never a highlight without its row nor a menu without its highlight.
+ */
+internal fun menuRowDelay(index: Int, wanted: Boolean): Long = if (wanted) 0L else minOf(index * 25L, 125L)
+
 /** How much smaller the blur behind menus is made than the screen (see [menuBackdrop]). */
 private const val BlurScale = 4f
 
@@ -325,7 +352,7 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
     // The screen behind blurs in as the menu opens and clears as it closes.
     val depth = remember { Animatable(0f) }
     LaunchedEffect(visible) {
-        depth.animateTo(if (visible) 1f else 0f, if (Motion.style == AnimationStyle.Off) tween(0) else tween(if (visible) 260 else 200))
+        depth.animateTo(if (visible) 1f else 0f, if (Motion.style == AnimationStyle.Off) tween(0) else tween(if (visible) 200 else 180, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
     }
     LaunchedEffect(Unit) { snapshotDepth(depth) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ActionMenu.depth.floatValue = 0f } }
@@ -338,7 +365,7 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
             else -> onClose()
         }
     }
-    AnimatedVisibility(visible, enter = fadeIn(Motion.timed(160)), exit = fadeOut(Motion.timed(200))) {
+    AnimatedVisibility(visible, enter = fadeIn(Motion.timed(140, easing = androidx.compose.animation.core.LinearOutSlowInEasing)), exit = fadeOut(Motion.timed(180, easing = androidx.compose.animation.core.LinearOutSlowInEasing))) {
         Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (Build.VERSION.SDK_INT >= 31) 0.42f else 0.66f)).clickable(onClick = onClose))
     }
     AnimatedVisibility(visible, enter = fadeIn(Motion.timed(1)), exit = fadeOut(Motion.timed(260))) {
@@ -441,7 +468,7 @@ private fun MenuLayout(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit, l
                 .width(with(density) { nameW.toDp() }).graphicsLayer { alpha = lift().coerceIn(0f, 1f); translationY = (1f - lift()) * 16f * this.density },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ShrinkText(s.title, MaterialTheme.typography.titleLarge.onArt(), maxLines = 2, textAlign = TextAlign.Center)
+            ShrinkText(s.title, MaterialTheme.typography.titleLarge.onArtInk(), maxLines = 2, textAlign = TextAlign.Center)
             if (!s.subtitle.isNullOrBlank()) Text(s.subtitle, style = MaterialTheme.typography.labelLarge, color = lerp(s.color, Palette.Text, 0.4f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val listMaxH = hPx - margin * 2
@@ -460,7 +487,7 @@ private fun MenuLayout(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit, l
                     val room = (listMaxH - size.height) / 2f
                     translationY = wanted.coerceIn(-room.coerceAtLeast(0f), room.coerceAtLeast(0f))
                 },
-            ) { ActionList(s, more, setMore) }
+            ) { if (rememberNextFrame(s.routeKey)) ActionList(s, more, setMore) }
         }
     }
 }
@@ -474,6 +501,8 @@ private fun ActionList(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit) {
     // A choice's options, over whichever list it is on.
     val choosing = ActionMenu.choosing?.let { id -> s.actions.firstOrNull { it.id == id && it.choices != null } }
     val pageKey = when { choosing != null -> "choose:${choosing.id}"; page != null -> "page:${page.title}"; more -> "more"; else -> "main" }
+    // A page opened or left: its highlight lands by itself, so no ticks until the player moves (before any row asks).
+    remember(pageKey) { Sounds.hushLanding() }
     /** A on a choice opens its options, with the chosen one highlighted. */
     fun opening(a: MenuAction): MenuAction = if (a.choices == null) a else a.withClick {
         val at = a.choices.indexOfFirst { it.selected }
@@ -503,15 +532,16 @@ private fun ActionList(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit) {
             transitionSpec = {
                 fun depth(k: String) = when { k == "main" -> 0; k.startsWith("choose:") -> 2; else -> 1 }
                 val forward = depth(targetState) > depth(initialState)
-                if (Motion.style == AnimationStyle.Off) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                else (slideInHorizontally(Motion.timed(220)) { (if (forward) it / 3 else -it / 3) * toEnd } + fadeIn(Motion.timed(180)))
-                    .togetherWith(slideOutHorizontally(Motion.timed(160)) { (if (forward) -it / 4 else it / 4) * toEnd } + fadeOut(Motion.timed(120)))
+                Motion.turn(if (forward) toEnd else -toEnd)
             },
             label = "menu-page",
         ) { key ->
             val routeKey = s.routeKey + ":" + key
             val chosen = if (key.startsWith("choose:")) s.actions.firstOrNull { "choose:${it.id}" == key } else null
+            // A page left slides out with the rows it had, not as the one coming in.
+            val had = remember(key) { arrayOfNulls<List<MenuAction>>(1) }
             val rows: List<MenuAction> = when {
+                key != pageKey && had[0] != null -> had[0]!!
                 key.startsWith("choose:") -> chosen?.choices.orEmpty().mapIndexed { i, c ->
                     MenuAction("ch:$i", c.label, c.glyph ?: chosen?.glyph, chosen?.color ?: Palette.Mint, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
                         c.pick()
@@ -524,14 +554,15 @@ private fun ActionList(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit) {
                     MenuAction("more", Tx.s(R.string.menus_action_more), Glyph.More, Palette.Sky, value = "${moreActions.size}") { FocusMemory.forget(s.routeKey + ":more"); setMore(true) }
                         .takeIf { moreActions.isNotEmpty() },
                 )
-            }
+            }.also { had[0] = it }
             val target = rememberFocusTarget(routeKey, rows.map { it.id })
             // Room inside the page (AnimatedContent clips) for the focused row's halo and growth, first and last rows too.
             // Scrolls when the page is taller than the screen allows; the focused row is brought into view.
             // The padding is the room scrolling keeps around the highlighted row (PaddedScrolling), so the last row's
             // halo is never cut off at the bottom.
             PaddedScrolling(8.dp) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 9.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                val scroll = rememberScrollState()
+                Column(Modifier.fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 9.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     rows.forEachIndexed { i, a -> ActionRow(a, routeKey, a.id == target, i) }
                 }
             }
@@ -559,7 +590,7 @@ internal fun ActionRow(a: MenuAction, routeKey: String, wanted: Boolean, index: 
     // A row that can't be undone acts only when held; its icon gets the ring and the row fills as it goes.
     val hold = if (a.hold) rememberHold(holdHint(a.label.lowercase().removeSuffix("…"))) { a.onClick() } else null
     Row(
-        modifier.fillMaxWidth().height(42.dp).then(if (rise) Modifier.riseIn(routeKey, index, 10.dp, 0.96f) else Modifier)
+        modifier.fillMaxWidth().height(42.dp).then(if (rise) Modifier.riseIn(routeKey, index, 10.dp, 0.96f, delayMs = menuRowDelay(index, wanted)) else Modifier)
             .takesFocus(routeKey, a.id, wanted)
             .focusRequester(requester)
             .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, 21.dp) else Modifier)

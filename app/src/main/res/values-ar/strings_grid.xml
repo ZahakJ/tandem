@@ -444,6 +444,8 @@
     <string name="grid_view_shelf_sub">كعوب على رفوف خشبية، رف لكل مجلد بداخله</string>
     <string name="grid_view_case_sub">خراطيش وأقراص في علبة مبطّنة بالإسفنج</string>
     <string name="grid_view_carousel_sub">غلاف واحد في كل مرة، والبقية تلتفّ بعيدًا</string>
+    <string name="grid_view_list_sub">صفوف بالأسماء، وصورة اللعبة المحدَّدة بجانبها</string>
+    <string name="grid_view_auto">مثل «عرض الألعاب»</string>
     <string name="grid_view_switched">عرض: %1$s</string>
 
     <string name="grid_delete_page">حذف %1$s؟</string>
@@ -647,6 +649,10 @@
     <string name="grid_form_rating_help">تقييم اللعبة من خمس نجوم، من تفاصيلها أو من الجلب. تُستبعد الألعاب بلا تقييم متى ضُبط أحدهما.</string>
     <string name="grid_form_stars_at_least">★ %1$s أو أكثر</string>
     <string name="grid_form_stars_at_most">★ %1$s أو أقل</string>
+    <string name="grid_form_my_rating_from">تقييمك من</string>
+    <string name="grid_form_my_rating_to">تقييمك حتى</string>
+    <string name="grid_form_my_rating_help">النجوم التي أعطيتها أنت. تُستبعد الألعاب التي لم تقيّمها.</string>
+    <string name="grid_smart_my_rating">تقييمك %1$s</string>
     <string name="grid_form_developer">المطوّر يحوي</string>
     <string name="grid_form_developer_help">الألعاب التي يحوي اسم مطوّرها هذا النص، بأي حالة أحرف: «Capcom» أو «Nintendo». تُستبعد الألعاب بلا مطوّر.</string>
     <string name="grid_form_publisher">الناشر يحوي</string>

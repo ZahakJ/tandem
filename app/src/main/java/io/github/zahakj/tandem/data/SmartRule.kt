@@ -32,7 +32,7 @@ data class SmartRule(
     val emulator: String? = null,
     /** [GameStatus] ids, any of which a game must have ("none" for no status); empty: any status. */
     val statuses: List<String> = emptyList(),
-    /** [SORT_NAME], [SORT_RECENT], [SORT_MOST], [SORT_ADDED] or [SORT_SYSTEM]. */
+    /** [SORT_NAME], [SORT_RECENT], [SORT_MOST], [SORT_ADDED], [SORT_SYSTEM] or [SORT_MINE]. */
     val sort: String = SORT_NAME,
     /** [MATCH_ALL]: a game passes every condition set; [MATCH_ANY]: at least one of them. */
     val match: String = MATCH_ALL,
@@ -47,6 +47,9 @@ data class SmartRule(
     val playedLessHours: Int? = null,
     /** "" any; "within:N" played in the last N days; "notwithin:N" not played in them (or never); [LAST_NEVER] never played. */
     val lastPlayed: String = "",
+    /** Bounds for the player's own rating, 0..1 like [ratingFrom]; a game they haven't rated never matches once either is set. */
+    val myRatingFrom: Float? = null,
+    val myRatingTo: Float? = null,
 ) {
     /** The compiled [pattern], or null when it is empty, plain text, or not a valid expression ([patternError]). */
     @kotlinx.serialization.Transient
@@ -86,6 +89,10 @@ data class SmartRule(
             val r = g.rating
             // A hair of slack: a rating of 0.8 is "at least 4 stars" however it was rounded.
             r != null && (ratingFrom == null || r >= ratingFrom - 0.001f) && (ratingTo == null || r <= ratingTo + 0.001f)
+        }
+        if (myRatingFrom != null || myRatingTo != null) add {
+            val r = g.myRating
+            r != null && (myRatingFrom == null || r >= myRatingFrom - 0.001f) && (myRatingTo == null || r <= myRatingTo + 0.001f)
         }
         if (developer.isNotBlank()) add { g.developer?.contains(developer.trim(), ignoreCase = true) == true }
         if (publisher.isNotBlank()) add { g.publisher?.contains(publisher.trim(), ignoreCase = true) == true }
@@ -128,6 +135,7 @@ data class SmartRule(
             SORT_RECENT -> compareByDescending<Pair<SmartGame, T>> { it.first.lastPlayed }.then(byTitle)
             SORT_MOST -> compareByDescending<Pair<SmartGame, T>> { it.first.playSeconds }.then(byTitle)
             SORT_ADDED -> compareByDescending<Pair<SmartGame, T>> { it.first.added }.then(byTitle)
+            SORT_MINE -> compareByDescending<Pair<SmartGame, T>> { it.first.myRating ?: -1f }.then(byTitle)
             SORT_SYSTEM -> compareBy<Pair<SmartGame, T>> { it.first.system }.then(byTitle)
             else -> byTitle
         }
@@ -144,6 +152,7 @@ data class SmartRule(
         const val SORT_MOST = "most"
         const val SORT_ADDED = "added"
         const val SORT_SYSTEM = "system"
+        const val SORT_MINE = "mine"
         const val MATCH_ALL = "all"
         const val MATCH_ANY = "any"
         val MATCHES = listOf(MATCH_ALL, MATCH_ANY)
@@ -156,8 +165,10 @@ data class SmartRule(
         val HOURS = listOf<Int?>(null, 1, 2, 5, 10, 20, 50, 100)
         /** The choices offered for the rating bounds: stars out of five, as 0..1. */
         val RATINGS = listOf<Float?>(null, 0.2f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f, 1f)
+        /** The same for the player's own rating, every half star. */
+        val MY_RATINGS = listOf<Float?>(null) + (1..OwnData.MAX_HALVES).map { it / OwnData.MAX_HALVES.toFloat() }
         private const val DAY_MS = 24 * 60 * 60 * 1000L
-        val SORTS = listOf(SORT_NAME, SORT_RECENT, SORT_MOST, SORT_ADDED, SORT_SYSTEM)
+        val SORTS = listOf(SORT_NAME, SORT_RECENT, SORT_MOST, SORT_ADDED, SORT_SYSTEM, SORT_MINE)
         val PLAYS = listOf(PLAYED_ANY, PLAYED_YES, PLAYED_NO)
         /** The choices offered for [random]. */
         val RANDOMS = listOf(0, 5, 10, 20, 50)
@@ -168,6 +179,7 @@ data class SmartRule(
                 SORT_MOST -> R.string.grid_sort_most
                 SORT_ADDED -> R.string.grid_sort_added
                 SORT_SYSTEM -> R.string.grid_sort_system
+                SORT_MINE -> R.string.data_sort_my_rating
                 else -> R.string.grid_sort_name
             },
         )
@@ -212,6 +224,8 @@ data class SmartGame(
     val publisher: String? = null,
     /** What the title sorts by (lowercase, a leading article skipped: Library.nameKey). */
     val sortName: String = title.lowercase(),
+    /** The player's own rating, 0..1, or null. */
+    val myRating: Float? = null,
 )
 
 /** Where a folder's games start: [OPEN_TOP], [OPEN_BOTTOM], or null for each game's own choice ([HomeFolder.openOn]). */

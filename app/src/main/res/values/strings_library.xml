@@ -42,18 +42,18 @@
         <item quantity="one">%1$d system</item>
         <item quantity="other">%1$d systems</item>
     </plurals>
-    <string name="library_settings_systems_help">Turn systems on or off, pick each system\'s emulator and which screen its games start on, and add extra folders.</string>
+    <string name="library_settings_systems_help">Turn systems on or off and choose their emulators.</string>
     <string name="library_settings_apps">Android apps</string>
     <string name="library_settings_apps_value">Games &amp; apps</string>
-    <string name="library_settings_apps_help">Every app on the device. Mark the ones that are games so they show up in the Android Games system.</string>
+    <string name="library_settings_apps_help">Choose which apps count as games.</string>
     <string name="library_settings_single">Single screen</string>
     <string name="library_settings_single_one">On · one screen</string>
-    <string name="library_settings_single_help">Leave the second screen alone (or turned off) and use only the top one. Games always start on the top screen too.</string>
+    <string name="library_settings_single_help">Use only the top screen.</string>
     <string name="library_settings_single_only_one">Only one screen found, so games always start on it</string>
     <string name="library_settings_single_off">Using both screens</string>
     <string name="library_settings_single_on">Only the top screen now; games start there too</string>
     <string name="library_settings_apps_open">Apps open on</string>
-    <string name="library_settings_apps_open_help">Where an app opens unless it has a screen of its own (Y › Always open on). Auto: the screen you start it from. A touch on the bottom screen opens it there; with the controller it opens where the library is. Games keep their own screen.</string>
+    <string name="library_settings_apps_open_help">Choose which screen apps open on.</string>
     <string name="library_settings_apps_open_one">Top · one screen</string>
     <string name="library_settings_apps_open_only_one">Only one screen found, so apps open on it</string>
     <string name="library_settings_move">Hold Back to move</string>
@@ -65,11 +65,11 @@
     <string name="library_settings_move_off">Off</string>
     <string name="library_settings_move_apps">Apps</string>
     <string name="library_settings_move_games">Apps + games</string>
-    <string name="library_settings_move_help">Hold Back for a moment while an app is open and it moves to the other screen, then opens there from then on. Hold it again soon after to undo. Apps and games: a game in front moves too; with Apps, a game always stays where it is. Needs Shizuku and the Controller Home button service (Controls).</string>
+    <string name="library_settings_move_help">Hold Back to move an app to the other screen.</string>
     <string name="library_settings_voice">Voice in clips</string>
-    <string name="library_settings_voice_help">A clip from the game\'s companion (Clip, on the bottom screen) takes your voice from the microphone along with the game\'s sound. Off records the game alone. Nothing is heard outside a clip.</string>
+    <string name="library_settings_voice_help">Record your voice in game clips, and at no other time.</string>
     <string name="library_settings_launch">Launch animation</string>
-    <string name="library_settings_launch_help">The game\'s art zooms up with a little flourish while its emulator starts. Off starts games straight away.</string>
+    <string name="library_settings_launch_help">Play a short animation when a game starts.</string>
     <!-- In the game menu: the screen a game starts on. -->
     <string name="library_start_on">Start on</string>
     <string name="library_bottom_screen">Bottom screen</string>
@@ -138,25 +138,25 @@
     <string name="library_folders_took_out">Took out %1$s. Its games are out of sight; their details are kept</string>
     <string name="library_folders_where">Where games live</string>
     <string name="library_folders_roms_detail">Tandem\'s own folder · always in</string>
-    <string name="library_folders_roms_help">Tandem\'s own folder on internal storage, where it keeps its data. It is always read for games too, and needn\'t hold any.</string>
+    <string name="library_folders_roms_help">Tandem\'s own folder. It is always included.</string>
     <!-- What A does on a folder, in the side panel's hints. -->
     <string name="library_folders_options">Options</string>
     <string name="library_folders_roms_always">The ROMs folder is always included. Add your games folders beside it</string>
     <string name="library_folders_not_there">Not there right now</string>
     <!-- A folder whose games are all copies of games another folder already gives. -->
     <string name="library_folders_copies_only">Copies only</string>
-    <string name="library_folders_help_there">Games are found by their system folders (3DS, gba, PlayStation 2…) or by their kind of file. Y takes it out again.</string>
-    <string name="library_folders_help_gone">The card or folder isn\'t mounted. Its games come back by themselves once it is.</string>
+    <string name="library_folders_help_there">Y takes this folder out. Its games\' details are kept.</string>
+    <string name="library_folders_help_gone">This folder is missing. Its games return when it does.</string>
     <string name="library_folders_no_games">No games found yet</string>
     <string name="library_folders_pick">Pick your games folder</string>
     <string name="library_folders_pick_value">SD card or device</string>
-    <string name="library_folders_pick_help">Pick the folder your games are in: a folder per system, one system\'s folder, or games of every kind together.</string>
+    <string name="library_folders_pick_help">Choose the folder your games are in.</string>
     <!-- What A does on the card that adds a folder. -->
     <string name="library_folders_pick_action">Pick</string>
     <string name="library_folders_rescan">Look for games again</string>
     <string name="library_folders_looking">Looking for games…</string>
     <string name="library_folders_take_out">Take it out</string>
-    <string name="library_folders_take_out_note">Taking it out hides its games; their details are kept, and Undo (for a few seconds) brings it back.</string>
+    <string name="library_folders_take_out_note">Its games are hidden. Their details are kept.</string>
     <string name="library_folders_roms_tree_internal">Emulators can open games anywhere on internal storage now. Pick your games folder too if it isn\'t ROMs</string>
     <string name="library_folders_roms_tree">ROMs is always in. Emulators can open its games now</string>
     <string name="library_folders_is_roms">That\'s the ROMs folder, which is always in</string>
@@ -172,37 +172,29 @@
     </plurals>
     <string name="library_folders_other">other folders</string>
     <string name="library_folders_pick_card">Pick your games folder…</string>
-    <string name="library_folders_pick_card_detail">On the device or an SD card, laid out any way</string>
+    <string name="library_folders_pick_card_detail">On the device or an SD card</string>
     <string name="library_folders_sd_out">The SD card is out. Its games are hidden until it is back in, and come back by themselves.</string>
     <string name="library_folders_gone">The folder isn\'t there right now. Its games are hidden until it is back.</string>
     <!-- %1$s is where the games are listed from. -->
-    <string name="library_folders_copy_one">The game here is already in %1$s: the same file, so it\'s listed once, from there. Nothing is lost; take the copy out of one of the folders if you like.</string>
+    <string name="library_folders_copy_one">This game is already in %1$s, so it is listed once.</string>
     <!-- %1$d is how many games, %2$s where they are listed from. -->
     <plurals name="library_folders_copy_many">
-        <item quantity="one">The %1$d game here is already in %2$s: the same file, so it\'s listed once, from there. Nothing is lost; take the copy out of one of the folders if you like.</item>
-        <item quantity="other">The %1$d games here are already in %2$s: the same files, so each is listed once, from there. Nothing is lost; take the copies out of one of the folders if you like.</item>
+        <item quantity="one">This game is already in %2$s, so it is listed once.</item>
+        <item quantity="other">These %1$d games are already in %2$s, so each is listed once.</item>
     </plurals>
-    <string name="library_folders_none_here">No games found here yet. Games are found in folders named for their system (3DS, GBA, PS2…), and files only one system plays (.3ds, .nsp, .gba…) are found anywhere.</string>
+    <string name="library_folders_none_here">No games found yet. Name each folder after its system, like 3DS or PS2.</string>
     <!-- %1$s is library_folders_copies: "Plus 3 games already in ROMs, listed from there." -->
     <string name="library_folders_plus_copies">Plus %1$s, listed from there.</string>
-    <string name="library_folders_art_note">Artwork is read from this folder\'s downloaded_media first, then from ROMs/downloaded_media. Y takes the folder out; its games\' details are kept.</string>
+    <string name="library_folders_art_note">Artwork in this folder\'s downloaded_media is used first.</string>
     <string name="library_folders_title">Game folders</string>
-    <plurals name="library_folders_intro_roms">
-        <item quantity="one">Point Tandem at the folder your games are in, on the device or an SD card, laid out any way: a folder per system, one system\'s folder, or every kind together. Their games join the same systems. Only ROMs is in so far, with %1$d game.</item>
-        <item quantity="other">Point Tandem at the folder your games are in, on the device or an SD card, laid out any way: a folder per system, one system\'s folder, or every kind together. Their games join the same systems. Only ROMs is in so far, with %1$d games.</item>
-    </plurals>
-    <plurals name="library_folders_intro_more">
-        <item quantity="one">Point Tandem at the folder your games are in, on the device or an SD card, laid out any way: a folder per system, one system\'s folder, or every kind together. Their games join the same systems. Right now ROMs and %1$d more folder are in.</item>
-        <item quantity="other">Point Tandem at the folder your games are in, on the device or an SD card, laid out any way: a folder per system, one system\'s folder, or every kind together. Their games join the same systems. Right now ROMs and %1$d more folders are in.</item>
-    </plurals>
     <string name="library_folders_roms_only">ROMs only</string>
     <plurals name="library_folders_roms_plus">
         <item quantity="one">ROMs + %1$d folder</item>
         <item quantity="other">ROMs + %1$d folders</item>
     </plurals>
-    <string name="library_folders_help">The folders your games are in: pick any folder, on the device or an SD card, laid out any way. ROMs, Tandem\'s own folder, is always included. Their games join the same systems, and a folder that isn\'t there (the card is out) is skipped until it is back.</string>
+    <string name="library_folders_help">Choose the folders your games are in.</string>
     <string name="library_folders_watch">Watch game folders</string>
-    <string name="library_folders_watch_help">Notice games copied in over USB or MTP, or an SD card put back, and show them a few seconds later without a rescan. Only while Tandem is on screen; nothing runs in the background.</string>
+    <string name="library_folders_watch_help">Add new games as soon as they are copied in.</string>
 
     <!-- Edit details (GameEditor.kt): the fields, as labels and as the keyboard's title. -->
     <string name="library_edit_title_field">Title</string>
@@ -253,9 +245,10 @@
     <string name="library_art_updated">%1$s updated ✨</string>
     <string name="library_art_download_failed">Couldn\'t download that one, try another</string>
     <string name="library_art_looking">Looking through every source…</string>
-    <string name="library_art_nothing">Nothing found online for this one. Adding a ScreenScraper or SteamGridDB account in Settings finds more.</string>
+    <string name="library_art_nothing">Nothing found online for this one.</string>
     <!-- %1$s is why a source had nothing, before library_art_nothing. -->
-    <string name="library_art_nothing_note">%1$s. Nothing found online for this one. Adding a ScreenScraper or SteamGridDB account in Settings finds more.</string>
+    <string name="library_art_nothing_note">%1$s. Nothing found online for this one.</string>
+    <string name="library_art_nothing_tip">SteamGridDB knows more games, with a free key.</string>
     <plurals name="library_art_found">
         <item quantity="one">%1$d found</item>
         <item quantity="other">%1$d found</item>
@@ -423,7 +416,8 @@
     <string name="library_delete_no_art">No downloaded art.</string>
     <string name="library_delete_saves">Saves stay in the emulator: Tandem doesn\'t know where each one keeps them.</string>
     <string name="library_delete_forgets">Tandem forgets the game: favourite, Up next, home grid, collections and hidden lists.</string>
-    <string name="library_delete_keep_stats">Keep play stats</string>
+    <string name="library_delete_keep_stats">Keep stats, status and rating</string>
+    <string name="library_delete_keep_stats_off">Off: play time, Journal notes, status and your rating are lost.</string>
     <string name="library_delete_android_asks">Android asks before it uninstalls.</string>
     <string name="library_delete_cant_undo">This can\'t be undone.</string>
     <string name="library_delete_cancel">Cancel</string>
@@ -495,7 +489,7 @@
     <string name="library_cocoon_no_backup">I couldn\'t find a Cocoon backup in ROMs/backups. Make one in Cocoon\'s settings first</string>
     <!-- What an automatic backup was made before: "Before Cocoon import". Saved with the backup. -->
     <string name="library_cocoon_backup_reason">Cocoon import</string>
-    <string name="library_cocoon_here">Your Cocoon setup is here ✨ Settings › Play &amp; system › Your data › Undo Cocoon import puts it back</string>
+    <string name="library_cocoon_here">Your Cocoon setup is here ✨ Settings › Tandem › Your data › Undo Cocoon import puts it back</string>
     <string name="library_cocoon_in">Your Cocoon home and theme are in ✨</string>
     <!-- %1$s lists what had no match in Tandem. -->
     <string name="library_cocoon_in_skipped">Your Cocoon home and theme are in ✨ (no twin for %1$s)</string>
@@ -504,15 +498,15 @@
     <string name="library_cocoon_undo_label">Imported the Cocoon home</string>
     <string name="library_cocoon_nothing_to_undo">There\'s no Cocoon import to undo</string>
     <string name="library_cocoon_undone">Back to how it was before the Cocoon import</string>
-    <string name="library_cocoon_import">Import my Cocoon setup</string>
+    <string name="library_cocoon_import">Import Cocoon setup</string>
     <string name="library_cocoon_reading">Reading…</string>
     <string name="library_cocoon_no_backup_value">No backup found</string>
     <!-- %1$s is the backup's date. -->
     <string name="library_cocoon_backup_of">Backup of %1$s</string>
-    <string name="library_cocoon_import_help">Your Cocoon home in Tandem: the same tiles and folders in the same order, Cocoon\'s rows, and your theme pack with both video wallpapers, icons, heroes and logos. Reads the newest backup in ROMs/backups. You can undo it.</string>
+    <string name="library_cocoon_import_help">Bring over your Cocoon layout, theme and dock.</string>
     <string name="library_cocoon_import_action">Import</string>
     <string name="library_cocoon_undo_row">Undo Cocoon import</string>
-    <string name="library_cocoon_undo_help">Puts back the home grid, look and dock you had before importing your Cocoon setup.</string>
+    <string name="library_cocoon_undo_help">Go back to your setup from before the import.</string>
     <string name="library_cocoon_title">From Cocoon</string>
     <!-- Start › Hidden: a hidden thing's second line (HiddenItems.kt). -->
     <string name="library_hidden_system_gone">System · not found</string>
@@ -550,15 +544,14 @@
     <string name="library_droiddeck_not_installed">DroidDeck isn\'t installed</string>
     <!-- Short value; the help says the whole sentence. -->
     <string name="library_droiddeck_needs_root">Needs root</string>
-    <string name="library_droiddeck_help_shared">DroidDeck shares its library with Tandem, so its games, from Steam and every other store, join your PC games, art and all. Press A to look again.</string>
-    <string name="library_droiddeck_help_root">Read with root for now, since DroidDeck keeps its library to itself. Once DroidDeck shares it with other apps, Tandem reads it without root. Press A to look again.</string>
-    <string name="library_droiddeck_help_not_installed">DroidDeck isn\'t installed. Install it, add a game there from Steam or any other store, and it shows up here on its own.</string>
-    <string name="library_droiddeck_help_needs_root">Needs root to read DroidDeck\'s library (until DroidDeck shares it with other apps). Run Shizuku with root, then press A to look again.</string>
-    <string name="library_droiddeck_help_off">Turned off: DroidDeck\'s games stay out of your library. Your play time in them is kept.</string>
-    <string name="library_droiddeck_help_checking">Having a peek inside DroidDeck…</string>
+    <string name="library_droiddeck_help_shared">DroidDeck games are in your library.</string>
+    <string name="library_droiddeck_help_not_installed">Install DroidDeck to see its games here.</string>
+    <string name="library_droiddeck_help_needs_root">Run Shizuku with root to see DroidDeck games.</string>
+    <string name="library_droiddeck_help_off">DroidDeck games are left out of your library.</string>
+    <string name="library_droiddeck_help_checking">Looking for DroidDeck games…</string>
     <!-- The switch for the whole feature. -->
     <string name="library_droiddeck_show">Show DroidDeck games</string>
-    <string name="library_droiddeck_show_help">Games installed in DroidDeck, from Steam, Epic, GOG and every other store, join your PC games on their own, with DroidDeck\'s art, and start straight in DroidDeck. Uninstall one there and it leaves; its play time stays.</string>
+    <string name="library_droiddeck_show_help">Show DroidDeck games in your library.</string>
 
     <!-- Settings › Library & art › GameNative: the games downloaded in GameNative (an app that runs PC games from
          Steam, Epic, GOG and Amazon), added to the PC games on their own. The status row, its value (what Tandem
@@ -571,17 +564,17 @@
     <string name="library_gamenative_not_installed">GameNative isn\'t installed</string>
     <!-- Short value; the help says the whole sentence. -->
     <string name="library_gamenative_needs_root">Needs root</string>
-    <string name="library_gamenative_help_root">Read with root, since GameNative keeps its library to itself. Tandem reads a copy and never touches GameNative\'s own. Press A to look again.</string>
-    <string name="library_gamenative_help_not_installed">GameNative isn\'t installed. Install it, download a game there from Steam, Epic, GOG or Amazon, and it shows up here on its own.</string>
-    <string name="library_gamenative_help_needs_root">Needs root to read GameNative\'s library. Run Shizuku with root, then press A to look again.</string>
-    <string name="library_gamenative_help_off">Turned off: GameNative\'s games stay out of your library. Your play time in them is kept.</string>
-    <string name="library_gamenative_help_checking">Having a peek inside GameNative…</string>
+    <string name="library_gamenative_help_root">GameNative games are in your library.</string>
+    <string name="library_gamenative_help_not_installed">Install GameNative to see its games here.</string>
+    <string name="library_gamenative_help_needs_root">Run Shizuku with root to see GameNative games.</string>
+    <string name="library_gamenative_help_off">GameNative games are left out of your library.</string>
+    <string name="library_gamenative_help_checking">Looking for GameNative games…</string>
     <!-- The switch for the whole feature. -->
     <string name="library_gamenative_show">Show GameNative games</string>
-    <string name="library_gamenative_show_help">Games downloaded in GameNative, from Steam, Epic, GOG or Amazon, join your PC games on their own and start straight in GameNative. A game DroidDeck has too is one tile that starts where you last played it. Uninstall one there and it leaves; its play time stays.</string>
+    <string name="library_gamenative_show_help">Show GameNative games in your library.</string>
     <!-- Settings row (Library & art): writes .m3u playlists for games on several discs. -->
-    <string name="library_playlists_row">Make playlists (.m3u)</string>
-    <string name="library_playlists_help">Games on several discs show as one tile already. Some emulators change discs only with an .m3u playlist: this writes one beside the discs of each game that has none. No file is moved or renamed; to undo, delete the .m3u it made.</string>
+    <string name="library_playlists_row">Make playlists</string>
+    <string name="library_playlists_help">Let emulators switch discs in games that have several.</string>
     <!-- Value of the Make playlists row when every multi-disc game has one. -->
     <string name="library_playlists_none">None needed</string>
     <!-- Value of the Make playlists row: how many multi-disc games have no playlist. -->
@@ -792,5 +785,9 @@
     <plurals name="library_pictures_count">
         <item quantity="one">%1$d picture</item>
         <item quantity="other">%1$d pictures</item>
+    </plurals>
+    <plurals name="library_pictures_count_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
     </plurals>
 </resources>

@@ -48,7 +48,54 @@ object Selection {
 
     var current: Selected
         get() = state
-        set(value) { state = value; pageState = pageSelection(pageState, value); setAt = SystemClock.uptimeMillis() }
+        set(value) {
+            if (value != returned) returned = null
+            state = value; pageState = pageSelection(pageState, value); setAt = SystemClock.uptimeMillis(); said = saying; unsaid = false
+        }
+
+    /**
+     * The page now open has highlighted nothing yet: [current] is what the page before it had. The other screen keeps
+     * that while the old page leaves, and never brings it back with the new one (ui/BottomScreen.kt).
+     */
+    var unsaid by mutableStateOf(false)
+        private set
+
+    /** Another page opens (Nav). */
+    fun pageOpens() { unsaid = true; returned = null; leaveBeneath() }
+
+    /** An item of the page took the highlight. One that says nothing of its own stands for the page: [Selected.Home]. */
+    fun answered() { if (unsaid && waiting == null) current = Selected.Home }
+
+    /** The page has highlighted nothing for a while: what the page before it had is let go, for the buttons too. */
+    fun letGo() { state = Selected.Home; pageState = Selected.Home; said = null }
+
+    /** The highlighted card's own words for [current], and the ones being said right now ([by]). */
+    private var said: (() -> Unit)? = null
+    private var saying: (() -> Unit)? = null
+
+    /** Runs [say], a card's answer to being highlighted; whatever it selects, it can be asked to say [again]. */
+    fun by(say: () -> Unit) {
+        val before = saying
+        saying = say
+        try { say() } finally { saying = before }
+    }
+
+    /** The card is gone: it has nothing more to say. */
+    fun gone(say: () -> Unit) { if (said === say) said = null }
+
+    /**
+     * The language changed: the highlighted item's words were made in the one before, so its card says them again. One
+     * that wasn't highlighted by a card (a layout's own stage) gets its words from what it stands for.
+     */
+    fun again() {
+        val now = state
+        if (now !is Selected.Group && now !is Selected.Setting) return
+        val say = said
+        if (say != null) { by(say); return }
+        val id = ((now as? Selected.Group)?.target as? GroupTarget.Collection)?.id ?: return
+        val title = Collections.byId(id)?.title ?: return
+        current = (now as Selected.Group).copy(title = title, subtitle = Tx.p(R.plurals.home_games_count, now.games.size))
+    }
 
     /**
      * What the screen's own highlight is on, for what lies behind it (the hero wallpaper, the wallpaper's tint): a
@@ -59,9 +106,39 @@ object Selection {
     /** Both, as they are now, to [restore] when the home shows again after a screen opened from it (Nav). */
     fun keep(): Kept = Kept(state, pageState)
 
-    fun restore(kept: Kept) { state = kept.current; pageState = kept.page; setAt = SystemClock.uptimeMillis() }
+    fun restore(kept: Kept) { state = kept.current; pageState = kept.page; setAt = SystemClock.uptimeMillis(); said = saying; unsaid = false }
 
     class Kept(val current: Selected, val page: Selected)
+
+    /** What was highlighted before the first of the popups now over the page opened, and those popups. */
+    private var beneath: Kept? = null
+    private val over = HashSet<String>()
+    private var returned: Selected? = null
+
+    /**
+     * A popup that highlights things of its own ([who]: search, a folder) opened over the page, or closed. As the last
+     * one closes the page has what it had again in that very frame, not when its item has the focus back: the other
+     * screen changes with this one.
+     */
+    fun popup(who: String, open: Boolean) {
+        if (open) { if (over.isEmpty()) beneath = keep(); over += who; return }
+        if (!over.remove(who) || over.isNotEmpty()) return
+        val was = beneath ?: return
+        beneath = null
+        waiting = null
+        main.removeCallbacks(flush)
+        returned = was.current.takeIf { it != state }
+        restore(was)
+    }
+
+    /** What the popup over the page closes for is elsewhere (a game starts, another page opens): nothing is put back. */
+    fun leaveBeneath() { beneath = null }
+
+    /**
+     * A popup closed and the page has its highlight back: shown again as it was, with no entrance. Until something else
+     * is highlighted, not for a time: the frame a popup closes in can be a long one. Asked as things appear, never followed.
+     */
+    val returning: Boolean get() = returned.let { it != null && it == androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { state } }
 
     /** While the D-pad is held, the details catch up once the highlight has rested this long (ms). */
     const val SETTLE_MS = 150L
@@ -81,13 +158,14 @@ object Selection {
      * passed on the way (each one is a crossfade, a new picture and a logo popping in, on both screens' main thread).
      */
     fun follow(update: () -> Unit) {
+        val say = saying
         if (!held) {
             main.removeCallbacks(flush)
             waiting = null
             update()
             return
         }
-        waiting = update
+        waiting = { if (say == null) update() else { saying = say; try { update() } finally { saying = null } } }
         main.removeCallbacks(flush)
         main.postDelayed(flush, SETTLE_MS)
     }

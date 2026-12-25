@@ -10,17 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,25 +29,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Button
+import io.github.zahakj.tandem.Lang
 
 /** A request for the user to type something with the controller. */
 data class TextRequest(
-    val title: String,
+    /** Asked for as it is drawn, so it follows a change of language. */
+    val title: () -> String,
     val initial: String,
     val secret: Boolean,
     val onDone: (String) -> Unit,
     /** Gets the text after every key, for a search that narrows as you type (and the first text again on Cancel). */
     val onChange: ((String) -> Unit)? = null,
+    /** Said under the title: where what is typed goes. */
+    val note: (() -> String)? = null,
 )
 
 object TextEntry {
     var request by mutableStateOf<TextRequest?>(null)
 
     /** Opens the on-screen keyboard; [onDone] gets the text when the user presses Done, [onChange] after every key. */
-    fun ask(title: String, initial: String = "", secret: Boolean = false, onChange: ((String) -> Unit)? = null, onDone: (String) -> Unit) {
-        // Every keyboard opens on its first letter.
-        FocusMemory.forget(ROUTE)
-        request = TextRequest(title, initial, secret, onDone, onChange)
+    fun ask(title: () -> String, initial: String = "", secret: Boolean = false, onChange: ((String) -> Unit)? = null, note: (() -> String)? = null, start: String? = null, onDone: (String) -> Unit) {
+        // Every keyboard opens on the middle of its letters, or on [start], the key most likely wanted first.
+        if (start != null) FocusMemory.remember(ROUTE, "key:$start") else FocusMemory.forget(ROUTE)
+        request = TextRequest(title, initial, secret, onDone, onChange, note)
     }
 }
 
@@ -69,23 +68,14 @@ internal fun KeyFace(
         modifier.fillMaxSize().background(if (on) tint.copy(alpha = 0.3f) else androidx.compose.ui.graphics.Color.Transparent),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = style, color = if (off) Palette.Muted.copy(alpha = 0.5f) else Palette.Text, maxLines = 1)
+        val ink = if (off) Palette.Muted.copy(alpha = 0.5f) else Palette.Text
+        // Drawn, as large as the letters: the fonts' own arrow is small and thin.
+        if (label == Keys.SHIFT) GlyphIcon(Glyph.Shift, ink, Modifier.size(20.dp))
+        else Text(label, style = style, color = ink, maxLines = 1)
     }
 }
 
 private const val ROUTE = "textentry"
-private val LOWER = "abcdefghijklmnopqrstuvwxyz1234567890".map { it.toString() }
-// Wi-Fi passwords use the rest of the keyboard's symbols too.
-private val SYMBOLS = "-_.@:/!?&'()+=#%*,;~\$^\"<>[]{}|\\`".map { it.toString() }
-// The keys' names are their focus keys too; Space and Done show in the language (keyLabel).
-private val CONTROLS = listOf("⇧", "#+=", "Space", "⌫", "Paste", "Done")
-
-private fun keyLabel(k: String): String = when (k) {
-    "Space" -> Tx.s(R.string.menus_keyboard_space)
-    "Done" -> Tx.s(R.string.menus_keyboard_done)
-    "Paste" -> Tx.s(R.string.menus_keyboard_paste)
-    else -> k
-}
 
 /** What was copied, as text: the clipboard's first item, or null. Android tells the user when an app reads it. */
 object ClipText {
@@ -100,9 +90,10 @@ object ClipText {
 }
 
 /**
- * The on-screen keyboard used anywhere text is needed (API keys, names). Shift toggles capitals, "#+=" shows
- * symbols; focus stays on the key you pressed. X deletes, R1 (or the Paste key) adds what was copied as one line,
- * Start is Done, B cancels. Rendered once in the app root, above everything else.
+ * The on-screen keyboard used anywhere text is needed (API keys, names), its keys those of [KeyLayout.full]. L1 or the
+ * Shift key toggles capitals, L2 or "#+=" shows symbols; focus stays on its place. X deletes (and goes on while held), R2 types a space, R1 (or
+ * the Paste key) adds what was copied as one line, Start is Done, B cancels. Rendered once in the app root, above
+ * everything else.
  */
 @Composable
 fun TextEntryOverlay() {
@@ -126,9 +117,15 @@ fun TextEntryOverlay() {
         else { Sounds.key(); text += clip }
     }
     androidx.compose.runtime.LaunchedEffect(req, text) { req?.onChange?.invoke(text) }
+    val shift: () -> Unit = { if (!symbols) { upper = !upper; Sounds.toggle(upper) } }
+    val signs: () -> Unit = { symbols = !symbols; Sounds.toggle(symbols) }
     InterceptButtons(req != null) { b ->
         when (b) {
             Button.X -> text = text.dropLast(1)
+            Button.L1 -> shift()
+            Button.L2 -> signs()
+            // R2 comes as the side panel's button where it opens that.
+            Button.R2, Button.SidePanel -> { Sounds.key(); text += " " }
             Button.R1 -> paste()
             Button.Start -> done()
             Button.Y -> if (req?.secret == true) { reveal = !reveal; Sounds.toggle(reveal) }
@@ -136,49 +133,48 @@ fun TextEntryOverlay() {
         }
         true
     }
+    KeyHold.Deletes(req != null)
+    // A touch beside the keyboard never loses what was typed: a search keeps it and closes, anything else stays open.
+    val beside: () -> Unit = { if (text == req?.initial.orEmpty()) cancel() else if (req?.onChange != null) done() }
     val shown = rememberLatest(req)
-    OverlayPanel(req != null, onClose = cancel) {
+    OverlayPanel(req != null, onClose = cancel, onBeside = beside) {
         val r = shown ?: return@OverlayPanel
-        val letters = if (symbols) SYMBOLS else LOWER.map { if (upper) it.uppercase() else it }
-        val keys = letters + CONTROLS
-        // Keys are named by what they type, so after Shift the letters are new keys; focus stays on Shift.
-        val target = rememberFocusTarget(ROUTE, keys.map { "key:$it" })
+        val layout = remember(Lang.revision.intValue, upper, symbols) { KeyLayout.full(keyTag, upper, symbols) }
+        val target = rememberFocusTarget(ROUTE, layout.focusKeys)
         Column(
             Modifier.width(620.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Card).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(r.title, Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge, maxLines = 2)
+            Text(r.title(), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleLarge, maxLines = 2)
+            if (r.note != null) Text(r.note.invoke(), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
             Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Palette.NightDeep).padding(12.dp)) {
                 val visible = if (r.secret && !reveal && text.isNotEmpty()) "•".repeat(text.length - 1) + text.last() else text
                 // Long text shows its end, where you're typing.
                 TailText(visible, Palette.Text)
             }
-            // A–Z in their usual order in every language (LeftToRight).
-            LeftToRight { LazyVerticalGrid(GridCells.Fixed(10), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(keys, key = { it }, span = { k -> GridItemSpan(if (k.length > 1 && k != "⇧" && k != "⌫") 2 else 1) }) { k ->
-                    // Shift does nothing for symbols, so it looks switched off there.
-                    val off = k == "⇧" && symbols
-                    val on = (k == "⇧" && upper && !symbols) || (k == "#+=" && symbols)
-                    FocusCard(
-                        Modifier.height(34.dp).takesFocus(ROUTE, "key:$k", target == "key:$k"),
-                        glow = if (k == "Done") Palette.Mint else Palette.Lavender, shape = RoundedCornerShape(10.dp), lifts = false,
-                        onClick = {
-                            if (k != "Paste") Sounds.key()
-                            when (k) {
-                                "Paste" -> paste()
-                                "⇧" -> if (!symbols) upper = !upper
-                                "#+=" -> symbols = !symbols
-                                "Space" -> text += " "
-                                "⌫" -> text = text.dropLast(1)
-                                "Done" -> done()
-                                else -> text += k
-                            }
-                        },
-                    ) { KeyFace(keyLabel(k), on, off) }
+            KeyPad(
+                layout, ROUTE, target, Modifier.padding(horizontal = 8.dp, vertical = 10.dp), keyHeight = 36.dp,
+                // Shift does nothing for symbols, so it looks switched off there.
+                mark = { it == Keys.SHIFT && upper && !symbols || it == Keys.SYMBOLS && symbols }, off = { it == Keys.SHIFT && symbols },
+            ) { k ->
+                if (k != Keys.PASTE && k != Keys.SHIFT && k != Keys.SYMBOLS) Sounds.key()
+                when (k) {
+                    Keys.PASTE -> paste()
+                    Keys.SHIFT -> shift()
+                    Keys.SYMBOLS -> signs()
+                    Keys.SPACE -> text += " "
+                    Keys.DELETE -> text = text.dropLast(1)
+                    Keys.DONE -> done()
+                    else -> text += k
                 }
-            } }
-            Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                ButtonHint("A", Tx.s(R.string.menus_keyboard_type), Palette.Mint)
+            }
+            KeyHints.Show(Modifier.padding(horizontal = 8.dp), req != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    ButtonHint("L1", "", Palette.Lavender)
+                    GlyphIcon(Glyph.Shift, Palette.Text, Modifier.size(18.dp))
+                }
+                ButtonHint("L2", Keys.face(Keys.SYMBOLS, symbols), Palette.Lavender)
+                ButtonHint("R2", Tx.s(R.string.menus_keyboard_space), Palette.Mint)
                 ButtonHint("X", Tx.s(R.string.menus_keyboard_delete), Palette.Peach)
                 ButtonHint("R1", Tx.s(R.string.menus_keyboard_paste), Palette.Butter)
                 ButtonHint("Start", Tx.s(R.string.menus_keyboard_done), Palette.Sky)

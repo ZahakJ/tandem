@@ -69,4 +69,4 @@ Tant qu’une appli occupe l’écran du haut, l’écran du bas affiche la bibl
 
 ## Où c’est gardé
 
-Les choix propres à chaque appli sont gardés dans `app-prefs.json`, à côté des autres données de Tandem. **Paramètres › Jeu et système › Tes données › Sauvegarder** les enregistre avec **Systèmes et émulateurs**.
+Les choix propres à chaque appli sont gardés dans `app-prefs.json`, à côté des autres données de Tandem. **Paramètres › Tandem › Tes données › Sauvegarder** les enregistre avec **Systèmes et émulateurs**.

@@ -179,7 +179,9 @@ object MonitorLink {
 
     fun update(ctx: Context, change: (MonitorSettings) -> MonitorSettings) {
         val a = ctx.applicationContext
-        val s = change(MonitorPrefs.load(a))
+        val was = MonitorPrefs.load(a)
+        val s = change(was)
+        if (s.turnsOnSince(was)) RootShell.askAgain(a)
         MonitorPrefs.save(a, s)
         settings = s
         val kind = MonitorDevice.kind(a)

@@ -46,10 +46,7 @@ fun SearchField(query: String, hint: String, modifier: Modifier, onFocus: () -> 
         ) {
             Box(Modifier.size(18.dp)) { GlyphIcon(Glyph.Search, Palette.Sky) }
             Spacer(Modifier.width(10.dp))
-            Text(
-                query.ifEmpty { hint }, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                color = if (query.isEmpty()) Palette.Muted else Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            FitText(query.ifEmpty { hint }, MaterialTheme.typography.titleSmall, Modifier.weight(1f), color = if (query.isEmpty()) Palette.Muted else Palette.Text)
             ButtonHint(button, "", Palette.Sky, tappable = false)
         }
     }

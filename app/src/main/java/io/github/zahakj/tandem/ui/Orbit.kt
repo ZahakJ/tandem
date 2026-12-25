@@ -435,7 +435,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
 
         // Shade towards the bottom and the sides, under the orbit, the names and the dock: whatever the wallpaper,
         // they read against something calm.
-        Box(
+        StudioStill { Box(
             Modifier.fillMaxSize().drawWithCache {
                 val fall = Brush.verticalGradient(
                     0f to Color.Transparent, 0.4f to Color.Transparent, 0.75f to deep.copy(alpha = 0.4f), 1f to deep.copy(alpha = 0.72f),
@@ -445,7 +445,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
                 )
                 onDrawBehind { drawRect(fall); drawRect(sides) }
             },
-        )
+        ) }
         // A soft light in the spotlit orb's colour behind the covers, fading in with them.
         Box(
             Modifier.fillMaxSize().graphicsLayer { alpha = 0.3f * entry.value; compositingStrategy = CompositingStrategy.ModulateAlpha }.drawWithCache {
@@ -719,14 +719,18 @@ private fun OrbView(orb: Orb, index: Int, st: OrbitState, layout: OrbitLayout, s
             },
     ) {
         Box(Modifier.fillMaxSize().clip(CircleShape).background(fill)) {
-            Box(Modifier.fillMaxSize().padding(size * 0.08f).clip(CircleShape)) { TileArtView(item.art, size) }
+            Box(Modifier.fillMaxSize().padding(size * 0.08f).clip(CircleShape)) { TileArtView(item.art.bare, size) }
         }
         if (item.hidden) HiddenBadge(Modifier.align(Alignment.TopStart))
     }
 }
 
-/** Text over the wallpaper: a soft shadow under it, so it reads on a bright patch too. */
-private val CaptionShadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 2f), 12f)
+/**
+ * Text over the wallpaper: a soft shadow under it, so it reads on a bright patch too. Under a light theme's dark
+ * words the shadow is the ground's own colour, a halo: a dark one there only smudges them.
+ */
+private val CaptionShadow: Shadow get() = if (Themes.live.dark) DarkCaptionShadow else Shadow(Palette.Night.copy(alpha = 0.9f), Offset.Zero, 12f)
+private val DarkCaptionShadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 2f), 12f)
 
 /**
  * The name of what is highlighted, under the front orb: the orb's, or the game (or app) of the highlighted cover or
@@ -888,7 +892,7 @@ private fun SpotFan(
             },
             onClick = { if (game != null) Launcher.launch(ctx, game) else if (pkg != null) Dock.open(ctx, pkg) },
         ) { focused ->
-            if (game != null) GameCover(game, cardW) { ready.value = true }
+            if (game != null) { GameCover(game, cardW) { ready.value = true }; PcGameMark(game) }
             else if (pkg != null) Column(
                 Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(Palette.Card, Palette.Sky, 0.2f), Palette.Card))).padding(8.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
@@ -917,7 +921,7 @@ private fun OrbNote(orb: Orb, entry: Animatable<Float, AnimationVector1D>, width
         },
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(96.dp).floorShadow().clip(RoundedCornerShape(28.dp))) { TileArtView(orb.item.art, 96.dp) }
+        Box(Modifier.size(96.dp).floorShadow().clip(RoundedCornerShape(28.dp))) { TileArtView(orb.item.art.bare, 96.dp) }
         Spacer(Modifier.height(14.dp))
         val line = orb.item.blurb.ifEmpty { if (orb.item.kind == TileKind.AllApps) Tx.s(R.string.home_orbit_note_pin) else orb.item.type }
         Text(
@@ -940,7 +944,7 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
     val running = runningOf(game) != null
     val w = cardW * Fan.CONTINUE
     val mint = Palette.Mint
-    Column(Modifier.offset { IntOffset(x.roundToInt(), 0) }.width(w), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.offset { IntOffset(x.roundToInt(), 0) }.width(w).studioAnchor("hero"), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(Glyph.Play, Palette.readable(mint), Modifier.size(11.dp))
             Spacer(Modifier.width(5.dp))
@@ -980,11 +984,11 @@ private fun OrbitDock(
 ) {
     val ctx = LocalContext.current
     var lit by remember { mutableStateOf<String?>(null) }
-    val calm = animateFloatAsState(if (lit != null) 1f else 0.72f, Motion.soft(), label = "orbit-dock")
+    val calm = animateFloatAsState(if (lit != null || Studio.dockLit) 1f else 0.72f, Motion.soft(), label = "orbit-dock")
     val tray = Palette.Card.copy(alpha = 0.42f)
     val edge = Palette.Text.copy(alpha = 0.1f)
     Row(
-        modifier.focusRow()
+        modifier.studioAnchor("dock").focusRow()
             .graphicsLayer { alpha = calm.value }
             .drawWithCache {
                 val radius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f)

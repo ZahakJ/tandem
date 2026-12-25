@@ -43,10 +43,7 @@ class SettingsHomeShot {
         }
         rule.mainClock.advanceTimeBy(4000)
         rule.waitForIdle()
-        // Drawn straight from the window's views: Compose's own capture waits for a frame Robolectric never draws.
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         val dir = File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() }
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

@@ -140,8 +140,8 @@ Either way the controller stays with the game. A game that reads the keyboard an
 
 #### Sleep and notifications
 
-- **Pause games in sleep** (**Settings › Play & system › Performance & sleep**, on by default, needs Shizuku running as root): a minute after the screen goes off, games left open are paused, so an emulator's audio can't keep the handheld awake. They carry on where they were when you wake it.
-- **Immersion mode** (**Settings › Play & system › Playing**, on by default): while a game plays, Do Not Disturb is on with Tandem's own rules, so nothing from Android cuts in: no notification pop-ups, sounds, lights or vibrations, only alarms and the game's own sound. Notifications still land in the shade for later. Coming back to Tandem puts Do Not Disturb back as it was, and one you turned on yourself is never touched.
+- **Pause in sleep** (**Settings › Playing › Performance & sleep**, on by default, needs Shizuku running as root): a minute after the screen goes off, games left open are paused, so an emulator's audio can't keep the handheld awake. They carry on where they were when you wake it.
+- **Immersion mode** (**Settings › Playing**, on by default): while a game plays, Do Not Disturb is on with Tandem's own rules, so nothing from Android cuts in: no notification pop-ups, sounds, lights or vibrations, only alarms and the game's own sound. Notifications still land in the shade for later. Coming back to Tandem puts Do Not Disturb back as it was, and one you turned on yourself is never touched.
 
 <details>
 <summary>Allowing Immersion mode</summary>
@@ -184,8 +184,8 @@ Run a demanding game fast and loud, and everything else cool and quiet, without 
 
 The Thor's control centre has a performance mode (Standard, Performance, High performance), a fan mode (Off, Quiet, Smart, Sport, or a custom speed) and a refresh rate for the top screen (60 or 120 Hz). Tandem can set them for the time a game plays, and put them back when you come back:
 
-- **For every game:** **Settings › Play & system › Performance & sleep**, the rows **Performance mode**, **Fan mode** and **Refresh rate**. Each starts at **Keep**, which leaves that one as you set it in the control centre.
-- **For one game:** <kbd>Y</kbd> on the game › **Edit game** › **Play**, the same three rows; <kbd>A</kbd> on one lists its options. **Default** follows the settings above, **Keep** leaves that one alone whatever the default says, and a value is this game's own.
+- **For every game:** **Settings › Playing › Performance & sleep**, the rows **Performance mode**, **Fan mode** and **Refresh rate**. Each starts at **Don't change**, which leaves that one as you set it in the control centre.
+- **For one game:** <kbd>Y</kbd> on the game › **Edit game** › **Play**, the same three rows; <kbd>A</kbd> on one lists its options. **Default** follows the settings above, **Don't change** leaves that one alone whatever the default says, and a value is this game's own.
 
 A demanding Switch game can have High performance, Sport and 120 Hz while Game Boy games keep the quiet Standard mode and 60 Hz. The game's profile shows as a line on the bottom screen while it plays ("High performance · Sport · 120 Hz").
 
@@ -211,7 +211,7 @@ The numbers AYN's panel shows come from the emulator, which can count frames it 
 
 1. Install [Shizuku](https://shizuku.rikka.app/) and start it with **wireless debugging** (needs Wi-Fi to start, not to keep running).
 2. Allow Tandem, on its setup screen or later in Shizuku's list of authorized apps.
-3. **Settings › Play & system › Playing › Resume running games** shows **Ready** when it works.
+3. **Settings › Playing › Playing › Resume running games** shows **Ready** when it works.
 
 > [!IMPORTANT]
 > Shizuku stops when the Thor restarts; start it again after a reboot. Until then, games simply start fresh.
@@ -237,6 +237,6 @@ Tandem follows whatever Android reports as A and B; if they feel swapped, check 
 
 ## Tips
 
-- **Keep Tandem's data with your games.** **Settings › Play & system › Your data › Back up** saves favorites, play time, the look, the home layout and emulator choices to `ROMs/tandem/backup/`; **Restore** puts them back on a new device.
+- **Keep Tandem's data with your games.** **Settings › Tandem › Your data › Back up** saves favorites, play time, the look, the home layout and emulator choices to `ROMs/tandem/backup/`; **Restore** puts them back on a new device.
 - **Hide what you don't play:** <kbd>Y</kbd> on a game › **Edit game** › **Organize** › **Hide this game**.
 - **Already scraped with ES-DE?** Leave `ROMs/downloaded_media` where it is; Tandem uses the same artwork.

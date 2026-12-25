@@ -3,7 +3,7 @@
 <resources>
     <string name="share_group">Compartir looks</string>
     <string name="share_title">Compartir mi look</string>
-    <string name="share_row_help">Empaqueta todo tu look en un archivo: tema, colores, fondo, íconos, diseño y sonidos. Nunca tus juegos ni tus cuentas.</string>
+    <string name="share_row_help">Guarda tu estilo en un archivo, nunca tus juegos ni cuentas.</string>
     <string name="share_get_title">Conseguir un look</string>
     <string name="share_get_row_help">Prueba el look de otra persona: desde un archivo, un enlace o la galería de la comunidad.</string>
     <string name="share_about_heading">Tu look</string>

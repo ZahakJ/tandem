@@ -137,7 +137,7 @@ object FolderLooks {
             else -> plain.color
         }
         val inset = if (style.shape == FolderStyle.SHAPE_CIRCLE) 0.13f else 0f
-        // A smart folder's count stays on whatever icon it wears.
+        // The number of games stays on whatever icon it wears.
         val art = iconArt(plain, style, auto, kind, inset).let { a -> (plain.art as? TileArt.Counted)?.copy(base = a) ?: a }
         return GridItem(
             plain.key, plain.kind, plain.title, plain.type, plain.detail, auto, art, plain.games, plain.selected, plain.default, plain.open,
@@ -190,8 +190,7 @@ object FolderLooks {
         val id = plain.platformId ?: return null
         if (plain.kind != TileKind.System) return null
         if (id == AndroidApps.PLATFORM_ID && style.artSet == null && Store.settings.look.artSet == null && WebArt.choice(id, style, io.github.zahakj.tandem.data.ArtSlot.Icon) == null) return null
-        val f = ThemePacks.systemIcon(id, style) ?: return TileArt.Monogram(Libraries.byId(id)?.platform?.shortName ?: plain.title, plain.color)
-        return TileArt.Picture(f)
+        return systemTileArt(id, Libraries.byId(id)?.platform?.shortName ?: plain.title, plain.color, style)
     }
 
     fun glyph(name: String?): TIcon? = name?.let { n -> TIcon.entries.firstOrNull { it.name == n } }
@@ -306,6 +305,13 @@ object FolderLooks {
     /** The same as a corner radius, for rings drawn around the tile. */
     fun cornerOf(style: FolderStyle?, size: Dp, corner: Dp): Dp =
         if (style == null || size <= Dp.Hairline) corner else size * style.cornerShare(corner / size)
+
+    /** The same as a share of the tile's side, half for a circle. */
+    fun cornerShare(style: FolderStyle?, size: Dp, corner: Dp): Float = when {
+        style?.shape == FolderStyle.SHAPE_CIRCLE -> 0.5f
+        size <= Dp.Hairline -> 0f
+        else -> (cornerOf(style, size, corner) / size).coerceIn(0f, 0.5f)
+    }
 }
 
 // --- Drawing -------------------------------------------------------------------------------------------------------
@@ -317,7 +323,10 @@ fun RenderedArt(spec: ArtSpec, size: Dp) {
     val px = tilePx(size).coerceIn(64, FolderArtCache.MAX_PX)
     val bmp by produceState(FolderArtCache.cached(spec, px) ?: FolderArtCache.any(spec), spec, px) {
         val hit = FolderArtCache.cached(spec, px)
-        value = hit ?: withContext(Dispatchers.IO) { FolderArtCache.render(ctx, spec, px) } ?: value
+        value = hit ?: run {
+            ArtLoads.begin()
+            try { withContext(Dispatchers.IO) { FolderArtCache.render(ctx, spec, px) } } finally { ArtLoads.end() }
+        } ?: value
     }
     val b = bmp
     if (b != null) {

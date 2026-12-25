@@ -94,13 +94,39 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/handbook-bottom.webp` | Bottom | The bottom screen while reading: the page's contents |
 | `guide/console-running.webp` | Top | Console with Pokémon Emerald still running |
 | `guide/companion-panel-game.webp` | Bottom | The companion's Companion tab while Pokémon Emerald runs |
-| `guide/about-updates.webp` | Top | Settings › Play & system › Updates |
+| `guide/about-updates.webp` | Top | Settings › Tandem › Updates |
 | `guide/handbook-arabic.webp` | Top | The Handbook's own page in Arabic, right to left |
 
-## Before capturing
+## What may be in a picture
+
+- Made-up or neutral games only: no real game's name, art or screenshot.
+- Nothing personal: no account names, notifications or photos.
+- No Wi-Fi network or device names, made-up ones included.
+- Only Tandem's own art: a built-in theme, Tandem's drawn icons, no other app's icon.
+
+Pictures from before these rules may still show real games; a new one never does.
+
+## Taking them with the script
+
+`scripts/pictures.json` lists the pictures to take again: the file, the page, the screen, the languages, and the words
+for each in the guide's seven languages. `scripts/pictures.mjs` takes them on a handheld with two screens, with a
+Tandem of its own (**Tandem (Dev)**, built with `-Ptandem.pictures`): its games are made up and drawn by the app, it can't
+read the handheld's files, and it is taken off again at the end. Tandem itself and its data are not touched.
+
+```sh
+./gradlew assembleDebug -Ptandem.pictures                       # from the commit to release
+thor-session pictures 25 -- node scripts/pictures.mjs take      # on the handheld, inside a session of its own
+node scripts/pictures.mjs convert                               # WebP, and one page to look them all over
+node scripts/pictures.mjs apply                                 # into this folder, and their words into the guide
+```
+
+`--only settings` takes a few, `--again` takes them anew. Look at every picture before `apply`. A new page is a line in
+`PictureStage.kt` (`app/src/pictures`) and an entry in the list; `PictureStageShot` draws them all without a handheld.
+
+## Before capturing by hand
 
 - Back up Tandem's `files/` and `shared_prefs/` first (with `su`), and restore them byte for byte afterwards.
-- Use a library of family-friendly games, and make sure nothing hidden is showing:
+- Use a library of made-up games, and make sure nothing hidden is showing:
   private mode on and hidden games not revealed, **Show hidden games** off.
 - Nothing personal on screen: no account names, notifications or personal photos.
 - Only Tandem's own art: a built-in theme (these use Pastel Night) with Icon pack set to Tandem's drawn icons,
@@ -138,7 +164,7 @@ magick bottom.png -alpha off -resize 1000x -strip -quality 82 home-bottom.webp
 A picture retaken with Tandem in another language goes in a folder named after the language, under the same name:
 `ar/guide/console.webp` is `guide/console.webp` in Arabic. The Handbook shows it on that language's pages and the
 English picture everywhere else, so the pages keep the English paths. Take it the same way, at the same size as the
-English one (`HandbookDocTest` checks), with Tandem's language set in Settings › Look & feel › Language.
+English one (`HandbookDocTest` checks), with Tandem's language set in Settings › Tandem › Language.
 
 `ar/` has most of the Handbook's pictures in Arabic, right to left. Still in English there: the ones that need a game
 running in front (`game-bottom`, `resume`, `ingame-art`, `guide/console-running`, `guide/companion-panel-game`,

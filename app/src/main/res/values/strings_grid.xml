@@ -436,6 +436,8 @@
     <string name="grid_view_shelf_sub">Spines on wooden shelves, one for each folder inside</string>
     <string name="grid_view_case_sub">Cartridges and discs in a foam-lined case</string>
     <string name="grid_view_carousel_sub">One cover at a time, the others turning away</string>
+    <string name="grid_view_list_sub">Rows of names, with the highlighted game\'s picture beside them</string>
+    <string name="grid_view_auto">Same as Games view</string>
     <!-- After X in a folder: "Shelf view". %1$s is the view's name. -->
     <string name="grid_view_switched">%1$s view</string>
 
@@ -637,7 +639,7 @@
     <string name="grid_design_group_glyphs">Tandem\'s glyphs</string>
     <string name="grid_design_group_emoji">Emoji</string>
     <string name="grid_design_group_yours">Your pictures</string>
-    <!-- Artwork studio, for a system: a heading over Tandem's drawn art sets (Look & feel › Art set). -->
+    <!-- Artwork studio, for a system: a heading over Tandem's drawn art sets (Make it yours › Icon art). -->
     <string name="grid_design_group_sets">Tandem sets</string>
     <!-- Artwork studio, for a system when an art set is on for every system: keep the pack's art (or Tandem's drawn icon) here. -->
     <string name="grid_design_set_none">Pack art</string>
@@ -674,6 +676,10 @@
     <string name="grid_form_stars_at_least">★ %1$s or more</string>
     <!-- A rating bound: %1$s is a number of stars out of five. Keep short. -->
     <string name="grid_form_stars_at_most">★ %1$s or less</string>
+    <string name="grid_form_my_rating_from">Your rating from</string>
+    <string name="grid_form_my_rating_to">Your rating up to</string>
+    <string name="grid_form_my_rating_help">The stars you gave. Games you haven\'t rated are left out.</string>
+    <string name="grid_smart_my_rating">Your rating %1$s</string>
     <!-- Smart folder form row: text the developer's name must contain. -->
     <string name="grid_form_developer">Developer has</string>
     <string name="grid_form_developer_help">Games whose developer contains this text, in any case: \"Capcom\", \"Nintendo\". Games without one are left out.</string>

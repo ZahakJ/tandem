@@ -132,9 +132,7 @@ class MonitorHubShot {
             }
         }
         repeat(6) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         File(dir, "hub-$name-$tag.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 

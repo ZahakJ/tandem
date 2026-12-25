@@ -26,16 +26,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -67,23 +75,57 @@ fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, on
         val meta = game.meta
         if (meta.favorite) Badge("♥", Palette.Peach, Modifier.align(Alignment.TopEnd))
         if (Privacy.isHidden(game)) Badge(HiddenMark, Palette.Muted, Modifier.align(Alignment.TopStart))
+        PcGameMark(game)
     }
 }
 
-/** A game with no art yet: a soft gradient in its system's colour with its title. */
+/**
+ * A game with no art yet: its system's colour and device, with its title under it. The title shrinks until its longest
+ * word fits, so no word is ever cut in two. One that needs more room than that, or lies on a wide cover, has all of it,
+ * over a faint device; a cover too small for words shows the device alone.
+ */
 @Composable
 internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier) {
-    val c = Palette.forName(game.platform.id)
-    Box(
-        modifier.background(coverGround(game)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            game.title, Modifier.padding(10.dp), style = MaterialTheme.typography.titleSmall.forNames(),
-            textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
-        )
+    val style = MaterialTheme.typography.titleSmall.forNames()
+    val longest = remember(game.title) { game.title.split(' ').maxBy { it.length } }
+    // Lighter than the ground on a dark theme, darker on a light one.
+    val ink = lerp(SystemColors.of(game.platform.id).copy(alpha = 1f), Palette.Text, 0.5f)
+    val ground = Palette.Night
+    val device = Devices.of(game.platform.id)
+    var over by remember(game.key) { mutableStateOf(false) }
+    Layout(
+        {
+            Text(game.title, style = style, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            // Measured, never placed: how wide a long word is.
+            if (longest.length > 5) Text(longest, Modifier.clearAndSetSemantics {}, style = style, maxLines = 1, softWrap = false)
+        },
+        modifier.background(coverGround(game)).drawBehind {
+            val wide = over
+            val alone = size.width < PlainWords.toPx()
+            val side = if (alone) size.width * 0.62f else if (wide) size.minDimension * 0.8f else size.width * 0.4f
+            val y = if (wide || alone) size.height / 2 else size.height * 0.25f
+            drawDeviceShape(device, (size.width - side) / 2, y - side / 2, side, side, SolidColor(ink.copy(alpha = if (wide && !alone) 0.14f else 0.6f)), ground.copy(alpha = if (wide && !alone) 0.1f else 0.55f))
+        },
+    ) { texts, c ->
+        val w = if (c.hasBoundedWidth) c.maxWidth else c.minWidth; val h = if (c.hasBoundedHeight) c.maxHeight else c.minHeight
+        if (w < PlainWords.roundToPx()) return@Layout layout(w, h) {}
+        val room = w - 20.dp.roundToPx()
+        val scale = texts.getOrNull(1)?.measure(Constraints())?.let { (room.toFloat() / it.width.coerceAtLeast(1)).coerceIn(0.6f, 1f) } ?: 1f
+        val across = (room / scale).toInt() + 2
+        val wide = w > h * 1.1f
+        over = wide || texts[0].maxIntrinsicHeight(across) * scale > h * 0.35f
+        // Clear of the marks in the corners below.
+        val top = if (wide) 0f else if (over) 0.05f else 0.42f
+        val high = h * (if (wide) 1f else if (over) 0.72f else 0.35f)
+        val t = texts[0].measure(Constraints(maxWidth = across, maxHeight = (high / scale).toInt()))
+        layout(w, h) {
+            t.placeWithLayer(((w - t.width * scale) / 2).toInt(), (h * top + (high - t.height * scale) / 2).toInt()) { scaleX = scale; scaleY = scale; transformOrigin = TransformOrigin(0f, 0f) }
+        }
     }
 }
+
+/** A cover narrower than this has no room for a title. */
+private val PlainWords = 64.dp
 
 /** The mark on hidden games and folders while they are revealed, and how far a hidden folder fades. */
 const val HiddenMark = "⦸"
@@ -178,6 +220,10 @@ fun GroupCard(
     // richer shade of the same colour where the name sits. The covers keep to the top ~55% and the name sits under
     // them on the tile's own colour (never over the art): two lines at most, shrinking a little before it ellipsizes.
     val deep = androidx.compose.ui.graphics.lerp(color, Palette.Night, 0.62f)
+    // The name and the count sit on that shade: white and a pale tint of the colour where they read (a dark theme),
+    // the theme's ink where the shade is pale (a light one).
+    val ink = inkOn(deep, Color.White, Themes.live)
+    val quiet = inkOn(deep, androidx.compose.ui.graphics.lerp(color, Color.White, 0.6f), Themes.live)
     // Only the first three covers are needed; don't look up art for every game in a big collection.
     val covers = remember(games, Store.meta) { coversOf(games, 3) }
     FocusCard(faded, glow = color, onFocus = onFocus, entry = true, onClick = onClick) { focused ->
@@ -201,7 +247,7 @@ fun GroupCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     if (covers.isEmpty()) {
-                        GlyphIcon(Glyph.Folder, Color.White.copy(alpha = 0.85f), Modifier.fillMaxHeight(0.7f).aspectRatio(1f))
+                        GlyphIcon(Glyph.Folder, ink.copy(alpha = 0.85f), Modifier.fillMaxHeight(0.7f).aspectRatio(1f))
                     } else {
                         CoverFan(covers, spread = if (focused) 1.2f else 0.95f, modifier = Modifier.fillMaxSize())
                     }
@@ -212,12 +258,12 @@ fun GroupCard(
                 ) {
                     ShrinkText(
                         title, MaterialTheme.typography.titleMedium.forNames().copy(fontSize = titleSize.sp, lineHeight = (titleSize * 1.18f).sp),
-                        Modifier.fillMaxWidth().weight(1f, fill = false), maxLines = 2, color = Color.White,
+                        Modifier.fillMaxWidth().weight(1f, fill = false), maxLines = 2, color = ink,
                     )
                     Text(
                         subtitle ?: Tx.p(R.plurals.library_games, games.size), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = if (w < 150.dp) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
-                        color = androidx.compose.ui.graphics.lerp(color, Color.White, 0.6f),
+                        color = quiet,
                     )
                 }
             }

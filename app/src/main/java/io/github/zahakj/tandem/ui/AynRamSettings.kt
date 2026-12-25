@@ -28,13 +28,19 @@ private fun candidates(ctx: Context, packages: List<String>): Map<String, String
 /** AynRamScript's folder, as last found on its page (null: not found, or not looked for yet; the row hides). */
 private var scriptDir by mutableStateOf<File?>(null)
 
+/**
+ * Whether [page] is the one open, for rows of the catalog: told only when it opens or closes. `Nav.route` read plainly
+ * there had every page change build the whole catalog again.
+ */
+internal fun openState(page: Route, route: () -> Route = { Nav.route }): State<Boolean> = derivedStateOf { route() == page }
+
 @Composable
 internal fun aynRamSettings(): SettingSection {
     val title = Tx.s(R.string.aynram_title)
     val help = Tx.s(R.string.aynram_help)
     fun section(rows: List<SettingRow>) = SettingSection(title, rows, en = "AynRamScript")
     val ctx = LocalContext.current
-    val open = Nav.route == Route.SettingsPage("play/perf")
+    val open by remember { openState(Route.SettingsPage("play/perf")) }
     // Look for the scripts each time this page opens, off the main thread; elsewhere only the last answer is used.
     if (open) LaunchedEffect(Unit) {
         scriptDir = withContext(Dispatchers.IO) {
@@ -194,10 +200,13 @@ internal fun aynRamSettings(): SettingSection {
                                 }
                                 Confirm.ask(label, Tx.s(R.string.aynram_handoff, script.path),
                                     Tx.s(R.string.aynram_open_settings)) {
-                                    val intent = Intent(Intent.ACTION_MAIN).setClassName(
-                                        "com.rp.settings", "com.ro.settings.activity.MainSettingsActivity")
                                     pending = action to System.currentTimeMillis()
-                                    if (runCatching { ctx.startActivity(intent) }.isFailure) {
+                                    // The same screen, in Retroid's settings app and in AYN's.
+                                    val opened = listOf("com.rp.settings", "com.odin.settings").any { app ->
+                                        val intent = Intent(Intent.ACTION_MAIN).setClassName(app, "com.ro.settings.activity.MainSettingsActivity")
+                                        runCatching { ctx.startActivity(intent) }.isSuccess
+                                    }
+                                    if (!opened) {
                                         pending = null
                                         Toasts.show(Tx.s(R.string.aynram_manual, action.file))
                                     }

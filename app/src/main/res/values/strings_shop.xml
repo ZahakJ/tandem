@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Shop and PC games: your own games on your PC, browsed and fetched from the handheld (remote/, ui/Shop*.kt). Nothing is sold: never use words for buying or prices. Keys start with shop_. See docs/TRANSLATING.md. Names (Tandem, RomM, rclone) stay as they are. -->
+<resources>
+    <!-- The page's name, on its icon and in the bar. One short word. -->
+    <string name="shop_title">Shop</string>
+    <string name="shop_blurb">Your own games, from your PC</string>
+
+    <!-- Rows and lists on the page. -->
+    <string name="shop_row_new">Recently added</string>
+    <string name="shop_filter_all">All games</string>
+    <string name="shop_filter_pc">On your PC only</string>
+    <string name="shop_filter_here">On this device</string>
+    <string name="shop_see_all">See all</string>
+    <!-- Search results. %1$s what was typed. -->
+    <string name="shop_results">Results for “%1$s”</string>
+    <string name="shop_no_results">No game of that name on your PC</string>
+    <string name="shop_none_new">Every game is on this device</string>
+    <string name="shop_none_here">None of them is on this device yet</string>
+    <string name="shop_empty">No games found on your PC</string>
+    <string name="shop_empty_detail">Give each system a folder of its own, like snes or psx.</string>
+    <string name="shop_show_all">Show all games</string>
+    <string name="shop_looking">Looking at your PC</string>
+    <!-- How many files were found so far. -->
+    <plurals name="shop_found">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="shop_games">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
+    <plurals name="shop_systems">
+        <item quantity="one">%1$d system</item>
+        <item quantity="other">%1$d systems</item>
+    </plurals>
+
+    <!-- What a game is, beside its size. -->
+    <string name="shop_state_here">On this device</string>
+    <string name="shop_state_other">Another copy is on this device</string>
+    <string name="shop_state_pc">On your PC</string>
+    <string name="shop_state_away">On your PC, which can’t be reached</string>
+    <string name="shop_state_waiting">Waiting</string>
+    <string name="shop_state_stalled">Waiting for your PC</string>
+    <string name="shop_state_power">Battery low</string>
+    <!-- %1$s a percentage, like "45%". -->
+    <string name="shop_state_coming">Downloading %1$s</string>
+    <string name="shop_state_paused">Paused</string>
+    <string name="shop_state_failed">Stopped</string>
+    <string name="shop_state_done">Ready to play</string>
+
+    <!-- Buttons. -->
+    <string name="shop_get">Get</string>
+    <string name="shop_try_again">Try again</string>
+    <string name="shop_connect">Connect</string>
+    <string name="shop_pause">Pause</string>
+    <string name="shop_resume">Resume</string>
+    <string name="shop_cancel_get">Cancel download</string>
+    <string name="shop_first">Get this first</string>
+    <string name="shop_clear">Clear finished</string>
+    <string name="shop_open">Open the Shop</string>
+
+    <!-- Getting a game. %1$s its name. -->
+    <string name="shop_ask">Get %1$s?</string>
+    <string name="shop_ask_size">Size</string>
+    <string name="shop_ask_free">Free after</string>
+    <string name="shop_ask_place">Saved in</string>
+    <plurals name="shop_ask_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="shop_ask_unpack">Unpacked when it is here</string>
+    <string name="shop_size_unknown">Size not known</string>
+    <!-- %1$s how much, like "1.2 GB". -->
+    <string name="shop_no_room">Free up %1$s first.</string>
+    <!-- %1$s the game’s name. -->
+    <string name="shop_added">%1$s is on its way</string>
+    <!-- %1$s the game's name. -->
+    <string name="shop_ready">%1$s is ready to play</string>
+    <string name="shop_away_title">Your PC can’t be reached</string>
+    <string name="shop_away_detail">Check that it is on, sharing its games and on the same network.</string>
+    <string name="shop_private_title">Private mode is on</string>
+    <string name="shop_private_detail">Turn it off to reach your PC.</string>
+
+    <!-- The downloads page. -->
+    <string name="shop_downloads">Downloads</string>
+    <string name="shop_downloads_empty">Nothing on its way</string>
+    <!-- "120 MB of 400 MB". -->
+    <string name="shop_of">%1$s of %2$s</string>
+    <!-- Beside the size: how fast it comes. %1$s a size, like "12 MB". -->
+    <string name="shop_speed">%1$s/s</string>
+    <!-- The time it still takes, from an hour and a half on; it follows a size, so it begins in lowercase. -->
+    <plurals name="shop_left_hours">
+        <item quantity="one">about %1$d h left</item>
+        <item quantity="other">about %1$d h left</item>
+    </plurals>
+    <!-- Under the page's name while something downloads: it goes on without the screens. -->
+    <string name="shop_screens_off">You can turn the screens off.</string>
+    <!-- Beside "Battery low". -->
+    <string name="shop_power_detail">Goes on when you plug in.</string>
+    <string name="shop_pause_all">Pause all</string>
+    <string name="shop_resume_all">Resume all</string>
+    <plurals name="shop_coming">
+        <item quantity="one">%1$d on its way</item>
+        <item quantity="other">%1$d on their way</item>
+    </plurals>
+    <string name="shop_note_channel">Games from your PC</string>
+    <string name="shop_note_title">Getting a game from your PC</string>
+
+    <!-- Why a download stopped, and what to do. -->
+    <string name="shop_trouble_denied">Your PC refused the password.</string>
+    <string name="shop_trouble_gone">It isn’t on your PC any more.</string>
+    <string name="shop_trouble_server">Your PC had a problem. Try again.</string>
+    <string name="shop_trouble_changed">It changed on your PC. Try again to get the new one.</string>
+    <string name="shop_trouble_damaged">It arrived damaged. Try again.</string>
+    <string name="shop_trouble_exists">A file of that name is already here.</string>
+    <string name="shop_trouble_room">There isn’t enough room for it.</string>
+    <string name="shop_trouble_folder">The game folder can’t be written to.</string>
+    <string name="shop_trouble_zip">The .zip can’t be opened safely. Unpack it on your PC.</string>
+
+    <!-- The game's own menu (Y). -->
+    <string name="shop_menu_get">Get from your PC</string>
+    <string name="shop_menu_download">See its download</string>
+    <!-- Said when deleting a game that is also on the PC. -->
+    <string name="shop_remove">Remove from this device…</string>
+    <string name="shop_stays">It stays on your PC, so you can get it again.</string>
+
+    <!-- Settings › Library & art › PC games. -->
+    <string name="shop_settings_title">PC games</string>
+    <string name="shop_settings_help">Browse the games on your PC and get the ones you want.</string>
+    <string name="shop_settings_off">Not connected</string>
+    <string name="shop_settings_open_help">See your games and get them.</string>
+    <string name="shop_settings_pc">Your PC</string>
+    <string name="shop_settings_pc_help">Looks for new games when you open Tandem. A looks now.</string>
+    <string name="shop_settings_show">PC games in the library</string>
+    <string name="shop_settings_show_help">Off keeps games you haven’t got in the Shop only.</string>
+    <string name="shop_settings_place">Save games to</string>
+    <string name="shop_settings_place_help">The game folder new games go into.</string>
+    <!-- %1$s how much, like "23 GB". -->
+    <string name="shop_free">%1$s free</string>
+    <string name="shop_place_tandem">Tandem’s ROMs folder</string>
+    <string name="shop_settings_disconnect">Disconnect your PC</string>
+    <string name="shop_settings_disconnect_help">Games on this device stay.</string>
+    <string name="shop_disconnect_ask">Disconnect your PC?</string>
+    <string name="shop_disconnect_detail">Downloads on their way stop. Games on this device stay.</string>
+    <string name="shop_disconnect">Disconnect</string>
+    <plurals name="shop_skipped">
+        <item quantity="one">%1$d file left out: its name can’t be kept on this device.</item>
+        <item quantity="other">%1$d files left out: their names can’t be kept on this device.</item>
+    </plurals>
+    <string name="shop_library">In the library</string>
+    <string name="shop_library_all">All games</string>
+    <string name="shop_library_here">On this device</string>
+    <string name="shop_library_pc">On your PC</string>
+
+    <!-- Connecting. -->
+    <string name="shop_connect_address">Address</string>
+    <string name="shop_connect_address_note">Like 192.168.1.20:8080</string>
+    <string name="shop_connect_name">Name</string>
+    <string name="shop_connect_password">Password</string>
+    <string name="shop_connect_missing">Not set</string>
+    <string name="shop_connect_checking">Asking your PC</string>
+    <!-- %1$s "214 games", %2$s "9 systems". -->
+    <string name="shop_connect_count">%1$s in %2$s</string>
+    <string name="shop_connect_http_title">Send the password unprotected?</string>
+    <string name="shop_connect_http_key_title">Send the key unprotected?</string>
+    <string name="shop_connect_http">This address has no encryption, so others on your network could read it. Go on only on a network you trust.</string>
+    <string name="shop_connect_http_key">This address has no encryption, so others on your network could read the key. Go on only on a network you trust.</string>
+    <string name="shop_connect_anyway">Connect anyway</string>
+    <string name="shop_connect_cert_title">Is this your PC?</string>
+    <!-- %1$s the certificate's code in groups. -->
+    <string name="shop_connect_cert">Its certificate isn’t known. Accept it only if your PC shows the same code:\n%1$s</string>
+    <string name="shop_connect_accept">Accept</string>
+    <string name="shop_connect_code_waiting">Waiting for you</string>
+    <string name="shop_connect_type_code">Type a code from RomM</string>
+    <string name="shop_connect_type_code_note">In RomM: your profile, Client API Tokens, then Pair device.</string>
+    <string name="shop_connect_paste_key">Paste a key</string>
+
+    <!-- Why connecting failed, and what to do. -->
+    <string name="shop_error_unreachable">Nothing answers there. Check the address, and that your PC is on the same network.</string>
+    <string name="shop_error_address">That isn’t an address. Try one like 192.168.1.20:8080.</string>
+    <string name="shop_error_public">Without encryption, only addresses on your own network work. Use https.</string>
+    <string name="shop_error_cert">Your PC’s certificate changed. Connect again to check its new code.</string>
+    <string name="shop_error_denied">Wrong name or password.</string>
+    <string name="shop_error_denied_key">RomM didn’t take that. Get a new code or key.</string>
+    <string name="shop_error_scope">That key may not read games. Make one that can.</string>
+    <string name="shop_error_not_folder">No shared folder answers there. Start rclone on your PC with “serve webdav”.</string>
+    <string name="shop_error_not_romm">No RomM answers there. Check the address.</string>
+    <!-- %1$s the version found, like "4.5.0". -->
+    <string name="shop_error_old">RomM %1$s is too old. Update it to 4.8 or later.</string>
+    <string name="shop_error_moved">That address leads to another one. Use the one your browser ends up at.</string>
+    <string name="shop_error_big">There is more there than Tandem can list. Share a smaller folder.</string>
+    <string name="shop_error_server">Your PC answered with an error. Try again.</string>
+
+    <!-- Connecting, one step at a time (ui/ShopConnectPages.kt): a page's title, and at most one short sentence under it. -->
+    <!-- %1$d the step, %2$d how many there are. -->
+    <string name="shop_guide_step">Step %1$d of %2$d</string>
+    <string name="shop_guide_next">Next</string>
+    <string name="shop_guide_kind_title">Where are your games?</string>
+    <string name="shop_guide_kind">Tandem shows them in a shop of your own.</string>
+    <string name="shop_guide_folder">A folder on my PC</string>
+    <string name="shop_guide_folder_detail">One free program shares it. Right for most people.</string>
+    <!-- The name of a server program; it stays as it is. -->
+    <string name="shop_guide_server">RomM</string>
+    <string name="shop_guide_server_detail">For people who already run a RomM server.</string>
+    <string name="shop_guide_program_title">Get rclone on your PC</string>
+    <string name="shop_guide_program">A free program that shares your games with Tandem.</string>
+    <string name="shop_guide_folders_title">Give each system a folder</string>
+    <string name="shop_guide_folders">Tandem knows your games by the folder they are in.</string>
+    <string name="shop_guide_command_title">Share your games</string>
+    <!-- Terminal: the program where commands are typed, by the name the PC gives it. -->
+    <string name="shop_guide_command">Type this in Terminal on your PC, with your own games folder in the green part.</string>
+    <string name="shop_guide_names">Name and password</string>
+    <string name="shop_guide_names_detail">Tandem made these for you. A change here also changes the command.</string>
+    <!-- The number after the colon in 192.168.1.20:8080. -->
+    <string name="shop_guide_port">Port</string>
+    <string name="shop_guide_find_title">Find your PC</string>
+    <string name="shop_guide_find">Leave Terminal open on your PC while you use the Shop.</string>
+    <string name="shop_guide_looking">Looking for your PC on your Wi-Fi</string>
+    <string name="shop_guide_found">There it is! Choose your PC.</string>
+    <string name="shop_guide_not_found">No PC found yet</string>
+    <string name="shop_guide_no_wifi">Connect to your Wi-Fi to look for your PC.</string>
+    <string name="shop_guide_wifi">Open Wi-Fi</string>
+    <!-- %1$s an address, like 192.168.1.20. -->
+    <string name="shop_guide_pc">PC at %1$s</string>
+    <string name="shop_guide_type">Type the address</string>
+    <string name="shop_guide_missing">My PC isn’t here</string>
+    <string name="shop_guide_look_again">Look again</string>
+    <string name="shop_guide_romm_title">Where is your RomM?</string>
+    <string name="shop_guide_romm">Type the address you open it with.</string>
+    <string name="shop_guide_other_way">Another way</string>
+    <string name="shop_guide_other_way_detail">Use a code or a key you made in RomM.</string>
+    <string name="shop_guide_approve_title">Approve this device</string>
+    <string name="shop_guide_approve">Scan this with your phone, or open the address and enter the code.</string>
+    <string name="shop_guide_done_title">You’re connected!</string>
+    <string name="shop_guide_to_shop">Go to the Shop</string>
+    <string name="shop_guide_none_title">No games found yet</string>
+    <string name="shop_guide_see_folders">See the folders</string>
+
+    <!-- When connecting didn't work: what happened, one sentence, and the button that helps. -->
+    <string name="shop_guide_blocked_title">Your PC doesn’t answer</string>
+    <!-- %1$s the program's name: rclone or RomM. -->
+    <string name="shop_guide_blocked">If %1$s is running, your PC’s firewall is in the way. Let Tandem in from your home network only:</string>
+    <string name="shop_guide_my_pc">My PC</string>
+    <!-- %1$s in the next three: rclone or RomM. PowerShell keeps its name. -->
+    <string name="shop_guide_windows">Set your network to Private, then run this in PowerShell as administrator.</string>
+    <string name="shop_guide_mac">Open System Settings › Network › Firewall › Options, add %1$s and allow incoming connections.</string>
+    <string name="shop_guide_linux">Run this in Terminal.</string>
+    <string name="shop_guide_nixos">Add this to your configuration, then rebuild.</string>
+    <string name="shop_guide_away_title">Nothing is shared there</string>
+    <string name="shop_guide_away">Run the command on your PC again, then come back here.</string>
+    <string name="shop_guide_away_romm">Check that RomM is running, and the address.</string>
+    <string name="shop_guide_denied_title">The password didn’t match</string>
+    <string name="shop_guide_denied">Run the command again exactly as Tandem shows it.</string>
+    <string name="shop_guide_not_folder_title">That isn’t your games folder</string>
+    <string name="shop_guide_not_folder">Another program answered. Run the command Tandem shows.</string>
+    <string name="shop_guide_not_romm_title">That isn’t RomM</string>
+    <string name="shop_guide_not_romm">Something else answered. Check the address.</string>
+    <string name="shop_guide_address_title">That isn’t an address</string>
+    <string name="shop_guide_address">It looks like 192.168.1.20:8080.</string>
+    <string name="shop_guide_refused_title">RomM said no</string>
+    <string name="shop_guide_expired_title">The code ran out</string>
+    <string name="shop_guide_code_again">Get a new code and approve it in RomM.</string>
+    <string name="shop_guide_other_title">That didn’t work</string>
+    <string name="shop_guide_type_again">Type it again</string>
+    <string name="shop_guide_see_command">See the command</string>
+    <string name="shop_guide_new_code">Get a new code</string>
+
+    <!-- Settings: connecting for the first time, and again later. -->
+    <string name="shop_settings_connect">Connect your PC</string>
+    <string name="shop_settings_connect_help">Tandem guides you, one step at a time.</string>
+    <string name="shop_settings_again_help">When your PC has a new address or password.</string>
+
+    <!-- Downloads: messages, why one doesn't move, and the buttons that help. %1$s a game's name. -->
+    <string name="shop_stopped">%1$s stopped</string>
+    <string name="shop_see_why">See why</string>
+    <string name="shop_after">Comes after %1$s</string>
+    <string name="shop_state_landing">Adding to your library</string>
+    <string name="shop_pc_goes_on">Goes on when your PC is back.</string>
+    <string name="shop_private_goes_on">Goes on when private mode is off.</string>
+    <string name="shop_fix_connect">Connect again</string>
+    <string name="shop_fix_place">Choose a folder</string>
+    <string name="shop_fix_room">Free up space</string>
+    <string name="shop_fix_files">Open Files</string>
+    <string name="shop_fix_private">Turn off private mode</string>
+
+    <!-- The PC isn't where it was: asked under “Is this your PC?”. %1$s an address, like 192.168.1.20. -->
+    <string name="shop_moved">Games are shared at %1$s now. Your password goes there.</string>
+    <!-- Covers for games the PC has no picture of. Asked once; %1$s the player's artwork sources, like “LaunchBox and libretro”. -->
+    <string name="shop_covers_ask">Find covers for your games?</string>
+    <string name="shop_covers_detail">Tandem gives their names to %1$s.</string>
+    <!-- The button that says yes, and the setting. -->
+    <string name="shop_covers">Find covers</string>
+    <string name="shop_covers_help">Asks your artwork sources for games your PC has no picture of.</string>
+    <string name="shop_lost_title">Some games can’t be found</string>
+    <string name="shop_state_lost">Not found on your PC right now</string>
+    <string name="shop_state_drive">Waiting for your PC’s drive</string>
+    <string name="shop_drive_goes_on">It goes on by itself when the drive is back.</string>
+    <string name="shop_lost_chip">Games not found</string>
+    <string name="shop_lost_remove">Remove from the list</string>
+    <plurals name="shop_lost_detail">
+        <item quantity="one">Your PC is on, but %1$d game isn’t there. Check its drive: games come back by themselves.</item>
+        <item quantity="other">Your PC is on, but %1$d games aren’t there. Check its drive: games come back by themselves.</item>
+    </plurals>
+    <string name="shop_lost_note">Your PC’s drive isn’t there. This downloads once it is back.</string>
+</resources>

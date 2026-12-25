@@ -147,6 +147,12 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Play time | وقت اللعب | |
 | Session | جلسة لعب | |
 | Status: Backlog / Playing / Finished / Completed / Shelved / Endless | قائمة الانتظار / قيد اللعب / أنهيتها / مكتملة 100% / مؤجّلة / بلا نهاية | Short tags |
+| New status | حالة جديدة | |
+| Your rating | تقييمك | The stars a player gives; not the score found online |
+| Not rated | بلا تقييم | |
+| Top rated | الأعلى تقييمًا عندك | |
+| Keep stats, status and rating | احتفظ بالإحصاءات والحالة والتقييم | |
+| Dropped, Personal GOTY… | تركتها، لعبة سنتي… | |
 | Performance mode / fan | وضع الأداء / المروحة | |
 | Rescan games | إعادة البحث عن الألعاب | |
 | Import details | استيراد التفاصيل | |

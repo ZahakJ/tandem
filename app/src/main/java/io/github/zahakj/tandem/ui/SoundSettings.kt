@@ -49,6 +49,8 @@ import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.audio.Plaza
 import io.github.zahakj.tandem.audio.SoundPack
 import io.github.zahakj.tandem.audio.Tracks
+import io.github.zahakj.tandem.data.ScrapeConfig
+import io.github.zahakj.tandem.data.ScrapeSource
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -70,7 +72,7 @@ fun themePackAudioSettings(): SettingSection? {
         if (pack.music.isNotEmpty()) add(
             toggle(
                 Tx.s(R.string.sound_pack_music), Glyph.Music, Palette.Peach,
-                Tx.p(R.plurals.sound_pack_music_help, pack.music.size, pack.name, pack.music.size),
+                Tx.s(R.string.sound_pack_songs_help, pack.name),
                 parts.music, preview = { NowPlayingCard(Modifier.fillMaxWidth()) },
                 en = "Theme pack music",
             ) { on -> setPackPart(pack.id) { it.copy(music = on) }; Music.refresh() },
@@ -100,29 +102,37 @@ fun soundSettings(trackCount: Int): SettingSection {
     val pack = SoundPack.of(look.soundPack)
     val recorded = remember(ThemePacks.packs) { ThemePacks.customSounds() }
     val recordedNow = recorded.firstOrNull { it.first == look.soundFiles }
-    val themeHasAudio = ThemePacks.byId(look.theme)?.let { it.music.isNotEmpty() || it.sounds != null } == true
-    // A row's help, and while the theme pack has audio of its own, that this is what plays when it's switched off.
-    fun withFallback(help: String) = if (themeHasAudio) Tx.s(R.string.sound_fallback, help) else help
+    // While the theme pack's own sounds or music play, the choices they stand in for say so instead of explaining themselves.
+    val themePack = ThemePacks.byId(look.theme)
+    val themeParts = themePack?.let { ThemePacks.parts(it.id) }
+    val themeSounds = themePack?.sounds != null && themeParts?.sounds == true
+    val themeMusic = themePack?.music?.isNotEmpty() == true && themeParts?.music == true
+    val ctx = LocalContext.current
+    fun helpUnless(replaced: Boolean, help: String) = if (replaced) Tx.s(R.string.sound_fallback) else help
     val nowCard: @Composable () -> Unit = { NowPlayingCard(Modifier.fillMaxWidth()) }
     // UI sounds and their pack are one choice: Off, one of Tandem's packs, or Custom (a recorded pack, picked below).
     val soundNow = when { !look.sounds -> "off"; recordedNow != null -> "custom"; else -> pack.id }
-    // Music and where it comes from are one choice too: Off, your folder, or one of Tandem's soundtracks.
-    val musicNow = when { !look.music -> "off"; look.myMusic -> "folder"; else -> look.soundtrackId }
+    // Music and where it comes from are one choice too: Off, your folder, or one of Tandem's soundtracks. An empty folder
+    // plays the soundtrack, so that is what it says.
+    val musicNow = when { !look.music -> "off"; look.myMusic && trackCount > 0 -> "folder"; else -> look.soundtrackId }
+    // The soundtracks' names (Plaza, Lagoon, Terrace) are names, the same in every language; the line on each card says
+    // what it is like.
+    val musicOptions = listOf("off" to Tx.s(R.string.common_off), "folder" to Tx.s(R.string.sound_music_folder)) + Tracks.soundtracks
+    fun setMusic(v: String) {
+        when (v) {
+            "off" -> updateLook { it.copy(music = false) }
+            "folder" -> updateLook { it.copy(music = true, myMusic = true) }
+            else -> { updateLook { it.copy(music = true, myMusic = false, soundtrack = v, soundtrackPicked = true) }; Music.backToChosen() }
+        }
+        if (v == "folder" && trackCount == 0) Toasts.show(Tx.s(R.string.sound_music_folder_empty))
+    }
+    fun stepMusic(by: Int) { musicStep(musicOptions.map { it.first }, musicNow, by, trackCount)?.let(::setMusic) }
     return SettingSection(en = "Sound & music",
         title = Tx.s(R.string.sound_group),
         rows = listOf(
             choice(
                 Tx.s(R.string.sound_ui), Glyph.Bell, Palette.Butter,
-                withFallback(
-                    Tx.s(
-                        R.string.sound_ui_help,
-                        when (soundNow) {
-                            "off" -> Tx.s(R.string.sound_ui_off_help)
-                            "custom" -> Tx.s(R.string.sound_ui_custom_help)
-                            else -> pack.blurb
-                        },
-                    ),
-                ),
+                helpUnless(themeSounds, Tx.s(R.string.sound_ui_help)),
                 listOf("off" to Tx.s(R.string.common_off)) + SoundPack.entries.map { it.id to it.label } +
                     (if (recorded.isNotEmpty()) listOf("custom" to Tx.s(R.string.sound_ui_custom)) else emptyList()),
                 soundNow,
@@ -138,73 +148,86 @@ fun soundSettings(trackCount: Int): SettingSection {
                 Sounds.refreshFiles()
                 if (v != "off") Sounds.select()
             }.copy(keywords = "sound pack recorded cocoon sfx clicks beeps effects mute quiet"),
-        ) + (if (recordedNow == null || !look.sounds) emptyList() else listOf(
+        ) + (if (recordedNow == null || recorded.size < 2 || !look.sounds) emptyList() else listOf(
             choice(
                 Tx.s(R.string.sound_custom), Glyph.Sparkle, Palette.Butter,
-                withFallback(Tx.s(R.string.sound_custom_help, recordedNow.second, pack.label)),
+                helpUnless(themeSounds, Tx.s(R.string.sound_custom_help)),
                 recorded.map { it.first to it.second }, recordedNow.first,
                 en = "Custom sounds",
             ) { v -> updateLook { it.copy(soundFiles = v) }; Sounds.refreshFiles(); Sounds.select() },
-        )) + listOf(
+        )) + (if (!look.sounds) emptyList() else listOf(
+            // Nothing to turn up while the sounds are off.
             number(
                 Tx.s(R.string.sound_volume), Glyph.Volume, Palette.Butter, Tx.s(R.string.sound_volume_help),
                 look.soundVolume, 0.1f, 1f, 0.1f, ::pct,
                 en = "Sound volume",
             ) { v -> updateLook { it.copy(soundVolume = v ?: 0.5f) }; Sounds.select() },
-        ) + listOf(
+        )) + listOfNotNull(
+            // Pip hums with the UI sounds, so only while they are on.
             toggle(Tx.s(R.string.sound_pip_voice), Glyph.Heart, Palette.Lavender, Tx.s(R.string.sound_pip_voice_help), look.pipVoice,
-                preview = { PipVoicePreview(look.pipVoice) }, en = "Pip's voice") { on -> updateLook { it.copy(pipVoice = on) } },
+                preview = { PipVoicePreview(look.pipVoice) }, en = "Pip's voice") { on -> updateLook { it.copy(pipVoice = on) } }.takeIf { look.sounds },
             choice(
                 Tx.s(R.string.sound_music), Glyph.Music, Palette.Peach,
-                withFallback(
-                    if (trackCount == 0) Tx.s(R.string.sound_music_help_empty, Tracks.of(look.soundtrackId).title)
-                    else Tx.p(R.plurals.sound_music_help_found, trackCount),
-                ),
-                // The soundtracks' names (Plaza, Lagoon, Terrace) are names, the same in every language; the line on
-                // each card says what it is like.
-                listOf("off" to Tx.s(R.string.common_off), "folder" to Tx.s(R.string.sound_music_folder)) + Tracks.soundtracks,
-                musicNow,
+                helpUnless(themeMusic, Tx.s(R.string.sound_music_help)),
+                musicOptions, musicNow,
                 preview = nowCard,
                 look = { v -> MusicChoiceArt(v) },
-                details = Plaza.all.associate { it.id to it.mood },
+                details = Plaza.all.associate { it.id to it.mood } +
+                    if (trackCount == 0) mapOf("folder" to Tx.s(R.string.sound_music_folder_add)) else emptyMap(),
                 en = "Music",
-            ) { v ->
-                when (v) {
-                    "off" -> updateLook { it.copy(music = false) }
-                    "folder" -> updateLook { it.copy(music = true, myMusic = true) }
-                    else -> { updateLook { it.copy(music = true, myMusic = false, soundtrack = v, soundtrackPicked = true) }; Music.backToChosen() }
-                }
-                if (v == "folder" && trackCount == 0) Toasts.show(Tx.s(R.string.sound_music_folder_empty))
-            }.copy(keywords = "music from soundtrack bgm background folder songs built-in plaza lagoon terrace grooves mute quiet"),
-            toggle(Tx.s(R.string.sound_shuffle), Glyph.Refresh, Palette.Peach, Tx.s(R.string.sound_shuffle_help), look.musicShuffle, en = "Shuffle my music") { on ->
-                updateLook { it.copy(musicShuffle = on) }
-            },
+            ) { v -> setMusic(v) }.copy(
+                // Off, there is no song to show: the options instead.
+                preview = nowCard.takeIf { look.music }, onLeft = { stepMusic(-1) }, onRight = { stepMusic(1) },
+                keywords = "music from soundtrack bgm background folder songs built-in plaza lagoon terrace grooves mute quiet"),
+        ) + listOfNotNull(
             number(
                 Tx.s(R.string.sound_music_volume), Glyph.Volume, Palette.Peach, Tx.s(R.string.sound_music_volume_help),
                 look.musicVolume, 0.1f, 1f, 0.1f, ::pct, preview = nowCard,
                 en = "Music volume",
             ) { v -> updateLook { it.copy(musicVolume = v ?: 0.4f) } },
+            toggle(Tx.s(R.string.sound_shuffle), Glyph.Refresh, Palette.Peach, Tx.s(R.string.sound_shuffle_help), look.musicShuffle, en = "Shuffle my music") { on ->
+                updateLook { it.copy(musicShuffle = on) }
+            }.takeIf { musicNow == "folder" && !themeMusic },
             SettingRow(
                 Tx.s(R.string.sound_next), Music.now?.title ?: Tx.s(R.string.sound_next_none), Palette.Peach, Glyph.Music,
-                Tx.s(R.string.sound_next_help, Music.source), preview = nowCard,
-                en = "Next song",
-            ) {
-                if (!look.music) Toasts.show(Tx.s(R.string.sound_music_off)) else Music.skip()
+                preview = nowCard, en = "Next song",
+            ) { Music.skip() },
+            // Volume, order and skipping only matter while there is music.
+        ).takeIf { look.music }.orEmpty() + listOf(
+            // Off, or how soon the clip plays; a delay saved in between shows as the nearest.
+            choice(
+                Tx.s(R.string.sound_game_previews), Glyph.Play, Palette.Peach,
+                if (ScrapeSource.Iidb in ScrapeConfig.settings.active) Tx.s(R.string.sound_game_previews_help) else Tx.s(R.string.sound_game_previews_needs, Tx.s(R.string.scrape_sources_set_up)),
+                listOf("off" to Tx.s(R.string.common_off)) + soundbiteDelays.map { (ms, name) -> "$ms" to Tx.s(name) },
+                if (look.gameSoundbites) "${nearestDelay(look.gameSoundbiteDelayMs)}" else "off", en = "Game soundbites", // tx-ok: ids
+            ) { v ->
+                val ms = v.toIntOrNull()
+                updateLook { it.copy(gameSoundbites = ms != null, gameSoundbiteDelayMs = ms ?: it.gameSoundbiteDelayMs) }
             },
-            toggle(Tx.s(R.string.sound_game_previews), Glyph.Play, Palette.Peach, Tx.s(R.string.sound_game_previews_help), look.gameSoundbites,
-                en = "Game soundbites") { enabled -> updateLook { it.copy(gameSoundbites = enabled) } },
         ) + (if (!look.gameSoundbites) emptyList() else listOf(
-            // Volume and delay only matter with soundbites on, like Custom sounds with UI sounds.
+            // Only matters with soundbites on, like Custom sounds with UI sounds.
             number(Tx.s(R.string.sound_game_preview_volume), Glyph.Speaker, Palette.Peach, Tx.s(R.string.sound_game_preview_volume_help),
                 look.gameSoundbiteVolume, 0.05f, 1f, 0.05f, ::pct, en = "Soundbite volume",
-            ) { value -> updateLook { it.copy(gameSoundbiteVolume = value ?: 0.35f) } },
-            number(Tx.s(R.string.sound_game_preview_delay), Glyph.Clock, Palette.Peach, Tx.s(R.string.sound_game_preview_delay_help),
-                look.gameSoundbiteDelayMs.toFloat(), 0f, 2000f, 100f,
-                { Tx.s(R.string.sound_game_preview_delay_value, it.toInt()) }, en = "Soundbite delay",
-            ) { value -> updateLook { it.copy(gameSoundbiteDelayMs = value?.toInt() ?: 600) } },
+            ) { value -> updateLook { it.copy(gameSoundbiteVolume = value ?: 0.35f) }; GameSoundbites.sample(ctx) },
         )),
-        note = if (bottomScreenMuted(LocalContext.current)) Tx.s(R.string.sound_bottom_muted) else null,
+        note = if (bottomScreenMuted(ctx)) Tx.s(R.string.sound_bottom_muted) else null,
     )
+}
+
+/** How soon a soundbite plays, in milliseconds, and what each is called. */
+internal val soundbiteDelays = listOf(350 to R.string.look_bottom_video_snaps_fast, 600 to R.string.look_bottom_video_snaps_balanced, 1500 to R.string.look_bottom_video_snaps_saver)
+
+/** The one of [soundbiteDelays] nearest [ms]. */
+internal fun nearestDelay(ms: Int): Int = soundbiteDelays.map { it.first }.minBy { kotlin.math.abs(it - ms) }
+
+/**
+ * The music Left (-1) or Right (+1) goes to from [now]: the next of [ids], with My music passed over while its folder
+ * is empty ([songs]); the picker still has it, and says how to fill it. Null at either end.
+ */
+internal fun musicStep(ids: List<String>, now: String, by: Int, songs: Int): String? {
+    var i = ids.indexOf(now) + by
+    if (ids.getOrNull(i) == "folder" && songs == 0) i += by
+    return ids.getOrNull(i)
 }
 
 /**
@@ -290,22 +313,23 @@ private fun SoundPackPreview(pack: SoundPack?, play: Boolean) {
     if (play && pack != null) LaunchedEffect(pack) { delay(260); Sounds.preview(pack) }
     // Only the lit pack moves, and it holds its frame once Tandem has settled.
     val t by rememberIdleLoop(2400, still = pack == null || Themes.still)
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (p in SoundPack.entries) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Two to a row, so all of them fit the panel at their own size.
+        for (pair in SoundPack.entries.chunked(2)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { for (p in pair) {
             val on = p == pack
             val color = packColor(p)
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(if (on) color.copy(alpha = 0.22f) else Palette.Card.copy(alpha = 0.5f))
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (on) color.copy(alpha = 0.22f) else Palette.Card.copy(alpha = 0.5f))
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(p.label, Modifier.width(84.dp), style = MaterialTheme.typography.titleSmall, color = if (on) color else Palette.Muted)
+                Text(p.label, Modifier.width(56.dp), style = MaterialTheme.typography.labelMedium, color = if (on) color else Palette.Muted, maxLines = 1)
                 Canvas(Modifier.weight(1f).height(22.dp)) {
                     val phase = if (on && !Themes.still) t else 0f
                     drawPackWave(p, color.copy(alpha = if (on) 1f else 0.45f), phase)
                 }
             }
-        }
+        }; if (pair.size == 1) Spacer(Modifier.weight(1f)) }
     }
 }
 
@@ -347,8 +371,12 @@ private fun PipVoicePreview(on: Boolean) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Pip(84.dp, mood = if (on) 1 else 0)
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.CardHigh).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            Text(if (on) Tx.s(R.string.sound_pip_hello) else "…", style = MaterialTheme.typography.titleSmall)
+        // The same words either way: its voice is what comes and goes.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(50)).background(Palette.CardHigh).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text(Tx.s(R.string.sound_pip_hello), style = MaterialTheme.typography.titleSmall)
+            }
+            GlyphChip(if (on) Glyph.Volume else Glyph.Close, if (on) Palette.Lavender else Palette.Muted, 30.dp)
         }
     }
 }

@@ -116,6 +116,7 @@ object HomeStore {
 
     fun updateSettings(change: (HomeSettings) -> HomeSettings) {
         val snapshot = synchronized(this) { change(settings).also { settings = it } }
+        if (Draft.on) return
         write("home.json", json.encodeToString(snapshot))
     }
 

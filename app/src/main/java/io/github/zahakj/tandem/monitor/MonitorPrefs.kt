@@ -69,6 +69,12 @@ data class MonitorSettings(
     /** The middle button opens the companion's Monitor view rather than the companion. */
     val opensMonitor: Boolean get() = opens == OPENS_MONITOR
 
+    /** Something of the Monitor is on now that was off in [was]: what it needs may be asked for again (RootShell). */
+    fun turnsOnSince(was: MonitorSettings): Boolean {
+        fun parts(s: MonitorSettings) = listOf(s.fpsPill, s.graph, s.gpu, s.cpu, s.temps, s.power, s.memory, s.debug, s.middleAway, s.aynOff)
+        return parts(this).zip(parts(was)).any { (now, before) -> now && !before } || (shortcut != was.shortcut && shortcut != ShortcutSource.Off.id)
+    }
+
     companion object {
         const val OPENS_COMPANION = "companion"
         const val OPENS_MONITOR = "monitor"
@@ -154,7 +160,9 @@ object MonitorPrefs {
 
 /** This handheld's [DeviceKind], read once per process (Build and whether AYN's dual-screen assistant is installed). */
 object MonitorDevice {
-    @Volatile private var known: DeviceKind? = null
+    /** The answer once somebody asked with a context; null until then. */
+    @Volatile var known: DeviceKind? = null
+        private set
 
     fun kind(ctx: Context): DeviceKind = known ?: run {
         val ayn = runCatching { ctx.packageManager.getPackageInfo(AynPanel.PACKAGE, 0); true }.getOrDefault(false)

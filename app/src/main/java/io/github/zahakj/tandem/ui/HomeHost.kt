@@ -177,6 +177,8 @@ fun HomeHost() {
             if (Nav.overlayOpen) return@collect
             when {
                 Nav.route == Route.Stats && (b == Button.L1 || b == Button.R1) -> { StatsTabs.shift(if (b == Button.R1) 1 else -1); Sounds.page() }
+                // Y on the top bar: the Studio, on the bar's own knobs.
+                Nav.route == Route.Home && b == Button.Y && TopBarFocus.held && !Studio.open -> Studio.show(spot = "topbar")
                 Nav.route == Route.Home && b == Button.Y -> Panels.focusedApp?.takeIf { hasAppMenu(ctx, it) }?.let { Panels.openAppMenu(it) }
             }
         }
@@ -218,6 +220,17 @@ fun PanelSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope
     )
 }
 
+/**
+ * [PipNote] for a wait ("Looking…"): only once it has gone on for a moment. Most are over in a blink, and a note that
+ * flashes by reads as a fault.
+ */
+@Composable
+fun SlowNote(title: String, detail: String, mood: Int = 1, modifier: Modifier = Modifier) {
+    val slow = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(300); slow.value = true }
+    if (slow.value) PipNote(title, detail, mood, modifier) else Box(modifier)
+}
+
 /** Pip with a short message, for loading and error notes inside popups and screens. Empty pages use [EmptyNote]. */
 @Composable
 fun PipNote(title: String, detail: String, mood: Int = 0, modifier: Modifier = Modifier) {
@@ -240,8 +253,11 @@ fun EmptyNote(line: String, action: String, focus: Modifier, modifier: Modifier 
 /** Takes taps here, so they don't reach whatever is underneath; [onTap] runs for a tap. */
 fun Modifier.swallowTaps(onTap: () -> Unit = {}): Modifier = pointerInput(onTap) { detectTapGestures { onTap() } }
 
-/** A dark translucent backing, so light chips stay readable over bright artwork. */
-fun Modifier.darkChip(): Modifier = clip(RoundedCornerShape(50)).background(Palette.NightDeep.copy(alpha = 0.78f))
+/**
+ * A translucent backing in the theme's deepest ground, so a chip stays readable over any artwork: dark on a dark theme,
+ * light on a light one. What sits on it takes the theme's accents, or [Palette.OnChip] for plain words and glyphs.
+ */
+fun Modifier.darkChip(): Modifier = clip(RoundedCornerShape(50)).background(Palette.Chip)
 
 /** App icons as bitmaps, cached. */
 object AppIcons {

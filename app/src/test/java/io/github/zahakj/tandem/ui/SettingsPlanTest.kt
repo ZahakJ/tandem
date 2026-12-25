@@ -7,15 +7,15 @@ import java.io.File
 
 /**
  * Where Settings rows go (SettingsCatalog.kt). Rows are built in Compose, so this reads the feature files instead:
- * every row a settings feature builds with a fixed label must be placed by [SettingsPlan] or dropped on purpose, so a
- * new row can't end up in a leftover pile, and nothing is placed twice. Subpages must each be reached from one row.
+ * every row a settings feature builds with a fixed label must be placed by [SettingsPlan] or by the Studio
+ * ([StudioPlan]), or dropped on purpose, so a new row can't end up in a leftover pile, and nothing is placed twice. Subpages must each be reached from one row.
  */
 class SettingsPlanTest {
     /** The files that build Settings rows (the feature side of [settingsCatalog]). */
     private val features = listOf(
         "AynRamSettings", "Appearance", "AchievementsUi", "CocoonSetup", "ControllerSettings", "DeckPanel", "DiscordSettings", "Flair", "GameFoldersScreen", "HomeMode",
         "Perf", "PerformanceSettings", "ScrapeScreen", "ScreenOffSettings", "Settings", "SoundSettings", "SteamUi", "SystemsScreen", "Widgets",
-        "SettingsCatalog", "FineTune", "Orbit", "SpotlightHome", "StageHome", "LanguageSettings", "SystemArtUi", "whatsnew/WhatsNew", "WeekBoardUi", "PassSettings", "MonitorSettingsRows",
+        "SettingsCatalog", "FineTune", "Orbit", "SpotlightHome", "StageHome", "LanguageSettings", "SystemArtUi", "whatsnew/WhatsNew", "WeekBoardUi", "PassSettings", "MonitorSettingsRows", "StudioRows", "StarterLooks", "PcGamesSettings",
     )
 
     /** Rows that aren't picked by label: galleries, and groups taken whole ([SettingsPlan.ALL], the theme pack's audio). */
@@ -44,21 +44,22 @@ class SettingsPlanTest {
     private fun rowsIn(src: String) =
         rowLabel.findAll(src).map { it.groupValues[1] }.toSet() + (englishName.findAll(src).map { it.groupValues[1] }.toSet() - groupsIn(src))
 
-    /** Every pick of every page and subpage, the rows opening subpages and the groups taken whole left out. */
+    /** Every pick of every page and subpage, the rows opening subpages and the groups taken whole left out; then the Studio's own. */
     private val rowPicks = SettingsPlan.pages.values.flatten().flatMap { it.main }
-        .filter { it.section != SettingsPlan.LINK && it.label != SettingsPlan.ALL }
+        .filter { it.section != SettingsPlan.LINK && it.label != SettingsPlan.ALL } + StudioPlan.owned
 
     @Test fun everySettingsRowIsPlaced() {
         val placed = rowPicks.map { it.label }.toSet() + SettingsPlan.dropped.map { it.label }
         val built = features.flatMap { f -> rowsIn(ui(f)) }.toSet() - notPicked
         val missing = built - placed
-        assertTrue("Rows no page places (add them to SettingsPlan, or drop them): $missing", missing.isEmpty())
+        assertTrue("Rows no page places (add them to SettingsPlan or StudioPlan, or drop them): $missing", missing.isEmpty())
     }
 
     @Test fun everyPickNamesAGroupThatExists() {
         val groups = features.flatMap { f -> groupsIn(ui(f)) }.toSet() +
             setOf(HomeButtonGroup, ControllersGroup, PadLinkGroup)
-        val picks = SettingsPlan.pages.values.flatten().flatMap { it.main }.filter { it.section != SettingsPlan.LINK } + SettingsPlan.dropped
+        val picks = SettingsPlan.pages.values.flatten().flatMap { it.main }.filter { it.section != SettingsPlan.LINK } + SettingsPlan.dropped +
+            StudioPlan.spots.flatMap { it.picks } + StudioPlan.share
         val unknown = picks.map { it.section }.toSet() - groups
         assertTrue("Picks from groups no feature builds: $unknown", unknown.isEmpty())
     }
@@ -69,17 +70,17 @@ class SettingsPlanTest {
         assertTrue("Placed twice: $twice", twice.isEmpty())
     }
 
-    @Test fun sevenPagesInTileOrderThenSubpages() {
-        assertEquals(SettingsCategories.ids, SettingsPlan.pages.keys.take(7))
-        assertEquals(7, SettingsCategories.ids.size)
-        assertEquals(SettingsPlan.subs.map { it.id }.toSet(), SettingsPlan.pages.keys.drop(7).toSet())
+    @Test fun sixPagesInTileOrderThenSubpages() {
+        assertEquals(SettingsCategories.ids, SettingsPlan.pages.keys.take(6))
+        assertEquals(6, SettingsCategories.ids.size)
+        assertEquals(SettingsPlan.subs.map { it.id }.toSet(), SettingsPlan.pages.keys.drop(6).toSet())
     }
 
     @Test fun everySubpageOpensFromOneRowOnItsPage() {
         for (sub in SettingsPlan.subs) {
             val links = SettingsPlan.pages.flatMap { (page, groups) -> groups.flatMap { it.main }.filter { it.section == SettingsPlan.LINK && it.label == sub.id }.map { page } }
             assertEquals("Rows opening ${sub.id}", listOf(sub.parent), links)
-            assertTrue("${sub.parent} is one of the seven pages", sub.parent in SettingsCategories.ids)
+            assertTrue("${sub.parent} is one of the six pages", sub.parent in SettingsCategories.ids)
             assertTrue("A key for the row opening ${sub.id}", SettingsPlan.linkKey(sub.id) != null)
         }
         val links = SettingsPlan.pages.values.flatten().flatMap { it.main }.filter { it.section == SettingsPlan.LINK }.map { it.label }
@@ -90,16 +91,13 @@ class SettingsPlanTest {
     @Test fun pagesStayShort() {
         for ((id, groups) in SettingsPlan.pages) {
             // The most a page can show with any one layout (layout-only rows of the others never show together).
-            val most = listOf("grid", "orbit", "spotlight", "stage", "rows").maxOf { layout ->
+            val most = SettingsPlan.HomeKinds.maxOf { layout ->
                 // About Tandem stands in for Updates in builds without the updater, so never both.
-                groups.flatMap { it.main }.filter { it.label != "About Tandem" }.count { pk ->
-                    when (pk.layout) {
-                        null -> true; "grid" -> layout == "grid"; "nogrid" -> layout != "grid"; "orbit" -> layout == "orbit"
-                        "spotlight" -> layout == "spotlight"; "stage" -> layout == "stage"; "other" -> layout == "orbit" || layout == "stage" || layout == "rows"; else -> layout == "rows"
-                    }
-                }
+                groups.flatMap { it.main }.filter { it.label != "About Tandem" }.count { pk -> SettingsPlan.shows(pk.layout, layout) }
             }
-            assertTrue("$id shows $most rows; keep pages to twelve at most", most <= 12)
+            // Library & art has one more: where games come from is five rows of links (PC games, DroidDeck, GameNative…).
+            val limit = if (id == "library") 13 else 12
+            assertTrue("$id shows $most rows; keep pages to twelve at most", most <= limit)
         }
     }
 }

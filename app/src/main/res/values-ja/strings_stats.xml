@@ -107,6 +107,7 @@
     <string name="stats_library_shelf_beaten">クリア済みとコンプリート</string>
     <string name="stats_library_shelf_shelved">中断中</string>
     <string name="stats_library_shelf_endless">エンドレス</string>
+    <string name="stats_library_shelf_top">高評価のゲーム</string>
     <string name="stats_library_just_started">始めたばかり</string>
     <string name="stats_ago_today">今日</string>
     <string name="stats_ago_yesterday">昨日</string>

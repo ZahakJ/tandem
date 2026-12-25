@@ -26,6 +26,7 @@
     <string name="data_sort_most">よく遊ぶ順</string>
     <string name="data_sort_year">発売年順</string>
     <string name="data_sort_rating">評価順</string>
+    <string name="data_sort_my_rating">あなたの評価順</string>
     <string name="data_sort_added">追加した順</string>
 
     <string name="data_time_minutes">%1$d分</string>
@@ -36,7 +37,7 @@
     <string name="data_screen_bottom">下画面</string>
 
     <string name="data_backup_games">ゲームのデータ</string>
-    <string name="data_backup_games_blurb">お気に入り、ゲーム情報、プレイ時間、プレイ履歴、日記、非表示のフォルダ</string>
+    <string name="data_backup_games_blurb">お気に入り、ゲーム情報、ステータス、評価、プレイ時間、プレイ履歴、日記、非表示のフォルダ</string>
     <string name="data_backup_look">見た目</string>
     <string name="data_backup_look_blurb">テーマ、色、壁紙、サウンド、動き</string>
     <string name="data_backup_layout">レイアウトとフォルダ</string>

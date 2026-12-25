@@ -155,9 +155,7 @@ class WeekBoardShot {
 
     private fun grab(): Bitmap {
         rule.waitForIdle()
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         return bmp
     }
 

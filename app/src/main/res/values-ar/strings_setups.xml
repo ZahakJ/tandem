@@ -2,10 +2,9 @@
 <!-- Arabic. Look & feel › Setups. See docs/i18n/glossary-ar.md. -->
 <resources>
     <string name="setups_title">تجهيزاتك</string>
-    <string name="setups_note">رئيسية كاملة بضغطة واحدة</string>
     <string name="setups_save">احفظ هذا التجهيز</string>
     <string name="setups_save_detail">التخطيط والإطلالة والشريط والأدوات</string>
-    <string name="setups_save_help">يحفظ رئيسيتك كما هي الآن باسم تختاره: التخطيط، والسمة وكل إعدادات المظهر، والخلفيات، والأيقونات، وشريط التطبيقات، والأدوات. ارجع إليها بضغطة واحدة. الأزرار والشاشتان والأصوات تبقى كما هي.</string>
+    <string name="setups_save_help">يحفظ الرئيسية كما هي الآن باسم تختاره.</string>
     <string name="setups_name_ask">سمِّ هذا التجهيز</string>
     <string name="setups_default_name">تجهيزي</string>
     <string name="setups_default_numbered">تجهيزي %1$d</string>

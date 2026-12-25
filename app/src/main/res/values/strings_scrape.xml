@@ -121,7 +121,7 @@
     <string name="scrape_setup_details">Details</string>
     <string name="scrape_setup_game_details">Game details</string>
     <string name="scrape_setup_game_details_detail">Names, descriptions, genres, year, players…</string>
-    <string name="scrape_setup_game_details_needs">Needs a source: turn on LaunchBox, ScreenScraper or IGDB below</string>
+    <string name="scrape_setup_game_details_needs">Needs a source. LaunchBox works without an account.</string>
     <!-- A small badge on the Time to beat chip. -->
     <string name="scrape_setup_needs_hltb">Needs HowLongToBeat</string>
     <string name="scrape_setup_region_language">Region &amp; language</string>
@@ -275,10 +275,10 @@
     <string name="scrape_settings_title">Artwork &amp; details</string>
     <string name="scrape_settings_scrape">Scrape library</string>
     <string name="scrape_settings_scrape_value">Art &amp; details</string>
-    <string name="scrape_settings_scrape_help">Download box art, logos, heroes, videos and descriptions for your games, from LaunchBox and libretro (no account needed), ScreenScraper, IGDB, SteamGridDB and HowLongToBeat.</string>
+    <string name="scrape_settings_scrape_help">Download artwork and descriptions for your games.</string>
     <!-- "4 of 6 on": how many sources are on. -->
     <string name="scrape_settings_sources_value">%1$d of %2$d on</string>
-    <string name="scrape_settings_sources_help">Artwork &amp; details setup: what each source gives, which need an account, where to get a free key, and a Test button for each. Also changes the order they\'re asked in.</string>
+    <string name="scrape_settings_sources_help">Choose where artwork and details come from.</string>
     <string name="scrape_settings_clear">Clear downloaded media</string>
     <string name="scrape_settings_clear_none">Nothing yet</string>
     <!-- "1,204 files · 2.31 GB". (The English has always said "files", even for one.) -->
@@ -286,7 +286,7 @@
         <item quantity="one">%1$d file · %2$s</item>
         <item quantity="other">%1$d files · %2$s</item>
     </plurals>
-    <string name="scrape_settings_clear_help">Delete what scraping downloaded, for one system or all of them, to free up space. Asks first.</string>
+    <string name="scrape_settings_clear_help">Delete downloaded artwork to free up space.</string>
     <string name="scrape_settings_wait">Wait for the scrape to finish first</string>
     <string name="scrape_settings_nothing">Nothing downloaded yet</string>
 
@@ -312,30 +312,30 @@
     <!-- How to set each source up: whether it needs an account, the steps (or notes), and what it sends. -->
     <string name="scrape_guide_no_account">No account needed</string>
     <!-- %1$d is the download's size in MB. -->
-    <string name="scrape_guide_lb_1">Tandem downloads LaunchBox\'s free games database once (about %1$d MB, Wi-Fi recommended) and keeps just your systems.</string>
-    <string name="scrape_guide_lb_2">Games are looked up on this device. It refreshes once a month, when you scrape on Wi-Fi.</string>
+    <string name="scrape_guide_lb_1">Tandem downloads the free game database once (about %1$d MB).</string>
+    <string name="scrape_guide_lb_2">It updates once a month, when you scrape on Wi-Fi.</string>
     <string name="scrape_guide_lb_sends">Nothing about your games. Pictures come from images.launchbox-app.com.</string>
-    <string name="scrape_guide_ss_account">Free account + developer ID</string>
+    <string name="scrape_guide_ss_account">Developer ID needed</string>
     <string name="scrape_guide_ss_1">Press Get a key to open screenscraper.fr, and make a free account there.</string>
     <!-- "Demande d'accès à l'API" is the name of a forum section on the French site: keep it in French. -->
-    <string name="scrape_guide_ss_2">Ask for API access on their forum (\"Demande d\'accès à l\'API\") to get a developer ID and password. Tandem can\'t ship one.</string>
-    <string name="scrape_guide_ss_3">Enter both below (R1 pastes on the keyboard). Your own login is optional but gives you a bigger daily quota.</string>
+    <string name="scrape_guide_ss_2">Ask for API access on their forum (\"Demande d\'accès à l\'API\") to get a developer ID and password.</string>
+    <string name="scrape_guide_ss_3">Enter the developer ID and password first, then your login.</string>
     <string name="scrape_guide_ss_sends">Your login, the developer ID, and each game\'s file name, size, system and checksum.</string>
     <string name="scrape_guide_igdb_account">Free Twitch account</string>
     <string name="scrape_guide_igdb_1">Press Get a key to open dev.twitch.tv/console/apps and sign in (Twitch asks for two-factor sign-in first).</string>
     <!-- Register Your Application, Application Integration, Confidential, Client ID, New Secret and Client Secret are
          what Twitch's website calls things, in English. -->
     <string name="scrape_guide_igdb_2">Register Your Application: any name, redirect URL http://localhost, category Application Integration, client type Confidential.</string>
-    <string name="scrape_guide_igdb_3">Copy the Client ID and come back: Use the copied key puts it in. Then New Secret, copy, and back again for the Client Secret.</string>
+    <string name="scrape_guide_igdb_3">Copy the Client ID, come back and press Use the copied key. Then do the same with New Secret.</string>
     <string name="scrape_guide_igdb_sends">Your client ID and secret (to Twitch) and each game\'s title.</string>
     <string name="scrape_guide_sgdb_account">Free account</string>
     <string name="scrape_guide_sgdb_1">Press Get a key: steamgriddb.com opens on its API page. Sign in with Steam.</string>
     <string name="scrape_guide_sgdb_2">Generate an API key and copy it (touch and hold, Copy).</string>
-    <string name="scrape_guide_sgdb_3">Come back to Tandem and press Use the copied key. Or R1 pastes it on the keyboard.</string>
+    <string name="scrape_guide_sgdb_3">Come back and press Use the copied key.</string>
     <string name="scrape_guide_sgdb_sends">Your API key and each game\'s title.</string>
     <string name="scrape_guide_libretro_1">Always ready. Great for classic systems; it has nothing for Switch, Wii U or PC games.</string>
     <string name="scrape_guide_libretro_sends">Picture names made from each game\'s file name or title.</string>
-    <string name="scrape_guide_hltb_1">Uses the same search as the howlongtobeat.com website. It isn\'t an official API, so it can stop working when the site changes; scraping then just skips it.</string>
+    <string name="scrape_guide_hltb_1">Uses the search on howlongtobeat.com. It may stop working if the site changes.</string>
     <string name="scrape_guide_hltb_2">Times show on the bottom screen.</string>
     <string name="scrape_guide_hltb_sends">Each game\'s title.</string>
 
@@ -363,8 +363,7 @@
     <string name="scrape_tagline_hltb">How long a game takes: story, extras and 100%</string>
 
     <!-- The list of sources. -->
-    <string name="scrape_setup_title">Artwork &amp; details setup</string>
-    <string name="scrape_setup_intro">Scraping asks these left to right, each only for what\'s still missing. LaunchBox and libretro need no account.</string>
+    <string name="scrape_setup_intro">Sources are used in this order.</string>
     <string name="scrape_setup_hint_set_up">Set up</string>
     <!-- Beside the L1 and R1 hints: they move the highlighted source. -->
     <string name="scrape_setup_hint_order">Ask earlier / later</string>
@@ -430,7 +429,7 @@
     <string name="scrape_now_igdb_sign_in">Signing in to IGDB…</string>
     <string name="scrape_note_igdb_unavailable">IGDB is unavailable</string>
     <string name="scrape_note_igdb_unreachable">Couldn\'t reach IGDB, using the other sources</string>
-    <string name="scrape_note_details_need">Details need LaunchBox, ScreenScraper or IGDB turned on</string>
+    <string name="scrape_note_details_need">Details need a source. LaunchBox works without an account</string>
     <string name="scrape_now_lb_downloading">Downloading the LaunchBox database…</string>
     <string name="scrape_now_lb_refreshing">Refreshing the LaunchBox database…</string>
     <!-- %1$d is how far the download is, in percent. -->
@@ -543,4 +542,6 @@
     <string name="scrape_iidb_key_ask">Personal iiDB API key</string>
     <!-- iiDB's terms ask for this credit. %1$s is scrape_card_gives_text, what it gives. -->
     <string name="scrape_iidb_credit">%1$s Art from iiDB by iiSU: iidb.iisu.network</string>
+    <string name="scrape_guide_ss_note">Needs a developer ID from ScreenScraper as well as a login. LaunchBox and libretro work without an account.</string>
+    <string name="scrape_key_after_dev">Enter last</string>
 </resources>

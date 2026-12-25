@@ -124,19 +124,19 @@
         <item quantity="one">%1$d widget</item>
         <item quantity="other">%1$d widgets</item>
     </plurals>
-    <string name="widgets_customize_help">Add, move, resize and remove widgets: clock, battery, play time, storage, Up next and more.</string>
+    <string name="widgets_customize_help">Add, move, resize or remove widgets.</string>
     <string name="widgets_home">Widgets on the home screen</string>
     <string name="widgets_none_yet">None yet</string>
     <string name="widgets_home_help">Show your widgets at the top of the home screen.</string>
     <string name="widgets_grid">Widgets on the grid</string>
     <!-- "Add here › Widget…" names a menu item, as written there. -->
-    <string name="widgets_grid_help">Where Add here › Widget… on the icon grid puts a new widget: in a spot of its own, 1 to 2 cells each way, or in the widget row. Widgets already placed stay where they are.</string>
+    <string name="widgets_grid_help">Choose where new widgets go on the grid.</string>
     <string name="widgets_grid_cells">In cells</string>
     <string name="widgets_grid_row">As a row</string>
-    <string name="widgets_bottom">Bottom screen when idle</string>
+    <string name="widgets_bottom">Idle screen</string>
     <!-- The value of Bottom screen when idle with no widgets: Pip's greeting shows. -->
     <string name="widgets_bottom_greeting">Greeting</string>
-    <string name="widgets_bottom_help">What the bottom screen shows when nothing is highlighted: Pip\'s greeting, or widgets you choose.</string>
+    <string name="widgets_bottom_help">Choose what the bottom screen shows when idle.</string>
 
     <!-- Lengths of time in widgets: "45m", "2h 5m". -->
     <string name="widgets_minutes">%1$dm</string>
@@ -384,9 +384,12 @@
     <string name="widgets_volume_sd">SD card</string>
     <!-- Settings › Dock & widgets, on the icon grid: the widget row's widgets go into grid cells, among the consoles. -->
     <string name="widgets_row_to_grid">Move the widget row onto the grid</string>
-    <string name="widgets_row_to_grid_help">Your row widgets become widgets in cells, after your tiles, at their sizes. Arrange them with the consoles from there: hold Y to move one, Y on it for its size.</string>
+    <string name="widgets_row_to_grid_help">Turns your widget row into tiles on the grid.</string>
     <plurals name="widgets_row_moved">
         <item quantity="one">%1$d widget is on the grid now</item>
         <item quantity="other">%1$d widgets are on the grid now</item>
     </plurals>
+    <string name="widgets_row_to_grid_ask">Move widgets to the grid?</string>
+    <string name="widgets_row_to_grid_detail">The widget row becomes tiles on your grid.</string>
+    <string name="widgets_row_to_grid_yes">Move</string>
 </resources>

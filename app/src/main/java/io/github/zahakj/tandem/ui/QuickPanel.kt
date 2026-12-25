@@ -125,6 +125,19 @@ object SystemControls {
         else if (Shell.ready()) Shell.run("settings", "put", "system", "accelerometer_rotation", "0")
     }
 
+    /** Android's auto-rotate as Settings › Auto-rotate now says: off, or back on. In the background. */
+    fun followRotation() {
+        val ctx = io.github.zahakj.tandem.MainActivity.live?.get()?.applicationContext ?: return
+        val off = io.github.zahakj.tandem.data.SystemPrefs.data.keepRotationOff
+        Thread({
+            runCatching {
+                if (off) rotationOff(ctx)
+                else if (Settings.System.canWrite(ctx)) Settings.System.putInt(ctx.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 1)
+                else if (Shell.ready()) Shell.run("settings", "put", "system", "accelerometer_rotation", "1")
+            }
+        }, "tandem-rotation").start()
+    }
+
     private fun audio(ctx: Context) = ctx.getSystemService(AudioManager::class.java)
     fun volume(ctx: Context): Int = audio(ctx).getStreamVolume(AudioManager.STREAM_MUSIC)
     fun maxVolume(ctx: Context): Int = audio(ctx).getStreamMaxVolume(AudioManager.STREAM_MUSIC)

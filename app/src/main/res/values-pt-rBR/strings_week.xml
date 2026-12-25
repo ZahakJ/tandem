@@ -104,13 +104,13 @@
     <string name="week_menu_not_for_me_done">%1$s não será mais sugerido</string>
     <string name="week_settings_group">Esta semana</string>
     <string name="week_settings_on">Sugestões semanais</string>
-    <string name="week_settings_on_help">Uma coleção Esta semana, onde quer que as coleções apareçam: jogos escolhidos para você a cada semana, cada um com o porquê. Calculada neste portátil a partir da sua biblioteca e do seu jeito de jogar; nada sai daqui.</string>
+    <string name="week_settings_on_help">Sugere jogos da sua biblioteca toda semana.</string>
     <string name="week_settings_reset">Redefinir sugestões</string>
     <plurals name="week_settings_reset_value">
         <item quantity="one">%1$d fora das sugestões</item>
         <item quantity="other">%1$d fora das sugestões</item>
     </plurals>
-    <string name="week_settings_reset_help">Traz de volta os jogos que você pediu para não sugerir e esquece o que o quadro mostrou recentemente e os novos sorteios desta semana.</string>
+    <string name="week_settings_reset_help">Traz de volta os jogos dispensados e esquece as sugestões anteriores.</string>
     <string name="week_settings_reset_action">Redefinir</string>
     <string name="week_settings_reset_done">Sugestões redefinidas</string>
 </resources>

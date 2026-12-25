@@ -80,6 +80,7 @@ object ExtrasStore {
 
     fun update(change: (ExtrasSettings) -> ExtrasSettings) {
         val snapshot = synchronized(this) { change(settings).also { settings = it } }
+        if (Draft.on) return
         write("extras.json", json.encodeToString(snapshot))
     }
 

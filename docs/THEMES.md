@@ -1,19 +1,21 @@
 # Themes
 
-Tandem ships with three themes (Pastel Night, Paper and OLED Black) and reads theme packs from your ROMs folder: its own, and packs in the Cocoon theme format. Pick one in **Settings › Look & feel**; it applies instantly with a short cross-fade. Everything a theme sets (accent, corners, highlight, surface, motion, wallpapers, icon style) can be overridden there too.
+Tandem ships with five themes (Pastel Night, Paper, Mist, OLED Black and Hearth) and reads theme packs from your ROMs folder: its own, and packs in the Cocoon theme format. Pick one in **Settings › Make it yours**; it applies instantly with a short cross-fade. Everything a theme sets (accent, corners, highlight, surface, motion, wallpapers, icon style) can be overridden there too.
 
 ## Built-in themes
 
-Three themes are built in. All their art is original and drawn by Tandem.
+Five themes are built in. All their art is original and drawn by Tandem.
 
 | Theme | Look | Backdrop | Icon style |
 | --- | --- | --- | --- |
 | Pastel Night (`pastel-night`) | The default: soft night sky, candy colours | Blobs | Glossy bubble |
-| Paper (`paper`) | Light, calm, daylight friendly | Blobs | Flat |
-| OLED Black (`oled`) | True black, outline highlight | Plain | Flat |
+| Paper (`paper`) | Light and warm: ivory paper, deep pigment colours | Blobs | Flat |
+| Mist (`mist`) | Light and cool: blue-grey daylight, outline highlight | Waves | Flat |
+| OLED Black (`oled`) | True black, cyan accent, outline highlight | Plain | Flat |
+| Hearth (`hearth`) | Warm dark: brown-black, amber accent | Fireflies | Glossy bubble |
 
 Tandem used to ship 21 more (Cartridge, Neon Arcade, Cozy Farm and the rest). Their backdrops are all still there as
-wallpapers (`backdrop` below, and **Look & feel › Wallpaper**), and their icon styles under **Icon style**. A saved
+wallpapers (`backdrop` below, and **Make it yours › Wallpaper**), and their icon styles under **Icon art**. A saved
 theme or a pack's `base` that names one of them becomes the built-in theme closest to it (`BuiltInThemes.renamed`):
 light ones Paper, the darkest OLED Black, the rest Pastel Night.
 
@@ -22,7 +24,7 @@ of 3:1, `Themes.readableOn`), so an accent picked on a dark theme still shows on
 
 ### System icons
 
-Without a pack, every system tile shows a little original drawing of its kind of device (clamshell, landscape or brick handheld, hybrid, console, controller, disc, cartridge, computer, phone, arcade cabinet, screen, book) with the system's short name, in the theme's icon style: glossy bubble, neon outline, pixel, flat, clear plastic, chrome, LCD, sticker or carved. **Look & feel › Icon style** changes the style, or uses one pack's icons with any theme (**Icons from**). On **Auto**, a theme pack shows its own art and a built-in theme shows Tandem's drawn icons; a pack's art (a theme pack, or a Cocoon smart-folder pack in `ROMs/assets/smart_folders`) shows with a built-in theme only when you pick it in **Icons from**. **Look & feel › System icons › Art set** (Tandem's own drawn sets: Pastel Pop, Neon Arcade, Paper Cartridge, Minimal Mono; see the [guide](guide/themes.md#art-sets)) comes before any pack's system art when it is on, and a system can pick its own set or keep the pack's art in its artwork studio. A shared look carries the set ids in `look.json` (`artSet`, `systemArtSets`), never pictures. **System icons › Real art** (`Look.systemArt`) and a system's **From the web** picks use system art fetched from the web ([guide](guide/scraping.md#system-art)); they come before the art set for every system and never travel in a shared look.
+Without a pack, every system tile shows a little original drawing of its kind of device (clamshell, landscape or brick handheld, hybrid, console, controller, disc, cartridge, computer, phone, arcade cabinet, screen, book) with the system's short name, in the theme's icon style: glossy bubble, neon outline, pixel, flat, clear plastic, chrome, LCD, sticker or carved. **Make it yours › Layout & icons › Icon art** picks a drawn style, one pack's icons, an art set or real art, with any theme. On **Theme**, a theme pack shows its own art and a built-in theme shows Tandem's drawn icons; a pack's art (a theme pack, or a Cocoon smart-folder pack in `ROMs/assets/smart_folders`) shows with a built-in theme only when you pick it there. The art sets (Tandem's own drawn sets: Pastel Pop, Neon Arcade, Paper Cartridge, Minimal Mono; see the [guide](guide/themes.md#art-sets)) come before any pack's system art, and a system can pick its own set or keep the pack's art in its artwork studio. A shared look carries the set ids in `look.json` (`artSet`, `systemArtSets`), never pictures. Real art (`Look.systemArt`) and a system's **From the web** picks use system art fetched from the web ([guide](guide/scraping.md#system-art)); it comes before the art set for every system and never travel in a shared look.
 
 ## Theme packs
 
@@ -33,7 +35,7 @@ Without a pack, every system tile shows a little original drawing of its kind of
 | `ROMs/assets/smart_folders/<pack>/`, `ROMs/assets/icon_overlays/<pack>/` | Cocoon's icon packs, found through the theme's `asset_refs` |
 | `ROMs/assets/music/<pack>/`, `ROMs/assets/sounds/<pack>/` | Cocoon's music and UI sound packs, found the same way; every sound pack here is also offered on its own under **Custom sounds** |
 
-**Look & feel › Theme packs › Manage packs** lists every pack with a live preview, its author and what it brings. Press A on a pack to:
+**Make it yours › Theme packs › Manage packs** lists every pack with a live preview, its author and what it brings. Press A on a pack to:
 
 - **Use this theme**: its colours, wallpapers, icons, heroes and logos.
 - **Use its icons with my theme**: keep your theme, borrow the pack's art.
@@ -42,11 +44,11 @@ Without a pack, every system tile shows a little original drawing of its kind of
 
 ### Importing Cocoon packs
 
-Android launcher icon packs (Nova, ADW and the like) are a different thing: they dress Android app icons, not systems, and are picked in **Look & feel › App icons** ([guide](guide/themes.md#app-icon-packs)).
+Android launcher icon packs (Nova, ADW and the like) are a different thing: they dress Android app icons, not systems, and are picked in **Make it yours › App icons** ([guide](guide/themes.md#app-icon-packs)).
 
 Packs you already downloaded in Cocoon show up by themselves, with their art, music and sounds: Tandem reads the theme's `asset_refs`, finds the smart folder, icon overlay, music and sound packs in `ROMs/assets/<category>/` by the `id` in their `metadata.json` (else by `name`, else by folder name), and credits the icon packs' authors.
 
-To keep a pack (or bring one from another device), use **Import a folder** or **Import a .zip** in Manage packs and pick the pack folder, or a zip of it. Tandem copies it into `ROMs/tandem/themes/<name>/`. A zip may hold the theme folder itself or put it one or two levels down; it can also include the asset packs (`smart_folders/...`, `icon_overlays/...`) next to `theme.json`. An icon pack on its own (a `smart_folders` pack without a theme) imports too and shows up under **Icons from**.
+To keep a pack (or bring one from another device), use **Import a folder** or **Import a .zip** in Manage packs and pick the pack folder, or a zip of it. Tandem copies it into `ROMs/tandem/themes/<name>/`. A zip may hold the theme folder itself or put it one or two levels down; it can also include the asset packs (`smart_folders/...`, `icon_overlays/...`) next to `theme.json`. An icon pack on its own (a `smart_folders` pack without a theme) imports too and shows up under **Icon art**.
 
 Tandem never downloads packs and never talks to Cocoon's catalogue. Packs belong to their authors: keep their names and credits, and share them the way the author asks.
 
@@ -137,7 +139,7 @@ my-pack/
 
 | Key | Values |
 | --- | --- |
-| `base` | `pastel-night`, `paper` or `oled` (an old theme id still works, as above) |
+| `base` | `pastel-night`, `paper`, `mist`, `oled` or `hearth` (an old theme id still works, as above) |
 | `mode` | `dark`, `oled` or `light` (used when there is no `base`) |
 | colours | `#RRGGBB`, `#AARRGGBB` or `rgba(r,g,b,a)`. `mint`, `peach`, `lavender`, `sky` and `butter` are the five colours Tandem uses for systems and collections; `on_accent` is text drawn on top of them |
 | `shape.corner` | Card corner radius in dp (0 to 60) |
@@ -163,7 +165,7 @@ To publish a pack, zip the folder. Use only art you made or may share, and put y
 
 ## Shared looks (`.tandem`)
 
-**Share my look** (Settings › Look & feel) writes the whole look as one `.tandem` file: a pack zip in the format above
+**Share my look** (Settings › Make it yours › Share) writes the whole look as one `.tandem` file: a pack zip in the format above
 with a `look.json` beside `theme.json`, so **Import a .zip** still installs it as a theme. **Get a look** installs it
 as a pack and also applies `look.json`. The code is `data/LookFile.kt` (the format and its checks, unit tested in
 `LookFileTest`) and `ui/LookShare.kt` (making one from the current look, applying one).
@@ -174,7 +176,7 @@ look.json                          {"format": "tandem-look", "version": 1, "name
 theme.json                         the theme, as above (colours, shape, motion, backdrop, wallpaper names)
 preview.png                        640×360, drawn from the look for galleries
 wallpapers/top.webp, bottom.webp   wallpaper pictures, re-encoded (no metadata); videos are left out
-systems/<id>/icon.png, hero.webp, logo.png       the art in use (Icons from), re-encoded
+systems/<id>/icon.png, hero.webp, logo.png       the art in use (Icon art), re-encoded
 collections/<kind>/icon.png, hero.webp           favorites, most_played, newly_added, recent
 ```
 
@@ -191,9 +193,9 @@ only the paths above, nothing with `..`, `\` or a leading `/`. A `look.json` wit
 
 ## Wallpapers without a theme
 
-Copy pictures or videos to `ROMs/tandem/wallpapers/`. They show up in **Look & feel › Wallpaper** for either screen, next to the animated backdrops and **Game art (blurred)**.
+Copy pictures, GIFs or videos (PNG, JPG, WebP, GIF, BMP, MP4, WebM, MKV, 3GP) to `ROMs/tandem/wallpapers/`, or choose **Your own picture or video…** on a screen's wallpaper row, which copies the file there. They show up in **Make it yours › Wallpaper** for either screen, next to the animated backdrops and **Game art (blurred)**.
 
-Videos play muted, looping and hardware decoded. The player is released whenever Tandem is not on screen, so a video wallpaper never runs while you play.
+Videos play muted, looping and hardware decoded. The player is released whenever Tandem is not on screen, so a video wallpaper never runs while you play. A GIF (or an animated WebP) is read a frame at a time and holds still whenever a video would.
 
 ## Sounds and music
 

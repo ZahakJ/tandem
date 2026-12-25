@@ -1,24 +1,26 @@
 # Themes
 
-How to change Tandem's look: themes, home layouts, the icon grid, theme packs, sharing looks, wallpapers, and sounds and music. You'll find it all in the **Themes** app on the home grid and in **Settings › Look & feel**, **Settings › Home & layout** and **Settings › Sound & music**. Every change applies at once, with a short cross-fade.
+How to change Tandem's look: themes, home layouts, the icon grid, theme packs, sharing looks, wallpapers, and sounds and music. You'll find it all in the **Themes** app on the home grid and in **Settings › Make it yours** and **Settings › Sound & music**. Every change shows at once, with a short cross-fade; changes in Make it yours stay once you [save them](controls.md#make-it-yours).
 
 ## Built-in themes
 
-Tandem comes with three themes of its own; everything else comes from [theme packs](#theme-packs).
+Tandem comes with five themes of its own; everything else comes from [theme packs](#theme-packs).
 
 - **Pastel Night**, the default
-- **Paper**, a light theme
+- **Paper**, a warm light theme
+- **Mist**, a cool light theme
 - **OLED Black**
+- **Hearth**, a warm dark theme
 
-Any theme can wear Tandem's extras: its animated backdrops (pixels, an LCD, cubes, a marquee, a road into the sun, a farm, torchlight and more) are all there as wallpapers, and its drawn system icon styles (pixel, neon, LCD, chrome, plastic, sticker, rune…) are under **Icon style**. With a built-in theme, system tiles show Tandem's own drawn icons, unless **Settings › Look & feel › Icons from** picks a pack's art, or an [art set](#art-sets) dresses every system.
+Any theme can wear Tandem's extras: its animated backdrops (pixels, an LCD, cubes, a marquee, a road into the sun, a farm, torchlight and more) are all there as wallpapers, and its drawn system icon styles (pixel, neon, LCD, chrome, plastic, sticker, rune…) are under **Icon art**. With a built-in theme, system tiles show Tandem's own drawn icons, unless **Settings › Make it yours › Layout & icons › Icon art** picks something else: real art, an [art set](#art-sets), a pack's art or a drawn style.
 
-**Adjusting a theme.** Anything a theme sets can be changed on top of it in **Settings › Look & feel**:
+**Adjusting a theme.** Anything a theme sets can be changed on top of it in **Settings › Make it yours**:
 
 - the **accent colour**, which the highlight glows in too
 - the **highlight style**: glow, outline, lift or pulse
 - the **surface**: solid, frosted or outlined
 - the **wallpaper** for each screen
-- the system **icon style** and the **animation style**
+- the **icon art** of your systems and the **animation style**
 
 **Reduce motion** calms everything down, and **Reset look** goes back to the theme as it came, keeping your buttons, screens, sounds and music.
 
@@ -31,10 +33,10 @@ When the accent you pick would be hard to see on the theme, Tandem nudges it tow
 
 ## Art sets
 
-No pack needed for good-looking systems: Tandem draws a matching **icon**, **hero** (the big picture on the other screen) and **logo** (the title over the hero) for every system it knows, in one of four styles. Pick one in **Settings › Look & feel › System icons › Art set**; the picker shows each set on your own systems, hero and logo above, icons below.
+No pack needed for good-looking systems: Tandem draws a matching **icon**, **hero** (the big picture on the other screen) and **logo** (the title over the hero) for every system it knows, in one of four styles. Pick one in **Settings › Make it yours › Layout & icons › Icon art**; the picker shows each set on your own systems, hero and logo above, icons below.
 
-<!-- Screenshot to add: site/assets/screenshots/guide/art-sets-picker.webp, the Art set picker with the four sets on the handheld's own systems. -->
-<!-- Screenshot to add: site/assets/screenshots/guide/art-sets-bottom.webp, the bottom screen with a Neon Arcade hero and logo for a highlighted system. -->
+![Icon art picked up in Make it yours: its choices in a row, each shown as a picture.](../../site/assets/screenshots/guide/art-sets-picker.webp "Icon art")
+![The bottom screen with a system highlighted, in the Neon Arcade set: a glowing scene and the system's name in neon.](../../site/assets/screenshots/guide/art-sets-bottom.webp "Neon Arcade")
 
 | Set | Looks like |
 | --- | --- |
@@ -48,20 +50,20 @@ Every picture is Tandem's own drawing: a silhouette of the *kind* of device (a c
 - **One system, another set.** <kbd>Y</kbd> on a system › **Edit** › **Look** › **Artwork**: the studio lists **Tandem sets** for that system on its Icon, Hero and Title pages. A system's own set wins over the one for every system, and **Pack art** keeps the pack's art (or Tandem's drawn icon) for just that system. **Theme** follows the set for every system again.
 - **Your own pictures come first.** A picture you upload as a system's icon, hero or logo shows instead of any set, for that part only.
 - **Everywhere.** The grid, Spotlight, the bottom screen, the Systems page, search and the other menus all show the set.
-- **Or real art.** For real console photos, logos and backdrops instead of drawings, fetch them with **Fetch system art** and pick a style in **Settings › Look & feel › System icons › Real art** (or one picture per system under **From the web** in its studio). Real art comes before the set for every system where a system has a fitting picture; a system's own set still wins. It stays on the handheld and never goes in a shared look. See [System art](scraping.md#system-art).
+- **Or real art.** For real console photos, logos and backdrops instead of drawings, choose **Console photos**, **Logos** or **Fanart backdrops** in **Icon art** (or one picture per system under **From the web** in its studio). Real art comes before the set for every system where a system has a fitting picture; a system's own set still wins. It stays on the handheld and never goes in a shared look. See [System art](scraping.md#system-art).
 
 <details>
 <summary>Where it is kept, and what travels</summary>
 
 - The set for every system is a look setting, so it is in **Backup › Look** and in a shared look. Each system's own choice and your uploads are kept with the icon grid (**Backup › Layout & folders**); the uploaded pictures themselves live in `ROMs/tandem/art/folders/`.
 - A shared look carries only the set names, for every system and for systems with their own. Your uploaded pictures never leave the handheld.
-- The pictures are drawn on the handheld the first time they are needed (a moment per system) and kept in Tandem's cache, redrawn after a theme change from light to dark (and for Minimal Mono, after an accent change). Clearing the cache only means they are drawn again. Rescans and **Icons from** don't touch any of it.
+- The pictures are drawn on the handheld the first time they are needed (a moment per system) and kept in Tandem's cache, redrawn after a theme change from light to dark (and for Minimal Mono, after an accent change). Clearing the cache only means they are drawn again. Rescans don't touch any of it.
 
 </details>
 
 ## Home layouts
 
-The layout gallery at the top of **Settings › Home & layout** picks how your home screen looks. Try them all: switching back is one press. Quicker still, <kbd>Start</kbd> › **Layout** tries each one live over your home, with its size beside it, and <kbd>B</kbd> puts back the one you had (see [Switching layouts](controls.md#switching-layouts)).
+**Settings › Make it yours › Layout & icons › Home layout** picks how your home screen looks. Try them all: switching back is one press. Quicker still, <kbd>Start</kbd> › **Layout** tries each one live over your home, with its size beside it, and <kbd>B</kbd> puts back the one you had (see [Switching layouts](controls.md#switching-layouts)).
 
 | Layout | What it is |
 | --- | --- |
@@ -75,7 +77,7 @@ The layout gallery at the top of **Settings › Home & layout** picks how your h
 | **Stage** | A page for each group, a row of covers on each, the highlighted game's art behind; <kbd>L1</kbd> / <kbd>R1</kbd> slide the pages ([more](#stage)) |
 | **Prism** | Move across categories and down through their items. Open a system to browse games beneath its icon ([more](#prism)) |
 
-**Inside a system or collection**, games show as a grid, a list, a carousel, spines on a bookshelf (**Shelf**) or cartridges in a case (**Case**). Each home layout opens them its own way (Shelves on a shelf, Carousel in a carousel, Library in a list, Console as the system's [world](#console), the others as a grid) and remembers what you pick for it with **Folders open as**, or step through them with the view chip in the top bar (**▦ Grid**; beside **Sort** in the header when folders open as popups). You also choose the grid size, the card shape (rounded, square, circle, tall box art or wide) and whether titles show.
+**Inside a system or collection**, games show as a grid, a list, a carousel, spines on a bookshelf (**Shelf**) or cartridges in a case (**Case**). Each home layout opens them its own way (Shelves on a shelf, Carousel in a carousel, Library in a list, Console as the system's [world](#console), the others as a grid) and remembers what you pick for it with **Games view**, or step through them with the view chip in the top bar (**▦ Grid**; beside **Sort** in the header when folders open as popups). You also choose the grid size, the card shape (rounded, square, circle, tall box art or wide) and whether titles show.
 
 ### Prism
 
@@ -90,7 +92,7 @@ The icon grid is the home most like a console menu: big tiles you arrange yourse
 ![The icon grid in the default Pastel Night theme: rounded system icons in three rows and a dock of Tandem's apps.](../../site/assets/screenshots/home-top.webp "The icon grid in Pastel Night, the default theme")
 ![The bottom screen's title card for Super Mario 3D Land: the game's art across the screen with its logo in front.](../../site/assets/screenshots/game-art-bottom.webp "A highlighted game's title card on the other screen")
 
-- **Size:** **Icon size** (5 to 9 across), or **Rows of icons** fixed at 1 to 5 (1 to 3 on the bottom screen). <kbd>L1</kbd> / <kbd>R1</kbd> change the size on the grid itself.
+- **Size:** **Icon size** (5 to 9 across). <kbd>L1</kbd> / <kbd>R1</kbd> change it on the grid itself, and <kbd>L1</kbd> past the biggest fixes the rows, 1 to 5 (1 to 3 on the bottom screen).
 - **Scrolling** sideways, by pages, or up and down; plus icon roundness (from Sharp to Circle, shown live; one tile can keep its own, see [Corners](controls.md#corners)), the space between icons, and names under icons.
 - **Folders** of your own: <kbd>Y</kbd> on a tile › **Edit** › **Organize** › **Move to folder…**. Folders open as a popup or a full page, and you can [design each one](#folder-design). <kbd>Y</kbd> lifts a tile where it sits with **Open** and **Edit** beside it; holding <kbd>Y</kbd> picks it up to move it (see [the lift](controls.md#y-on-the-icon-grid-the-lift)).
 - **Empty spots** sit after the last icon and wherever one was taken away. <kbd>A</kbd> or <kbd>Y</kbd> on one opens a small card with Pip (New ›, Sort ›, Search, Edit grid ›, Settings) to make a folder or add something right there, and moved icons can be dropped into them. <kbd>Start</kbd> › **Sort** › **Home: close the gaps** (or <kbd>Y</kbd> on an empty spot › **Sort ›** › **Tidy up**) closes them. See [Controls](controls.md#empty-spots).
@@ -126,7 +128,7 @@ Orbit is Tandem's own home: your systems, then your collections, then Tandem's a
 
 <kbd>Start</kbd>, the quick panel (hold <kbd>Start</kbd>) and the side panel (<kbd>R2</kbd> off the ring) work as on every home. The other screen shows the highlighted system, collection or game as usual (**Settings › Two screens › Other screen**).
 
-**Settings for Orbit.** Two rows in **Settings › Home & layout › Home screen** shape it while Orbit is in use: **Orbit holds** (systems, collections and apps; systems and collections; or systems only) and **Continue card**.
+**Settings for Orbit.** Two rows in **Settings › Make it yours** shape it while Orbit is in use: **Orbit holds** (systems, collections and apps; systems and collections; or systems only) and **Continue card**.
 
 <details>
 <summary>Touch, hidden games and Reduce motion</summary>
@@ -161,7 +163,7 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 | <kbd>L1</kbd> / <kbd>R1</kbd> | The group before or after, from its top |
 | <kbd>B</kbd> | Back to the top of the rail; from the top, back to Recently played |
 
-**Settings for Spotlight.** Three rows in **Settings › Home & layout › Home screen** shape it while Spotlight is in use:
+**Settings for Spotlight.** Three rows in **Settings › Make it yours** shape it while Spotlight is in use:
 
 - **Spotlight rail:** left or right; the whole layout mirrors.
 - **Spotlight backdrop:** the art, the cover blurred, or just the theme's colour.
@@ -188,7 +190,7 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 
 ![Stage on the Nintendo 3DS page: the strip of groups along the top, Captain Toad: Treasure Tracker's logo and facts over its art, a row of 3DS covers, and A Play, Y Options, X Find.](../../site/assets/screenshots/guide/stage.webp "Stage")
 
-![Find on Stage's Nintendo 3DS page: "mar" typed on the D-pad keyboard, 16 Mario games found, A Go to it.](../../site/assets/screenshots/guide/stage-find.webp "X on Stage: Find in Nintendo 3DS")
+![Find on Stage's Super Nintendo page: "la" typed on the keyboard, and only that system's games beside it.](../../site/assets/screenshots/guide/stage-find.webp "X on Stage: Find in Super Nintendo")
 
 | Press | Does |
 | --- | --- |
@@ -203,7 +205,7 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 | <kbd>Select</kbd> | Surprise me: slides to the game's page and lands on it |
 | <kbd>X</kbd> | **Find** on this page: the search keyboard and filters over this page's games only; <kbd>A</kbd> on a result lands on it here instead of starting it (with **Settings › Controls › X button** on **Swap everywhere**, it swaps the screens) |
 
-**Settings for Stage.** Three rows in **Settings › Home & layout › Home screen** shape it while Stage is in use: **Stage holds** (systems, collections and apps; systems and collections; or systems only), **Cover size** (small, medium, large; <kbd>L2</kbd> / <kbd>R2</kbd> while trying layouts from <kbd>Start</kbd>) and **Stage backdrop** (the art, the cover blurred, or the theme's colour). By touch, drag sideways to turn the page, tap a cover to highlight it and again to play, tap a name on the strip to go there. With **Reduce motion** pages cross-fade instead of sliding.
+**Settings for Stage.** Three rows in **Settings › Make it yours** shape it while Stage is in use: **Stage holds** (systems, collections and apps; systems and collections; or systems only), **Cover size** (small, medium, large; <kbd>L2</kbd> / <kbd>R2</kbd> while trying layouts from <kbd>Start</kbd>) and **Stage backdrop** (the art, the cover blurred, or the theme's colour). By touch, drag sideways to turn the page, tap a cover to highlight it and again to play, tap a name on the strip to go there. With **Reduce motion** pages cross-fade instead of sliding.
 
 ### Carousel
 
@@ -240,7 +242,7 @@ Console is a dashboard. Tabs along the top name the home's sections: **Continue*
 
 ![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, a dot beside Continue, and ▶ 1 open in the top bar.](../../site/assets/screenshots/guide/console-running.webp "A game still running")
 
-**System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. A world opens on **Recent** once you've played something there; **Settings › Home & layout › How games show › Systems open on** makes it **All games**, or **Where I left off** (the tab you were on last time). Continue stays on the Console itself, across every system. To open systems as a page instead, set **Folders open as** to another view while Console is your layout.
+**System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. A world opens on **Recent** once you've played something there; **Settings › Make it yours › Games › Systems open on** makes it **All games**, or **Where I left off** (the tab you were on last time). Continue stays on the Console itself, across every system. To open systems as a page instead, set **Games view** to another view while Console is your layout.
 
 ![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Captain Toad: Treasure Tracker's logo and facts over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
 
@@ -269,7 +271,7 @@ Give any folder, system, collection or genre on the icon grid a look of its own:
 **Your own pictures** come from `ROMs/tandem/art/` (and one folder below it), or **Upload your own** opens the system picker and copies the picture into `ROMs/tandem/art/folders/`:
 
 - PNG, JPEG, WebP and HEIC up to 24 MB. They are scaled down as they come in (768 pixels on the longest side for an icon or a logo, 1920 for a hero) and saved as PNG (icons, logos) or JPEG (heroes).
-- **GIF and animated WebP move.** Up to 8 MB and 1024 pixels on the longest side, kept as they are. They play on the tile only while it is on screen and Tandem is in front, never while a game runs, never with Reduce motion, and hold their frame once nobody has touched Tandem for half a minute. **Settings › Home & layout › Grid shape › Animated icons**: **Always**, **While highlighted** (only the tile the highlight is on) or **Off**. A moving picture as a hero or logo shows its first frame.
+- **GIF and animated WebP move.** Up to 8 MB and 1024 pixels on the longest side, kept as they are. They play on the tile only while it is on screen and Tandem is in front, never while a game runs, never with Reduce motion, and hold their frame once nobody has touched Tandem for half a minute. **Settings › Make it yours › Layout & icons › GIF icons**: **Always**, **While highlighted** (only the tile the highlight is on) or **Off**. A moving picture as a hero or logo shows its first frame.
 
 Covers, mosaics and pictures always show whole inside the tile, on the folder colour, and a circle leaves room so nothing is cut off.
 
@@ -306,27 +308,27 @@ Making your own pack? [The theme format](../THEMES.md) documents every key in `t
 
 ## App icon packs
 
-Tandem wears Android icon packs too: the free and paid packs made for Nova, Lawnchair and other launchers, from the Play Store, F-Droid or GitHub. Install one, then pick it in **Settings › Look & feel › App icons › Icon pack**. Every Android app icon changes: the dock, All apps, the icon grid, Android Games and the companion.
+Tandem wears Android icon packs too: the free and paid packs made for Nova, Lawnchair and other launchers, from the Play Store, F-Droid or GitHub. Install one, then pick it in **Settings › Make it yours › Layout & icons › Icon pack**. Every Android app icon changes: the dock, All apps, the icon grid, Android Games and the companion.
 
 - **Apps the pack doesn't cover** keep their own icon. Turn on **Fit other apps** and they get the pack's backdrop, mask and frame instead, when the pack has them.
 - **Your own picture wins.** An icon you chose for an app (**Choose icon** in its menu) shows instead of the pack's.
-- **System icons are separate.** Theme packs and **Icons from** dress your systems; an icon pack dresses Android apps only.
-- **None** puts every app's own icon back. A new app, or an update to the pack, shows up by itself.
+- **System icons are separate.** Theme packs and **Icon art** dress your systems; an icon pack dresses Android apps only.
+- **Android's own** puts every app's own icon back. A new app, or an update to the pack, shows up by itself.
 - The pack is a setting of this handheld: it never goes in a shared look.
 
 ## Setups
 
-A setup is your whole home saved under a name, to come back to with one press. The **Setups** gallery on
-**Settings › Look & feel** (under the theme packs) has three kinds of card, each a live miniature of the home it brings
+A setup is your whole home saved under a name, to come back to with one press. The **Setups** tab of
+**Settings › Make it yours** has three kinds of card, each a live miniature of the home it brings
 in its own theme:
 
 - **Save this setup** keeps the home as it is now: the layout, the theme and every look setting, the wallpapers, the
   icons (system art and the app icon pack), the other screen's style, the dock (its apps, and whether it shows) and
   the widgets. Give it a name, or keep the one offered.
-- **Your setups.** <kbd>A</kbd> puts one on; <kbd>A</kbd> on it again goes back to how things were. Hold <kbd>A</kbd> to
-  save the home as it is now over it, or to remove it. A dot marks the one in use.
+- **Your setups.** <kbd>A</kbd> asks, then puts one on; <kbd>X</kbd> saves, <kbd>Y</kbd> undoes. **Manage** in that
+  question saves the home as it is now over it, or removes it. A dot marks the one in use.
 - **Starting points**: the four homes from the first-run welcome (Cozy shelves, Icon grid look, Orbit, Minimal), here any time.
-  <kbd>A</kbd> puts one on, <kbd>A</kbd> again undoes it.
+  <kbd>A</kbd> puts one on, <kbd>Y</kbd> undoes it.
 
 Putting a setup on never touches your games, buttons, the screens' roles, sounds or music. Tandem makes an automatic
 backup first. Setups are kept on the handheld (`setups.json`); they are not in a shared look. Search finds them by
@@ -335,9 +337,7 @@ name.
 ## Sharing looks
 
 Your look is everything above together: the theme and its colours, your accent and highlight, the wallpaper pictures,
-the system and collection icons, the home layout, motion and the sound pack. **Get a look**, the first card on
-**Settings › Look & feel**, gets other people's; **Settings › Look & feel › Share › Share my look** packs yours into one
-`.tandem` file anyone can use.
+the system and collection icons, the home layout, motion and the sound pack. **Settings › Make it yours › Share › Get a look** gets other people's; **Share my look**, beside it, packs yours into one `.tandem` file anyone can use.
 
 **Share my look.** Give it a **Name** and, if you like, **Made by** and a **Description**. Then:
 
@@ -362,7 +362,7 @@ Nothing changes until **Use this look**. Then:
   accounts and screens stay as they are;
 - the message that says so has **Undo** (<kbd>Select</kbd>), and **Put my old look back** stays at the top of Get a
   look until Tandem restarts;
-- Tandem makes an automatic backup first, so **Settings › Play & system › Your data › Restore** can bring back the
+- Tandem makes an automatic backup first, so **Settings › Tandem › Your data › Restore** can bring back the
   look from before, too.
 
 **Tandem's own looks.** While the community gallery is empty (or Tandem is offline), Get a look shows six looks put
@@ -393,9 +393,11 @@ format is in [the theme format](../THEMES.md#shared-looks-tandem).
 
 ## Wallpapers
 
-To use your own wallpaper, copy pictures or videos to `ROMs/tandem/wallpapers/`. They appear in **Settings › Look & feel › Wallpaper** for either screen, next to the animated backdrops and **Game art (blurred)**.
+Each screen can have a wallpaper of your own: a picture, a GIF or a video. In **Settings › Make it yours › Wallpaper & screens**, open **Top screen** or **Bottom screen** and choose **Your own picture or video…**. Tandem's browser shows what it can play (PNG, JPG, WebP, GIF, BMP, MP4, WebM, MKV, 3GP), copies the one you pick into `ROMs/tandem/wallpapers/` and puts it on that screen. **Files app** and **Photos** in the browser reach files elsewhere.
 
-Videos play muted and looping, and stop whenever Tandem isn't on screen, so they never run while you play.
+Files you copy into `ROMs/tandem/wallpapers/` yourself appear in the same list, next to the animated backdrops and **Game art (blurred)**.
+
+Videos and GIFs play silent and looping. They hold still under a menu, in Settings and with **Reduce motion**, and stop whenever Tandem isn't on screen, so they never run while you play.
 
 ## Sounds and music
 

@@ -69,7 +69,7 @@ Uma compilação de lançamento sem o SDK do Discord para e avisa, a menos que v
 As suas compilações são assinadas com a sua chave; os lançamentos oficiais, com a do projeto. Os dois usam o mesmo id de app, então o Android não instala um sobre o outro: trocar entre eles exige desinstalar antes.
 
 > [!WARNING]
-> Desinstalar apaga os dados do Tandem, então faça backup antes (**Configurações › Jogo e sistema › Seus dados › Fazer backup**).
+> Desinstalar apaga os dados do Tandem, então faça backup antes (**Configurações › Tandem › Seus dados › Fazer backup**).
 
 ## Instalar em um dispositivo
 
@@ -85,7 +85,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -s Tandem
 ```
 
-No dispositivo, **Configurações › Jogo e sistema › Atualizações › Enviar um relatório de bug** salva as mesmas linhas, sem dados sensíveis, sem adb.
+No dispositivo, **Configurações › Tandem › Relatório de bug** salva as mesmas linhas, sem dados sensíveis, sem adb.
 
 ## Testes
 

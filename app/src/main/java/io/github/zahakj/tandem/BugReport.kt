@@ -47,7 +47,7 @@ object BugReport {
             val zip = runCatching { write(ctx) }.onFailure { Log.w(TAG, "Couldn't save a bug report", it) }.getOrNull()
             Handler(Looper.getMainLooper()).post {
                 if (zip == null) { Toasts.show(Tx.s(R.string.settings_report_failed)); return@post }
-                Confirm.ask(Tx.s(R.string.settings_report_saved), Tx.s(R.string.settings_report_saved_detail), Tx.s(R.string.settings_report_share)) {
+                Confirm.ask({ Tx.s(R.string.settings_report_saved) }, { Tx.s(R.string.settings_report_saved_detail) }, { Tx.s(R.string.settings_report_share) }) {
                     share(ctx, zip)
                 }
             }
@@ -75,12 +75,12 @@ object BugReport {
         val ra = HomeStore.ra
         val steam = SteamStore.account
         val ss = ScrapeConfig.settings
-        val secrets = listOf(ra.user, ra.key, steam.key, steam.id, steam.name, ss.ssUser, ss.ssPassword, ss.ssDevId, ss.ssDevPassword, ss.sgdbKey, ss.igdbClientId, ss.igdbSecret, ss.ssVerifiedUser)
+        val secrets = listOf(ra.user, ra.key, steam.key, steam.id, steam.name, ss.ssUser, ss.ssPassword, ss.ssDevId, ss.ssDevPassword, ss.sgdbKey, ss.igdbClientId, ss.igdbSecret, ss.ssVerifiedUser) + io.github.zahakj.tandem.remote.PcStore.secrets()
         val hidden = Libraries.games.filter { it.meta.hidden || Privacy.isHidden(it) }.flatMap { listOf(it.title, it.fileTitle, it.stem, it.file.name) } +
             Store.settings.hiddenFolders.mapNotNull { it.folder }
         val safe = Libraries.all.orEmpty().flatMap { lib -> listOf(lib.platform.id) + lib.platform.folders.filter { !it.startsWith("/") } + lib.platform.artIds }
         // Every game's key and file name: a log line naming one says which game (Launcher logs only LogSafe tags now).
-        val games = Libraries.games.flatMap { listOf(it.key, it.file.name) }
+        val games = Libraries.games.filter { it.remote == null }.flatMap { listOf(it.key, it.file.name) }
         return Redactor(secrets, hidden, safe, games)
     }
 

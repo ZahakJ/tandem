@@ -159,7 +159,6 @@
 
     <string name="menus_keyboard_space">空格</string>
     <string name="menus_keyboard_done">完成</string>
-    <string name="menus_keyboard_type">输入</string>
     <string name="menus_keyboard_delete">删除</string>
     <string name="menus_keyboard_cancel">取消</string>
     <string name="menus_keyboard_show">显示</string>

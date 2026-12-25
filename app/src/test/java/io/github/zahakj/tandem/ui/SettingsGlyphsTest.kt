@@ -51,7 +51,8 @@ class SettingsGlyphsTest {
     }
 
     @Test fun everyGlyphInThePlanIsUsedByARow() {
-        val labels = SettingsPlan.pages.values.flatten().flatMap { it.main }.map { it.label }.toSet() + whole.values.flatten()
+        val labels = SettingsPlan.pages.values.flatten().flatMap { it.main }.map { it.label }.toSet() + whole.values.flatten() +
+            StudioPlan.spots.flatMap { it.picks }.map { it.label } + StudioPlan.share.map { it.label }
         val stale = SettingsPlan.glyphs.keys.filter { it.substringAfterLast('/') !in labels }
         assertTrue("Glyphs for rows no page has: $stale", stale.isEmpty())
     }

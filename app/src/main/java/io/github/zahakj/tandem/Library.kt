@@ -4,6 +4,7 @@ import android.os.Environment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.zahakj.tandem.data.ArtNames
 import io.github.zahakj.tandem.data.CoverSource
 import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.Media
@@ -32,6 +33,8 @@ data class Game(
     val unpacked: Boolean = false,
     /** A game kept as a Peanuts Native package (.nup, GameFinder): its title ID, from the folder Peanuts builds it in. */
     val titleId: String? = null,
+    /** A game on the PC that isn't on this device (remote/): [file] is only its name there. Null for every game here. */
+    val remote: io.github.zahakj.tandem.remote.RemoteGame? = null,
 ) {
     /** The name its art goes by: the file's without its extension, an unpacked game's whole folder name. */
     val stem: String get() = if (unpacked) file.name else file.nameWithoutExtension
@@ -42,8 +45,11 @@ data class Game(
     /** Stable id for Tandem's data: survives moving the file between subfolders. */
     val key: String = "${platform.id}/${file.name}"
 
-    val meta: GameMeta get() = Store.get(key)
+    val meta: GameMeta get() = Store.get(key).let { remote?.over(it) ?: it }
     val title: String get() = meta.title ?: fileTitle
+
+    /** The player's own rating in half stars (1..10), or null (data/OwnStore.kt). */
+    val myRating: Int? get() = io.github.zahakj.tandem.data.OwnStore.data.rating(key)
 }
 
 /**
@@ -75,15 +81,20 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         if (!chosen && io.github.zahakj.tandem.data.Packaging.casesFirst(platform.id) && io.github.zahakj.tandem.data.Packaging.frontBeats(picked?.path)) {
             art.find(ArtIndex.Kind.Front, game)?.let { return it }
         }
-        return picked ?: art.find(ArtIndex.Kind.Box, game) ?: platform.fallbackArt?.invoke(game)
+        return picked ?: FileChecks.shown(game.meta.box) ?: art.find(ArtIndex.Kind.Box, game, game.meta.box) ?: platform.fallbackArt?.invoke(game) ?: game.remote?.let { io.github.zahakj.tandem.remote.PcCovers.of(it) }
+            // The same game is on this device under another name: its cover is the one.
+            ?: twin(game)?.let(::box)
     }
-    fun hero(game: Game): File? = FileChecks.file(game.meta.hero) ?: art.find(ArtIndex.Kind.Hero, game)
+    /** The game on this device that [game], one on the PC, is a copy of. */
+    private fun twin(game: Game): Game? = if (game.remote == null) null else io.github.zahakj.tandem.remote.PcGames.here(game)?.takeIf { it.key != game.key }
+
+    fun hero(game: Game): File? = FileChecks.shown(game.meta.hero) ?: art.find(ArtIndex.Kind.Hero, game, game.meta.hero) ?: game.remote?.let { io.github.zahakj.tandem.remote.PcCovers.of(it, MediaKind.Hero) } ?: twin(game)?.let(::hero)
     /**
      * The game's logo, only if it can float over art: scrapers sometimes save a title card (an opaque picture) as the
      * "logo", which would cover the hero and look doubled. Those are skipped and the title is shown as text instead.
      */
-    fun logo(game: Game): File? = (FileChecks.file(game.meta.logo) ?: art.find(ArtIndex.Kind.Logo, game))?.takeIf { FileChecks.isCutout(it) }
-    fun screenshot(game: Game): File? = FileChecks.file(game.meta.screenshot)
+    fun logo(game: Game): File? = (FileChecks.shown(game.meta.logo) ?: art.find(ArtIndex.Kind.Logo, game, game.meta.logo))?.takeIf { FileChecks.isCutout(it) }
+    fun screenshot(game: Game): File? = FileChecks.shown(game.meta.screenshot)
     /** A scan of the game's real box front, and of its spine, when there is one (only the Shelf view uses them). */
     fun boxFront(game: Game): File? = art.find(ArtIndex.Kind.Front, game)
     fun boxSpine(game: Game): File? = art.find(ArtIndex.Kind.Spine, game)
@@ -96,10 +107,12 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         val m = game.meta
         val out = ArrayList<Backdrop>(6)
         fun add(f: File?, kind: Backdrop.Kind) { if (f != null && out.none { it.file == f }) out += Backdrop(f, kind) }
-        add(FileChecks.file(m.hero), Backdrop.Kind.Key)
-        add(FileChecks.file(m.titleScreen), Backdrop.Kind.Title)
-        add(FileChecks.file(m.screenshot), Backdrop.Kind.Play)
-        for (f in art.wides(game)) add(f, Backdrop.Kind.of(f.parentFile?.name.orEmpty()))
+        add(FileChecks.shown(m.hero), Backdrop.Kind.Key)
+        add(FileChecks.shown(m.titleScreen), Backdrop.Kind.Title)
+        add(FileChecks.shown(m.screenshot), Backdrop.Kind.Play)
+        // One of those gone: another app changed the folder, maybe since the last scan.
+        val changed = listOf(m.hero, m.titleScreen, m.screenshot).any { it != null && FileChecks.file(it) == null }
+        for (f in art.wides(game)) if (!changed || FileChecks.file(f.path) != null) add(f, Backdrop.Kind.of(f.parentFile?.name.orEmpty()))
         add(box(game), Backdrop.Kind.Box)
         return out
     }
@@ -122,7 +135,7 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
 
     /**
      * Every picture that could be the game's cover, with what it is (data/CoverRule.kt chooses among them for each
-     * block): the box picked in its details first, then from each art folder its newest picture (a scan saved by a
+     * block): the box picked in its details first, then from each art folder the picture that shows (a scan saved by a
      * scrape that the index hasn't seen yet too), then the details' key art, title screen and screenshot, then the
      * system's own fallback (an Android app's icon). Logos, spines and videos are never covers.
      */
@@ -134,13 +147,14 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         // A box chosen in Edit game (its field locked) is the player's too, though the picker saves it among the icons.
         FileChecks.file(m.box)?.let { f -> add(f, if (Packaging.frontBeats(f.path) && MediaKind.Box.field !in m.lockedFields) CoverSource.Box else CoverSource.Picked) }
         art.every(game).groupBy { it.parentFile?.path }.values.forEach { inFolder ->
-            val newest = inFolder.maxByOrNull { it.lastModified() } ?: return@forEach
-            add(newest, CoverSource.ofFolder(newest.parentFile?.name.orEmpty()))
+            val shown = art.shown(game, inFolder.sortedByDescending { it.lastModified() }) ?: return@forEach
+            add(shown, CoverSource.ofFolder(shown.parentFile?.name.orEmpty()))
         }
-        listOf("jpg", "png").map { File(Media.dirFor(game, MediaKind.Front), "${game.stem}.$it") }
-            .firstOrNull { it.isFile }?.let { add(it, CoverSource.Scan) }
-        for (p in listOf(m.hero, m.titleScreen, m.screenshot)) add(FileChecks.file(p), CoverSource.Key)
+        Media.saved(game, MediaKind.Front)?.let { add(it, CoverSource.Scan) }
+        for (p in listOf(m.hero, m.titleScreen, m.screenshot)) add(FileChecks.shown(p), CoverSource.Key)
         add(platform.fallbackArt?.invoke(game), CoverSource.Box)
+        game.remote?.let { add(io.github.zahakj.tandem.remote.PcCovers.of(it), CoverSource.Box) }
+        if (out.isEmpty()) twin(game)?.let { return coverPictures(it) }
         return out.toList()
     }
 
@@ -180,11 +194,28 @@ object FileChecks {
 
     fun file(path: String?): File? {
         if (path == null) return null
-        val now = android.os.SystemClock.uptimeMillis()
+        val now = System.nanoTime() / 1_000_000
         val hit = known[path]
         val exists = if (hit != null && now - hit.second < FRESH_MS) hit.first else File(path).isFile.also { known[path] = it to now }
         return if (exists) File(path) else null
     }
+
+    /**
+     * The picture a game's details point at; when it is gone, the one now in the same folder under the game's plain
+     * name in any format (another app saved its own there, or Tandem's own copy was removed), else null.
+     */
+    fun shown(path: String?): File? {
+        file(path)?.let { return it }
+        val f = File(path ?: return null)
+        if (f.extension.lowercase() !in PICTURES) return null
+        val stem = f.nameWithoutExtension.let { n -> if (ArtNames.isOwn(f.name)) n.substringBeforeLast("__") else n }
+        return PICTURES.firstNotNullOfOrNull { file(File(f.parentFile, "$stem.$it").path) }
+    }
+
+    private val PICTURES = listOf("png", "jpg", "jpeg", "webp")
+
+    /** The file at [path] was just saved or removed. */
+    fun forget(path: String) { known.remove(path) }
 
     /** A logo's answer from [isCutout], for the file as it was at [modified]. */
     private class Cut(val modified: Long, val cutout: Boolean)
@@ -202,7 +233,7 @@ object FileChecks {
      */
     fun isCutout(f: File): Boolean {
         val path = f.path
-        val now = android.os.SystemClock.uptimeMillis()
+        val now = System.nanoTime() / 1_000_000
         val known = cutout[path]
         if (known != null) {
             val checked = cutoutChecked[path]
@@ -307,7 +338,9 @@ object Library {
         if (moves.isNotEmpty()) {
             Store.updateAll(moves.mapNotNull { (key, m) -> m.first?.let { merged -> key to { _: GameMeta -> merged } } }.toMap())
             moves.values.flatMap { it.second }.forEach { Store.remove(it) }
-            io.github.zahakj.tandem.data.HomeStore.rekey(moves.flatMap { (key, m) -> m.second.map { it to key } }.toMap())
+            val keys = moves.flatMap { (key, m) -> m.second.map { it to key } }.toMap()
+            io.github.zahakj.tandem.data.HomeStore.rekey(keys)
+            io.github.zahakj.tandem.data.OwnStore.update { it.rekeyed(keys) }
         }
         // Remember when each game first showed up, for "Recently added".
         val now = System.currentTimeMillis()
@@ -316,7 +349,8 @@ object Library {
             libs.flatMap { it.games }.filter { (known[it.key]?.firstSeen ?: 0L) == 0L }
                 .associate { g -> g.key to { m: GameMeta -> m.copy(firstSeen = g.file.lastModified().takeIf { it > 0 } ?: now) } },
         )
-        return libs
+        // The games on the PC, when one is connected; the very same list when none is (remote/).
+        return io.github.zahakj.tandem.remote.PcGames.blend(libs, platforms, quick, roots)
     }
 
     /**
@@ -399,6 +433,7 @@ object Library {
             SortOrder.Rating -> compareByDescending<Pair<Game, String>> { it.first.meta.rating ?: -1f }.then(byName)
             SortOrder.Added -> compareByDescending<Pair<Game, String>> { it.first.meta.firstSeen }.then(byName)
             SortOrder.System -> compareBy<Pair<Game, String>> { it.first.platform.name.lowercase() }.then(byName)
+            SortOrder.MyRating -> compareByDescending<Pair<Game, String>> { it.first.myRating ?: -1 }.then(byName)
         }
         val first = if (favorites.isNullOrEmpty()) cmp else compareBy<Pair<Game, String>> { it.first.key !in favorites }.then(cmp)
         return keyed.sortedWith(first).map { it.first }
@@ -414,7 +449,8 @@ object Library {
  * root games come from. A game's art is looked for in its own root first, then in the ROMs folder's (where scrapes
  * save), see [LibraryRoots.artOrder]. A file belongs to a game when its name is the game's file name (without
  * extension), optionally followed by "__" and anything else, which is how some frontends keep several versions of
- * the same picture.
+ * the same picture. Within a folder Tandem's own ([ArtNames][io.github.zahakj.tandem.data.ArtNames]) comes first, then
+ * the newest edit.
  */
 class ArtIndex(
     artIds: List<String>, quick: Boolean = false, roots: List<File> = listOf(Library.romsDir),
@@ -430,40 +466,51 @@ class ArtIndex(
         Spine(listOf("box2dside")),
     }
 
-    /** What one root's media folders hold: a picture per game and kind, and every wide picture per game. */
-    private class Found(val byKind: Map<Kind, Map<String, File>>, val wides: Map<String, List<File>>, val every: Map<String, List<File>>)
+    /**
+     * What one root's media folders hold: each game's pictures of a kind in the first folder that has any, its wide
+     * pictures folder by folder (both newest edit first), and every picture it has.
+     */
+    private class Found(val byKind: Map<Kind, Map<String, List<File>>>, val wides: Map<String, List<List<File>>>, val every: Map<String, List<File>>)
 
     private val main = mainRoot.path
     private val perRoot: Map<String, Found> = roots.associate { it.path to read(it, artIds, quick) }
 
     private fun read(root: File, artIds: List<String>, quick: Boolean): Found {
-        // Every wide picture of a game, one per folder (the newest edit), in [Kind.Hero]'s order of preference.
-        val wides = HashMap<String, MutableList<File>>()
+        // Every wide picture of a game, folder by folder, in [Kind.Hero]'s order of preference.
+        val wides = HashMap<String, MutableList<List<File>>>()
         // Every picture of a game in any art folder, for the art picker (several versions of one kind included).
         val every = HashMap<String, MutableList<File>>()
         val byKind = Kind.entries.associateWith { kind ->
-            val byGame = HashMap<String, File>()
+            val byGame = HashMap<String, List<File>>()
             for (id in artIds) for (dir in kind.dirs) {
                 val folder = File(root, "downloaded_media/$id/$dir")
+                val here = HashMap<String, List<File>>()
                 for (name in ScanCache.list(folder, quick).files) {
                     val f = File(folder, name)
                     val key = key(f.name)
-                    val known = byGame[key]
+                    here[key] = here[key]?.plus(f) ?: listOf(f)
                     every.getOrPut(key) { mutableListOf() }.let { if (f !in it) it += f }
-                    // Earlier dirs in the list are preferred; within one dir the newest edit wins.
-                    if (known == null || (known.parentFile == f.parentFile && f.lastModified() > known.lastModified())) {
-                        byGame[key] = f
-                    }
-                    if (kind == Kind.Hero) {
-                        val list = wides.getOrPut(key) { mutableListOf() }
-                        val same = list.indexOfFirst { it.parentFile == f.parentFile }
-                        if (same < 0) list += f else if (f.lastModified() > list[same].lastModified()) list[same] = f
-                    }
+                }
+                for ((key, files) in here) {
+                    val sorted = if (files.size > 1) files.map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first } else files
+                    // Earlier dirs in the list are preferred.
+                    byGame.putIfAbsent(key, sorted)
+                    if (kind == Kind.Hero) wides.getOrPut(key) { mutableListOf() } += sorted
                 }
             }
             byGame
         }
         return Found(byKind, wides, every)
+    }
+
+    /**
+     * The one of [files] (one folder's, newest edit first) that shows for [game]. One of Tandem's own names is looked
+     * at first, being gone the moment the player goes back to the shared art, before the next scan.
+     */
+    fun shown(game: Game, files: List<File>): File? {
+        if (files.size == 1 && !ArtNames.isOwn(files[0].name)) return files[0]
+        return files.sortedBy { ArtNames.rank(it.name, if (game.unpacked) "" else game.file.extension) }
+            .firstOrNull { !ArtNames.isOwn(it.name) || FileChecks.file(it.path) != null }
     }
 
     /** Every picture of [game] in the art folders of every root it draws art from (its own root's first). */
@@ -474,11 +521,21 @@ class ArtIndex(
         return out.toList()
     }
 
-    fun find(kind: Kind, game: Game): File? {
+    /** [stored]: the picture the game's details point at. When that is gone the last scan may be out of date, so files are checked. */
+    fun find(kind: Kind, game: Game, stored: String? = null): File? {
+        if (stored != null && FileChecks.file(stored) == null) return there(kind, game)
         val order = LibraryRoots.artOrder(game.root?.path, main)
-        for (key in artKeys(game)) for (root in order) perRoot[root]?.byKind?.get(kind)?.get(key)?.let { return it }
+        for (key in artKeys(game)) for (root in order) {
+            val files = perRoot[root]?.byKind?.get(kind)?.get(key) ?: continue
+            return shown(game, files) ?: there(kind, game)
+        }
         return null
     }
+
+    /** [find] among the files that are really there. */
+    private fun there(kind: Kind, game: Game): File? = every(game).filter { FileChecks.file(it.path) != null && it.parentFile?.name in kind.dirs }
+        .groupBy { it.parentFile }.entries.sortedBy { kind.dirs.indexOf(it.key?.name) }
+        .firstNotNullOfOrNull { (_, files) -> shown(game, files.sortedByDescending { it.lastModified() }) }
 
     /** The names a game's art is under: its file's, then a multi-disc game's first disc's (art scraped before the discs were one game). */
     private fun artKeys(game: Game): List<String> {
@@ -487,7 +544,7 @@ class ArtIndex(
         val keys = if (disc == null || disc == own) listOf(own) else listOf(own, disc)
         // A Peanuts package or an unpacked dump is named as Peanuts or the dump tool spelled it, its art may be named
         // by the game's title ("The Legend of Zelda Ocarina of Time" for "…: Ocarina of Time").
-        if (!game.nup && !game.unpacked) return keys
+        if (!game.nup && !game.unpacked && game.remote == null) return keys
         val titled = titleKey(game.title)
         return if (titled.isEmpty() || titled in keys) keys else keys + titled
     }
@@ -505,16 +562,13 @@ class ArtIndex(
         val keys = artKeys(game)
         val key = keys.firstOrNull { k -> perRoot.values.any { it.wides.containsKey(k) } } ?: keys.first()
         val order = LibraryRoots.artOrder(game.root?.path, main)
-        if (order.size == 1) return perRoot[order[0]]?.wides?.get(key).orEmpty()
+        if (order.size == 1) return perRoot[order[0]]?.wides?.get(key).orEmpty().mapNotNull { shown(game, it) }
         val out = ArrayList<File>()
-        for (root in order) for (f in perRoot[root]?.wides?.get(key).orEmpty()) {
+        for (root in order) for (f in perRoot[root]?.wides?.get(key).orEmpty().mapNotNull { shown(game, it) }) {
             if (out.none { it.parentFile?.name.equals(f.parentFile?.name, ignoreCase = true) }) out += f
         }
         return out
     }
 
-    private fun key(name: String): String {
-        val cut = name.indexOf("__")
-        return (if (cut > 0) name.substring(0, cut) else name.substringBeforeLast('.')).lowercase()
-    }
+    private fun key(name: String): String = ArtNames.key(name)
 }

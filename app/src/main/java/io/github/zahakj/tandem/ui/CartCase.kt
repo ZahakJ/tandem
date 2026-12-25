@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,78 +42,39 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asAndroidPath
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
-import io.github.zahakj.tandem.data.playStatus
+import io.github.zahakj.tandem.data.Region
+import io.github.zahakj.tandem.data.shownStatus
 
 /*
  * The Case view of a folder: a carrying case lined with foam, each game sitting in its own cut-out as the real thing
- * for its system (a Switch card, a Game Boy cartridge, an N64 cartridge, a disc in a clear sleeve…) with its cover
- * as the label. The highlighted one lifts out of the foam and catches the light. A folder inside gets a strip of
+ * for its system (a Switch card, a Game Boy cartridge, an N64 cartridge, a disc in its tray: CartBodies.kt) with its
+ * cover as the label. The highlighted one lifts out of the foam and catches the light. A folder inside gets a strip of
  * label tape and its own rows.
  */
-
-/** The shapes games come in. [aspect] is width over height; [label] is the label's place, as fractions in from each side. */
-enum class CartKind(val aspect: Float, val body: Long, val label: FloatArray) {
-    SwitchCard(0.72f, 0xFF3A3B40, floatArrayOf(0.1f, 0.1f, 0.1f, 0.1f)),
-    /** A Switch 2 game card: the same shape, in red plastic, its label a little lower under a ridge (drawn, no logo). */
-    Switch2Card(0.72f, 0xFFB0141F, floatArrayOf(0.1f, 0.14f, 0.1f, 0.1f)),
-    DsCard(0.95f, 0xFF4B4C52, floatArrayOf(0.1f, 0.09f, 0.1f, 0.3f)),
-    ThreeDsCard(0.95f, 0xFF3D3E44, floatArrayOf(0.1f, 0.09f, 0.15f, 0.3f)),
-    GameBoy(0.86f, 0xFFA7A8AE, floatArrayOf(0.12f, 0.3f, 0.12f, 0.14f)),
-    GameBoyColor(0.86f, 0xFF4F5057, floatArrayOf(0.12f, 0.3f, 0.12f, 0.14f)),
-    Advance(1.6f, 0xFF5A5B63, floatArrayOf(0.15f, 0.12f, 0.15f, 0.3f)),
-    N64(1.5f, 0xFF8E9197, floatArrayOf(0.13f, 0.42f, 0.13f, 0.1f)),
-    Snes(1.5f, 0xFFB9BAC0, floatArrayOf(0.2f, 0.1f, 0.2f, 0.36f)),
-    Nes(0.9f, 0xFF9DA0A6, floatArrayOf(0.12f, 0.1f, 0.12f, 0.36f)),
-    Mega(1.25f, 0xFF1E1F23, floatArrayOf(0.12f, 0.1f, 0.12f, 0.26f)),
-    Disc(1f, 0xFFDDE3EA, floatArrayOf(0f, 0f, 0f, 0f)),
-    Card(0.78f, 0xFF35363C, floatArrayOf(0.1f, 0.1f, 0.1f, 0.22f)),
-    ;
-
-    companion object {
-        /** [game]'s shape: its system's, a Switch 2 game's own card (NupFiles.isSwitch2). */
-        fun of(game: io.github.zahakj.tandem.Game): CartKind =
-            if (io.github.zahakj.tandem.NupFiles.isSwitch2(game)) Switch2Card else of(game.platform.id)
-
-        fun of(platformId: String): CartKind = when (platformId) {
-            "switch" -> SwitchCard
-            "switch2" -> Switch2Card
-            "nds" -> DsCard
-            "n3ds" -> ThreeDsCard
-            "gb", "pokemini", "megaduck", "supervision" -> GameBoy
-            "gbc", "ngp", "ngpc", "wonderswan", "wonderswancolor", "gamegear", "atarilynx" -> GameBoyColor
-            "gba" -> Advance
-            "n64" -> N64
-            "snes" -> Snes
-            "nes", "fds", "atari2600", "atari7800", "atari5200", "colecovision", "intellivision", "mastersystem", "sg1000" -> Nes
-            "genesis", "sega32x", "pcengine", "supergrafx", "atarijaguar", "neogeo" -> Mega
-            "psx", "ps2", "ps3", "ps4", "psp", "gc", "wii", "wiiu", "dreamcast", "saturn", "segacd", "pcenginecd", "neogeocd", "pcfx", "3do",
-            "cdimono1", "xbox", "xbox360", "naomi" -> Disc
-            else -> Card
-        }
-    }
-}
 
 @Composable
 fun CartCaseView(
@@ -135,12 +97,13 @@ fun CartCaseView(
         for (s in sections) { if (sections.size > 1) i++; for (it in s.items) m[it.key] = i++ }
         m
     }
+    val region = io.github.zahakj.tandem.data.ScrapeConfig.settings.regionPref
     KeepInView(grid, target?.let { index[it] } ?: -1)
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 4.dp).caseShell()) {
         // Seven tall cartridges across, or five wide ones, sized for the shape most of the folder's games come in.
         val wide = remember(sections) {
-            val kinds = sections.flatMap { s -> s.items.mapNotNull { it.game?.let { g -> CartKind.of(g) } } }
-            kinds.count { it.aspect > 1.1f } * 2 > kinds.size
+            val kinds = sections.flatMap { s -> s.items.mapNotNull { it.game?.let { g -> CartLook.of(g, region).kind } } }
+            kinds.count { it.aspect > 1.2f } * 2 > kinds.size
         }
         val cell = ((maxWidth - 44.dp - 14.dp * (if (wide) 4 else 6)) / (if (wide) 5 else 7)).coerceAtLeast(80.dp)
         LazyVerticalGrid(
@@ -153,7 +116,7 @@ fun CartCaseView(
         ) {
             for (s in sections) {
                 if (sections.size > 1) item(key = "tape:" + s.key, span = { GridItemSpan(maxLineSpan) }) { Tape(s.title, s.items.size) }
-                items(s.items, key = { it.key }) { item -> Slot(route, item, item.key == target, if (wide) 1.35f else 0.82f, onFocus, onOpen, onLong) }
+                items(s.items, key = { it.key }) { item -> Slot(route, item, region, item.key == target, if (wide) 1.35f else 0.82f, onFocus, onOpen, onLong) }
             }
         }
     }
@@ -209,7 +172,7 @@ private object CaseShells {
     private var making: Key? = null
     private var users = 0
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
-    private val drop = Runnable { kept = null }
+    private val drop = Runnable { kept = null; CartPictures.clear() }
 
     /** Counts up as each picture is ready. */
     var made by androidx.compose.runtime.mutableIntStateOf(0)
@@ -267,7 +230,7 @@ private fun Tape(title: String, count: Int) {
 
 /** A cut-out in the foam with a game sitting in it; anything else sits in its cut-out as a small tile. */
 @Composable
-private fun Slot(route: String, item: GridItem, wanted: Boolean, aspect: Float, onFocus: (GridItem) -> Unit, onOpen: (GridItem) -> Unit, onLong: (GridItem) -> Unit) {
+private fun Slot(route: String, item: GridItem, region: Region, wanted: Boolean, aspect: Float, onFocus: (GridItem) -> Unit, onOpen: (GridItem) -> Unit, onLong: (GridItem) -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val press = remember { TilePress() }
@@ -276,7 +239,7 @@ private fun Slot(route: String, item: GridItem, wanted: Boolean, aspect: Float, 
     val glint = remember { Animatable(0f) }
     LaunchedEffect(focused) { if (focused) { glint.snapTo(0f); glint.animateTo(1f, tween(650)) } else glint.snapTo(1f) }
     val game = item.game
-    val kind = game?.let { CartKind.of(it) }
+    val look = remember(game?.key, region) { game?.let { CartLook.of(it, region) } }
     Box(
         Modifier.fillMaxWidth().aspectRatio(aspect)
             .takesFocus(route, item.key, wanted)
@@ -290,149 +253,186 @@ private fun Slot(route: String, item: GridItem, wanted: Boolean, aspect: Float, 
     ) {
         // Sits in a cut-out of its own shape, a little bigger than it and shaded deep inside.
         Box(Modifier.fillMaxSize(0.84f), contentAlignment = Alignment.Center) {
-            Box(Modifier.aspectRatio(kind?.aspect ?: 1f)) {
-                Box(
-                    Modifier.matchParentSize().graphicsLayer { scaleX = 1.07f; scaleY = 1.05f }.clip(RoundedCornerShape(9.dp))
-                        .background(Brush.verticalGradient(listOf(Color(0xFF0E0E11), Color(0xFF1A1B1F), Color(0xFF23242A)))),
-                )
+            Box(Modifier.aspectRatio(look?.kind?.aspect ?: 1f)) {
                 val sit = Modifier.matchParentSize().graphicsLayer {
                     val lift = liftState.value
                     translationY = -16.dp.toPx() * lift
                     scaleX = 1f + 0.14f * lift; scaleY = scaleX
                     rotationX = 8f * lift
-                    shadowElevation = (2f + 22f * lift) * density
-                    shape = RoundedCornerShape(8.dp)
                 }
-                if (game == null || kind == null) Box(sit.clip(RoundedCornerShape(12.dp))) { TileArtView(item.art, 96.dp) }
-                else Box(sit) { Cart(game, kind, { glint.value }, { liftState.value }) }
+                if (game == null || look == null) {
+                    Box(
+                        Modifier.matchParentSize().graphicsLayer { scaleX = 1.07f; scaleY = 1.05f }.clip(RoundedCornerShape(9.dp))
+                            .background(Brush.verticalGradient(listOf(Color(0xFF0E0E11), Color(0xFF1A1B1F), Color(0xFF23242A)))),
+                    )
+                    Box(sit.clip(RoundedCornerShape(12.dp))) { TileArtView(item.art, 96.dp) }
+                } else {
+                    Box(Modifier.matchParentSize().cartLayer(look, CartLayer.Hole))
+                    // Its shadow falls further down as it is lifted.
+                    Box(
+                        Modifier.matchParentSize().graphicsLayer {
+                            val lift = liftState.value
+                            alpha = lift; translationY = 6.dp.toPx() * lift
+                            scaleX = 1f + 0.12f * lift; scaleY = scaleX
+                        }.cartLayer(look, CartLayer.Shadow),
+                    )
+                    Box(sit) { Cart(game, look, { glint.value }, { liftState.value }) }
+                }
             }
         }
     }
 }
 
-/** A cartridge (or a disc in its sleeve) for [game], its cover on the label. */
+/** A cartridge (or a card, or a disc in its tray) for [game], its cover on the label. */
 @Composable
-private fun Cart(game: Game, kind: CartKind, glint: () -> Float, lift: () -> Float) {
+private fun Cart(game: Game, look: CartLook, glint: () -> Float, lift: () -> Float) {
     val ctx = LocalContext.current
     val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
     val tint = CoverColors.of(ctx, game)
-    val status = game.meta.playStatus
+    val status = game.meta.shownStatus
+    val kind = look.kind
     Box(Modifier.aspectRatio(kind.aspect)) {
-        if (kind == CartKind.Disc) {
-            DiscInSleeve(box, tint)
-        } else {
-            val body = Color(kind.body)
-            Canvas(Modifier.fillMaxSize()) { cartBody(kind, body) }
-            // The label, inset where the real one sits, its corners rounded like a sticker.
-            val l = kind.label
-            Box(Modifier.fillMaxSize().insetBy(l[0], l[1], l[2], l[3]).clip(RoundedCornerShape(4.dp)).background(tint ?: Palette.CardHigh)) {
-                if (box != null) GameCover(game, 60.dp)
-                Canvas(Modifier.fillMaxSize()) {
-                    val g = glint()
-                    if (g <= 0f || g >= 1f) return@Canvas
-                    val x = size.width * (g * 1.8f - 0.4f)
-                    drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.45f), Color.Transparent), Offset(x - size.width * 0.3f, 0f), Offset(x, size.height)))
-                }
+        Box(Modifier.fillMaxSize().cartLayer(look, CartLayer.Body))
+        // The label, where the real one sits and in its shape; its coloured strip on top, when the real one has one.
+        val l = kind.label
+        Box(Modifier.fillMaxSize().insetBy(l[0], l[1], l[2], l[3]).clip(LabelShapes.of(kind)).background(if (kind.head > 0f) Color(kind.strip) else tint ?: Palette.CardHigh)) {
+            Box(Modifier.fillMaxSize().insetBy(0f, kind.head, 0f, 0f).background(tint ?: Palette.CardHigh)) {
+                if (box != null) Box(Modifier.wideCrop(wideCover(game, kind))) { GameCover(game, 60.dp) }
+            }
+            Canvas(Modifier.fillMaxSize()) {
+                val g = glint()
+                if (g <= 0f || g >= 1f) return@Canvas
+                val x = size.width * (g * 1.8f - 0.4f)
+                drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.45f), Color.Transparent), Offset(x - size.width * 0.3f, 0f), Offset(x, size.height)))
             }
         }
-        if (status != null) {
-            Box(
-                Modifier.align(Alignment.TopEnd).padding(2.dp).size(18.dp).graphicsLayer { alpha = 0.75f + 0.25f * lift() }.clip(CircleShape).background(status.color),
+        if (hasOver(kind)) Box(Modifier.fillMaxSize().cartLayer(look, CartLayer.Over))
+        // On the label's corners, so they never hang off a shape that has none.
+        Box(if (kind.disc) Modifier.fillMaxSize() else if (kind.round) Modifier.fillMaxSize().insetBy(0.12f, 0.1f, 0.12f, 0.12f) else Modifier.fillMaxSize().insetBy(l[0], l[1], l[2], l[3])) {
+            PcGameMark(game)
+            if (status != null) Box(
+                Modifier.align(Alignment.TopEnd).padding(3.dp).size(18.dp).graphicsLayer { alpha = 0.75f + 0.25f * lift() }.clip(CircleShape).background(status.color),
                 contentAlignment = Alignment.Center,
             ) { Text(status.mark, style = MaterialTheme.typography.labelSmall, color = Palette.NightDeep, maxLines = 1) }
         }
     }
 }
 
-/** The plastic body of [kind], with the details that make each one recognisable. */
-private fun DrawScope.cartBody(kind: CartKind, body: Color) {
-    val w = size.width
-    val h = size.height
-    val r = minOf(w, h) * 0.07f
-    val shade = Brush.verticalGradient(listOf(lerp(body, Color.White, 0.18f), body, lerp(body, Color.Black, 0.25f)))
-    val dark = lerp(body, Color.Black, 0.35f)
-    val outline = Path().apply {
-        when (kind) {
-            // Cards and Game Boy cartridges have one corner cut off.
-            CartKind.SwitchCard, CartKind.Switch2Card, CartKind.GameBoy, CartKind.GameBoyColor -> {
-                val cut = w * 0.16f
-                moveTo(r, 0f); lineTo(w - cut, 0f); lineTo(w, cut); lineTo(w, h - r)
-                quadraticTo(w, h, w - r, h); lineTo(r, h); quadraticTo(0f, h, 0f, h - r); lineTo(0f, r); quadraticTo(0f, 0f, r, 0f)
-            }
-            CartKind.DsCard, CartKind.ThreeDsCard -> {
-                val cut = w * 0.12f
-                moveTo(cut, 0f); lineTo(w - r, 0f); quadraticTo(w, 0f, w, r); lineTo(w, h - r)
-                quadraticTo(w, h, w - r, h); lineTo(r, h); quadraticTo(0f, h, 0f, h - r); lineTo(0f, cut); close()
-            }
-            // A Super NES cartridge narrows into grips at both sides.
-            CartKind.Snes -> {
-                moveTo(r, 0f); lineTo(w - r, 0f); quadraticTo(w, 0f, w, r); lineTo(w, h * 0.3f)
-                quadraticTo(w * 0.93f, h * 0.5f, w, h * 0.7f); lineTo(w, h - r); quadraticTo(w, h, w - r, h)
-                lineTo(r, h); quadraticTo(0f, h, 0f, h - r); lineTo(0f, h * 0.7f); quadraticTo(w * 0.07f, h * 0.5f, 0f, h * 0.3f); lineTo(0f, r); quadraticTo(0f, 0f, r, 0f)
-            }
-            // An Advance cartridge has a rounded top.
-            CartKind.Advance -> {
-                moveTo(0f, h * 0.22f); quadraticTo(0f, 0f, w * 0.2f, 0f); lineTo(w * 0.8f, 0f); quadraticTo(w, 0f, w, h * 0.22f)
-                lineTo(w, h - r); quadraticTo(w, h, w - r, h); lineTo(r, h); quadraticTo(0f, h, 0f, h - r); close()
-            }
-            else -> addRoundRect(RoundRect(Rect(0f, 0f, w, h), CornerRadius(r)))
-        }
-        close()
-    }
-    drawPath(outline, shade)
-    drawPath(outline, Color.Black.copy(alpha = 0.35f), style = Stroke(1.5f))
-    when (kind) {
-        CartKind.GameBoy, CartKind.GameBoyColor -> {
-            // Grip ridges along the top, and the arrow pointing in.
-            for (i in 1..4) drawLine(dark, Offset(w * 0.1f, h * 0.04f * i + h * 0.02f), Offset(w * 0.72f, h * 0.04f * i + h * 0.02f), 1.5f)
-            val a = Path().apply { moveTo(w * 0.42f, h * 0.22f); lineTo(w * 0.58f, h * 0.22f); lineTo(w * 0.5f, h * 0.27f); close() }
-            drawPath(a, dark)
-        }
-        CartKind.N64 -> for (i in 0..9) {
-            val x = w * (0.12f + 0.084f * i)
-            drawLine(dark, Offset(x, h * 0.06f), Offset(x, h * 0.36f), 2f)
-        }
-        CartKind.Nes, CartKind.Mega -> for (i in 0..5) {
-            val y = h * (0.7f + 0.045f * i)
-            drawLine(dark, Offset(w * 0.15f, y), Offset(w * 0.85f, y), 1.5f)
-        }
-        CartKind.ThreeDsCard -> drawRoundRect(dark, Offset(w * 0.93f, h * 0.38f), Size(w * 0.07f, h * 0.18f), CornerRadius(2f))
-        // A Switch 2 card: a ridge across its top, above the label.
-        CartKind.Switch2Card -> drawRoundRect(dark, Offset(w * 0.1f, h * 0.045f), Size(w * 0.62f, h * 0.035f), CornerRadius(2f))
-        CartKind.Card -> {
-            // The contacts along the bottom edge.
-            val n = 8
-            for (i in 0 until n) drawRect(Color(0xFFC9A44C).copy(alpha = 0.7f), Offset(w * (0.14f + 0.09f * i), h * 0.93f), Size(w * 0.05f, h * 0.04f))
-        }
-        else -> Unit
-    }
-}
-
-/** A disc in a clear sleeve: the cover printed on the disc, with its hole, the sleeve's edge and a rainbow sheen. */
+/**
+ * For a wide label and a game with nothing but its box to put on it: the box's own width over height, else null. The
+ * box fills the label across and is cropped ([wideCrop]) rather than shown whole and tiny between blurred sides.
+ */
 @Composable
-private fun DiscInSleeve(box: java.io.File?, tint: Color?) {
-    Box(
-        Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.1f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(Modifier.fillMaxSize(0.9f).clip(CircleShape).background(tint ?: Color(0xFFB8C2CF))) {
-            if (box != null) AsyncImage(box, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Canvas(Modifier.fillMaxSize()) {
-                val c = Offset(size.width / 2, size.height / 2)
-                drawCircle(Brush.sweepGradient(listOf(Color(0x33FF6B6B), Color(0x3366E0FF), Color(0x33B26BFF), Color(0x33FFE066), Color(0x33FF6B6B)), c))
-                drawCircle(Color(0xFFDDE3EA), size.minDimension * 0.17f, c)
-                drawCircle(Color(0xFF2B2C31), size.minDimension * 0.07f, c)
-                drawCircle(Color.Black.copy(alpha = 0.25f), size.minDimension * 0.17f, c, style = Stroke(1.5f))
-            }
-        }
-        // The sleeve: a clear pocket with a lit edge.
-        Canvas(Modifier.fillMaxSize()) {
-            drawRoundRect(Color.White.copy(alpha = 0.35f), size = size, cornerRadius = CornerRadius(6.dp.toPx()), style = Stroke(1.5f))
-            drawRect(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent, Color.White.copy(alpha = 0.06f)), Offset.Zero, Offset(size.width, size.height)))
+private fun wideCover(game: Game, kind: CartKind): Float? {
+    val l = kind.label
+    val aspect = kind.aspect * (1f - l[0] - l[2]) / ((1f - l[1] - l[3]) * (1f - kind.head))
+    val arts = if (aspect > 1.3f) CoverArts.of(LocalContext.current, game) else null
+    if (arts == null || arts.any { !it.source.boxLike }) return null
+    return CoverArts.shapeOf(arts)?.let { it.width.toFloat() / it.height }?.takeIf { it < aspect }
+}
+
+/** Lays the content out as wide as this and [shape] in proportion, hanging out below: its top, where a title is, shows. */
+private fun Modifier.wideCrop(shape: Float?): Modifier = if (shape == null) this else layout { m, c ->
+    val tall = (c.maxWidth / shape).toInt().coerceAtLeast(c.maxHeight)
+    val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(c.maxWidth, tall))
+    layout(c.maxWidth, c.maxHeight) { p.place(0, -((tall - c.maxHeight) * 0.07f).toInt()) }
+}
+
+/** Each kind's label shape. */
+private object LabelShapes {
+    private val made = CartKind.entries.map { k -> GenericShape { size, _ -> addPath(labelOutline(k, size)) } }
+    fun of(kind: CartKind) = made[kind.ordinal]
+}
+
+private enum class CartLayer { Hole, Shadow, Body, Over }
+
+/** How far a cut-out reaches past the cartridge in it. */
+private val HoleGap = 3.dp
+
+/**
+ * One layer of [look]'s drawing, from its picture ([CartPictures]); until that is ready, the first time a kind shows at
+ * a size, drawn straight to the screen (the shadow waits).
+ */
+private fun Modifier.cartLayer(look: CartLook, layer: CartLayer): Modifier = drawWithCache {
+    val w = size.width.toInt()
+    val h = size.height.toInt()
+    // Read here, so a picture finished in the background replaces the direct drawing.
+    CartPictures.made
+    val gap = HoleGap.toPx()
+    val set = if (w > 0 && h > 0) CartPictures.get(look, w, h, gap) else null
+    if (set != null) {
+        val picture = when (layer) { CartLayer.Hole -> set.hole; CartLayer.Shadow -> set.shadow; CartLayer.Body -> set.body; CartLayer.Over -> set.over }
+        val at = IntOffset(-set.pad, -set.pad)
+        val full = IntSize(w + set.pad * 2, h + set.pad * 2)
+        onDrawBehind { if (picture != null) drawImage(picture, dstOffset = at, dstSize = full) }
+    } else onDrawBehind {
+        when (layer) {
+            CartLayer.Hole -> cartHole(look.kind, gap)
+            CartLayer.Body -> cartBody(look)
+            CartLayer.Over -> cartOver(look)
+            CartLayer.Shadow -> Unit
         }
     }
 }
 
+/**
+ * The drawn cartridges, one set of pictures for each look and size: a folder has dozens of games and a look or two, and
+ * a body's ridges and grooves are far too much to draw again for each game in every frame of a scroll. Made in the
+ * background, let go with the case itself ([CaseShells]). Main thread only.
+ */
+private object CartPictures {
+    class Set(val pad: Int, val hole: ImageBitmap, val shadow: ImageBitmap, val body: ImageBitmap, val over: ImageBitmap?) {
+        val bytes: Int get() = listOfNotNull(hole, shadow, body, over).sumOf { it.width * it.height * 4 }
+    }
+
+    private data class Key(val look: CartLook, val w: Int, val h: Int)
+
+    private val kept = object : android.util.LruCache<Key, Set>(24 * 1024 * 1024) {
+        override fun sizeOf(key: Key, value: Set) = value.bytes
+    }
+    private val making = HashSet<Key>()
+
+    /** Counts up as each set is ready. */
+    var made by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    fun get(look: CartLook, w: Int, h: Int, gap: Float): Set? {
+        val key = Key(look, w, h)
+        kept.get(key)?.let { return it }
+        if (!making.add(key)) return null
+        var set: Set? = null
+        inBackground({ set = make(look, w, h, gap) }) {
+            making -= key
+            set?.let { kept.put(key, it); made++ }
+        }
+        return null
+    }
+
+    fun clear() = kept.evictAll()
+
+    private fun make(look: CartLook, w: Int, h: Int, gap: Float): Set {
+        val pad = kotlin.math.ceil(gap * 2.5f).toInt()
+        fun draw(block: DrawScope.() -> Unit): ImageBitmap {
+            val bitmap = ImageBitmap(w + pad * 2, h + pad * 2)
+            val canvas = androidx.compose.ui.graphics.Canvas(bitmap)
+            canvas.translate(pad.toFloat(), pad.toFloat())
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(w.toFloat(), h.toFloat()), block)
+            return bitmap
+        }
+        // Soft, so a quarter of the size is plenty.
+        val shadow = ImageBitmap((w + pad * 2) / 4 + 1, (h + pad * 2) / 4 + 1).also { b ->
+            val c = android.graphics.Canvas(b.asAndroidBitmap())
+            c.scale(b.width / (w + pad * 2f), b.height / (h + pad * 2f))
+            c.translate(pad.toFloat(), pad.toFloat())
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.argb(190, 0, 0, 0)
+                maskFilter = android.graphics.BlurMaskFilter(gap * 1.6f, android.graphics.BlurMaskFilter.Blur.NORMAL)
+            }
+            c.drawPath(cartOutline(look.kind, Size(w.toFloat(), h.toFloat())).asAndroidPath(), paint)
+        }
+        return Set(pad, draw { cartHole(look.kind, gap) }, shadow, draw { cartBody(look) }, if (hasOver(look.kind)) draw { cartOver(look) } else null)
+    }
+}
 
 /** Insets the content by fractions of its own size from each side (a label sitting where the real one does). */
 private fun Modifier.insetBy(l: Float, t: Float, r: Float, b: Float): Modifier = layout { m, c ->

@@ -12,11 +12,11 @@
         <item quantity="one">%1$d slide</item>
         <item quantity="other">%1$d slides</item>
     </plurals>
-    <string name="whatsnew_row_help">Um tour rápido pelo que esta versão trouxe, slide a slide. Ele aparece uma vez sozinho depois de uma atualização; o A mostra de novo.</string>
+    <string name="whatsnew_row_help">Veja o que chegou nesta versão.</string>
     <string name="whatsnew_row_action">Mostrar</string>
     <string name="whatsnew_switch">Mostrar as novidades</string>
-    <string name="whatsnew_switch_help">Depois de atualizar para uma nova versão, o tour do que ela trouxe abre uma vez sozinho. Desativado, ele nunca abre; a linha acima continua mostrando.</string>
-    <string name="whatsnew_sub_help">Esta versão e as novas: verificar, atualizar e ver o que cada uma trouxe.</string>
+    <string name="whatsnew_switch_help">Mostra o que há de novo após cada atualização.</string>
+    <string name="whatsnew_sub_help">Atualize o Tandem e veja as novidades.</string>
     <string name="whatsnew_preview_eyebrow">Chegou um novo Tandem</string>
     <string name="whatsnew_preview_size">Download de %1$s</string>
     <string name="whatsnew_preview_date">Lançada em %1$s</string>
@@ -161,4 +161,32 @@
     <string name="whatsnew_0140_ps4_title">Olá, PS4</string>
     <string name="whatsnew_0140_ps4_body">Um sistema novo, o PlayStation 4, com o Bachata S4: um pequeno arquivo de atalho por jogo, com os detalhes vindos do ScreenScraper.</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
+
+    <!-- 0.15 -->
+    <string name="whatsnew_0150_tagline">Seus jogos, do seu jeito</string>
+    <string name="whatsnew_0150_shop_title">Conheça a Loja</string>
+    <string name="whatsnew_0150_shop_body">Veja os jogos do seu próprio PC e baixe o que quiser com um só toque. Jogue assim que estiver pronto.</string>
+    <string name="whatsnew_0150_shop_short">Loja</string>
+    <!-- The saves slide: a set of its own -->
+    <string name="whatsnew_0150_studio_title">Do seu jeito</string>
+    <string name="whatsnew_0150_studio_body">Mude sua tela inicial e veja na hora. Nada fica até você salvar.</string>
+    <string name="whatsnew_0150_studio_short">Do seu jeito</string>
+    <string name="whatsnew_0150_wall_title">Seus papéis de parede</string>
+    <string name="whatsnew_0150_wall_body">Use uma imagem, um GIF ou um vídeo. Cada tela pode ter o seu.</string>
+    <string name="whatsnew_0150_wall_short">Papéis de parede</string>
+    <!-- In the picture: the kinds of wallpaper. Keep short. -->
+    <string name="whatsnew_0150_wall_picture">Imagem</string>
+    <string name="whatsnew_0150_wall_video">Vídeo</string>
+    <string name="whatsnew_0150_status_title">Seus status e estrelas</string>
+    <string name="whatsnew_0150_status_body">Dê estrelas aos seus jogos e crie seus próprios status. É só apertar Y em um jogo.</string>
+    <string name="whatsnew_0150_status_short">Status</string>
+    <!-- In the picture: two statuses a player made. Keep short. -->
+    <string name="whatsnew_0150_status_dropped">Larguei</string>
+    <string name="whatsnew_0150_status_best">Jogo do ano</string>
+    <string name="whatsnew_0150_case_title">Cartuchos como os de verdade</string>
+    <string name="whatsnew_0150_case_body">Na visualização Estojo, os jogos agora se parecem com os cartuchos e discos reais.</string>
+    <string name="whatsnew_0150_case_short">Cartuchos</string>
+    <string name="whatsnew_0150_colour_title">Cores e teclado</string>
+    <string name="whatsnew_0150_colour_body">Escolha qualquer cor na roda ou digite o código. As letras do teclado agora ficam nos lugares de sempre.</string>
+    <string name="whatsnew_0150_colour_short">Cores e teclado</string>
 </resources>

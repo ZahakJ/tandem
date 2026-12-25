@@ -26,13 +26,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -45,7 +48,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +63,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -77,9 +80,10 @@ import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import java.io.File
 import kotlin.math.abs
 
@@ -111,7 +115,10 @@ fun nextGameView(v: String): String = GameViews[(GameViews.indexOfFirst { it.fir
 
 /** A folder or collection shown as a popup over the current screen; folders opened inside it stack, B goes back one. */
 object FolderPopup {
-    var route by mutableStateOf<Route?>(null)
+    private var shown by mutableStateOf<Route?>(null)
+    var route: Route?
+        get() = shown
+        private set(value) { if ((value != null) != (shown != null)) io.github.zahakj.tandem.Selection.popup("folder", value != null); shown = value }
     private val parents = ArrayList<Route>()
 
     fun open(r: Route) {
@@ -149,7 +156,9 @@ fun openFolder(route: Route) {
 fun FolderPopupHost() {
     // Going to another page (Start for settings, say) closes the popup.
     androidx.compose.runtime.LaunchedEffect(Nav.route) { if (FolderPopup.route != null) FolderPopup.close() }
-    val current = FolderPopup.route
+    // Make it yours shows an option inside a folder: the same panel, with nothing opened (StudioPlace).
+    val current = FolderPopup.route ?: StudioPlace.popup()
+    val close = { if (FolderPopup.route != null) FolderPopup.back() else if (Studio.open) Studio.tapB() }
     val shown = rememberLatest(current)
     // Opened from a tile on the icon grid: the popup grows out of that tile and shrinks back into it.
     val morph = rememberMorph(current != null) {
@@ -160,7 +169,7 @@ fun FolderPopupHost() {
     }
     // A folder of games you come back to, like the same folder opened as a page: it keeps its highlight.
     val full = FolderOpen.fullscreen
-    OverlayPanel(current != null, onClose = { FolderPopup.back() }, morph = morph, blursBehindMenus = true, fullscreen = full) {
+    OverlayPanel(current != null, onClose = close, morph = morph, blursBehindMenus = true, fullscreen = full) {
         val r = shown ?: return@OverlayPanel
         val (title, color) = when (r) {
             is Route.System -> listOfNotNull(Libraries.byId(r.platformId)?.platform?.name, r.folder).joinToString("  ›  ") to SystemColors.of(r.platformId)
@@ -174,7 +183,7 @@ fun FolderPopupHost() {
         // This week's board has no sort or view: its week and its buttons (X Re-roll, Y Options) take their place,
         // and the board below gets the whole height.
         val week = r is Route.Collection && r.id == io.github.zahakj.tandem.ThisWeek.ID && io.github.zahakj.tandem.ThisWeek.enabled
-        FolderSheet(title, if (week) weekOfText() else null, color, onBack = { FolderPopup.back() }, art = SmartFolders.art(r) ?: folderArtFor(r), header = if (week) null else header, fullscreen = full, actions = {
+        FolderSheet(title, if (week) weekOfText() else null, color, onBack = close, art = SmartFolders.art(r) ?: folderArtFor(r), header = if (week) null else header, fullscreen = full, actions = {
             // Sort and view, reachable with Up from the first row (or a tap): Up lands on the one above (Focus.kt).
             // A smart folder keeps its own sort (Y › Edit rules…).
             if (week) {
@@ -330,6 +339,9 @@ fun HomeLayout(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     // A system's world is the Console's alone: any other layout leaves it.
     // (Not from a layout composed ahead while layouts are tried: LayoutSwitch does it when that one is put on.)
     val asleepAhead = LocalSlotAsleep.current
+    // Put on from the Studio: the highlight is sent to the same thing before this layout composes, so it starts there
+    // (a Carousel on the right reel and box) and not on its first item for a frame.
+    if (Studio.open && layout == Store.settings.look.homeLayout && !asleepAhead()) Studio.layoutShown(layout)
     if (layout != "console" && ConsoleWorld.system != null) androidx.compose.runtime.SideEffect { if (!asleepAhead()) ConsoleWorld.reset() }
     // Coming back to Tandem while a game runs lands on its card (ConsoleWorld.kt).
     if (layout == "console") ConsoleLanding(libs)
@@ -405,6 +417,24 @@ data class FlowItem(
     val open: () -> Unit,
 )
 
+/** A card asked to the middle of a coverflow: a new one each time, so asking for the same card again counts. */
+private class Aim(val index: Int)
+
+/** Scrolls until card [i] is the one in the middle, starting over when another scroll cut in, but never against a finger. */
+private suspend fun LazyListState.bringToMiddle(i: Int, slow: Boolean) {
+    repeat(8) {
+        try {
+            if (slow && it < 5) animateScrollToItem(i) else scrollToItem(i)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // Only the scroll was stopped, by another one; a newer highlight ends this for good.
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        }
+        androidx.compose.runtime.snapshotFlow { isScrollInProgress }.first { going -> !going }
+        val me = layoutInfo.visibleItemsInfo.firstOrNull { c -> c.index == i }
+        if (me != null && (abs(me.offset) <= 1 || (me.offset > 0 && !canScrollForward))) return
+    }
+}
+
 /**
  * A coverflow: the highlighted card sits big in the middle, its neighbours turn away and shrink to the sides.
  * All the 3D work happens in graphics layers that read the scroll position, so moving costs no recomposition.
@@ -417,9 +447,32 @@ fun Coverflow(
 ) {
     val start = remember(routeKey) { items.indexOfFirst { it.key == FocusMemory.get(routeKey) }.coerceAtLeast(0) }
     val state = rememberLazyListState(initialFirstVisibleItemIndex = start)
-    val scope = rememberCoroutineScope()
     val night = Palette.Night.copy(alpha = 1f)
     val still = Motion.style == AnimationStyle.Off
+    // The highlighted card is always the one in the middle. Flipping fast, the row's own scroll to keep the highlight in
+    // sight could stop the one bringing it to the middle, and the row came to rest a few cards away from the highlight
+    // (and from the other screen, which shows the highlight): it is asked for again until the card is there.
+    val aim = remember(state) { mutableStateOf<Aim?>(null) }
+    val slow = androidx.compose.runtime.rememberUpdatedState(!still)
+    androidx.compose.runtime.LaunchedEffect(state) {
+        androidx.compose.runtime.snapshotFlow { aim.value }.collectLatest { a -> if (a != null) state.bringToMiddle(a.index, slow.value) }
+    }
+    // Swiped by hand, the row comes to rest on another card: that one takes the highlight.
+    val latest = androidx.compose.runtime.rememberUpdatedState(items)
+    androidx.compose.runtime.LaunchedEffect(state) {
+        state.interactionSource.interactions.collectLatest { x ->
+            if (x !is DragInteraction.Stop && x !is DragInteraction.Cancel) return@collectLatest
+            // A fling starts just after the finger lifts.
+            kotlinx.coroutines.delay(50)
+            androidx.compose.runtime.snapshotFlow { state.isScrollInProgress }.first { !it }
+            val info = state.layoutInfo
+            val middle = (info.viewportStartOffset + info.viewportEndOffset) / 2
+            val at = info.visibleItemsInfo.minByOrNull { abs(it.offset + it.size / 2 - middle) } ?: return@collectLatest
+            val key = latest.value.getOrNull(at.index)?.key ?: return@collectLatest
+            if (FocusMemory.get(routeKey) == key) aim.value = Aim(at.index)
+            else { FocusMemory.remember(routeKey, key); Nav.focusTick++ }
+        }
+    }
     // A jump (L2 / R2, Surprise me) moves the remembered item; bring it to the middle so it can take the focus.
     androidx.compose.runtime.LaunchedEffect(Nav.focusTick) {
         val i = items.indexOfFirst { it.key == FocusMemory.get(routeKey) }
@@ -482,8 +535,7 @@ fun Coverflow(
                         FocusMemory.remember(routeKey, item.key)
                         if (routeKey == Route.Home.key) GroupPaging.last = item.key
                         io.github.zahakj.tandem.Selection.current = item.selected
-                        scope.launch { if (still) state.scrollToItem(i) else state.animateScrollToItem(i) }
-                        Unit
+                        aim.value = Aim(i)
                     }
                     val g = item.game
                     if (g != null) GameCard(g, focusMe, onFocus = onFocus, onClick = item.open, titles = TitleSpot.HomeRow, fill = true)
@@ -526,7 +578,7 @@ private fun HomeCarousel(entries: List<HomeEntry>) {
     val now = if (Store.settings.look.nowPlaying) nowPlaying() else null
     Column(Modifier.fillMaxSize()) {
         if (Store.settings.look.dockTop) DockBar()
-        if (now != null) NowPlayingCard(now)
+        NowPlayingSlot(now)
         Coverflow(Route.Home.key, items, 190.dp, 190.dp, Modifier.fillMaxWidth().weight(1f))
         // Read Selection so the caption follows focus.
         val sel = io.github.zahakj.tandem.Selection.current
@@ -548,9 +600,9 @@ private fun HomeCarousel(entries: List<HomeEntry>) {
 @Composable
 private fun ListRow(
     title: String, detail: String, value: String?, color: Color, modifier: Modifier,
-    art: @Composable () -> Unit, onFocus: () -> Unit, onClick: () -> Unit,
+    art: @Composable () -> Unit, onFocus: () -> Unit, onLong: (() -> Unit)? = null, onClick: () -> Unit,
 ) {
-    FocusCard(modifier.fillMaxWidth().height(58.dp), glow = color, shape = RoundedCornerShape(16.dp), onFocus = onFocus, entry = true, onClick = onClick) {
+    FocusCard(modifier.fillMaxWidth().height(58.dp), glow = color, shape = RoundedCornerShape(16.dp), onFocus = onFocus, entry = true, onLongPress = onLong, onClick = onClick) {
         Row(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))) { art() }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
@@ -583,8 +635,10 @@ private fun HomeList(entries: List<HomeEntry>) {
     val nowRow = if (Store.settings.look.nowPlaying && nowPlaying() != null) 1 else 0
     KeepInView(listState, Nav.focusTick.let { entries.indexOfFirst { it.key == FocusMemory.get(route) }.let { i -> if (i < 0) -1 else i + nowRow } })
     Row(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
-        LazyColumn(
-            Modifier.weight(1.1f).fillMaxHeight().fadingEdges(listState),
+        Box(Modifier.weight(1.1f).fillMaxHeight()) {
+          val dockRoom = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+          LazyColumn(
+            Modifier.fillMaxSize().padding(bottom = with(androidx.compose.ui.platform.LocalDensity.current) { dockRoom.intValue.toDp() }).fadingEdges(listState),
             state = listState,
             contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = 40.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -600,6 +654,7 @@ private fun HomeList(entries: List<HomeEntry>) {
             }
             item("dock") { DockBar(inList = true) }
         }
+        StudioDockAhead(listState, dockRoom) }
         Spacer(Modifier.width(16.dp))
         Box(Modifier.weight(0.9f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp, end = 8.dp).clip(RoundedCornerShape(24.dp))) {
             if (focused != null) EntryPreview(focused)
@@ -644,8 +699,19 @@ private fun HomeConsole(entries: List<HomeEntry>) {
     // L1 / R1 (HomeLayout) and a tab tap move the remembered entry and tick: follow it to its section. Moving along a
     // row stays in its section, so the section is derived: the home recomposes when it changes, not on every step.
     val remembered = Nav.focusTick.let { FocusMemory.get(route) }
-    val section by remember(entries, remembered) {
+    val own by remember(entries, remembered) {
         androidx.compose.runtime.derivedStateOf { GroupPaging.section(entries.firstOrNull { it.key == remembered }?.key ?: focusedKey ?: "") }
+    }
+    // The Studio, with the systems' icon art held: the tab that has those icons is the one on show, and the highlight
+    // is back where it was after.
+    val systems = Studio.systemsHeld && entries.any { GroupPaging.section(it.key) == GroupPaging.SYSTEMS }
+    // With Home rows held, the row that the order tried puts first.
+    val first = if (Studio.rowsHeld) entries.firstOrNull { !it.key.startsWith("empty:") }?.let { GroupPaging.section(it.key) } else null
+    val section = if (systems) GroupPaging.SYSTEMS else first ?: own
+    val shownSystems = remember { BooleanArray(1) }
+    val stood = systems || first != null
+    LaunchedEffect(stood) {
+        if (stood) shownSystems[0] = true else if (shownSystems[0]) { shownSystems[0] = false; Nav.focusTick++ }
     }
     val sections = remember(entries, Lang.revision.intValue) { homeSections(entries) }
     val row = remember(entries, section) { entries.filter { GroupPaging.section(it.key) == section && !it.key.startsWith("empty:") }.ifEmpty { entries } }
@@ -661,7 +727,7 @@ private fun HomeConsole(entries: List<HomeEntry>) {
     val shown = rested?.let { r -> entries.firstOrNull { it.key == r.key && it.hero == r.hero } ?: r }
 
     Box(Modifier.fillMaxSize()) {
-        shown?.let { ConsoleBackdrop(it) }
+        shown?.let { StudioStill { ConsoleBackdrop(it) } }
         Column(Modifier.fillMaxSize()) {
             if (Store.settings.look.dockTop) DockBar()
             ConsoleTabs(
@@ -679,13 +745,12 @@ private fun HomeConsole(entries: List<HomeEntry>) {
                 section, label = "console-row",
                 transitionSpec = {
                     val dir = (if (targetState > initialState) 1 else -1) * sign
-                    if (Motion.style == AnimationStyle.Off || Store.settings.reduceMotion) fadeIn(Motion.fade(120)) togetherWith fadeOut(Motion.fade(90))
-                    else (androidx.compose.animation.slideInHorizontally(Motion.move()) { it / 4 * dir } + fadeIn(Motion.fade(200))) togetherWith
-                        (androidx.compose.animation.slideOutHorizontally(Motion.move()) { -it / 4 * dir } + fadeOut(Motion.fade(120)))
+                    Motion.turn(dir, wide = true)
                 },
             ) { s ->
                 val items = if (s == section) row else entries.filter { GroupPaging.section(it.key) == s }
                 ConsoleRow(items, entries, route) { e ->
+                    if (systems) return@ConsoleRow
                     FocusMemory.remember(route, e.key); GroupPaging.last = e.key; focusedKey = e.key
                     // The other screen's details follow once a held D-pad rests (Selection.follow), as on every layout.
                     io.github.zahakj.tandem.Selection.follow { io.github.zahakj.tandem.Selection.current = e.selected }
@@ -950,25 +1015,94 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
         Box(Modifier.weight(0.85f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp, end = 8.dp).clip(RoundedCornerShape(24.dp)).background(Palette.Card.copy(alpha = 0.7f))) {
             val g = focusedGame
             if (g != null) {
-                AnimatedContent(g, transitionSpec = { fadeIn(Motion.fade(240)) togetherWith fadeOut(Motion.fade(140)) }, label = "list-preview") { game ->
-                    Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.fillMaxWidth().weight(0.55f)) {
-                            HeroArt(game, Modifier.fillMaxSize().heroFade())
-                        }
-                        Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 10.dp)) {
-                            Text(game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            storyLine(game.meta.description)?.let {
-                                Spacer(Modifier.height(4.dp))
-                                ClippedStory(
-                                    it, MaterialTheme.typography.bodyMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Muted,
-                                    Modifier.weight(1f, fill = false), game = game, lines = 4,
-                                )
-                            }
-                        }
-                    }
-                }
+                AnimatedContent(g, transitionSpec = { fadeIn(Motion.fade(240)) togetherWith fadeOut(Motion.fade(140)) }, label = "list-preview") { game -> ListGamePreview(game) }
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Pip(90.dp) }
+            }
+        }
+    }
+}
+
+/** The highlighted game beside a list: its wide picture, its name and the start of its story. */
+@Composable
+private fun ListGamePreview(game: Game) {
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().weight(0.55f)) {
+            HeroArt(game, Modifier.fillMaxSize().heroFade())
+        }
+        Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Text(game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            storyLine(game.meta.description)?.let {
+                Spacer(Modifier.height(4.dp))
+                ClippedStory(
+                    it, MaterialTheme.typography.bodyMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Muted,
+                    Modifier.weight(1f, fill = false), game = game, lines = 4,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A folder of the icon grid as a list: a row for each thing in it, under a heading for each folder inside when there
+ * are several, and the highlighted one beside the list (a game as in a system's list, anything else by its tile).
+ */
+@Composable
+internal fun FolderListView(
+    route: String, sections: List<ShelfSection>, target: String?,
+    onFocus: (GridItem) -> Unit, onOpen: (GridItem) -> Unit, onLong: (GridItem) -> Unit,
+) {
+    val items = remember(sections) { sections.flatMap { it.items } }
+    val headed = sections.size > 1
+    // Where each thing stands among the list's rows, headings counted.
+    val rowOf = remember(sections, headed) {
+        HashMap<String, Int>().also { m -> var n = 0; for (s in sections) { if (headed) n++; for (i in s.items) m[i.key] = n++ } }
+    }
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (rowOf[target] ?: 0).let { if (headed && it == 1) 0 else it })
+    KeepInView(listState, Nav.focusTick.let { rowOf[FocusMemory.get(route)] ?: -1 })
+    var shown by remember(route) { mutableStateOf(items.firstOrNull { it.key == target } ?: items.firstOrNull()) }
+    Row(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+        LazyColumn(
+            Modifier.weight(1.15f).fillMaxHeight().fadingEdges(listState),
+            state = listState,
+            contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = 40.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (s in sections) {
+                if (headed) item(key = "head:" + s.key, contentType = "head") {
+                    Text(s.title, Modifier.padding(start = 6.dp, top = 6.dp), style = MaterialTheme.typography.labelLarge, color = s.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                items(s.items, key = { it.key }, contentType = { "row" }) { i ->
+                    val g = i.game
+                    val m = g?.meta
+                    ListRow(
+                        i.title + if (m?.favorite == true) "  ♥" else "",
+                        if (g != null && m != null) listOfNotNull(g.platform.shortName, m.year?.toString(), m.genres.firstOrNull(), m.developer).joinParts() else listOf(i.type, i.detail).filter { it.isNotEmpty() }.joinParts(),
+                        m?.takeIf { it.playSeconds > 0 }?.let { formatPlayTime(it.playSeconds) }, i.color,
+                        Modifier.remembersFocus(route, i.key, i.key == target),
+                        art = { if (g != null) GameArt(g) else Box(Modifier.fillMaxSize().background(i.color.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) { TileArtView(i.art, 36.dp) } },
+                        onFocus = { FocusMemory.remember(route, i.key); shown = i; onFocus(i) },
+                        onLong = { onLong(i) },
+                        onClick = { onOpen(i) },
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.width(16.dp))
+        Box(Modifier.weight(0.85f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp, end = 8.dp).clip(RoundedCornerShape(24.dp)).background(Palette.Card.copy(alpha = 0.7f))) {
+            AnimatedContent(shown, transitionSpec = { fadeIn(Motion.fade(240)) togetherWith fadeOut(Motion.fade(140)) }, label = "folder-list-preview") { i ->
+                val g = i?.game
+                when {
+                    g != null -> ListGamePreview(g)
+                    i != null -> Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        TileArtView(i.art, 96.dp)
+                        Spacer(Modifier.height(12.dp))
+                        Text(i.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        val line = i.blurb.ifEmpty { listOf(i.type, i.detail).filter { it.isNotEmpty() }.joinParts() }
+                        if (line.isNotEmpty()) Text(line, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    }
+                    else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Pip(90.dp) }
+                }
             }
         }
     }
@@ -1028,41 +1162,51 @@ fun DockBar(inList: Boolean = false) {
     PrefetchAppLooks(dock)
     val route = Route.Home.key
     var inside by remember { mutableStateOf(false) }
-    val hidden = look.dockAutoHide && !inside && !inList
+    // The app with the highlight, by its place in the dock (All apps is the last), or -1.
+    var lit by remember { androidx.compose.runtime.mutableIntStateOf(-1) }
+    // The Studio shows the dock whole while it is the part chosen there, or one of its options is held.
+    val hidden = look.dockAutoHide && !inside && !inList && !Studio.dockLit
     val iconSize by animateDpAsState(if (hidden) 22.dp else 44.dp, Motion.move(), label = "dock-size")
     val labels = look.dockStyle != "minimal" && !hidden
     val background = look.dockBackground && look.dockStyle != "minimal"
     // Concentric with the apps' own tinted boxes (16 dp corners, DockInset in from the edge): a pill's round ends cut
     // through the first and last app's box.
     val shape = RoundedCornerShape(16.dp + DockInset)
-    Box(
-        Modifier.fillMaxWidth().padding(horizontal = if (inList) 0.dp else 22.dp, vertical = 8.dp),
-        contentAlignment = if (look.dockStyle == "shelf" || inList) Alignment.CenterStart else Alignment.Center,
-    ) {
-        Row(
+    // Rounded keeps its look at every size: a fixed corner makes a small icon a circle.
+    val iconShape = if (look.dockIconShape == "circle" || look.dockIconShape == "square") dockIconShape else RoundedCornerShape(32)
+    val outer = Modifier.fillMaxWidth().padding(horizontal = if (inList) 0.dp else 22.dp, vertical = 8.dp)
+    val align = if (look.dockStyle == "shelf" || inList) Alignment.CenterStart else Alignment.Center
+    // [fit]: the icon size for one line without names, where the apps don't fit the list's column with them.
+    val line: @Composable (androidx.compose.ui.unit.Dp?) -> Unit = { fit ->
+        val size = fit ?: iconSize
+        val named = labels && fit == null
+        val side = if (fit == null) 8.dp else DockFit.SIDE.dp
+        // Names that don't fit the line: the highlighted app alone has its name, in a line of its own under the apps.
+        val caption = labels && fit != null
+        val ground =
             Modifier
                 .then(if (look.dockStyle == "shelf" || inList) Modifier.fillMaxWidth() else Modifier)
+                .studioAnchor("dock")
                 // A background in the dock's shape, not a clip: a highlighted app grows, lifts and glows past the
                 // bar's edge, and a clip would cut that off.
                 .then(if (background) Modifier.background(Palette.Card.copy(alpha = if (look.material == "outlined") 0.35f else 0.72f), shape) else Modifier)
                 .onFocusChanged { inside = it.hasFocus }
                 .focusRow()
                 .graphicsLayer { alpha = if (hidden) 0.55f else 1f }
-                .padding(DockInset),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            dock.forEach { pkg ->
+                .padding(DockInset)
+                .testTag(DOCK_TAG)
+        val tiles: @Composable () -> Unit = {
+            dock.forEachIndexed { at, pkg ->
                 FocusCard(
-                    Modifier.remembersFocus(route, "app:$pkg", false).onFocusChanged { if (!it.isFocused && Panels.focusedApp == pkg) Panels.focusedApp = null },
+                    Modifier.testTag(DOCK_APP_TAG).remembersFocus(route, "app:$pkg", false).onFocusChanged { if (it.isFocused) lit = at else if (lit == at) lit = -1; if (!it.isFocused && Panels.focusedApp == pkg) Panels.focusedApp = null },
                     glow = Palette.Sky, shape = RoundedCornerShape(16.dp),
                     onFocus = { FocusMemory.remember(route, "app:$pkg"); Panels.focusedApp = pkg; io.github.zahakj.tandem.Selection.current = Selected.App(pkg) },
                     entry = true,
                     onClick = { Dock.open(ctx, pkg) },
                 ) {
-                    Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        AppIcon(pkg, Modifier.size(iconSize).clip(dockIconShape))
-                        AnimatedVisibility(labels) {
+                    Column(Modifier.padding(horizontal = side, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        AppIcon(pkg, Modifier.size(size).clip(iconShape))
+                        AnimatedVisibility(named) {
                             Text(
                                 io.github.zahakj.tandem.RunningGames.appLabel(ctx, pkg), Modifier.width(60.dp).padding(top = 3.dp),
                                 style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
@@ -1071,22 +1215,92 @@ fun DockBar(inList: Boolean = false) {
                     }
                 }
             }
+            val last = dock.size
             FocusCard(
-                Modifier.remembersFocus(route, "app:*", false), glow = Palette.Sky, shape = RoundedCornerShape(16.dp),
+                Modifier.testTag(DOCK_APP_TAG).remembersFocus(route, "app:*", false).onFocusChanged { if (it.isFocused) lit = last else if (lit == last) lit = -1 }, glow = Palette.Sky, shape = RoundedCornerShape(16.dp),
                 onFocus = { FocusMemory.remember(route, "app:*"); Panels.focusedApp = null; io.github.zahakj.tandem.Selection.current = Selected.App(Dock.ALL_APPS) },
                 onClick = { Panels.openApps() },
             ) {
-                Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.size(iconSize).clip(dockIconShape).background(Palette.Sky.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
-                        GlyphIcon(Glyph.Grid, Palette.Sky, Modifier.padding(iconSize * 0.2f))
+                Column(Modifier.padding(horizontal = side, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(size).clip(iconShape).background(Palette.Sky.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+                        GlyphIcon(Glyph.Grid, Palette.Sky, Modifier.padding(size * 0.2f))
                     }
-                    AnimatedVisibility(labels) {
+                    AnimatedVisibility(named) {
                         Text(Tx.s(R.string.home_dock_all_apps), Modifier.width(60.dp).padding(top = 3.dp), style = MaterialTheme.typography.labelSmall, maxLines = 1, textAlign = TextAlign.Center)
                     }
                 }
             }
         }
+        if (caption) Column(ground) {
+            DockLine(inList, Modifier.fillMaxWidth(), tiles)
+            // In the Studio nothing in the dock has the highlight: the first app shows how a name stands.
+            val at = if (lit >= 0) lit else if (Studio.dockLit && !inside) 0 else -1
+            DockName(dock.map { io.github.zahakj.tandem.RunningGames.appLabel(ctx, it) } + Tx.s(R.string.home_dock_all_apps), at, size, side)
+        } else DockLine(inList, ground, tiles)
     }
+    // At the end of a list the dock has the list's column, not the screen's width.
+    if (inList) androidx.compose.foundation.layout.BoxWithConstraints(outer, contentAlignment = align) { line(DockFit.icon(maxWidth.value, dock.size + 1, labels)?.dp) }
+    else Box(outer, contentAlignment = align) { line(null) }
+}
+
+/**
+ * The name of the app at [at] in a line of its own under the dock's tiles (an [icon] with [side] each way, in the
+ * middle of the line as the tiles are): centred under its tile,
+ * kept inside the dock at both ends, cut short only when it is wider than the dock. The line is there with or without
+ * a name, so nothing moves; a name gives way to the next as the highlight does.
+ */
+@Composable
+private fun DockName(names: List<String>, at: Int, icon: androidx.compose.ui.unit.Dp, side: androidx.compose.ui.unit.Dp) {
+    androidx.compose.animation.Crossfade(at, Modifier.fillMaxWidth().height(16.dp), animationSpec = Motion.focus(), label = "dock-name") { i ->
+        val name = names.getOrNull(i)
+        if (name != null) Text(
+            name,
+            Modifier.layout { m, c ->
+                val p = m.measure(c.copy(minWidth = 0, minHeight = 0))
+                // In whole pixels, as the tiles themselves are laid out.
+                val tile = icon.roundToPx() + side.roundToPx() * 2
+                val gap = DockFit.GAP.dp.roundToPx()
+                val row = names.size * tile + (names.size - 1) * gap
+                val centre = (c.maxWidth - row).coerceAtLeast(0) / 2 + (tile + gap) * i + tile / 2
+                layout(c.maxWidth, p.height) { p.placeRelative((centre - p.width / 2).coerceIn(0, (c.maxWidth - p.width).coerceAtLeast(0)), 0) }
+            },
+            // Read in the name's own direction: one longer than the dock is cut at its end, not at its start.
+            style = MaterialTheme.typography.labelSmall.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * The dock in a list's column. Apps that don't fit it in one line as they are (with their names, 44 dp icons) stand in
+ * one line of smaller icons, with the highlighted one's name under them: a second line took a game's row from the list.
+ */
+internal const val DOCK_TAG = "dock"
+internal const val DOCK_APP_TAG = "dock-app"
+
+internal object DockFit {
+    const val SIDE = 6
+    const val GAP = 8
+    private const val INSET = 8
+
+    /** The icon size in dp for [tiles] in one line of [width] dp, or null when they fit as they are. */
+    fun icon(width: Float, tiles: Int, named: Boolean): Float? {
+        val whole = tiles * ((if (named) 60 else 44) + 16) + (tiles - 1) * GAP + INSET * 2
+        if (tiles <= 0 || whole <= width) return null
+        // A dp less than the sum allows: each part comes to whole pixels on its own, and a line a pixel too long wraps.
+        return (kotlin.math.floor((width - INSET * 2 - (tiles - 1) * GAP) / tiles - SIDE * 2) - 1f).coerceIn(22f, 44f)
+    }
+}
+
+/**
+ * The dock's apps in a line. At the end of a list the line is as wide as the list's column: apps that don't fit go on
+ * to a second line, so each one the dock holds is there to see and to reach.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun DockLine(wraps: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
+    // In the list's column the apps stand in the middle of their bar: the same room before the first as after the last.
+    if (wraps) androidx.compose.foundation.layout.FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(DockFit.GAP.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+    else Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
 }
 
 /** The sections of a home made of [entries], in their order, each keyed by its first entry (for [GroupStrip]). */

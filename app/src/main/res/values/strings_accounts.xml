@@ -99,13 +99,13 @@
     <string name="accounts_discord_status">Discord status</string>
     <string name="accounts_discord_connected">Connected</string>
     <string name="accounts_discord_connect">Connect</string>
-    <string name="accounts_discord_status_help">While you play, your Discord status shows the game, its system and how long you\'ve played. Never for hidden games, and nothing while private mode is on.</string>
+    <string name="accounts_discord_status_help">Show friends which game you\'re playing.</string>
     <!-- "Disconnect Discord" names the row below it. -->
     <string name="accounts_discord_connected_toast">Connected. Disconnect Discord is the next row</string>
     <string name="accounts_discord_ask_title">Show what you play on Discord?</string>
-    <string name="accounts_discord_ask_text">Discord opens and asks you to authorize Tandem. Then your status shows the game you\'re playing while it plays. Disconnect here any time.</string>
+    <string name="accounts_discord_ask_text">While you play, Discord gets the game\'s name, its cover and when you started. Hidden games are never sent.</string>
     <string name="accounts_discord_disconnect">Disconnect Discord</string>
-    <string name="accounts_discord_disconnect_help">Stop showing what you play, and forget the connection to your Discord account on this device.</string>
+    <string name="accounts_discord_disconnect_help">Remove your Discord account from this device.</string>
     <string name="accounts_discord_disconnected">Disconnected from Discord</string>
     <string name="accounts_discord_linked">Discord connected. Your status shows what you play</string>
     <string name="accounts_discord_cancelled">Discord wasn\'t connected</string>
@@ -121,19 +121,19 @@
     <string name="accounts_ra_signed_in">Signed in as %1$s 🏆</string>
     <string name="accounts_ra_account">Account</string>
     <string name="accounts_ra_sign_in">Sign in</string>
-    <string name="accounts_ra_account_help">Sign in with your RetroAchievements username and Web API key (retroachievements.org › Settings › Keys) to see trophies here, in Stats and on the bottom screen. Never for hidden games.</string>
+    <string name="accounts_ra_account_help">Sign in with your username and Web API key.</string>
     <string name="accounts_ra_show">Show achievements</string>
-    <string name="accounts_ra_show_help">Show a game\'s achievements and your progress. Off, Tandem doesn\'t talk to RetroAchievements at all.</string>
-    <string name="accounts_ra_rematch">Look up games again</string>
+    <string name="accounts_ra_show_help">Show achievements and your progress in games.</string>
+    <string name="accounts_ra_rematch">Match games again</string>
     <!-- How many of your games were matched to a RetroAchievements game. -->
     <plurals name="accounts_ra_matched">
         <item quantity="one">%1$d matched</item>
         <item quantity="other">%1$d matched</item>
     </plurals>
-    <string name="accounts_ra_rematch_help">Forget which RetroAchievements game each of yours matched, and match them again as you browse. Useful after replacing ROM files.</string>
+    <string name="accounts_ra_rematch_help">Clear the matches and look for your games again.</string>
     <string name="accounts_ra_rematch_toast">I\'ll match your games again as you browse</string>
     <string name="accounts_ra_sign_out">Sign out</string>
-    <string name="accounts_ra_sign_out_help">Forget your RetroAchievements account on this device.</string>
+    <string name="accounts_ra_sign_out_help">Remove your account from this device.</string>
     <string name="accounts_ra_signed_out">Signed out of RetroAchievements</string>
     <!-- One unlock in the recent list: "10 pts · hardcore · 2024-05-01". %2$s the date. -->
     <plurals name="accounts_ra_unlock_line">
@@ -172,13 +172,13 @@
     <!-- A game's achievements: all earned. Short. -->
     <string name="accounts_achievements_mastered">Mastered ✨</string>
     <!-- Steam achievements (Steam is a name, never translated). Settings › Library & art › Accounts › Steam. -->
-    <string name="accounts_steam_key">Steam Web API key</string>
+    <string name="accounts_steam_key">Steam API key</string>
     <!-- The key's value. Short. -->
     <string name="accounts_steam_key_set">Set</string>
     <string name="accounts_steam_key_not_set">Not set</string>
-    <string name="accounts_steam_key_help">Your own key from steamcommunity.com/dev/apikey (any domain name will do). Tandem sends it only to Steam, with your account id and the app ids of your Steam games, to read your achievements. Kept on this device, out of Android\'s backups.</string>
+    <string name="accounts_steam_key_help">Needed to show your Steam achievements.</string>
     <string name="accounts_steam_account">Steam account</string>
-    <string name="accounts_steam_account_help">Your SteamID64, your profile address or your profile name (looked up through Steam). Your game details must be public in Steam\'s privacy settings. Never for hidden games, and nothing in private mode.</string>
+    <string name="accounts_steam_account_help">Enter your SteamID, profile address or profile name.</string>
     <string name="accounts_steam_look_up">Look up achievements</string>
     <string name="accounts_steam_looking">Looking…</string>
     <!-- How many Steam games are known. -->
@@ -186,8 +186,8 @@
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>
     </plurals>
-    <string name="accounts_steam_look_up_help">Ask Steam about every Steam game in your library now. Otherwise a game is looked up when you highlight it or come back from playing it.</string>
-    <string name="accounts_steam_sign_out_help">Forget your Steam key and account on this device, and the achievements fetched for them.</string>
+    <string name="accounts_steam_look_up_help">Get the latest achievements for your Steam games.</string>
+    <string name="accounts_steam_sign_out_help">Remove your Steam account, key and saved achievements from this device.</string>
     <string name="accounts_steam_signed_out">Signed out of Steam</string>
     <!-- The keyboard's titles. -->
     <string name="accounts_steam_key_ask">Steam Web API key (steamcommunity.com/dev/apikey)</string>
@@ -348,4 +348,7 @@
     <string name="accounts_ra_hints_more">More · %1$d of %2$d</string>
     <!-- Button hint for X. -->
     <string name="accounts_ra_hints_more_short">More</string>
+    <string name="accounts_steam_key_note">Sent only to Steam, with your account and your games\' IDs. Kept on this device.</string>
+    <string name="accounts_steam_account_note">Your game details must be public on Steam. Hidden games are never looked up.</string>
+    <string name="accounts_ra_key_note">Sent only to RetroAchievements, with your username and your matched games\' IDs. Kept on this device.</string>
 </resources>

@@ -343,6 +343,8 @@
     <string name="grid_view_shelf_sub">木の本棚に背表紙。中のフォルダごとに1段</string>
     <string name="grid_view_case_sub">スポンジ張りのケースにカートリッジとディスク</string>
     <string name="grid_view_carousel_sub">パッケージを1枚ずつ、ほかは奥へ向きを変えて</string>
+    <string name="grid_view_list_sub">名前の行と、選んだゲームの画像</string>
+    <string name="grid_view_auto">「ゲームの表示」と同じ</string>
     <string name="grid_view_switched">%1$s表示</string>
 
     <string name="grid_delete_page">「%1$s」を削除しますか？</string>
@@ -526,6 +528,10 @@
     <string name="grid_form_rating_help">ゲームの5つ星評価（詳細やスクレイプから）。どちらかを設定すると、評価のないゲームは入りません。</string>
     <string name="grid_form_stars_at_least">★%1$s以上</string>
     <string name="grid_form_stars_at_most">★%1$s以下</string>
+    <string name="grid_form_my_rating_from">あなたの評価（下限）</string>
+    <string name="grid_form_my_rating_to">あなたの評価（上限）</string>
+    <string name="grid_form_my_rating_help">あなたがつけた星です。評価していないゲームは入りません。</string>
+    <string name="grid_smart_my_rating">あなたの評価 %1$s</string>
     <string name="grid_form_developer">開発元に含む</string>
     <string name="grid_form_developer_help">開発元にこの文字を含むゲーム（大文字小文字は区別しません）。例：「Capcom」「Nintendo」。開発元のないゲームは入りません。</string>
     <string name="grid_form_publisher">発売元に含む</string>

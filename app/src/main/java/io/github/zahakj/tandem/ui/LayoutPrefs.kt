@@ -18,7 +18,23 @@ object Grid {
         get() = listOf(
             "small" to Tx.s(R.string.home_grid_size_small), "medium" to Tx.s(R.string.home_grid_size_medium),
             "large" to Tx.s(R.string.home_grid_size_large), "huge" to Tx.s(R.string.home_grid_size_huge),
-        ) + (4..8).map { n -> "cols:$n" to Tx.p(R.plurals.home_grid_size_columns, n) }
+        ) + (4..8).filter { n -> n !in named || look.gridSize == "cols:$n" }.map { n -> "cols:$n" to Tx.p(R.plurals.home_grid_size_columns, n) }
+
+    /** The four sizes that fit by themselves, and the columns each gives on this screen. */
+    private val named: List<Int> get() = listOf("small", "medium", "large", "huge").map { columns(it, pageWidth) }
+
+    /** The top screen's width in dp: where a system's games show. */
+    private val pageWidth: Float get() = android.content.res.Resources.getSystem().displayMetrics.let { it.widthPixels / it.density }
+
+    /** How wide a card of the size [size] is before the theme's scale: the grid fits as many as the page takes. */
+    fun cellOf(size: String): Float = when (size) { "small" -> 84f; "large" -> 132f; "huge" -> 164f; else -> 104f }
+
+    /**
+     * The columns of games the size [size] gives on a page [widthDp] wide (22 dp at each side, 14 dp between cards,
+     * as the page lays them out): a size by name fits what it can, "cols:n" is n.
+     */
+    fun columns(size: String, widthDp: Float = pageWidth, scale: Float = Themes.live.iconScale): Int =
+        size.removePrefix("cols:").toIntOrNull()?.coerceIn(2, 12) ?: (((widthDp - 44f + 14f) / (cellOf(size) * scale + 14f)).toInt()).coerceAtLeast(1)
     val shapes: List<Pair<String, String>>
         get() = listOf(
             "rounded" to Tx.s(R.string.home_card_shape_rounded), "square" to Tx.s(R.string.home_card_shape_square),
@@ -37,12 +53,7 @@ object Grid {
 
     /** The target width of one game card. */
     val cell: Dp
-        get() = when (look.gridSize) {
-            "small" -> 84.dp
-            "large" -> 132.dp
-            "huge" -> 164.dp
-            else -> 104.dp
-        } * Themes.live.iconScale
+        get() = cellOf(look.gridSize).dp * Themes.live.iconScale
 
     fun cells(): GridCells = look.gridSize.removePrefix("cols:").toIntOrNull()?.let { GridCells.Fixed(it.coerceIn(2, 12)) }
         ?: GridCells.Adaptive(cell)

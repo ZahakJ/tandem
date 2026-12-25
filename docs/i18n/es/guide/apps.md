@@ -69,4 +69,4 @@ Mientras una app ocupa la pantalla de arriba, la pantalla de abajo muestra la bi
 
 ## Dónde se guarda
 
-Las elecciones por app se guardan en `app-prefs.json`, junto a los demás datos de Tandem. **Ajustes › Juego y sistema › Tus datos › Respaldar** las guarda con **Sistemas y emuladores**.
+Las elecciones por app se guardan en `app-prefs.json`, junto a los demás datos de Tandem. **Ajustes › Tandem › Tus datos › Respaldar** las guarda con **Sistemas y emuladores**.

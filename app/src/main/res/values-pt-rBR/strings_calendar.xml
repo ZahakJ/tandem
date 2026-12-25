@@ -2,7 +2,7 @@
 <!-- Brazilian Portuguese. Settings › Look &amp; feel › Calendar and the words of the Hijri and Chinese calendars. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
 <resources>
     <string name="calendar_setting">Calendário</string>
-    <string name="calendar_setting_help">O calendário em que as datas aparecem, em todo o Tandem. Com dois, o segundo fica ao lado da data gregoriana, ou embaixo dela quando falta espaço. Datas salvas e arquivos exportados continuam gregorianos.</string>
+    <string name="calendar_setting_help">Escolha o calendário usado nas datas.</string>
     <string name="calendar_option_gregorian">Gregoriano</string>
     <string name="calendar_option_hijri">Hégira</string>
     <string name="calendar_option_chinese">Chinês</string>

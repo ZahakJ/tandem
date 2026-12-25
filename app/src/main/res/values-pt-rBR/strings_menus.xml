@@ -155,7 +155,6 @@
     <string name="menus_search_keys">Teclas</string>
     <string name="menus_keyboard_space">Espaço</string>
     <string name="menus_keyboard_done">Pronto</string>
-    <string name="menus_keyboard_type">Digitar</string>
     <string name="menus_keyboard_delete">Apagar</string>
     <string name="menus_keyboard_cancel">Cancelar</string>
     <string name="menus_keyboard_show">Mostrar</string>

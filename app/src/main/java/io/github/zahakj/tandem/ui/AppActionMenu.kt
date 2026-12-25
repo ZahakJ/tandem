@@ -123,7 +123,7 @@ object AppActions {
         val shown = RunningGames.appLabel(ctx, pkg)
         // The app's own name: typing it (or nothing) goes back to it.
         val original = runCatching { ctx.packageManager.let { pm -> pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() } }.getOrDefault(shown)
-        TextEntry.ask(Tx.s(R.string.menus_app_rename_title, shown), shown) { typed ->
+        TextEntry.ask({ Tx.s(R.string.menus_app_rename_title, shown) }, shown) { typed ->
             val name = typed.trim().takeIf { it.isNotEmpty() && it != original }
             AppPrefs.update(pkg) { it.copy(name = name) }
             Toasts.show(if (name == null) Tx.s(R.string.menus_app_renamed_own) else Tx.s(R.string.menus_app_renamed, name))
@@ -147,7 +147,7 @@ object AppActions {
 
 /**
  * The actions for app [pkg]. [done] leaves the menu and whatever it is over (an app is opening, another screen is
- * coming); [close] returns to what is under it. [extra] (the dock's Move left / right) follows Open.
+ * coming); [close] returns to what is under it. [extra] (the dock's Move left / right and Customize this) follows Open.
  */
 fun appMenuActions(
     ctx: Context,
@@ -237,6 +237,8 @@ fun AppActionMenu() {
             // dock runs from the right; the arrows point the way the app goes.
             MenuAction("left", Tx.s(R.string.menus_app_move_left), Glyph.Back, Palette.Sky, value = if (rtl) "▶" else "◀") { Dock.move(ctx, pkg, -1) },
             MenuAction("right", Tx.s(R.string.menus_app_move_right), if (rtl) Glyph.Forward else Glyph.Play, Palette.Sky, value = if (rtl) "◀" else "▶") { Dock.move(ctx, pkg, 1) },
+            // The dock itself: its style, its icons, where it sits.
+            MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "dock") },
         ) else emptyList()
         val subtitle = if (Dock.builtIn(pkg) != null) Tx.s(R.string.app_name) else Tx.s(if (AppActions.isGame(pkg)) R.string.menus_app_kind_game else R.string.menus_app_kind_app)
         MenuSpec("appmenu:$pkg", RunningGames.appLabel(ctx, pkg), subtitle, Palette.Sky, appMenuActions(ctx, pkg, extra = moves)) { AppTileIcon(pkg, 120.dp) }

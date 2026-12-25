@@ -2,10 +2,9 @@
 <!-- Brazilian Portuguese. Look & feel › Setups. See docs/i18n/glossary-pt-BR.md. -->
 <resources>
     <string name="setups_title">Meus setups</string>
-    <string name="setups_note">Uma tela inicial inteira com um botão</string>
     <string name="setups_save">Salvar este setup</string>
     <string name="setups_save_detail">Layout, visual, dock, widgets</string>
-    <string name="setups_save_help">Guarda sua tela inicial do jeitinho que está agora, com um nome: o layout, o tema e todas as configurações de aparência, papéis de parede, ícones, o dock e os widgets. Volte para ela com um botão. Botões, telas e sons continuam como estão.</string>
+    <string name="setups_save_help">Salva sua tela inicial como está agora com um nome.</string>
     <string name="setups_name_ask">Dê um nome a este setup</string>
     <string name="setups_default_name">Meu setup</string>
     <string name="setups_default_numbered">Meu setup %1$d</string>

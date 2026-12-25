@@ -11,9 +11,9 @@ ningún permiso.
 ## Primeros pasos
 
 1. Abre la **Plaza**: su ícono en la cuadrícula de íconos (un par de amigos), <kbd>Start</kbd> › **Herramientas** › **Plaza**, o **Ajustes ›
-   Juego y sistema › Bump › Abrir la Plaza**. La primera vez abre **Yo**, donde creas tu Duo.
+   Tandem › Bump › Abrir la Plaza**. La primera vez abre **Yo**, donde creas tu Duo.
 2. Crea tu Duo (más abajo). Pip te guía en tres pasos cortitos.
-3. Activa **Ajustes › Juego y sistema › Bump › Bump**. Primero Tandem te cuenta para qué usa el Bluetooth,
+3. Activa **Ajustes › Tandem › Bump › Bump**. Primero Tandem te cuenta para qué usa el Bluetooth,
    y luego Android te pide **Dispositivos cercanos**. Es el único permiso que necesita Bump; nunca pide tu
    ubicación.
 4. Sal con tu consola. Cuando otro Tandem con Bump activado entra al alcance, intercambian tarjetas, suena el
@@ -143,7 +143,7 @@ Dos Tandem se encuentran por Bluetooth LE e intercambian tarjetas en más o meno
   pueden gastar esos. A un código que ya conociste no se vuelve a conectar, ni a alguien con quien intercambiaste hace
   unos minutos.
 
-**Bump al jugar** (Ajustes › Juego y sistema › Bump) sigue cruzándose con gente mientras un juego está al frente, con
+**Bump al jugar** (Ajustes › Tandem › Bump) sigue cruzándose con gente mientras un juego está al frente, con
 una notificación (“Bump está activado”), y escucha menos seguido: 6 segundos cada minuto y medio. Si está desactivado (lo
 predeterminado), Bump se pausa siempre que Tandem no está al frente: en juegos y en otras apps. Con la pantalla
 apagada siempre se pausa, con Bump al jugar o sin él, para que el código al azar nunca se quede viejo mientras la

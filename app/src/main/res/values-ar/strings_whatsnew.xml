@@ -16,12 +16,12 @@
         <item quantity="many">%1$d شريحة</item>
         <item quantity="other">%1$d شريحة</item>
     </plurals>
-    <string name="whatsnew_row_help">جولة سريعة على ما جاء به هذا الإصدار، شريحة تلو شريحة. تظهر وحدها مرة واحدة بعد التحديث، وA يعرضها من جديد.</string>
+    <string name="whatsnew_row_help">اطّلع على ما أُضيف في هذا الإصدار.</string>
     <string name="whatsnew_row_action">اعرض</string>
     <string name="whatsnew_switch">اعرض الجديد</string>
-    <string name="whatsnew_switch_help">بعد التحديث إلى إصدار جديد، تُفتح جولة ما جاء به مرة واحدة من تلقاء نفسها. عند الإيقاف لا تُفتح أبدًا، والصف الذي فوقه يعرضها متى شئت.</string>
+    <string name="whatsnew_switch_help">اطّلع على ما أُضيف بعد كل تحديث.</string>
 
-    <string name="whatsnew_sub_help">هذا الإصدار والإصدارات الجديدة: تحقّق وحدّث، وشاهد ما جاء به كل منها.</string>
+    <string name="whatsnew_sub_help">حدّث Tandem واطّلع على الجديد.</string>
 
     <string name="whatsnew_preview_eyebrow">وصل Tandem جديد!</string>
     <string name="whatsnew_preview_size">التنزيل %1$s</string>
@@ -211,4 +211,32 @@
     <string name="whatsnew_0140_ps4_title">أهلًا بـ PS4</string>
     <string name="whatsnew_0140_ps4_body">منصّة PlayStation 4 جديدة تعمل مع Bachata S4: ملف اختصار صغير لكل لعبة، وتفاصيلها من ScreenScraper.</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
+
+    <!-- 0.15 -->
+    <string name="whatsnew_0150_tagline">ألعابك على طريقتك</string>
+    <string name="whatsnew_0150_shop_title">أهلًا بالمتجر</string>
+    <string name="whatsnew_0150_shop_body">تصفّح الألعاب المحفوظة على حاسوبك، ونزّل ما تريد بضغطة واحدة، ثم العب ما إن تصبح جاهزة.</string>
+    <string name="whatsnew_0150_shop_short">المتجر</string>
+    <!-- The saves slide: a set of its own -->
+    <string name="whatsnew_0150_studio_title">اجعلها على ذوقك</string>
+    <string name="whatsnew_0150_studio_body">غيّر الرئيسية وشاهد النتيجة فورًا. ولا يثبت شيء حتى تحفظه.</string>
+    <string name="whatsnew_0150_studio_short">على ذوقك</string>
+    <string name="whatsnew_0150_wall_title">خلفيات من اختيارك</string>
+    <string name="whatsnew_0150_wall_body">استخدم صورة أو GIF أو فيديو، ولكل شاشة خلفيتها.</string>
+    <string name="whatsnew_0150_wall_short">الخلفيات</string>
+    <!-- In the picture: the kinds of wallpaper. Keep short. -->
+    <string name="whatsnew_0150_wall_picture">صورة</string>
+    <string name="whatsnew_0150_wall_video">فيديو</string>
+    <string name="whatsnew_0150_status_title">حالاتك ونجومك</string>
+    <string name="whatsnew_0150_status_body">امنح ألعابك نجومًا وأنشئ حالات من عندك. يكفي أن تضغط Y على اللعبة.</string>
+    <string name="whatsnew_0150_status_short">الحالات والنجوم</string>
+    <!-- In the picture: two statuses a player made. Keep short. -->
+    <string name="whatsnew_0150_status_dropped">تركتها</string>
+    <string name="whatsnew_0150_status_best">لعبة السنة</string>
+    <string name="whatsnew_0150_case_title">خراطيش كالحقيقية</string>
+    <string name="whatsnew_0150_case_body">في عرض «علبة»، صارت الألعاب تشبه الخراطيش والأقراص الحقيقية.</string>
+    <string name="whatsnew_0150_case_short">الخراطيش</string>
+    <string name="whatsnew_0150_colour_title">كل الألوان ومفاتيح أسهل</string>
+    <string name="whatsnew_0150_colour_body">اختر أي لون من عجلة الألوان أو اكتب رمزه. وحروف لوحة المفاتيح صارت في أماكنها المألوفة.</string>
+    <string name="whatsnew_0150_colour_short">الألوان والمفاتيح</string>
 </resources>

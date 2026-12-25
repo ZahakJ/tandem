@@ -1,0 +1,9 @@
+Tandem 0.15.0
+- The Shop: get your own games from your PC, by shared folder or RomM.
+- Make it yours: change your home live, save when you like it.
+- Your own wallpapers: a picture, GIF or video per screen.
+- Your own statuses, and star ratings.
+- Case view draws each system's own cartridge.
+- Colour wheel, QWERTY keyboard, battery icon.
+- Folders follow How games show; L1/R1 change art tabs.
+Thanks Gheovgos, CruxisMithos and TheRealBeaw!

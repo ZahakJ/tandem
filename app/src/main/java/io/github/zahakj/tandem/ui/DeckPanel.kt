@@ -356,6 +356,7 @@ private fun layoutChoices(): List<Pair<String, String>> = DeckLayouts.choices.ma
 /** Settings › Controls › Deck. */
 @Composable
 fun deckSettings(): SettingSection {
+    val ctx = io.github.zahakj.tandem.MainActivity.live?.get()
     val s = HomeStore.settings
     return SettingSection(Tx.s(R.string.controls_deck), en = "Deck", rows = listOf(
         number(
@@ -372,9 +373,11 @@ fun deckSettings(): SettingSection {
         ) { v -> HomeStore.updateSettings { it.copy(deckLayout = v) } }.copy(keywords = "deck keyboard layout qwerty wasd game keys"),
         toggle(Tx.s(R.string.controls_deck_sounds), Glyph.Volume, Palette.Sky, Tx.s(R.string.controls_deck_sounds_help), s.deckSounds, en = "Key sounds") { on ->
             HomeStore.updateSettings { it.copy(deckSounds = on) }
+            if (on) Sounds.key()
         }.copy(keywords = "deck keyboard click sound typing"),
         toggle(Tx.s(R.string.controls_deck_haptics), Glyph.Motion, Palette.Sky, Tx.s(R.string.controls_deck_haptics_help), s.deckHaptics, en = "Key haptics") { on ->
             HomeStore.updateSettings { it.copy(deckHaptics = on) }
+            if (on) ctx?.let(DeckTick::tick)
         }.copy(keywords = "deck keyboard vibrate vibration haptic feedback buzz"),
     ))
 }

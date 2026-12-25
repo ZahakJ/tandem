@@ -270,7 +270,7 @@ object WifiPanel {
 
     /** Select, or A on the search field: the controller keyboard, the list narrowing as you type. */
     fun search() {
-        TextEntry.ask(Tx.s(R.string.radios_wifi_search_title), query, onChange = { query = it.trim() }) { query = it.trim(); resort++ }
+        TextEntry.ask({ Tx.s(R.string.radios_wifi_search_title) }, query, onChange = { query = it.trim() }) { query = it.trim(); resort++ }
     }
 
     fun clearSearch() { query = ""; resort++ }
@@ -300,7 +300,7 @@ object WifiPanel {
 
     /** The controller keyboard, hidden as you type (Y shows it); the password goes straight to [join]. */
     private fun askPassword(ctx: Context, net: WifiNet, hidden: Boolean = false) {
-        TextEntry.ask(Tx.s(R.string.radios_wifi_password_title, net.ssid), secret = true) { typed ->
+        TextEntry.ask({ Tx.s(R.string.radios_wifi_password_title, net.ssid) }, secret = true) { typed ->
             if (typed.isEmpty()) return@ask
             if (!WifiText.passwordFits(net.security, typed)) {
                 Sounds.error()
@@ -319,10 +319,10 @@ object WifiPanel {
     fun joinHidden(ctx: Context) {
         if (joining?.phase == WifiJoin.Phase.Connecting) { Toasts.show(Tx.s(R.string.radios_wifi_busy)); return }
         if (!shizuku) { RadioPanel.openAndroid(ctx, Settings.ACTION_WIFI_SETTINGS); return }
-        TextEntry.ask(Tx.s(R.string.radios_wifi_hidden_name)) { name ->
+        TextEntry.ask({ Tx.s(R.string.radios_wifi_hidden_name) }) { name ->
             val ssid = name.trim()
             if (ssid.isEmpty()) return@ask
-            TextEntry.ask(Tx.s(R.string.radios_wifi_hidden_password, ssid), secret = true) { typed ->
+            TextEntry.ask({ Tx.s(R.string.radios_wifi_hidden_password, ssid) }, secret = true) { typed ->
                 val net = WifiNet(ssid, if (typed.isEmpty()) WifiSecurity.Open else WifiSecurity.Wpa2, -127, 0, null, false)
                 if (typed.isNotEmpty() && !WifiText.passwordFits(net.security, typed)) {
                     Sounds.error(); Toasts.show(Tx.s(R.string.radios_wifi_password_short))
@@ -516,7 +516,7 @@ object BtPanel {
     fun setPrefs(p: RadioListPrefs) { Store.updateSettings { it.copy(btList = p) }; resort++ }
 
     fun search() {
-        TextEntry.ask(Tx.s(R.string.radios_bt_search_title), query, onChange = { query = it.trim() }) { query = it.trim(); resort++ }
+        TextEntry.ask({ Tx.s(R.string.radios_bt_search_title) }, query, onChange = { query = it.trim() }) { query = it.trim(); resort++ }
     }
 
     fun clearSearch() { query = ""; resort++ }

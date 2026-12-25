@@ -15,7 +15,7 @@
     <!-- Settings › Play & system › Language. The options are each language's name in itself, never translated. -->
     <string name="common_language">Language</string>
     <string name="common_language_system">System default</string>
-    <string name="common_language_help">The language Tandem speaks. System default follows Android\'s. Where a translation is still missing, the text shows in English.</string>
+    <string name="common_language_help">Choose the language Tandem uses.</string>
     <!-- Between the names of a list shown in a sentence or a line ("Snes9x, RetroArch, Dolphin"): a comma and its space. -->
     <string name="common_list_sep">", "</string>
     <!-- How long ago something happened, on its own or after a "·" (so in lowercase where the language has case): a backup, the last time a game was played, a file last changed. Past a week (a month for backups) the date shows instead. -->

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Merged only into a build made with -Ptandem.pictures (scripts/pictures.mjs). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Its own name on the handheld; inside, it says Tandem, as in the pictures. -->
+    <application android:label="Tandem (Dev)" tools:replace="android:label">
+        <!-- Only adb's shell holds DUMP, so nothing else on the handheld can ask for a page. -->
+        <receiver
+            android:name="io.github.zahakj.tandem.ui.StageReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

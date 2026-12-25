@@ -12,9 +12,9 @@ Deux sources marchent sans la moindre inscription, et à elles deux elles couvre
 - **LaunchBox** est une grosse base de jeux gratuite avec jaquettes, logos, fanarts, captures et infos, aussi solide sur les systèmes récents (Switch, Wii U, Vita, PC) que sur les classiques. Tandem télécharge son index une fois et cherche tes jeux directement sur la console : **rien sur tes jeux n’est envoyé nulle part**. Si tu viens de Cocoon, dont le scraper marche sans rien configurer, c’est ce qui s’en rapproche le plus dans Tandem.
 - **Miniatures libretro** est toujours prête. Parfaite pour les systèmes rétro, elle n’a rien pour les jeux Switch, Wii U ou PC.
 
-![La fenêtre Configuration des visuels et infos : six vignettes de sources dans l’ordre où elles sont interrogées, de gauche à droite (ScreenScraper, LaunchBox, IGDB, SteamGridDB, Miniatures libretro et HowLongToBeat), chacune avec son icône, ce qu’il lui faut, ce qu’elle fournit et son état.](../../site/assets/screenshots/guide/set-up-sources.webp "Paramètres › Bibliothèque et visuels › Configurer les sources")
+![Configurer les sources : une vignette par source, dans l’ordre où elles sont interrogées, avec ce qu’il lui faut et ce qu’elle fournit.](../../site/assets/screenshots/guide/set-up-sources.webp "Paramètres › Bibliothèque et visuels › Configurer les sources")
 
-1. Ouvre **Paramètres › Bibliothèque et visuels** (<kbd>Start</kbd> › **Paramètres**) et appuie sur <kbd>A</kbd> sur **Configurer les sources**. La fenêtre **Configuration des visuels et infos** montre chaque source en vignette, dans l’ordre où elles sont interrogées (de gauche à droite), avec ce qu’il lui faut et son état.
+1. Ouvre **Paramètres › Bibliothèque et visuels** (<kbd>Start</kbd> › **Paramètres**) et appuie sur <kbd>A</kbd> sur **Configurer les sources**. La fenêtre **Configurer les sources** montre chaque source en vignette, dans l’ordre où elles sont interrogées (de gauche à droite), avec ce qu’il lui faut et son état.
 2. Sélectionne **LaunchBox** (son état dit **Pas téléchargée**) et appuie sur <kbd>A</kbd>. Sa carte explique ce qu’elle fournit.
 3. Appuie sur <kbd>A</kbd> sur **Télécharger (105 Mo)**, puis **Télécharger** dans la question. Le Wi-Fi, c’est mieux ; sur une connexion limitée, la question te prévient. Pip annonce « LaunchBox est prêt : … jeux ✨ » quand c’est fini. Seuls tes systèmes sont gardés.
 4. Facultatif : **Tester** cherche un jeu très connu sur l’appareil et affiche ✓ avec ce qu’il a trouvé.
@@ -105,7 +105,7 @@ Le temps qu’il faut pour finir un jeu : histoire, histoire + extras et 100 %
 
 Une seule fenêtre réunit toutes les sources : les activer et les désactiver, ajouter des clés, les tester et choisir l’ordre dans lequel elles sont interrogées.
 
-**Paramètres › Bibliothèque et visuels › Configurer les sources** ouvre la fenêtre **Configuration des visuels et infos** (l’accueil du premier lancement a les mêmes sources à son étape Visuels et infos). Ces mêmes sources se retrouvent aussi sur l’écran de scraping, sous **Sources**.
+**Paramètres › Bibliothèque et visuels › Configurer les sources** ouvre la fenêtre **Configurer les sources** (l’accueil du premier lancement a les mêmes sources à son étape Visuels et infos). Ces mêmes sources se retrouvent aussi sur l’écran de scraping, sous **Sources**.
 
 | Dans la liste | Ce que ça fait |
 | --- | --- |
@@ -179,7 +179,7 @@ Sélectionne une vignette de visuel et la note à côté de **Lancer le scraping
 <details>
 <summary>Où sont enregistrées les images scrapées</summary>
 
-Les images scrapées sont enregistrées dans `ROMs/downloaded_media/<system>/<kind>/`, nommées comme le fichier du jeu, la structure que lit ES-DE, et **Effacer les médias téléchargés** ne supprime que ce que Tandem a téléchargé. Plus de détails sur les fichiers, l’association et chaque source dans la [référence du scraping](../../../SCRAPING.md) ; ce que reçoit chaque source est dans [Confidentialité](privacy.md#what-is-sent-and-to-whom).
+Les images scrapées sont enregistrées dans `ROMs/downloaded_media/<system>/<kind>/`, nommées comme le fichier du jeu, la structure que lit ES-DE, et **Effacer les médias téléchargés** ne supprime que ce que Tandem a téléchargé. Si une autre appli a déjà une image de ce nom, ou a modifié celle de Tandem, ce fichier reste tel quel et le téléchargement est enregistré à côté sous `<game file name>__tandem`. Plus de détails sur les fichiers, l’association et chaque source dans la [référence du scraping](../../../SCRAPING.md) ; ce que reçoit chaque source est dans [Confidentialité](privacy.md#what-is-sent-and-to-whom).
 
 </details>
 
@@ -188,12 +188,12 @@ Les images scrapées sont enregistrées dans `ROMs/downloaded_media/<system>/<ki
 Le scraping récupère des visuels pour tes **jeux**. Les **visuels des systèmes**, ce sont ceux des **systèmes eux-mêmes** : une photo de la console, son logo, un bandeau, un fanart ou un fond, une manette, le genre d’images que d’autres frontends montrent sur leurs écrans de systèmes. Comme le scraping, ils ne sont récupérés que quand tu le demandes.
 
 > [!TIP]
-> **De vrais visuels pour tous les systèmes :** **Paramètres › Apparence › Icônes des systèmes › Récupérer les visuels des systèmes**, puis **Vrais visuels** › **Photos de consoles**, **Logos** ou **Fonds en fanart**.
+> **De vrais visuels pour tous les systèmes :** **Paramètres › À ta façon › Disposition et icônes › Illustrations des icônes**, puis **Photos de consoles**, **Logos** ou **Fonds en fanart**.
 
-**Récupérer les visuels des systèmes** se trouve à trois endroits, et récupère pour tous les systèmes de ta bibliothèque ou pour un seul :
+Les visuels des systèmes se récupèrent depuis trois endroits, pour tous les systèmes de ta bibliothèque ou pour un seul :
 
-- **Paramètres › Apparence › Icônes des systèmes › Récupérer les visuels des systèmes** : tous les systèmes. Appuie à nouveau sur <kbd>A</kbd> pendant que ça tourne pour l’arrêter.
-- **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque**, tout en bas : **Visuels des systèmes › Récupérer les visuels des systèmes**, tous les systèmes.
+- **Paramètres › À ta façon › Disposition et icônes › Illustrations des icônes** : choisir de vrais visuels les récupère pour tous les systèmes, si l’un d’eux n’en a pas encore.
+- **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque**, tout en bas : **Visuels des systèmes › Récupérer les visuels des systèmes**, tous les systèmes. Appuie à nouveau sur <kbd>A</kbd> pendant que ça tourne pour l’arrêter.
 - <kbd>Y</kbd> sur un système › **Modifier** › **Allure** › **Visuels** : **Depuis le web › Récupérer depuis le web** sur la page Icône, Bannière ou Titre, pour ce système seulement.
 
 La ligne indique où ça en est (**12/40**), puis combien de systèmes ont des visuels ; un message signale le début et la fin. En données mobiles, il demande d’abord ; en mode privé, il ne se lance pas.
@@ -211,10 +211,10 @@ ScreenScraper et IGDB ne sont interrogés que s’ils sont activés et configur�
 
 ### Choisir
 
-- **Pour tous les systèmes d’un coup :** **Paramètres › Apparence › Icônes des systèmes › Vrais visuels**. **Photos de consoles** met la photo de chaque console sur son icône (posée sur la couleur du système, jamais coupée ; une photo prise sur fond blanc perd le blanc autour) et sur sa bannière ; **Logos** met le logo sur l’icône et le fanart ou la photo sur la bannière ; **Fonds en fanart** met un fanart (sinon un fond, puis la photo) sur la bannière. Chacun utilise aussi le logo comme titre sur la bannière. Une photo de console n’est jamais masquée : là où le logo et la carte du nom se poseraient sur une bannière, l’autre écran les dispose plutôt autour de la console (le logo petit en haut, la console au milieu, la carte du nom dessous ; sur un écran large, la console d’un côté, le logo et le nom de l’autre), et la bannière au-dessus de la grille d’icônes place la console à l’opposé du nom. Les fonds continuent de remplir l’écran. Un système sans rien qui convienne garde ce qu’il avait. Un message propose **Annuler**, et **Désactivé** remet ce qu’il y avait avant : ta collection de visuels, les visuels du pack ou les icônes dessinées par Tandem, tous intacts.
+- **Pour tous les systèmes d’un coup :** **Paramètres › À ta façon › Disposition et icônes › Illustrations des icônes**. **Photos de consoles** met la photo de chaque console sur son icône (posée sur la couleur du système, jamais coupée ; une photo prise sur fond blanc perd le blanc autour) et sur sa bannière ; **Logos** met le logo sur l’icône et le fanart ou la photo sur la bannière ; **Fonds en fanart** met un fanart (sinon un fond, puis la photo) sur la bannière. Chacun utilise aussi le logo comme titre sur la bannière. Une photo de console n’est jamais masquée : là où le logo et la carte du nom se poseraient sur une bannière, l’autre écran les dispose plutôt autour de la console (le logo petit en haut, la console au milieu, la carte du nom dessous ; sur un écran large, la console d’un côté, le logo et le nom de l’autre), et la bannière au-dessus de la grille d’icônes place la console à l’opposé du nom. Les fonds continuent de remplir l’écran. Un système sans rien qui convienne garde ce qu’il avait. **Thème** revient aux visuels de ton thème.
 - **Pour un seul système :** <kbd>Y</kbd> › **Modifier** › **Allure** › **Visuels**. Les pages Icône, Bannière et Titre ont un groupe **Depuis le web** avec chaque image récupérée pour ce système qui convient à la page, chacune montrée telle qu’elle s’affichera, et nommée selon ce qu’elle est et d’où elle vient (**Photo de la console · Wikimedia Commons**). La page Titre ne liste que les images qui peuvent flotter sur la bannière (logos et icônes). **Thème** revient au choix commun à tous les systèmes ; **Visuels du pack** tient ce système à l’écart.
 
-L’ordre, du plus fort au plus faible : une image que tu as importée, puis le choix propre d’un système (une image du web, une collection de visuels ou **Visuels du pack**), puis **Vrais visuels** pour tous les systèmes, puis la [collection de visuels](themes.md#art-sets) pour tous les systèmes, puis les visuels du pack, puis l’icône dessinée par Tandem.
+L’ordre, du plus fort au plus faible : une image que tu as importée, puis le choix propre d’un système (une image du web, une collection de visuels ou **Visuels du pack**), puis **Illustrations des icônes** pour tous les systèmes. Là où les vrais visuels n’ont pas d’image qui convient, c’est ton choix d’avant qui s’affiche (une [collection de visuels](themes.md#art-sets), les visuels d’un pack), sinon l’icône dessinée par Tandem.
 
 Les icônes sont rendues carrées sur la couleur du système, avec de la marge autour de l’image ; les bannières remplissent du 16:9 pour l’écran du haut avec la console gardée au centre, pour que l’écran du bas (qui montre le centre d’une bannière) l’ait en entier lui aussi ; les grandes images sont réduites (1920 pixels de large au plus pour les fonds, 1280 pour le reste).
 
@@ -223,7 +223,7 @@ Les icônes sont rendues carrées sur la couleur du système, avec de la marge a
 
 - Les images sont enregistrées dans `ROMs/tandem/art/systems/<system>/`, nommées par source et par type (`wiki-photo.jpg`, `ss-logo.png`, `ra-icon.png`), avec à côté un `credits.json` qui dit d’où vient chacune, qui l’a faite et sous quelle licence, selon la source. ES-DE et Cocoon ne gardent les visuels des systèmes que dans leurs thèmes, il n’y a donc pas de structure commune à suivre. Ils sont listés avec tes autres téléchargements : **Effacer les médias téléchargés** les supprime aussi, et les systèmes reprennent alors ce qu’ils affichaient avant.
 - L’icône et la bannière qui en sont tirées sont gardées dans le cache de Tandem et refaites au besoin.
-- **Vrais visuels** est un réglage d’apparence (**Sauvegarde › Apparence**) ; le choix propre de chaque système est gardé avec la grille d’icônes (**Sauvegarde › Disposition et dossiers**). Ni les réanalyses ni **Icônes de** ne les changent. Une sauvegarde enregistre les choix, pas les images : après une restauration sur une autre console, récupère les visuels des systèmes là-bas.
+- **Illustrations des icônes** est un réglage d’apparence (**Sauvegarde › À ta façon**) ; le choix propre de chaque système est gardé avec la grille d’icônes (**Sauvegarde › Disposition et dossiers**). Les réanalyses ne les changent pas. Une sauvegarde enregistre les choix, pas les images : après une restauration sur une autre console, récupère les visuels des systèmes là-bas.
 - **Ils restent sur la console.** Les visuels des systèmes sont le travail d’autres personnes et les marques des fabricants : ils ne vont jamais dans un look partagé (ni les images, ni les choix), et Tandem n’en fournit aucun.
 
 </details>
@@ -234,7 +234,7 @@ Trouve ce que tu vois dans la colonne de gauche ; celle de droite dit pourquoi 
 
 | Ce que tu vois | Pourquoi, et quoi faire |
 | --- | --- |
-| « Le mode privé garde Tandem hors ligne : pas de scraping ni de recherche de visuels » | Le mode privé est activé, et il garde Tandem hors ligne. Désactive-le dans **Paramètres › Jeu et système › Confidentialité et masqués › Mode privé** (il demande ton code PIN), scrape, puis réactive-le |
+| « Le mode privé garde Tandem hors ligne : pas de scraping ni de recherche de visuels » | Le mode privé est activé, et il garde Tandem hors ligne. Désactive-le dans **Paramètres › Tandem › Confidentialité et masqués › Mode privé** (il demande ton code PIN), scrape, puis réactive-le |
 | **Lancer le scraping** grisé, « Active au moins une source dans Sources » | Toutes les sources sont désactivées ou il leur manque leur clé. Active LaunchBox ou libretro, ou ajoute une clé |
 | Les jeux Switch, Wii U ou PC ne reçoivent rien | Sans clé, seules LaunchBox et libretro sont interrogées, et libretro n’a rien pour ces systèmes. Si tu as choisi **Passer LaunchBox**, ou si son téléchargement a échoué, il ne restait personne à interroger : télécharge LaunchBox (plus haut) et relance un scraping, ou ajoute une clé SteamGridDB |
 | Une source ne semble jamais interrogée | Elle n’a pas de clé (**Clé requise**), donc elle est sautée. Ajoute la clé sur sa carte et **Tester** |

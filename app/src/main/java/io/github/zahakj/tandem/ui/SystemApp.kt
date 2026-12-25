@@ -133,7 +133,7 @@ fun SystemScreen() {
     Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 14.dp, bottom = 4.dp)) {
         SystemHeader(app)
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            AnimatedContent(SystemUi.tab, label = "system-tab", transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(140)) }) { t ->
+            AnimatedContent(SystemUi.tab, label = "system-tab", transitionSpec = { Motion.turn() }) { t ->
                 when (t) { SystemUi.MEMORY -> MemoryTab(); SystemUi.STORAGE -> StorageTab(); else -> MonitorTab() }
             }
         }
@@ -257,7 +257,7 @@ internal fun LegendLine(p: Part, total: Long, modifier: Modifier = Modifier) {
 /** The bottom screen while System is open: the highlighted app or file, or a breakdown of the tab's whole. */
 @Composable
 fun SystemBottomView() {
-    AnimatedContent(SystemUi.tab, label = "system-bottom", transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(160)) }) { t ->
+    AnimatedContent(SystemUi.tab, label = "system-bottom", transitionSpec = { Motion.turn() }) { t ->
         Box(Modifier.fillMaxSize().clearOfNowPlaying().clearOfScrapeCard().padding(18.dp)) {
             when (t) {
                 // On one card that reads on any wallpaper (Legible.kt); the Monitor tab's glance brings its own cards.

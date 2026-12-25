@@ -121,7 +121,7 @@
     <string name="scrape_setup_details">Infos</string>
     <string name="scrape_setup_game_details">Infos du jeu</string>
     <string name="scrape_setup_game_details_detail">Noms, descriptions, genres, année, joueurs…</string>
-    <string name="scrape_setup_game_details_needs">Il faut une source : active LaunchBox, ScreenScraper ou IGDB plus bas</string>
+    <string name="scrape_setup_game_details_needs">Il faut une source. LaunchBox marche sans compte.</string>
     <!-- A small badge on the Time to beat chip. -->
     <string name="scrape_setup_needs_hltb">HowLongToBeat requis</string>
     <string name="scrape_setup_region_language">Région et langue</string>
@@ -275,10 +275,10 @@
     <string name="scrape_settings_title">Visuels et infos</string>
     <string name="scrape_settings_scrape">Scraper la bibliothèque</string>
     <string name="scrape_settings_scrape_value">Visuels et infos</string>
-    <string name="scrape_settings_scrape_help">Télécharge jaquettes, logos, bannières, vidéos et descriptions pour tes jeux, depuis LaunchBox et libretro (sans compte), ScreenScraper, IGDB, SteamGridDB et HowLongToBeat.</string>
+    <string name="scrape_settings_scrape_help">Télécharge des visuels et des descriptions pour tes jeux.</string>
     <!-- "4 of 6 on": how many sources are on. -->
     <string name="scrape_settings_sources_value">%1$d sur %2$d activées</string>
-    <string name="scrape_settings_sources_help">La configuration des visuels et infos : ce que donne chaque source, lesquelles demandent un compte, où obtenir une clé gratuite, et un bouton Tester pour chacune. Tu peux aussi changer l’ordre dans lequel elles sont interrogées.</string>
+    <string name="scrape_settings_sources_help">Choisis d’où viennent les visuels et les infos.</string>
     <string name="scrape_settings_clear">Effacer les médias téléchargés</string>
     <string name="scrape_settings_clear_none">Rien pour l’instant</string>
     <!-- "1,204 files · 2.31 GB". (The English has always said "files", even for one.) -->
@@ -286,7 +286,7 @@
         <item quantity="one">%1$d fichier · %2$s</item>
         <item quantity="other">%1$d fichiers · %2$s</item>
     </plurals>
-    <string name="scrape_settings_clear_help">Supprime ce que le scraping a téléchargé, pour un système ou pour tous, afin de libérer de la place. Demande d’abord confirmation.</string>
+    <string name="scrape_settings_clear_help">Supprime les visuels téléchargés pour libérer de l’espace.</string>
     <string name="scrape_settings_wait">Attends d’abord la fin du scraping</string>
     <string name="scrape_settings_nothing">Rien de téléchargé pour l’instant</string>
 
@@ -312,30 +312,30 @@
     <!-- How to set each source up: whether it needs an account, the steps (or notes), and what it sends. -->
     <string name="scrape_guide_no_account">Aucun compte requis</string>
     <!-- %1$d is the download's size in MB. -->
-    <string name="scrape_guide_lb_1">Tandem télécharge une fois la base de jeux gratuite de LaunchBox (environ %1$d Mo, Wi-Fi conseillé) et ne garde que tes systèmes.</string>
-    <string name="scrape_guide_lb_2">Les jeux sont cherchés directement sur l’appareil. La base se met à jour une fois par mois, quand tu scrapes en Wi-Fi.</string>
+    <string name="scrape_guide_lb_1">Tandem télécharge une fois la base de jeux gratuite (environ %1$d Mo).</string>
+    <string name="scrape_guide_lb_2">Elle se met à jour une fois par mois, quand tu scrapes en Wi-Fi.</string>
     <string name="scrape_guide_lb_sends">Rien sur tes jeux. Les images viennent de images.launchbox-app.com.</string>
-    <string name="scrape_guide_ss_account">Compte gratuit + ID développeur</string>
+    <string name="scrape_guide_ss_account">ID développeur nécessaire</string>
     <string name="scrape_guide_ss_1">Appuie sur Obtenir une clé pour ouvrir screenscraper.fr, puis crée un compte gratuit.</string>
     <!-- "Demande d'accès à l'API" is the name of a forum section on the French site: keep it in French. -->
-    <string name="scrape_guide_ss_2">Demande un accès à l’API sur leur forum (« Demande d’accès à l’API ») pour obtenir un ID et un mot de passe développeur. Tandem ne peut pas en fournir.</string>
-    <string name="scrape_guide_ss_3">Saisis-les tous les deux ci-dessous (R1 colle sur le clavier). Ton propre identifiant est facultatif, mais il t’offre un plus gros quota par jour.</string>
+    <string name="scrape_guide_ss_2">Demande un accès à l’API sur leur forum (« Demande d’accès à l’API ») pour obtenir un ID et un mot de passe développeur.</string>
+    <string name="scrape_guide_ss_3">Saisis d’abord l’ID et le mot de passe développeur, puis ton identifiant.</string>
     <string name="scrape_guide_ss_sends">Ton identifiant, l’ID développeur, et pour chaque jeu le nom du fichier, sa taille, son système et sa somme de contrôle.</string>
     <string name="scrape_guide_igdb_account">Compte Twitch gratuit</string>
     <string name="scrape_guide_igdb_1">Appuie sur Obtenir une clé pour ouvrir dev.twitch.tv/console/apps et connecte-toi (Twitch demande d’abord la double authentification).</string>
     <!-- Register Your Application, Application Integration, Confidential, Client ID, New Secret and Client Secret are
          what Twitch's website calls things, in English. -->
     <string name="scrape_guide_igdb_2">Register Your Application : n’importe quel nom, URL de redirection http://localhost, catégorie Application Integration, type de client Confidential.</string>
-    <string name="scrape_guide_igdb_3">Copie le Client ID et reviens : Utiliser la clé copiée le met en place. Puis New Secret, copie le Client Secret et reviens encore.</string>
+    <string name="scrape_guide_igdb_3">Copie le Client ID, reviens et appuie sur Utiliser la clé copiée. Fais pareil avec New Secret.</string>
     <string name="scrape_guide_igdb_sends">Ton ID client et ton secret (à Twitch), et le titre de chaque jeu.</string>
     <string name="scrape_guide_sgdb_account">Compte gratuit</string>
     <string name="scrape_guide_sgdb_1">Appuie sur Obtenir une clé : steamgriddb.com s’ouvre sur sa page API. Connecte-toi avec Steam.</string>
     <string name="scrape_guide_sgdb_2">Génère une clé API et copie-la (appui long, Copier).</string>
-    <string name="scrape_guide_sgdb_3">Reviens dans Tandem et appuie sur Utiliser la clé copiée. Sinon, R1 la colle sur le clavier.</string>
+    <string name="scrape_guide_sgdb_3">Reviens et appuie sur Utiliser la clé copiée.</string>
     <string name="scrape_guide_sgdb_sends">Ta clé API et le titre de chaque jeu.</string>
     <string name="scrape_guide_libretro_1">Toujours prêt. Parfait pour les systèmes rétro ; rien en revanche pour les jeux Switch, Wii U ou PC.</string>
     <string name="scrape_guide_libretro_sends">Des noms d’images tirés du nom de fichier ou du titre de chaque jeu.</string>
-    <string name="scrape_guide_hltb_1">Utilise la même recherche que le site howlongtobeat.com. Ce n’est pas une API officielle, elle peut donc cesser de marcher si le site change ; le scraping la saute alors, tout simplement.</string>
+    <string name="scrape_guide_hltb_1">Utilise la recherche de howlongtobeat.com. Elle peut cesser de marcher si le site change.</string>
     <string name="scrape_guide_hltb_2">Les durées s’affichent sur l’écran du bas.</string>
     <string name="scrape_guide_hltb_sends">Le titre de chaque jeu.</string>
 
@@ -363,8 +363,7 @@
     <string name="scrape_tagline_hltb">Le temps pour finir un jeu : histoire, extras et 100 %</string>
 
     <!-- The list of sources. -->
-    <string name="scrape_setup_title">Configuration des visuels et infos</string>
-    <string name="scrape_setup_intro">Le scraping les interroge de gauche à droite, chacune seulement pour ce qui manque encore. LaunchBox et libretro ne demandent aucun compte.</string>
+    <string name="scrape_setup_intro">Les sources sont utilisées dans cet ordre.</string>
     <string name="scrape_setup_hint_set_up">Configurer</string>
     <!-- Beside the L1 and R1 hints: they move the highlighted source. -->
     <string name="scrape_setup_hint_order">Plus tôt / plus tard</string>
@@ -425,7 +424,7 @@
     <string name="scrape_now_igdb_sign_in">Connexion à IGDB…</string>
     <string name="scrape_note_igdb_unavailable">IGDB est indisponible</string>
     <string name="scrape_note_igdb_unreachable">IGDB injoignable, je passe aux autres sources</string>
-    <string name="scrape_note_details_need">Pour les infos, active LaunchBox, ScreenScraper ou IGDB</string>
+    <string name="scrape_note_details_need">Les infos ont besoin d’une source. LaunchBox marche sans compte</string>
     <string name="scrape_now_lb_downloading">Téléchargement de la base LaunchBox…</string>
     <string name="scrape_now_lb_refreshing">Mise à jour de la base LaunchBox…</string>
     <!-- %1$d is how far the download is, in percent. -->
@@ -532,4 +531,6 @@
     <string name="scrape_iidb_connected">Connecté à iiDB.</string>
     <string name="scrape_iidb_key_ask">Clé API iiDB personnelle</string>
     <string name="scrape_iidb_credit">%1$s Visuels fournis par iiDB, d’iiSU : iidb.iisu.network</string>
+    <string name="scrape_guide_ss_note">Il faut un ID développeur de ScreenScraper en plus d’un identifiant. LaunchBox et libretro marchent sans compte.</string>
+    <string name="scrape_key_after_dev">En dernier</string>
 </resources>

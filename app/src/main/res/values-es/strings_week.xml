@@ -104,13 +104,13 @@
     <string name="week_menu_not_for_me_done">No volveré a sugerir %1$s</string>
     <string name="week_settings_group">Esta semana</string>
     <string name="week_settings_on">Elecciones semanales</string>
-    <string name="week_settings_on_help">Una colección Esta semana, donde se muestren las colecciones: juegos elegidos para ti cada semana, cada uno con su porqué. Se calcula en esta consola con tu biblioteca y lo que juegas; nada sale de ella.</string>
+    <string name="week_settings_on_help">Sugiere juegos de tu biblioteca cada semana.</string>
     <string name="week_settings_reset">Restablecer sugerencias</string>
     <plurals name="week_settings_reset_value">
         <item quantity="one">%1$d sin sugerir</item>
         <item quantity="other">%1$d sin sugerir</item>
     </plurals>
-    <string name="week_settings_reset_help">Trae de vuelta los juegos que pediste no sugerir y olvida lo que mostró el tablero últimamente y los sorteos de esta semana.</string>
+    <string name="week_settings_reset_help">Recupera los juegos descartados y olvida las sugerencias anteriores.</string>
     <string name="week_settings_reset_action">Restablecer</string>
     <string name="week_settings_reset_done">Sugerencias restablecidas</string>
 </resources>

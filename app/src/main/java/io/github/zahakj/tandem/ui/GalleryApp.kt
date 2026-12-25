@@ -445,7 +445,9 @@ object GalleryUi {
 
     /** Set by whoever opens the Gallery on one picture (the system bar's panel): it opens on that picture, not on the shelf. */
     var landOn: String? = null
-    private var landed = false
+    /** The pictures are known and where to open is decided; until then neither screen shows the one or the other. */
+    var landed by mutableStateOf(false)
+        private set
     /** The Gallery opened on its shelf this visit: B in an album comes back to it, and B on it leaves. */
     var shelfHome by mutableStateOf(false)
 
@@ -798,8 +800,10 @@ fun GalleryScreen() {
 /** The shelf and an album trading places, on both screens: opening a pile grows into it, B shrinks back out. */
 private fun dive(toShelf: Boolean): androidx.compose.animation.ContentTransform = when {
     Motion.style == AnimationStyle.Off -> EnterTransition.None togetherWith ExitTransition.None
-    toShelf -> (fadeIn(Motion.timed(220, 40)) + scaleIn(Motion.timed(260), initialScale = 1.06f)) togetherWith (fadeOut(Motion.timed(150)) + scaleOut(Motion.timed(220), targetScale = 0.94f))
-    else -> (fadeIn(Motion.timed(220, 40)) + scaleIn(Motion.timed(260), initialScale = 0.93f)) togetherWith (fadeOut(Motion.timed(150)) + scaleOut(Motion.timed(220), targetScale = 1.07f))
+    Motion.still -> Motion.turn()
+    // The one leaving is gone before the other comes, so the piles are never seen through a picture.
+    else -> (fadeIn(Motion.timed(Motion.turnInMs, Motion.turnOutMs)) + scaleIn(Motion.timed(Motion.turnInMs, Motion.turnOutMs), initialScale = if (toShelf) 1.05f else 0.95f)) togetherWith
+        (fadeOut(Motion.timed(Motion.turnOutMs)) + scaleOut(Motion.timed(Motion.turnOutMs), targetScale = if (toShelf) 0.96f else 1.04f))
 }
 
 private const val SLIDE_MS = 5000L
@@ -1115,9 +1119,11 @@ fun GalleryBottomView() {
     Column(Modifier.fillMaxSize()) {
         BrowserHeader(app.color)
         Box(Modifier.fillMaxWidth().weight(1f)) {
-            AnimatedContent(GalleryUi.albumsOpen, Modifier.fillMaxSize(), transitionSpec = { dive(toShelf = targetState) }, label = "gallery-bottom") { shelf ->
+            // Made anew once it has landed: it opens where it means to, with no change from one to the other.
+            androidx.compose.runtime.key(GalleryUi.landed) { AnimatedContent(GalleryUi.albumsOpen, Modifier.fillMaxSize(), transitionSpec = { dive(toShelf = targetState) }, label = "gallery-bottom") { shelf ->
                 Box(Modifier.fillMaxSize()) {
                     when {
+                        !GalleryUi.landed -> Unit
                         list == null -> PipNote(Tx.s(R.string.apps_gallery_looking), Tx.s(R.string.apps_gallery_looking_where), mood = 1, modifier = Modifier.align(Alignment.Center))
                         list.isEmpty() -> PipNote(Tx.s(R.string.apps_gallery_title), Tx.s(R.string.apps_gallery_empty), mood = 2, modifier = Modifier.align(Alignment.Center))
                         shelf -> AlbumWall(app.color)
@@ -1125,7 +1131,7 @@ fun GalleryBottomView() {
                         else -> Timeline(app.color)
                     }
                 }
-            }
+            } }
             HintPill(Modifier.align(Alignment.BottomEnd).padding(10.dp)) { GalleryHints() }
         }
     }
@@ -1648,8 +1654,8 @@ private fun shareShots(ctx: android.content.Context, shots: List<Shot>) {
 }
 
 private fun deleteShot(s: Shot, after: () -> Unit = {}) {
-    val ask = Tx.s(if (s.video) R.string.apps_gallery_delete_clip_ask else R.string.apps_gallery_delete_shot_ask)
-    Confirm.hold(ask, Tx.s(R.string.apps_gallery_delete_detail, s.file.name, s.source), Tx.s(R.string.apps_gallery_delete)) {
+    fun ask() = Tx.s(if (s.video) R.string.apps_gallery_delete_clip_ask else R.string.apps_gallery_delete_shot_ask)
+    Confirm.hold({ ask() }, { Tx.s(R.string.apps_gallery_delete_detail, s.file.name, s.source) }, { Tx.s(R.string.apps_gallery_delete) }) {
         if (s.file.delete()) {
             GalleryFavs.drop(listOf(s.file.path))
             Toasts.show(Tx.s(if (s.video) R.string.apps_gallery_clip_deleted else R.string.apps_gallery_shot_deleted)); Gallery.version++; after()
@@ -1678,12 +1684,12 @@ private fun deleteShots(shots: List<Shot>, after: () -> Unit = {}) {
     if (shots.isEmpty()) return
     val n = shots.size
     val clips = shots.count { it.video }
-    val ask = when (clips) {
+    fun ask() = when (clips) {
         0 -> Tx.p(R.plurals.apps_gallery_delete_shots_ask, n, n)
         n -> Tx.p(R.plurals.apps_gallery_delete_clips_ask, n, n)
         else -> Tx.p(R.plurals.apps_gallery_delete_items_ask, n, n)
     }
-    Confirm.hold(ask, Tx.s(R.string.apps_gallery_delete_many_detail), Tx.s(R.string.apps_gallery_delete)) {
+    Confirm.hold({ ask() }, { Tx.s(R.string.apps_gallery_delete_many_detail) }, { Tx.s(R.string.apps_gallery_delete) }) {
         Thread({
             val gone = shots.filter { it.file.delete() }
             android.os.Handler(android.os.Looper.getMainLooper()).post {

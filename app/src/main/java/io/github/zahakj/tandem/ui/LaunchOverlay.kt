@@ -32,13 +32,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -149,8 +153,8 @@ fun LaunchOverlay() {
 }
 
 /**
- * The game's art pops forward, then zooms past the screen while everything fades to night; the emulator opens on
- * the last frame. Games going to the bottom screen drop downwards instead.
+ * The game's art comes forward from the card it was opened on, in that card's own shape, then zooms past the screen
+ * while everything fades to night; the emulator opens on the last frame. Games going to the bottom screen drop downwards instead.
  */
 @Composable
 private fun LaunchAnimation(launch: LaunchFx.Launch) {
@@ -159,6 +163,7 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
     val pop = remember(launch.id) { Animatable(0f) }
     val zoom = remember(launch.id) { Animatable(0f) }
     val focus = remember { FocusRequester() }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
     // With the screens swapped this overlay lives in the bottom-screen window, which is closed as the game takes
     // over: the effect below is cancelled mid-wait. The launch must still end there, or the next time that window is
@@ -189,35 +194,60 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
     }
     val p = pop.value
     val z = zoom.value
+    // The card the game was opened on: its shape and, in this window, its place. From anything that is no cover (a Play
+    // button, a list row) the art has its cover's own shape and comes forward in the middle.
+    val card = remember(launch.id) { ActionMenu.origin?.takeIf { it.isAttached } }
+    val from = remember(launch.id) { card?.boundsInRoot()?.takeIf { coverLike(it.width / density.density, it.height / density.density) } }
+    val shape = remember(launch.id) {
+        from?.let { it.width / it.height } ?: CoverArts.of(launch.ctx, game)?.firstOrNull()?.let { it.width.toFloat() / it.height.coerceAtLeast(1) } ?: 1f
+    }.coerceIn(0.5f, 2.2f)
+    val artH = minOf(ART_HEIGHT, ART_WIDTH / shape)
+    var self by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     val bottom = remember(launch.id) { plan.bottom && io.github.zahakj.tandem.LaunchDisplay.optionsFor(launch.ctx, true) != null }
     Box(
         Modifier.fillMaxSize()
+            .onPlaced { self = it }
             .focusRequester(focus).focusable().onKeyEvent { true }
-            .background(Palette.NightDeep.copy(alpha = (0.55f * p.coerceAtMost(1f) + 0.45f * z).coerceIn(0f, 1f))),
+            .background(Palette.NightDeep.copy(alpha = (LAUNCH_DIM * p.coerceAtMost(1f) + (1f - LAUNCH_DIM) * z).coerceIn(0f, 1f)))
+            .drawBehind {
+                // Its place on the home goes dark as the card leaves it, ring and all, so there is one card, not two.
+                val here = self?.takeIf { it.isAttached } ?: return@drawBehind
+                if (from == null || card?.isAttached != true || here.findRootCoordinates() !== card.findRootCoordinates()) return@drawBehind
+                val at = from.translate(-here.boundsInRoot().topLeft).inflate(8.dp.toPx())
+                drawRoundRect(
+                    Palette.NightDeep, at.topLeft, at.size, androidx.compose.ui.geometry.CornerRadius(at.minDimension * ActionMenu.originRound),
+                    alpha = (p * 3f).coerceIn(0f, 1f) * 0.92f,
+                )
+            },
         contentAlignment = Alignment.Center,
     ) {
         // The art sits at the very centre of the screen and the name hangs below it without moving it: the zoom grows
         // from the middle and covers the screen evenly, never pushed up and cut off at the top (the bottom screen is
         // short), and nothing shifts as the name fades.
         Box(
-            Modifier.size(ART)
+            Modifier.size(artH * shape, artH)
                 .graphicsLayer {
-                    val s = (0.55f + 0.45f * p) * (if (bottom) 1f - 0.4f * z else 1f + 3.2f * z * z)
+                    val here = self?.takeIf { it.isAttached }
+                    val start = from?.takeIf { here != null && card?.isAttached == true && here.findRootCoordinates() === card.findRootCoordinates() }
+                    val s0 = if (start != null) start.height / size.height else 0.55f
+                    val s = (s0 + (1f - s0) * p) * (if (bottom) 1f - 0.4f * z else 1f + 3.2f * z * z)
                     scaleX = s; scaleY = s
                     alpha = (1f - z * z).coerceIn(0f, 1f)
-                    translationY = if (bottom) z * size.height * 3f else 0f
+                    val way = if (start != null && here != null) start.center - here.boundsInRoot().center else androidx.compose.ui.geometry.Offset.Zero
+                    translationX = way.x * (1f - p)
+                    translationY = way.y * (1f - p) + if (bottom) z * size.height * 3f else 0f
                 }
-                .shadow(28.dp, RoundedCornerShape(26.dp), ambientColor = Palette.forName(game.platform.id), spotColor = Palette.forName(game.platform.id))
-                .clip(RoundedCornerShape(26.dp)),
+                .shadow(28.dp, RoundedCornerShape(18.dp), ambientColor = Palette.forName(game.platform.id), spotColor = Palette.forName(game.platform.id))
+                .clip(RoundedCornerShape(18.dp)),
         ) { GameArt(game) }
         Column(
             Modifier
                 .layout { m, c ->
                     // Reports its own size to the centring Box, then draws a gap below the art's bottom edge.
                     val placed = m.measure(c)
-                    layout(placed.width, placed.height) { placed.place(0, (ART / 2 + 18.dp).roundToPx() + placed.height / 2) }
+                    layout(placed.width, placed.height) { placed.place(0, (artH / 2 + 18.dp).roundToPx() + placed.height / 2) }
                 }
-                .graphicsLayer { alpha = (p * (1f - 2f * z)).coerceIn(0f, 1f) },
+                .graphicsLayer { alpha = ((2f * p - 1f) * (1f - 2f * z)).coerceIn(0f, 1f) },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(game.title, style = MaterialTheme.typography.headlineSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -230,7 +260,15 @@ private fun LaunchAnimation(launch: LaunchFx.Launch) {
     }
 }
 
-private val ART = 170.dp
+/** How dark the home goes behind the card before it zooms: enough that the name under it reads alone. */
+private const val LAUNCH_DIM = 0.84f
+
+/** The most room the art takes before it zooms: a tall cover is as high as this, a wide one as wide. */
+private val ART_HEIGHT = 190.dp
+private val ART_WIDTH = 260.dp
+
+/** Whether a card of [w] by [h] dp can be a cover: a button or a list row is lower than any, a page wider. */
+internal fun coverLike(w: Float, h: Float): Boolean = h >= 60f && w >= 44f && w / h in 0.45f..2.4f
 
 /** Pip explains why a game didn't start, and offers the fix. */
 @Composable

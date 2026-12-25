@@ -111,7 +111,7 @@ import java.time.format.TextStyle
  */
 object SystemBar {
     /** The buttons, in order: built-in app ids (BuiltInApps.kt). */
-    val ids = listOf(PlazaUi.ID, "stats", "achievements", "journal", "gallery", "upnext", "settings")
+    val ids = listOf(ShopUi.ID, PlazaUi.ID, "stats", "achievements", "journal", "gallery", "upnext", "settings")
 
     /** Tandem's tools: Start › Tools (StartPanel.kt), never the bar. */
     val tools = listOf("files", "notes", "pad", "themes", HandbookUi.ID)
@@ -119,6 +119,7 @@ object SystemBar {
     /** Each button's drawn glyph: one stroke, one 24-unit grid (Glyphs.kt). */
     fun glyph(id: String): Glyph = when (id) {
         PlazaUi.ID -> Glyph.Fountain
+        ShopUi.ID -> Glyph.Shop
         "stats" -> Glyph.Chart
         "achievements" -> Glyph.Trophy
         "journal" -> Glyph.Journal
@@ -133,6 +134,7 @@ object SystemBar {
      */
     fun tone(id: String): Color = when (id) {
         PlazaUi.ID -> Color(0xFFD65A86)
+        ShopUi.ID -> Color(0xFF1B95A8)
         "stats" -> Color(0xFF1FA393)
         "achievements" -> Color(0xFFD69E1C)
         "journal" -> Color(0xFFDB7A2C)
@@ -150,12 +152,16 @@ object SystemBar {
     /** A built-in tile the bar (or Start › Tools) has taken off the icon grid. */
     fun takesTile(id: String, layout: String = Store.settings.look.homeLayout): Boolean = shownIn(layout) && (id in ids || id in tools)
 
-    /** The buttons shown: one already on the dock (Settings, often) isn't shown twice. */
-    fun shownIds(): List<String> {
+    /** The buttons shown: the ones there are, less those put away (Bar icons; Start has them all). */
+    fun shownIds(): List<String> = Store.settings.look.barHidden.let { away -> offeredIds().filter { it !in away } }
+
+    /** The buttons there are to show: one already on the dock (Settings, often) isn't shown twice. */
+    fun offeredIds(): List<String> {
         val home = HomeStore.settings
         // Only where this layout shows the dock: in Prism a pinned button would be gone from both.
         val docked = if (Dock.shownNow()) home.dock.orEmpty().toSet() else emptySet()
-        return ids.filter { "tandem:$it" !in docked }
+        // The Shop is there once a PC is connected (remote/).
+        return ids.filter { "tandem:$it" !in docked && (it != ShopUi.ID || io.github.zahakj.tandem.remote.PcGames.on) }
     }
 
     fun item(id: String): BuiltInApp? = BuiltInApps.byId(id)
@@ -235,7 +241,9 @@ fun rememberBarLive(): Map<String, BarLive> {
     val private = Privacy.enabled
     val view = Privacy.view
     val lang = Lang.revision.intValue
-    return remember(day, sessions, trophies, seen, plaza, upNext, libs, meta, shots, update, private, view, lang) {
+    val shopOpen = io.github.zahakj.tandem.remote.PcGames.jobs.any { it.open }
+    val shop = if (shopOpen) ShopUi.line() else null
+    return remember(shop, shopOpen, day, sessions, trophies, seen, plaza, upNext, libs, meta, shots, update, private, view, lang) {
         val zone = ZoneId.systemDefault()
         val now = System.currentTimeMillis()
         val shown = shownSessions()
@@ -297,6 +305,8 @@ fun rememberBarLive(): Map<String, BarLive> {
                 val (e, g) = next
                 BarLive(g?.title ?: e.note?.trim()?.ifEmpty { null }, picture = g?.let { BarPicture.Cover(it) })
             })
+            // The Shop: what is on its way, else how many games the PC has.
+            put(ShopUi.ID, BarLive(shop, dot = shopOpen))
             // Settings: a new Tandem waiting.
             put("settings", if (update != null) BarLive(Tx.s(R.string.bar_settings_update), dot = true) else BarLive())
         }
@@ -393,6 +403,10 @@ internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp) {
     }
 }
 
+/** The highlighted bar button's name alone, for where [barCrumb] is too long. */
+@Composable
+fun barName(): String? = (Selection.current as? Selected.Bar)?.id?.takeIf { TopBarFocus.held }?.let(SystemBar::item)?.title
+
 /** The highlighted bar button's name and live line, for the top bar's path ("Tandem › Stats · 15m today"). */
 @Composable
 fun barCrumb(): String? {
@@ -419,14 +433,15 @@ val LocalBarAway = androidx.compose.runtime.compositionLocalOf { false }
 fun HeaderSystemBar(modifier: Modifier = Modifier) {
     // The hidden top bar's copy: nothing at all, not even the returnTo check below (the shown bar does that).
     if (LocalBarAway.current) return
-    val home = Nav.route == Route.Home
+    // Still there while the home leaves (PageTurn).
+    val home = Nav.route == Route.Home || frontRoute() == Route.Home
     val ids = if (home && SystemBar.shownIn()) SystemBar.shownIds() else emptyList()
     // Back on the home with that button gone (the bar switched off meanwhile): the page takes the focus as usual.
-    if (home && TopBarFocus.returnTo.let { it != null && it !in ids }) androidx.compose.runtime.SideEffect { TopBarFocus.returnTo = null }
+    if (Nav.route == Route.Home && TopBarFocus.returnTo.let { it != null && it !in ids }) androidx.compose.runtime.SideEffect { TopBarFocus.returnTo = null }
     if (ids.isEmpty()) return
     val live = rememberBarLive()
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) {
-        Row(modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(BarStep), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier.awayWhileTrying().studioAnchor("sysbar"), horizontalArrangement = Arrangement.spacedBy(BarStep), verticalAlignment = Alignment.CenterVertically) {
             for (id in ids) androidx.compose.runtime.key(id) { HeaderItem(id, live[id] ?: BarLive()) }
         }
     }
@@ -435,7 +450,7 @@ fun HeaderSystemBar(modifier: Modifier = Modifier) {
 /** How wide the bar is now (nothing when it isn't shown), so the top bar can keep its path clear of it. */
 @Composable
 fun headerSystemBarWidth(): androidx.compose.ui.unit.Dp {
-    if (Nav.route != Route.Home || !SystemBar.shownIn()) return 0.dp
+    if (frontRoute() != Route.Home || !SystemBar.shownIn()) return 0.dp
     val n = SystemBar.shownIds().size
     return if (n == 0) 0.dp else BarItemSize * n + BarStep * (n - 1)
 }
@@ -458,7 +473,7 @@ private fun HeaderItem(id: String, live: BarLive) {
     // Back here, not to the page (which waits, see takesFocus): B back from the app this button opened (composed
     // again when the home shows), or a popup that opened over it (its Y menu, Start) closing.
     LaunchedEffect(Unit) {
-        androidx.compose.runtime.snapshotFlow { TopBarFocus.returnTo == id && layerActive(null) }.collectLatest { back ->
+        androidx.compose.runtime.snapshotFlow { TopBarFocus.returnTo == id && Nav.route == Route.Home && layerActive(null) }.collectLatest { back ->
             if (!back) return@collectLatest
             // For as long as the home takes to slide back in (a second at most): six tries in 250 ms often ended before the
             // button could take it, and the page, told to wait for it, was left without a highlight too.

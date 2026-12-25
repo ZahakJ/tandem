@@ -92,12 +92,12 @@
     <string name="accounts_discord_status">حالة Discord</string>
     <string name="accounts_discord_connected">متصل</string>
     <string name="accounts_discord_connect">اتصال</string>
-    <string name="accounts_discord_status_help">أثناء اللعب، تعرض حالتك على Discord اللعبة ومنصّتها والمدة التي لعبتها. لا يحدث هذا أبدًا مع الألعاب المخفية، ولا شيء ما دام الوضع الخاص مفعّلًا.</string>
+    <string name="accounts_discord_status_help">دع أصدقاءك يرون ما تلعبه.</string>
     <string name="accounts_discord_connected_toast">تمّ الاتصال. «قطع الاتصال بـ Discord» في الصف التالي</string>
     <string name="accounts_discord_ask_title">هل تعرض ما تلعبه على Discord؟</string>
-    <string name="accounts_discord_ask_text">يُفتح Discord ويطلب منك السماح لـ Tandem. بعدها تعرض حالتك اللعبة التي تلعبها أثناء اللعب. ويمكنك قطع الاتصال من هنا متى شئت.</string>
+    <string name="accounts_discord_ask_text">أثناء اللعب، يتلقّى Discord اسم اللعبة وغلافها ووقت بدئك. لا تُرسَل الألعاب المخفية أبدًا.</string>
     <string name="accounts_discord_disconnect">قطع الاتصال بـ Discord</string>
-    <string name="accounts_discord_disconnect_help">أوقف عرض ما تلعبه، وانسَ الربط بحسابك على Discord في هذا الجهاز.</string>
+    <string name="accounts_discord_disconnect_help">أزل حساب Discord من هذا الجهاز.</string>
     <string name="accounts_discord_disconnected">قُطع الاتصال بـ Discord</string>
     <string name="accounts_discord_linked">تمّ الاتصال بـ Discord. حالتك تعرض ما تلعبه</string>
     <string name="accounts_discord_cancelled">لم يتم الاتصال بـ Discord</string>
@@ -110,10 +110,10 @@
     <string name="accounts_ra_signed_in">سجّلت الدخول باسم %1$s 🏆</string>
     <string name="accounts_ra_account">الحساب</string>
     <string name="accounts_ra_sign_in">تسجيل الدخول</string>
-    <string name="accounts_ra_account_help">سجّل الدخول باسم المستخدم ومفتاح Web API من RetroAchievements (retroachievements.org › Settings › Keys) لترى الجوائز هنا، وفي الإحصاءات، وعلى الشاشة السفلية. لا يحدث هذا أبدًا مع الألعاب المخفية.</string>
+    <string name="accounts_ra_account_help">سجّل الدخول باسم المستخدم ومفتاح Web API.</string>
     <string name="accounts_ra_show">إظهار الإنجازات</string>
-    <string name="accounts_ra_show_help">اعرض إنجازات اللعبة وتقدّمك فيها. عند التعطيل، لا يتواصل Tandem مع RetroAchievements إطلاقًا.</string>
-    <string name="accounts_ra_rematch">ابحث عن الألعاب مجددًا</string>
+    <string name="accounts_ra_show_help">اعرض الإنجازات وتقدّمك في الألعاب.</string>
+    <string name="accounts_ra_rematch">إعادة مطابقة الألعاب</string>
     <plurals name="accounts_ra_matched">
         <item quantity="zero">لا مطابقات</item>
         <item quantity="one">لعبة واحدة مطابَقة</item>
@@ -122,10 +122,10 @@
         <item quantity="many">%1$d لعبة مطابَقة</item>
         <item quantity="other">%1$d لعبة مطابَقة</item>
     </plurals>
-    <string name="accounts_ra_rematch_help">انسَ مطابقات RetroAchievements لألعابك، وطابقها من جديد أثناء التصفّح. مفيد بعد استبدال ملفات ROM.</string>
+    <string name="accounts_ra_rematch_help">امسح المطابقات وابحث عن ألعابك من جديد.</string>
     <string name="accounts_ra_rematch_toast">سأطابق ألعابك من جديد أثناء التصفّح</string>
     <string name="accounts_ra_sign_out">تسجيل الخروج</string>
-    <string name="accounts_ra_sign_out_help">انسَ حسابك في RetroAchievements على هذا الجهاز.</string>
+    <string name="accounts_ra_sign_out_help">أزل حسابك من هذا الجهاز.</string>
     <string name="accounts_ra_signed_out">سجّلت الخروج من RetroAchievements</string>
     <plurals name="accounts_ra_unlock_line">
         <item quantity="zero">%1$d نقطة · %2$s</item>
@@ -174,12 +174,12 @@
     <string name="accounts_achievements_none_text">إنجازك القادم سيلمع هنا.</string>
     <string name="accounts_steam_games">ألعاب Steam</string>
     <string name="accounts_achievements_mastered">أتقنتها ✨</string>
-    <string name="accounts_steam_key">مفتاح Steam Web API</string>
+    <string name="accounts_steam_key">مفتاح Steam API</string>
     <string name="accounts_steam_key_set">مضبوط</string>
     <string name="accounts_steam_key_not_set">غير مضبوط</string>
-    <string name="accounts_steam_key_help">مفتاحك الخاص من steamcommunity.com/dev/apikey (أي اسم نطاق يفي بالغرض). يرسله Tandem إلى Steam فقط، مع معرّف حسابك ومعرّفات تطبيقات ألعاب Steam لديك، لقراءة إنجازاتك. يُحفظ على هذا الجهاز، خارج نسخ Android الاحتياطية.</string>
+    <string name="accounts_steam_key_help">مطلوب لعرض إنجازاتك في Steam.</string>
     <string name="accounts_steam_account">حساب Steam</string>
-    <string name="accounts_steam_account_help">رقم SteamID64، أو عنوان ملفك الشخصي، أو اسم ملفك الشخصي (يُبحث عنه عبر Steam). يجب أن تكون تفاصيل ألعابك عامة في إعدادات الخصوصية في Steam. لا يحدث هذا أبدًا مع الألعاب المخفية، ولا شيء في الوضع الخاص.</string>
+    <string name="accounts_steam_account_help">أدخل SteamID أو عنوان ملفك الشخصي أو اسمه.</string>
     <string name="accounts_steam_look_up">ابحث عن الإنجازات</string>
     <string name="accounts_steam_looking">أبحث…</string>
     <plurals name="accounts_steam_games_count">
@@ -190,8 +190,8 @@
         <item quantity="many">%1$d لعبة</item>
         <item quantity="other">%1$d لعبة</item>
     </plurals>
-    <string name="accounts_steam_look_up_help">اسأل Steam الآن عن كل لعبة Steam في مكتبتك. وإلا فيُبحث عن اللعبة حين تحدّدها أو تعود من لعبها.</string>
-    <string name="accounts_steam_sign_out_help">انسَ مفتاح Steam وحسابك على هذا الجهاز، والإنجازات التي جُلبت لهما.</string>
+    <string name="accounts_steam_look_up_help">أحضر أحدث الإنجازات لألعاب Steam.</string>
+    <string name="accounts_steam_sign_out_help">أزل حساب Steam ومفتاحه والإنجازات المحفوظة من هذا الجهاز.</string>
     <string name="accounts_steam_signed_out">سجّلت الخروج من Steam</string>
     <string name="accounts_steam_key_ask">مفتاح Steam Web API (steamcommunity.com/dev/apikey)</string>
     <string name="accounts_steam_key_saved_next">حُفظ المفتاح. أضف الآن حسابك في Steam</string>
@@ -361,4 +361,7 @@
     <string name="accounts_ra_hints_show">أظهر التلميحات</string>
     <string name="accounts_ra_hints_more">المزيد · %1$d من %2$d</string>
     <string name="accounts_ra_hints_more_short">المزيد</string>
+    <string name="accounts_steam_key_note">يُرسَل إلى Steam فقط، مع حسابك ومعرّفات ألعابك. ويُحفظ على هذا الجهاز.</string>
+    <string name="accounts_steam_account_note">يجب أن تكون تفاصيل ألعابك عامة على Steam. لا يُبحث عن الألعاب المخفية أبدًا.</string>
+    <string name="accounts_ra_key_note">يُرسَل إلى RetroAchievements فقط، مع اسم المستخدم ومعرّفات ألعابك المطابقة. ويُحفظ على هذا الجهاز.</string>
 </resources>

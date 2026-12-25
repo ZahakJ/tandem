@@ -1,25 +1,22 @@
 package io.github.zahakj.tandem.ui
 
 import io.github.zahakj.tandem.Button
+import io.github.zahakj.tandem.Buttons
+import io.github.zahakj.tandem.Command
 import io.github.zahakj.tandem.FileChecks
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,10 +57,15 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.BoxScope
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.Selected
@@ -112,7 +114,7 @@ data class SettingRow(
     val optionArt: (@Composable (id: String, ink: Color) -> Unit)? = null,
     /** A line on some options (by id), under their names on the picker's cards. */
     val optionDetails: Map<String, String>? = null,
-    /** One more card at the end of the picker that does something else (Type a colour…), and what it does. */
+    /** One more card at the end of the picker that does something else (Custom colour…), and what it does. */
     val pickerExtra: Pair<String, () -> Unit>? = null,
     /** For number rows the theme can decide: whether it does now. Null for rows without a "Theme" value. */
     val themed: Boolean? = null,
@@ -122,6 +124,10 @@ data class SettingRow(
      * (docs/TRANSLATING.md); it never shows.
      */
     val en: String = label,
+    /** For rows that open a page: what is on it, each thing with its value, for the side panel. Asked for as it is drawn. */
+    val inside: (() -> List<Pair<String, String>>)? = null,
+    /** Only says what is used: there is nothing to choose, so it offers no button either. */
+    val fixed: Boolean = false,
     val onClick: () -> Unit,
 ) {
     val kind: RowKind get() = when {
@@ -288,7 +294,7 @@ fun droidDeckSettings(onRescan: () -> Unit): SettingSection {
     val on = io.github.zahakj.tandem.data.SystemPrefs.data.droidDeck
     val scanning = settingsScanning()
     val (value, help) = appLibraryStatus(io.github.zahakj.tandem.AppLibraries.droidDeck, AppLibraryTexts(
-        R.plurals.library_droiddeck_found, R.string.library_droiddeck_help_shared, R.string.library_droiddeck_help_root,
+        R.plurals.library_droiddeck_found, R.string.library_droiddeck_help_shared, R.string.library_droiddeck_help_shared,
         R.string.library_droiddeck_not_installed, R.string.library_droiddeck_help_not_installed,
         R.string.library_droiddeck_needs_root, R.string.library_droiddeck_help_needs_root,
         R.string.library_droiddeck_help_off, R.string.library_droiddeck_help_checking,
@@ -442,7 +448,7 @@ private fun updateRows(): List<SettingRow> {
     return listOf(
         SettingRow(
             Tx.s(R.string.settings_updates), updates.statusLine(), Palette.Lavender, icon = Glyph.Download,
-            help = Tx.s(R.string.settings_updates_help, io.github.zahakj.tandem.BuildConfig.VERSION_NAME, Tx.s(R.string.settings_about_help)),
+            help = Tx.s(R.string.settings_updates_help, io.github.zahakj.tandem.BuildConfig.VERSION_NAME),
             keywords = "update upgrade new version release download install github check now about license open source credits",
             action = Tx.s(if (found != null) R.string.settings_updates_see else R.string.settings_updates_check),
             en = "Updates",
@@ -497,10 +503,114 @@ private class SettingsLine(val section: SettingSection, val row: SettingRow, val
 }
 
 /**
- * How much room focus scrolling keeps around the highlighted settings row: more than a row (with its gap and the
- * edge fade), so the next row is already whole on screen when the highlight reaches it.
+ * The measures every Settings screen is laid out with (the home, its pages, search, game folders, button rebinding),
+ * so icons, names, values and panels line up from one to the next. Change them here, never on one screen.
  */
-val SettingsScrollRoom = 88.dp
+object SettingsGrid {
+    /** From the screen's edges to the list and to the panel. */
+    val Start = 14.dp
+    val End = 22.dp
+
+    /** Between the list and the panel, and how they share the width. */
+    val Gutter = 8.dp
+    const val List = 1.4f
+    const val Panel = 0.8f
+
+    /** Under the list's last row, and under the panel. */
+    val ListBottom = 22.dp
+    val PanelBottom = 22.dp
+
+    /** A row: its height, its padding (the start is [rowIconInset]), the gap after its icon and between rows. */
+    val RowHeight = 50.dp
+    val RowEnd = 14.dp
+    val RowPadding = 9.dp
+    val IconGap = 12.dp
+    val RowGap = 8.dp
+    val RowShape = RoundedCornerShape(16.dp)
+
+    /** The column at a row's end for its mark (a grid, a chevron), so the values before the marks end together. */
+    val Mark = 14.dp
+    val MarkGap = 6.dp
+
+    /** A chevron fills only the middle of its square: moved out this much, its tip ends where a switch does. */
+    val ChevronOut = 4.dp
+
+    /** The panel: its corners and padding, its header's height and icon, and the gap between its bands. */
+    val PanelShape = RoundedCornerShape(24.dp)
+    val PanelPadding = 18.dp
+    val PanelHeader = 52.dp
+    val PanelIcon = 44.dp
+    val PanelGap = 12.dp
+
+    /** The lines of help a panel keeps room for, always, so the picture below never moves. */
+    const val HELP_LINES = 3
+}
+
+/** The row holding a Settings screen's list and its panel ([SettingsPanel]). */
+val settingsPane = Modifier.fillMaxSize().padding(start = SettingsGrid.Start, end = SettingsGrid.End)
+
+/** The rounded panel beside a Settings list, the same place and size on every screen, with the gap before it. */
+@Composable
+fun RowScope.SettingsPanel(content: @Composable BoxScope.() -> Unit) {
+    Spacer(Modifier.width(SettingsGrid.Gutter))
+    Box(
+        Modifier.weight(SettingsGrid.Panel).fillMaxHeight().padding(top = FocusRoom, bottom = SettingsGrid.PanelBottom)
+            .clip(SettingsGrid.PanelShape).background(Palette.Card.copy(alpha = 0.72f)).padding(SettingsGrid.PanelPadding),
+        content = content,
+    )
+}
+
+/** The top of a panel: icon, name and value, always the same height, whatever the name's length. */
+@Composable
+fun PanelHeader(glyph: Glyph?, color: Color, title: String, value: String = "", valueColor: Color = color) {
+    Row(Modifier.fillMaxWidth().height(SettingsGrid.PanelHeader), verticalAlignment = Alignment.CenterVertically) {
+        if (glyph != null) { GlyphChip(glyph, color, SettingsGrid.PanelIcon); Spacer(Modifier.width(SettingsGrid.IconGap)) }
+        Column(Modifier.weight(1f)) {
+            // A name with no value under it may take both lines.
+            ShrinkText(title, MaterialTheme.typography.titleLarge, maxLines = if (value.isBlank()) 2 else 1, minScale = 0.42f)
+            if (value.isNotBlank()) ShrinkText(value, MaterialTheme.typography.titleSmall, color = valueColor, maxLines = 1, minScale = 0.6f)
+        }
+    }
+}
+
+/**
+ * A panel's content for [key]. A new key replaces the old content in one frame, with no fade: two texts are never drawn
+ * over each other, and walking down a list never dims the panel.
+ */
+@Composable
+fun PanelSwap(key: Any?, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize()) { androidx.compose.runtime.key(key) { content() } }
+}
+
+/** The help under a panel's name: a band of a fixed height, the text a size down before any of it is cut. */
+@Composable
+fun PanelHelp(text: String?) {
+    val style = MaterialTheme.typography.bodyMedium
+    val line = if (style.lineHeight.isSpecified) style.lineHeight else style.fontSize * 1.4f
+    val height = with(LocalDensity.current) { line.toDp() * SettingsGrid.HELP_LINES }
+    Box(Modifier.fillMaxWidth().height(height)) {
+        if (!text.isNullOrBlank()) ShrinkText(text, style, color = Palette.Muted, maxLines = SettingsGrid.HELP_LINES + 1)
+    }
+}
+
+/**
+ * The place L2 ([by] -1) or R2 (+1) takes the highlight to in a list of [size] rows whose groups begin at [starts]:
+ * the group's first row, then the group before it, or the next group's first row. The groups go round, as the pages do
+ * with L1 and R1; a list of one group goes to its ends.
+ */
+internal fun groupJump(starts: List<Int>, at: Int, size: Int, by: Int): Int =
+    when {
+        by > 0 -> starts.firstOrNull { it > at } ?: if (starts.size > 1) 0 else size - 1
+        at > 0 -> starts.lastOrNull { it < at } ?: 0
+        else -> starts.lastOrNull() ?: 0
+    }
+
+/**
+ * How much room focus scrolling keeps around the highlighted settings row: two rows with their gaps and the edge fade.
+ * The highlight moves in one frame and the list glides after it, so with room for one row the ring sat half off the
+ * edge until the list caught up (a held D-pad, a row under a heading). With two, the row it lands on is always whole.
+ */
+val SettingsScrollRoom = (SettingsGrid.RowHeight + SettingsGrid.RowGap) * 2 + FadeEdge
 
 /**
  * The two-pane settings layout: grouped rows on the left, every one of them shown, and on the right a panel that
@@ -545,20 +655,31 @@ fun SettingsLayout(
     }
     // Y: Learn more, the row in the Handbook (HandbookScreen.kt). A gallery above the rows keeps its own Y.
     InterceptButtons(Nav.route.key == routeKey && !Nav.overlayOpen && Layers.top == null) { b ->
+        // L2 / R2: the group before or after. The side panel shares R2, so its button may come in R2's place.
+        val down = (b == Button.R2 || b == Button.SidePanel) && Buttons.has(Command.PageDown)
+        if ((b == Button.L2 || down) && lines.isNotEmpty()) {
+            val at = lines.indexOfFirst { it.key == FocusMemory.get(routeKey) }
+            val by = if (down) 1 else -1
+            // Up from the first row, or in a gallery above the rows, is an ordinary page up.
+            if (by < 0 && at <= 0 && headerKeys.isNotEmpty()) return@InterceptButtons false
+            val to = groupJump(lines.indices.filter { lines[it].heading != null }, at, lines.size, by)
+            if (to != at) { FocusMemory.remember(routeKey, lines[to].key); Nav.focusTick++; Sounds.move() }
+            return@InterceptButtons true
+        }
         val line = if (b == Button.Y) lines.firstOrNull { it.key == focusedKey.value } else null
         val row = line?.row
         if (row != null) { HandbookUi.learn(row.en, SettingsCategories.idOf(Nav.route), line.section.en); Sounds.select() }
         row != null
     }
-    Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 22.dp)) {
+    Row(settingsPane) {
         ListScrolling(state, SettingsScrollRoom) {
             LazyColumn(
                 // Rows scrolled under the top bar or off the bottom fade out instead of being cut in half.
-                Modifier.weight(1.3f).fillMaxHeight().fadingEdges(state),
+                Modifier.weight(SettingsGrid.List).fillMaxHeight().fadingEdges(state),
                 state = state,
                 // Room on every side for the focused row to grow and glow (the fade mask clips to the list).
-                contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = 40.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = SettingsGrid.ListBottom),
+                verticalArrangement = Arrangement.spacedBy(SettingsGrid.RowGap),
             ) {
                 // A gallery above the rows is explained on the details screen like a row (or, without a row of its own,
                 // by the page's summary: see SettingsIdle).
@@ -568,7 +689,7 @@ fun SettingsLayout(
                     // The first row of the page (with no gallery above) brings the page's very top along.
                     val top = if (i == 0 && headerKeys.isEmpty()) FocusRoom else 0.dp
                     Column(if (line.heading != null || top > 0.dp) Modifier.showsFromTop(top) else Modifier) {
-                        line.heading?.let { SettingsHeader(it.title, it.note); Spacer(Modifier.height(8.dp)) }
+                        line.heading?.let { SettingsHeader(it.title, it.note, first = i == 0 && headerKeys.isEmpty()); Spacer(Modifier.height(SettingsGrid.RowGap)) }
                         SettingRowCard(line.row, Modifier.takesFocus(routeKey, line.key, line.key == target), flashKey = line.key) {
                             onFocus(line.key, line.row)
                         }
@@ -576,8 +697,7 @@ fun SettingsLayout(
                 }
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.weight(0.8f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp)) {
+        SettingsPanel {
             SettingsSide(focusedKey, lines, headerRow, sidePanelFallback)
         }
     }
@@ -587,22 +707,31 @@ fun SettingsLayout(
 @Composable
 private fun SettingsSide(focusedKey: androidx.compose.runtime.State<String?>, lines: List<SettingsLine>, headerRow: (String) -> SettingRow?, fallback: @Composable () -> Unit) {
     val key = focusedKey.value
-    SidePanel(key?.let(headerRow) ?: lines.firstOrNull { it.key == key }?.row, fallback)
+    val grouped = remember(lines) { lines.count { it.heading != null } > 1 }
+    val row = key?.let(headerRow) ?: lines.firstOrNull { it.key == key }?.row
+    // A row's value changed while it is highlighted: the bottom screen says the new one.
+    val now = row?.let { Selected.Setting(it.label, it.shownValue, it.help, it.color, it.aLabel) }
+    LaunchedEffect(now) {
+        val said = Selection.current as? Selected.Setting
+        if (now != null && said != null && said != now && said.title == now.title && said.action == now.action) Selection.current = now
+    }
+    SidePanel(key, row, grouped, fallback)
 }
 
-/** A section heading in a settings list: small and muted with a hairline, and an optional aside. */
+/** A section heading in a settings list: small and muted with a hairline, and an optional aside. The [first] on a page needs no room above. */
 @Composable
-fun SettingsHeader(title: String, note: String? = null) {
-    Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp, start = 4.dp)) {
+fun SettingsHeader(title: String, note: String? = null, first: Boolean = false) {
+    Column(Modifier.fillMaxWidth().padding(top = if (first) 0.dp else 14.dp, bottom = 2.dp, start = rowIconInset, end = SettingsGrid.RowEnd)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             // Sentence case, muted: a heading, not shouted capitals.
             Text(title, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(SettingsGrid.IconGap))
             Box(Modifier.weight(1f).height(1.dp).background(Palette.Muted.copy(alpha = 0.22f)))
-        }
-        // The aside on its own line under the heading, whole (two lines at most), not cut off beside it.
-        if (note != null) {
-            Text(note, Modifier.padding(top = 3.dp, end = 4.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // The aside ends the same line, so the rows under it start where they do on every page.
+            if (note != null) {
+                Spacer(Modifier.width(SettingsGrid.IconGap))
+                Box(Modifier.widthIn(max = 380.dp)) { ShrinkText(note, MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, minScale = 0.66f, textAlign = TextAlign.End) }
+            }
         }
     }
 }
@@ -631,25 +760,26 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
             if (e.type == KeyEventType.KeyDown) { handler(); Sounds.toggle() }
             true
         },
-        glow = row.color, shape = RoundedCornerShape(16.dp), onFocus = onFocus,
+        glow = row.color, shape = SettingsGrid.RowShape, lifts = false, onFocus = onFocus,
         onClick = { row.onClick(); if (row.toggle != null) Sounds.toggle(!row.toggle) },
     ) { focused ->
         Row(
             Modifier.fillMaxWidth()
-                .border(2.dp, row.color.copy(alpha = flash.value * 0.9f), RoundedCornerShape(16.dp))
-                .padding(start = rowIconInset, end = 12.dp, top = 9.dp, bottom = 9.dp),
+                .border(2.dp, row.color.copy(alpha = flash.value * 0.9f), SettingsGrid.RowShape)
+                .heightIn(min = SettingsGrid.RowHeight)
+                .padding(start = rowIconInset, end = SettingsGrid.RowEnd, top = SettingsGrid.RowPadding, bottom = SettingsGrid.RowPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (row.icon != null) {
                 GlyphChip(row.icon, row.color)
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(SettingsGrid.IconGap))
             }
             LabelAndEnd(Modifier.weight(1f)) {
                 Text(
                     row.label,
                     style = MaterialTheme.typography.titleMedium,
                     color = Palette.Text,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
                 when {
                     row.kind == RowKind.Toggle -> Toggle(row.toggle == true, row.color)
@@ -668,14 +798,14 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                     row.picker -> PickValue(row.value, row.color, Modifier.widthIn(max = 240.dp))
                     // A row that steps without saying its options (built outside Settings, like the smart folder form).
                     else -> Row(Modifier.widthIn(max = 220.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (stepper) Text(Sides.chevron(isRtl, back = true), style = MaterialTheme.typography.titleLarge, color = if (focused) row.color else Palette.Muted.copy(alpha = 0.35f))
-                        if (stepper) Spacer(Modifier.width(6.dp))
+                        if (stepper) GlyphIcon(Glyph.Back, if (focused) row.color else Palette.Muted.copy(alpha = 0.35f), Modifier.size(SettingsGrid.Mark))
+                        if (stepper) Spacer(Modifier.width(SettingsGrid.MarkGap))
                         if (row.value.isNotEmpty()) ValuePill(row.value, row.color, Modifier.weight(1f, fill = false))
-                        if (stepper) Spacer(Modifier.width(6.dp))
-                        if (stepper) Text(endChevron, style = MaterialTheme.typography.titleLarge, color = if (focused) row.color else Palette.Muted.copy(alpha = 0.35f))
+                        if (stepper) Spacer(Modifier.width(SettingsGrid.MarkGap))
+                        if (stepper) GlyphIcon(Glyph.Chevron, if (focused) row.color else Palette.Muted.copy(alpha = 0.35f), Modifier.offset(x = SettingsGrid.ChevronOut).size(SettingsGrid.Mark))
                         if (row.kind == RowKind.Link) {
-                            Spacer(Modifier.width(8.dp))
-                            Text(endChevron, style = MaterialTheme.typography.titleLarge, color = Palette.Muted)
+                            Spacer(Modifier.width(SettingsGrid.MarkGap))
+                            GlyphIcon(Glyph.Chevron, Palette.Muted, Modifier.offset(x = SettingsGrid.ChevronOut).size(SettingsGrid.Mark))
                         }
                     }
                 }
@@ -709,12 +839,12 @@ private fun LabelAndEnd(modifier: Modifier, content: @Composable () -> Unit) {
     }
 }
 
-/** A value tag that ellipsizes instead of pushing the label away. */
+/** A value beside a row's label: a size down, then two lines, before any of it is cut. It ends flush with the row. */
 @Composable
 fun ValuePill(text: String, color: Color, modifier: Modifier = Modifier) {
     // Plain words now, quiet beside the label (the row's colour is on its icon).
-    Box(modifier.padding(horizontal = 4.dp, vertical = 3.dp)) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Box(modifier.padding(vertical = 3.dp)) {
+        ShrinkText(text, MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 2, textAlign = TextAlign.End)
     }
 }
 
@@ -729,71 +859,42 @@ fun Toggle(on: Boolean, color: Color) {
 }
 
 /**
- * Explains the highlighted setting, with a live preview when the row has one. The panel is laid out in fixed
- * bands (title, help, preview, hints) and the preview is scaled down to the space it gets, so a tall preview can
- * never spill over the text or the hints. Old and new contents barely overlap while they cross-fade.
+ * Explains the highlighted setting. The panel is laid out in fixed bands ([PanelHeader], [PanelHelp], what the row
+ * has to show), the same places for every row, and a picture is scaled down to the space it gets, so nothing moves from row to row or spills over. [key] is the row's own (two rows may share a name); [grouped]: L2 / R2 have groups to go between.
  */
 @Composable
-private fun SidePanel(row: SettingRow?, fallback: @Composable () -> Unit) {
-    Box(
-        Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)).background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
-    ) {
-        AnimatedContent(
-            row,
-            transitionSpec = { fadeIn(Motion.timed(160, delayMillis = 70)) togetherWith fadeOut(Motion.timed(70)) },
-            contentKey = { it?.label }, label = "side",
-        ) { r ->
-            if (r == null) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { fallback() }
-            } else {
-                SidePanelContent(r)
-            }
-        }
+private fun SidePanel(key: String?, row: SettingRow?, grouped: Boolean, fallback: @Composable () -> Unit) {
+    PanelSwap(key.takeIf { row != null }) {
+        if (row == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { fallback() } else SidePanelContent(row, grouped)
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SidePanelContent(r: SettingRow) {
+private fun SidePanelContent(r: SettingRow, grouped: Boolean) {
     Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (r.icon != null) { GlyphChip(r.icon, r.color, 40.dp); Spacer(Modifier.width(12.dp)) }
-            Column(Modifier.weight(1f)) {
-                Text(r.label, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (r.shownValue.isNotEmpty()) {
-                    Text(r.shownValue, style = MaterialTheme.typography.titleSmall, color = r.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Column(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
-            if (r.preview != null) {
-                // Help is cut short (five lines) so the preview keeps its room; the preview shrinks to fit what's left.
-                if (r.help != null) Text(r.help, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 5, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(12.dp))
-                FitInside(Modifier.fillMaxWidth().weight(1f)) { r.preview.invoke() }
-            } else {
-                val help = rememberScrollState()
-                Box(Modifier.fillMaxSize().fadingEdges(help).verticalScroll(help)) {
-                    if (r.help != null) Text(r.help, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
-                }
-            }
-        }
+        PanelHeader(r.icon, r.color, r.label, r.shownValue)
+        Spacer(Modifier.height(SettingsGrid.PanelGap))
+        PanelBody(r)
         // The hints go to the details screen (HintsBelow), the only screen with button hints.
-        HintsBelow.Show(ownsA = r != null) { SettingsHintItems(r) }
+        HintsBelow.Show(ownsA = true) { SettingsHintItems(r, grouped) }
     }
 }
 
 /**
- * The button hints under the side panel: what A does for this kind of row (Next on a segmented choice, Choose where
- * it opens the picker), ◀▶ to move along the choices or slide a number, search and back.
+ * The button hints under the side panel: how this kind of row changes (◀▶ along the options on the row or a number's
+ * track, else what A does), search and back. One of the two, so the hints keep to one line. A is coral only on a row
+ * that takes something away ([SettingsPlan.careful]).
  */
 @Composable
-fun SettingsHintItems(r: SettingRow?) {
-    if (r != null) ButtonHint("A", r.aLabel, r.color)
-    if (r != null && (r.onLeft != null || r.onRight != null)) {
-        ButtonHint("◀▶", Tx.s(if (r.kind == RowKind.Slider) R.string.settings_hint_adjust else R.string.settings_hint_change), r.color)
+fun SettingsHintItems(r: SettingRow?, grouped: Boolean = false) {
+    if (r != null) {
+        val ink = if (r.en in SettingsPlan.careful) Palette.Peach else Palette.Mint
+        val steps = r.onLeft != null || r.onRight != null
+        if (r.fixed) Unit
+        else if (steps && !r.picker) ButtonHint("◀▶", Tx.s(if (r.kind == RowKind.Slider) R.string.settings_hint_adjust else R.string.settings_hint_change), ink)
+        else ButtonHint("A", r.aLabel, ink)
     }
+    if (grouped) { ButtonHint("L2", ""); ButtonHint("R2", Tx.s(R.string.settings_hint_groups), Palette.Lavender) }
     if (r != null) ButtonHint("Y", Tx.s(R.string.handbook_learn_more), Palette.Butter)
     ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Sky, glyph = Glyph.Search)
     ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
@@ -801,7 +902,7 @@ fun SettingsHintItems(r: SettingRow?) {
 
 /**
  * Lays [content] out at the full width and its natural height, then scales it down (keeping its shape) when that
- * height doesn't fit, centred in the space. Previews of any size fit the side panel this way.
+ * height doesn't fit. It keeps to the top of the space, so previews of any size begin at the same line.
  */
 @Composable
 fun FitInside(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -815,8 +916,7 @@ fun FitInside(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
             placeables.forEach { p ->
                 val scale = if (p.height > boxH && p.height > 0) boxH.toFloat() / p.height else 1f
                 val x = (width - p.width) / 2
-                val y = (boxH - p.height) / 2
-                p.placeWithLayer(x, y) { scaleX = scale; scaleY = scale }
+                p.placeWithLayer(x, 0) { scaleX = scale; scaleY = scale; transformOrigin = TransformOrigin(0.5f, 0f) }
             }
         }
     }

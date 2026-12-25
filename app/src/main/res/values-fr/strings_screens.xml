@@ -9,10 +9,10 @@
     <string name="screens_companion_deck">Deck : clavier et pavé tactile</string>
     <!-- Settings › Play & system › Performance & sleep › Screen off. -->
     <string name="screens_off_group">Écran éteint</string>
-    <string name="screens_off_while_playing">Écran du bas en jeu</string>
-    <string name="screens_off_while_playing_help">Ce qu’affiche l’écran du bas pendant qu’un jeu tourne sur celui du haut : les visuels du jeu, l’acolyte de Tandem, « Écran éteint » (noir et immobile jusqu’à ce que tu le touches, le plus économe en batterie) ou rien du tout, pour un émulateur qui y dessine lui-même. Les émulateurs 3DS et DS gardent leur propre écran, quel que soit ce réglage. Y sur un système ou un jeu choisit pour lui seul.</string>
+    <string name="screens_off_while_playing">Écran du bas</string>
+    <string name="screens_off_while_playing_help">Choisis ce que l’écran du bas affiche en jeu.</string>
     <string name="screens_off_after">Éteindre après</string>
-    <string name="screens_off_after_help">Les minutes sans toucher l’écran du bas avant qu’il s’éteigne en jeu, quoi qu’il affiche, jusqu’à ce que tu le touches. « Jamais » laisse les visuels assombris ou l’acolyte allumés toute la partie. Avec « Écran éteint », c’est aussi le temps pendant lequel une touche rallume l’écran.</string>
+    <string name="screens_off_after_help">Choisis quand l’écran du bas s’éteint en jeu.</string>
     <string name="screens_off_never">Jamais</string>
     <plurals name="screens_off_after_minutes">
         <item quantity="one">Après %1$d min</item>
@@ -99,7 +99,6 @@
     <string name="screens_comp_hour">Déjà une heure ! Ça te plaît ?</string>
     <string name="screens_comp_half_hour">Une demi-heure. Joli rythme !</string>
     <!-- The battery: "Charging 80%". -->
-    <string name="screens_comp_charging">En charge %1$d %%</string>
     <string name="screens_comp_game_art">Visuels du jeu</string>
     <string name="screens_comp_tap_to_close">Touche pour fermer</string>
     <string name="screens_comp_close_game">Fermer le jeu</string>
@@ -132,6 +131,43 @@
     <string name="screens_status_no_status">Sans statut</string>
     <!-- Play time against HowLongToBeat: "12 h of ~40 h". %1$s and %2$s are times. -->
     <string name="screens_status_progress">%1$s sur ~%2$s</string>
+    <string name="screens_status_new">Nouveau statut</string>
+    <string name="screens_status_full">Jusqu’à %1$d statuts perso</string>
+    <string name="screens_status_edit">Modifier les statuts</string>
+    <string name="screens_status_edit_one">Modifier le statut</string>
+    <string name="screens_status_own_name">Nom</string>
+    <string name="screens_status_own_hint">Abandonné, mon GOTY…</string>
+    <string name="screens_status_own_icon">Icône</string>
+    <string name="screens_status_own_color">Couleur</string>
+    <string name="screens_status_own_choose">Choisir</string>
+    <string name="screens_status_own_save">Enregistrer</string>
+    <string name="screens_status_own_delete">Supprimer</string>
+    <string name="screens_status_own_name_first">Donne-lui d’abord un nom</string>
+    <string name="screens_status_own_taken">Ce nom est déjà pris</string>
+    <string name="screens_status_own_delete_ask">Supprimer « %1$s » ?</string>
+    <string name="screens_status_own_delete_none">Aucun jeu n’a ce statut.</string>
+    <plurals name="screens_status_own_delete_games">
+        <item quantity="one">%1$d jeu le perd.</item>
+        <item quantity="many">%1$d de jeux le perdent.</item>
+        <item quantity="other">%1$d jeux le perdent.</item>
+    </plurals>
+    <string name="screens_status_own_deleted">%1$s supprimé</string>
+    <string name="screens_status_unknown">Autre statut</string>
+    <string name="screens_status_unknown_sub">Vient d’un autre Tandem</string>
+    <string name="screens_rating">Ta note</string>
+    <string name="screens_rating_none">Pas de note</string>
+    <string name="screens_rating_chip">Ta note ★ %1$s</string>
+    <string name="screens_rating_change">Changer</string>
+    <string name="screens_rating_save">Enregistrer</string>
+    <string name="screens_rating_clear">Effacer</string>
+    <string name="screens_rating_cleared">Note effacée</string>
+    <string name="screens_rating_said">%1$s : ★ %2$s</string>
+    <string name="screens_rating_out_of">%1$s étoiles sur 5</string>
+    <string name="screens_rating_words_1">Pas pour moi</string>
+    <string name="screens_rating_words_2">Bof</string>
+    <string name="screens_rating_words_3">Bien sympa</string>
+    <string name="screens_rating_words_4">Vraiment génial</string>
+    <string name="screens_rating_words_5">Inoubliable !</string>
     <string name="screens_played_fact">%1$s de jeu</string>
     <string name="screens_switch_zoom">Zoom</string>
     <string name="screens_switch_page">Page</string>
@@ -162,7 +198,7 @@
     <string name="screens_comp_apps_edit_line">Jusqu’à %1$d applis dans la rangée de l’acolyte. Tout le reste est dans Toutes les applis.</string>
     <string name="screens_comp_apps_open_line">S’ouvre sur cet écran, à côté du jeu</string>
     <string name="screens_comp_apps_setting">Applis de l’acolyte</string>
-    <string name="screens_comp_apps_setting_help">Les quelques applis de la rangée de l’acolyte pendant que tu joues (jusqu’à %1$d). Elles s’ouvrent sur l’écran du bas, à côté du jeu ; toutes les autres sont dans Toutes les applis, au bout de la rangée. Dans l’acolyte, Y sur la rangée les choisit aussi.</string>
+    <string name="screens_comp_apps_setting_help">Choisis jusqu’à %1$d applis à garder près de ton jeu.</string>
     <string name="screens_comp_apps_none">Aucune</string>
     <string name="screens_comp_tools">Ce jeu</string>
     <string name="screens_comp_no_game">Aucun jeu en cours</string>

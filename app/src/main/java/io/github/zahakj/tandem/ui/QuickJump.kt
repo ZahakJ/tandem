@@ -62,6 +62,7 @@ object QuickJump {
         SortOrder.System -> g.platform.shortName
         SortOrder.Year -> g.meta.year?.toString() ?: Tx.s(R.string.home_jump_unknown_year)
         SortOrder.Rating -> g.meta.rating?.let { "★".repeat((it * 5).toInt().coerceIn(0, 5)).ifEmpty { Tx.s(R.string.home_jump_unrated) } } ?: Tx.s(R.string.home_jump_unrated)
+        SortOrder.MyRating -> g.myRating?.let { "★ ${RatingUi.stars(it)}" } ?: Tx.s(R.string.home_jump_unrated)
         else -> Tx.s(R.string.home_jump_page, index / PAGE + 1)
     }
 

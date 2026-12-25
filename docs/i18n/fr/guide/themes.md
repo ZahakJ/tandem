@@ -1,24 +1,26 @@
 # Thèmes
 
-Comment changer l’allure de Tandem : thèmes, dispositions de l’accueil, grille d’icônes, packs de thèmes, looks à partager, fonds d’écran, sons et musique. Tout se trouve dans l’appli **Thèmes** sur la grille de l’accueil, et dans **Paramètres › Apparence**, **Paramètres › Accueil et disposition** et **Paramètres › Son et musique**. Chaque changement s’applique tout de suite, avec un petit fondu.
+Comment changer l’allure de Tandem : thèmes, dispositions de l’accueil, grille d’icônes, packs de thèmes, looks à partager, fonds d’écran, sons et musique. Tout se trouve dans l’appli **Thèmes** sur la grille de l’accueil, et dans **Paramètres › À ta façon** et **Paramètres › Son et musique**. Chaque changement se voit tout de suite, avec un petit fondu ; ceux d’À ta façon restent une fois [enregistrés](controls.md#make-it-yours).
 
 ## Thèmes intégrés
 
-Tandem a trois thèmes bien à lui ; tout le reste vient des [packs de thèmes](#theme-packs).
+Tandem a cinq thèmes bien à lui ; tout le reste vient des [packs de thèmes](#theme-packs).
 
 - **Nuit pastel**, le thème par défaut
-- **Papier**, un thème clair
+- **Papier**, un thème clair et chaleureux
+- **Brume**, un thème clair et frais
 - **Noir OLED**
+- **Coin du feu**, un thème sombre et chaleureux
 
-N’importe quel thème peut profiter des bonus de Tandem : ses fonds animés (des pixels, un écran LCD, des cubes, un chapiteau lumineux, une route vers le soleil, une ferme, des torches et plus encore) sont tous disponibles comme fonds d’écran, et ses styles d’icônes de systèmes dessinées (pixel, néon, LCD, chrome, plastique, autocollant, gravé…) t’attendent dans **Style des icônes**. Avec un thème intégré, les vignettes des systèmes montrent les icônes dessinées par Tandem, sauf si **Paramètres › Apparence › Icônes de** choisit les visuels d’un pack, ou si une [collection de visuels](#art-sets) habille tous les systèmes.
+N’importe quel thème peut profiter des bonus de Tandem : ses fonds animés (des pixels, un écran LCD, des cubes, un chapiteau lumineux, une route vers le soleil, une ferme, des torches et plus encore) sont tous disponibles comme fonds d’écran, et ses styles d’icônes de systèmes dessinées (pixel, néon, LCD, chrome, plastique, autocollant, gravé…) t’attendent dans **Illustrations des icônes**. Avec un thème intégré, les vignettes des systèmes montrent les icônes dessinées par Tandem, sauf si tu choisis autre chose dans **Paramètres › À ta façon › Disposition et icônes › Illustrations des icônes** : de vrais visuels, une [collection de visuels](#art-sets), les visuels d’un pack ou un style dessiné.
 
-**Retoucher un thème.** Tout ce qu’un thème règle peut être changé par-dessus dans **Paramètres › Apparence** :
+**Retoucher un thème.** Tout ce qu’un thème règle peut être changé par-dessus dans **Paramètres › À ta façon** :
 
 - la **couleur d’accent**, dans laquelle le curseur brille aussi
 - le **style du curseur** : lueur, contour, relief ou pulsation
 - la **matière** : plein, verre dépoli ou contours
 - le **fond d’écran** de chaque écran
-- le **style des icônes** des systèmes et le **style d’animation**
+- les **illustrations des icônes** de tes systèmes et le **style d’animation**
 
 **Réduire les animations** calme tout ça, et **Réinitialiser le look** revient au thème d’origine, en gardant tes boutons, tes écrans, tes sons et ta musique.
 
@@ -31,10 +33,10 @@ Quand l’accent que tu choisis serait difficile à voir sur le thème, Tandem l
 
 ## Collections de visuels
 
-Pas besoin de pack pour avoir de beaux systèmes : Tandem dessine une **icône**, une **bannière** (la grande image sur l’autre écran) et un **logo** (le titre posé sur la bannière) assortis pour chaque système qu’il connaît, dans l’un de quatre styles. Choisis-en un dans **Paramètres › Apparence › Icônes des systèmes › Collection de visuels** ; le sélecteur montre chaque collection sur tes propres systèmes, bannière et logo en haut, icônes en bas.
+Pas besoin de pack pour avoir de beaux systèmes : Tandem dessine une **icône**, une **bannière** (la grande image sur l’autre écran) et un **logo** (le titre posé sur la bannière) assortis pour chaque système qu’il connaît, dans l’un de quatre styles. Choisis-en un dans **Paramètres › À ta façon › Disposition et icônes › Illustrations des icônes** ; le sélecteur montre chaque collection sur tes propres systèmes, bannière et logo en haut, icônes en bas.
 
-<!-- Screenshot to add: site/assets/screenshots/guide/art-sets-picker.webp, the Art set picker with the four sets on the handheld's own systems. -->
-<!-- Screenshot to add: site/assets/screenshots/guide/art-sets-bottom.webp, the bottom screen with a Neon Arcade hero and logo for a highlighted system. -->
+![Illustrations des icônes dans À ta façon : ses choix sur une rangée, chacun en image.](../../../../site/assets/screenshots/guide/art-sets-picker.webp "Illustrations des icônes")
+![L’écran du bas avec un système sélectionné, dans l’ensemble Néon d’arcade : un décor lumineux et son nom en néon.](../../../../site/assets/screenshots/guide/art-sets-bottom.webp "Néon d’arcade")
 
 | Collection | À quoi ça ressemble |
 | --- | --- |
@@ -48,20 +50,20 @@ Chaque image est dessinée par Tandem : la silhouette du *genre* d’appareil (
 - **Un système, une autre collection.** <kbd>Y</kbd> sur un système › **Modifier** › **Allure** › **Visuels** : le studio propose les **Collections Tandem** pour ce système dans ses pages Icône, Bannière et Titre. La collection d’un système passe avant celle de tous les systèmes, et **Visuels du pack** garde les visuels du pack (ou l’icône dessinée par Tandem) pour ce système seulement. **Thème** le remet sur la collection de tous les systèmes.
 - **Tes images d’abord.** Une image que tu importes comme icône, bannière ou logo d’un système s’affiche à la place de n’importe quelle collection, pour cette partie seulement.
 - **Partout.** La grille, Vedette, l’écran du bas, la page Systèmes, la recherche et les autres menus affichent tous la collection.
-- **Ou de vrais visuels.** Pour de vraies photos de consoles, des logos et des fonds plutôt que des dessins, récupère-les avec **Récupérer les visuels des systèmes** et choisis un style dans **Paramètres › Apparence › Icônes des systèmes › Vrais visuels** (ou une image par système sous **Depuis le web** dans son studio). Les vrais visuels passent avant la collection de tous les systèmes dès qu’un système a une image qui convient ; la collection propre à un système garde toujours le dernier mot. Ils restent sur la console et ne partent jamais dans un look partagé. Voir [Visuels des systèmes](scraping.md#system-art).
+- **Ou de vrais visuels.** Pour de vraies photos de consoles, des logos et des fonds plutôt que des dessins, choisis **Photos de consoles**, **Logos** ou **Fonds en fanart** dans **Illustrations des icônes** (ou une image par système sous **Depuis le web** dans son studio). Les vrais visuels passent avant la collection de tous les systèmes dès qu’un système a une image qui convient ; la collection propre à un système garde toujours le dernier mot. Ils restent sur la console et ne partent jamais dans un look partagé. Voir [Visuels des systèmes](scraping.md#system-art).
 
 <details>
 <summary>Où c’est rangé, et ce qui voyage</summary>
 
-- La collection de tous les systèmes est un réglage d’apparence : elle est donc dans **Sauvegarde › Apparence** et dans un look partagé. Le choix propre à chaque système et tes images importées sont gardés avec la grille d’icônes (**Sauvegarde › Disposition et dossiers**) ; les images elles-mêmes vivent dans `ROMs/tandem/art/folders/`.
+- La collection de tous les systèmes est un réglage d’apparence : elle est donc dans **Sauvegarde › À ta façon** et dans un look partagé. Le choix propre à chaque système et tes images importées sont gardés avec la grille d’icônes (**Sauvegarde › Disposition et dossiers**) ; les images elles-mêmes vivent dans `ROMs/tandem/art/folders/`.
 - Un look partagé n’emporte que les noms des collections, pour tous les systèmes et pour ceux qui ont la leur. Tes images importées ne quittent jamais la console.
-- Les images sont dessinées sur la console la première fois qu’on en a besoin (un instant par système) et gardées dans le cache de Tandem, puis redessinées quand le thème passe du clair au sombre (et pour Mono tout en finesse, quand l’accent change). Vider le cache, c’est juste les faire redessiner. Les réanalyses et **Icônes de** n’y touchent pas.
+- Les images sont dessinées sur la console la première fois qu’on en a besoin (un instant par système) et gardées dans le cache de Tandem, puis redessinées quand le thème passe du clair au sombre (et pour Mono tout en finesse, quand l’accent change). Vider le cache, c’est juste les faire redessiner. Les réanalyses n’y touchent pas.
 
 </details>
 
 ## Dispositions de l’accueil
 
-La galerie de dispositions, en haut de **Paramètres › Accueil et disposition**, choisit l’allure de ton écran d’accueil. Essaie-les toutes : revenir en arrière ne prend qu’un appui. Encore plus rapide : <kbd>Start</kbd> › **Disposition** essaie chacune en direct sur ton accueil, avec sa taille à côté, et <kbd>B</kbd> remet celle que tu avais (voir [Changer de disposition](controls.md#switching-layouts)).
+**Paramètres › À ta façon › Disposition et icônes › Disposition de l’accueil** choisit l’allure de ton écran d’accueil. Essaie-les toutes : revenir en arrière ne prend qu’un appui. Encore plus rapide : <kbd>Start</kbd> › **Disposition** essaie chacune en direct sur ton accueil, avec sa taille à côté, et <kbd>B</kbd> remet celle que tu avais (voir [Changer de disposition](controls.md#switching-layouts)).
 
 | Disposition | Ce que c’est |
 | --- | --- |
@@ -75,7 +77,7 @@ La galerie de dispositions, en haut de **Paramètres › Accueil et disposition*
 | **Scène** | Une page par groupe, une rangée de jaquettes sur chacune, le visuel du jeu sélectionné derrière ; <kbd>L1</kbd> / <kbd>R1</kbd> font glisser les pages ([en savoir plus](#stage)) |
 | **Prism** | Parcourez les catégories à l’horizontale et leur contenu à la verticale ([en savoir plus](#prism)) |
 
-**Dans un système ou une collection**, les jeux s’affichent en grille, en liste, en carrousel, en tranches sur une bibliothèque (**Étagère**) ou en cartouches dans un boîtier (**Boîtier**). Chaque disposition de l’accueil les ouvre à sa façon (Rayons sur une étagère, Carrousel en carrousel, Bibliothèque en liste, Console dans le [monde](#console) du système, les autres en grille) et retient ce que tu choisis pour elle avec **Les dossiers s’ouvrent en** ; tu peux aussi passer de l’un à l’autre avec la pastille de vue dans la barre du haut (**▦ Grille** ; à côté de **Trier** dans l’en-tête quand les dossiers s’ouvrent en pop-up). Tu choisis aussi la taille de la grille, la forme des cartes (arrondie, carrée, ronde, jaquette haute ou large) et l’affichage des titres.
+**Dans un système ou une collection**, les jeux s’affichent en grille, en liste, en carrousel, en tranches sur une bibliothèque (**Étagère**) ou en cartouches dans un boîtier (**Boîtier**). Chaque disposition de l’accueil les ouvre à sa façon (Rayons sur une étagère, Carrousel en carrousel, Bibliothèque en liste, Console dans le [monde](#console) du système, les autres en grille) et retient ce que tu choisis pour elle avec **Vue des jeux** ; tu peux aussi passer de l’un à l’autre avec la pastille de vue dans la barre du haut (**▦ Grille** ; à côté de **Trier** dans l’en-tête quand les dossiers s’ouvrent en pop-up). Tu choisis aussi la taille de la grille, la forme des cartes (arrondie, carrée, ronde, jaquette haute ou large) et l’affichage des titres.
 
 ### Prism
 
@@ -90,7 +92,7 @@ La grille d’icônes, c’est l’accueil qui ressemble le plus au menu d’une
 ![La grille d’icônes dans le thème par défaut Nuit pastel : des icônes de systèmes arrondies sur trois rangées et un dock avec les applis de Tandem.](../../site/assets/screenshots/home-top.webp "La grille d’icônes en Nuit pastel, le thème par défaut")
 ![La carte titre de Super Mario 3D Land sur l’écran du bas : le visuel du jeu sur tout l’écran, son logo devant.](../../site/assets/screenshots/game-art-bottom.webp "La carte titre du jeu sélectionné sur l’autre écran")
 
-- **Taille :** **Taille des icônes** (de 5 à 9 par ligne), ou **Rangées d’icônes** fixé de 1 à 5 (de 1 à 3 sur l’écran du bas). <kbd>L1</kbd> / <kbd>R1</kbd> changent la taille directement sur la grille.
+- **Taille :** **Taille des icônes** (de 5 à 9 par ligne). <kbd>L1</kbd> / <kbd>R1</kbd> la changent directement sur la grille, et <kbd>L1</kbd> au-delà de la plus grande fixe le nombre de rangées, de 1 à 5 (de 1 à 3 sur l’écran du bas).
 - **Défilement** horizontal, par pages, ou vertical ; plus l’arrondi des icônes (de Net à Cercle, en direct ; une vignette peut garder le sien, voir [Coins](controls.md#corners)), l’espace entre les icônes et les noms sous les icônes.
 - **Des dossiers** à toi : <kbd>Y</kbd> sur une vignette › **Modifier** › **Organiser** › **Déplacer vers un dossier…**. Les dossiers s’ouvrent en pop-up ou en page entière, et tu peux [relooker chacun d’eux](#folder-design). <kbd>Y</kbd> soulève une vignette sur place avec **Ouvrir** et **Modifier** à côté ; maintenir <kbd>Y</kbd> l’attrape pour la déplacer (voir [le soulèvement](controls.md#y-on-the-icon-grid-the-lift)).
 - **Les cases vides** se trouvent après la dernière icône et partout où une icône a été retirée. <kbd>A</kbd> ou <kbd>Y</kbd> sur l’une d’elles ouvre une petite carte avec Pip (Nouveau ›, Trier ›, Rechercher, Modifier la grille ›, Paramètres) pour créer un dossier ou ajouter quelque chose juste là, et tu peux y poser les icônes que tu déplaces. <kbd>Start</kbd> › **Trier** › **Accueil : boucher les trous** (ou <kbd>Y</kbd> sur une case vide › **Trier ›** › **Ranger**) les fait disparaître. Voir [Commandes](controls.md#empty-spots).
@@ -126,7 +128,7 @@ Orbite, c’est l’accueil maison de Tandem : tes systèmes, puis tes collecti
 
 <kbd>Start</kbd>, les réglages rapides (maintiens <kbd>Start</kbd>) et le panneau latéral (<kbd>R2</kbd> hors de l’anneau) marchent comme sur tous les accueils. L’autre écran montre le système, la collection ou le jeu sélectionné comme d’habitude (**Paramètres › Deux écrans › Autre écran**).
 
-**Réglages d’Orbite.** Deux lignes de **Paramètres › Accueil et disposition › Écran d’accueil** la façonnent quand Orbite est active : **Sur l’orbite** (systèmes, collections et applis ; systèmes et collections ; ou systèmes seulement) et **Carte Continuer**.
+**Réglages d’Orbite.** Deux lignes de **Paramètres › À ta façon** la façonnent quand Orbite est active : **Sur l’orbite** (systèmes, collections et applis ; systèmes et collections ; ou systèmes seulement) et **Carte Continuer**.
 
 <details>
 <summary>Tactile, jeux masqués et Réduire les animations</summary>
@@ -161,7 +163,7 @@ Vedette, c’est l’accueil calme, où le jeu passe avant tout : le visuel du 
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Le groupe d’avant ou d’après, depuis son début |
 | <kbd>B</kbd> | Retour en haut du bandeau ; depuis le haut, retour à Joués récemment |
 
-**Réglages de Vedette.** Trois lignes de **Paramètres › Accueil et disposition › Écran d’accueil** la façonnent quand Vedette est active :
+**Réglages de Vedette.** Trois lignes de **Paramètres › À ta façon** la façonnent quand Vedette est active :
 
 - **Bandeau de jaquettes :** à gauche ou à droite ; toute la disposition passe en miroir.
 - **Fond de la vedette :** le visuel, la jaquette floutée, ou juste la couleur du thème.
@@ -188,7 +190,7 @@ Scène est horizontale dans les deux sens : chaque groupe est une page à part,
 
 ![Scène sur la page Nintendo 3DS : le bandeau des groupes en haut, le logo et les infos de Captain Toad: Treasure Tracker sur son visuel, une rangée de jaquettes 3DS, et A Jouer, Y Options, X Trouver.](../../site/assets/screenshots/guide/stage.webp "Scène")
 
-![Trouver sur la page Nintendo 3DS de Scène : « mar » tapé sur le clavier de la croix directionnelle, 16 jeux Mario trouvés, A J’y vais.](../../site/assets/screenshots/guide/stage-find.webp "X sur Scène : Trouver dans Nintendo 3DS")
+![Trouver sur la page Super Nintendo de Scène : « la » tapé au clavier et, à côté, seulement les jeux de ce système.](../../site/assets/screenshots/guide/stage-find.webp "X sur Scène : Trouver dans Super Nintendo")
 
 | Touche | Action |
 | --- | --- |
@@ -203,7 +205,7 @@ Scène est horizontale dans les deux sens : chaque groupe est une page à part,
 | <kbd>Select</kbd> | Surprends-moi : glisse jusqu’à la page du jeu et atterrit dessus |
 | <kbd>X</kbd> | **Trouver** sur cette page : le clavier de recherche et les filtres, sur les jeux de cette page seulement ; <kbd>A</kbd> sur un résultat t’y emmène ici au lieu de le lancer (avec **Paramètres › Commandes › Bouton X** sur **Inverser partout**, il inverse les écrans) |
 
-**Réglages de Scène.** Trois lignes de **Paramètres › Accueil et disposition › Écran d’accueil** la façonnent quand Scène est active : **Pages de la Scène** (systèmes, collections et applis ; systèmes et collections ; ou systèmes seulement), **Taille des jaquettes** (petite, moyenne, grande ; <kbd>L2</kbd> / <kbd>R2</kbd> quand tu essaies les dispositions depuis <kbd>Start</kbd>) et **Fond de la Scène** (le visuel, la jaquette floutée, ou la couleur du thème). Au doigt, glisse sur le côté pour tourner la page, touche une jaquette pour la sélectionner et encore pour jouer, touche un nom dans le bandeau pour y aller. Avec **Réduire les animations**, les pages passent en fondu au lieu de glisser.
+**Réglages de Scène.** Trois lignes de **Paramètres › À ta façon** la façonnent quand Scène est active : **Pages de la Scène** (systèmes, collections et applis ; systèmes et collections ; ou systèmes seulement), **Taille des jaquettes** (petite, moyenne, grande ; <kbd>L2</kbd> / <kbd>R2</kbd> quand tu essaies les dispositions depuis <kbd>Start</kbd>) et **Fond de la Scène** (le visuel, la jaquette floutée, ou la couleur du thème). Au doigt, glisse sur le côté pour tourner la page, touche une jaquette pour la sélectionner et encore pour jouer, touche un nom dans le bandeau pour y aller. Avec **Réduire les animations**, les pages passent en fondu au lieu de glisser.
 
 ### Carrousel
 
@@ -240,7 +242,7 @@ Console est un tableau de bord. Des onglets en haut nomment les sections de l’
 
 ![Console avec Pokémon Émeraude encore lancé : En pleine partie, 4:53 de jeu dans RetroArch, A Reprendre et Y Fermer le jeu dans la bannière, un point à côté de Continuer et ▶ 1 ouvert dans la barre du haut.](../../site/assets/screenshots/guide/console-running.webp "Un jeu encore lancé")
 
-**Les mondes des systèmes.** <kbd>A</kbd> sur un système transforme toute la Console en monde de ce système : le sol prend la couleur du système, son visuel remplit le fond, son logo (ou son nom) trône en haut de l’écran, et les onglets deviennent les siens : **Récents**, **Les plus joués**, **Tous les jeux** et **Plus** (ses dossiers, **Options du système** avec l’émulateur, et **Tous les jeux, en page**). <kbd>L1</kbd> / <kbd>R1</kbd> passent de l’un à l’autre, <kbd>B</kbd> revient à Systèmes sur le même système. Un monde s’ouvre sur **Récents** dès que tu y as joué ; **Paramètres › Accueil et disposition › Affichage des jeux › Les systèmes s’ouvrent sur** le fait ouvrir sur **Tous les jeux**, ou **Là où je m’étais arrêté** (l’onglet où tu étais la dernière fois). Continuer reste sur la Console elle-même, tous systèmes confondus. Pour ouvrir plutôt les systèmes en page, règle **Les dossiers s’ouvrent en** sur une autre vue quand Console est ta disposition.
+**Les mondes des systèmes.** <kbd>A</kbd> sur un système transforme toute la Console en monde de ce système : le sol prend la couleur du système, son visuel remplit le fond, son logo (ou son nom) trône en haut de l’écran, et les onglets deviennent les siens : **Récents**, **Les plus joués**, **Tous les jeux** et **Plus** (ses dossiers, **Options du système** avec l’émulateur, et **Tous les jeux, en page**). <kbd>L1</kbd> / <kbd>R1</kbd> passent de l’un à l’autre, <kbd>B</kbd> revient à Systèmes sur le même système. Un monde s’ouvre sur **Récents** dès que tu y as joué ; **Paramètres › À ta façon › Jeux › Les systèmes s’ouvrent sur** le fait ouvrir sur **Tous les jeux**, ou **Là où je m’étais arrêté** (l’onglet où tu étais la dernière fois). Continuer reste sur la Console elle-même, tous systèmes confondus. Pour ouvrir plutôt les systèmes en page, règle **Vue des jeux** sur une autre vue quand Console est ta disposition.
 
 ![Le monde de la Nintendo 3DS sur Console : son nom en haut, ses onglets Récents, Les plus joués, Tous les jeux et Plus, le logo et les infos de Captain Toad: Treasure Tracker sur son visuel, une rangée de jaquettes 3DS, et B Systèmes.](../../site/assets/screenshots/guide/console-world.webp "Le monde d’un système")
 
@@ -269,7 +271,7 @@ Donne à n’importe quel dossier, système, collection ou genre de la grille d�
 **Tes propres images** viennent de `ROMs/tandem/art/` (et d’un dossier en dessous), ou alors **Importer ton image** ouvre le sélecteur du système et copie l’image dans `ROMs/tandem/art/folders/` :
 
 - PNG, JPEG, WebP et HEIC jusqu’à 24 Mo. Elles sont réduites à l’import (768 pixels sur le plus grand côté pour une icône ou un logo, 1920 pour une bannière) et enregistrées en PNG (icônes, logos) ou en JPEG (bannières).
-- **Les GIF et WebP animés bougent.** Jusqu’à 8 Mo et 1024 pixels sur le plus grand côté, gardés tels quels. Ils ne s’animent sur la vignette que quand elle est à l’écran et que Tandem est au premier plan, jamais pendant qu’un jeu tourne, jamais avec Réduire les animations, et se figent quand personne n’a touché à Tandem depuis une demi-minute. **Paramètres › Accueil et disposition › Forme de la grille › Icônes animées** : **Toujours**, **Sous le curseur** (seulement la vignette sélectionnée) ou **Désactivé**. Une image animée utilisée comme bannière ou logo affiche sa première image.
+- **Les GIF et WebP animés bougent.** Jusqu’à 8 Mo et 1024 pixels sur le plus grand côté, gardés tels quels. Ils ne s’animent sur la vignette que quand elle est à l’écran et que Tandem est au premier plan, jamais pendant qu’un jeu tourne, jamais avec Réduire les animations, et se figent quand personne n’a touché à Tandem depuis une demi-minute. **Paramètres › À ta façon › Disposition et icônes › Icônes GIF** : **Toujours**, **Sous le curseur** (seulement la vignette sélectionnée) ou **Désactivé**. Une image animée utilisée comme bannière ou logo affiche sa première image.
 
 Les jaquettes, mosaïques et images s’affichent toujours en entier dans la vignette, sur la couleur du dossier, et un cercle laisse assez de marge pour que rien ne soit coupé.
 
@@ -306,27 +308,27 @@ Tu fais ton propre pack ? [Le format des thèmes](../../../THEMES.md) décrit c
 
 ## Packs d’icônes d’applis
 
-Tandem enfile aussi les packs d’icônes Android : les gratuits et les payants faits pour Nova, Lawnchair et les autres lanceurs, du Play Store, de F-Droid ou de GitHub. Installe-en un, puis choisis-le dans **Paramètres › Apparence › Icônes des applis › Pack d’icônes**. Toutes les icônes d’applis Android changent : le dock, Toutes les applis, la grille d’icônes, les Jeux Android et l’Acolyte.
+Tandem enfile aussi les packs d’icônes Android : les gratuits et les payants faits pour Nova, Lawnchair et les autres lanceurs, du Play Store, de F-Droid ou de GitHub. Installe-en un, puis choisis-le dans **Paramètres › À ta façon › Disposition et icônes › Pack d’icônes**. Toutes les icônes d’applis Android changent : le dock, Toutes les applis, la grille d’icônes, les Jeux Android et l’Acolyte.
 
 - **Les applis que le pack ne couvre pas** gardent leur icône. Active **Habiller les autres** et elles prennent le fond, le masque et le cadre du pack, s’il en a.
 - **Ton image d’abord.** Une icône que tu as choisie pour une appli (**Choisir l’icône** dans son menu) s’affiche à la place de celle du pack.
-- **Les icônes des systèmes, c’est à part.** Les packs de thèmes et **Icônes de** habillent tes systèmes ; un pack d’icônes n’habille que les applis Android.
-- **Aucun** rend à chaque appli son icône. Une nouvelle appli, ou une mise à jour du pack, apparaît toute seule.
+- **Les icônes des systèmes, c’est à part.** Les packs de thèmes et **Illustrations des icônes** habillent tes systèmes ; un pack d’icônes n’habille que les applis Android.
+- **Celles d’Android** rend à chaque appli son icône. Une nouvelle appli, ou une mise à jour du pack, apparaît toute seule.
 - Le pack est un réglage de cette console : il ne part jamais dans un look partagé.
 
 ## Mes configs
 
-Une config, c’est ton accueil entier enregistré sous un nom, pour y revenir en une pression. La galerie **Mes configs** de **Paramètres › Apparence** (sous les packs de thèmes) a trois sortes de cartes, chacune une miniature vivante de l’accueil qu’elle apporte, dans son thème :
+Une config, c’est ton accueil entier enregistré sous un nom, pour y revenir en une pression. L’onglet **Mes configs** de **Paramètres › À ta façon** a trois sortes de cartes, chacune une miniature vivante de l’accueil qu’elle apporte, dans son thème :
 
 - **Enregistrer cette config** garde l’accueil tel qu’il est : la disposition, le thème et tous les réglages d’apparence, les fonds d’écran, les icônes (visuels des systèmes et pack d’icônes d’applis), le style de l’autre écran, le dock (ses applis, et s’il s’affiche) et les widgets. Donne-lui un nom ou garde celui proposé.
-- **Tes configs.** <kbd>A</kbd> l’enfile ; <kbd>A</kbd> encore revient comme avant. Maintiens <kbd>A</kbd> pour enregistrer par-dessus ou la supprimer. Un point marque celle en cours.
-- **Points de départ** : les quatre accueils de l’écran de bienvenue, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>A</kbd> encore annule.
+- **Tes configs.** <kbd>A</kbd> demande, puis l’enfile ; <kbd>X</kbd> enregistre, <kbd>Y</kbd> annule. **Gérer**, dans cette question, enregistre par-dessus ou la supprime. Un point marque celle en cours.
+- **Points de départ** : les quatre accueils de l’écran de bienvenue, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>Y</kbd> annule.
 
 Enfiler une config ne touche jamais à tes jeux, tes boutons, le rôle des écrans, les sons ni la musique. Tandem fait d’abord une sauvegarde automatique. Les configs restent sur la console (`setups.json`) et ne partent pas dans un look partagé. La recherche les trouve par leur nom.
 
 ## Partager des looks
 
-Ton look, c’est tout ce qui précède réuni : le thème et ses couleurs, ton accent et ton curseur, les images de fond d’écran, les icônes des systèmes et des collections, la disposition de l’accueil, les animations et le pack de sons. **Paramètres › Apparence › Partager** emballe tout ça dans un seul fichier `.tandem` que n’importe qui peut utiliser, et récupère ceux des autres.
+Ton look, c’est tout ce qui précède réuni : le thème et ses couleurs, ton accent et ton curseur, les images de fond d’écran, les icônes des systèmes et des collections, la disposition de l’accueil, les animations et le pack de sons. **Paramètres › À ta façon › Partager** emballe tout ça dans un seul fichier `.tandem` que n’importe qui peut utiliser, et récupère ceux des autres.
 
 **Partager mon look.** Donne-lui un **Nom** et, si tu veux, un **Créé par** et une **Description**. Ensuite :
 
@@ -340,11 +342,11 @@ Ce qui part, c’est uniquement l’allure de Tandem. **Jamais** tes jeux ni leu
 
 - le look s’installe comme pack de thème (il apparaît dans **Gérer les packs**) et ses réglages s’appliquent ; tes jeux, tes boutons, tes comptes et tes écrans restent comme ils sont ;
 - le message qui le confirme propose **Annuler** (<kbd>Select</kbd>), et **Remettre mon ancien look** reste en haut de Trouver un look jusqu’au redémarrage de Tandem ;
-- Tandem fait d’abord une sauvegarde automatique : **Paramètres › Jeu et système › Tes données › Restaurer** peut donc aussi ramener le look d’avant.
+- Tandem fait d’abord une sauvegarde automatique : **Paramètres › Tandem › Tes données › Restaurer** peut donc aussi ramener le look d’avant.
 
 Ouvrir **Trouver un look** est le seul moment où Tandem lit la galerie, et le mode privé la garde hors ligne (un fichier que tu choisis marche quand même). Voir [Confidentialité](privacy.md).
 
-**Les looks de Tandem.** « Trouver un look » est maintenant la première carte de **Paramètres › Apparence**. Tant que la galerie de la communauté est vide (ou que Tandem est hors ligne), la page propose six looks signés Tandem : **Nuit bonbon**, **Arcade néon**, **Après-midi papier**, **Minuit mono**, **Pique-nique pixel** et **Verre étoilé**, chacun en miniature vivante dans ses couleurs. <kbd>A</kbd> l’enfile tout de suite sur les deux écrans (thème, accent, fonds d’écran, set de visuels, style d’icônes, curseur et matière) ; <kbd>A</kbd> encore l’enlève et remet ce que tu avais. Rien n’est téléchargé.
+**Les looks de Tandem.** « Trouver un look » est maintenant la première carte de **Paramètres › À ta façon**. Tant que la galerie de la communauté est vide (ou que Tandem est hors ligne), la page propose six looks signés Tandem : **Nuit bonbon**, **Arcade néon**, **Après-midi papier**, **Minuit mono**, **Pique-nique pixel** et **Verre étoilé**, chacun en miniature vivante dans ses couleurs. <kbd>A</kbd> l’enfile tout de suite sur les deux écrans (thème, accent, fonds d’écran, set de visuels, style d’icônes, curseur et matière) ; <kbd>A</kbd> encore l’enlève et remet ce que tu avais. Rien n’est téléchargé.
 
 <details>
 <summary>La galerie, et les vérifications que passe chaque look</summary>
@@ -359,9 +361,11 @@ Un fichier `.tandem` est un zip de pack de thème : **Gérer les packs › Impo
 
 ## Fonds d’écran
 
-Pour utiliser ton propre fond d’écran, copie des images ou des vidéos dans `ROMs/tandem/wallpapers/`. Elles apparaissent dans **Paramètres › Apparence › Fond d’écran** pour l’un ou l’autre écran, à côté des fonds animés et de **Visuel du jeu (flouté)**.
+Chaque écran peut avoir ton propre fond : une image, un GIF ou une vidéo. Dans **Paramètres › À ta façon › Fond et écrans**, ouvre le fond de l’écran du haut ou du bas et choisis **Ta propre image ou vidéo…**. L’explorateur de Tandem montre ce qu’il sait lire (PNG, JPG, WebP, GIF, BMP, MP4, WebM, MKV, 3GP), copie ton choix dans `ROMs/tandem/wallpapers/` et le met sur cet écran. Depuis l’explorateur, l’appli Fichiers et Photos donnent accès au reste.
 
-Les vidéos tournent en boucle, sans le son, et s’arrêtent dès que Tandem n’est plus à l’écran : elles ne tournent donc jamais pendant que tu joues.
+Ce que tu copies toi-même dans `ROMs/tandem/wallpapers/` apparaît dans la même liste, à côté des fonds animés et de **Visuel du jeu (flouté)**.
+
+Les vidéos et les GIF tournent en boucle, sans le son. Ils restent immobiles sous un menu, dans les Paramètres et avec **Réduire les animations**, et s’arrêtent dès que Tandem n’est plus à l’écran : ils ne tournent donc jamais pendant que tu joues.
 
 ## Sons et musique
 

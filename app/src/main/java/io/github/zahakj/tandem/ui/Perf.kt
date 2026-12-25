@@ -100,7 +100,7 @@ private object FrameStats {
 
 /** The Developer group's rows (Data & about page). */
 @Composable
-fun developerSettings(): SettingSection = SettingSection(Tx.s(R.string.look_dev), en = "Developer", icon = Glyph.Chart, rows = listOf(
+fun developerSettings(): SettingSection = SettingSection(Tx.s(R.string.look_dev), en = "Developer", icon = Glyph.Chart, rows = listOfNotNull(
     SettingRow(
         Tx.s(R.string.look_dev_frames), onOff(DevTools.frameOverlay), Palette.Lavender, Glyph.Chart, toggle = DevTools.frameOverlay,
         help = Tx.s(R.string.look_dev_frames_help),
@@ -114,7 +114,8 @@ fun developerSettings(): SettingSection = SettingSection(Tx.s(R.string.look_dev)
         help = Tx.s(R.string.look_dev_tour_help),
         keywords = "developer themes contrast preview cycle debug",
         en = "Tour every theme",
-    ) { DevTools.tourThemes() },
+    // For whoever makes the themes.
+    ) { DevTools.tourThemes() }.takeIf { io.github.zahakj.tandem.BuildConfig.DEBUG },
 ))
 
 /** Composed in the app root; does nothing (and costs nothing) while the overlay is off. */

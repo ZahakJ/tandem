@@ -79,4 +79,14 @@ class SearchFilterTest {
     @Test fun decadesComeFromTheLibraryNewestFirst() {
         assertEquals(listOf(2000, 1990, 1980), SearchFilter.decades(listOf(1985, 1991, 1999, 2004, 1, 9999)))
     }
+
+    @Test fun theirOwnRatingFilters() {
+        val f = SearchFilter(myRating = 0.8f)
+        assertTrue(f.isSet(SearchFilter.Chip.MyRating))
+        assertFalse(f.isSet(SearchFilter.Chip.Rating))
+        assertEquals(0.8f, f.rule().myRatingFrom)
+        assertFalse(f.cleared(SearchFilter.Chip.MyRating).active)
+        // None of these is rated by them, however well the downloads speak of it.
+        assertEquals(emptyList<String>() to 0, keys("", f))
+    }
 }

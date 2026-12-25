@@ -82,7 +82,7 @@ import io.github.zahakj.tandem.data.CoverShapeCache
 import io.github.zahakj.tandem.data.PackSpec
 import io.github.zahakj.tandem.data.Packaging
 import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.playStatus
+import io.github.zahakj.tandem.data.shownStatus
 import io.github.zahakj.tandem.data.systemIds
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.luminance
@@ -329,14 +329,14 @@ object ShelfPacks {
     private fun look(ctx: Context, g: Game): Pack {
         val lib = Libraries.of(g)
         // A scrape saves scans into their folders without telling the art index, so the folder is checked too.
-        val front = lib?.boxFront(g) ?: saved(g, io.github.zahakj.tandem.data.MediaKind.Front)
+        val front = lib?.boxFront(g) ?: io.github.zahakj.tandem.data.Media.saved(g, io.github.zahakj.tandem.data.MediaKind.Front)
         val art = front ?: lib?.box(g)
         val aspect = art?.let { f ->
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(f.path, o)
             if (o.outWidth > 0 && o.outHeight > 0) o.outWidth.toFloat() / o.outHeight else null
         }
-        val spine = lib?.boxSpine(g) ?: saved(g, io.github.zahakj.tandem.data.MediaKind.Spine)
+        val spine = lib?.boxSpine(g) ?: io.github.zahakj.tandem.data.Media.saved(g, io.github.zahakj.tandem.data.MediaKind.Spine)
         val spec = Cases.spec(g)
         // A band is only looked for where one could make it a scan (never on a square icon on a Switch shelf).
         val scan = Packaging.isScan(aspect, spec, fromScans = front != null) ||
@@ -357,11 +357,6 @@ object ShelfPacks {
         bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
         Packaging.hasBand(px, bmp.width, bmp.height, spec).also { bmp.recycle() }
     }.getOrDefault(false)
-
-    private fun saved(g: Game, kind: io.github.zahakj.tandem.data.MediaKind): File? {
-        val dir = io.github.zahakj.tandem.data.Media.dirFor(g, kind)
-        return listOf("jpg", "png").map { File(dir, "${g.stem}.$it") }.firstOrNull { it.isFile }
-    }
 
     private fun id(g: Game) = g.key + "\u0000" + g.meta.box + "\u0000" + g.meta.logo
 }
@@ -743,6 +738,7 @@ private fun Standing(
                 Box(Modifier.fillMaxSize().then(if (plastic != null) Modifier.background(Color(plastic)).padding(3.dp).clip(RoundedCornerShape(2.dp)) else Modifier)) {
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
                         GameCover(game, size.height)
+                        PcGameMark(game)
                     }
                 }
                 // The case's plastic: a soft sheen across the cover, strongest at the hinge.
@@ -774,7 +770,7 @@ private fun Spine(game: Game, spec: PackSpec?, pack: ShelfPacks.Pack?, w: Dp, h:
     val logo = found?.logo
     val logoPainter = remember(logo) { logo?.let { androidx.compose.ui.graphics.painter.BitmapPainter(it) } }
     val texts = LocalSpineTexts.current
-    val status = game.meta.playStatus
+    val status = game.meta.shownStatus
     val publisher = game.meta.publisher
     val plastic = spec?.plastic?.let { Color(it) }
     Box(Modifier.fillMaxSize().clip(RoundedCornerShape(2.dp))) {
@@ -1026,7 +1022,7 @@ fun FolderCarouselView(route: String, sections: List<ShelfSection>, onOpen: (Gri
             val sel = io.github.zahakj.tandem.Selection.current
             val shown = items.firstOrNull { it.selected == sel } ?: items.firstOrNull { it.key == FocusMemory.get(route) } ?: items.firstOrNull()
             if (shown != null) {
-                val status = shown.game?.meta?.playStatus
+                val status = shown.game?.meta?.shownStatus
                 FlowCaption(shown.title, listOfNotNull(shown.game?.platform?.name ?: shown.type, status?.chip, shown.game?.meta?.let { playProgress(it) }).joinParts("  ·  "), status?.color ?: shown.color)
             }
             androidx.compose.foundation.layout.Spacer(Modifier.height(18.dp))

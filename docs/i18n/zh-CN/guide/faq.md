@@ -22,7 +22,7 @@
 
 ### 能把它设为主屏幕吗？
 
-能。**设置 › 游玩与系统 › 把 Tandem 设为主屏幕**会请 Android 把 Tandem 设为主屏幕应用。之后按 <kbd>Home</kbd> 键就会回到 Tandem（如果还有游戏在运行，会回到“继续游戏”卡片），你的 Android 应用都在应用抽屉和程序坞里。见[按键一览](controls.md#the-home-button)。
+能。**设置 › Tandem › 主屏幕应用**会请 Android 把 Tandem 设为主屏幕应用。之后按 <kbd>Home</kbd> 键就会回到 Tandem（如果还有游戏在运行，会回到“继续游戏”卡片），你的 Android 应用都在应用抽屉和程序坞里。见[按键一览](controls.md#the-home-button)。
 
 ### 还能继续用 ES-DE 或 Cocoon 吗？
 
@@ -36,7 +36,7 @@
 
 跳过不会丢任何东西；欢迎流程里的一切都能在设置里找到。不需要账号的路线是第 1、2、8 步；其余都是可选的。
 
-1. **设置 › 游戏库与图片 › 配置来源**（<kbd>Start</kbd> › **设置**）。弹出的**图片与资料来源设置**窗口会按询问顺序列出各个来源，以及每个来源的状态。
+1. **设置 › 游戏库与图片 › 配置来源**（<kbd>Start</kbd> › **设置**）。弹出的**配置来源**窗口会按询问顺序列出各个来源，以及每个来源的状态。
 2. **LaunchBox（无需账号）**：在 **LaunchBox** 上按 <kbd>A</kbd>，然后依次点**下载（105 MB）**、**下载**。等到出现“LaunchBox 已就绪”。不需要账号的路线只要下载这一次就够了；libretro 缩略图也一直是就绪的。
 3. **SteamGridDB（可选，免费密钥，PC 和 Switch 游戏最合适）**：在 **SteamGridDB** 上按 <kbd>A</kbd>，然后点**获取密钥**：浏览器会打开它的 API 页面。复制密钥，回来点**使用复制的密钥**。
 4. **ScreenScraper（可选）**：需要你自己的**开发者 ID 和密码**（在 screenscraper.fr 的论坛上申请 API 权限），在它的卡片上填写；**你的用户名**和**你的密码**是可选的，填了就能用你自己那份更大的每日配额。
@@ -53,7 +53,7 @@
 
 ### 我是从 Cocoon 过来的。图片会丢吗？
 
-不会。Tandem 读的是同一套 `ROMs/downloaded_media` 图片，第一次扫描时还会把你最新的 Cocoon 备份里 gamelist 指向的东西带过来：标题、简介、收藏、游玩时长和图片。**设置 › 游玩与系统 › 我的数据 › 导入我的 Cocoon 配置**还会带上你的主页网格、文件夹和主题。见[导入](importing.md)。Cocoon 没有图片的那些游戏，用 LaunchBox（见上文）最接近 Cocoon 那种免设置的刮削。
+不会。Tandem 读的是同一套 `ROMs/downloaded_media` 图片，第一次扫描时还会把你最新的 Cocoon 备份里 gamelist 指向的东西带过来：标题、简介、收藏、游玩时长和图片。**设置 › Tandem › 我的数据 › 导入 Cocoon 配置**还会带上你的主页网格、文件夹和主题。见[导入](importing.md)。Cocoon 没有图片的那些游戏，用 LaunchBox（见上文）最接近 Cocoon 那种免设置的刮削。
 
 ### 某个设置在哪儿？
 
@@ -65,9 +65,9 @@
 
 ### 怎么更新 Tandem，或者关掉更新提醒？
 
-从 GitHub Releases 安装的 Tandem 每天检查一次，有新版本时会告诉你：弹出一次提示，并在 Start 面板里显示一行“**Tandem 0.6.1 已发布**”。在上面按 <kbd>A</kbd>，再点**更新**；在那之前什么都不会安装。在**设置 › 游玩与系统 › 更新 › 更新**上按 <kbd>A</kbd> 会立刻检查。
+从 GitHub Releases 安装的 Tandem 每天检查一次，有新版本时会告诉你：弹出一次提示，并在 Start 面板里显示一行“**Tandem 0.6.1 已发布**”。在上面按 <kbd>A</kbd>，再点**更新**；在那之前什么都不会安装。在**设置 › Tandem › 更新 › 更新**上按 <kbd>A</kbd> 会立刻检查。
 
-想停掉每日检查、那条提示和 Start 面板里那一行，就关掉**设置 › 游玩与系统 › 更新 › 自动检查**。之后想更新时手动来：在**更新**上按 <kbd>A</kbd>，再点**更新**；或者从[发布页面](https://github.com/ZahakJ/tandem/releases/latest)下载 APK。见[软件更新](getting-started.md#software-updates)。
+想停掉每日检查、那条提示和 Start 面板里那一行，就关掉**设置 › Tandem › 更新 › 自动检查**。之后想更新时手动来：在**更新**上按 <kbd>A</kbd>，再点**更新**；或者从[发布页面](https://github.com/ZahakJ/tandem/releases/latest)下载 APK。见[软件更新](getting-started.md#software-updates)。
 
 ### Switch 游戏用哪个应用运行？
 
@@ -97,7 +97,7 @@ Eden Duo（或 Eden），除非 Peanuts Native 已经构建了它：那样就会
 - **文件夹加进来了吗？** **设置 › 游戏库与图片 › 游戏文件夹**列出了 Tandem 读取的所有文件夹；想再加一个，就用**选择你的游戏文件夹…**。
 - **检查文件夹名**：它必须是平台名，比如 `n3ds`、`3DS` 或 `Nintendo 3DS`。Tandem 认识的名字见[平台与模拟器](platforms.md#what-comes-built-in)。只有一个平台能玩的文件（`.3ds`、`.nsp`、`.gba`…）放在哪个文件夹都能找到，但光盘镜像和压缩包（`.iso`、`.chd`、`.zip`…）必须放在以平台命名的文件夹里。
 - 对照该平台支持的列表，**检查文件扩展名**。
-- **游戏被隐藏了吗？** 打开**设置 › 游玩与系统 › 隐私与隐藏 › 显示隐藏的游戏**，或者去 <kbd>Start</kbd> › **已隐藏**里找。
+- **游戏被隐藏了吗？** 打开**设置 › Tandem › 隐私与隐藏 › 显示隐藏的游戏**，或者去 <kbd>Start</kbd> › **已隐藏**里找。
 - **游戏在 SD 卡上？** 在**设置 › 游戏库与图片 › 游戏文件夹**里加上卡上的游戏文件夹。见[你自己的游戏文件夹](library.md#your-own-games-folder)。
 - **是在 Tandem 打开时放进文件的吗？** Tandem 在屏幕上时，几秒内它们就会自己出现（**监视游戏文件夹**）；否则用**设置 › 游戏库与图片 › 重新扫描游戏**。
 
@@ -134,7 +134,7 @@ Eden Duo（或 Eden），除非 Peanuts Native 已经构建了它：那样就会
 
 ### 刮削拿不到图片
 
-- **开着隐私模式**。它让 Tandem 保持离线：Pip 会说“隐私模式让 Tandem 保持离线：不会刮削，也不会查找图片”。关掉它（**设置 › 游玩与系统 › 隐私与隐藏 › 隐私模式**，需要输入 PIN），刮削完再打开。
+- **开着隐私模式**。它让 Tandem 保持离线：Pip 会说“隐私模式让 Tandem 保持离线：不会刮削，也不会查找图片”。关掉它（**设置 › Tandem › 隐私与隐藏 › 隐私模式**，需要输入 PIN），刮削完再打开。
 - **没有来源能回答**。没有密钥的来源会被跳过，而且 libretro 没有 Switch、Wii U 和 PC 游戏的图片。下载 LaunchBox 的索引（**配置来源 › LaunchBox › 下载**），或者加一个 SteamGridDB 密钥。
 - **LaunchBox 的索引没下载**，或者被**跳过 LaunchBox** 跳过了：刮削会提示“LaunchBox 需要它的数据库”。下载之后再刮削一次。后来新加的平台需要点**重新下载**。
 - **ScreenScraper 当天的配额用完了**：刮削会告诉你，并继续用其他来源。
@@ -173,6 +173,6 @@ Eden Duo（或 Eden），除非 Peanuts Native 已经构建了它：那样就会
 
 ### 报告问题
 
-问题一出现，马上选择**设置 › 游玩与系统 › 更新 › 发送错误报告**。Tandem 会生成一个 zip，里面有它的版本、你的设备和 Android 版本、相关设置以及它自己的日志；账号密钥、密码、邮箱和 IP 地址、游戏的名字，以及你的文件夹和文件名都会被去掉。它放在 Tandem 的私有存储里，其他应用都读不到，也什么都不会自动发送：从弹窗里分享它即可。
+问题一出现，马上选择**设置 › Tandem › 发送错误报告**。Tandem 会生成一个 zip，里面有它的版本、你的设备和 Android 版本、相关设置以及它自己的日志；账号密钥、密码、邮箱和 IP 地址、游戏的名字，以及你的文件夹和文件名都会被去掉。它放在 Tandem 的私有存储里，其他应用都读不到，也什么都不会自动发送：从弹窗里分享它即可。
 
 然后提交一个 [bug 报告](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml)，附上 zip，说明用的是哪个模拟器，以及重现问题的步骤。（有电脑的话，在问题发生时运行 `adb logcat -s Tandem` 也行。）

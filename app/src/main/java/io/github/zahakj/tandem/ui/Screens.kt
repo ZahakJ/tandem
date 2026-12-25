@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -84,7 +85,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
         val now = nowPlaying()?.game
         if (now == null || recent.firstOrNull()?.key == now.key) recent else listOf(now) + recent.filter { it.key != now.key }
     }
-    val collections = remember(libs, meta, showHidden) { Collections.home() }
+    val collections = remember(libs, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden) { Collections.home() }
     val genres = remember(libs, meta, showHidden) { Collections.genres() }
     val genreGames = remember(genres) { genres.values.flatten().distinct() }
     // Systems whose games are all hidden stay out of sight.
@@ -169,6 +170,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
         }
     }
 
+    StudioDockInView(outer, rows.indexOfFirst { it.id == "apps" }.let { if (it < 0) -1 else snapIndex(it) })
     NoAutoScrolling {
         LazyColumn(
             // Rows snap to the top; the row above peeks through the top padding and fades out, so nothing is cut.
@@ -259,7 +261,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
                     Section("widgets", null, Palette.Butter) { HomeWidgetsRow() }
                 }
                 "apps" -> item("dock") {
-                    Section("apps", Tx.s(R.string.home_shelves_apps), Palette.Sky) { DockRow(dock, target, rowStates.getValue("apps")) }
+                    Section("apps", Tx.s(R.string.home_shelves_apps), Palette.Sky) { Box(Modifier.studioAnchor("dock")) { DockRow(dock, target, rowStates.getValue("apps")) } }
                 }
             }
         }
@@ -343,7 +345,7 @@ fun SystemScreen(route: Route.System) {
     val favsFirst = Store.settings.favoritesFirst
     val ignore = Store.settings.ignoreArticles
     val favs = remember(lib, showHidden, route.folder, sort, favsFirst) { Library.favoritesNow(lib.gamesIn(route.folder)) }
-    val games = remember(lib, meta, showHidden, route.folder, sort, favs, ignore) { Library.sorted(Collections.visible(lib.gamesIn(route.folder)), sort, favs) }
+    val games = remember(lib, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden, route.folder, sort, favs, ignore) { Library.sorted(Collections.visible(lib.gamesIn(route.folder)), sort, favs) }
     val nothing = lib.gamesIn(route.folder).isEmpty() && folders.isEmpty()
     GameGrid(
         route.key, folders, games,
@@ -362,7 +364,7 @@ fun CollectionScreen(route: Route.Collection, popup: Boolean = false) {
     val sort = Store.settings.sort
     val libs = Libraries.all
     // The language is a key: a collection of systems' most played makes its title when asked.
-    val c = remember(route.id, libs, meta, showHidden, Lang.revision.intValue) { Collections.byId(route.id) }
+    val c = remember(route.id, libs, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden, Lang.revision.intValue) { Collections.byId(route.id) }
     // Play-based collections and smart folders keep their own order; the rest follow the chosen sort.
     val smart = route.id.startsWith(Collections.SMART)
     val ordered = route.id in ORDERED_COLLECTIONS || smart || route.id.startsWith(Collections.PLAYED)

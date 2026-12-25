@@ -30,7 +30,7 @@ Une fois par jour, quand Tandem est ouvert, il demande à GitHub le numéro de s
 - un message te prévient une fois (**Tandem 0.6.1 est sorti · ouvre Start pour le mettre à jour**), jamais par-dessus un jeu ;
 - une ligne discrète, **Tandem 0.6.1 est sorti**, t’attend dans le panneau Start jusqu’à la mise à jour.
 
-![Le panneau Start avec la ligne Tandem 0.6.1 est sorti, A pour mettre à jour.](../../site/assets/screenshots/guide/update-start-row.webp "Une nouvelle version dans le panneau Start")
+![Le panneau Start avec une ligne annonçant qu’un nouveau Tandem est sorti.](../../site/assets/screenshots/guide/update-start-row.webp "Une nouvelle version dans le panneau Start")
 
 Pour mettre à jour :
 
@@ -42,16 +42,16 @@ Tandem redémarre sur la nouvelle version, avec tes données telles quelles.
 
 ![La fenêtre de mise à jour : Tandem 0.6.1 est sorti, ses notes de version, et les boutons Mettre à jour et Plus tard.](../../site/assets/screenshots/guide/update-popup.webp "Une nouvelle version, prête à installer")
 
-**Vérifier à la main.** Dans **Paramètres › Jeu et système › Mises à jour**, <kbd>A</kbd> sur **Mises à jour** interroge GitHub tout de suite et te dit où on en est : *À jour*, *0.6.1 disponible* (<kbd>A</kbd> ouvre les notes et Mettre à jour), la progression du téléchargement, ou ce qui a coincé.
+**Vérifier à la main.** Dans **Paramètres › Tandem › Mises à jour**, <kbd>A</kbd> sur **Mises à jour** interroge GitHub tout de suite et te dit où on en est : *À jour*, *0.6.1 disponible* (<kbd>A</kbd> ouvre les notes et Mettre à jour), la progression du téléchargement, ou ce qui a coincé.
 
-![Paramètres › Jeu et système › Mises à jour : Guide, Mises à jour (0.13.1 · À jour, sélectionné, avec son explication à côté), Nouveautés de la 0.13, Afficher les nouveautés, Vérifier automatiquement et Envoyer un rapport de bug.](../../site/assets/screenshots/guide/about-updates.webp "Les mises à jour dans les Paramètres")
+![Paramètres › Tandem › Mises à jour : Mises à jour sélectionné, avec Vérifier automatiquement et Nouveautés dessous.](../../site/assets/screenshots/guide/about-updates.webp "Les mises à jour dans les Paramètres")
 
 <details>
 <summary>Comment le téléchargement est vérifié, et couper la vérification automatique</summary>
 
 Avant d’installer, Tandem compare l’APK au fichier `SHA256SUMS` de la version et à la clé de signature de Tandem : seule une version authentique passe.
 
-Désactive **Paramètres › Jeu et système › Mises à jour › Vérifier automatiquement** et Tandem ne contacte plus jamais GitHub de lui-même : pas de message, pas de ligne dans le panneau Start, et il ne se met à jour que quand tu appuies sur <kbd>A</kbd> sur **Mises à jour**, puis sur **Mettre à jour**. Le mode privé saute aussi la vérification automatique.
+Désactive **Paramètres › Tandem › Mises à jour › Vérifier automatiquement** et Tandem ne contacte plus jamais GitHub de lui-même : pas de message, pas de ligne dans le panneau Start, et il ne se met à jour que quand tu appuies sur <kbd>A</kbd> sur **Mises à jour**, puis sur **Mettre à jour**. Le mode privé saute aussi la vérification automatique.
 
 Tu peux aussi mettre à jour à la main : télécharge le nouveau `tandem-<version>.apk` depuis la [page des versions](https://github.com/ZahakJ/tandem/releases/latest) et ouvre-le, ou laisse [Obtainium](https://obtainium.imranr.dev/) s’en charger. Les versions compilées sans le module de mise à jour n’en ont pas du tout.
 
@@ -63,7 +63,7 @@ La première fois que tu ouvres une nouvelle version (0.12, 0.13, 0.14…), Pip 
 
 - <kbd>◀</kbd> <kbd>▶</kbd>, <kbd>L1</kbd> <kbd>R1</kbd> ou un glissement font avancer et reculer (en arabe, <kbd>◀</kbd> passe à la diapo suivante) ; <kbd>A</kbd> fait **Suivant**, puis **À toi de jouer !** sur la dernière ; <kbd>B</kbd> ferme. Touche un point ou un nom sur l’écran du bas pour y sauter directement.
 - Ça s’affiche une fois par version. Une mise à jour corrective (0.9.1, 0.9.2) ne montre rien ; si tu sautes des versions, tu ne vois que celle que tu as maintenant. Une nouvelle installation n’en montre pas (la bienvenue te fait déjà visiter).
-- **Paramètres › Jeu et système › Mises à jour › Nouveautés de la …** (ta version) les remontre quand tu veux, et **Afficher les nouveautés** (juste à côté) coupe l’affichage automatique.
+- **Paramètres › Tandem › Mises à jour › Nouveautés de la …** (ta version) les remontre quand tu veux, et **Afficher les nouveautés** (juste à côté) coupe l’affichage automatique.
 - Avec **Réduire les animations** activé, les diapos se succèdent en fondu et les images restent immobiles.
 
 ## Ranger tes jeux
@@ -118,22 +118,22 @@ Ensuite, Tandem analyse tes dossiers. La première fois, il cherche aussi les ga
 
 Après la première analyse, Pip te guide à travers quelques choix. Chaque étape peut être passée : <kbd>A</kbd> choisit, <kbd>B</kbd> revient d’une étape (sur la première, **Tout passer**). Elle ne s’affiche qu’une fois, et tout ce qu’elle propose se retrouve ensuite dans les Paramètres.
 
-1. **Quelle langue préfères-tu ?** English, العربية, 日本語, 简体中文, Français, Español ou Português (Brasil), chaque carte te saluant dans sa propre écriture. English est sélectionné au départ. En choisir une change les deux écrans d’un coup, donc la suite de la bienvenue est dans cette langue ; **Paramètres › Apparence › Langue** la change plus tard (et propose aussi Langue du système).
+1. **Quelle langue préfères-tu ?** English, العربية, 日本語, 简体中文, Français, Español ou Português (Brasil), chaque carte te saluant dans sa propre écriture. English est sélectionné au départ. En choisir une change les deux écrans d’un coup, donc la suite de la bienvenue est dans cette langue ; **Paramètres › Tandem › Langue** la change plus tard (et propose aussi Langue du système).
 2. **Quel accueil te ressemble ?** Quatre looks de départ, dessinés en direct :
    - **Rayons douillets** : des rangées de jeux récents, de systèmes et de collections.
    - **Orbite** : les systèmes sur une orbite d’icônes rondes.
    - **Façon grille d’icônes** : une grille d’icônes serrée comme sur 3DS (en premier quand des fichiers Cocoon sont trouvés).
    - **Minimal** : une liste compacte, sans musique.
 
-   **Paramètres › Accueil et disposition** propose les huit dispositions quand tu veux, et **Start › Disposition** les essaie en direct sur ton propre accueil.
+   **Paramètres › À ta façon** propose les neuf dispositions quand tu veux, et **Start › Disposition** les essaie en direct sur ton propre accueil.
 3. **J’ai trouvé tes affaires Cocoon** (seulement si des fichiers Cocoon sont sur l’appareil) : **Récupérer ma config Cocoon** copie ton accueil, ton dock et ton thème Cocoon depuis sa sauvegarde la plus récente, ou **Enfiler** son pack de thème.
 4. **Visuels et infos** : les sources de visuels, celles sans compte en premier. **Télécharger LaunchBox (105 Mo, Wi-Fi)** télécharge l’index de LaunchBox pour avoir des visuels sans compte ; <kbd>A</kbd> sur une source montre comment la configurer. Tu peux passer sans souci : voir [Récupérer des visuels](#get-artwork).
 5. **Reprends pile là où tu en étais** : autorise Tandem dans Shizuku pour la [reprise](resume.md), ou **Passer pour l’instant**.
 6. **Faire de Tandem ton écran d’accueil ?** <kbd>Home</kbd> te ramène alors toujours à Tandem. Android te demande de confirmer.
 7. **C’est prêt. À toi de jouer !** Les quatre boutons à connaître : <kbd>Y</kbd> les options, <kbd>X</kbd> la recherche (ou inverser les écrans sur l’accueil), <kbd>Start</kbd> le panneau Start (maintiens-le pour les réglages rapides), <kbd>Select</kbd> Surprends-moi (maintiens-le pour le sélecteur de jeux).
 
-![L’étape de l’accueil dans la bienvenue : Quel accueil te ressemble ?, avec quatre accueils dessinés côte à côte.](../../site/assets/screenshots/guide/welcome-home.webp "La bienvenue : choisir un accueil")
-![L’étape Visuels et infos de la bienvenue : six vignettes de sources, LaunchBox et libretro prêtes sans compte, les autres demandant une clé ou désactivées, et Suivant.](../../site/assets/screenshots/guide/welcome-art.webp "La bienvenue : les sources de visuels")
+![La bienvenue : choisir un accueil, chacun dessiné en petit.](../../site/assets/screenshots/guide/welcome-home.webp "La bienvenue : choisir un accueil")
+![L’étape des visuels dans la bienvenue : une vignette par source, avec ce qu’il lui faut, et Suivant.](../../site/assets/screenshots/guide/welcome-art.webp "La bienvenue : les sources de visuels")
 
 ## Récupérer des visuels
 
@@ -147,7 +147,7 @@ Tu peux obtenir la plupart des jaquettes, logos et descriptions sans aucun compt
 >
 > C’est ce qui se rapproche le plus du scraper sans configuration de Cocoon : pas de compte, pas de clé, et les jeux sont recherchés directement sur la console.
 
-Ça donne à la plupart des systèmes jaquettes, logos, bannières, captures et descriptions. Pour aller plus loin, des clés gratuites à ton nom pour SteamGridDB (idéal pour le PC et la Switch), IGDB et ScreenScraper sont en option, tout comme iiDB avec un compte iiSU (c’est lui qui fournit aussi les sons d’**Extraits sonores**). [Visuels et scraping](scraping.md) détaille chaque étape, avec un exemple complet et quoi faire quand un scraping ne trouve rien.
+Ça donne à la plupart des systèmes jaquettes, logos, bannières, captures et descriptions. Pour aller plus loin, des clés gratuites à ton nom pour SteamGridDB (idéal pour le PC et la Switch) et IGDB sont en option, tout comme iiDB avec un compte iiSU (c’est lui qui fournit aussi les sons d’**Extraits sonores**). [Visuels et scraping](scraping.md) détaille chaque étape, avec un exemple complet et quoi faire quand un scraping ne trouve rien.
 
 <details>
 <summary>Pourquoi Tandem ne peut pas fournir de clés intégrées</summary>

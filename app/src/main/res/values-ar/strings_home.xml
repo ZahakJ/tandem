@@ -35,14 +35,13 @@
     <string name="home_hero_running">● تعمل</string>
     <string name="home_clock_all_apps">كل التطبيقات</string>
     <string name="home_clock_date">EEEE، d MMMM</string>
-    <string name="home_clock_battery">البطارية %1$d%%</string>
 
     <string name="home_resume_continue">تابِع</string>
     <string name="home_resume_session">%1$s في هذه الجلسة</string>
     <string name="home_resume_hint_resume">استئناف</string>
     <string name="home_resume_hint_switch">تبديل</string>
     <string name="home_resume_close_again">اضغط Y مرة أخرى لإغلاق %1$s</string>
-    <string name="home_recent_off">شريط «لُعبت مؤخرًا» معطّل. الإعدادات › الرئيسية والتخطيط</string>
+    <string name="home_recent_off">شريط «لُعبت مؤخرًا» معطّل. اجعلها على ذوقك › واصل اللعب</string>
     <string name="home_recent_title">لُعبت مؤخرًا</string>
     <string name="home_recent_hint_hide">إخفاء</string>
     <string name="home_recent_running">● تعمل</string>
@@ -128,7 +127,7 @@
     <string name="home_entry_resume">استئناف · %1$s</string>
     <string name="home_empty_hidden">كل الألعاب مخفية</string>
     <string name="home_empty_none">لا ألعاب بعد</string>
-    <string name="home_empty_hidden_detail">الإعدادات › اللعب والنظام › الخصوصية والمخفي › إظهار الألعاب المخفية</string>
+    <string name="home_empty_hidden_detail">الإعدادات › Tandem › الخصوصية والمخفي › إظهار الألعاب المخفية</string>
     <string name="home_empty_none_detail">اختر المجلد الذي فيه ألعابك بالزر A</string>
     <string name="home_empty_hidden_kind">مخفية</string>
     <string name="home_empty_none_kind">اختر مجلد ألعابك</string>
@@ -428,17 +427,17 @@
     <string name="home_explainer_not_now">ليس الآن</string>
 
     <string name="home_play_title">الرئيسية واللعب</string>
-    <string name="home_play_use_home">Tandem شاشةً رئيسية</string>
-    <string name="home_play_use_home_help">اجعل زر Home يعيدك إلى Tandem، كما في أجهزة الألعاب. ويمكنك العودة إلى المشغّل المعتاد متى شئت.</string>
+    <string name="home_play_use_home">تطبيق الشاشة الرئيسية</string>
+    <string name="home_play_use_home_help">افتح Tandem بزر Home.</string>
     <string name="home_play_needs_shizuku">يحتاج Shizuku</string>
     <string name="home_play_needs_shizuku_toast">يحتاج هذا إلى تشغيل Shizuku والسماح فيه لـ Tandem</string>
     <string name="home_play_close_previous">أغلق اللعبة السابقة</string>
-    <string name="home_play_close_previous_help">حين تبدأ لعبة أخرى، تُغلق أولًا اللعبة التي ما زالت تعمل في الخلفية، فلا تستهلك الذاكرة أو البطارية. يحتاج Shizuku.</string>
-    <string name="home_play_ask_closing">اسأل قبل إغلاق لعبة</string>
-    <string name="home_play_ask_closing_help">حين يكون بدء لعبة سيغلق أخرى ما زالت تعمل، يسألك Tandem أولًا: تستأنفها، أو تغلقها وتبدأ الجديدة. يحتاج Shizuku.</string>
+    <string name="home_play_close_previous_help">أغلق اللعبة الجارية عند بدء لعبة أخرى.</string>
+    <string name="home_play_ask_closing">السؤال قبل الإغلاق</string>
+    <string name="home_play_ask_closing_help">تأكيد قبل إغلاق لعبة تعمل.</string>
     <string name="home_play_immersion">وضع الانغماس</string>
     <string name="home_play_immersion_needs">يحتاج إذن «عدم الإزعاج»</string>
-    <string name="home_play_immersion_help">أثناء اللعب يُفعَّل «عدم الإزعاج»: لا إشعارات منبثقة ولا أصوات ولا اهتزاز، المنبّهات فقط. ويعود كل شيء كما كان حين ترجع إلى Tandem. يحتاج السماح لـ Tandem في «الوصول إلى عدم الإزعاج»؛ ومع Shizuku، يسمح Tandem لنفسه.</string>
+    <string name="home_play_immersion_help">اكتم الإشعارات أثناء اللعب.</string>
     <string name="home_play_immersion_allow">السماح</string>
     <string name="home_play_immersion_on">وضع الانغماس مفعّل</string>
     <string name="home_play_immersion_come_back">اسمح لـ Tandem، ثم عُد</string>
@@ -453,7 +452,7 @@
     </plurals>
     <string name="home_play_dock_help">اختر التطبيقات التي تظهر على الشريط، وترتيبها.</string>
     <string name="home_play_screensaver">شاشة التوقف</string>
-    <string name="home_play_screensaver_help">بعد مدة بلا ضغط أي زر، تسبح أغلفتك ببطء في سماء الليل بينما يغفو بيب، كي لا يحترق شيء في الشاشة. أي زر يوقظها.</string>
+    <string name="home_play_screensaver_help">اختر متى تبدأ شاشة التوقف.</string>
     <plurals name="home_play_screensaver_after">
         <item quantity="zero">بعد %1$d دقيقة</item>
         <item quantity="one">بعد دقيقة</item>
@@ -462,24 +461,24 @@
         <item quantity="many">بعد %1$d دقيقة</item>
         <item quantity="other">بعد %1$d دقيقة</item>
     </plurals>
-    <string name="home_play_freeze">إيقاف الألعاب أثناء السكون</string>
+    <string name="home_play_freeze">إيقاف مؤقت أثناء السكون</string>
     <string name="home_play_needs_root">يحتاج Shizuku بصلاحيات الجذر</string>
-    <string name="home_play_freeze_help">بعد دقيقة من انطفاء الشاشة، تتوقف الألعاب المفتوحة مؤقتًا، فينام الجهاز فعلًا بدل أن يستنزف البطارية على صوت محاكي. وتكمل من حيث كانت تمامًا حين توقظه. يحتاج إلى تشغيل Shizuku بصلاحيات الجذر.</string>
+    <string name="home_play_freeze_help">أوقف الألعاب المفتوحة مؤقتًا ما دامت الشاشة مطفأة.</string>
     <string name="home_play_needs_root_toast">يحتاج هذا إلى تشغيل Shizuku بصلاحيات الجذر</string>
     <string name="home_play_private">الوضع الخاص</string>
-    <string name="home_play_private_help">الألعاب والمجلدات والمنصّات المخفية تبقى مخفية حتى يُظهرها %1$s مع رمز PIN، ويبقى Tandem بلا إنترنت. تعطيله يطلب رمز PIN. وحين يكون معطّلًا، %1$s يفعّله فورًا.</string>
-    <string name="home_play_offline">بلا إنترنت للألعاب المخفية</string>
+    <string name="home_play_private_help">أقفل الألعاب المخفية وأبقِ Tandem بلا إنترنت.</string>
+    <string name="home_play_offline">الألعاب المخفية بلا إنترنت</string>
     <string name="home_play_offline_closes">حتى تُغلق</string>
     <string name="home_play_offline_plays">أثناء اللعب</string>
-    <string name="home_play_offline_help">في الوضع الخاص، يُفعَّل وضع الطيران أثناء لعب لعبة مخفية، فلا يتصل شيء فيها بالإنترنت. «أثناء اللعب»: يعود الاتصال حين ترجع إلى Tandem. «حتى تُغلق»: يبقى الجهاز بلا إنترنت ما دامت اللعبة مفتوحة في الخلفية حيث قد تتزامن، حتى يُغلق تطبيقها أو تخبّئ الألعاب المخفية. ووضع الطيران الذي فعّلته بنفسك يبقى مفعّلًا. يحتاج Shizuku.</string>
-    <string name="home_play_offline_help_off">في الوضع الخاص، يُفعَّل وضع الطيران أثناء لعب لعبة مخفية، فلا يتصل شيء فيها بالإنترنت. «أثناء اللعب»: يعود الاتصال حين ترجع إلى Tandem. «حتى تُغلق»: يبقى الجهاز بلا إنترنت ما دامت اللعبة مفتوحة في الخلفية حيث قد تتزامن، حتى يُغلق تطبيقها أو تخبّئ الألعاب المخفية. ووضع الطيران الذي فعّلته بنفسك يبقى مفعّلًا. يحتاج Shizuku. في الوضع الخاص فقط.</string>
+    <string name="home_play_offline_help">استخدم وضع الطيران أثناء تشغيل لعبة مخفية، أو حتى تُغلق.</string>
+    <string name="home_play_offline_help_off">فعّل الوضع الخاص لاستخدام هذا.</string>
     <string name="home_play_pin">رمز PIN للوضع الخاص</string>
     <string name="home_play_pin_set">مضبوط</string>
     <string name="home_play_pin_not_set">غير مضبوط</string>
-    <string name="home_play_pin_help">غيّر رمز PIN (من 4 إلى 6 أرقام) الذي يُظهر الألعاب المخفية ويعطّل الوضع الخاص. نسيته؟ الزر Y على لوحة الأرقام يبدأ انتظارًا مدته 24 ساعة، ثم تختار رمزًا جديدًا.</string>
+    <string name="home_play_pin_help">غيّر رمز PIN الذي يفتح الألعاب المخفية.</string>
     <string name="home_play_pin_change">تغيير</string>
     <string name="home_play_export">تصدير إحصاءات اللعب</string>
-    <string name="home_play_export_help">يكتب جلسات لعبك في ملف جدول بيانات (CSV) داخل ROMs/tandem.</string>
+    <string name="home_play_export_help">احفظ سجلّ لعبك كجدول بيانات.</string>
 
     <string name="home_collection_playing">قيد اللعب</string>
     <string name="home_collection_backlog">قائمة الانتظار</string>
@@ -528,7 +527,7 @@
     <string name="home_orbit_note_pin">ثبّت التطبيقات في الشريط لتراها هنا</string>
     <string name="home_orbit_settings">المدار</string>
     <string name="home_orbit_holds">ما يدور في المدار</string>
-    <string name="home_orbit_holds_help">ما يدور في المدار: منصّاتك ومجموعاتك وتطبيقات Tandem، أو بعضها فقط. والزران L1 وR1 يقفزان بين المجموعات.</string>
+    <string name="home_orbit_holds_help">اختر ما يدور في المدار.</string>
     <string name="home_orbit_holds_all">منصّات، مجموعات، تطبيقات</string>
     <string name="home_orbit_holds_games">منصّات ومجموعات</string>
     <string name="home_orbit_holds_systems">المنصّات فقط</string>
@@ -553,7 +552,7 @@
     </plurals>
     <string name="home_stage_settings">المسرح</string>
     <string name="home_stage_holds">صفحات المسرح</string>
-    <string name="home_stage_holds_help">الصفحات التي يقلّبها الزرّان L1 وR1: منصّاتك ومجموعاتك وتطبيقات Tandem، أو بعضها. صفحة «تابِع اللعب» أولًا دائمًا.</string>
+    <string name="home_stage_holds_help">اختر الصفحات التي تظهر.</string>
     <string name="home_stage_covers">حجم الأغلفة</string>
     <string name="home_stage_covers_help">حجم الأغلفة في الأسفل. ويغيّره أيضًا الزرّان L2 / R2 وأنت تجرّب التخطيطات من Start.</string>
     <string name="home_stage_covers_s">صغير</string>

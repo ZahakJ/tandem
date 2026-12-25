@@ -49,6 +49,8 @@ object Launcher {
      * without asking, as does everything when Tandem can't see other apps (no Shizuku).
      */
     fun launch(ctx: Context, game: Game, bottom: Boolean? = null) {
+        // A game that is still on the PC is offered for download instead (ui/ShopGet.kt).
+        if (game.remote != null) { io.github.zahakj.tandem.ui.ShopGet.ask(game); return }
         SystemPrefs.init(ctx)
         when (val prepared = prepare(ctx, game)) {
             is LaunchProblem -> { Log.i(TAG, "Not started ${LogSafe.game(game.key)}: ${prepared.javaClass.simpleName}"); LaunchFx.problem = prepared }
@@ -422,15 +424,16 @@ object Shell {
      */
     fun runSecret(shown: Int, vararg cmd: String): String? = exec(cmd, shown)
 
-    private fun exec(cmd: Array<out String>, shown: Int): String? {
+    private fun exec(cmd: Array<out String>, shown: Int, started: (Process) -> Unit = {}): String? {
         // No Shizuku (its link down after Tandem was killed, say): root, on a handheld whose root Tandem may use.
-        if (!ready()) return rootExec(cmd, shown)
+        if (!ready()) return rootExec(cmd, shown, started)
         return try {
             // newProcess is private in Shizuku 13, but still the simplest way to run a single command.
             val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
             m.isAccessible = true
             val p = m.invoke(null, arrayOf(*cmd), null, null) as Process
             try {
+                started(p)
                 val out = p.inputStream.bufferedReader().readText()
                 p.waitFor()
                 out
@@ -444,11 +447,12 @@ object Shell {
     }
 
     /** [exec] through `su`, when root may be asked (io.github.zahakj.tandem.monitor.RootShell); null otherwise. Blocking. */
-    private fun rootExec(cmd: Array<out String>, shown: Int): String? = runCatching {
-        if (!io.github.zahakj.tandem.monitor.RootShell.worthTrying()) return null
+    private fun rootExec(cmd: Array<out String>, shown: Int, started: (Process) -> Unit): String? = runCatching {
+        if (!io.github.zahakj.tandem.monitor.RootShell.allowed()) return null
         // One line for `su -c`: each argument quoted, so nothing in it is read by the shell.
         val line = shellLine(cmd.asList())
         val p = ProcessBuilder("su", "-c", line).redirectErrorStream(false).start()
+        started(p)
         val out = p.inputStream.bufferedReader().readText()
         if (!p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS)) { p.destroy(); return null }
         if (p.exitValue() != 0 && out.isEmpty()) null else out
@@ -485,6 +489,21 @@ object Shell {
      */
     fun su(script: String, vararg args: String): String? =
         run("su", "-c", shellLine(listOf("sh", script) + args))
+
+    /** [su], given [ms] to answer: after that it is ended and counts as not having run (null). */
+    fun suWithin(ms: Long, script: String, vararg args: String): String? {
+        val lock = Any()
+        var late = false
+        var process: Process? = null
+        return try {
+            Within.run(ms, stop = { synchronized(lock) { late = true; process }?.destroy() }) {
+                exec(arrayOf("su", "-c", shellLine(listOf("sh", script) + args)), 1) { p -> if (synchronized(lock) { process = p; late }) p.destroy() }
+            }
+        } catch (_: Within.Late) {
+            Log.w("Tandem", "A root command didn't answer in ${ms / 1000} s: ${args.firstOrNull()}")
+            null
+        }
+    }
 
     /** Asset [name] copied out of the APK where root can read it (again whenever the app is updated): its path. */
     fun script(ctx: Context, name: String): String {

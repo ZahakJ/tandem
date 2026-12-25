@@ -19,14 +19,16 @@ class StartLookTest {
         assertEquals(2, pick(0xFF071321)) // Ocean
         assertEquals(3, pick(0xFF120823)) // Sunset Racer
         assertEquals(5, pick(0xFF0C150E)) // Forest
-        assertEquals(7, pick(0xFFF0E9DC)) // Paper
+        assertEquals(7, pick(0xFFECE2D1)) // Paper
+        assertEquals(10, pick(0xFFE2E8EF)) // Mist
+        assertEquals(6, pick(0xFF120D0A)) // Hearth
         assertEquals(8, pick(0xFFFBEBF5)) // Cotton Candy
         assertEquals(9, pick(0xFF93B40F)) // Handheld Green
     }
 
     @Test fun lightAndDarkNeverMix() {
         // A pale pack colour never opens on a dark window, nor a dark one on a light window.
-        assertEquals(true, pick(0xFFE8E8E8) in 7..8)
-        assertEquals(true, pick(0xFF202020) !in 7..9)
+        assertEquals(true, pick(0xFFE8E8E8) in listOf(7, 8, 10))
+        assertEquals(true, pick(0xFF202020) !in 7..10)
     }
 }

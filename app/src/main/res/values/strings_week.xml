@@ -156,14 +156,14 @@
     <!-- Settings › Home & layout › How games show. -->
     <string name="week_settings_group">This week</string>
     <string name="week_settings_on">Weekly picks</string>
-    <string name="week_settings_on_help">A This week collection, wherever collections show: games picked for you each week, each with why. Worked out on this handheld from your library and play; nothing leaves it.</string>
+    <string name="week_settings_on_help">Suggest games from your library every week.</string>
     <string name="week_settings_reset">Reset suggestions</string>
     <!-- The row's value: how many games were said not to be for you. -->
     <plurals name="week_settings_reset_value">
         <item quantity="one">%1$d not suggested</item>
         <item quantity="other">%1$d not suggested</item>
     </plurals>
-    <string name="week_settings_reset_help">Brings back the games you said not to suggest, and forgets what the board showed lately and this week\'s re-rolls.</string>
+    <string name="week_settings_reset_help">Bring back dismissed games and forget past picks.</string>
     <string name="week_settings_reset_action">Reset</string>
     <string name="week_settings_reset_done">Suggestions reset</string>
 </resources>

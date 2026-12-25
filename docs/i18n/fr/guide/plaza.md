@@ -11,10 +11,10 @@ autorisation n’est demandée.
 ## Pour commencer
 
 1. Ouvre la **Place** : sa vignette sur la grille d’icônes (deux amis), <kbd>Start</kbd> › **Outils** › **La Place**, ou
-   **Paramètres › Jeu et système › Bump › Ouvrir la Place**. La première fois, elle ouvre **Moi**, où tu crées ton
+   **Paramètres › Tandem › Bump › Ouvrir la Place**. La première fois, elle ouvre **Moi**, où tu crées ton
    Duo.
 2. Crée ton Duo (voir plus bas). Pip te guide en trois petites étapes.
-3. Active **Paramètres › Jeu et système › Bump › Bump**. Tandem t’explique d’abord à quoi sert le Bluetooth, puis
+3. Active **Paramètres › Tandem › Bump › Bump**. Tandem t’explique d’abord à quoi sert le Bluetooth, puis
    Android demande l’accès aux **Appareils à proximité**. C’est la seule autorisation dont Bump a besoin ; il ne demande
    jamais ta position.
 4. Sors avec ta console. Quand un autre Tandem avec Bump activé passe à portée, vous échangez vos cartes, tu entends le
@@ -146,7 +146,7 @@ Deux Tandem se trouvent en Bluetooth LE et échangent leurs cartes en une second
   même en pleine foule. Les tentatives qui n’apportent jamais de carte valable ont leur propre petit quota, pour ne pas
   épuiser ceux-là. Un code déjà rencontré n’est pas recontacté, ni quelqu’un avec qui tu as échangé il y a quelques minutes.
 
-**Bump pendant le jeu** (Paramètres › Jeu et système › Bump) continue de croiser du monde quand un jeu est au premier
+**Bump pendant le jeu** (Paramètres › Tandem › Bump) continue de croiser du monde quand un jeu est au premier
 plan, avec une notification (« Bump est activé »), et écoute alors moins souvent : 6 secondes toutes les minutes et
 demie. Désactivé (par défaut), Bump se met en pause dès que Tandem n’est pas au premier plan : dans les jeux et dans les autres applis. Écran éteint, il se met toujours en pause, Bump pendant le jeu ou non, pour que le code aléatoire ne reste jamais figé pendant que la console dort.
 
@@ -163,7 +163,7 @@ compte.
 - **Ce qui sort** : ta carte, seulement vers les Tandem à portée de Bluetooth, seulement quand Bump est activé : ton
   personnage, ton nom, ta salutation, le titre de ton jeu préféré (si tu en as choisi un), le titre de ton dernier jeu
   (seulement si tu le partages), le nombre de Tandem que tu as croisés, et la clé publique qui la signe.
-  **Paramètres › Jeu et système › Bump › Ce que les autres voient** montre exactement ça.
+  **Paramètres › Tandem › Bump › Ce que les autres voient** montre exactement ça.
 - **Ce qui ne sort jamais** : ta position (Tandem ne la demande pas), tes comptes, ce que tu as tapé, ta bibliothèque,
   ton temps de jeu, tes fichiers, tes jeux masqués. Rien du tout ne passe par Internet.
 - **Le mode privé** met Bump en pause et ferme la Place.

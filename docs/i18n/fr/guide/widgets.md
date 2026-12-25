@@ -4,7 +4,7 @@ Les widgets sont de petites cartes vivantes : ton espace libre, la batterie, un
 
 ## Ajouter et arranger
 
-C’est dans l’éditeur de widgets que tu les ajoutes, règles leur taille et les arranges. Ouvre-le depuis **Paramètres › Accueil et disposition › Dock et widgets › Personnaliser les widgets**, ou appuie sur <kbd>Y</kbd> sur n’importe quel widget et choisis **Tous les widgets…**.
+C’est dans l’éditeur de widgets que tu les ajoutes, règles leur taille et les arranges. Ouvre-le depuis **Paramètres › À ta façon › Widgets › Personnaliser les widgets**, ou appuie sur <kbd>Y</kbd> sur n’importe quel widget et choisis **Tous les widgets…**.
 
 | Bouton | Dans l’éditeur de widgets |
 | --- | --- |
@@ -38,7 +38,7 @@ Quand l’accueil est la grille d’icônes, les widgets peuvent aussi se poser 
 2. Un widget sur la grille couvre 1×1, 2×1, 1×2 ou 2×2 cases ; Petit, Moyen, Haut et Large s’affichent ainsi.
 3. <kbd>Y</kbd> dessus propose **Options du widget…** (les mêmes réglages que plus haut) et **Modifier**, qui réunit tout sur sa page **Options** (un widget a trop peu de choses pour avoir ses propres pages **Allure** et **Organiser**) : **Redimensionner** (<kbd>A</kbd> liste ses tailles, l’actuelle cochée), ses propres actions, et **Retirer le widget**. Maintiens <kbd>Y</kbd> pour le déplacer ; pendant le déplacement, <kbd>Y</kbd> le fait passer à la taille suivante qui tient.
 
-**Paramètres › Accueil et disposition › Dock et widgets › Widgets sur la grille** choisit où **Nouveau › Widget…** sur une case vide pose un nouveau widget : **En cases** (par défaut) ou **En rangée**, dans la rangée de widgets au bout d’une grille qui défile de haut en bas. Les widgets déjà placés restent où ils sont.
+**Paramètres › À ta façon › Widgets › Widgets sur la grille** choisit où **Nouveau › Widget…** sur une case vide pose un nouveau widget : **En cases** (par défaut) ou **En rangée**, dans la rangée de widgets au bout d’une grille qui défile de haut en bas. Les widgets déjà placés restent où ils sont.
 
 ### La galerie de widgets
 
@@ -62,7 +62,7 @@ La grille d’icônes est aussi un tableau libre de tes consoles et de tes widge
 
 - **Des consoles en grand :** <kbd>Y</kbd> sur une console (ou une collection, un dossier, un jeu) › **Taille** : 1×1, 2×1, 1×2 ou 2×2. Plus grande qu’une case, elle porte son visuel large, celui de ton thème ou de ton pack d’icônes (ou celui que tu as récupéré ou dessiné pour elle), avec son logo et son nombre de jeux.
 - **Déplacer :** maintiens <kbd>Y</kbd> sur une tuile et guide-la avec la croix, ou garde le doigt dessus et fais-la glisser ; <kbd>A</kbd> la pose. Pendant que tu déplaces une grande tuile, <kbd>Y</kbd> change sa taille.
-- **Rien que des consoles et des widgets :** <kbd>Y</kbd> sur une appli › **Retirer de l’accueil** garde la grille pour tes systèmes. **Paramètres › Accueil et disposition › Dock et widgets › Mettre la rangée de widgets dans la grille** place les widgets de la rangée dans des cases, après tes tuiles.
+- **Rien que des consoles et des widgets :** <kbd>Y</kbd> sur une appli › **Retirer de l’accueil** garde la grille pour tes systèmes. **Paramètres › À ta façon › Widgets › Mettre la rangée de widgets dans la grille** place les widgets de la rangée dans des cases, après tes tuiles.
 
 ## Les widgets
 
@@ -93,7 +93,7 @@ Voici tous les widgets de Tandem, et ce que fait <kbd>A</kbd> sur chacun.
 
 Les widgets de tes autres applis (la météo, un agenda, un lecteur de musique, une liste de tâches) se posent à côté de ceux de Tandem : sur l’accueil, sur l’écran du bas et dans les cases de la grille d’icônes, dans la même carte, avec le même cadre et le même curseur.
 
-Pour en ajouter un, choisis **Widget Android** partout où tu ajoutes un widget Tandem : **+ Ajouter un widget** dans l’éditeur de widgets (**Paramètres › Accueil et disposition › Dock et widgets › Personnaliser les widgets**, ou <kbd>Start</kbd> › **Nouveau › Widget…**), ou **Nouveau › Widget…** sur une case vide de la grille d’icônes. Un sélecteur liste tous les widgets que proposent tes applis installées, regroupés par appli, avec leur aperçu et la place qu’ils prendront (**2×1**, par exemple). Appuie sur <kbd>A</kbd> sur l’un d’eux :
+Pour en ajouter un, choisis **Widget Android** partout où tu ajoutes un widget Tandem : **+ Ajouter un widget** dans l’éditeur de widgets (**Paramètres › À ta façon › Widgets › Personnaliser les widgets**, ou <kbd>Start</kbd> › **Nouveau › Widget…**), ou **Nouveau › Widget…** sur une case vide de la grille d’icônes. Un sélecteur liste tous les widgets que proposent tes applis installées, regroupés par appli, avec leur aperçu et la place qu’ils prendront (**2×1**, par exemple). Appuie sur <kbd>A</kbd> sur l’un d’eux :
 
 1. La première fois, Android demande si Tandem peut créer des widgets et lire leur contenu. Coche **Toujours autoriser** pour qu’il ne redemande plus.
 2. Si le widget a son propre écran de configuration (quelle ville, quel agenda), il s’ouvre maintenant. En sortir sans valider n’ajoute rien.

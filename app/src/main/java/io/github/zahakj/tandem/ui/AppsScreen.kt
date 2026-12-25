@@ -75,7 +75,7 @@ fun AppsScreen() {
     var query by remember { mutableStateOf("") }
     var gamesOnly by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf<AndroidApps.App?>(null) }
-    val search = { TextEntry.ask(Tx.s(R.string.library_apps_search), query, onChange = { query = it.trim() }) { query = it.trim() } }
+    val search = { TextEntry.ask({ Tx.s(R.string.library_apps_search) }, query, onChange = { query = it.trim() }) { query = it.trim() } }
 
     LaunchedEffect(Unit) {
         Buttons.events.collect { b ->
@@ -114,6 +114,8 @@ fun AppsScreen() {
             FilterTab(Tx.s(R.string.library_apps_games), matching.count { it.isGame }, Palette.Butter, gamesOnly, Modifier.remembersFocus(routeKey, "games", false), onFocus = header) { gamesOnly = true }
         }
         if (shown.isEmpty()) {
+            // Nothing to highlight: the other screen need not wait for it.
+            LaunchedEffect(Unit) { header() }
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Pip(70.dp, mood = 2)
                 Text(

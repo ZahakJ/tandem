@@ -82,9 +82,7 @@ class HandbookShot {
     }
 
     private fun shoot(name: String) {
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 

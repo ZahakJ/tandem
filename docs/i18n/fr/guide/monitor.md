@@ -152,7 +152,7 @@ rend la manette au jeu ; <kbd>L1</kbd> / <kbd>R1</kbd>, de part et d’autre de
 
 ![L’onglet Acolyte pendant une partie de Pokémon Émeraude : Pip, le nom du jeu, son temps et Fermer le jeu, la carte Moniteur ; sous Ce jeu, Capture, Clip, Notes et Succès ; sous Applis, Toutes les applis et Choisir ; et la luminosité, le volume et le Wi-Fi en bas.](../../site/assets/screenshots/guide/companion-panel-game.webp "L’acolyte")
 
-**Paramètres › Deux écrans › Acolyte et captures › Le bouton central ouvre** peut le faire arriver directement sur le
+**Paramètres › Commandes › Bouton central › Affiché d’abord en jeu** peut le faire arriver directement sur le
 Moniteur.
 
 Par-dessus Peanuts+ (plus158 et suivants), l’acolyte peut ranger le second écran du jeu pendant qu’une appli que tu as
@@ -226,7 +226,7 @@ Ces réglages sont ceux d’AYN, modifiés comme le fait le panneau d’AYN, don
 Ils ont besoin de [Shizuku](resume.md) : Android ne laisse que le shell modifier les réglages d’AYN. Sans lui, ils ne
 peuvent pas changer, mais le Moniteur fonctionne quand même.
 
-**Paramètres › Deux écrans › Moniteur Tandem › Bouton central** permet de rendre le bouton :
+**Paramètres › Commandes › Bouton central › Le bouton central ouvre** permet de rendre le bouton :
 
 - **Panneau de Tandem** (par défaut).
 - **Panneau d’AYN** : comme avant.
@@ -268,15 +268,15 @@ Tout ce qu’a le panneau d’AYN, et où le trouver dans celui de Tandem : sur
 Le système d’AYN prévient son assistant à chaque appui, quoi que Tandem fasse du bouton. D’origine, le panneau d’AYN
 s’ouvre donc avec celui de Tandem, et Tandem le referme aussitôt : il passe en éclair, et rien d’AYN n’est modifié.
 
-Pour supprimer cet éclair, active **Couper le panneau d’AYN** (dans les Réglages, à côté de **Même quand Tandem n’est
-pas l’écran d’accueil** ; nécessite Shizuku). Tandem coupe alors uniquement le service du panneau de l’assistant, et
+Pour supprimer cet éclair, active **Masquer le panneau d’AYN** (dans les Réglages, à côté de **Hors
+de Tandem** ; nécessite Shizuku). Tandem coupe alors uniquement le service du panneau de l’assistant, et
 seulement tant que les trois conditions tiennent : Tandem est ton écran d’accueil, son panneau a le bouton central, et
 ce réglage est activé. Dès que l’une tombe (tu choisis un autre écran d’accueil, tu rends le bouton ou tu désactives le
 réglage), le panneau d’AYN revient ; il revient aussi dès que celui de Tandem ne répond plus, donc le bouton n’est
 jamais mort. Tant qu’il est coupé, le cran de volume en plus d’AYN au-delà du haut et du bas (le niveau de son second
 haut-parleur) se repose aussi.
 
-Android garde ce changement même sans Tandem : désactive donc **Couper le panneau d’AYN** avant de désinstaller Tandem
+Android garde ce changement même sans Tandem : désactive donc **Masquer le panneau d’AYN** avant de désinstaller Tandem
 ou d’effacer ses données. Si le panneau d’AYN est coupé alors qu’il ne devrait pas l’être (les anciennes versions de Tandem le
 coupaient chez tout le monde, issue #73), Tandem le rallume tout seul : au démarrage suivant, après une mise à jour,
 quand Shizuku démarre, ou tout de suite avec **Rétablir le panneau d’AYN**. Si Tandem a été désinstallé d’abord, ceci
@@ -284,7 +284,7 @@ rend le panneau d’AYN (avec adb), puis redémarre la Thor : `adb shell pm defa
 
 ## L’ouvrir avec n’importe quel bouton
 
-**Paramètres › Deux écrans › Moniteur Tandem › Ouvrir le moniteur avec** décide de ce qui ouvre le panneau par-dessus
+**Paramètres › Commandes › Bouton central › Bouton du moniteur** décide de ce qui ouvre le panneau par-dessus
 un jeu :
 
 - **Bouton central** (la Thor seulement, et son choix par défaut) : le bouton central, comme plus haut.
@@ -298,7 +298,7 @@ un jeu :
 
 Choisir un bouton sur la Thor rend le bouton central au panneau d’AYN.
 
-![Paramètres › Deux écrans › Moniteur Tandem sur la Thor, avec A sur Ouvrir le moniteur avec : trois cartes, Bouton central (coché), Choisir un bouton… et Désactivé.](../../site/assets/screenshots/guide/monitor-open-with.webp "Ouvrir le moniteur avec, sur la Thor")
+![Paramètres › Commandes › Bouton central, avec Bouton du moniteur ouvert en cartes : Bouton central, Choisir un bouton… et Désactivé.](../../site/assets/screenshots/guide/monitor-open-with.webp "Bouton du moniteur, sur la Thor")
 
 ![Paramètres › Deux écrans › Moniteur Tandem sur une Retroid Pocket : Ouvrir le moniteur avec réglé sur Ton bouton, Bouton (Select, en pêche : accès encore à activer) et Geste (Appui, Double appui, Maintien) sur Double appui, l’aide à côté.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Ouvrir le moniteur avec, sur une Retroid Pocket (une illustration)")
 
@@ -321,8 +321,8 @@ que tu choisisses un bouton ; d’ici là, le processus du Moniteur ne reste pa
 ## Dans Système
 
 **Système › Moniteur** (<kbd>R1</kbd> depuis Stockage) affiche le même panneau sur l’écran du haut tant que Système est
-ouvert, en chronométrant les images de Tandem lui-même, avec **Afficher sur l’écran du bas**, **Fréquence d’images en
-jeu**, ce que fait le bouton central, et le dernier plantage du Moniteur, s’il y en a eu un. L’écran du bas montre un
+ouvert, en chronométrant les images de Tandem lui-même, avec **Afficher sur l’écran du bas**, **Fréquence
+d’images**, ce que fait le bouton central, et le dernier plantage du Moniteur, s’il y en a eu un. L’écran du bas montre un
 aperçu en direct du reste de la console : la mémoire libre, les applis qui en prennent le plus, et le stockage libre.
 
 ![L’écran du bas avec Système sur l’onglet Moniteur : Mémoire 12 Go libres (23 % de 16 Go), les applis qui en prennent le plus (Tandem, System UI, Media Storage, Services Google Play) et Stockage 140 Go libres, chacun sur sa carte.](../../site/assets/screenshots/guide/system-monitor-bottom.webp "Système › Moniteur, l’écran du bas")
@@ -333,17 +333,19 @@ aperçu en direct du reste de la console : la mémoire libre, les applis qui en
 
 **Paramètres › Deux écrans › Moniteur Tandem** :
 
-- **Ouvrir le moniteur avec** ([plus haut](#opening-it-with-any-button)) : le bouton central, un bouton de ton choix
-  avec son geste, ou désactivé. Avec un bouton choisi : **Bouton** et **Geste**.
-- **Bouton central** ([plus haut](#the-middle-button)), sur la Thor quand il ouvre le Moniteur.
 - **Fréquence d’images en jeu** : les images par seconde dans l’acolyte pendant les parties. Désactivé par défaut.
 - **Graphe des temps d’image**, **Carte GPU**, **Carte CPU**, **Carte chaleur**, **Carte énergie**, **Carte
   mémoire** : toutes activées par défaut ; désactive celles que tu ne regardes pas.
-- **Coût du moniteur** : une petite ligne avec ce que coûte le Moniteur lui-même, et ce que le bouton central a envoyé
+- **Charge du moniteur** (Tandem › Pour les bidouilleurs) : une petite ligne avec ce que coûte le Moniteur lui-même, et ce que le bouton central a envoyé
   en dernier.
 
-**Paramètres › Deux écrans › Acolyte et captures › Le bouton central ouvre** (**Ton bouton ouvre** avec un bouton
-choisi) : **Acolyte** (par défaut) ou **Moniteur**, en jeu.
+**Paramètres › Commandes › Bouton central › Affiché d’abord en jeu** : **Acolyte** (par défaut) ou **Moniteur**, en jeu.
+
+**Paramètres › Commandes › Bouton central** :
+
+- **Bouton du moniteur** ([plus haut](#opening-it-with-any-button)) : le bouton central, un bouton de ton choix
+  avec son geste, ou désactivé. Avec un bouton choisi : **Ton bouton** et **Geste**.
+- **Le bouton central ouvre** ([plus haut](#the-middle-button)), sur la Thor quand il ouvre le Moniteur.
 
 ## Ce que ça coûte
 
@@ -364,7 +366,7 @@ Le Moniteur est conçu pour qu’un jeu ne le sente pas :
   quand elles s’arrêtent. Les chiffres changent une fois par seconde (toutes les deux secondes pour l’étiquette IPS de l’acolyte). Le panneau se décale d’un pixel de temps
   en temps pour ménager l’OLED.
 - Il tourne dans son propre processus : s’il plante un jour, Tandem ne plante pas, et il revient tout seul.
-- **Coût du moniteur** affiche les chiffres mesurés, chacun en part d’un cœur de CPU sur la dernière minute : les
+- **Charge du moniteur** affiche les chiffres mesurés, chacun en part d’un cœur de CPU sur la dernière minute : les
   relevés seuls, tout le processus du Moniteur avec son affichage, et le shell. Dans l’onglet Moniteur de Système, les
   relevés tournent dans Tandem, donc le chiffre du milieu y représente tout Tandem avec l’écran qu’il dessine (mesuré
   sur la Thor : environ 23 %, presque entièrement de l’affichage ; les relevés, environ 1 %).
@@ -394,7 +396,7 @@ mémoire, la batterie, les fréquences et quelques températures s’affichent.
 
 Pour vérifier quelle couche il chronomètre, lis le tag de log `TandemMonitor` : `Monitor follows <package>` donne
 l’appli, et `Monitor times <package> on layer <name>` la couche, avec les couches écartées et pourquoi (pas d’images, ou
-la dernière il y a longtemps). Ces lignes n’arrivent qu’une fois par changement ; avec **Coût du moniteur** activé,
+la dernière il y a longtemps). Ces lignes n’arrivent qu’une fois par changement ; avec **Charge du moniteur** activé,
 chaque passage en revue des couches est consigné.
 
 </details>

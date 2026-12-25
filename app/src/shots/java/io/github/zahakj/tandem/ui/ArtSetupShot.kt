@@ -66,9 +66,7 @@ class ArtSetupShot {
             rule.waitForIdle()
             Thread.sleep(40)
         }
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
@@ -91,6 +89,6 @@ class ArtSetupShot {
     })
     @Test fun igdbCopied() = shoot("en", "artsetup-igdb-copied-en", ScrapeSource.Igdb, twitchId)
     @Test fun igdbCopiedArabic() = shoot("ar", "artsetup-igdb-copied-ar", ScrapeSource.Igdb, twitchId)
-    @Test fun keyboard() = shoot("en", "artsetup-keyboard-en", null, setup = { TextEntry.ask("SteamGridDB API key (steamgriddb.com › Preferences › API)", secret = true) {} })
-    @Test fun keyboardArabic() = shoot("ar", "artsetup-keyboard-ar", null, setup = { TextEntry.ask("مفتاح API من SteamGridDB", secret = true) {} })
+    @Test fun keyboard() = shoot("en", "artsetup-keyboard-en", null, setup = { TextEntry.ask({ "SteamGridDB API key (steamgriddb.com › Preferences › API)" }, secret = true) {} })
+    @Test fun keyboardArabic() = shoot("ar", "artsetup-keyboard-ar", null, setup = { TextEntry.ask({ "مفتاح API من SteamGridDB" }, secret = true) {} })
 }

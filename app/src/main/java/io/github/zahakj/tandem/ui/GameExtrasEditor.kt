@@ -106,7 +106,7 @@ fun CompanionAppPage(g: Game, routeKey: String, modifier: Modifier, done: () -> 
 // --- RetroAchievements ---------------------------------------------------------------------------------------------
 
 private fun askRaId(g: Game) {
-    TextEntry.ask(Tx.s(R.string.library_ra_ask), g.meta.raId?.takeIf { it > 0 }?.toString().orEmpty()) { typed ->
+    TextEntry.ask({ Tx.s(R.string.library_ra_ask) }, g.meta.raId?.takeIf { it > 0 }?.toString().orEmpty()) { typed ->
         val t = typed.trim()
         if (t.isEmpty()) return@ask
         val n = t.toIntOrNull()?.takeIf { it > 0 }

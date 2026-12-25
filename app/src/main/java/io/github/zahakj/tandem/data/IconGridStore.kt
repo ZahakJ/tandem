@@ -42,8 +42,12 @@ data class HomeFolder(
     val grouped: Boolean = false,
     /** Its folders from the disk got their looks (a genre's glyph, colour and cover wall): never again. */
     val looked: Boolean = false,
-    /** How it shows what is inside ([FolderViews]): the grid of tiles, a bookshelf of spines, or a case of cartridges. */
-    val view: String = FolderViews.GRID,
+    /**
+     * How it shows what is inside ([FolderViews]), chosen in the folder itself; null: as the home's games view says
+     * ([FolderViews.shown]). Files from before the setting reached folders hold no "grid" (it was the default, and
+     * defaults are not written), so a folder left on the grid there follows the setting too.
+     */
+    val view: String? = null,
 ) {
     val smart: Boolean get() = rule != null
 }
@@ -137,6 +141,7 @@ object IconGridStore {
 
     fun update(change: (IconGridConfig) -> IconGridConfig) {
         val snapshot = synchronized(this) { keepHiddenPlaces(config, GridTree.migrate(change(config))).also { config = it } }
+        if (Draft.on) return
         val d = dir ?: return
         val text = GridJson.encode(snapshot)
         writer.execute {
@@ -384,7 +389,7 @@ object IconGridStore {
     /** How folder [id] orders what it holds ([FolderSort]); its manual order is kept underneath. */
     fun setFolderSort(id: String, sort: String) = update { c -> c.copy(folders = c.folders.map { if (it.id == id) it.copy(sort = sort) else it }) }
 
-    fun setFolderView(id: String, view: String) = update { c -> c.copy(folders = c.folders.map { if (it.id == id) it.copy(view = view) else it }) }
+    fun setFolderView(id: String, view: String?) = update { c -> c.copy(folders = c.folders.map { if (it.id == id) it.copy(view = view) else it }) }
 
     /** [keys] on grid [folder] (null: home) moved to slot [at] of [shown] and the free slots after it. */
     fun moveMany(keys: List<String>, folder: String?, shown: GridShown, at: Int) = update { c ->
@@ -500,7 +505,29 @@ object IconGridStore {
         saveUndo()
     }
 
+    /** How many undo steps there are (a draft remembers it, to drop the steps made in it). */
+    internal fun undoCount(): Int = synchronized(undos) { undos.size }
+
+    /** Drops the undo steps after the first [n]: the ones a discarded draft made. */
+    internal fun trimUndos(n: Int) {
+        synchronized(undos) {
+            while (undos.size > n) undos.removeAt(undos.size - 1)
+            undoLabel = undos.lastOrNull()?.label
+        }
+    }
+
+    /** Writes the undo steps as they are now (a draft was committed). */
+    internal fun keepUndos() = saveUndo()
+
+    /** The grid exactly as [c], which was the grid before: a draft put back. */
+    internal fun put(c: IconGridConfig) {
+        synchronized(this) { config = c }
+        if (Draft.on) return
+        update { it }
+    }
+
     private fun saveUndo() {
+        if (Draft.on) return
         val d = dir ?: return
         writer.execute {
             // Read here, after the saved steps were loaded (same thread), so none are lost.
@@ -548,15 +575,19 @@ object IconGridStore {
 /** The ways a folder can show what is inside. */
 object FolderViews {
     const val GRID = "grid"
+    const val LIST = "list"
     const val SHELF = "shelf"
     const val CASE = "case"
     const val CAROUSEL = "carousel"
-    private val names = listOf(GRID to R.string.grid_view_grid, SHELF to R.string.grid_view_shelf, CASE to R.string.grid_view_case, CAROUSEL to R.string.grid_view_carousel)
+    private val names = listOf(GRID to R.string.grid_view_grid, LIST to R.string.home_view_list, SHELF to R.string.grid_view_shelf, CASE to R.string.grid_view_case, CAROUSEL to R.string.grid_view_carousel)
 
     /** Each view and its name, in the language now (made each time, never kept). */
     val ALL: List<Pair<String, String>> get() = names.map { (v, res) -> v to Tx.s(res) }
 
     fun label(v: String) = Tx.s(names.firstOrNull { it.first == v }?.second ?: R.string.grid_view_grid)
+
+    /** The view a folder shows: its [own], or the one the home's games view ([setting], Look.openView) comes to here. */
+    fun shown(own: String?, setting: String): String = own?.takeIf { v -> names.any { it.first == v } } ?: setting.takeIf { v -> names.any { it.first == v } } ?: GRID
 
     /** The view after [v], for X inside a folder. */
     fun next(v: String) = names[(names.indexOfFirst { it.first == v } + 1).mod(names.size)].first

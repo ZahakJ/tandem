@@ -16,29 +16,29 @@
     <!-- A refresh rate: "120 Hz". -->
     <string name="play_perf_hz">%1$d Hz</string>
     <!-- Leave the value as it is. Short. -->
-    <string name="play_perf_keep">Inchangé</string>
+    <string name="play_perf_keep">Ne pas changer</string>
     <!-- Settings › Play & system › Performance & sleep. -->
     <string name="play_perf_group">Performances en jeu</string>
     <string name="play_perf_profiles">Profils de performance</string>
     <string name="play_perf_ayn_only">Consoles AYN uniquement</string>
-    <string name="play_perf_ayn_only_help">Sur une console AYN, Tandem peut régler le mode performance, le ventilateur et la fréquence d’actualisation pendant que tu joues, jeu par jeu ou pour tous. Cet appareil n’a pas les modes d’AYN : rien à régler ici.</string>
+    <string name="play_perf_ayn_only_help">Ces paramètres nécessitent un appareil AYN.</string>
     <string name="play_perf_ayn_only_toast">Cet appareil n’a pas les modes performance d’AYN</string>
     <string name="play_perf_needs_shizuku">Shizuku requis</string>
-    <string name="play_perf_needs_shizuku_help">Règle le mode performance, le ventilateur et la fréquence d’actualisation pendant que tu joues, puis remet tout comme avant. Tandem s’y prend comme le centre de contrôle d’AYN ; Android ne laisse que le shell modifier ces réglages, il faut donc Shizuku en marche avec Tandem autorisé.</string>
+    <string name="play_perf_needs_shizuku_help">Lance Shizuku pour régler les performances, le ventilateur et la fréquence.</string>
     <string name="play_perf_needs_shizuku_toast">Il faut Shizuku en marche, avec Tandem autorisé</string>
     <string name="play_perf_mode">Mode performance</string>
-    <string name="play_perf_mode_help">Le mode performance AYN pendant que tu joues : Standard, Performance ou Haute performance. Inchangé laisse le réglage actuel. Tout redevient comme avant quand tu reviens sur Tandem ; le choix propre à un jeu (Y sur le jeu) passe avant celui-ci.</string>
+    <string name="play_perf_mode_help">Choisis le mode performance en jeu.</string>
     <string name="play_perf_fan">Mode du ventilateur</string>
-    <string name="play_perf_fan_help">Le ventilateur pendant que tu joues : Arrêt, Silencieux, Intelligent ou Sport. Inchangé laisse le réglage actuel, et une vitesse perso réglée dans l’appli AYN n’est jamais touchée.</string>
+    <string name="play_perf_fan_help">Choisis comment tourne le ventilateur en jeu.</string>
     <string name="play_perf_refresh">Fréquence d’actualisation</string>
-    <string name="play_perf_refresh_help">La fréquence d’actualisation de l’écran du haut pendant que tu joues. 60 Hz économise la batterie et chauffe moins ; 120 Hz est plus fluide pour les jeux qui tiennent la cadence. Inchangé laisse le réglage actuel.</string>
+    <string name="play_perf_refresh_help">Choisis la fréquence d’actualisation de l’écran du haut en jeu.</string>
     <!-- Y on a game › More…: the game's own profile. "Default" follows Settings. -->
     <string name="play_perf_default">Par défaut</string>
     <!-- %1$s what Settings has, like "Sport" or "Keep". -->
     <string name="play_perf_default_is">Par défaut · %1$s</string>
     <string name="play_perf_as_in_settings">Comme dans Paramètres : %1$s</string>
     <string name="play_perf_keep_sub">Laisse tel quel</string>
-    <string name="play_perf_game_help">Pour ce jeu seulement ; Par défaut suit Paramètres › Jeu et système › Performances et veille.</string>
+    <string name="play_perf_game_help">Pour ce jeu seulement ; Par défaut suit Paramètres › En jeu › Performances et veille.</string>
     <!-- Screenshots and clips of the game on the other screen (the companion's buttons, or a button bound to them). -->
     <string name="play_shot_saved">Capture enregistrée et copiée : colle-la où tu veux</string>
     <string name="play_shot_needs_shizuku">Les captures d’écran nécessitent Shizuku</string>
@@ -100,7 +100,7 @@
     <string name="play_close_played">%1$s · joué %2$s cette fois</string>
     <!-- %1$s a system's short name, %2$s an app. -->
     <string name="play_close_where">%1$s · %2$s</string>
-    <string name="play_close_never_ask">Je ne te demanderai plus. Pour réactiver : Paramètres › Jeu et système › En jeu</string>
+    <string name="play_close_never_ask">Je ne te demanderai plus. Pour réactiver : Paramètres › En jeu</string>
     <!-- What Pip says as the question appears. -->
     <string name="play_close_pip">Attends, un jeu tourne encore</string>
     <plurals name="play_close_more">
@@ -168,7 +168,7 @@
     <string name="play_capture_clip_line_silent">Dans la Galerie, sans le son</string>
     <string name="play_capture_failed">Capture impossible</string>
     <string name="play_capture_notice_setting">Avis de capture</string>
-    <string name="play_capture_notice_setting_help">Une petite carte sur l’écran du bas quand une capture ou un clip est enregistré, avec son aperçu, jamais par-dessus le jeu. Désactivé, tout s’enregistre en silence ; une capture ratée dit quand même pourquoi.</string>
+    <string name="play_capture_notice_setting_help">Affiche une carte quand une capture ou un clip est enregistré.</string>
     <string name="play_capture_clip_starting">Ça démarre…</string>
     <string name="play_capture_clip_recording">Clip en cours</string>
     <string name="play_capture_clip_starting_line">%1$d secondes · Clip à nouveau pour arrêter</string>

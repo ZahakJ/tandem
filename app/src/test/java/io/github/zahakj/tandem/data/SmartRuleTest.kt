@@ -214,4 +214,22 @@ class SmartRuleTest {
         // An unknown match value reads as all.
         assertEquals(listOf("Pokémon X"), SmartRule(match = "most", favorites = true, systems = listOf("n3ds")).run())
     }
+
+    @Test fun theirOwnRatingIsApartFromTheDownloadedOne() {
+        val loved = SmartGame("a", "A", "snes", rating = 0.4f, myRating = 1f)
+        val praised = SmartGame("b", "B", "snes", rating = 1f, myRating = 0.3f)
+        val unrated = SmartGame("c", "C", "snes", rating = 1f)
+        val all = listOf(unrated, praised, loved)
+        assertEquals(listOf(loved), SmartRule(myRatingFrom = 0.9f).apply(all, 1) { it })
+        assertEquals(listOf(praised), SmartRule(myRatingTo = 0.5f).apply(all, 1) { it })
+        assertEquals(listOf(praised, unrated), SmartRule(ratingFrom = 0.9f).apply(all, 1) { it })
+        assertEquals(listOf(loved, praised, unrated), SmartRule(sort = SmartRule.SORT_MINE).apply(all, 1) { it })
+    }
+
+    @Test fun aStatusOfTheirOwnIsARuleLikeAnyOther() {
+        val dropped = SmartGame("a", "A", "snes", status = "own:a")
+        val none = SmartGame("b", "B", "snes")
+        assertEquals(listOf(dropped), SmartRule(statuses = listOf("own:a")).apply(listOf(dropped, none), 1) { it })
+        assertEquals(listOf(none), SmartRule(statuses = listOf(SmartRule.STATUS_NONE)).apply(listOf(dropped, none), 1) { it })
+    }
 }

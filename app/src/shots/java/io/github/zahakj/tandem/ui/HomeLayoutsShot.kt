@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
@@ -175,7 +176,7 @@ class HomeLayoutsShot {
     /** The text size the shot is drawn at (Android's font scale; 1 is the default). */
     private var fontScale = 1f
 
-    private fun library() {
+    internal fun library() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         Store.init(ctx)
         wall = wallpaper()
@@ -216,10 +217,10 @@ class HomeLayoutsShot {
 
     private val loading = java.util.concurrent.atomic.AtomicInteger()
 
-    private fun loader() {
+    internal fun loader(on: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         coil.Coil.setImageLoader(
-            coil.ImageLoader.Builder(ctx).components { add(NoFadeHome) }.eventListener(object : coil.EventListener {
+            coil.ImageLoader.Builder(ctx).dispatcher(on).components { add(NoFadeHome) }.eventListener(object : coil.EventListener {
                 override fun onStart(request: coil.request.ImageRequest) { loading.incrementAndGet() }
                 override fun onSuccess(request: coil.request.ImageRequest, result: coil.request.SuccessResult) { loading.decrementAndGet() }
                 override fun onCancel(request: coil.request.ImageRequest) { loading.decrementAndGet() }
@@ -276,6 +277,7 @@ class HomeLayoutsShot {
                         if (!grid) TopBar()
                         if (Panels.switcher) GameSwitcher()
                         StoryReaderHost()
+                        LaunchOverlay()
                     }
                 }
             }
@@ -288,8 +290,7 @@ class HomeLayoutsShot {
         // Robolectric's offscreen layers let a fade mask (DstIn) erase the window under them as well, which a device
         // never does; the PNG would show those parts see-through. Flattened onto the theme's night, as the window is.
         bmp.eraseColor(Palette.Night.copy(alpha = 1f).toArgb())
-        val layer = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(layer))
+        val layer = SettingsClarityShot.picture(rule.activity)
         Canvas(bmp).drawBitmap(layer, 0f, 0f, null)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -319,6 +320,71 @@ class HomeLayoutsShot {
     // Y pressed once on the running card: the hero's Close turns into its question.
     @Test fun consoleRunningArmed() = shoot("en", "home-console-running-armed-en", setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }, after = { RunningClose.press(ApplicationProvider.getApplicationContext(), io.github.zahakj.tandem.RunningGames.list.first()) }) { it.copy(homeLayout = "console") }
     @Test fun consoleRunningArmedArabic() = shoot("ar", "home-console-running-armed-ar", setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }, after = { RunningClose.press(ApplicationProvider.getApplicationContext(), io.github.zahakj.tandem.RunningGames.list.first()) }) { it.copy(homeLayout = "console") }
+    /**
+     * A running game closed on the icon grid, step by step: the question with its time running out, the card answering the
+     * press, then going while the tiles glide over. No tile covers more than a third of its way in one frame.
+     */
+    private fun gridClosing(tag: String) = shoot(tag, "close-$tag-9-after", setup = {
+        // The card is there for the running game alone, so it goes with it.
+        io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(continueCard = false) }
+        runCoral(); FocusMemory.remember(Route.Home.key, HomeExtras.RESUME)
+    }, after = {
+        val games = io.github.zahakj.tandem.RunningGames
+        val r = games.list.first()
+        fun snap(name: String) = File(dir, "close-$tag-$name.png").outputStream().use { SettingsClarityShot.picture(rule.activity).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        snap("0-running")
+        rule.runOnIdle { RunningClose.press(ApplicationProvider.getApplicationContext(), r) }
+        rule.mainClock.advanceTimeBy(300); snap("1-asked")
+        rule.mainClock.advanceTimeBy(1700); snap("2-half")
+        rule.mainClock.advanceTimeBy(1500); snap("3-nearly")
+        rule.runOnIdle { RunningClose.cancel(); RunningClose.leaves(r.pkg) }
+        rule.mainClock.advanceTimeBy(100); snap("4-pressed")
+        rule.mainClock.advanceTimeBy(500); snap("5-closing")
+        fun places() = SwapFx.tiles.filterValues { it.isAttached }.mapValues { it.value.positionInRoot().x }
+        var before = places()
+        val start = before
+        val steps = HashMap<String, Float>()
+        rule.runOnIdle { games.ended(r.pkg); RunningClose.left(r.pkg, true); Nav.focusTick++ }
+        for (f in 1..90) {
+            rule.mainClock.advanceTimeByFrame()
+            val now = places()
+            for ((k, x) in now) before[k]?.let { steps[k] = maxOf(steps[k] ?: 0f, kotlin.math.abs(x - it)) }
+            before = now
+            if (f == 6) snap("6-going"); if (f == 14) snap("7-gliding"); if (f == 22) snap("8-landing")
+        }
+        val moved = start.filter { (k, x) -> before[k]?.let { kotlin.math.abs(it - x) > 40f } == true }
+        org.junit.Assert.assertTrue("no tile moved over", moved.isNotEmpty())
+        for ((k, x) in moved) {
+            val way = kotlin.math.abs(before.getValue(k) - x)
+            org.junit.Assert.assertTrue("$k jumps ${steps[k]} of $way", steps.getValue(k) < way / 3f)
+        }
+    }) { it.copy(homeLayout = "grid") }
+    @Test fun gridClosing() = gridClosing("en")
+    /** A game opened: its art leaves from its own card, in that card's shape, and keeps it all the way. */
+    @Test fun launching() = shoot("en", "launch-en-4-after", after = {
+        fun snap(name: String) = File(dir, "launch-en-$name.png").outputStream().use { SettingsClarityShot.picture(rule.activity).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        snap("0-before")
+        val card = ActionMenu.origin!!.size
+        org.junit.Assert.assertTrue("a square card shows nothing here: $card", card.height > card.width * 1.15f)
+        val g = (io.github.zahakj.tandem.Selection.current as io.github.zahakj.tandem.Selected.GameItem).game
+        val plan = io.github.zahakj.tandem.Launcher.Plan(g, io.github.zahakj.tandem.LaunchSpec("Player", "a.player/.Main", null, "data", emptyMap()), android.content.Intent(), null, false)
+        rule.runOnIdle { LaunchFx.play(rule.activity, plan) }
+        for ((i, ms) in listOf(48L, 96L, 160L).withIndex()) { rule.mainClock.advanceTimeBy(ms); snap("${i + 1}") }
+    }) { it.copy(homeLayout = "carousel") }
+
+    /** A tile picked up on the one-row grid: its glow is whole, and no other tile moves up or down for it. */
+    @Test fun gridLifted() = shoot("en", "grid-lifted-en", after = {
+        fun tops() = SwapFx.tiles.filterValues { it.isAttached }.mapValues { it.value.positionInRoot().y }
+        File(dir, "grid-lifted-en-before.png").outputStream().use { SettingsClarityShot.picture(rule.activity).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val before = tops()
+        val keys = IconGrid.home!!.slots.toList()
+        val key = keys[1]
+        rule.runOnIdle { startMove(key, null, keys, announce = false) }
+        rule.mainClock.advanceTimeBy(900)
+        org.junit.Assert.assertEquals(key, IconGrid.moving?.key)
+        for ((k, y) in tops()) if (k != key) before[k]?.let { org.junit.Assert.assertEquals("$k moved up or down", it, y, 1f) }
+    }) { it.copy(homeLayout = "grid", gridScroll = "horizontal", gridRows = 1) }
+    @Test fun gridClosingArabic() = gridClosing("ar")
     /** The guide's picture: the default theme. */
     @Test fun docsConsoleRunning() = shoot("en", "docs-console-running-en", wallpaper = false, setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }) { it.copy(homeLayout = "console") }
     @Test fun consoleRunningBottom() = bottom("en", "bottom-running-en") { g -> io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.GameItem(g) }
@@ -352,8 +418,7 @@ class HomeLayoutsShot {
         val w = (468 * 369f / 160f).toInt(); val h = (538 * 369f / 160f).toInt()
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         bmp.eraseColor(Palette.Night.copy(alpha = 1f).toArgb())
-        val layer = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(layer))
+        val layer = SettingsClarityShot.picture(rule.activity)
         Canvas(bmp).drawBitmap(layer, 0f, 0f, null)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -435,8 +500,7 @@ class HomeLayoutsShot {
         // Robolectric's offscreen layers let a fade mask (DstIn) erase the window under them as well, which a device
         // never does; the PNG would show those parts see-through. Flattened onto the theme's night, as the window is.
         bmp.eraseColor(Palette.Night.copy(alpha = 1f).toArgb())
-        val layer = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(layer))
+        val layer = SettingsClarityShot.picture(rule.activity)
         Canvas(bmp).drawBitmap(layer, 0f, 0f, null)
         File(dir, "games-grid-en.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

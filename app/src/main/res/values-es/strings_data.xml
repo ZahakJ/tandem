@@ -24,6 +24,7 @@
     <string name="data_sort_most">Más jugados</string>
     <string name="data_sort_year">Año de lanzamiento</string>
     <string name="data_sort_rating">Valoración</string>
+    <string name="data_sort_my_rating">Tu valoración</string>
     <string name="data_sort_added">Agregados recientemente</string>
     <string name="data_time_minutes">%1$d min</string>
     <string name="data_time_hours">%1$s h</string>
@@ -31,7 +32,7 @@
     <string name="data_screen_top">Arriba</string>
     <string name="data_screen_bottom">Abajo</string>
     <string name="data_backup_games">Datos de juegos</string>
-    <string name="data_backup_games_blurb">Favoritos, detalles, tiempo de juego, sesiones, diario y carpetas ocultas</string>
+    <string name="data_backup_games_blurb">Favoritos, detalles, estados, valoraciones, tiempo de juego, sesiones, diario y carpetas ocultas</string>
     <string name="data_backup_look">Aspecto</string>
     <string name="data_backup_look_blurb">Tema, colores, fondos, sonidos y movimiento</string>
     <string name="data_backup_layout">Diseño y carpetas</string>

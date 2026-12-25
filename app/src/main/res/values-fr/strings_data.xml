@@ -30,6 +30,7 @@
     <string name="data_sort_most">Les plus joués</string>
     <string name="data_sort_year">Année de sortie</string>
     <string name="data_sort_rating">Note</string>
+    <string name="data_sort_my_rating">Ta note</string>
     <string name="data_sort_added">Ajoutés récemment</string>
 
     <!-- How long a game takes (HowLongToBeat): "45 min", "12½ h". %1$s is a number, maybe with ½. -->
@@ -43,7 +44,7 @@
 
     <!-- Backups (Backup.kt): what a backup holds, a name and a line on it. -->
     <string name="data_backup_games">Données de jeu</string>
-    <string name="data_backup_games_blurb">Favoris, infos, temps de jeu, sessions, journal et dossiers masqués</string>
+    <string name="data_backup_games_blurb">Favoris, infos, statuts, notes, temps de jeu, sessions, journal et dossiers masqués</string>
     <string name="data_backup_look">Apparence</string>
     <string name="data_backup_look_blurb">Thème, couleurs, fonds d’écran, sons et animations</string>
     <string name="data_backup_layout">Disposition et dossiers</string>

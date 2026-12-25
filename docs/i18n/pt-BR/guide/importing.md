@@ -7,7 +7,7 @@ Mudar para o Tandem não deve custar os títulos, descrições, favoritos e temp
 A importação roda sozinha uma vez, e de novo sempre que você pedir:
 
 - **Automaticamente, uma vez,** na primeira vez que o Tandem verifica os jogos.
-- **Quando você pedir,** em **Configurações › Jogo e sistema › Seus dados › Importar detalhes**. Rode de novo depois de buscar arte de mais jogos no ES-DE ou de fazer um novo backup no Cocoon.
+- **Quando você pedir,** em **Configurações › Tandem › Seus dados › Importar detalhes dos jogos**. Rode de novo depois de buscar arte de mais jogos no ES-DE ou de fazer um novo backup no Cocoon.
 
 A importação nunca altera os arquivos que lê, e o seu frontend antigo continua funcionando.
 
@@ -65,10 +65,10 @@ O Tandem nunca sobrescreve o que já tem:
 
 O visual do Cocoon também pode vir junto.
 
-Pacotes de tema que você baixou no Cocoon (em `ROMs/themes`) aparecem sozinhos em **Configurações › Aparência › Pacotes de tema**, com papéis de parede, ícones de sistema, artes e logos. Você também pode importar um pacote de uma pasta ou de um `.zip`. Veja [Temas](themes.md) para saber o que o Tandem lê de um pacote, e o [exemplo do formato](../../../example-cocoon-theme.json).
+Pacotes de tema que você baixou no Cocoon (em `ROMs/themes`) aparecem sozinhos em **Configurações › Do seu jeito › Descobrir › Pacotes de tema**, com papéis de parede, ícones de sistema, artes e logos. Você também pode importar um pacote de uma pasta ou de um `.zip`. Veja [Temas](themes.md) para saber o que o Tandem lê de um pacote, e o [exemplo do formato](../../../example-cocoon-theme.json).
 
-**Configurações › Jogo e sistema › Seus dados › Importar a minha configuração do Cocoon** vai além: do backup mais novo do Cocoon, traz a arrumação da grade do início, as pastas, o pacote de tema e os valores de aparência. **Desfazer importação do Cocoon** põe tudo de volta como estava.
+**Configurações › Tandem › Seus dados › Importar configuração do Cocoon** vai além: do backup mais novo do Cocoon, traz a arrumação da grade do início, as pastas, o pacote de tema e os valores de aparência. **Desfazer importação do Cocoon** põe tudo de volta como estava.
 
 ## O caminho inverso
 
-Sair é igualmente fácil. Os dados do Tandem são JSON puro: **Configurações › Jogo e sistema › Seus dados › Fazer backup** os grava em uma pasta com data em `ROMs/tandem/backup/`, e qualquer ferramenta consegue ler. Veja [Backup e restauração](library.md#back-up-and-restore).
+Sair é igualmente fácil. Os dados do Tandem são JSON puro: **Configurações › Tandem › Seus dados › Fazer backup** os grava em uma pasta com data em `ROMs/tandem/backup/`, e qualquer ferramenta consegue ler. Veja [Backup e restauração](library.md#back-up-and-restore).

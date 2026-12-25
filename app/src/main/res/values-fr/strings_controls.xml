@@ -11,35 +11,33 @@
     <!-- Settings › Controls › Controller Home button. -->
     <string name="controls_home_button">Bouton Home des manettes</string>
     <!-- "Tandem: Controller Home button" (controller_home_label, strings.xml) is the name Android shows in its Accessibility settings. -->
-    <string name="controls_home_button_help">En mode X-input, beaucoup de manettes envoient leur bouton Home (guide) comme un bouton qu’Android ignore. Dans Tandem, il fait toujours office de Home. Pour qu’il marche aussi dans les jeux et les autres applis, active « Tandem : bouton Home des manettes » dans les paramètres d’accessibilité d’Android (A les ouvre ; si l’option est grisée, autorise d’abord les paramètres restreints dans les infos sur l’appli de Tandem). Tandem ne regarde alors que ce bouton-là, et seulement sur les manettes externes : les commandes intégrées ne sont jamais touchées.</string>
+    <string name="controls_home_button_help">Utilise le bouton Home d’une manette dans les jeux et les applis.</string>
     <!-- What A does on a row that opens another screen. Short. -->
     <string name="controls_open">Ouvrir</string>
-    <string name="controls_hold_home">Maintenir le bouton Home</string>
-    <string name="controls_hold_home_help">Ce que fait un appui long sur le bouton Home d’une manette : le sélecteur de jeux de Tandem, ou les applis récentes d’Android (il faut que le bouton Home des manettes soit activé ; sinon, c’est le sélecteur de jeux).</string>
+    <string name="controls_hold_home">Maintenir Home</string>
+    <string name="controls_hold_home_help">Choisis ce qu’ouvre un appui long sur Home.</string>
     <string name="controls_hold_home_switcher">Sélecteur de jeux</string>
     <string name="controls_hold_home_recents">Applis récentes</string>
 
     <!-- Settings › Controls › Game controllers: one switch per connected controller, named after it. -->
-    <string name="controls_pad_nintendo_help">Disposition Nintendo : inverse A/B et X/Y pour cette manette seulement, pour que le bouton marqué A valide. Idéal pour les manettes façon Switch en mode X-input. Ça s’applique dans Tandem ; les commandes intégrées et les autres manettes ne changent pas, et « Inverser A et B » plus haut s’ajoute par-dessus. Les émulateurs ont leur propre configuration des boutons par manette dans leurs paramètres.</string>
+    <string name="controls_pad_nintendo_help">Inverse A/B et X/Y sur cette manette.</string>
     <!-- The name of a controller that doesn't give one. -->
     <string name="controls_pad_unnamed">Manette</string>
     <!-- Two controllers with the same name are numbered: "Xbox Wireless Controller 2". -->
     <string name="controls_pad_numbered">%1$s %2$d</string>
     <string name="controls_no_pads">Aucune autre manette</string>
     <string name="controls_no_pads_value">Branches-en une</string>
-    <string name="controls_no_pads_help">Associe une manette Bluetooth ou branche-la, et elle apparaît ici, avec son propre interrupteur de disposition Nintendo (A/B et X/Y inversés pour cette manette seulement). Les commandes intégrées suivent « Inverser A et B » plus haut.</string>
+    <string name="controls_no_pads_help">Connecte une manette en Bluetooth ou en USB.</string>
     <string name="controls_no_pads_toast">Associe ou branche une manette, elle apparaîtra ici</string>
-    <!-- Beside the Game controllers title: what a switch being on means. -->
-    <string name="controls_pads_note">Activé : disposition Nintendo</string>
 
     <!-- Settings › Controls › Play with a controller (an external controller playing as the built-in one). -->
     <string name="controls_link">Manette en jeu</string>
     <string name="controls_link_unavailable">Indisponible</string>
-    <string name="controls_link_help">La manette qui joue à la place des commandes intégrées, dans tous les émulateurs, même en pleine partie : les jeux continuent d’écouter les commandes intégrées, et Tandem leur transmet les boutons et les sticks de la manette choisie. Les commandes intégrées marchent toujours (aussi dans les réglages rapides). Une manette qui se connecte en cours de partie se propose sur l’écran du bas : appuie sur son A ou son Start. Si tu la déconnectes, on repasse aux commandes intégrées.</string>
+    <string name="controls_link_help">Choisis la manette qui sert à jouer.</string>
     <!-- The option for the handheld's own controls. -->
     <string name="controls_link_builtin">Intégrée</string>
-    <string name="controls_link_auto">Toujours la manette connectée</string>
-    <string name="controls_link_auto_help">Toujours utiliser une manette connectée : dès qu’elle se connecte, elle remplace les commandes intégrées, sans rien demander. Laisse désactivé pour jouer à deux : la manette reste alors une manette à part, et l’émulateur doit la configurer comme Joueur 2.</string>
+    <string name="controls_link_auto">Changer automatiquement</string>
+    <string name="controls_link_auto_help">Utilise une manette en jeu dès qu’elle se connecte.</string>
     <!-- Beside the group title: the controller playing now. -->
     <string name="controls_link_in_use">Active : %1$s</string>
 
@@ -62,10 +60,10 @@
     <string name="controls_command_back">Retour</string>
     <string name="controls_command_back_help">Revient en arrière, ou ferme un menu ou un panneau.</string>
     <string name="controls_command_options">Options du jeu</string>
-    <string name="controls_command_options_help">Le menu d’options du jeu, du système, du dossier ou de l’appli sélectionné ; un appui long sur l’écran tactile.</string>
+    <string name="controls_command_options_help">Ouvre les options de l’élément sélectionné.</string>
     <string name="controls_command_action">Inverser les écrans / Rechercher</string>
     <!-- "X button" names the setting Settings › Controls › X button. -->
-    <string name="controls_command_action_help">Rechercher, ou inverser les deux écrans sur la grille d’icônes, selon le réglage Bouton X. Efface une lettre sur le clavier.</string>
+    <string name="controls_command_action_help">Recherche, ou inverse les écrans sur la grille d’icônes. Efface une lettre sur le clavier.</string>
     <string name="controls_command_start">Menu Start</string>
     <string name="controls_command_start_help">Le panneau Start ; dans les paramètres, il les ferme, et dans les formulaires, il valide.</string>
     <string name="controls_command_quick">Réglages rapides</string>
@@ -73,31 +71,31 @@
     <string name="controls_command_switcher">Jeux lancés</string>
     <string name="controls_command_switcher_help">Tous les jeux ouverts, pour les reprendre ou les fermer.</string>
     <string name="controls_command_switcher_chord">Jeux lancés, en combo</string>
-    <string name="controls_command_switcher_chord_help">Encore le sélecteur de jeux, avec des boutons pressés ensemble : Select et Start, sauf si tu les changes.</string>
+    <string name="controls_command_switcher_chord_help">Ouvre le sélecteur de jeux avec deux boutons à la fois.</string>
     <string name="controls_command_surprise">Surprends-moi</string>
-    <string name="controls_command_surprise_help">Saute vers un jeu au hasard auquel tu n’as jamais joué. Sert aussi à annuler depuis un message, et de bouton Select dans les applis.</string>
+    <string name="controls_command_surprise_help">Saute vers un jeu au hasard que tu n’as pas essayé. Sert aussi à annuler depuis un message.</string>
     <string name="controls_command_hidden">Jeux masqués</string>
-    <string name="controls_command_hidden_help">Mode privé désactivé : l’active aussitôt. Activé : affiche les jeux masqués après ton code PIN, ou les range en douce.</string>
+    <string name="controls_command_hidden_help">Active le mode privé, puis affiche ou masque tes jeux cachés.</string>
     <string name="controls_command_previous">Page ou onglet précédent</string>
-    <string name="controls_command_previous_help">Le système, la collection, la page des paramètres ou l’onglet de stats précédent ; des icônes plus grandes sur la grille.</string>
+    <string name="controls_command_previous_help">Le système, la page ou l’onglet précédent. Des icônes plus grandes sur la grille.</string>
     <string name="controls_command_next">Page ou onglet suivant</string>
-    <string name="controls_command_next_help">Le système, la collection, la page des paramètres ou l’onglet de stats suivant ; des icônes plus petites sur la grille.</string>
+    <string name="controls_command_next_help">Le système, la page ou l’onglet suivant. Des icônes plus petites sur la grille.</string>
     <string name="controls_command_page_up">Page précédente</string>
-    <string name="controls_command_page_up_help">Dans une liste de jeux, la lettre précédente (ou l’année, la note) ; ailleurs, une page plus haut ; sur la grille, le bandeau Joués récemment.</string>
+    <string name="controls_command_page_up_help">La lettre précédente dans une liste de jeux, une page plus haut ailleurs.</string>
     <string name="controls_command_page_down">Page suivante</string>
-    <string name="controls_command_page_down_help">Dans une liste de jeux, la lettre suivante (ou l’année, la note) ; ailleurs, une page plus bas.</string>
+    <string name="controls_command_page_down_help">La lettre suivante dans une liste de jeux, une page plus bas ailleurs.</string>
     <string name="controls_command_side_panel">Panneau latéral</string>
-    <string name="controls_command_side_panel_help">Sur l’accueil : Pip, les réglages rapides et tes notifications. Partage son bouton avec Page suivante, sauf si tu le changes.</string>
+    <string name="controls_command_side_panel_help">Pip, les réglages rapides et les notifications, sur l’accueil.</string>
     <string name="controls_command_favourite">Favori</string>
-    <string name="controls_command_favourite_help">Ajoute le jeu sélectionné à tes favoris, ou l’en retire. Aucun bouton tant que tu ne lui en donnes pas un.</string>
+    <string name="controls_command_favourite_help">Ajoute le jeu sélectionné à tes favoris, ou l’en retire.</string>
     <string name="controls_command_screenshot">Capture d’écran</string>
-    <string name="controls_command_screenshot_help">Une capture du jeu en cours sur l’autre écran, enregistrée dans ROMs/screenshots, comme le bouton Capture de l’acolyte. Marche quand Tandem est au premier plan.</string>
+    <string name="controls_command_screenshot_help">Prend une capture du jeu sur l’autre écran.</string>
     <string name="controls_command_clip">Clip</string>
-    <string name="controls_command_clip_help">Un clip de 15 secondes du jeu en cours sur l’autre écran, ou arrête celui qui s’enregistre, comme le bouton Clip de l’acolyte. Marche quand Tandem est au premier plan.</string>
+    <string name="controls_command_clip_help">Enregistre 15 secondes du jeu sur l’autre écran. Appuie encore pour arrêter.</string>
     <string name="controls_command_story">Lire l’histoire</string>
-    <string name="controls_command_story_help">Toute l’histoire du jeu sélectionné, à lire tranquillement, partout où elle n’apparaît qu’en partie. Un clic du stick droit, sauf si tu le changes.</string>
+    <string name="controls_command_story_help">Ouvre toute l’histoire du jeu sélectionné.</string>
     <string name="controls_command_home">Home de la manette</string>
-    <string name="controls_command_home_help">Le bouton Home (guide) d’une manette dans Tandem : un appui, c’est Home ; un appui long fait ce que dit « Maintenir le bouton Home ».</string>
+    <string name="controls_command_home_help">Appuie pour l’accueil. Maintiens pour ce que dit « Maintenir Home ».</string>
 
     <!-- Why a button can't be given to a command. %1$s is always a command's name above; bindings are like "L1+R1"
          or "Hold Start"; a button is like "L1". -->
@@ -124,7 +122,7 @@
     </plurals>
     <string name="controls_rebind_reset_all">Tout réinitialiser</string>
     <string name="controls_rebind_reset_all_help">Chaque commande revient sur son bouton d’origine.</string>
-    <string name="controls_rebind_reset_all_detail">Chaque commande revient sur son bouton d’origine, « Inverser A et B » et « Inverser X et Y » compris. Annuler te rend tes boutons.</string>
+    <string name="controls_rebind_reset_all_detail">Remet tous les boutons d’origine, « Inverser A et B » et « Inverser X et Y » compris. Tu peux annuler.</string>
     <!-- What A, X and Y do. Short. -->
     <string name="controls_rebind_reset">Réinitialiser</string>
     <string name="controls_rebind_rebind">Réassigner</string>
@@ -144,7 +142,7 @@
     <string name="controls_rebind_nothing_pressed">Rien n’a été pressé : %1$s ne change pas</string>
     <!-- The listening popup. -->
     <string name="controls_rebind_listen_title">Réassigner %1$s</string>
-    <string name="controls_rebind_listen_how">Appuie sur le nouveau bouton, ou sur plusieurs à la fois pour un combo. Maintiens un bouton pour un appui long.</string>
+    <string name="controls_rebind_listen_how">Appuie sur le nouveau bouton, ou maintiens-le. Pour un combo, appuie sur plusieurs à la fois.</string>
     <string name="controls_rebind_waiting">J’écoute…</string>
     <!-- Seconds left to press a button. Short. -->
     <string name="controls_rebind_seconds">%1$d s</string>
@@ -183,13 +181,13 @@
     <string name="controls_deck_trackpad_hint">Glisse pour pointer · touche pour cliquer · deux doigts pour un clic droit ou pour défiler</string>
     <!-- Settings › Controls › Deck. -->
     <string name="controls_deck_sensitivity">Sensibilité du pavé tactile</string>
-    <string name="controls_deck_sensitivity_help">La distance parcourue par le pointeur du jeu quand ton doigt bouge sur le pavé tactile du Deck. Un geste rapide va toujours plus loin qu’un geste lent et précis.</string>
+    <string name="controls_deck_sensitivity_help">Règle la vitesse du pointeur.</string>
     <string name="controls_deck_default_layout">Disposition par défaut</string>
-    <string name="controls_deck_default_layout_help">Le clavier qu’affiche le Deck à l’ouverture : le clavier complet, ou le compact avec le bloc WASD et les boutons de souris. Tu peux changer à tout moment avec les boutons du Deck.</string>
+    <string name="controls_deck_default_layout_help">Choisis le clavier affiché à l’ouverture du Deck.</string>
     <string name="controls_deck_sounds">Son des touches</string>
-    <string name="controls_deck_sounds_help">Un petit clic doux à chaque touche et chaque tapotement sur le Deck.</string>
+    <string name="controls_deck_sounds_help">Joue un léger clic à chaque touche.</string>
     <string name="controls_deck_haptics">Vibration des touches</string>
-    <string name="controls_deck_haptics_help">Une minuscule vibration à chaque touche et chaque tapotement sur le Deck.</string>
+    <string name="controls_deck_haptics_help">Vibre légèrement à chaque touche.</string>
 
     <!-- Playing with an external controller as the built-in one, on the bottom screen during a game. -->
     <!-- %1$s a controller's name. -->
@@ -204,17 +202,19 @@
     <!-- Why it can't be used (Settings › Controls › Controller in games). -->
     <string name="controls_padlink_no_helper">Cette version de Tandem n’a pas l’assistant manette.</string>
     <string name="controls_padlink_no_builtin">Cet appareil n’a pas de manette intégrée à remplacer.</string>
-    <string name="controls_padlink_needs_shizuku">Shizuku ou root requis : un jeu ne lit que la manette intégrée, et eux seuls peuvent l’alimenter.</string>
+    <string name="controls_padlink_needs_shizuku">Lance Shizuku pour jouer avec une autre manette.</string>
     <!-- Notices. %1$s a controller's name. -->
     <string name="controls_padlink_builtin">Retour aux commandes intégrées</string>
     <string name="controls_padlink_playing">On joue avec %1$s</string>
     <string name="controls_padlink_failed">Impossible de prendre la main sur %1$s</string>
     <string name="controls_padlink_failed_unknown">Impossible de prendre la main sur la manette</string>
     <string name="controls_command_grab">Saisir pour déplacer</string>
-    <string name="controls_command_grab_help">Maintiens Options sur une vignette de la grille d’icônes : elle se soulève et la croix la déplace. A la pose, B la remet à sa place.</string>
-    <string name="controls_feel">Sentir chaque déplacement</string>
-    <string name="controls_feel_help">Un tout petit tic de la console à chaque mouvement du curseur, et un plus franc quand tu saisis ou poses une vignette. Plus doux quand tu maintiens une direction. Le retour haptique d’Android doit être activé.</string>
+    <string name="controls_command_grab_help">Soulève une vignette de la grille d’icônes. Déplace-la avec la croix.</string>
+    <string name="controls_feel">Vibration</string>
+    <string name="controls_feel_help">Une légère vibration à chaque déplacement de la surbrillance.</string>
     <string name="controls_feel_off">Désactivé</string>
     <string name="controls_feel_light">Léger</string>
     <string name="controls_feel_firm">Franc</string>
+    <string name="controls_service_ask">Activer le service de boutons de Tandem ?</string>
+    <string name="controls_service_ask_detail">Choisis « %1$s » sur l’écran suivant. Il voit chaque appui sur un bouton ou une touche, mais pas l’écran, et n’enregistre ni n’envoie rien.</string>
 </resources>

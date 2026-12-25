@@ -139,7 +139,7 @@ meio de novo (ou <kbd>B</kbd>, **Fechar**) deixa a tela inferior como estava e d
 
 ![A aba Companheiro com Pokémon Emerald rodando: o Pip, o nome do jogo, o tempo e Fechar jogo, o cartão do Monitor; em Este jogo, Captura, Clipe, Notas e Conquistas; em Apps, Todos os apps e Escolher; e brilho, volume e Wi-Fi embaixo.](../../site/assets/screenshots/guide/companion-panel-game.webp "O companheiro")
 
-**Configurações › Duas telas › Companheiro e capturas › O botão do meio abre** pode fazê-lo ir direto ao Monitor.
+**Configurações › Controles › Botão do meio › Mostrar primeiro no jogo** pode fazê-lo ir direto ao Monitor.
 
 Sobre uma versão personalizada recente do Peanuts Native, o companheiro pode guardar a segunda tela do jogo enquanto um app que você abriu está na
 tela inferior, e **Jogo** a traz de volta. Um app aberto pelo companheiro aparece na tela inferior enquanto o
@@ -207,7 +207,7 @@ Os controles são os da AYN, ajustados do jeito que o painel da AYN ajusta, ent�
 [Shizuku](resume.md): o Android só deixa o shell mudar as configurações da AYN. Sem ele, não dá para mudá-los, e o monitor
 continua funcionando.
 
-**Configurações › Duas telas › Tandem Monitor › Botão do meio** pode devolver o botão:
+**Configurações › Controles › Botão do meio › O botão do meio abre** pode devolver o botão:
 
 - **Painel do Tandem** (o padrão).
 - **Painel da AYN**: como sempre foi.
@@ -249,15 +249,15 @@ Tudo o que o painel da AYN tem, e onde está no do Tandem: na página do monitor
 O sistema da AYN avisa o assistente dela a cada aperto, faça o Tandem o que fizer com o botão. Por isso, de fábrica,
 o painel da AYN abre junto com o do Tandem e o Tandem o fecha na hora: ele pisca na tela, e nada da AYN é alterado.
 
-Para acabar com essa piscada, ligue **Desligar o painel da AYN** (nas Configurações, ao lado de **Também quando o
-Tandem não é a tela inicial**; precisa do Shizuku). O Tandem então desliga só o serviço do painel do assistente, e só
+Para acabar com essa piscada, ligue **Ocultar painel da AYN** (nas Configurações, ao lado de **Fora
+do Tandem**; precisa do Shizuku). O Tandem então desliga só o serviço do painel do assistente, e só
 enquanto as três coisas valem: o Tandem é sua tela inicial, o painel dele está com o botão do meio e essa opção está
 ligada. Assim que uma deixa de valer (você escolhe outra tela inicial, devolve o botão ou desliga a opção), o painel
 da AYN volta; ele também volta sempre que o painel do Tandem não responde, então o botão nunca fica morto. Enquanto ele
 está desligado, o degrau extra de volume da AYN além do máximo e do mínimo (o nível do segundo alto-falante) também
 descansa.
 
-O Android guarda essa mudança mesmo sem o Tandem, então desligue **Desligar o painel da AYN** antes de desinstalar o
+O Android guarda essa mudança mesmo sem o Tandem, então desligue **Ocultar painel da AYN** antes de desinstalar o
 Tandem ou apagar os dados dele. Se o painel da AYN estiver desligado quando não deveria (versões antigas do Tandem o
 desligavam para todo mundo, issue #73), o Tandem religa sozinho: no próximo boot, depois de uma atualização, quando o
 Shizuku inicia, ou na hora com **Restaurar o painel da AYN**. Se o Tandem foi removido antes, isto traz o painel da
@@ -265,7 +265,7 @@ AYN de volta (com adb); depois reinicie o Thor: `adb shell pm default-state com.
 
 ## Abrir com qualquer botão
 
-**Configurações › Duas telas › Tandem Monitor › Abrir o Monitor com** decide o que abre o painel sobre um jogo:
+**Configurações › Controles › Botão do meio › Botão do Monitor** decide o que abre o painel sobre um jogo:
 
 - **Botão do meio** (só no Thor, e o padrão dele): o botão do meio, como acima.
 - **Escolher um botão…**: aperte A e depois o botão que você quer; qualquer botão serve, inclusive uma tecla do sistema como Voltar. Depois escolha
@@ -278,7 +278,7 @@ AYN de volta (com adb); depois reinicie o Thor: `adb shell pm default-state com.
 
 Escolher um botão no Thor devolve o botão do meio ao painel da AYN.
 
-![Configurações › Duas telas › Tandem Monitor no Thor, com o A em Abrir o Monitor com: três cartões, Botão do meio (marcado), Escolher um botão… e Desativado.](../../site/assets/screenshots/guide/monitor-open-with.webp "Abrir o Monitor com, no Thor")
+![Configurações › Controles › Botão do meio, com Botão do Monitor aberto em cartões: Botão do meio, Escolher um botão… e Desativado.](../../site/assets/screenshots/guide/monitor-open-with.webp "Botão do Monitor, no Thor")
 
 ![Configurações › Duas telas › Tandem Monitor em um Retroid Pocket: Abrir o Monitor com definido como Seu botão, Botão (Select, em pêssego: o acesso ainda precisa ser ativado) e Gesto (Um toque, Dois toques, Segurar) em Dois toques, com a ajuda ao lado.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Abrir o Monitor com, em um Retroid Pocket (uma ilustração)")
 
@@ -312,16 +312,19 @@ memória livre, os apps que mais a ocupam e o armazenamento livre.
 
 **Configurações › Duas telas › Tandem Monitor**:
 
-- **Abrir o Monitor com** ([acima](#opening-it-with-any-button)): o botão do meio, um botão que você escolhe com o
-  gesto dele, ou desativado. Com um botão escolhido: **Botão** e **Gesto**.
-- **Botão do meio** ([acima](#the-middle-button)), no Thor enquanto ele abre o Monitor.
 - **Taxa de quadros ao jogar**: a taxa de quadros no companheiro durante os jogos. Desativado por padrão.
 - **Gráfico de tempos de quadro**, **Cartão da GPU**, **Cartão da CPU**, **Cartão de calor**, **Cartão de energia**, **Cartão de memória**: cada um ativado por padrão;
   desligue o que você não olha.
-- **Custo do próprio monitor**: uma linha pequena com o que o próprio monitor custa e o que o botão do meio enviou por último.
+- **Uso do Monitor** (Tandem › Para quem gosta de mexer): uma linha pequena com o que o próprio monitor custa e o que o botão do meio enviou por último.
 
-**Configurações › Duas telas › Companheiro e capturas › O botão do meio abre** (**O seu botão abre** com um botão escolhido):
+**Configurações › Controles › Botão do meio › Mostrar primeiro no jogo**:
 **Companheiro** (o padrão) ou **Monitor**, em um jogo.
+
+**Configurações › Controles › Botão do meio**:
+
+- **Botão do Monitor** ([acima](#opening-it-with-any-button)): o botão do meio, um botão que você escolhe com o
+  gesto dele, ou desativado. Com um botão escolhido: **Seu botão** e **Gesto**.
+- **O botão do meio abre** ([acima](#the-middle-button)), no Thor enquanto ele abre o Monitor.
 
 ## Quanto ele custa
 
@@ -341,7 +344,7 @@ O monitor é feito para um jogo não senti-lo:
   números mudam uma vez por segundo (a cada dois segundos na etiqueta de fps do companheiro). O painel se desloca um pixel de vez em quando para
   poupar o OLED.
 - Ele roda em um processo próprio: se um dia falhar, o Tandem não falha, e ele volta sozinho.
-- **Custo do próprio monitor** mostra os números medidos, cada um uma parcela de um núcleo da CPU no último minuto: só a
+- **Uso do Monitor** mostra os números medidos, cada um uma parcela de um núcleo da CPU no último minuto: só a
   amostragem, o processo inteiro do monitor com o desenho, e o shell. Na aba Monitor do Sistema, a amostragem roda dentro do
   Tandem, então o número do meio ali é o Tandem inteiro com a tela que ele desenha (medido no Thor: cerca de 23%, quase
   tudo desenho; a amostragem, cerca de 1%).
@@ -370,6 +373,6 @@ não há quadros para medir, e só aparecem memória, bateria, clocks e algumas 
 
 Para conferir qual camada ele mede, leia a tag de log `TandemMonitor`: `Monitor follows <package>` diz o app, e
 `Monitor times <package> on layer <name>` a camada, com as camadas que ele descartou e por quê (sem quadros, ou o
-último há muito tempo). Essas linhas saem uma vez por mudança; com **Custo do próprio monitor** ativado, cada olhada nas camadas é registrada.
+último há muito tempo). Essas linhas saem uma vez por mudança; com **Uso do Monitor** ativado, cada olhada nas camadas é registrada.
 
 </details>

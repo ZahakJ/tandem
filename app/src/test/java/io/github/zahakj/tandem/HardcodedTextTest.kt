@@ -177,6 +177,16 @@ class HardcodedTextTest {
         "RaList.kt", "ui/RaUi.kt", "ui/SearchFilters.kt", "data/SearchFilter.kt", "ui/RaCompanion.kt",
         "ui/MeEditor.kt", "ui/PlazaScreen.kt", "ui/PassSettings.kt", "ui/AvatarArt.kt", "data/PlazaStore.kt",
         "pass/TandemPass.kt", "pass/PassService.kt", "pass/PassRadio.kt", "pass/IdentityStore.kt",
+        "remote/DownloadService.kt",
+        "ui/PcGamesSettings.kt",
+        "ui/ShopConnect.kt",
+        "ui/ShopConnectPages.kt",
+        "ui/ShopDownloads.kt",
+        "ui/ShopGet.kt",
+        "ui/ShopMark.kt",
+        "ui/ShopPanel.kt",
+        "ui/ShopScreen.kt",
+        "ui/ShopWords.kt",
     )
 
     /** Calls that show their string arguments, and how many leading arguments are ids, not text. */
@@ -219,9 +229,11 @@ class HardcodedTextTest {
             Text(if (on) "On" else "Off")
             Text(x, Modifier.semantics { contentDescription = "Close" })
             Text("Kept") // tx-ok: a test
+            TextEntry.ask({ "Name" }, name) { }
+            Confirm.ask({ Tx.s(R.string.x) }, { Tx.s(R.string.y) }, { "Yes" }) { }
         """.trimIndent()
         val hits = literalsShown("sample", sample).map { it.substringAfter(": ").substringBefore(" in ") }
-        assertTrue(hits.toString(), hits == listOf("\"Hello\"", "\"Choose\"", "\"Back\"", "\"Saved ${'$'}name\"", "\"On\"", "\"Off\"", "\"Close\""))
+        assertTrue(hits.toString(), hits == listOf("\"Hello\"", "\"Choose\"", "\"Back\"", "\"Saved ${'$'}name\"", "\"On\"", "\"Off\"", "\"Name\"", "\"Yes\"", "\"Close\""))
     }
 
     /** Every user-facing literal in [text]: "path:line: "literal" in Call(". */
@@ -239,6 +251,10 @@ class HardcodedTextTest {
                 val named = Regex("""^\s*(\w+)\s*=(?!=)""").find(arg.text)?.groupValues?.get(1)
                 if (named != null && named in unshown) return@forEachIndexed
                 for ((at, lit) in arg.literals) if (shown(lit) && !skip(at)) out += "$path:${line(at) + 1}: \"$lit\" in $name("
+                // Words asked for as they are drawn (TextEntry.ask, Confirm.ask).
+                Regex("""^\s*(?:\w+\s*=\s*)?\{\s*"((?:[^"\\]|\\.)*)"\s*}\s*$""").find(arg.text)?.let { said ->
+                    if (name.endsWith(".ask") && shown(said.groupValues[1]) && !skip(m.range.first)) out += "$path:${line(m.range.first) + 1}: \"${said.groupValues[1]}\" in $name("
+                }
             }
         }
         // Accessibility labels are text too, wherever they are set.

@@ -34,9 +34,11 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Look
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.data.icons
+import io.github.zahakj.tandem.data.withIcons
 
 /*
- * Tandem's own looks: a few whole looks put together from what ships with Tandem (its three themes, its backdrops,
+ * Tandem's own looks: a few whole looks put together from what ships with Tandem (its themes, its backdrops,
  * icon styles and art sets), so Get a look is never an empty page while the community gallery fills up. Nothing is
  * fetched and nothing third-party is bundled. Each is a try-on: A wears it, A on it again takes it off, as the
  * presets do.
@@ -52,19 +54,15 @@ class StarterLook(
     val name: String get() = Tx.s(nameRes)
     val blurb: String get() = Tx.s(blurbRes)
 
-    /** The look's theme as it would draw, its wallpaper included, for its card. */
-    fun spec(now: Look): ThemeSpec {
-        val l = change(now)
-        val t = Themes.resolve(l)
-        return t.copy(backdrop = BackdropStyle.of(l.wallTop) ?: t.backdrop, wallpaperTop = if (l.wallTop == "theme") t.wallpaperTop else null)
-    }
+    /** The look's theme as the home would draw it, for its card's colours. */
+    fun spec(now: Look): ThemeSpec = Themes.resolve(change(now))
 }
 
 object StarterLooks {
     private fun Look.wear(theme: String, accent: String?, wall: String, artSet: String?, iconStyle: String?, highlight: String?, material: String?) = copy(
         theme = theme, accent = accent, highlightColor = if (accent != null) "accent" else "item", wallTop = wall, wallBottom = wall,
-        artSet = artSet, iconStyle = iconStyle, highlight = highlight, material = material,
-    )
+        highlight = highlight, material = material,
+    ).withArt(artSet, iconStyle)
 
     val all: List<StarterLook> = listOf(
         StarterLook("candy", R.string.discover_starter_candy, R.string.discover_starter_candy_blurb) {
@@ -114,14 +112,26 @@ object StarterLooks {
     }
 }
 
+/**
+ * A look's own icon art put on as Icon art puts it on: its art set, else its drawn style, with every source that
+ * would hide it (real art, a set, a pack) cleared, so the home shows what the look's card shows. A set keeps
+ * [iconStyle] for what a set has no picture of.
+ */
+internal fun Look.withArt(artSet: String?, iconStyle: String?): Look = when {
+    artSet != null -> withIcons(icons().put("set:" + artSet)).copy(iconStyle = iconStyle)
+    iconStyle != null -> withIcons(icons().put("drawn:" + iconStyle))
+    else -> this
+}
+
 /** A look of Tandem's own as a card in Get a look: its live miniature, its name, and a dot while it is worn. */
 @Composable
 fun StarterCard(s: StarterLook, focus: Modifier, onFocus: () -> Unit) {
-    val spec = s.spec(Store.allSettings.look)
+    val now = Store.allSettings.look
+    val spec = s.spec(now)
     val worn = StarterLooks.wearing == s.id
     FocusCard(Modifier.fillMaxWidth().then(focus), glow = spec.accent, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = { StarterLooks.press(s) }) { focused ->
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
-            ThemeMiniature(spec, null, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)), moving = focused, tile = 34.dp)
+            ThemeMiniature(s.change(now), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)), moving = focused, tile = 34.dp, spec = spec)
             Spacer(Modifier.height(8.dp))
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(s.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -139,9 +149,10 @@ fun StarterCard(s: StarterLook, focus: Modifier, onFocus: () -> Unit) {
 /** The side of Get a look for one of Tandem's own looks: it large, what it is, and what A does. */
 @Composable
 fun StarterDetails(s: StarterLook) {
-    val spec = s.spec(Store.allSettings.look)
+    val now = Store.allSettings.look
+    val spec = s.spec(now)
     Column(Modifier.fillMaxSize()) {
-        ThemeMiniature(spec, null, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 52.dp)
+        ThemeMiniature(s.change(now), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 52.dp, spec = spec)
         Spacer(Modifier.height(12.dp))
         Text(s.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(Tx.s(R.string.discover_starter_kind), style = MaterialTheme.typography.titleSmall, color = Palette.textOn(spec.accent, Palette.Card.copy(alpha = 0.72f)), maxLines = 1)
@@ -182,7 +193,7 @@ fun DiscoverBanner(routeKey: String, target: String?, onFocusKey: (String) -> Un
                     Box(
                         Modifier.offset(x = ((i - 1) * 40 * spread).dp, y = (if (i == 1) -4 else 4).dp).rotate(tilt)
                             .width(80.dp).aspectRatio(16f / 10f).clip(RoundedCornerShape(10.dp)).background(Color.Black),
-                    ) { ThemeMiniature(s.spec(now), null, Modifier.fillMaxSize(), moving = focused && i == 1, tile = 18.dp) }
+                    ) { ThemeMiniature(s.change(now), Modifier.fillMaxSize(), moving = focused && i == 1, tile = 18.dp) }
                 }
             }
         }
@@ -208,7 +219,7 @@ fun discoverRow(): SettingRow = SettingRow(
             StarterLooks.all.chunked(3).take(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { s ->
-                        ThemeMiniature(s.spec(now), null, Modifier.weight(1f).aspectRatio(16f / 10f).clip(RoundedCornerShape(10.dp)), tile = 20.dp)
+                        ThemeMiniature(s.change(now), Modifier.weight(1f).aspectRatio(16f / 10f).clip(RoundedCornerShape(10.dp)), tile = 20.dp)
                     }
                 }
             }

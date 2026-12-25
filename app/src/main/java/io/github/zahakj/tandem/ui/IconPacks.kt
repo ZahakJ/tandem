@@ -18,7 +18,7 @@ object IconPacks {
     val version: Int
         get() {
             val look = Store.settings.look
-            return listOf(ThemePacks.artGeneration, look.iconPack, look.theme, look.packParts, look.accent, look.artSet, SetArt.revision, look.systemArt, WebArt.revision, io.github.zahakj.tandem.data.SystemArtFetch.revision).hashCode()
+            return listOf(ThemePacks.artGeneration, look.iconPack, look.theme, look.packParts, look.accent, look.artSet, look.iconStyle, SetArt.revision, look.systemArt, WebArt.revision, io.github.zahakj.tandem.data.SystemArtFetch.revision).hashCode()
         }
 
     fun systemIcon(platformId: String): File? = ThemePacks.systemIcon(platformId)

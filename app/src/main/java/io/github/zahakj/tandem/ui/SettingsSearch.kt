@@ -1,6 +1,7 @@
 package io.github.zahakj.tandem.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -68,14 +71,6 @@ object SettingsSearch {
 
 private const val KEYS_ROUTE = "settings-search"
 private const val RESULTS_ROUTE = "settings-search:results"
-private val SEARCH_KEYS = ("ABCDEFG" + "HIJKLMN" + "OPQRSTU" + "VWXYZ12" + "3456789" + "0").map { it.toString() } + listOf("Space", "⌫", "Clear")
-
-/** What a key of [SEARCH_KEYS] shows: its letter, or Space and Clear in the language (the keys stay ids). */
-private fun keyLabel(k: String) = when (k) {
-    "Space" -> Tx.s(R.string.settings_search_space)
-    "Clear" -> Tx.s(R.string.common_clear)
-    else -> k
-}
 
 /** One thing search can find, with where it lives and how to get there. */
 internal class Hit(
@@ -95,8 +90,8 @@ internal class Hit(
 
 /** Things worth suggesting before anything is typed: what people look for most. */
 private val Suggested = listOf(
-    "look", "home", "Colour/Accent colour", "layout:grid", "Buttons/Swap A and B", "Screens/Swap screens",
-    "Music/Music", "Artwork & accounts/Scrape library", "Tandem/Use Tandem as the Home screen",
+    STUDIO_KEY, "Colour & highlight/Accent colour", "layout:grid", "Buttons/Swap A and B", "Screens/Swap screens",
+    "Music/Music", "Artwork & accounts/Scrape library", "More/Use Tandem as the Home screen",
 )
 
 @Composable
@@ -105,11 +100,14 @@ fun SettingsSearchOverlay() {
     InterceptButtons(open && TextEntry.request == null) { b ->
         when (b) {
             Button.X -> SettingsSearch.query = SettingsSearch.query.dropLast(1)
+            Button.R2, Button.SidePanel -> if (!SettingsSearch.inResults) SettingsSearch.query = spaced(SettingsSearch.query)
             else -> Unit
         }
         true
     }
-    OverlayPanel(open, onClose = { SettingsSearch.close() }) {
+    KeyHold.Deletes(open && TextEntry.request == null)
+    // A touch beside it closes it only while nothing is typed.
+    OverlayPanel(open, onClose = { SettingsSearch.close() }, onBeside = { if (SettingsSearch.query.isEmpty()) SettingsSearch.close() }) {
         if (!open) return@OverlayPanel
         SearchBody()
     }
@@ -157,22 +155,23 @@ internal fun settingsHits(): List<Hit> {
     val twins = cats.filter { c -> c.parent != null && c.sections.any { s -> s.rows.any { it.en == c.en } } }.map { it.parent to it.en }.toSet()
     return buildList {
         for (c in cats) {
-            // A subpage is found by its row on its page; the seven pages by their tiles.
+            // A subpage is found by its row on its page; the six pages by their tiles.
             if (c.parent == null) add(
                 Hit(
                     "cat:${c.id}", c.title, Tx.s(R.string.settings_search_where_settings), c.summary, c.color, c.icon, c.blurb,
                     c.title, "${c.blurb} ${englishWords(c.en, c.title)}", "",
                 ) { jump(Route.Settings, "cat:${c.id}") },
             )
-            // Where a row lives: its page (a subpage after its page), and its group when that says more.
+            // Where a row lives, in two levels at most: its page and its group when that says more, else the page the
+            // subpage is on.
             val page = c.parent?.let { Tx.s(R.string.settings_search_where_in, SettingsCategories.title(it), c.title) } ?: c.title
             for (s in c.sections) {
                 for (r in s.rows) {
-                    if (r.opens && (c.id to r.en) in twins) continue
+                    if (r.opens && (c.id to r.en) in twins || r.en in SettingsPlan.doors) continue
                     val key = rowKey(s.en, r.en)
                     add(
                         Hit(
-                            key, r.label, if (s.en == c.en) page else Tx.s(R.string.settings_search_where_in, page, s.title), r.shownValue, r.color, r.icon, r.help,
+                            key, r.label, if (s.en == c.en || s.title == c.title) page else Tx.s(R.string.settings_search_where_in, c.title, s.title), r.shownValue, r.color, r.icon, r.help,
                             // The English label, group and page ([SettingRow.en]) count as synonyms, so English words find
                             // a setting in every language (the search keyboard has Latin letters only).
                             r.label,
@@ -187,48 +186,78 @@ internal fun settingsHits(): List<Hit> {
             }
         }
         addAll(elsewhereHits())
-        // Get a look, first on Look & feel as a banner rather than a row.
-        discoverRow().let { r ->
-            add(
-                Hit(
-                    DISCOVER_KEY, r.label, SettingsCategories.title("look"), "", r.color, r.icon, r.help, r.label,
-                    "${r.keywords} ${englishWords(r.en, r.label)}", r.help.orEmpty(),
-                ) { jump(Route.Appearance, DISCOVER_KEY) },
-            )
+        // Make it yours: the Studio itself, then every knob on its parts and its tabs, each opening the Studio on it.
+        val studio = Tx.s(R.string.studio_title)
+        add(
+            Hit(
+                STUDIO_KEY, studio, Tx.s(R.string.settings_search_where_settings), studioSummary(), Palette.Accent, Glyph.Sparkle, Tx.s(R.string.studio_blurb),
+                studio, "${englishWords("Make it yours", studio)} look feel home layout customize customise studio theme", Tx.s(R.string.studio_blurb),
+            ) { Studio.show() },
+        )
+        val seen = HashSet<String>()
+        // A knob that also has a row on a Settings page (Music, Sound volume) is found once, there.
+        val placed = cats.flatMap { c -> c.sections.flatMap { s -> s.rows.map { it.en to it.label } } }.toSet()
+        for ((part, rows) in StudioCatalog.parts) {
+            val spot = StudioPlan.spot(part)
+            val where = when (part) {
+                StudioPlan.TUNE -> Tx.s(R.string.tune_title)
+                StudioPlan.SHARE -> Tx.s(R.string.studio_tab_share)
+                else -> spot?.let { Tx.s(it.name) } ?: continue
+            }
+            for (r in rows) {
+                // A knob shown on two parts (a mirror) is found once, on the first.
+                if (!seen.add(r.en) || (r.en to r.label) in placed) continue
+                add(
+                    Hit(
+                        "studio:${r.en}", r.label, Tx.s(R.string.settings_search_where_in, studio, where), r.shownValue, r.color, r.icon, r.help,
+                        r.label, "${r.keywords} $where ${englishWords(r.en, r.label)}", r.help.orEmpty(),
+                    ) {
+                        when (part) {
+                            StudioPlan.TUNE -> Studio.show(tab = Studio.Tab.Tune, knob = r.en)
+                            StudioPlan.SHARE -> Studio.show(tab = Studio.Tab.Share, knob = r.en)
+                            else -> Studio.show(spot = part, knob = r.en)
+                        }
+                    },
+                )
+            }
         }
-        // Setups, a gallery on Look & feel: saving one, and each saved one by its name.
+        // Setups: saving one, and each saved one by its name.
+        val setups = Tx.s(R.string.settings_search_where_in, studio, Tx.s(R.string.setups_title))
         setupGalleryRow(Setups.NEW_KEY)?.let { r ->
             add(
                 Hit(
-                    Setups.NEW_KEY, r.label, Tx.s(R.string.setups_title), "", r.color, r.icon, r.help, r.label,
+                    Setups.NEW_KEY, r.label, setups, "", r.color, r.icon, r.help, r.label,
                     "${r.keywords} ${Tx.s(R.string.setups_title)} ${englishWords("Setups", Tx.s(R.string.setups_title))} ${englishWords(r.en, r.label)}", r.help.orEmpty(),
-                ) { jump(Route.Appearance, Setups.NEW_KEY) },
+                ) { Studio.show(tab = Studio.Tab.Setups, card = Setups.NEW_KEY) },
             )
         }
         for (s in io.github.zahakj.tandem.data.SetupStore.setups) {
             val key = Setups.key(s)
-            add(Hit(key, s.name, Tx.s(R.string.setups_title), Setups.holds(s), Palette.Mint, Glyph.Home, null, s.name, "setup preset", "") {
-                jump(Route.Appearance, key)
+            add(Hit(key, s.name, setups, Setups.holds(s), Palette.Mint, Glyph.Home, null, s.name, "setup preset", "") {
+                Studio.show(tab = Studio.Tab.Setups, card = key)
             })
         }
+        // Themes and theme packs: cards on Discover.
         for (t in BuiltInThemes.list) {
             // A built-in theme's English name finds it too.
             val en = if (t.nameRes != 0) englishWords(Tx.en(t.nameRes), t.name) else ""
             add(
                 Hit(
-                    "theme:${t.id}", t.name, Tx.s(R.string.settings_search_where_themes), Tx.s(R.string.settings_search_theme), t.accent, Glyph.Theme,
+                    "theme:${t.id}", t.name, Tx.s(R.string.settings_search_where_in, studio, Tx.s(R.string.look_gallery_themes)), Tx.s(R.string.settings_search_theme), t.accent, Glyph.Theme,
                     t.tagline, t.name, "theme colours $en", t.tagline,
-                ) { jump(Route.Appearance, "theme:${t.id}") },
+                ) { Studio.show(tab = Studio.Tab.Discover, card = "theme:${t.id}") },
             )
         }
         for (p in ThemePacks.packs) {
-            add(Hit("theme:${p.id}", p.name, Tx.s(R.string.settings_search_where_packs), p.format.label, p.spec.accent, Glyph.Theme, null, p.name, "theme pack cocoon", "") {
-                jump(Route.Appearance, "theme:${p.id}")
+            add(Hit("theme:${p.id}", p.name, Tx.s(R.string.settings_search_where_in, studio, Tx.s(R.string.look_gallery_packs)), p.format.label, p.spec.accent, Glyph.Theme, null, p.name, "theme pack cocoon", "") {
+                Studio.show(tab = Studio.Tab.Discover, card = "theme:${p.id}")
             })
         }
+        // A home layout by its name: the Studio opens with Home layout held on it.
+        val layoutWhere = Tx.s(R.string.settings_search_where_in, studio, Tx.s(R.string.studio_part_tiles))
         for ((id, name) in HomeLayouts) {
-            add(Hit("layout:$id", name, Tx.s(R.string.settings_search_where_layouts), Tx.s(R.string.settings_search_layout), Palette.Butter, Glyph.Home, null, name, "home layout $id", "") {
-                jump(SettingsCategories.route("home"), "layout:$id")
+            add(Hit("layout:$id", name, layoutWhere, Tx.s(R.string.settings_search_layout), Palette.Butter, Glyph.Home, null, name, "home layout $id", "") {
+                Studio.show(spot = StudioPlan.START, knob = "Home layout")
             })
         }
     }
@@ -244,8 +273,13 @@ private fun englishWords(en: String, shown: String) = if (en == shown) "" else e
 private fun normalizeKept(s: String): String {
     NormalizedHits[s]?.let { return it }
     if (NormalizedHits.size > 8192) NormalizedHits.clear()
-    return normalize(s).also { NormalizedHits[s] = it }
+    return joined(normalize(s)).also { NormalizedHits[s] = it }
 }
+
+/** "Wi-Fi" and "wifi" are one word ([normalize] makes the first two), also while it is still being typed. */
+private fun joined(s: String) = if ("wi f" !in s) s else s.replace(WI_FI, "wif$1")
+
+private val WI_FI = Regex("\\bwi f(i?)\\b")
 
 private val NormalizedHits = java.util.concurrent.ConcurrentHashMap<String, String>()
 
@@ -256,7 +290,7 @@ private val NormalizedHits = java.util.concurrent.ConcurrentHashMap<String, Stri
  * Rescan games there, by the example in its help (Pokemon Red.pdf), over every Pokémon game.
  */
 internal fun matchHits(hits: List<Hit>, q: String, limit: Int, help: Boolean = true): List<Hit> {
-    val tokens = q.split(" ").filter { it.isNotEmpty() }
+    val tokens = joined(q).split(" ").filter { it.isNotEmpty() }
     return hits.mapNotNull { h ->
         val strong = normalizeKept(h.strong)
         val words = normalizeKept(h.words)
@@ -276,47 +310,38 @@ internal fun matchHits(hits: List<Hit>, q: String, limit: Int, help: Boolean = t
     }.sortedBy { it.second }.map { it.first }.distinctBy { it.key + it.where }.take(limit)
 }
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun SearchPanes(query: String, q: String, results: List<Hit>) {
     LaunchedEffect(results.isEmpty()) { if (results.isEmpty()) SettingsSearch.inResults = false }
-    androidx.activity.compose.BackHandler(enabled = SettingsSearch.inResults) { SettingsSearch.inResults = false; Nav.focusTick++ }
+    // A new search shows its best hit first: the list would hold on to the row it had at its top, wherever that is now.
+    val list = remember(q) { androidx.compose.foundation.lazy.LazyListState() }
+    val first = remember { FocusRequester() }
+    // Back on the keys, the results wait at the first hit again.
+    LaunchedEffect(SettingsSearch.inResults, list) {
+        if (!SettingsSearch.inResults) { FocusMemory.forget(RESULTS_ROUTE); list.scrollToItem(0) }
+    }
+    androidx.activity.compose.BackHandler(enabled = SettingsSearch.inResults) {
+        SettingsSearch.inResults = false
+        // Before the tick: the results are asked for their target again with it.
+        FocusMemory.forget(RESULTS_ROUTE)
+        Nav.focusTick++
+    }
 
-    val keyTarget = rememberFocusTarget(KEYS_ROUTE, SEARCH_KEYS.map { "key:$it" })
+    val layout = remember(Lang.revision.intValue) { KeyLayout.search(keyTag) }
+    val keyTarget = rememberFocusTarget(KEYS_ROUTE, layout.focusKeys)
     val resultKeys = results.map { it.key + "|" + it.where }
     val resultTarget = rememberFocusTarget(RESULTS_ROUTE, resultKeys)
     Row(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(14.dp)) {
-        Column(Modifier.width(300.dp).fillMaxHeight().onFocusChanged { if (it.hasFocus) SettingsSearch.inResults = false }) {
+        Column(Modifier.width(SearchKeysWidth).fillMaxHeight().onFocusChanged { if (it.hasFocus) SettingsSearch.inResults = false }) {
             Box(Modifier.padding(horizontal = 8.dp).fillMaxWidth().background(Palette.NightDeep, RoundedCornerShape(14.dp)).padding(12.dp)) {
                 if (query.isEmpty()) Text(Tx.s(R.string.settings_search_box), style = MaterialTheme.typography.titleLarge, color = Palette.Muted, maxLines = 1)
                 else TailText("⌕ $query", Palette.Text)
             }
-            // A–Z in their usual order in every language.
-            LeftToRight { LazyVerticalGrid(
-                GridCells.Fixed(7), Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
-                userScrollEnabled = false,
-            ) {
-                items(SEARCH_KEYS.size, key = { SEARCH_KEYS[it] }, span = { i -> GridItemSpan(if (SEARCH_KEYS[i].length > 1 || SEARCH_KEYS[i] == "⌫") 2 else 1) }) { i ->
-                    val k = SEARCH_KEYS[i]
-                    FocusCard(
-                        Modifier.height(32.dp).takesFocus(KEYS_ROUTE, "key:$k", !SettingsSearch.inResults && keyTarget == "key:$k"),
-                        glow = Palette.Sky, shape = RoundedCornerShape(10.dp), lifts = false,
-                        onClick = {
-                            SettingsSearch.query = when (k) {
-                                "⌫" -> query.dropLast(1)
-                                "Clear" -> ""
-                                "Space" -> if (query.isBlank() || query.endsWith(" ")) query else "$query "
-                                else -> query + k.lowercase()
-                            }
-                        },
-                    ) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(keyLabel(k), style = MaterialTheme.typography.titleSmall, maxLines = 1) }
-                    }
-                }
-            } }
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ButtonHint("X", Tx.s(R.string.settings_search_delete), Palette.Peach)
+            SearchKeys(layout, KEYS_ROUTE, keyTarget.takeIf { !SettingsSearch.inResults }, Palette.Sky, query, leaves = results.isNotEmpty()) { SettingsSearch.query = it }
+            if (!SettingsSearch.inResults) KeyHints.Show(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), SettingsSearch.open) {
+                ButtonHint("X", Tx.s(R.string.menus_keyboard_delete), Palette.Peach)
+                ButtonHint("R2", Tx.s(R.string.menus_keyboard_space), Palette.Mint)
                 if (results.isNotEmpty()) ButtonHint("◀▶", Tx.s(R.string.settings_search_results), Palette.Sky)
                 ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
             }
@@ -341,23 +366,26 @@ private fun SearchPanes(query: String, q: String, results: List<Hit>) {
                     }
                 }
             } else {
-                val list = androidx.compose.foundation.lazy.rememberLazyListState()
                 if (SettingsSearch.inResults) KeepInView(list, resultKeys.indexOf(resultTarget))
-                LazyColumn(
-                    Modifier.weight(1f).fadingEdges(list).onFocusChanged { if (it.hasFocus) SettingsSearch.inResults = true },
+                ListScrolling(list, SettingsScrollRoom) { LazyColumn(
+                    // From the keys, Right goes to the first hit, not to the one level with the key.
+                    Modifier.weight(1f).focusProperties {
+                        enter = { d -> if ((d == FocusDirection.Right || d == FocusDirection.Left) && list.layoutInfo.visibleItemsInfo.any { it.index == 0 }) first else FocusRequester.Default }
+                    }.focusGroup().fadingEdges(list).onFocusChanged { if (it.hasFocus) SettingsSearch.inResults = true },
                     state = list,
                     contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(results, key = { it.key + "|" + it.where }) { h ->
+                    itemsIndexed(results, key = { _, it -> it.key + "|" + it.where }) { i, h ->
                         val k = h.key + "|" + h.where
-                        ResultRow(h, Modifier.takesFocus(RESULTS_ROUTE, k, SettingsSearch.inResults && resultTarget == k)) {
+                        ResultRow(h, (if (i == 0) Modifier.focusRequester(first) else Modifier).takesFocus(RESULTS_ROUTE, k, SettingsSearch.inResults && resultTarget == k)) {
                             SettingsSearch.close()
                             h.go()
                         }
                     }
-                }
-                Row(Modifier.padding(horizontal = FocusRoomSide, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                } }
+                // Only while a result is highlighted: on the keys A types and B closes.
+                Row(Modifier.padding(horizontal = FocusRoomSide, vertical = 2.dp).graphicsLayer { alpha = if (SettingsSearch.inResults) 1f else 0f }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ButtonHint("A", Tx.s(R.string.settings_search_go), Palette.Mint)
                     ButtonHint("B", Tx.s(R.string.settings_search_keys), Palette.Lavender)
                 }
@@ -369,19 +397,19 @@ private fun SearchPanes(query: String, q: String, results: List<Hit>) {
 @Composable
 private fun ResultRow(h: Hit, modifier: Modifier, onClick: () -> Unit) {
     FocusCard(
-        modifier.fillMaxWidth(), glow = h.color, shape = RoundedCornerShape(16.dp),
+        modifier.fillMaxWidth(), glow = h.color, shape = SettingsGrid.RowShape, lifts = false,
         onFocus = { Selection.current = Selected.Setting(h.title, h.value, h.help, h.color, Tx.s(R.string.settings_search_go)) },
         onClick = onClick,
     ) {
-        Row(Modifier.fillMaxWidth().padding(start = rowIconInset, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (h.icon != null) { GlyphChip(h.icon, h.color); Spacer(Modifier.width(12.dp)) }
+        Row(Modifier.fillMaxWidth().padding(start = rowIconInset, end = SettingsGrid.RowEnd, top = SettingsGrid.RowPadding, bottom = SettingsGrid.RowPadding), verticalAlignment = Alignment.CenterVertically) {
+            if (h.icon != null) { GlyphChip(h.icon, h.color); Spacer(Modifier.width(SettingsGrid.IconGap)) }
             Column(Modifier.weight(1f)) {
-                Text(h.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(h.where, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(h.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                ShrinkText(h.where, MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
             }
             if (h.value.isNotEmpty()) {
                 Spacer(Modifier.width(8.dp))
-                ValuePill(h.value, h.color, Modifier.weight(0.6f, fill = false))
+                Box(Modifier.weight(0.6f), contentAlignment = Alignment.CenterEnd) { ValuePill(h.value, h.color) }
             }
         }
     }
@@ -392,6 +420,22 @@ private fun ResultRow(h: Hit, modifier: Modifier, onClick: () -> Unit) {
  * (the Scrape library screen), each art source (its card under Set up sources), and play stats. Search still finds
  * them and takes you there.
  */
+/**
+ * GIF icons while no tile wears one: the setting is not on any page then (there is nothing it would change), so
+ * search finds its name with a line that says how to get one, and A says it again.
+ */
+private fun gifIconsHit(): List<Hit> {
+    if (AnimatedArt.anyTile()) return emptyList()
+    val name = Tx.s(R.string.look_grid_animated)
+    val how = Tx.s(R.string.look_grid_animated_none)
+    return listOf(
+        Hit(
+            "gif-icons", name, Tx.s(R.string.studio_title), "", Palette.Sky, Glyph.AnimIcon, how,
+            name, "gif animated moving webp icons play ${englishWords(Tx.en(R.string.look_grid_animated), name)}", how,
+        ) { Toasts.show(how) },
+    )
+}
+
 private fun elsewhereHits(): List<Hit> {
     val cfg = io.github.zahakj.tandem.data.ScrapeConfig.settings
     val scrape = Tx.s(R.string.settings_search_where_scrape)
@@ -402,6 +446,10 @@ private fun elsewhereHits(): List<Hit> {
     val (region, regionEn) = named(R.string.settings_search_region)
     val (language, languageEn) = named(R.string.settings_search_language)
     val (stats, statsEn) = named(R.string.settings_search_stats)
+    val (bright, brightEn) = named(R.string.panels_quick_brightness)
+    val (wifi, wifiEn) = named(R.string.panels_quick_wifi)
+    val (blue, blueEn) = named(R.string.panels_quick_bluetooth)
+    val quick = Tx.s(R.string.panels_quick_title)
     return listOf(
         Hit(
             "scrape:kinds", kinds, scrape, Tx.p(R.plurals.settings_search_kinds_value, cfg.kinds.size), Palette.Butter, Glyph.Image,
@@ -423,10 +471,19 @@ private fun elsewhereHits(): List<Hit> {
             Tx.s(R.string.settings_search_stats_help),
             stats, "statistics time history sessions trophies $statsEn", "",
         ) { Nav.go(Route.Stats) },
-    ) + cfg.sourceOrder.map { s ->
+        Hit(
+            "quick:brightness", bright, Tx.s(R.string.panels_quick_title), "", Palette.Butter, Glyph.Screens, null,
+            bright, "dim dark light screen bright $brightEn", "",
+        ) { Panels.toggleQuick() },
+        Hit("quick:wifi", wifi, quick, "", Palette.Sky, Glyph.Wifi, null, wifi, "wlan wireless network internet online connect $wifiEn ${Tx.s(R.string.settings_words_wifi)}", "") { RadioPanel.show(RadioPanel.Kind.Wifi) },
+        Hit(
+            "quick:bluetooth", blue, quick, "", Palette.Lavender, Glyph.Bluetooth, null,
+            blue, "wireless controller gamepad headphones pair connect $blueEn", "",
+        ) { RadioPanel.show(RadioPanel.Kind.Bluetooth) },
+    ) + gifIconsHit() + cfg.sourceOrder.map { s ->
         Hit(
             "source:${s.name}", s.label, Tx.s(R.string.settings_search_where_sources), "", Palette.Butter, Glyph.Key, Tx.s(R.string.settings_search_source_help, s.gives),
-            s.label, "scraper source account key token api order ${s.name.lowercase()}", "",
+            s.label, "scraper source account key token api order internet online ${s.name.lowercase()}", "",
         ) { open { ArtSetup.open(s) } }
     }
 }

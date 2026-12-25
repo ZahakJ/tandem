@@ -2,6 +2,7 @@ package io.github.zahakj.tandem
 
 import io.github.zahakj.tandem.data.Packaging
 import io.github.zahakj.tandem.ui.CartKind
+import io.github.zahakj.tandem.ui.CartLook
 import io.github.zahakj.tandem.ui.Device
 import io.github.zahakj.tandem.ui.Devices
 import io.github.zahakj.tandem.ui.SystemColors
@@ -52,8 +53,8 @@ class Switch2SystemTest {
 
     @Test fun hasItsOwnLookApartFromSwitchs() {
         assertEquals(Device.Hybrid, Devices.of("switch2"))
-        assertEquals(CartKind.Switch2Card, CartKind.of("switch2"))
-        assertEquals(CartKind.SwitchCard, CartKind.of("switch"))
+        assertEquals(CartKind.Switch2Card, CartLook.of("switch2").kind)
+        assertEquals(CartKind.SwitchCard, CartLook.of("switch").kind)
         assertNotEquals(SystemColors.of("switch"), SystemColors.of("switch2"))
         assertEquals("Nintendo", SystemMakers.of("switch2"))
         assertEquals("switch2", Packaging.of(listOf("switch2", "switch2", "switch"))!!.key)

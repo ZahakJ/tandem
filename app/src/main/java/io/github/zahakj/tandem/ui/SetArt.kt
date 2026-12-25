@@ -292,10 +292,9 @@ object SetArt {
 
 /** [set]'s icon for system [id], drawn straight onto the screen. */
 @Composable
-fun SetIconPreview(set: String, id: String, short: String? = null, modifier: Modifier = Modifier) {
+internal fun SetIconPreview(set: String, id: String, short: String? = null, modifier: Modifier = Modifier, tone: SetTone = SetTone.of(Themes.target)) {
     val ctx = LocalContext.current
     val fonts = remember { SetFonts.get(ctx) }
-    val tone = SetTone.of(Themes.target)
     val sys = remember(id, short, io.github.zahakj.tandem.Lang.revision.intValue) { SetSystem.of(id, short) }
     Canvas(modifier.fillMaxSize()) { paintSetIcon(set, sys, tone, fonts) }
 }

@@ -127,6 +127,12 @@ are scaled down to the biggest place they are drawn (box 1024 px, hero 2560 px, 
 box scans 900 px; `MediaKind.maxPx`) and saved as JPEG, or PNG when they have transparency. Scraping pauses while a
 game is in front.
 
+**Names.** A download has the plain name, so other frontends show it too. A picture chosen by hand gets a name of
+Tandem's own, `<name>__tandem.<ext>` (`<name>__tandem-nup.<ext>` when two games share a file name), which shows before
+any other in its folder; clips keep the plain name. Tandem notes each download's size and date
+(`downloaded-media.txt` in its own storage): a file that isn't on that list, or changed since, is never overwritten or
+cleared, and a new download goes under Tandem's own name beside it.
+
 **Sizes.** A screenshot fills the 1920 x 1080 top screen as it is. A hero is cropped to fill a screen: 2560 keeps a 3:1
 banner (SteamGridDB's 3840 x 1240) within 1.3x of the top screen's height at about 8 MB decoded, half what the full
 3840 would hold in the image cache for every hero on show. Grid tiles, rail tiles and edit-screen previews decode at

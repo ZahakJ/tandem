@@ -103,7 +103,7 @@
     <string name="scrape_setup_details">情報</string>
     <string name="scrape_setup_game_details">ゲーム情報</string>
     <string name="scrape_setup_game_details_detail">名前、説明、ジャンル、発売年、プレイ人数…</string>
-    <string name="scrape_setup_game_details_needs">取得元が必要です：下でLaunchBox、ScreenScraper、IGDBのどれかをオンに</string>
+    <string name="scrape_setup_game_details_needs">取得元が必要です。LaunchBoxはアカウントなしで使えます。</string>
     <string name="scrape_setup_needs_hltb">HowLongToBeatが必要</string>
     <string name="scrape_setup_region_language">地域と言語</string>
     <string name="scrape_setup_region">地域</string>
@@ -223,15 +223,15 @@
     <string name="scrape_settings_title">アートワークと情報</string>
     <string name="scrape_settings_scrape">ライブラリの情報を取得</string>
     <string name="scrape_settings_scrape_value">アートと情報</string>
-    <string name="scrape_settings_scrape_help">ゲームのパッケージ、ロゴ、キービジュアル、動画、説明を、LaunchBoxとlibretro（アカウント不要）、ScreenScraper、IGDB、SteamGridDB、HowLongToBeatからダウンロードします。</string>
+    <string name="scrape_settings_scrape_help">ゲームのアートワークと説明をダウンロードします。</string>
     <string name="scrape_settings_sources_value">%2$d個中%1$d個オン</string>
-    <string name="scrape_settings_sources_help">アートワークと情報の設定：それぞれの取得元から何が手に入るか、アカウントが必要なのはどれか、無料のキーの入手先、それぞれのテストボタン。聞く順番もここで変えられます。</string>
+    <string name="scrape_settings_sources_help">アートワークと情報の取得元を選びます。</string>
     <string name="scrape_settings_clear">ダウンロードしたメディアを消去</string>
     <string name="scrape_settings_clear_none">まだなし</string>
     <plurals name="scrape_settings_clear_files">
         <item quantity="other">%1$dファイル · %2$s</item>
     </plurals>
-    <string name="scrape_settings_clear_help">取得でダウンロードしたものを、1つの機種またはすべての機種について削除して容量を空けます。先に確認します。</string>
+    <string name="scrape_settings_clear_help">ダウンロードしたアートワークを消して空きを増やします。</string>
     <string name="scrape_settings_wait">先に取得が終わるのを待ってください</string>
     <string name="scrape_settings_nothing">まだ何もダウンロードしていません</string>
 
@@ -250,27 +250,27 @@
     <string name="scrape_lb_failed">LaunchBoxのデータベースをダウンロードできませんでした。Wi-Fiでもう一度どうぞ</string>
 
     <string name="scrape_guide_no_account">アカウント不要</string>
-    <string name="scrape_guide_lb_1">TandemがLaunchBoxの無料ゲームデータベースを一度だけダウンロードし（約%1$d MB、Wi-Fi推奨）、ライブラリにある機種の分だけ残します。</string>
-    <string name="scrape_guide_lb_2">ゲームはこの端末の中で調べます。Wi-Fiで取得したときに、月に一度更新します。</string>
+    <string name="scrape_guide_lb_1">無料のゲームデータベースを一度だけダウンロードします（約%1$d MB）。</string>
+    <string name="scrape_guide_lb_2">Wi-Fiで取得したときに、月に一度更新します。</string>
     <string name="scrape_guide_lb_sends">ゲームについては何も送りません。画像はimages.launchbox-app.comから取得します。</string>
-    <string name="scrape_guide_ss_account">無料アカウント＋開発者ID</string>
+    <string name="scrape_guide_ss_account">開発者IDが必要</string>
     <string name="scrape_guide_ss_1">「キーを取得」を押してscreenscraper.frを開き、無料アカウントを作ります。</string>
-    <string name="scrape_guide_ss_2">フォーラム（「Demande d\'accès à l\'API」）でAPIアクセスを申請して、開発者IDとパスワードをもらいます。Tandemに同梱することはできません。</string>
-    <string name="scrape_guide_ss_3">下に両方を入力します（キーボードではR1で貼り付け）。自分のログインは任意ですが、1日の上限が増えます。</string>
+    <string name="scrape_guide_ss_2">フォーラム（「Demande d\'accès à l\'API」）でAPIアクセスを申請して、開発者IDとパスワードをもらいます。</string>
+    <string name="scrape_guide_ss_3">先に開発者IDとパスワードを、次に自分のログインを入力します。</string>
     <string name="scrape_guide_ss_sends">ログイン情報、開発者ID、各ゲームのファイル名・サイズ・機種・チェックサム。</string>
     <string name="scrape_guide_igdb_account">無料のTwitchアカウント</string>
     <string name="scrape_guide_igdb_1">「キーを取得」を押してdev.twitch.tv/console/appsを開き、ログインします（Twitchが先に2段階認証を求めます）。</string>
     <string name="scrape_guide_igdb_2">「Register Your Application」：名前は自由、リダイレクトURLはhttp://localhost、カテゴリは「Application Integration」、クライアントの種類は「Confidential」。</string>
-    <string name="scrape_guide_igdb_3">Client IDをコピーして戻り、「コピーしたキーを使う」で入れます。次に「New Secret」を押して、Client Secretも同じように。</string>
+    <string name="scrape_guide_igdb_3">Client IDをコピーして戻り、「コピーしたキーを使う」を押します。New Secretも同じようにします。</string>
     <string name="scrape_guide_igdb_sends">クライアントIDとシークレット（Twitchへ）、各ゲームのタイトル。</string>
     <string name="scrape_guide_sgdb_account">無料アカウント</string>
     <string name="scrape_guide_sgdb_1">「キーを取得」を押すと、steamgriddb.comのAPIページが開きます。Steamでログインします。</string>
     <string name="scrape_guide_sgdb_2">APIキーを生成して、コピーします（長押しして「コピー」）。</string>
-    <string name="scrape_guide_sgdb_3">Tandemに戻って「コピーしたキーを使う」を押します。キーボードならR1でも貼り付けられます。</string>
+    <string name="scrape_guide_sgdb_3">戻って「コピーしたキーを使う」を押します。</string>
     <string name="scrape_guide_sgdb_sends">APIキーと各ゲームのタイトル。</string>
     <string name="scrape_guide_libretro_1">いつでも使えます。クラシック機種に強く、Switch、Wii U、PCのゲームはありません。</string>
     <string name="scrape_guide_libretro_sends">各ゲームのファイル名かタイトルから作った画像名。</string>
-    <string name="scrape_guide_hltb_1">howlongtobeat.comのサイトと同じ検索を使います。公式のAPIではないので、サイトが変わると使えなくなることがあります。そのときは取得で飛ばすだけです。</string>
+    <string name="scrape_guide_hltb_1">howlongtobeat.comの検索を使います。サイトが変わると使えなくなることがあります。</string>
     <string name="scrape_guide_hltb_2">時間は下画面に出ます。</string>
     <string name="scrape_guide_hltb_sends">各ゲームのタイトル。</string>
 
@@ -293,8 +293,7 @@
     <string name="scrape_tagline_libretro">クラシック機種の実物パッケージとタイトル画面</string>
     <string name="scrape_tagline_hltb">クリアまでの時間：メイン、やりこみ、100%</string>
 
-    <string name="scrape_setup_title">アートワークと情報の設定</string>
-    <string name="scrape_setup_intro">取得は左から順に、足りない分だけを聞いていきます。LaunchBoxとlibretroはアカウント不要です。</string>
+    <string name="scrape_setup_intro">取得元はこの順番で使います。</string>
     <string name="scrape_setup_hint_set_up">設定</string>
     <string name="scrape_setup_hint_order">先に／後に聞く</string>
     <string name="scrape_setup_hint_done">完了</string>
@@ -343,7 +342,7 @@
     <string name="scrape_now_igdb_sign_in">IGDBにログイン中…</string>
     <string name="scrape_note_igdb_unavailable">IGDBは利用できません</string>
     <string name="scrape_note_igdb_unreachable">IGDBにつながらないので、ほかの取得元を使います</string>
-    <string name="scrape_note_details_need">ゲーム情報にはLaunchBox、ScreenScraper、IGDBのどれかをオンにする必要があります</string>
+    <string name="scrape_note_details_need">ゲーム情報には取得元が必要です。LaunchBoxはアカウントなしで使えます</string>
     <string name="scrape_now_lb_downloading">LaunchBoxのデータベースをダウンロード中…</string>
     <string name="scrape_now_lb_refreshing">LaunchBoxのデータベースを更新中…</string>
     <string name="scrape_now_lb_progress">LaunchBoxデータベース：%1$d%%</string>
@@ -429,4 +428,6 @@
     <string name="scrape_iidb_connected">iiDBにつながりました。</string>
     <string name="scrape_iidb_key_ask">iiDBの個人用APIキー</string>
     <string name="scrape_iidb_credit">%1$sアートワーク提供：iiSUのiiDB（iidb.iisu.network）</string>
+    <string name="scrape_guide_ss_note">ログインのほかに、ScreenScraperの開発者IDが必要です。LaunchBoxとlibretroはアカウントなしで使えます。</string>
+    <string name="scrape_key_after_dev">最後に入力</string>
 </resources>

@@ -94,7 +94,7 @@ O Tandem usa a arte que você já tem, organizada como no ES-DE e em frontends p
 ROMs/downloaded_media/<system>/<kind>/<game file name>.png
 ```
 
-Uma imagem é de um jogo quando o nome dela é o nome do arquivo do jogo sem a extensão: `Some Game.png` para `Some Game.3ds`. O que vem depois de um sublinhado duplo é ignorado, então `Some Game__2.png` também vale.
+Uma imagem é de um jogo quando o nome dela é o nome do arquivo do jogo sem a extensão: `Some Game.png` para `Some Game.3ds`. O que vem depois de um sublinhado duplo é ignorado, então `Some Game__2.png` também vale. A imagem que você escolhe no Tandem é salva como `Some Game__tandem.png`: ela sempre aparece primeiro, e outro frontend que salve a própria `Some Game.png` nunca a substitui. **Remover**, na página dela, traz a compartilhada de volta.
 
 | Usada para | Pastas lidas, em ordem de preferência |
 | --- | --- |
@@ -290,9 +290,9 @@ Jogos ocultos ficam de fora de tudo, a menos que **Mostrar jogos ocultos** estej
 Uma linha só aparece quando algo se encaixa nela. A tela inferior diz em uma frase por que o jogo destacado está ali ("Faltam cerca de 2 h, segundo o HowLongToBeat.", "Do mesmo estúdio de Hades, que você zerou: Supergiant Games."), com os fatos por trás em selos (tempo restante, conquistas, o seu tempo no gênero, até três). Com o quadro aberto (uma página, ou uma janela na grade de ícones), o motivo aparece em letra grande (na grade de ícones, no lugar da história do jogo) com um selo **Esta semana** e o nome da linha, e as dicas de botões são as do próprio quadro: <kbd>X</kbd> Sortear de novo, <kbd>Y</kbd> Opções. Como página ou janela, o quadro se ajusta à altura: o banner e duas linhas inteiras sempre aparecem, os cartões crescem no espaço que houver, e a linha destacada sempre aparece inteira.
 
 - **Ele não muda a semana toda.** As sugestões são sorteadas com a semana (de segunda a domingo) e um número criado uma vez no seu portátil, então o quadro é o mesmo toda vez que você abre, e diferente do de qualquer outra pessoa. Um jogo que você começa sai da linha (outro entra no lugar); uma semana nova traz um quadro novo. Jogos mostrados nas últimas quatro semanas ficam de fora enquanto houver outra coisa para mostrar, e nenhum sistema ou gênero toma o quadro inteiro.
-- <kbd>X</kbd> em uma linha sorteia de novo, um pouco mais abaixo na lista dela: a mesma quantidade de jogos, todos diferentes, e nenhum que acabou de mostrar enquanto houver outros. Quando uma linha já mostrou tudo o que tinha nesta semana, ela volta a se encher com os que mostrou há mais tempo. Nada mais no quadro se move: o cursor fica no mesmo cartão, agora com o jogo novo. <kbd>Y</kbd> em uma sugestão tem **Outras sugestões para esta linha**, e **Não sugerir este** (nunca mais é sugerido, até **Configurações › Redefinir sugestões**), cada um com Desfazer. Jogou em outro lugar? **Status › Zerado** marca sem sessão de jogo e o quadro segue; **Adicionar aos Próximos** o coloca no alto do quadro.
+- <kbd>X</kbd> em uma linha sorteia de novo, um pouco mais abaixo na lista dela: a mesma quantidade de jogos, todos diferentes, e nenhum que acabou de mostrar enquanto houver outros. Quando uma linha já mostrou tudo o que tinha nesta semana, ela volta a se encher com os que mostrou há mais tempo. Nada mais no quadro se move: o cursor fica no mesmo cartão, agora com o jogo novo. <kbd>Y</kbd> em uma sugestão tem **Outras sugestões para esta linha**, e **Não sugerir este** (nunca mais é sugerido, até **Configurações › Jogando › Redefinir sugestões**), cada um com Desfazer. Jogou em outro lugar? **Status › Zerado** marca sem sessão de jogo e o quadro segue; **Adicionar aos Próximos** o coloca no alto do quadro.
 - <kbd>Select</kbd> (Surpreenda-me) cai primeiro em um jogo do quadro desta semana, cada um uma vez, e depois em um jogo que você nunca jogou.
-- **Configurações › Início e layout › Como os jogos aparecem › Sugestões semanais** desliga a coleção; **Redefinir sugestões** esquece os jogos que você disse não serem para você, o que o quadro mostrou ultimamente e os sorteios desta semana.
+- **Configurações › Jogando › Entre um jogo e outro › Sugestões semanais** desliga a coleção; **Redefinir sugestões** esquece os jogos que você disse não serem para você, o que o quadro mostrou ultimamente e os sorteios desta semana.
 - Tudo é calculado no portátil com o que o Tandem já sabe: tempo de jogo e sessões, status, favoritos, gêneros, estúdios, notas, tempos do HowLongToBeat que você buscou, conquistas já obtidas pela consulta e quando cada jogo foi adicionado. Nada é enviado a lugar nenhum, e o seu gosto é contado de novo a cada vez, nunca guardado. Jogos ocultos nunca participam, nem quando estão à mostra. O que ele guarda (a lista do que não é para você, o que mostrou ultimamente, os sorteios desta semana) fica em `week.json`, entra no backup com os dados dos jogos e nunca em um visual compartilhado.
 
 ## Pastas do início
@@ -310,7 +310,7 @@ Crie pastas na grade de ícones para agrupar jogos, apps e sistemas como quiser:
 | Exibição | Como é |
 | --- | --- |
 | Grade | Blocos, como na grade do início |
-| Estante | Lombadas em estantes, cada uma na cor da capa, com o logo e o status do jogo; a destacada gira para mostrar a capa nas proporções da própria capa. Pastas de dentro ganham estantes só delas. **Configurações › Início e layout › Como os jogos aparecem › Aparência da estante** escolhe uma estante de madeira, fosca ou aberta |
+| Estante | Lombadas em estantes, cada uma na cor da capa, com o logo e o status do jogo; a destacada gira para mostrar a capa nas proporções da própria capa. Pastas de dentro ganham estantes só delas. **Configurações › Do seu jeito › Jogos › Aparência da estante** escolhe uma estante de madeira, fosca ou aberta |
 | Estojo | Cada jogo como o objeto de verdade do sistema (um cartão do Switch, um cartão vermelho do Switch 2, um cartucho, um disco em um envelope) em um estojo forrado de espuma, subindo quando destacado |
 | Carrossel | Uma capa por vez, as outras virando para o lado, com o nome, o status e o tempo de jogo embaixo |
 
@@ -348,13 +348,14 @@ Uma pasta inteligente se preenche sozinha a partir de regras, como "RPGs de 3DS 
 | Quantos | **Todos**, ou 5, 10, 20 ou 50 sorteados entre os que combinam. O sorteio fica o mesmo até o Tandem abrir de novo. |
 | Emulador | Só jogos que começam nesse emulador, por escolha própria ou pelo padrão do sistema. |
 | Nota a partir de, Nota até | A nota do jogo, até cinco estrelas, de meia em meia. Jogos sem nota ficam de fora quando uma das duas é definida. |
+| Sua nota a partir de, Sua nota até | As estrelas que você deu ao jogo. Os que você ainda não avaliou ficam de fora quando uma das duas é definida. |
 | A desenvolvedora tem, A distribuidora tem | Desenvolvedoras ou distribuidoras que contêm esse texto, com maiúsculas ou minúsculas (`Capcom`, `Square`). |
 | Jogado mais que, Jogado menos que | Tempo de jogo, somando todas as sessões, em horas (1 a 100). Menos que também pega jogos nunca jogados. |
 | Última vez jogado | **Nos últimos** 1, 7, 30, 90 ou 365 dias; **Não em** 30, 90 ou 365 dias (jogos nunca jogados também); ou **Nunca**. |
 | Ordem | A–Z, Jogados recentemente, Mais jogados, Data de adição ou Sistema. A pasta mantém essa ordem; o **Ordenar por** geral não se aplica. |
 | Abrir jogos na | **Superior**, **Inferior** ou **Padrão**. Jogos abertos de dentro da pasta começam nessa tela, a menos que o jogo tenha a própria configuração de tela. |
 
-Para uma olhada rápida sem criar uma pasta, os filtros da [busca](controls.md#search) usam as mesmas regras: Sistema, Gênero, Ano (por década), Nota (no mínimo), Status, Jogado e Favoritos, com ou sem texto digitado.
+Para uma olhada rápida sem criar uma pasta, os filtros da [busca](controls.md#search) usam as mesmas regras: Sistema, Gênero, Ano (por década), Nota (no mínimo), Sua nota (no mínimo), Status, Jogado e Favoritos, com ou sem texto digitado.
 
 <kbd>Y</kbd> em uma pasta inteligente tem **Editar regras…**, **Abrir jogos na** e, em Mais, **Converter em pasta manual**, que mantém os jogos que ela tem agora em uma pasta comum (como atalhos, então eles continuam onde mais estiverem). Em uma pasta comum, **Tornar esta uma pasta inteligente** abre o mesmo formulário, começando pelos sistemas que há nela.
 
@@ -373,9 +374,9 @@ Para uma olhada rápida sem criar uma pasta, os filtros da [busca](controls.md#s
 
 ## Ordem e exibição
 
-<kbd>Y</kbd> na tela de um sistema ou coleção, com uma pasta destacada, abre o menu **Exibição** (também em **Configurações › Biblioteca e arte › Ordem e discos** e **Configurações › Início e layout › Como os jogos aparecem**).
+<kbd>Y</kbd> na tela de um sistema ou coleção, com uma pasta destacada, abre o menu **Exibição** (também em **Configurações › Biblioteca e arte › Ordem e discos** e **Configurações › Do seu jeito › Jogos**).
 
-- **Ordenar por**: Nome, Jogados recentemente, Mais jogados, Ano de lançamento, Nota, Adicionados recentemente ou Sistema (por sistema e depois nome: para coleções que misturam sistemas). Continuar jogando, Mais jogados e Adicionados recentemente mantêm a própria ordem.
+- **Ordenar por**: Nome, Jogados recentemente, Mais jogados, Ano de lançamento, Nota, Sua nota, Adicionados recentemente ou Sistema (por sistema e depois nome: para coleções que misturam sistemas). Continuar jogando, Mais jogados e Adicionados recentemente mantêm a própria ordem.
 - **Os nomes ignoram o artigo inicial:** The Legend of Zelda fica no L, e a letra para a qual <kbd>L2</kbd> / <kbd>R2</kbd> pulam também. The, A e An em inglês, sempre; Le, La, Les e L' em francês, Der, Die e Das em alemão, El, La, Los e Las em espanhol, quando o Tandem ou o dispositivo fala esse idioma; ال no começo de um título em árabe. Japonês e chinês não têm artigos. **Ignorar “The” e “A”**, em **Configurações › Biblioteca e arte › Ordem e discos**, desliga isso.
 - **Favoritos primeiro** (na mesma página, ou <kbd>Start</kbd> › **Ordenar**) coloca os favoritos no alto de toda lista ordenada, cada parte na ordem escolhida. Um jogo que você favorita com a lista aberta muda de lugar na próxima vez que abri-la.
 - **Títulos dos jogos**: mostrar o nome sob cada bloco, ou só a arte.
@@ -488,6 +489,12 @@ Um jogo na fila, ou sem status, vira **Jogando** sozinho depois de uma sessão d
 
 O status aparece na outra tela junto com o jogo, ao lado do tempo de jogo comparado à estimativa do HowLongToBeat (quando uma busca a trouxe) e do progresso no RetroAchievements. **Jogando**, **Na fila** e **Zerado** são coleções que você pode colocar na grade de ícones, e pastas inteligentes podem filtrar por status.
 
+### Seus próprios status
+
+**Novo status**, no fim da lista, cria um só seu: um nome (até 24 caracteres), um ícone e uma cor. <kbd>Start</kbd> salva e já coloca no jogo. Você pode ter doze. Em **Editar status** você muda ou exclui; o Tandem pergunta uma vez e diz quantos jogos vão ficar sem status.
+
+Eles aparecem onde os outros aparecem: no jogo, na busca, nas pastas inteligentes, nas coleções e nas Estatísticas. Não contam como zerados nem como na fila, e o Tandem nunca muda um por conta própria.
+
 ### Troféus
 
 O Tandem dá troféus próprios, ganhos com o seu jogo e os status dos seus jogos em todos os sistemas, inclusive Switch e PC: são 25 em bronze, prata e ouro (jogar uma hora, zerar cinco jogos, jogar sete dias seguidos, começar um jogo antes das 7 da manhã…) e um de platina, **Mestre do Tandem**, por ganhar todos os outros. Cada um é comemorado quando você o ganha.
@@ -523,7 +530,7 @@ A lista fica no portátil depois de baixada, então abre na hora e no modo priva
 
 Um jogo da Steam (um atalho `.steam`, veja [Jogos de Windows e Steam](#windows-and-steam-games)) pode mostrar as conquistas da Steam, como o RetroAchievements faz com jogos de console. Configure em **Configurações › Biblioteca e arte › Contas › Steam**:
 
-1. **Chave da API Web da Steam**: a sua própria chave, de [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (qualquer nome de domínio serve). Ela fica neste dispositivo, fora dos backups do Android, e só vai para a Steam.
+1. **Chave API da Steam**: a sua própria chave, de [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (qualquer nome de domínio serve). Ela fica neste dispositivo, fora dos backups do Android, e só vai para a Steam.
 2. **Conta da Steam**: o seu SteamID64, o endereço do perfil (`steamcommunity.com/profiles/…` ou `…/id/name`) ou o nome do perfil, que o Tandem resolve pela Steam. Ao entrar, cada jogo da Steam é consultado uma vez.
 3. **Buscar conquistas** pergunta à Steam sobre todos os jogos da Steam de novo. Fora isso, um jogo é consultado quando você o destaca (no máximo a cada dez minutos) e quando volta de jogá-lo (na hora, ou depois que passarem dois minutos da última consulta). **Sair** esquece a chave, a conta e tudo o que foi baixado com elas.
 
@@ -538,6 +545,14 @@ Depois:
 - **Quando você volta** de um jogo da Steam, o Tandem o consulta em segundo plano e o Pip conta o que você desbloqueou: uma mensagem por conquista, com o ícone e a raridade, para as três primeiras, e depois uma para o resto. Nada é dito na primeira vez que um jogo é consultado, então entrar com cem conquistas já ganhas não faz barulho.
 
 Um jogo da Steam transmitido ([um arquivo `.moonlight`](streaming.md#a-tile-for-each-streamed-game)) participa quando o arquivo tem uma linha `[steam] <app id>`. Jogos ocultos nunca são consultados, e nada é enviado no modo privado. O que a Steam recebe está em [Privacidade](privacy.md#what-is-sent-and-to-whom).
+
+## Sua nota
+
+<kbd>Y</kbd> › **Sua nota** dá ao jogo de meia estrela a cinco. <kbd>◀</kbd> <kbd>▶</kbd> andam de meia em meia, ou deslize o dedo sobre as estrelas. <kbd>A</kbd> salva, <kbd>X</kbd> limpa e <kbd>B</kbd> deixa como estava. No Diário, <kbd>X</kbd> dá nota ao jogo destacado.
+
+Ela é só sua: a busca de dados nunca mexe nela, e a nota baixada continua no lugar dela. Ordene e filtre por ela, use nas pastas inteligentes e veja os melhores em **Suas melhores notas**, nas Estatísticas.
+
+Seus status e notas ficam no portátil e nos seus [backups](#back-up-and-restore). Nunca vão no seu cartão do Esbarrão nem no Discord.
 
 ## Tempo de jogo
 
@@ -555,12 +570,12 @@ A tela de **Estatísticas** abre por <kbd>Start</kbd> › **Ferramentas** › **
 | Aba | O que mostra |
 | --- | --- |
 | Resumo | Tempo total de jogo, sessões e sequências, um gráfico de 30 dias, os seus jogos mais jogados e o tempo por sistema em um mosaico (um quadro por sistema, do tamanho da parcela dele). <kbd>A</kbd> em um sistema lista os jogos que você jogou nele, do mais jogado ao menos; o quadro que os menores sistemas dividem ("mais 6") lista os jogos jogados em todos eles |
-| Biblioteca | Os seus jogos jogados por status: Jogando, Na fila, Zerados e completos, Na gaveta, Sem fim. **Organize seus jogos jogados** passa pelos que não têm status, um de cada vez, do mais jogado ao menos |
+| Biblioteca | Os seus jogos jogados por status: Jogando, Na fila, Zerados e completos, Na gaveta, Sem fim e os seus próprios status, com **Suas melhores notas** na frente assim que você dá nota a um jogo. **Organize seus jogos jogados** passa pelos que não têm status, um de cada vez, do mais jogado ao menos |
 | Troféus | A vitrine dos jogos que você zerou e todos os troféus, os bloqueados com um anel mostrando o quanto falta |
 | Sessões | Todas as sessões de jogo (abaixo) |
 | Conquistas | O seu RetroAchievements, quando conectado |
 
-**Exportar estatísticas de jogo** (**Configurações › Jogo e sistema › Seus dados**) grava o tempo de jogo, o número de partidas e a última vez jogado de cada jogo em `ROMs/tandem/play-stats.csv`.
+**Exportar estatísticas de jogo** (**Configurações › Tandem › Seus dados**) grava o tempo de jogo, o número de partidas e a última vez jogado de cada jogo em `ROMs/tandem/play-stats.csv`.
 
 ### Editar sessões
 
@@ -588,7 +603,7 @@ Depois de qualquer mudança, o tempo de jogo, o número de partidas e a última 
 
 - O tempo de jogo importado de outro frontend não tem sessões, então não pode ser editado aqui e fica como estava; **Redefinir histórico de jogo** o limpa.
 - As notas do Diário acompanham a sessão, são juntadas quando duas sessões se unem e somem quando uma sessão é excluída.
-- Sessões de um jogo que você excluiu com **Manter as estatísticas de jogo** continuam na lista com o título antigo, com a capa guardada quando houver.
+- Sessões de um jogo que você excluiu com **Manter estatísticas, status e nota** continuam na lista com o título antigo, com a capa guardada quando houver.
 - Sessões de jogos ocultos só aparecem enquanto os jogos ocultos estão à mostra, e no modo privado só enquanto estão revelados.
 
 </details>
@@ -599,7 +614,7 @@ Libere espaço do sofá: <kbd>Y</kbd> em um jogo › **Editar jogo** › **Redef
 
 - **Os arquivos do jogo,** com todas as partes (abaixo).
 - **A arte baixada dele** (ligado por padrão): toda imagem e vídeo com o nome do jogo em `ROMs/downloaded_media/<system>/<kind>/`. Se outro jogo do mesmo sistema tiver o mesmo nome de arquivo, ele mostra a mesma arte, então a arte fica.
-- **O registro do próprio Tandem**: detalhes, favorito, entrada nos Próximos, bloco na grade do início, coleções e a memória de pasta oculta. **Manter as estatísticas de jogo** (desligado por padrão) guarda o tempo de jogo, as sessões e as notas do Diário para o app Estatísticas.
+- **O registro do próprio Tandem**: detalhes, favorito, entrada nos Próximos, bloco na grade do início, coleções e a memória de pasta oculta. **Manter estatísticas, status e nota** (ligado para os jogos que estão na Loja, desligado para os outros) guarda o tempo de jogo, as sessões, as notas do Diário, o status e a sua nota para o app Estatísticas.
 - **Os saves ficam no emulador.** O Tandem não sabe onde cada emulador os guarda, então nunca mexe neles.
 
 Segure **Excluir** (<kbd>A</kbd>, ou o dedo) até o anel completar; soltar antes cancela. Uma mensagem diz quanto espaço foi liberado.
@@ -633,7 +648,7 @@ O Tandem guarda tudo o que sabe em arquivos JSON simples no armazenamento privad
 
 - `library.json`: o que ele sabe sobre cada jogo: título, descrição, gêneros, desenvolvedora, distribuidora, ano, jogadores, nota, favorito, oculto, emulador escolhido, caminhos de arte e histórico de jogo.
 - `settings.json`: as suas configurações, incluindo o visual, as pastas ocultas e a vigia de pastas.
-- `icon-grid.json` (grade do início e pastas), `home.json` (dock e configurações do início), `widgets.json`, `sessions.json` (sessões de jogo), `journal.json`, `extras.json`, `trophies.json` (o dia em que cada troféu foi ganho; fora dos backups, já que os troféus são recalculados do seu jogo), `systems.json` (emuladores escolhidos, pastas de sistema e as pastas de jogos que você adicionou), `app-prefs.json` (as suas escolhas para apps Android, veja [Apps Android](apps.md)), `controllers.json`, `scraping.json` e `manual-pages.json` (a página em que cada manual parou).
+- `icon-grid.json` (grade do início e pastas), `home.json` (dock e configurações do início), `widgets.json`, `sessions.json` (sessões de jogo), `journal.json`, `own.json` (seus status e notas), `extras.json`, `trophies.json` (o dia em que cada troféu foi ganho; fora dos backups, já que os troféus são recalculados do seu jogo), `systems.json` (emuladores escolhidos, pastas de sistema e as pastas de jogos que você adicionou), `app-prefs.json` (as suas escolhas para apps Android, veja [Apps Android](apps.md)), `controllers.json`, `scraping.json` e `manual-pages.json` (a página em que cada manual parou).
 
 </details>
 
@@ -641,11 +656,11 @@ O Tandem guarda tudo o que sabe em arquivos JSON simples no armazenamento privad
 
 Salve favoritos, tempo de jogo, layout e configurações em uma pasta que você pode copiar para qualquer lugar, e traga tudo de volta depois.
 
-**Fazer backup.** **Configurações › Jogo e sistema › Seus dados › Fazer backup** salva um backup novo em `ROMs/tandem/backup/<date_time>/`; os antigos ficam. Você escolhe o que entra, em quatro cartões que o <kbd>A</kbd> marca ou desmarca:
+**Fazer backup.** **Configurações › Tandem › Seus dados › Fazer backup** salva um backup novo em `ROMs/tandem/backup/<date_time>/`; os antigos ficam. Você escolhe o que entra, em quatro cartões que o <kbd>A</kbd> marca ou desmarca:
 
 | Parte | Guarda |
 |---|---|
-| Dados dos jogos | Favoritos, detalhes, tempo de jogo, sessões de jogo, diário, pastas ocultas, correspondências do RetroAchievements |
+| Dados dos jogos | Favoritos, detalhes, status, suas notas, tempo de jogo, sessões de jogo, diário, pastas ocultas, correspondências do RetroAchievements |
 | Aparência | Tema, cores, papéis de parede, sons, animações |
 | Layout e pastas | Grade de ícones, pastas, dock, widgets |
 | Sistemas e emuladores | Emuladores escolhidos, pastas de sistema, escolhas de apps (tela, nome, ícone), controles, configurações de busca |
@@ -664,7 +679,7 @@ Salve favoritos, tempo de jogo, layout e configurações em uma pasta que você 
 <details>
 <summary>Backups automáticos, o que um backup guarda e backups antigos</summary>
 
-- **Backups automáticos.** O Tandem salva um antes de uma restauração, antes de **Importar a minha configuração do Cocoon** e antes de **Redefinir aparência**. Ele mantém os cinco últimos automáticos; os que você mesmo faz ficam até você apagar.
+- **Backups automáticos.** O Tandem salva um antes de uma restauração, antes de **Importar configuração do Cocoon** e antes de **Redefinir aparência**. Ele mantém os cinco últimos automáticos; os que você mesmo faz ficam até você apagar.
 - **O que há dentro.** Cada backup é uma pasta com os arquivos [acima](#where-your-data-lives) mais um `manifest.json` listando o conteúdo, as contagens (jogos, blocos, pastas, widgets, sessões) e a versão do Tandem.
 - **Cada parte é restaurada por si:** se uma não puder ser lida, as outras voltam mesmo assim, e a mensagem diz qual falhou. Restaurar nunca desliga o modo privado, e as chaves que já estão no dispositivo ficam quando o backup não tem nenhuma.
 - **Backups antigos.** Um backup feito por um Tandem antigo (`library.json` e `settings.json` direto em `ROMs/tandem/backup/`) aparece no fim da lista como **Backup antigo**.

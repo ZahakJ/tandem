@@ -9,9 +9,12 @@ import io.github.zahakj.tandem.data.SmartGame
 import io.github.zahakj.tandem.data.SmartRule
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.GameStatus
+import io.github.zahakj.tandem.data.OwnData
+import io.github.zahakj.tandem.data.OwnStore
 import io.github.zahakj.tandem.data.playStatus
 import io.github.zahakj.tandem.data.styleOf
 import io.github.zahakj.tandem.ui.Palette
+import io.github.zahakj.tandem.ui.color
 import io.github.zahakj.tandem.ui.folderColor
 import java.util.concurrent.ConcurrentHashMap
 
@@ -39,7 +42,7 @@ object Collections {
      * reads the Compose state they come from, so screens recompose when it changes. [warm] fills them off the main
      * thread.
      */
-    private class Memo(val libs: Any?, val meta: Any?, val hidden: Any) {
+    private class Memo(val libs: Any?, val meta: Any?, val hidden: Any, val own: Any) {
         val all: List<Game> by lazy { visible(Libraries.games) }
         val continuePlaying by lazy { all.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed }.take(15) }
         // A console home's row: every game, the latest played first, then the ones never played by title.
@@ -59,7 +62,10 @@ object Collections {
                 GameCollection(PLAYING, "Playing", playing, Palette.Mint, R.string.home_collection_playing),
                 GameCollection(BACKLOG, "Backlog", backlog, Palette.Sky, R.string.home_collection_backlog),
                 GameCollection(BEATEN, "Finished", beaten, Palette.Butter, R.string.home_collection_finished),
-            )
+            ) + OwnStore.data.statuses.map { s ->
+                // The latest given first.
+                GameCollection(s.id, s.name, all.filter { it.meta.status == s.id }.sortedByDescending { it.meta.statusAt }, s.color)
+            }
         }
         val everyOne: List<GameCollection> by lazy {
             listOf(
@@ -95,9 +101,10 @@ object Collections {
         val libs = Libraries.all
         val meta = Store.meta
         val hidden = Privacy.view
+        val own = OwnStore.data
         val m = memo
-        if (m != null && m.libs === libs && m.meta === meta && m.hidden == hidden) return m
-        return Memo(libs, meta, hidden).also { memo = it }
+        if (m != null && m.libs === libs && m.meta === meta && m.hidden == hidden && m.own === own) return m
+        return Memo(libs, meta, hidden, own).also { memo = it }
     }
 
     /** Computes every list now (call it off the main thread after a scan or a change), so screens find them ready. */
@@ -154,7 +161,7 @@ object Collections {
                 g.key, g.title, g.platform.id, genresOf(g, tidied), m.year, m.favorite, m.everPlayed,
                 // Only looked up when the rule asks: it reads the installed emulators.
                 if (rule.emulator != null) emulatorOf(g, players) else null,
-                m.lastPlayed, m.playSeconds, m.firstSeen, m.status, m.rating, m.developer, m.publisher, Library.nameKey(g, articles),
+                m.lastPlayed, m.playSeconds, m.firstSeen, m.status, m.rating, m.developer, m.publisher, Library.nameKey(g, articles), myRatingOf(g),
             )
         }
     }
@@ -167,9 +174,11 @@ object Collections {
         val m = g.meta
         return SmartGame(
             g.key, g.title, g.platform.id, genresOf(g, tidied), m.year, m.favorite, m.everPlayed, null,
-            m.lastPlayed, m.playSeconds, m.firstSeen, m.status, m.rating, m.developer, m.publisher,
+            m.lastPlayed, m.playSeconds, m.firstSeen, m.status, m.rating, m.developer, m.publisher, myRating = myRatingOf(g),
         )
     }
+
+    private fun myRatingOf(g: Game): Float? = g.myRating?.let { it / OwnData.MAX_HALVES.toFloat() }
 
     /** The package of the emulator [g] starts with, picked as [Platform.playerFor] does; null for Android games. */
     private fun emulatorOf(g: Game, players: HashMap<String, List<LaunchSpec>>): String? {
@@ -197,7 +206,7 @@ object Collections {
     /** Every collection, empty or not. */
     private fun everyOne(): List<GameCollection> = memo().everyOne + memo().statusOnes
 
-    /** The status collections (Playing, Backlog, Finished), empty or not: on the home grid only when added there. */
+    /** The status collections (Playing, Backlog, Finished, and the player's own), empty or not: on the home grid only when added there. */
     fun byStatus(): List<GameCollection> = memo().statusOnes
 
     const val PLAYING = "playing"

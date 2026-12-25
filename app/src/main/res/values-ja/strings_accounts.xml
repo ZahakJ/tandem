@@ -76,12 +76,12 @@
     <string name="accounts_discord_status">Discordのステータス</string>
     <string name="accounts_discord_connected">接続済み</string>
     <string name="accounts_discord_connect">接続</string>
-    <string name="accounts_discord_status_help">遊んでいる間、Discordのステータスにゲーム、機種、プレイ時間が表示されます。非表示のゲームは出さず、プライベートモード中は何も出しません。</string>
+    <string name="accounts_discord_status_help">プレイ中のゲームをフレンドに見せます。</string>
     <string name="accounts_discord_connected_toast">接続しました。次の項目が「Discordとの接続を解除」です</string>
     <string name="accounts_discord_ask_title">遊んでいるゲームをDiscordに表示しますか？</string>
-    <string name="accounts_discord_ask_text">Discordが開いて、Tandemの認証を求めます。そのあとは、遊んでいる間ステータスにそのゲームが表示されます。ここでいつでも解除できます。</string>
+    <string name="accounts_discord_ask_text">プレイ中、ゲーム名、カバー、始めた時刻がDiscordに送られます。非表示のゲームは送られません。</string>
     <string name="accounts_discord_disconnect">Discordとの接続を解除</string>
-    <string name="accounts_discord_disconnect_help">遊んでいるゲームの表示をやめ、この端末に残っているDiscordアカウントとの接続情報を消します。</string>
+    <string name="accounts_discord_disconnect_help">この端末からDiscordのアカウントを削除します。</string>
     <string name="accounts_discord_disconnected">Discordとの接続を解除しました</string>
     <string name="accounts_discord_linked">Discordに接続しました。遊んでいるゲームがステータスに出ます</string>
     <string name="accounts_discord_cancelled">Discordには接続しませんでした</string>
@@ -94,17 +94,17 @@
     <string name="accounts_ra_signed_in">%1$sとしてログインしました 🏆</string>
     <string name="accounts_ra_account">アカウント</string>
     <string name="accounts_ra_sign_in">ログイン</string>
-    <string name="accounts_ra_account_help">RetroAchievementsのユーザー名とWeb APIキー（retroachievements.org › Settings › Keys）でログインすると、ここと記録、下画面で実績が見られます。非表示のゲームは対象外です。</string>
+    <string name="accounts_ra_account_help">ユーザー名とWeb APIキーでサインインします。</string>
     <string name="accounts_ra_show">実績を表示</string>
-    <string name="accounts_ra_show_help">ゲームの実績と進み具合を表示します。オフにすると、TandemはRetroAchievementsと一切通信しません。</string>
+    <string name="accounts_ra_show_help">ゲームの実績と達成状況を表示します。</string>
     <string name="accounts_ra_rematch">ゲームを照合し直す</string>
     <plurals name="accounts_ra_matched">
         <item quantity="other">%1$d本照合済み</item>
     </plurals>
-    <string name="accounts_ra_rematch_help">それぞれのゲームがどのRetroAchievementsのゲームに当たるかを忘れて、見ていくうちに照合し直します。ROMファイルを入れ替えたあとに便利です。</string>
+    <string name="accounts_ra_rematch_help">照合結果を消して、ゲームを照合し直します。</string>
     <string name="accounts_ra_rematch_toast">見ていくうちに、ゲームを照合し直しますね</string>
     <string name="accounts_ra_sign_out">ログアウト</string>
-    <string name="accounts_ra_sign_out_help">この端末からRetroAchievementsのアカウントを消します。</string>
+    <string name="accounts_ra_sign_out_help">この端末からアカウントを削除します。</string>
     <string name="accounts_ra_signed_out">RetroAchievementsからログアウトしました</string>
     <plurals name="accounts_ra_unlock_line">
         <item quantity="other">%1$dポイント · %2$s</item>
@@ -133,19 +133,19 @@
     <string name="accounts_achievements_none_text">次の実績は、ここでキラリと光ります。</string>
     <string name="accounts_steam_games">Steamのゲーム</string>
     <string name="accounts_achievements_mastered">マスター ✨</string>
-    <string name="accounts_steam_key">Steam Web APIキー</string>
+    <string name="accounts_steam_key">Steam APIキー</string>
     <string name="accounts_steam_key_set">設定済み</string>
     <string name="accounts_steam_key_not_set">未設定</string>
-    <string name="accounts_steam_key_help">steamcommunity.com/dev/apikeyで取得した自分のキー（ドメイン名は何でもかまいません）。Tandemは実績を読むためだけに、アカウントIDとSteamのゲームのアプリIDといっしょにSteamにだけ送ります。この端末に保存され、Androidのバックアップには入りません。</string>
+    <string name="accounts_steam_key_help">Steamの実績を表示するために必要です。</string>
     <string name="accounts_steam_account">Steamアカウント</string>
-    <string name="accounts_steam_account_help">SteamID64、プロフィールのアドレス、またはプロフィール名（Steamで調べます）。Steamのプライバシー設定で「ゲームの詳細」を公開にしておく必要があります。非表示のゲームは対象外で、プライベートモード中は何も送りません。</string>
+    <string name="accounts_steam_account_help">SteamID、プロフィールのURLか名前を入力します。</string>
     <string name="accounts_steam_look_up">実績を調べる</string>
     <string name="accounts_steam_looking">調べています…</string>
     <plurals name="accounts_steam_games_count">
         <item quantity="other">%1$d本</item>
     </plurals>
-    <string name="accounts_steam_look_up_help">ライブラリのSteamゲームすべてについて、今すぐSteamに問い合わせます。そうしなくても、ゲームを選んだときや遊び終えて戻ったときに調べます。</string>
-    <string name="accounts_steam_sign_out_help">この端末からSteamのキーとアカウント、取得した実績を消します。</string>
+    <string name="accounts_steam_look_up_help">Steamのゲームの最新の実績を取得します。</string>
+    <string name="accounts_steam_sign_out_help">この端末からSteamのアカウント、キー、保存した実績を削除します。</string>
     <string name="accounts_steam_signed_out">Steamからログアウトしました</string>
     <string name="accounts_steam_key_ask">Steam Web APIキー（steamcommunity.com/dev/apikey）</string>
     <string name="accounts_steam_key_saved_next">キーを保存しました。次はSteamアカウントを追加してください</string>
@@ -260,4 +260,7 @@
     <string name="accounts_ra_hints_show">ヒントを見る</string>
     <string name="accounts_ra_hints_more">もっと見る · %1$d / %2$d</string>
     <string name="accounts_ra_hints_more_short">もっと</string>
+    <string name="accounts_steam_key_note">アカウントとゲームのIDとともに、Steamだけに送ります。この端末に保存します。</string>
+    <string name="accounts_steam_account_note">Steamで「ゲームの詳細」を公開にしてください。非表示のゲームは照会しません。</string>
+    <string name="accounts_ra_key_note">ユーザー名と照合したゲームのIDとともに、RetroAchievementsだけに送ります。この端末に保存します。</string>
 </resources>

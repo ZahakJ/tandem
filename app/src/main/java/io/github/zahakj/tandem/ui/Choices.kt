@@ -153,8 +153,13 @@ fun SegmentTrack(
             natural * n <= room -> List(n) { if (constraints.hasFixedWidth) room / n else natural.coerceAtLeast(constraints.minWidth / n) }
             // Even shares would squeeze the longest name: each its own width, the spare room shared out.
             naturals.sum() <= room -> { val spare = (room - naturals.sum()) / n; naturals.map { it + spare } }
-            // Not room for every name whole: share it out by length, so the short ones give their spare to the long.
-            else -> { val sum = naturals.sum().coerceAtLeast(1); naturals.map { (it.toLong() * room / sum).toInt() } }
+            // Not room for every name whole: the room left beside their padding is shared out by length, so all shrink alike.
+            else -> {
+                val pad = ((if (art != null) 7.dp else 10.dp) * 2).roundToPx()
+                val sum = naturals.sumOf { (it - pad).coerceAtLeast(1) }
+                val words = (room - pad * n).coerceAtLeast(0)
+                naturals.map { pad + ((it - pad).coerceAtLeast(1).toLong() * words / sum).toInt() }
+            }
         }
         val placeables = measurables.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i], h)) }
         var x = 0
@@ -231,13 +236,13 @@ fun SwitchCard(label: String, detail: String?, on: Boolean, color: Color, modifi
 fun PickValue(value: String, color: Color, modifier: Modifier = Modifier) {
     Row(
         // The value as plain words (not a pill), with the grid mark.
-        modifier.heightIn(min = TrackHeight).padding(start = 4.dp, end = 4.dp),
+        modifier.heightIn(min = TrackHeight),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(value, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.width(6.dp))
+        ShrinkText(value, MaterialTheme.typography.labelLarge, Modifier.weight(1f, fill = false), color = Palette.Muted, maxLines = 2, textAlign = TextAlign.End)
+        Spacer(Modifier.width(SettingsGrid.MarkGap))
         // The mark for "opens a grid of options", where a stepper had its arrows.
-        GlyphIcon(Glyph.Grid, color.copy(alpha = 0.8f), Modifier.size(14.dp))
+        GlyphIcon(Glyph.Grid, color.copy(alpha = 0.8f), Modifier.size(SettingsGrid.Mark))
     }
 }
 
@@ -290,7 +295,7 @@ fun ValueTrack(
             ) { Text(Tx.s(R.string.settings_slider_theme), style = MaterialTheme.typography.labelMedium, color = if (themed) Palette.OnAccent else Palette.Muted, maxLines = 1) }
             Spacer(Modifier.width(8.dp))
         }
-        Column(if (trackWidth != null) Modifier.width(trackWidth) else Modifier.weight(1f)) {
+        Column(if (trackWidth != null) Modifier.weight(1f, fill = false).width(trackWidth) else Modifier.weight(1f)) {
             // Drawn from the start side: in right to left the fill grows leftwards (Left on the D-pad adds).
             Canvas(Modifier.fillMaxWidth().height(20.dp).mirroredInRtl()) {
                 val h = 6.dp.toPx()
@@ -313,7 +318,8 @@ fun ValueTrack(
         }
         if (value != null) {
             Spacer(Modifier.width(10.dp))
-            Text(value, Modifier.widthIn(min = 44.dp), style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // One width for every number that fits it, ranged to the end, so the tracks above each other line up.
+            Text(value, Modifier.widthIn(min = 56.dp), style = MaterialTheme.typography.labelLarge, color = color, textAlign = TextAlign.End, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -327,6 +333,9 @@ fun TickBadge(on: Boolean, color: Color, modifier: Modifier = Modifier, size: Dp
     }
 }
 
+/** The narrowest a [ChoicePopup] gets: its title, what is chosen now and both hints side by side. */
+private val MinPicker = 460.dp
+
 /** The focus key of the extra card at the end of a [ChoicePopup]. */
 private const val EXTRA_KEY = "extra"
 
@@ -334,7 +343,7 @@ private const val EXTRA_KEY = "extra"
  * The options of a choice as a grid of cards in a popup: each with its picture or icon, its name and a line on it;
  * the one in use ticked and tinted, and highlighted when the popup opens. A picks and closes, B closes; [onClose]
  * hands the highlight back to the row that opened it (bump [Nav.focusTick]). [extra] is one more card at the end
- * that does something else (Type a colour…). [onFocus] hears the option highlighted (null for the extra card).
+ * that does something else (Custom colour…). [onFocus] hears the option highlighted (null for the extra card).
  *
  * Cards with pictures are sized so every row of them fits the popup whole when it can; when there are too many
  * the grid scrolls, keeping the highlighted card in view.
@@ -370,7 +379,9 @@ fun <T> ChoicePopup(
                 pictures || maxWidth < 700.dp -> 4
                 else -> 5
             }.coerceAtLeast(1)
-            val width = (columns * (if (pictures) 196 else 176)).dp.coerceAtMost(maxWidth)
+            // The cards' width, and the popup's: never so narrow that the title and Back have no room (one or two options).
+            val cards = (columns * (if (pictures) 196 else 176)).dp
+            val width = maxOf(cards, MinPicker).coerceAtMost(maxWidth)
             val now = list.firstOrNull { it.value == selected }?.label
             PanelSurface(Modifier.width(width).heightIn(max = maxHeight)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -387,7 +398,7 @@ fun <T> ChoicePopup(
                 }
                 Spacer(Modifier.height(6.dp))
                 // The space left under the title, so picture cards can be sized to fit it.
-                BoxWithConstraints(Modifier.weight(1f, fill = false)) {
+                BoxWithConstraints(Modifier.weight(1f, fill = false).widthIn(max = cards).align(Alignment.CenterHorizontally)) {
                     val gap = 10.dp
                     val rows = (count + columns - 1) / columns
                     val tileH = if (!pictures) (if (details) 78.dp else 56.dp) else {
@@ -455,7 +466,7 @@ private fun ChoiceTile(
                     }
                     Spacer(Modifier.height(4.dp))
                     ShrinkToFit(Modifier.fillMaxWidth()) { Text(label, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 1, textAlign = TextAlign.Center) }
-                    if (detail != null) Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (detail != null) ShrinkToFit(Modifier.fillMaxWidth()) { Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, textAlign = TextAlign.Center) }
                 }
             } else {
                 Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -475,7 +486,7 @@ private fun ChoiceTile(
     }
 }
 
-/** The picture on an extra card (Type a colour…): a plus on the choice's colour. */
+/** The picture on an extra card (Custom colour…): a plus on the choice's colour. */
 @Composable
 private fun ExtraArt(color: Color) {
     Box(Modifier.fillMaxSize().background(color.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
@@ -505,6 +516,10 @@ object ChoicePicker {
 /** Place once in the app root, over the screens. */
 @Composable
 fun ChoicePickerOverlay() {
+    // The row was picked up with its words: they don't outlive a change of language.
+    val spoken = io.github.zahakj.tandem.Lang.revision.intValue
+    val opened = remember { intArrayOf(spoken) }
+    androidx.compose.runtime.LaunchedEffect(spoken) { if (opened[0] != spoken) { opened[0] = spoken; if (ChoicePicker.row != null) ChoicePicker.close() } }
     val open = ChoicePicker.row
     val r = rememberLatest(open) ?: return
     val look = r.optionLook

@@ -892,7 +892,7 @@ private fun NowPlayingWidget(s: WidgetScope, m: Modifier) {
                 Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.45f to 1f, 1f to 0.3f)) { GameArt(game) }
                 if (w >= 96.dp) Pill(Tx.s(R.string.widgets_np_running), Palette.Mint, Modifier.align(Alignment.TopStart).padding(6.dp).darkChip())
                 // The name only where it fits whole words; on the smallest cells the art says it.
-                if (w >= 64.dp && h >= 44.dp) ShrinkText(game.title, MaterialTheme.typography.labelLarge.forNames().onArt(), Modifier.align(Alignment.BottomStart).padding(pad), maxLines = 2, minScale = 0.8f)
+                if (w >= 64.dp && h >= 44.dp) ShrinkText(game.title, MaterialTheme.typography.labelLarge.forNames().onArtInk(), Modifier.align(Alignment.BottomStart).padding(pad), maxLines = 2, minScale = 0.8f)
                 return@WidgetCard
             }
             // The art fades out on the left, where the text sits, into the card's own tint: no dark band over it.
@@ -1164,7 +1164,7 @@ private fun SurpriseWidget(s: WidgetScope, m: Modifier) {
                 when {
                     tile -> Box(Modifier.fillMaxSize()) {
                         Box(Modifier.fillMaxSize().fadeMask(0f to 1f, 0.45f to 1f, 1f to 0.3f)) { GameArt(g) }
-                        if (w >= 64.dp && h >= 44.dp) ShrinkText(g.title, MaterialTheme.typography.labelLarge.forNames().onArt(), Modifier.align(Alignment.BottomStart).padding(pad).fillMaxWidth(0.8f), maxLines = 2, minScale = 0.8f)
+                        if (w >= 64.dp && h >= 44.dp) ShrinkText(g.title, MaterialTheme.typography.labelLarge.forNames().onArtInk(), Modifier.align(Alignment.BottomStart).padding(pad).fillMaxWidth(0.8f), maxLines = 2, minScale = 0.8f)
                     }
                     stacked -> Column(Modifier.fillMaxSize().padding(pad)) {
                         if (w >= 110.dp && h >= 150.dp) {
@@ -1661,7 +1661,7 @@ private fun AppsWidget(s: WidgetScope, m: Modifier) {
 private fun GreetingWidget(s: WidgetScope, m: Modifier) {
     val ctx = LocalContext.current
     val now = rememberNow(60_000)
-    val total = rememberGames { Collections.visibleGames() }.size
+    val total = rememberGames { Collections.visibleGames().filter { it.remote == null } }.size
     val last = rememberGames { Collections.continuePlaying().take(1) }.firstOrNull()
     // The same idle clock as the bottom screen with no widgets (IdleClock): straight on the wallpaper, no card, at any
     // size (it drops lines and shrinks the clock to fit).

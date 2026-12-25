@@ -4,7 +4,7 @@ Los widgets son tarjetitas en vivo: tu espacio libre, la batería, un reloj, tus
 
 ## Agregar y organizar
 
-El editor de widgets es donde agregas, cambias de tamaño y acomodas los widgets. Ábrelo desde **Ajustes › Inicio y diseño › Dock y widgets › Personalizar widgets**, o presiona <kbd>Y</kbd> sobre cualquier widget y elige **Todos los widgets…**.
+El editor de widgets es donde agregas, cambias de tamaño y acomodas los widgets. Ábrelo desde **Ajustes › Hazlo tuyo › Widgets › Personalizar widgets**, o presiona <kbd>Y</kbd> sobre cualquier widget y elige **Todos los widgets…**.
 
 | Botón | En el editor de widgets |
 | --- | --- |
@@ -36,9 +36,9 @@ Con la cuadrícula de íconos como inicio, los widgets también pueden ir en la 
 
 1. <kbd>Start</kbd> › **Nuevo ›** › **Widget…** abre la [galería de widgets](#the-widget-gallery). <kbd>X</kbd> en **Añadir al inicio**, <kbd>Y</kbd> en un ícono › **Añadir un widget aquí** y **Nuevo ›** › **Widget…** en un lugar vacío también la abren.
 2. Un widget en la cuadrícula ocupa 1×1, 2×1, 1×2 o 2×2 celdas; Pequeño, Mediano, Alto y Ancho se dibujan así.
-3. <kbd>Y</kbd> sobre él da **Opciones del widget…** (los mismos ajustes de arriba) y **Editar**, que lo reúne todo en su página **Opciones** (un widget tiene muy poco para llenar páginas propias de **Aspecto** y **Organizar**): **Cambiar tamaño** (<kbd>A</kbd> lista sus tamaños, con palomita en el que tiene), sus propias acciones y **Quitar widget**. Mantén <kbd>Y</kbd> para moverlo; mientras lo mueves, <kbd>Y</kbd> lo cambia al siguiente tamaño que quepa.
+3. <kbd>Y</kbd> sobre él da **Opciones del widget…** (los mismos ajustes de arriba) y **Editar**, que lo reúne todo en su página **Opciones** (un widget tiene muy poco para llenar páginas propias de **Hazlo tuyo** y **Organizar**): **Cambiar tamaño** (<kbd>A</kbd> lista sus tamaños, con palomita en el que tiene), sus propias acciones y **Quitar widget**. Mantén <kbd>Y</kbd> para moverlo; mientras lo mueves, <kbd>Y</kbd> lo cambia al siguiente tamaño que quepa.
 
-**Ajustes › Inicio y diseño › Dock y widgets › Widgets en la cuadrícula** elige dónde pone un widget nuevo **Nuevo › Widget…** en un lugar vacío: **En celdas** (el predeterminado) o **Como fila**, en la fila de widgets al final de una cuadrícula que se desplaza hacia arriba y abajo. Los widgets ya colocados se quedan donde están.
+**Ajustes › Hazlo tuyo › Widgets › Widgets en la cuadrícula** elige dónde pone un widget nuevo **Nuevo › Widget…** en un lugar vacío: **En celdas** (el predeterminado) o **Como fila**, en la fila de widgets al final de una cuadrícula que se desplaza hacia arriba y abajo. Los widgets ya colocados se quedan donde están.
 
 ### La galería de widgets
 
@@ -62,7 +62,7 @@ La cuadrícula de íconos también es un tablero libre con tus consolas y widget
 
 - **Consolas más grandes:** <kbd>Y</kbd> en una consola (o una colección, carpeta o juego) › **Tamaño**: 1×1, 2×1, 1×2 o 2×2. Si ocupa más de una casilla, luce su arte ancho del tema o del paquete de íconos (o el que descargaste o diseñaste para ella), con su logo y su número de juegos.
 - **Mover:** mantén <kbd>Y</kbd> sobre una casilla y llévala con la cruceta, o mantenla con el dedo y arrástrala; <kbd>A</kbd> la suelta. Mientras mueves una casilla grande, <kbd>Y</kbd> cambia su tamaño.
-- **Solo consolas y widgets:** <kbd>Y</kbd> en una app › **Quitar del inicio** deja la cuadrícula para tus sistemas. **Ajustes › Inicio y diseño › Dock y widgets › Pasar la fila de widgets a la cuadrícula** pone los widgets de la fila en casillas, detrás de tus íconos.
+- **Solo consolas y widgets:** <kbd>Y</kbd> en una app › **Quitar del inicio** deja la cuadrícula para tus sistemas. **Ajustes › Hazlo tuyo › Widgets › Pasar la fila de widgets a la cuadrícula** pone los widgets de la fila en casillas, detrás de tus íconos.
 
 ## Los widgets
 
@@ -93,7 +93,7 @@ Aquí están todos los widgets de Tandem, y lo que hace <kbd>A</kbd> en cada uno
 
 Los widgets de tus otras apps (el pronóstico del clima, un calendario, un reproductor de música, una lista de pendientes) van junto a los de Tandem: en el inicio, en la pantalla de abajo y en las celdas de la cuadrícula de íconos, en la misma tarjeta, con el mismo marco y el mismo resaltado.
 
-Para agregar uno, elige **Widget de Android** donde sea que agregues un widget de Tandem: **+ Agregar un widget** en el editor de widgets (**Ajustes › Inicio y diseño › Dock y widgets › Personalizar widgets**, o <kbd>Start</kbd> › **Nuevo › Widget…**), o **Nuevo › Widget…** en un lugar vacío de la cuadrícula de íconos. Un selector lista todos los widgets que ofrecen tus apps instaladas, agrupados por app, con su imagen de vista previa y el espacio que ocupará (**2×1**, por ejemplo). Presiona <kbd>A</kbd> en uno:
+Para agregar uno, elige **Widget de Android** donde sea que agregues un widget de Tandem: **+ Agregar un widget** en el editor de widgets (**Ajustes › Hazlo tuyo › Widgets › Personalizar widgets**, o <kbd>Start</kbd> › **Nuevo › Widget…**), o **Nuevo › Widget…** en un lugar vacío de la cuadrícula de íconos. Un selector lista todos los widgets que ofrecen tus apps instaladas, agrupados por app, con su imagen de vista previa y el espacio que ocupará (**2×1**, por ejemplo). Presiona <kbd>A</kbd> en uno:
 
 1. La primera vez, Android pregunta si Tandem puede crear widgets y leer su contenido. Marca **Permitir siempre** para que no vuelva a preguntar.
 2. Si el widget tiene su propia pantalla de configuración (qué ciudad, qué calendario), se abre ahora. Si sales de ella, no se agrega nada.

@@ -200,7 +200,7 @@ internal fun selectionMenuSpec(t: TileMenuTarget, catalog: GridCatalog, ctx: Con
             })
             add(MenuAction("new", Tx.s(R.string.grid_sel_new_folder), Glyph.Folder, Palette.Mint) {
                 IconGrid.closeMenu()
-                TextEntry.ask(Tx.s(R.string.grid_folder_name_title), Tx.s(R.string.grid_folder_default)) { name ->
+                TextEntry.ask({ Tx.s(R.string.grid_folder_name_title) }, Tx.s(R.string.grid_folder_default)) { name ->
                     val nm = name.trim().ifEmpty { Tx.s(R.string.grid_folder_unnamed) }
                     var id = ""
                     GridUndoUi.run(Tx.s(R.string.grid_drag_made_folder, nm)) {

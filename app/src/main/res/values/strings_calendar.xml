@@ -3,7 +3,7 @@
 <resources>
     <!-- Settings › Look &amp; feel, next to Language: the calendar dates are shown in. -->
     <string name="calendar_setting">Calendar</string>
-    <string name="calendar_setting_help">The calendar dates are shown in, everywhere in Tandem. With two, the second one goes beside the Gregorian date, or under it where there\'s little room. Saved dates and exported files stay Gregorian.</string>
+    <string name="calendar_setting_help">Choose the calendar used for dates.</string>
     <!-- The options. Short: they label cards in a picker. Use the names your language's phones give these calendars. -->
     <string name="calendar_option_gregorian">Gregorian</string>
     <string name="calendar_option_hijri">Hijri</string>

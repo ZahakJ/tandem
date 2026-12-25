@@ -22,7 +22,7 @@ Oui. Tes jeux n’ont pas besoin d’être dans `ROMs` : choisis n’importe qu
 
 ### Je peux m’en servir comme écran d’accueil ?
 
-Oui. **Paramètres › Jeu et système › Tandem comme écran d’accueil** demande à Android de faire de Tandem ton appli d’écran d’accueil. Le bouton <kbd>Home</kbd> te ramène alors dans Tandem (sur la carte Reprendre si un jeu tourne encore), et tes applis Android sont dans le tiroir d’applis et le dock. Voir [Commandes](controls.md#the-home-button).
+Oui. **Paramètres › Tandem › Appli d’accueil** demande à Android de faire de Tandem ton appli d’écran d’accueil. Le bouton <kbd>Home</kbd> te ramène alors dans Tandem (sur la carte Reprendre si un jeu tourne encore), et tes applis Android sont dans le tiroir d’applis et le dock. Voir [Commandes](controls.md#the-home-button).
 
 ### Je peux continuer à utiliser ES-DE ou Cocoon ?
 
@@ -36,7 +36,7 @@ Oui. Tes jeux Android installés apparaissent comme un système à part entière
 
 Rien n’est perdu en sautant cette étape : tout ce que propose la bienvenue se retrouve dans les Paramètres. Le chemin sans compte, ce sont les étapes 1, 2 et 8 ; le reste, ce sont des bonus facultatifs.
 
-1. **Paramètres › Bibliothèque et visuels › Configurer les sources** (<kbd>Start</kbd> › **Paramètres**). La fenêtre **Configuration des visuels et infos** liste les sources dans l’ordre où elles sont interrogées, chacune avec son état.
+1. **Paramètres › Bibliothèque et visuels › Configurer les sources** (<kbd>Start</kbd> › **Paramètres**). La fenêtre **Configurer les sources** liste les sources dans l’ordre où elles sont interrogées, chacune avec son état.
 2. **LaunchBox (sans compte) :** <kbd>A</kbd> sur **LaunchBox**, puis **Télécharger (105 Mo)** et **Télécharger**. Attends « LaunchBox est prêt ». Ce seul téléchargement suffit au chemin sans compte ; les miniatures libretro sont toujours prêtes, elles aussi.
 3. **SteamGridDB (facultatif, clé gratuite, idéal pour le PC et la Switch) :** <kbd>A</kbd> sur **SteamGridDB**, puis **Obtenir une clé** : le navigateur ouvre sa page d’API. Copie la clé, reviens, et appuie sur **Utiliser la clé copiée**.
 4. **ScreenScraper (facultatif) :** il lui faut ton propre **ID développeur et mot de passe** (demande un accès API sur le forum de screenscraper.fr), à saisir sur sa carte ; **Ton identifiant** et **Ton mot de passe** sont facultatifs et te donnent ton propre quota quotidien, plus gros.
@@ -53,7 +53,7 @@ Ces services donnent des clés à une personne ou à un projet, avec des conditi
 
 ### Je viens de Cocoon. Je perds mes visuels ?
 
-Non. Tandem lit les mêmes visuels dans `ROMs/downloaded_media`, et la première analyse récupère ce que pointent les gamelists de ta sauvegarde Cocoon la plus récente : titres, descriptions, favoris, temps de jeu et visuels. **Paramètres › Jeu et système › Tes données › Importer ma config Cocoon** récupère aussi ta grille d’accueil, tes dossiers et ton thème. Voir [Importer](importing.md). Pour les jeux qui n’avaient pas de visuels dans Cocoon, LaunchBox (plus haut) est ce qui se rapproche le plus du scraper sans configuration de Cocoon.
+Non. Tandem lit les mêmes visuels dans `ROMs/downloaded_media`, et la première analyse récupère ce que pointent les gamelists de ta sauvegarde Cocoon la plus récente : titres, descriptions, favoris, temps de jeu et visuels. **Paramètres › Tandem › Tes données › Importer la config Cocoon** récupère aussi ta grille d’accueil, tes dossiers et ton thème. Voir [Importer](importing.md). Pour les jeux qui n’avaient pas de visuels dans Cocoon, LaunchBox (plus haut) est ce qui se rapproche le plus du scraper sans configuration de Cocoon.
 
 ### Où est tel paramètre ?
 
@@ -65,9 +65,9 @@ Non. Sans lui, Tandem marche parfaitement comme frontend ; les jeux redémarren
 
 ### Comment mettre à jour Tandem, ou couper les notifications de mise à jour ?
 
-Installé depuis GitHub Releases, Tandem vérifie une fois par jour et te prévient quand une nouvelle version sort : un message une seule fois, et une ligne **Tandem 0.6.1 est sorti** dans le panneau Start. Appuie sur <kbd>A</kbd> dessus, puis sur **Mettre à jour** ; rien ne s’installe avant ça. <kbd>A</kbd> sur **Paramètres › Jeu et système › Mises à jour › Mises à jour** vérifie tout de suite.
+Installé depuis GitHub Releases, Tandem vérifie une fois par jour et te prévient quand une nouvelle version sort : un message une seule fois, et une ligne **Tandem 0.6.1 est sorti** dans le panneau Start. Appuie sur <kbd>A</kbd> dessus, puis sur **Mettre à jour** ; rien ne s’installe avant ça. <kbd>A</kbd> sur **Paramètres › Tandem › Mises à jour › Mises à jour** vérifie tout de suite.
 
-Pour arrêter la vérification quotidienne, son message et la ligne du panneau Start, désactive **Paramètres › Jeu et système › Mises à jour › Vérifier automatiquement**. Tu fais alors la mise à jour à la main quand tu veux : <kbd>A</kbd> sur **Mises à jour**, puis **Mettre à jour**, ou télécharge l’APK depuis la [page des versions](https://github.com/ZahakJ/tandem/releases/latest). Voir [Mises à jour](getting-started.md#software-updates).
+Pour arrêter la vérification quotidienne, son message et la ligne du panneau Start, désactive **Paramètres › Tandem › Mises à jour › Vérifier automatiquement**. Tu fais alors la mise à jour à la main quand tu veux : <kbd>A</kbd> sur **Mises à jour**, puis **Mettre à jour**, ou télécharge l’APK depuis la [page des versions](https://github.com/ZahakJ/tandem/releases/latest). Voir [Mises à jour](getting-started.md#software-updates).
 
 ### Dans quelle appli se lance un jeu Switch ?
 
@@ -97,7 +97,7 @@ Passe ces points dans l’ordre ; les premiers règlent la plupart des cas.
 - **Le dossier est-il ajouté ?** **Paramètres › Bibliothèque et visuels › Dossiers de jeux** liste tous les dossiers que Tandem lit ; **Choisir ton dossier de jeux…** en ajoute un.
 - **Vérifie le nom du dossier :** il doit nommer le système, par exemple `n3ds`, `3DS` ou `Nintendo 3DS`. Les noms que Tandem connaît sont dans [Systèmes et émulateurs](platforms.md#what-comes-built-in). Les fichiers qu’un seul système lit (`.3ds`, `.nsp`, `.gba`…) sont trouvés dans n’importe quel dossier, mais les images disque et les archives (`.iso`, `.chd`, `.zip`…) ont besoin d’un dossier au nom de leur système.
 - **Vérifie l’extension du fichier** dans la liste du système.
-- **Le jeu est-il masqué ?** Active **Paramètres › Jeu et système › Confidentialité et masqués › Afficher les jeux masqués**, ou regarde dans <kbd>Start</kbd> › **Masqués**.
+- **Le jeu est-il masqué ?** Active **Paramètres › Tandem › Confidentialité et masqués › Afficher les jeux masqués**, ou regarde dans <kbd>Start</kbd> › **Masqués**.
 - **Les jeux sont-ils sur une carte SD ?** Ajoute le dossier de jeux de la carte dans **Paramètres › Bibliothèque et visuels › Dossiers de jeux**. Voir [Ton propre dossier de jeux](library.md#your-own-games-folder).
 - **As-tu ajouté les fichiers pendant que Tandem était ouvert ?** Ils devraient apparaître tout seuls en quelques secondes tant que Tandem est à l’écran (**Surveiller les dossiers de jeux**) ; sinon, **Paramètres › Bibliothèque et visuels › Réanalyser les jeux**.
 
@@ -134,7 +134,7 @@ C’est le comportement normal sans [Shizuku](resume.md). Si Shizuku est configu
 
 ### Un scraping ne trouve aucun visuel
 
-- **Le mode privé est activé.** Il garde Tandem hors ligne : Pip dit « Le mode privé garde Tandem hors ligne : pas de scraping ni de recherche de visuels ». Désactive-le (**Paramètres › Jeu et système › Confidentialité et masqués › Mode privé**, avec ton code PIN), scrape, puis réactive-le.
+- **Le mode privé est activé.** Il garde Tandem hors ligne : Pip dit « Le mode privé garde Tandem hors ligne : pas de scraping ni de recherche de visuels ». Désactive-le (**Paramètres › Tandem › Confidentialité et masqués › Mode privé**, avec ton code PIN), scrape, puis réactive-le.
 - **Aucune source ne peut répondre.** Une source sans sa clé est ignorée, et libretro n’a rien pour les jeux Switch, Wii U ou PC. Télécharge l’index de LaunchBox (**Configurer les sources › LaunchBox › Télécharger**), ou ajoute une clé SteamGridDB.
 - **L’index de LaunchBox n’est pas téléchargé,** ou a été sauté avec **Passer LaunchBox** : le scraping note « LaunchBox a besoin de sa base ». Télécharge-le, puis relance le scraping. Un système ajouté plus tard demande **Retélécharger**.
 - **Le quota de ScreenScraper est épuisé** pour la journée : le scraping le dit et continue avec les autres sources.
@@ -173,6 +173,6 @@ Les sessions de moins de dix secondes ne comptent pas (le jeu devient quand mêm
 
 ### Signaler un bug
 
-Juste après le problème, choisis **Paramètres › Jeu et système › Mises à jour › Envoyer un rapport de bug**. Tandem crée un zip avec sa version, ton appareil et ta version d’Android, les paramètres qui comptent et son propre journal, sans les clés de compte, mots de passe, adresses e-mail et IP, noms des jeux ni noms de tes dossiers et fichiers. Il reste dans le stockage privé de Tandem, qu’aucune autre appli ne peut lire, et rien n’est envoyé : partage-le depuis la fenêtre.
+Juste après le problème, choisis **Paramètres › Tandem › Rapport de bug**. Tandem crée un zip avec sa version, ton appareil et ta version d’Android, les paramètres qui comptent et son propre journal, sans les clés de compte, mots de passe, adresses e-mail et IP, noms des jeux ni noms de tes dossiers et fichiers. Il reste dans le stockage privé de Tandem, qu’aucune autre appli ne peut lire, et rien n’est envoyé : partage-le depuis la fenêtre.
 
 Ouvre ensuite un [rapport de bug](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), joins le zip, et indique quel émulateur était en jeu et les étapes qui mènent au problème. (Avec un ordinateur, `adb logcat -s Tandem` pendant que ça se produit marche aussi.)

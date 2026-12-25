@@ -2,10 +2,9 @@
 <!-- Simplified Chinese. Look & feel › Setups. See docs/i18n/glossary-zh-CN.md. -->
 <resources>
     <string name="setups_title">我的方案</string>
-    <string name="setups_note">一整套主页，一键切换</string>
     <string name="setups_save">保存当前方案</string>
     <string name="setups_save_detail">布局、外观、程序坞、小组件</string>
-    <string name="setups_save_help">把现在的主页原样存成一个方案：布局、主题和所有外观设置、壁纸、图标、程序坞和小组件。随时一键换回来。按键、两块屏幕的分工和声音保持不变。</string>
+    <string name="setups_save_help">把现在的主页按名称保存下来。</string>
     <string name="setups_name_ask">给这个方案起个名字</string>
     <string name="setups_default_name">我的方案</string>
     <string name="setups_default_numbered">我的方案 %1$d</string>

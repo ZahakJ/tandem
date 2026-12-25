@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
@@ -50,7 +51,7 @@ enum class Glyph {
 
     // Button hints: the two screens trading places (one arrow up, one down, as they are stacked), and a menu (three
     // equal lines; Sort's narrow down).
-    SwapScreens, Menu,
+    Shift, SwapScreens, Menu,
     // L1 / R1 zooming the icon grid: a magnifier with a plus (Search's has none).
     Zoom,
     // "Opens a page" and "more this way": a chevron, no shaft (Forward's arrow has one), like the Start panel's "›".
@@ -96,6 +97,9 @@ enum class Glyph {
 
     // Wi-Fi and Bluetooth (the quick panel's lists)
     Wifi, Bluetooth, Speaker, Mouse, Phone, Watch,
+
+    // The Shop: your games on your PC (ShopScreen.kt)
+    Shop, Cloud, Pause,
 }
 
 /** A glyph on a soft tinted chip, as used in settings rows; [round] for a circle (the rounded popup rows). */
@@ -304,6 +308,7 @@ private fun GlyphPen.draw(g: Glyph) {
             line(8f, 19f, 8f, 5f); pl(4.5f, 8.5f, 8f, 5f, 11.5f, 8.5f)
             line(16f, 5f, 16f, 19f); pl(12.5f, 15.5f, 16f, 19f, 19.5f, 15.5f)
         }
+        Glyph.Shift -> pl(12f, 4f, 20f, 12.5f, 15.5f, 12.5f, 15.5f, 19.5f, 8.5f, 19.5f, 8.5f, 12.5f, 4f, 12.5f, close = true)
         Glyph.Menu -> { line(5f, 7f, 19f, 7f); line(5f, 12f, 19f, 12f); line(5f, 17f, 19f, 17f) }
         Glyph.Zoom -> { c(10.5f, 10.5f, 6f); line(15f, 15f, 20f, 20f); line(8f, 10.5f, 13f, 10.5f); line(10.5f, 8f, 10.5f, 13f) }
         Glyph.Plus -> { line(12f, 5f, 12f, 19f); line(5f, 12f, 19f, 12f) }
@@ -706,20 +711,46 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             r(6.5f, 6.5f, 11f, 11f, 3f); line(9.5f, 6.5f, 10f, 3f); line(14.5f, 6.5f, 14f, 3f)
             line(9.5f, 17.5f, 10f, 21f); line(14.5f, 17.5f, 14f, 21f); pl(12f, 9.5f, 12f, 12f, 13.8f, 13.2f)
         }
+        Glyph.Shop -> { // A bag with an arrow coming down into it.
+            pl(5f, 8f, 19f, 8f, 20.2f, 20.5f, 3.8f, 20.5f, close = true); arc(12f, 7.5f, 4f, 180f, 180f)
+            line(12f, 11f, 12f, 17f); pl(9.4f, 14.6f, 12f, 17.2f, 14.6f, 14.6f)
+        }
+        Glyph.Cloud -> { arc(7.3f, 14.5f, 4f, 90f, 175f); arc(12.6f, 11f, 5.2f, 195f, 150f); arc(17.3f, 14.8f, 3.7f, -80f, 170f); line(7.3f, 18.5f, 17.3f, 18.5f) }
+        Glyph.Pause -> { line(8.5f, 5.5f, 8.5f, 18.5f); line(15.5f, 5.5f, 15.5f, 18.5f) }
         else -> Unit
     }
 }
 
-/** [Glyph.Battery] filled to [level] (0–100), so the icon agrees with the percentage beside it. */
+/**
+ * [Glyph.Battery] filled to [level] (0–100), so the icon agrees with the percentage beside it. [charging]: a bolt over
+ * it, cut clear of the outline and the filling. [shade]: a soft dark edge around it, for art behind.
+ */
 @Composable
-fun BatteryIcon(level: Int, color: Color, modifier: Modifier = Modifier) {
+fun BatteryIcon(level: Int, color: Color, modifier: Modifier = Modifier, charging: Boolean = false, shade: Color? = null) {
     Canvas(modifier.fillMaxSize()) {
         val u = size.minDimension / 24f
         val stroke = Stroke(width = 2.1f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        drawRoundRect(color, Offset(3f * u, 7f * u), Size(16f * u, 10f * u), CornerRadius(2.5f * u), style = stroke)
-        drawLine(color, Offset(21f * u, 10.5f * u), Offset(21f * u, 13.5f * u), stroke.width, StrokeCap.Round)
-        // The inside is 11 wide; a sliver stays visible above 0 so a nearly empty battery still reads as a battery.
-        val w = if (level <= 0) 0f else maxOf(1.5f, 11f * level.coerceAtMost(100) / 100f)
-        if (w > 0f) drawRoundRect(color, Offset(5.5f * u, 9.5f * u), Size(w * u, 5f * u), CornerRadius(1f * u))
+        fun body(c: Color, wide: Float) {
+            drawRoundRect(c, Offset(3f * u, 7f * u), Size(16f * u, 10f * u), CornerRadius(2.5f * u), style = Stroke(stroke.width + wide * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            drawLine(c, Offset(21f * u, 10.5f * u), Offset(21f * u, 13.5f * u), stroke.width + wide * u, StrokeCap.Round)
+        }
+        // The bolt, a little larger about its middle: the room around it.
+        fun bolt(grow: Float) = Path().apply {
+            listOf(12.6f to 3.2f, 7f to 13f, 10.6f to 13f, 9.4f to 20.8f, 15f to 11f, 11.4f to 11f).forEachIndexed { i, (x, y) ->
+                val px = (11f + (x - 11f) * grow) * u; val py = (12f + (y - 12f) * (1f + (grow - 1f) * 0.5f)) * u
+                if (i == 0) moveTo(px, py) else lineTo(px, py)
+            }
+            close()
+        }
+        fun battery() {
+            if (shade != null) { body(shade.copy(alpha = shade.alpha * 0.25f), 2.6f); body(shade.copy(alpha = shade.alpha * 0.3f), 1.2f) }
+            body(color, 0f)
+            // The inside is 11 wide; a sliver stays visible above 0 so a nearly empty battery still reads as a battery.
+            val w = if (level <= 0) 0f else maxOf(1.5f, 11f * level.coerceAtMost(100) / 100f)
+            if (w > 0f) drawRoundRect(color, Offset(5.5f * u, 9.5f * u), Size(w * u, 5f * u), CornerRadius(1f * u))
+        }
+        if (!charging) return@Canvas battery()
+        clipPath(bolt(1.85f), androidx.compose.ui.graphics.ClipOp.Difference) { battery() }
+        drawPath(bolt(1.15f), color)
     }
 }

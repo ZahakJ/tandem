@@ -127,6 +127,29 @@ object FocusMemory {
     fun movedOn(route: String, item: String): Boolean =
         holders[route]?.let { (held, tick) -> held != item && tick == Nav.focusTick } == true
 
+    /** [item] was among [route]'s items when its target was last worked out ([resolve]). */
+    fun lists(route: String, item: String): Boolean = orders[route]?.contains(item) == true
+
+    /** The item (its own token) the focus was on last, on each route, and how often such an item went away ([left]). */
+    private val lastOn = HashMap<String, Any>()
+    private val lost = androidx.compose.runtime.mutableStateMapOf<String, Int>()
+
+    fun lastOn(route: String, who: Any) { lastOn[route] = who }
+
+    /**
+     * The item [who] left the screen. When it was the one highlighted (a row that goes away once pressed: Remove,
+     * Reset), the route's target has to take the focus now: it may well be the target it was before, in which case
+     * nothing else asks it again and the highlight stayed where the row had been.
+     */
+    fun left(route: String, who: Any) {
+        if (lastOn[route] !== who) return
+        lastOn.remove(route)
+        lost[route] = (lost[route] ?: 0) + 1
+    }
+
+    /** Changes each time the highlighted item on [route] goes away (state). */
+    fun lostOn(route: String): Int = lost[route] ?: 0
+
     /** See the notes at the top of this file. */
     fun resolve(route: String, items: List<String>): String? {
         val previous = orders[route]
@@ -189,6 +212,9 @@ object Layers {
      */
     fun covers(window: android.view.View): Boolean = ScreenFocus.covered(window, open.map { windows[it] })
     fun focusIn(id: Any, has: Boolean) { if (has) holding.add(id) else holding.remove(id) }
+
+    /** The focus sits inside the popup [id]. */
+    fun holds(id: Any): Boolean = id in holding
 
     /** True when the focus sits inside some popup (which may be drawn inside a screen, like the Systems panel). */
     val focusInPopup: Boolean get() = holding.isNotEmpty()
@@ -321,6 +347,14 @@ object TopBarFocus {
      */
     var returnTo by mutableStateOf<String?>(null)
 
+    /** [returnTo] as the page now open was opened: that is for B back from it, nothing the page itself waits for. */
+    private var openedFrom: String? = null
+    fun opened() { openedFrom = returnTo }
+    fun wentBack() { openedFrom = null }
+
+    /** A page's item leaves the highlight to the bar button that is about to take it back. */
+    val pageWaits: Boolean get() = returnTo != null && returnTo != openedFrom
+
     /** Runs [handle], an Up press, with the way into the bar open. */
     inline fun <T> byUp(handle: () -> T): T { up(true); try { return handle() } finally { up(false) } }
     fun up(on: Boolean) { upKey = on }
@@ -420,13 +454,16 @@ fun layerActive(): Boolean = layerActive(LocalLayer.current)
  */
 @Composable
 fun Modifier.takesFocus(routeKey: String, itemKey: String, wanted: Boolean): Modifier {
-    val kept = LocalLayer.current is KeptLayer
+    val layer = LocalLayer.current
+    val kept = layer is KeptLayer
+    val popup = layer != null && !kept
     return takesFocusWhen(routeKey, itemKey, wanted) {
         // A screen kept composed while hidden (the Settings tiles) is shown again before it recomposes with its new
         // target, so [wanted] is still the one from its last hand back: the Search bar or the first tile took the
         // focus and the tile of the page just left gave up. The item remembered since (Nav.back notes that tile)
-        // decides, while it is on screen.
-        val now = FocusMemory.get(routeKey)?.takeIf { kept && PageFocus.has(routeKey, it) }?.let { it == itemKey } ?: wanted
+        // decides, while it is on screen. A popup's row too: handed back a focus that had fallen behind it, the row
+        // it opened on took it before the list was composed with the row you had moved to.
+        val now = FocusMemory.get(routeKey)?.takeIf { kept && PageFocus.has(routeKey, it) || popup && FocusMemory.lists(routeKey, it) }?.let { it == itemKey } ?: wanted
         if (now) Want.Yes else Want.No
     }
 }
@@ -453,15 +490,30 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
         if (onPage) PageFocus.add(token, view.rootView, layer, routeKey, itemKey, requester)
         onDispose { PageFocus.remove(token) }
     }
+    val place by rememberUpdatedState(routeKey to itemKey)
     // Counted in FocusCards while it holds the focus, so a window left without a highlight is noticed (rescue).
     DisposableEffect(view) {
-        onDispose { if (focused[0]) { FocusCards.held(view.rootView, focused, false); FocusMemory.hold(routeKey, itemKey, false) } }
+        onDispose {
+            if (focused[0]) { FocusCards.held(view.rootView, focused, false); FocusMemory.hold(place.first, place.second, false) }
+            FocusMemory.left(place.first, focused)
+        }
     }
     LaunchedEffect(routeKey, key, layer) {
         // Focus handed back (Nav.focusTick: a resume, Home) asks again. Watched here rather than read while composing,
         // so a resume doesn't recompose every focusable item on the screen in its first frame.
-        snapshotFlow { Nav.focusTick to (layerActive(layer) && !leaving()) }.collectLatest { (_, active) ->
+        var lost = FocusMemory.lostOn(routeKey)
+        var tried = -1
+        snapshotFlow { Triple(Nav.focusTick, layerActive(layer) && !leaving(), FocusMemory.lostOn(routeKey)) }.collectLatest { (tick, active, gone) ->
+            val fell = gone != lost && tried == tick
+            lost = gone
             if (!active || wanted() == Want.No) return@collectLatest
+            // Asked only because the highlighted item went away: not when the focus is somewhere else by now (the
+            // top bar, the popup's header).
+            if (fell) {
+                androidx.compose.runtime.withFrameNanos { }
+                if (if (onPage) FocusCards.holds(view.rootView) else Layers.holds(layer!!)) return@collectLatest
+            }
+            tried = tick
             // The item may still be animating in or not laid out yet; keep asking briefly until it takes focus.
             // The first try comes right after the next frame (the item is laid out by then), so a screen's highlight
             // shows at once instead of 70 ms late.
@@ -471,7 +523,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
                 // B back from an app opened from the system bar: its button takes the highlight back (SystemBar.kt),
                 // so the page waits for it rather than flash its own first: on the home for as long as the button
                 // tries (it hands the focus back here, Nav.focusTick, if it never gets it), elsewhere a moment.
-                if (onPage && TopBarFocus.returnTo != null && (i < 5 || Nav.route == Route.Home)) return@repeat
+                if (onPage && TopBarFocus.pageWaits && (i < 5 || Nav.route == Route.Home)) return@repeat
                 when (wanted()) {
                     Want.No -> return@collectLatest
                     Want.Yes -> runCatching { requester.requestFocus() }
@@ -493,6 +545,7 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
         FocusMemory.hold(routeKey, itemKey, it.isFocused)
         // A popup fading away records nothing: what it holds was forgotten as it closed.
         val live = onPage || Layers.isOpen(layer!!)
+        if (it.isFocused) FocusMemory.lastOn(routeKey, focused)
         if (it.isFocused && live) FocusMemory.remember(routeKey, itemKey)
         if (it.isFocused && !onPage && live) FocusMemory.claim(layer!!, routeKey, itemKey)
         if (it.isFocused && (layer == null || layer is KeptLayer)) TopBarFocus.noted(requester)
@@ -634,6 +687,8 @@ internal class ListBringIntoView(pad: Float, val state: LazyListState) : PaddedB
         val info = state.layoutInfo
         val first = info.visibleItemsInfo.firstOrNull() ?: return d
         val last = info.visibleItemsInfo.last()
+        // Every item shows whole already: only the padding under the last one is left to scroll, and it shows nothing.
+        if (d > 0f && first.index == 0 && first.offset >= 0 && state.showsLastWhole()) return 0f
         return when {
             d < 0f && first.index == 0 -> maxOf(d, first.offset.toFloat().coerceAtMost(0f))
             d > 0f && last.index == info.totalItemsCount - 1 ->
@@ -641,6 +696,13 @@ internal class ListBringIntoView(pad: Float, val state: LazyListState) : PaddedB
             else -> d
         }
     }
+}
+
+/** The last item is on screen, all of it. What can still scroll then is the padding under it. */
+internal fun LazyListState.showsLastWhole(): Boolean {
+    val info = layoutInfo
+    val last = info.visibleItemsInfo.lastOrNull() ?: return false
+    return last.index == info.totalItemsCount - 1 && last.offset + last.size <= info.viewportEndOffset
 }
 
 /** For a list that scrolls itself in another way (the home rows snap to each row). */
@@ -767,9 +829,11 @@ object FocusCards {
      * Called on every D-pad press, and when the library's window gets the focus back. When nothing in [root]'s window
      * (null: unknown) holds the focus (touch navigation took it away, the focused card went away, Tandem came back
      * without a highlight), the screen's or popup's remembered item takes it again, so the press always shows one.
+     * A card behind an open popup doesn't count: it can't be moved from (the page ignores the D-pad then), so with the
+     * focus fallen there every press did nothing.
      */
     fun rescue(root: android.view.View?) {
-        if (root != null && holds(root)) return
+        if (root != null && holds(root) && (Layers.focusInPopup || !Layers.covers(root))) return
         Nav.focusTick++
     }
 }

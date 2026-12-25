@@ -11,12 +11,12 @@
     <plurals name="whatsnew_row_slides">
         <item quantity="other">%1$d 页</item>
     </plurals>
-    <string name="whatsnew_row_help">用几页幻灯片，快速带你看看这个版本有什么新东西。更新后会自动出现一次；按 A 随时再看。</string>
+    <string name="whatsnew_row_help">查看此版本新增的内容。</string>
     <string name="whatsnew_row_action">查看</string>
     <string name="whatsnew_switch">显示新内容</string>
-    <string name="whatsnew_switch_help">更新到新版本后，新内容导览会自动打开一次。关掉后就不再自动打开，上面那一项随时都能看。</string>
+    <string name="whatsnew_switch_help">每次更新后显示新增内容。</string>
 
-    <string name="whatsnew_sub_help">当前版本和新版本：检查、更新，再看看每个版本带来了什么。</string>
+    <string name="whatsnew_sub_help">更新 Tandem，查看新内容。</string>
 
     <string name="whatsnew_preview_eyebrow">新版 Tandem 来啦！</string>
     <string name="whatsnew_preview_size">下载大小 %1$s</string>
@@ -206,4 +206,32 @@
     <string name="whatsnew_0140_ps4_title">你好，PS4</string>
     <string name="whatsnew_0140_ps4_body">新增 PlayStation 4 平台，支持 Bachata S4：每款游戏一个小小的快捷方式文件，资料来自 ScreenScraper。</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
+
+    <!-- 0.15 -->
+    <string name="whatsnew_0150_tagline">你的游戏，随你心意</string>
+    <string name="whatsnew_0150_shop_title">商店开张了</string>
+    <string name="whatsnew_0150_shop_body">浏览自己电脑里的游戏，按一下就能下载。准备好后马上就能玩。</string>
+    <string name="whatsnew_0150_shop_short">商店</string>
+    <!-- The saves slide: a set of its own -->
+    <string name="whatsnew_0150_studio_title">装扮成你的</string>
+    <string name="whatsnew_0150_studio_body">更改主页，效果立刻可见。保存之前，什么都不会改变。</string>
+    <string name="whatsnew_0150_studio_short">装扮</string>
+    <string name="whatsnew_0150_wall_title">用自己的壁纸</string>
+    <string name="whatsnew_0150_wall_body">图片、GIF 或视频都可以，每块屏幕还能各用各的。</string>
+    <string name="whatsnew_0150_wall_short">壁纸</string>
+    <!-- In the picture: the kinds of wallpaper. Keep short. -->
+    <string name="whatsnew_0150_wall_picture">图片</string>
+    <string name="whatsnew_0150_wall_video">视频</string>
+    <string name="whatsnew_0150_status_title">你的状态和星级</string>
+    <string name="whatsnew_0150_status_body">给游戏打星，还能创建自己的状态。在游戏上按 Y 就行。</string>
+    <string name="whatsnew_0150_status_short">状态和星级</string>
+    <!-- In the picture: two statuses a player made. Keep short. -->
+    <string name="whatsnew_0150_status_dropped">弃坑</string>
+    <string name="whatsnew_0150_status_best">年度最佳</string>
+    <string name="whatsnew_0150_case_title">卡带和真的一样</string>
+    <string name="whatsnew_0150_case_body">在“卡带盒”视图里，游戏现在更像真正的卡带和光盘。</string>
+    <string name="whatsnew_0150_case_short">卡带</string>
+    <string name="whatsnew_0150_colour_title">颜色随心，键盘顺手</string>
+    <string name="whatsnew_0150_colour_body">在色轮上选任意颜色，或直接输入色号。键盘字母也换成了熟悉的排列。</string>
+    <string name="whatsnew_0150_colour_short">颜色和键盘</string>
 </resources>

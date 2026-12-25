@@ -17,6 +17,10 @@ internal object SoundbiteCache {
     fun file(context: Context, gameKey: String): File =
         File(context.cacheDir, "iidb-soundbites/${digest(gameKey)}")
 
+    /** One of the clips on the device, whichever comes first; null while there are none. Reads the disk. */
+    fun any(context: Context): File? =
+        File(context.cacheDir, "iidb-soundbites").listFiles()?.firstOrNull { it.isFile && it.length() > 0 && '.' !in it.name }
+
     // A changed title, console, or preferred region can resolve differently for the same library entry.
     fun missFile(clip: File, title: String, console: String, region: Region): File {
         val query = listOf(title, console, region.tag).joinToString("\u0000")

@@ -117,6 +117,17 @@ class HandbookTranslationTest {
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
+    /** A card on the Handbook's home has two lines for what a page is about, under a title that takes two. */
+    @Test fun whatAPageIsAboutFitsItsCard() {
+        val readmes = mapOf("en" to File(guide, "README.md")) + translated.keys.associateWith { File(root, "docs/i18n/$it/guide/README.md") }
+        val long = readmes.filterValues { it.isFile }.flatMap { (lang, f) ->
+            // A Japanese or Chinese character is as wide as two letters.
+            fun width(s: String) = s.sumOf { c -> if (c.code >= 0x2E80) 2L else 1L }
+            HandbookMd.index(f.readText(), slugs).flatMap { it.entries }.filter { it.summary.isBlank() || width(it.summary) > 46 }.map { "$lang/${it.slug}: ${it.summary}" }
+        }
+        assertTrue(long.joinToString("\n"), long.isEmpty())
+    }
+
     @Test fun brazilianPortugueseReadsItsOwnFolder() {
         assertEquals("pt-BR", Handbook.langFor(java.util.Locale.forLanguageTag("pt-BR")))
     }

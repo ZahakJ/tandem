@@ -155,7 +155,6 @@
     <string name="menus_search_keys">Teclas</string>
     <string name="menus_keyboard_space">Espacio</string>
     <string name="menus_keyboard_done">Listo</string>
-    <string name="menus_keyboard_type">Escribir</string>
     <string name="menus_keyboard_delete">Borrar</string>
     <string name="menus_keyboard_cancel">Cancelar</string>
     <string name="menus_keyboard_show">Mostrar</string>

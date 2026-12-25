@@ -3,6 +3,7 @@ package io.github.zahakj.tandem.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,6 +78,7 @@ internal object SearchFilters {
             Chip.Genre -> R.string.menus_search_filter_genre
             Chip.Year -> R.string.menus_search_filter_year
             Chip.Rating -> R.string.menus_search_filter_rating
+            Chip.MyRating -> R.string.screens_rating
             Chip.Status -> R.string.menus_search_filter_status
             Chip.Played -> R.string.menus_search_filter_played
             Chip.Favorites -> R.string.grid_smart_favorites
@@ -87,7 +89,7 @@ internal object SearchFilters {
 
     fun years(from: Int?, to: Int?): String = "${from ?: ""}–${to ?: ""}"
 
-    fun statusLabel(id: String): String = if (id == SmartRule.STATUS_NONE) Tx.s(R.string.screens_status_no_status) else GameStatus.of(id)?.label ?: id
+    fun statusLabel(id: String): String = if (id == SmartRule.STATUS_NONE) Tx.s(R.string.screens_status_no_status) else io.github.zahakj.tandem.data.statusOf(id)?.label ?: Tx.s(R.string.screens_status_unknown)
 
     fun playedLabel(p: String): String = when (p) {
         SmartRule.PLAYED_YES -> Tx.s(R.string.grid_smart_played_yes)
@@ -102,6 +104,7 @@ internal object SearchFilters {
         c == Chip.Genre -> f.genre!!
         c == Chip.Year -> years(f.yearFrom, f.yearTo)
         c == Chip.Rating -> stars(f.rating!!)
+        c == Chip.MyRating -> stars(f.myRating!!)
         c == Chip.Status -> statusLabel(f.status!!)
         c == Chip.Played -> playedLabel(f.played)
         else -> Tx.s(R.string.menus_search_filter_only)
@@ -142,7 +145,9 @@ internal fun SearchFilterRow(games: List<Game>, active: Boolean) {
 @Composable
 private fun FilterChip(name: String, value: String, on: Boolean, color: Color, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     FocusCard(modifier.height(48.dp).widthIn(min = 92.dp, max = 220.dp), glow = color, shape = RoundedCornerShape(14.dp), lifts = false, onFocus = onFocus, onClick = onClick) {
-        Column(Modifier.background(color.copy(alpha = if (on) 0.22f else 0.06f)).padding(horizontal = 12.dp, vertical = 5.dp)) {
+        // The tint is the whole chip's, also where the name is shorter than the chip.
+        Box(Modifier.matchParentSize().background(color.copy(alpha = if (on) 0.22f else 0.06f)))
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 5.dp)) {
             Text(name, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(value, style = MaterialTheme.typography.titleSmall, color = if (on) color else Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -164,8 +169,8 @@ internal fun SearchFilterSheet(views: List<Pair<Game, SmartGame>>) {
             // One per bucket (Genres.kt): "Platform" and "Platformers" are one choice, "RPG & Strategy" counts for both.
             Chip.Genre -> io.github.zahakj.tandem.data.Genres.choices(views.flatMap { it.second.genres }).map { PickOption(it, it) }
             Chip.Year -> SearchFilter.decades(views.mapNotNull { it.second.year }).map { PickOption("$it", SearchFilters.years(it, it + 9)) }
-            Chip.Rating -> SearchFilter.RATINGS.map { PickOption("$it", SearchFilters.stars(it)) }
-            Chip.Status -> (GameStatus.entries.map { it.id } + SmartRule.STATUS_NONE).map { PickOption(it, SearchFilters.statusLabel(it)) }
+            Chip.Rating, Chip.MyRating -> SearchFilter.RATINGS.map { PickOption("$it", SearchFilters.stars(it)) }
+            Chip.Status -> (io.github.zahakj.tandem.data.everyStatus().map { it.id } + SmartRule.STATUS_NONE).map { PickOption(it, SearchFilters.statusLabel(it)) }
             Chip.Played -> listOf(SmartRule.PLAYED_YES, SmartRule.PLAYED_NO).map { PickOption(it, SearchFilters.playedLabel(it)) }
             Chip.Favorites -> emptyList()
         }
@@ -176,6 +181,7 @@ internal fun SearchFilterSheet(views: List<Pair<Game, SmartGame>>) {
         Chip.Genre -> f.genre
         Chip.Year -> f.yearFrom?.toString()
         Chip.Rating -> f.rating?.toString()
+        Chip.MyRating -> f.myRating?.toString()
         Chip.Status -> f.status
         Chip.Played -> f.played.takeIf { it != SmartRule.PLAYED_ANY }
         else -> null
@@ -191,6 +197,7 @@ internal fun SearchFilterSheet(views: List<Pair<Game, SmartGame>>) {
             Chip.Genre -> now.copy(genre = v)
             Chip.Year -> v.toInt().let { now.copy(yearFrom = it, yearTo = it + 9) }
             Chip.Rating -> now.copy(rating = v.toFloat())
+            Chip.MyRating -> now.copy(myRating = v.toFloat())
             Chip.Status -> now.copy(status = v)
             Chip.Played -> now.copy(played = v)
             Chip.Favorites -> now

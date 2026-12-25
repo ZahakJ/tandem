@@ -69,4 +69,4 @@ While an app has the top screen, the bottom screen shows Tandem's library (Tande
 
 ## Where it is kept
 
-Per-app choices are kept in `app-prefs.json` next to Tandem's other data. **Settings › Play & system › Your data › Back up** saves them with **Systems & emulators**.
+Per-app choices are kept in `app-prefs.json` next to Tandem's other data. **Settings › Tandem › Your data › Back up** saves them with **Systems & emulators**.

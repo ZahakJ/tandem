@@ -3,6 +3,7 @@ package io.github.zahakj.tandem
 import io.github.zahakj.tandem.ChordEngine.Out
 import io.github.zahakj.tandem.ui.Prompts
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -125,6 +126,17 @@ class BindingsTest {
         val e = engine()
         assertEquals(listOf(fire(Command.Options)), e.down(Pad.Y, 0))
         assertEquals(emptyList<Out>(), e.up(Pad.Y, 50))
+    }
+
+    @Test fun aHeldButtonGoesOnWithItsTapOnlyOnItsOwn() {
+        val e = engine()
+        e.down(Pad.X, 0)
+        assertTrue(e.goesOn(Pad.X, Command.Action))
+        assertFalse(e.goesOn(Pad.X, Command.Options))
+        assertEquals(emptyList<Out>(), e.up(Pad.X, 900))
+        assertFalse(e.goesOn(Pad.X, Command.Action))
+        e.down(Pad.X, 1000); e.down(Pad.Y, 1010)
+        assertFalse(e.goesOn(Pad.X, Command.Action))
     }
 
     @Test fun openAndBackPassTheirKeysThrough() {

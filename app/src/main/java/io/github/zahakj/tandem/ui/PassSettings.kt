@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Libraries
@@ -207,10 +208,15 @@ private fun Bullet(text: String) {
 /** The side panel's picture for the Tandem Pass rows: your card and what Tandem Pass is doing. */
 @Composable
 private fun PassPreview() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Room under the card, so it stands clear of the words below however much it is scaled down.
+    Column(Modifier.padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val (line, color) = statusLine(TandemPass.status)
         Pill(line, color)
-        MyCard(Modifier.width(220.dp).height(300.dp))
+        // A picture of the card, so its words keep the card's size, not the text size around it.
+        val d = LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(d.density, 1f)) {
+            MyCard(Modifier.width(220.dp).height(300.dp))
+        }
     }
 }
 
@@ -252,7 +258,7 @@ fun passSettings(): SettingSection {
                 en = "Blocked people", keywords = "block unblock blocked people bump tandem pass",
             ) {
                 if (blocked == 0) Toasts.show(Tx.s(R.string.plaza_settings_blocked_none_toast))
-                else Confirm.hold(Tx.s(R.string.plaza_unblock_title), Tx.s(R.string.plaza_unblock_detail), Tx.s(R.string.plaza_settings_unblock_action)) {
+                else Confirm.hold({ Tx.s(R.string.plaza_unblock_title) }, { Tx.s(R.string.plaza_unblock_detail) }, { Tx.s(R.string.plaza_settings_unblock_action) }) {
                     PlazaStore.update { PassBook.unblockAll(it) }
                     Toasts.show(Tx.s(R.string.plaza_settings_unblocked))
                 }
@@ -261,7 +267,7 @@ fun passSettings(): SettingSection {
                 Tx.s(R.string.plaza_settings_clear), "", Palette.Peach, Glyph.Trash, Tx.s(R.string.plaza_settings_clear_help),
                 action = Tx.s(R.string.plaza_clear_yes), en = "Clear Plaza", keywords = "clear reset forget visitors plaza",
             ) {
-                Confirm.hold(Tx.s(R.string.plaza_clear_title), Tx.s(R.string.plaza_clear_detail), Tx.s(R.string.plaza_clear_yes)) {
+                Confirm.hold({ Tx.s(R.string.plaza_clear_title) }, { Tx.s(R.string.plaza_clear_detail) }, { Tx.s(R.string.plaza_clear_yes) }) {
                     PlazaStore.update { PassBook.clear(it) }
                     Toasts.show(Tx.s(R.string.plaza_settings_cleared))
                 }
@@ -272,11 +278,11 @@ fun passSettings(): SettingSection {
                 Tx.s(R.string.plaza_settings_id_lost_help), action = Tx.s(R.string.plaza_settings_id_reset), en = "Bump ID",
                 keywords = "identity key fingerprint safety number concord id reset start fresh",
             ) {
-                Confirm.hold(Tx.s(R.string.plaza_id_reset_title), Tx.s(R.string.plaza_settings_id_lost_help), Tx.s(R.string.plaza_settings_id_reset)) {
+                Confirm.hold({ Tx.s(R.string.plaza_id_reset_title) }, { Tx.s(R.string.plaza_id_reset_detail) }, { Tx.s(R.string.plaza_settings_id_reset) }) {
                     TandemPass.resetIdentity(ctx) { Toasts.show(Tx.s(R.string.plaza_settings_id_reset_done)) }
                 }
             } else SettingRow(
-                Tx.s(R.string.plaza_settings_id), id?.fingerprint?.substringBefore(' ')?.let { "$it …" } ?: if (hasId) "" else Tx.s(R.string.plaza_settings_id_none), // tx-ok: an ID and an ellipsis
+                Tx.s(R.string.plaza_settings_id), if (hasId) "" else Tx.s(R.string.plaza_settings_id_none),
                 Palette.Lavender, Glyph.Key,
                 id?.let { Tx.s(R.string.plaza_settings_id_help, it.fingerprint) } ?: Tx.s(R.string.plaza_settings_id_help_none),
                 action = if (hasId) Tx.s(R.string.plaza_settings_id_action) else null, en = "Bump ID", keywords = "identity key fingerprint safety number concord id",

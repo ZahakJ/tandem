@@ -254,7 +254,7 @@ object AppsDrawerState {
 
     /** The on-screen keyboard; the list narrows as you type. */
     fun search() {
-        TextEntry.ask(Tx.s(R.string.home_apps_search), query, onChange = { query = it.trim() }) { query = it.trim() }
+        TextEntry.ask({ Tx.s(R.string.home_apps_search) }, query, onChange = { query = it.trim() }) { query = it.trim() }
     }
 }
 
@@ -525,7 +525,7 @@ fun homeSettings(): SettingSection {
             },
             SettingRow(
                 Tx.s(R.string.home_play_private), onOff(s.privateMode), Palette.Lavender, Glyph.Shield, toggle = s.privateMode,
-                help = Tx.s(R.string.home_play_private_help, Prompts.words(io.github.zahakj.tandem.Command.Hidden)),
+                help = Tx.s(R.string.home_play_private_help),
                 keywords = "privacy hidden secret lock pin panic offline", en = "Private mode",
             ) { if (s.privateMode) io.github.zahakj.tandem.PrivateMode.turnOff() else io.github.zahakj.tandem.PrivateMode.turnOn() },
             run {
@@ -538,6 +538,9 @@ fun homeSettings(): SettingSection {
                 val keywords = "airplane mode offline network wifi internet hidden private game emulator background sync close go offline stay offline"
                 if (!shizuku) SettingRow(Tx.s(R.string.home_play_offline), Tx.s(R.string.home_play_needs_shizuku), Palette.Lavender, Glyph.Shield, help, keywords = keywords, en = "Offline for hidden games") {
                     Toasts.show(Tx.s(R.string.home_play_needs_shizuku_toast))
+                } else if (!s.privateMode) SettingRow(Tx.s(R.string.home_play_offline), Tx.s(R.string.common_off), Palette.Lavender, Glyph.Shield, help, keywords = keywords, en = "Offline for hidden games") {
+                    // It does nothing without private mode: Off, whatever is kept for when that is on.
+                    Toasts.show(help)
                 } else choice(Tx.s(R.string.home_play_offline), Glyph.Shield, Palette.Lavender, help, options, now, en = "Offline for hidden games") { v -> set(v) }.copy(keywords = keywords)
             },
             SettingRow(

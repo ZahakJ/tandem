@@ -84,9 +84,7 @@ abstract class CompanionFpsShot(private val face: String, private val tag: Strin
         repeat(20) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
         rule.activity.wake()
         repeat(10) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         val name = if (face == GameCompanion.TANDEM) "tandem" else "art"
         File(dir, "companion-fps-$name-$tag.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

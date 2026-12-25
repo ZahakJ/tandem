@@ -43,8 +43,6 @@
     <!-- The bottom screen's clock style: the date under the clock, a date pattern (java SimpleDateFormat):
          EEEE the weekday, d the day, MMMM the month. Reorder them as your language writes a date. -->
     <string name="home_clock_date">EEEE, d MMMM</string>
-    <!-- The battery level under the clock: "87% battery". -->
-    <string name="home_clock_battery">%1$d%% battery</string>
 
     <!-- The Resume card (the home page of a running game). Shown in capitals on purpose. -->
     <string name="home_resume_continue">CONTINUE</string>
@@ -55,7 +53,7 @@
     <!-- Y once on the Resume card: "Press Y again to close Celeste". -->
     <string name="home_resume_close_again">Press Y again to close %1$s</string>
     <!-- L2 with the Recently played strip turned off. "Settings › Home & layout" names where to turn it on. -->
-    <string name="home_recent_off">The Recently played strip is off. Settings › Home &amp; layout</string>
+    <string name="home_recent_off">The Recently played strip is off. Make it yours › Keep playing</string>
     <string name="home_recent_title">Recently played</string>
     <string name="home_recent_hint_hide">Hide</string>
     <!-- Under a recently played game that is running now. Keep the dot. -->
@@ -136,7 +134,7 @@
     <!-- The home screen with nothing to show. -->
     <string name="home_empty_hidden">Every game is hidden</string>
     <string name="home_empty_none">No games yet</string>
-    <string name="home_empty_hidden_detail">Settings › Play &amp; system › Privacy &amp; hidden › Show hidden games</string>
+    <string name="home_empty_hidden_detail">Settings › Tandem › Privacy &amp; hidden › Show hidden games</string>
     <string name="home_empty_none_detail">Pick the folder your games are in with A</string>
     <string name="home_empty_hidden_kind">Hidden</string>
     <string name="home_empty_none_kind">Pick your games folder</string>
@@ -448,18 +446,18 @@
 
     <!-- Settings › Home & play: running games, the Home screen, the screensaver and privacy. -->
     <string name="home_play_title">Home &amp; play</string>
-    <string name="home_play_use_home">Use Tandem as the Home screen</string>
-    <string name="home_play_use_home_help">Make the Home button bring you to Tandem, like a console. You can switch back to the usual launcher any time.</string>
+    <string name="home_play_use_home">Home screen app</string>
+    <string name="home_play_use_home_help">Open Tandem with the Home button.</string>
     <!-- A row's value while the setting can't work without the Shizuku app. -->
     <string name="home_play_needs_shizuku">Needs Shizuku</string>
     <string name="home_play_needs_shizuku_toast">This needs Shizuku running, with Tandem allowed</string>
     <string name="home_play_close_previous">Close previous game</string>
-    <string name="home_play_close_previous_help">When you start a different game, the one still running in the background is closed first, so it doesn\'t use memory or battery. Needs Shizuku.</string>
-    <string name="home_play_ask_closing">Ask before closing a game</string>
-    <string name="home_play_ask_closing_help">When starting a game would close one that\'s still running, Tandem asks first: resume it, or close it and start the new one. Needs Shizuku.</string>
+    <string name="home_play_close_previous_help">Close the running game when you start another.</string>
+    <string name="home_play_ask_closing">Ask before closing</string>
+    <string name="home_play_ask_closing_help">Confirm before a running game is closed.</string>
     <string name="home_play_immersion">Immersion mode</string>
     <string name="home_play_immersion_needs">Needs Do Not Disturb access</string>
-    <string name="home_play_immersion_help">While a game plays, Do Not Disturb is on: no notification pop-ups, sounds or vibrations, only alarms. It goes back to how it was when you come back to Tandem. Needs Tandem allowed under Do Not Disturb access; with Shizuku, Tandem allows itself.</string>
+    <string name="home_play_immersion_help">Silence notifications while you play.</string>
     <!-- What A does on Immersion mode before Tandem is allowed. -->
     <string name="home_play_immersion_allow">Allow</string>
     <string name="home_play_immersion_on">Immersion mode is on</string>
@@ -472,34 +470,33 @@
     </plurals>
     <string name="home_play_dock_help">Pick which apps sit on the dock and in what order.</string>
     <string name="home_play_screensaver">Screensaver</string>
-    <string name="home_play_screensaver_help">After a while without a button press, your covers drift slowly across a night sky while Pip naps, so nothing burns into the screen. Any button wakes it.</string>
+    <string name="home_play_screensaver_help">Choose when the screensaver starts.</string>
     <!-- A screensaver option: it starts after this many minutes without a button press. -->
     <plurals name="home_play_screensaver_after">
         <item quantity="one">After %1$d min</item>
         <item quantity="other">After %1$d min</item>
     </plurals>
-    <string name="home_play_freeze">Pause games in sleep</string>
+    <string name="home_play_freeze">Pause in sleep</string>
     <string name="home_play_needs_root">Needs root Shizuku</string>
-    <string name="home_play_freeze_help">A minute after the screen goes off, games left open are paused, so the handheld really sleeps instead of draining for an emulator\'s audio. They carry on exactly where they were when you wake it. Needs Shizuku running as root.</string>
+    <string name="home_play_freeze_help">Pause open games while the screen is off.</string>
     <string name="home_play_needs_root_toast">This needs Shizuku running as root</string>
     <string name="home_play_private">Private mode</string>
-    <!-- %1$s is the button combination that shows hidden games, like "L1 + R1 + Select". -->
-    <string name="home_play_private_help">Hidden games, folders and systems stay hidden until %1$s and your PIN bring them out, and Tandem stays offline. Turning it off asks for the PIN. While it is off, %1$s turns it on at once.</string>
-    <string name="home_play_offline">Offline for hidden games</string>
+    <string name="home_play_private_help">Lock away hidden games and keep Tandem offline.</string>
+    <string name="home_play_offline">Hidden games offline</string>
     <string name="home_play_offline_closes">Until closed</string>
     <string name="home_play_offline_plays">While playing</string>
-    <string name="home_play_offline_help">In private mode, airplane mode goes on while a hidden game plays, so nothing in the game can go online. While it plays: back online when you come back to Tandem. Until it closes: still offline while the game is open in the background, where it could sync, until its app has closed or you tuck hidden games away. Airplane mode you turned on yourself stays on. Needs Shizuku.</string>
+    <string name="home_play_offline_help">Use airplane mode while a hidden game plays, or until it closes.</string>
     <!-- The same, while private mode is off. -->
-    <string name="home_play_offline_help_off">In private mode, airplane mode goes on while a hidden game plays, so nothing in the game can go online. While it plays: back online when you come back to Tandem. Until it closes: still offline while the game is open in the background, where it could sync, until its app has closed or you tuck hidden games away. Airplane mode you turned on yourself stays on. Needs Shizuku. Only in private mode.</string>
+    <string name="home_play_offline_help_off">Turn on private mode to use this.</string>
     <string name="home_play_pin">Private mode PIN</string>
     <string name="home_play_pin_set">Set</string>
     <string name="home_play_pin_not_set">Not set</string>
-    <string name="home_play_pin_help">Change the 4 to 6 digit PIN that shows hidden games and turns private mode off. Forgot it? Y on the PIN pad starts a 24-hour wait, then you choose a new one.</string>
+    <string name="home_play_pin_help">Change the PIN that unlocks hidden games.</string>
     <!-- What A does on the PIN row. -->
     <string name="home_play_pin_change">Change</string>
     <string name="home_play_export">Export play stats</string>
     <!-- ROMs/tandem is a folder's name: keep it. -->
-    <string name="home_play_export_help">Writes your play sessions as a spreadsheet file (CSV) to ROMs/tandem.</string>
+    <string name="home_play_export_help">Save your play history as a spreadsheet.</string>
 
     <!-- Collections of games (home rows, smart lists). -->
     <string name="home_collection_playing">Playing</string>
@@ -545,7 +542,7 @@
     <!-- Settings › Home & layout › Home screen, while Orbit is the layout. -->
     <string name="home_orbit_settings">Orbit</string>
     <string name="home_orbit_holds">Orbit holds</string>
-    <string name="home_orbit_holds_help">What rides the orbit: your systems, collections and Tandem\'s apps, or fewer of them. L1 and R1 jump between the groups.</string>
+    <string name="home_orbit_holds_help">Choose what rides the orbit.</string>
     <string name="home_orbit_holds_all">Systems, collections, apps</string>
     <string name="home_orbit_holds_games">Systems and collections</string>
     <string name="home_orbit_holds_systems">Systems only</string>
@@ -572,7 +569,7 @@
     </plurals>
     <string name="home_stage_settings">Stage</string>
     <string name="home_stage_holds">Stage holds</string>
-    <string name="home_stage_holds_help">Which pages L1 and R1 flip through: your systems, collections and Tandem\'s apps, or fewer of them. Continue always comes first.</string>
+    <string name="home_stage_holds_help">Choose which pages to show.</string>
     <string name="home_stage_covers">Cover size</string>
     <string name="home_stage_covers_help">How big the covers along the bottom are. L2 / R2 change it too while you try layouts from Start.</string>
     <string name="home_stage_covers_s">Small</string>

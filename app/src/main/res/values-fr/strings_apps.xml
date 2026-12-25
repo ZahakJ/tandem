@@ -179,6 +179,7 @@
     <string name="apps_journal_logged">%1$s au compteur</string>
     <!-- Button hints. -->
     <string name="apps_journal_note">Note</string>
+    <string name="apps_journal_rate">Noter</string>
     <string name="apps_journal_game_note">Note du jeu</string>
     <string name="apps_journal_empty">Joue un peu et chaque session s’affiche ici, prête pour une note</string>
     <!-- A day heading with that day's play: "Today · 1 h 5 min". -->

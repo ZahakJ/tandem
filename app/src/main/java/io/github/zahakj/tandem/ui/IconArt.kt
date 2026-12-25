@@ -71,6 +71,8 @@ sealed interface TileArt {
     data class Picture(val file: File) : TileArt
     /** Tandem's own system icon: the system's colour and its short name. */
     data class Monogram(val text: String, val color: Color) : TileArt
+    /** A system drawn in the look's icon style (Icon art), when the look names one. */
+    data class Drawn(val label: String, val platformId: String) : TileArt
     /** A drawn symbol on a colour tile, for collections, genres and the like. */
     data class Symbol(val glyph: Glyph, val color: Color) : TileArt
     data class App(val pkg: String) : TileArt
@@ -81,11 +83,22 @@ sealed interface TileArt {
     data class Tandem(val icon: TIcon, val color: Color) : TileArt
     /** Art Tandem draws once into a cached bitmap: designed and built-in folders (FolderLooks.kt). */
     data class Rendered(val spec: ArtSpec) : TileArt
-    /** [base] with a live count in its corner: a smart folder's games. */
+    /** [base] with a live count in its corner: a folder's games ([GameCounts]). */
     data class Counted(val base: TileArt, val count: Int) : TileArt
     /** A picture that moves (a GIF or animated WebP the user uploaded), played on the tile (AnimatedArt.kt). */
     data class Animated(val file: File, val color: Color) : TileArt
 }
+
+/**
+ * A system with no picture of its own, as the icon grid and the Spotlight draw it: in the look's icon style when the
+ * look names one ([drawn]), else its monogram.
+ */
+fun plainSystemArt(platformId: String, short: String, color: Color, drawn: String? = io.github.zahakj.tandem.data.Store.settings.look.iconStyle): TileArt =
+    if (IconStyle.of(drawn) != null) TileArt.Drawn(short, platformId) else TileArt.Monogram(short, color)
+
+/** A system's art on the icon grid and the Spotlight: its picture (ThemePacks.systemIcon), else [plainSystemArt]. */
+fun systemTileArt(platformId: String, short: String, color: Color, style: io.github.zahakj.tandem.data.FolderStyle? = null): TileArt =
+    ThemePacks.systemIcon(platformId, style)?.let { TileArt.Picture(it) } ?: plainSystemArt(platformId, short, color)
 
 /** The art without a count on it. */
 val TileArt.bare: TileArt get() = if (this is TileArt.Counted) base else this
@@ -219,13 +232,22 @@ fun sizedRequest(ctx: android.content.Context, file: File, px: Int): ImageReques
         .memoryCacheKey(key).placeholderMemoryCacheKey(key).crossfade(160).build()
 }
 
-/** Draws [art] filling its box (the caller clips it to the tile shape). [size] is the tile's size on screen. */
+/**
+ * Draws [art] filling its box (the caller clips it to the tile shape). [size] is the tile's size on screen, [corner]
+ * how round the caller clips it, as a share of [size]: a count in the corner stands clear of the curve.
+ */
 @Composable
-fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier) {
+fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: Float = 0.2f) {
     Box(modifier.fillMaxSize()) {
         when (art) {
-            is TileArt.Picture -> AsyncImage(rememberSizedRequest(art.file, tilePx(size)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            is TileArt.Picture -> AsyncImage(
+                rememberSizedRequest(art.file, tilePx(size)), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                onLoading = { ArtLoads.begin() }, onSuccess = { ArtLoads.end() }, onError = { ArtLoads.end() },
+            )
             is TileArt.Monogram -> Monogram(art.text, art.color, size)
+            is TileArt.Drawn -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                DrawnIcon(art.label, Devices.of(art.platformId), Palette.forName(art.platformId), minOf(maxWidth, maxHeight))
+            }
             is TileArt.Symbol -> SymbolTile(art.glyph, art.color, size)
             is TileArt.App -> AppTileIcon(art.pkg, size)
             is TileArt.GameBox -> GameBoxArt(art.game, size)
@@ -239,7 +261,7 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier) {
             is TileArt.Animated -> AnimatedTileArt(art.file, art.color, size)
             is TileArt.Counted -> {
                 TileArtView(art.base, size)
-                if (size >= 40.dp) CountChip(art.count, size, Modifier.align(Alignment.BottomEnd))
+                if (size >= 40.dp) CountChip(art.count, size, corner, Modifier.align(Alignment.BottomEnd))
             }
         }
     }
@@ -247,11 +269,11 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier) {
 
 /** A small count in a tile's corner, sized with the tile. */
 @Composable
-private fun CountChip(count: Int, size: Dp, modifier: Modifier) {
+internal fun CountChip(count: Int, size: Dp, corner: Float, modifier: Modifier) {
     val sp = with(LocalDensity.current) { (size.value * 0.15f).coerceAtLeast(9f).dp.toSp() }
     Text(
         if (count > 999) "999+" else count.toString(),
-        modifier.padding(size * 0.07f).darkChip().padding(horizontal = size * 0.07f, vertical = size * 0.015f),
+        modifier.padding(size * GameCounts.inset(corner)).darkChip().padding(horizontal = size * 0.07f, vertical = size * 0.015f),
         color = Color.White, maxLines = 1,
         style = MaterialTheme.typography.labelLarge.copy(fontSize = sp, lineHeight = sp, fontWeight = FontWeight.Black),
     )
@@ -332,7 +354,11 @@ fun SymbolTile(glyph: Glyph, color: Color, size: Dp) {
  */
 @Composable
 fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop) {
-    if (scale != ContentScale.Fit) { GameCover(game, size); return }
+    if (scale != ContentScale.Fit) {
+        // A game on the PC wears its mark (ShopMark.kt).
+        if (game.remote == null) GameCover(game, size) else Box(Modifier.fillMaxSize()) { GameCover(game, size); PcGameMark(game) }
+        return
+    }
     val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
     if (box != null) {
         AsyncImage(rememberSizedRequest(box, tilePx(size)), game.title, Modifier.fillMaxSize(), contentScale = scale)

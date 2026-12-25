@@ -27,7 +27,7 @@ for laying screens out right to left in Arabic. Paths are relative to `app/src/m
   A string that isn't translated yet shows in English.
 - Code reads it through **`Tx`** (`java/.../Tx.kt`): `Tx.s(R.string.x)`, `Tx.p(R.plurals.x, n)`. The same call works
   in composables, in click handlers, in `Toasts.show`, in Settings row builders, in services and on any thread.
-- **`Lang`** (same file) is the language: Settings › Look & feel › Language (System default, English, العربية, 日本語,
+- **`Lang`** (same file) is the language: Settings › Tandem › Language (System default, English, العربية, 日本語,
   简体中文, Français, Español, Português (Brasil)). On Android 13 and later it is Android's own per-app language (`LocaleManager`, the same as
   Android Settings › Apps › Tandem › Language, offered from `res/xml/locales_config.xml`); on Android 11 and 12 Tandem
   keeps it itself. `TandemApplication` sets it up before anything shows.
@@ -117,7 +117,7 @@ Rules:
 
 ## Dates and calendars
 
-Settings › Look & feel › Calendar shows dates in Gregorian (the default), Hijri (Umm al-Qura), Chinese (lunar), or
+Settings › Tandem › Calendar shows dates in Gregorian (the default), Hijri (Umm al-Qura), Chinese (lunar), or
 Gregorian with Hijri or Chinese beside it. Every date a person sees goes through **`Dates`** (`java/.../Dates.kt`):
 
 - A **`DateKind`** says how much a place shows (weekday short or full, the year always, never or only when it isn't
@@ -170,7 +170,7 @@ Gregorian with Hijri or Chinese beside it. Every date a person sees goes through
 | `…` | the one-character ellipsis, as the English uses it |
 | `\n` | a line break (rare; prefer letting text wrap) |
 
-- `›` in a path ("Settings › Look & feel") and button letters (A, B, X, Y, L1, R1, Start, Select) stay as they are
+- `›` in a path ("Settings › Make it yours") and button letters (A, B, X, Y, L1, R1, Start, Select) stay as they are
   in every language.
 - `translatable="false"` marks a string that must never be translated (rare: use it instead of hard-coding a brand
   in a file the guard test watches, or keep the literal with `// tx-ok: a name`).
@@ -269,7 +269,7 @@ All run in `testDebugUnitTest`:
 
 ## Trying a language on the handheld
 
-- **In Tandem:** Settings › Look & feel › Language. Both screens switch at once: the panel you were on stays open,
+- **In Tandem:** Settings › Tandem › Language. Both screens switch at once: the panel you were on stays open,
   the highlight stays where it was, nothing restarts. On Android 13+ this is the same setting as Android's. A new
   user picks it first thing too: the first-run welcome opens on the same language cards (`ui/Welcome.kt`), English
   highlighted, and the rest of the welcome follows the pick.
@@ -282,7 +282,7 @@ All run in `testDebugUnitTest`:
   so plain English left on screen is a string not extracted yet, and anything cut off needs room. `--locales ar-XB`
   shows the text mirrored right to left, with the layout right to left as in Arabic.
 - What to look at: Start, the quick settings (hold Start) and the side panel (R2) in each language; text in the
-  Settings › Look & feel › Language picker cards (each greeting in its own script); a language change while a panel is
+  Settings › Tandem › Language picker cards (each greeting in its own script); a language change while a panel is
   open; Japanese and Chinese characters drawn with their own regional shapes (骨, 直 differ); nothing as empty boxes.
 
 ## For translators

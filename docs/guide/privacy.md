@@ -8,14 +8,16 @@ Here is every moment Tandem talks to the internet. Almost all of them start with
 
 - **Scraping**: **Settings › Library & art › Scrape library**, <kbd>Y</kbd> › **Scrape these games** on a system, or **Find art** in a game's edit screen (<kbd>Y</kbd> › **Edit game**). A scrape you start keeps going in the background, with its progress on the bottom screen, until it finishes or you stop it.
 - **Choose from results** in a game's edit screen, which asks your sources for pictures of that one game.
-- **Fetch system art** (**Settings › Look & feel › System icons**, the **Scrape library** screen, or a system's **Edit › Look › Artwork**), which fetches photos, logos and backdrops of your systems themselves, never anything about your games. See [System art](scraping.md#system-art).
+- **Fetch system art** (the **Scrape library** screen, or a system's **Edit › Look › Artwork**), which fetches photos, logos and backdrops of your systems themselves, never anything about your games. Choosing **Console photos**, **Logos** or **Fanart backdrops** in **Settings › Make it yours › Layout & icons › Icon art** does the same when a system has no art yet: it starts when you press <kbd>A</kbd>, before you save. See [System art](scraping.md#system-art).
 - **Test** on a source's card, which looks up one well-known game, never one of yours.
+- **Your own PC**, only if you connect one ([the Shop](pc-games.md)): Tandem asks the address you typed for your games when it opens, at most every 15 minutes, and when you ask. Nothing goes to anyone else. If you say yes to **Find covers**, your artwork sources get the names of the games on screen that your PC has no picture of, as in a scrape, and never on mobile data.
+
 - **The LaunchBox database**, downloaded only after you agree to it. A scrape you start refreshes a month-old copy, on Wi-Fi only.
 - **RetroAchievements**, only after you sign in with your username and web API key: your profile and recent unlocks on Stats › Achievements, a game's progress when it is highlighted (at most every ten minutes), its whole list when you open <kbd>Y</kbd> › **Achievements** (or the in-game **Achievements** page, when nothing was kept from before), and a game's **Achievements** match page (its edit screen › **Details**) when you open it. An achievement's comments (players' hints) are fetched only when you press <kbd>A</kbd> or tap that achievement, never ahead. Nothing is checked while you play, and never for a hidden game.
 - **Steam achievements**, only after you enter your own Steam Web API key and account: when you sign in, when you choose **Look up achievements**, when a Steam game is highlighted (at most every ten minutes), and once when you come back from playing one (never for a hidden game).
 - **Discord status**, only after you connect your Discord account, and only while a game plays (see [Discord status](#discord-status)).
-- **Get a look** (**Settings › Look & feel › Get a look**): opening it reads the community gallery's list from GitHub, then the preview pictures of the looks it shows, and a look's file when you pick one. **From a link**, or a `tandem://look` link from a QR code, downloads one file, after you say yes. No account, and nothing about you or your games is sent. See [Sharing looks](themes.md#sharing-looks).
-- **The update check**, the first exception: once a day while Tandem is open (and when you press <kbd>A</kbd> on **Settings › Play & system › Updates › Updates**), Tandem asks GitHub for the number of its latest release. Nothing about you is sent beyond what any download carries (your IP address). Opening the update popup also downloads the release's screenshots, when it has some, for the preview. The new APK is downloaded only when you press **Update**. **Check automatically** (there too) turns it off, private mode skips it, and builds made without self-update have none. See [Software updates](getting-started.md#software-updates).
+- **Get a look** (**Settings › Make it yours › Share › Get a look**): opening it reads the community gallery's list from GitHub, then the preview pictures of the looks it shows, and a look's file when you pick one. **From a link**, or a `tandem://look` link from a QR code, downloads one file, after you say yes. No account, and nothing about you or your games is sent. See [Sharing looks](themes.md#sharing-looks).
+- **The update check**, the first exception: once a day while Tandem is open (and when you press <kbd>A</kbd> on **Settings › Tandem › Updates › Updates**), Tandem asks GitHub for the number of its latest release. Nothing about you is sent beyond what any download carries (your IP address). Opening the update popup also downloads the release's screenshots, when it has some, for the preview. The new APK is downloaded only when you press **Update**. **Check automatically** (there too) turns it off, private mode skips it, and builds made without self-update have none. See [Software updates](getting-started.md#software-updates).
 - **Steam shortcuts' art**, the second exception: after a library scan, a Windows game that is a `.steam` shortcut (or a Steam game installed in DroidDeck or GameNative) and has no box art, hero or logo yet gets them from Steam's public store pictures, by its app id. No account, no key, nothing else sent, never for a hidden game, and never in private mode. To avoid it, put the pictures in place yourself ([Windows and Steam art](library.md#windows-and-steam-games)).
 
 Tandem never scrapes on its own or on a schedule. Peanuts Native, the Switch save sync ([Switch games](switch.md)) and reading the games installed in DroidDeck and GameNative ([how](library.md#games-installed-in-droiddeck-and-gamenative)) work on the device only, through Shizuku, and never go online: their pictures are copied from what the apps already have.
@@ -26,7 +28,7 @@ Tandem never scrapes on its own or on a schedule. Peanuts Native, the Switch sav
 <details>
 <summary>The permissions behind it</summary>
 
-Tandem declares Android's `INTERNET` permission for scraping, RetroAchievements, Steam achievements, the Discord status, the look gallery and its own update check only; there are no crash reports. See the [manifest](../../app/src/main/AndroidManifest.xml) and the code. `ACCESS_NETWORK_STATE` only lets it warn you before a big download on mobile data.
+Tandem declares Android's `INTERNET` permission for scraping, RetroAchievements, Steam achievements, the Discord status, the look gallery, your own PC if you connect it and its own update check only; there are no crash reports. See the [manifest](../../app/src/main/AndroidManifest.xml) and the code. `ACCESS_NETWORK_STATE` only lets it warn you before a big download on mobile data.
 
 </details>
 
@@ -50,6 +52,7 @@ This is exactly what each service receives. Each source can be switched off in *
 | Steam store pictures | After a scan, for `.steam` shortcuts missing art | The app id in the shortcut, as part of the picture's address. |
 | Steam Web API | Only with your own key and account | Your key and your SteamID64 (or the profile name you typed, once, to find it), and the app id of each Steam game in your library, to read its achievements and their names and icons. The share of players who have each one is asked for with the app id alone. |
 | Discord | Only after you connect your account (Tandem's releases include it; a build from source may not) | While a game plays: its title, its cover and when you started. The connection to Discord stays open only while you play and for a minute after. |
+| Your own PC, or your RomM server | Only after you connect it | The name and password, or the key, you connected with; which folders and files are asked for. When pairing with RomM: the name "Tandem" with the handheld's model, and a random number. While the page that finds your PC is open: one question to each address of your own Wi-Fi network, without a name or password. |
 | The look gallery (GitHub) | When you open **Get a look**, and when you pick a look or a link | Nothing about you: requests for the gallery's list, its preview pictures and the look you pick. The list is asked for again only when it changed. |
 
 > [!IMPORTANT]
@@ -69,7 +72,7 @@ Tandem can show what you play as your Discord status: "Playing" and the game's t
 ## Bump
 
 [Bump](plaza.md) swaps a small card with other Tandems you bump into, over Bluetooth LE. It never goes online, and
-it is off until you switch it on in **Settings › Play & system › Bump**.
+it is off until you switch it on in **Settings › Tandem › Bump**.
 
 - **What goes out, and to whom**: your card, only to Tandems within Bluetooth reach, only while Bump is on and
   running: your character, the name you gave it, a preset greeting (never free text), your favourite game's title if
@@ -107,10 +110,10 @@ Hiding asks nothing: the message says it is hidden, and <kbd>Select</kbd> (or a 
 
 ## Private mode
 
-Without private mode, anyone holding your handheld can switch on **Show hidden games**. Private mode puts hidden games behind a PIN and keeps Tandem offline. Switch it on in **Settings › Play & system › Privacy & hidden › Private mode**, or press <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> anywhere in Tandem.
+Without private mode, anyone holding your handheld can switch on **Show hidden games**. Private mode puts hidden games behind a PIN and keeps Tandem offline. Switch it on in **Settings › Tandem › Privacy & hidden › Private mode**, or press <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> anywhere in Tandem.
 
-- **The PIN.** The first time, Tandem asks you to choose a PIN of 4 to 6 digits, twice. Type it with the D-pad and <kbd>A</kbd> on the keypad, or tap the keys; <kbd>X</kbd> deletes, <kbd>Start</kbd> is OK, <kbd>B</kbd> cancels. **Settings › Play & system › Privacy & hidden › Private mode PIN** changes it, after asking for the current one.
-- **Showing hidden games** needs the PIN: <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>, **Settings › Play & system › Privacy & hidden › Show hidden games** or a View menu, or the top row of <kbd>Start</kbd> › **Hidden**. Tucking them away never asks: <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> again, **Tuck away**, or the screensaver, which tucks them away by itself.
+- **The PIN.** The first time, Tandem asks you to choose a PIN of 4 to 6 digits, twice. Type it with the D-pad and <kbd>A</kbd> on the keypad, or tap the keys; <kbd>X</kbd> deletes, <kbd>Start</kbd> is OK, <kbd>B</kbd> cancels. **Settings › Tandem › Privacy & hidden › Private mode PIN** changes it, after asking for the current one.
+- **Showing hidden games** needs the PIN: <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>, **Settings › Tandem › Privacy & hidden › Show hidden games** or a View menu, or the top row of <kbd>Start</kbd> › **Hidden**. Tucking them away never asks: <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> again, **Tuck away**, or the screensaver, which tucks them away by itself.
 - **Turning private mode off** needs the PIN too.
 - **The quick switch.** While private mode is off, <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> turns it on at once (asking you to choose a PIN first only if there is none yet), and whatever hidden games were showing go out of sight.
 - **Wrong tries.** After three wrong PINs in a row, each further try has to wait: 30 seconds, then 1 minute, 2, 4 and so on, up to 30 minutes. The count survives a restart.
@@ -135,13 +138,14 @@ While private mode is on, Tandem itself sends nothing online:
 - No RetroAchievements: no progress, profile, game lists, hints or sign-in; a game's list shows what was kept from before.
 - No Steam achievements: no lookups, no sign-in; what was fetched before still shows.
 - No Discord status, and no cover lookups for it.
+- No [PC games](pc-games.md): nothing is asked of your PC, and a download under way stops where it is, to go on later.
 - No look gallery and no look downloads; a `.tandem` file you pick still imports.
 - No pictures from the web: only those already in Tandem's picture cache show.
 - No Bump: it pauses (nothing is advertised or listened for) and the Plaza stays closed.
 
 Nothing is kept to send later. Turning private mode off only makes the next lookup you start possible again.
 
-**Settings › Play & system › Privacy & hidden › Offline for hidden games** (off by default, needs [Shizuku](resume.md)) goes further. When a hidden game starts in private mode (so after your PIN brought it out), Tandem turns on Android's airplane mode first, and switches Wi-Fi off too if Android keeps it on in airplane mode. That keeps the emulator itself, and every other app, offline while the game runs: its own achievements, netplay, update checks or rich presence.
+**Settings › Tandem › Privacy & hidden › Hidden games offline** (off by default, needs [Shizuku](resume.md)) goes further. When a hidden game starts in private mode (so after your PIN brought it out), Tandem turns on Android's airplane mode first, and switches Wi-Fi off too if Android keeps it on in airplane mode. That keeps the emulator itself, and every other app, offline while the game runs: its own achievements, netplay, update checks or rich presence.
 
 <details>
 <summary>How Tandem goes offline and comes back</summary>
@@ -164,6 +168,7 @@ Everything Tandem knows lives on your device. Here is each piece, where it sits 
 | --- | --- | --- |
 | Per-game details: title, description, genres, year, rating, favorite, hidden, chosen emulator, artwork paths | `library.json` in Tandem's private storage | To show your library |
 | Play history: play count, total play time, last played, first seen | `library.json` | Continue playing, Most played, sorting |
+| Your own statuses and your ratings | `own.json` in Tandem's private storage | To show and sort by them. In Tandem's backups with the game data; never sent anywhere |
 | This week: whether it shows, the games you said aren't for you, what the board showed in the last eight weeks, this week's re-rolls, and a random number made once on the handheld | `week.json` in Tandem's private storage | To keep the board the same all week and not repeat itself. The picks and your taste are worked out on the handheld each time; nothing is sent anywhere, and hidden games never take part. In Tandem's backups with the game data, never in a shared look. See [This week](library.md#this-week) |
 | Settings | `settings.json` in Tandem's private storage | To remember your choices |
 | Bump: its switches, your card (Me), the people you bumped into (their latest card, how often and when you bumped into them, waves), and the keys you blocked | `plaza.json` in Tandem's private storage | For the Plaza. In Tandem's backups with the game data, never in a shared look, and never in Android's cloud backup (it holds other people's cards). See [Bump](plaza.md) |
@@ -174,6 +179,7 @@ Everything Tandem knows lives on your device. Here is each piece, where it sits 
 | Your RetroAchievements progress in each game you opened or highlighted, as last fetched | `ra/progress-<game id>.json` in Tandem's private storage (beside `ra/console-<id>.json`, each system's public game list) | To show a game's list at once, and offline. Not in any backup. **Sign out** deletes them; players' hints are only kept in memory until Tandem closes |
 | Your Steam games' achievements, as last fetched | `steam/<app id>.json` in Tandem's private storage | To show them at once, and to tell what is new after a session. Not in any backup; fetched again on the device. **Sign out** of Steam deletes them |
 | Your Discord token, if you connected Discord | `discord.json` in Tandem's private no-backup storage | To show your status. Never in Tandem's backups or Android's backups; **Disconnect Discord** deletes it |
+| Your PC's address, name and password or key, if you connected one; the list of its games, the downloads waiting, and covers from RomM | `pc-games.json` (password and key sealed with the Android keystore), `pc-list.bin`, `pc-same.json` and `pc-downloads.json` in Tandem's private no-backup storage; covers in its cache | For [the Shop](pc-games.md). Never in Tandem's backups or Android's backups; **Disconnect your PC** deletes them. Half-finished downloads wait in `.tandem-get` in the game folder |
 | A salted hash of your private mode PIN, and the count of wrong tries | `private-pin.json` in Tandem's private no-backup storage | To check the PIN. Never in Tandem's backups or Android's backups |
 | What Tandem turned off to go offline for a hidden game | `offline.json` in Tandem's private no-backup storage, only while it is offline | To put airplane mode and Wi-Fi back, even after a restart |
 | Downloaded artwork, logos and video snaps | `ROMs/downloaded_media/<system>/…` | So they are yours to keep, in the layout other frontends read. **Clear downloaded media** removes only what Tandem downloaded |
@@ -181,7 +187,7 @@ Everything Tandem knows lives on your device. Here is each piece, where it sits 
 | Switch saves replaced by the save sync | `ROMs/tandem/save-sync/backups/<title ID>/<app>/` | So a save that was overwritten can be put back. The newest 20 per game and app are kept. See [Switch games](switch.md#backups) |
 | Game manuals and guides, and the page each was left at | `ROMs/manuals/<system>/` (your files, and copies of the ones you pick in a game's edit screen); `manual-pages.json` in Tandem's private storage | Read on either screen. Never sent anywhere, never deleted by Tandem. See [Manuals and guides](library.md#manuals-and-guides) |
 | Looks you save, and looks you get | `ROMs/tandem/looks/` (files you save with **Share my look**); `ROMs/tandem/themes/<name>/` (each look you use, as a theme pack); the name, author and description you typed, in Android app preferences; the gallery's list and previews in Tandem's cache | To share and use looks. A look file holds only look settings and pictures, never anything about your games or accounts |
-| Bug reports you make | Tandem's private storage (`files/reports/`, the last three) | Only when you choose **Send a bug report**. Redacted first (keys, logins, passwords, e-mail and IP addresses, game names, your folder and file names); no other app can read them, and they go nowhere unless you share one. Uninstalling Tandem deletes them. See [Reporting a bug](faq.md#reporting-a-bug) |
+| Bug reports you make | Tandem's private storage (`files/reports/`, the last three) | Only when you choose **Bug report**. Redacted first (keys, logins, passwords, e-mail and IP addresses, game names, your folder and file names); no other app can read them, and they go nowhere unless you share one. Uninstalling Tandem deletes them. See [Reporting a bug](faq.md#reporting-a-bug) |
 | Playlists for multi-disc games | `.m3u` files next to the discs, each starting `# Made by Tandem` | Only when you choose **Make playlists**. See [Multi-disc games](library.md#multi-disc-games) |
 | The `ROMs` folder, if you picked it | Android app preferences | To share game files with emulators |
 | The last game started in each emulator, and when the current session began | Android app preferences | Resume and play time |
@@ -189,7 +195,7 @@ Everything Tandem knows lives on your device. Here is each piece, where it sits 
 <details>
 <summary>Backups, and what Android's own backup may include</summary>
 
-The JSON files are plain text. **Settings › Play & system › Your data › Back up** copies them to a dated folder in `ROMs/tandem/backup/`, where you can read them; keys and logins only go too if you switch on **Account keys and logins**. Tandem also makes automatic backups there before a restore, a Cocoon import or a reset of the look, and keeps the last five. A backup holds hidden games and hidden folders as they are in Tandem, and other apps with storage access can read that folder. Uninstalling Tandem deletes its private storage, but not those backups or your downloaded artwork. See [Back up and restore](library.md#back-up-and-restore).
+The JSON files are plain text. **Settings › Tandem › Your data › Back up** copies them to a dated folder in `ROMs/tandem/backup/`, where you can read them; keys and logins only go too if you switch on **Account keys and logins**. Tandem also makes automatic backups there before a restore, a Cocoon import or a reset of the look, and keeps the last five. A backup holds hidden games and hidden folders as they are in Tandem, and other apps with storage access can read that folder. Uninstalling Tandem deletes its private storage, but not those backups or your downloaded artwork. See [Back up and restore](library.md#back-up-and-restore).
 
 Android's own backup may include Tandem's private storage if you have it switched on, the same as for any app, except the files holding keys and logins and the LaunchBox database. That backup goes wherever your device's backup settings send it.
 
@@ -201,11 +207,13 @@ Every permission Tandem asks for, and the one thing each is for. The optional on
 
 | Permission | Used for |
 | --- | --- |
-| All files access | Reading the `ROMs` folder and its artwork. Tandem writes only to `ROMs/tandem/` (backups, imported theme packs, play stats exports, Switch save-sync backups, system art you fetch), `ROMs/downloaded_media/` (artwork you scrape), `ROMs/screenshots/` and `ROMs/clips/` (the companion's Screenshot and Clip buttons) and `ROMs/notes/` (your notes). |
+| All files access | Reading the `ROMs` folder and its artwork. Tandem writes only to `ROMs/tandem/` (backups, imported theme packs, play stats exports, Switch save-sync backups, system art you fetch), `ROMs/downloaded_media/` (artwork you scrape), `ROMs/screenshots/` and `ROMs/clips/` (the companion's Screenshot and Clip buttons), `ROMs/notes/` (your notes) and, for games you get from your PC, the game folder you chose. |
 | Internet | Scraping, RetroAchievements, Steam achievements, the Discord status and the look gallery, only when you start or connect them, and the daily update check (see above). |
 | Install apps, and uninstall apps | Installing a new Tandem when you press **Update**; opening Android's uninstall screen for **Uninstall app…** on an Android game. |
 | Do Not Disturb access | **Immersion mode**: Do Not Disturb while a game plays. |
 | Eden Duo's companion control | Showing a Switch game's own second screen through Eden Duo (**Game screen**). |
+| Data-sync foreground service | Getting a game from [your PC](pc-games.md) while you do something else. Only while one is on its way. |
+| Keep awake (`WAKE_LOCK`) | Keeps the processor and the Wi-Fi going with the screens off while a game is coming from [your PC](pc-games.md), and lets go when it is paused, waiting or done. |
 | Network state | Warning you before a big download on mobile data. |
 | Wi-Fi state, and Modify system settings (optional) | The quick panel (hold <kbd>Start</kbd>): showing whether Wi-Fi is on, and changing brightness once you allow it. |
 | Access to the games folders you pick | Handing individual game files to emulators that only accept shared files. |
@@ -216,7 +224,7 @@ Every permission Tandem asks for, and the one thing each is for. The optional on
 | Connected-device foreground service (optional) | **Bump while playing**: Bump keeps going behind a game, with its notification. Only while that setting is on. |
 | Microphone and screen capture (optional) | The companion's 15-second clips: the game's screen and sound, and your voice unless **Voice in clips** is off. With Shizuku, Tandem grants these to itself so a clip starts without asking. |
 | Shizuku (optional) | Checking whether an emulator is still running, and closing it before switching games, and the other features listed in [What Shizuku is used for](resume.md#what-shizuku-is-used-for). In private mode, also turning airplane mode on while a hidden game plays. With root, also copying Switch saves between Eden Duo and Peanuts Native ([Switch games](switch.md#one-save-across-eden-duo-and-peanuts-native)). |
-| Accessibility: "Tandem: Controller Home button" (optional, off until you switch it on) | Making a Bluetooth or USB controller's Home (guide) button work in other apps. It filters key events only: it keeps that one button from external controllers and lets everything else through. If you give the Thor's middle button to [Tandem Monitor](monitor.md#the-middle-button), it keeps that button too, while the monitor answers; if you [pick a button](monitor.md#opening-it-with-any-button) to open the monitor, it keeps only the presses of that button that open it. While the [companion](monitor.md#the-middle-button) is held up with the controller, it hands the controller's buttons to the companion instead of the game, until the companion goes. It cannot read the screen, records nothing and sends nothing. See [Controls](controls.md#bluetooth-and-usb-controllers). |
+| Accessibility: "Tandem: Controller Home button" (optional, off until you switch it on) | Making a Bluetooth or USB controller's Home (guide) button work in other apps. It filters key events only: it keeps that one button from external controllers and lets everything else through. If you give the Thor's middle button to [Tandem Monitor](monitor.md#the-middle-button), it keeps that button too, while the monitor answers; if you [pick a button](monitor.md#opening-it-with-any-button) to open the monitor, it keeps only the presses of that button that open it. While the [companion](monitor.md#the-middle-button) is held up with the controller, it hands the controller's buttons to the companion instead of the game, until the companion goes. With **Hold Back to move** on, it watches Back and keeps only the hold that moves an app. On handhelds with a volume for each screen, it notices the volume keys so the bottom screen follows, and never keeps them. It cannot read the screen, records nothing and sends nothing. See [Controls](controls.md#bluetooth-and-usb-controllers). |
 
 **The clipboard** needs no permission. Tandem reads it only when you press **Paste** (or <kbd>R1</kbd>) on the on-screen keyboard, and on an art source's card that is still missing a key or that you come back to from **Get a key**, to offer a copied key. It never saves, logs or sends what it read, and shows at most a key's first three characters. Android may say so with a short note.
 

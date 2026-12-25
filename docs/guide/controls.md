@@ -156,6 +156,7 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 
 | Row | What it does |
 | --- | --- |
+| Make it yours | The Studio, on your home. It sits above the row the panel opens on: <kbd>Start</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> |
 | Switch games | Only while a game runs: the game switcher |
 | All apps | The apps drawer |
 | Settings | Settings' home, where every page and the search are: <kbd>Start</kbd>, <kbd>▼</kbd>, <kbd>A</kbd> from the home |
@@ -164,22 +165,22 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 | Tools ▸ | Every one of Tandem's own apps in one place (see [Tools](#tools)) |
 | New ▸ | On the icon grid: New folder…, Smart folder…, Add to home…, Widget…. Otherwise: Widget… |
 | Sort ▸ | On the icon grid: close the gaps, or the home grid A to Z, by recently or most played, or systems first; then how games are sorted |
-| Layout | Try every home layout on the home itself (see [Switching layouts](#switching-layouts)); the one in use is named beside it. Among a system's or collection's games this row is **Folders open as**, the same way |
+| Layout | Try every home layout on the home itself (see [Switching layouts](#switching-layouts)); the one in use is named beside it. Among a system's or collection's games this row is **Games view**, the same way |
 | Undo | For 15 minutes after a change on the icon grid, with what it takes back beside it (older steps: <kbd>Y</kbd> on an empty spot › **Edit grid › Undo last change**) |
 | Hidden | Only while something is hidden: see [Hidden games](privacy.md#hidden-games-folders-and-systems) |
 | Tandem 0.6.1 is out | Only when a newer Tandem is out: <kbd>A</kbd> shows its release notes and **Update** (see [Software updates](getting-started.md#software-updates)) |
 
-Themes, sounds and music are in **Settings › Look & feel** and **Settings › Sound & music**, and in the **Themes** app.
+Themes, sounds and music are in **Settings › Make it yours** and **Settings › Sound & music**, and in the **Themes** app.
 
-![The Start panel folded open from the left, Pip beside it: All apps, Settings, Search, Memory & storage, Tools (highlighted), then New, Sort and Layout (Icon grid).](../../site/assets/screenshots/start-panel.webp "The Start panel")
+![The Start panel open from the left with Pip beside it: Make it yours first, then the rest, with Tools and Settings among them.](../../site/assets/screenshots/start-panel.webp "The Start panel")
 
 ### Tools
 
 <kbd>Start</kbd> › **Tools** is the one home for Tandem's own apps, so each is two presses away even with the system bar off: the **Plaza** (with how many people are new, or "Bump is off"; not in private mode), **Stats**, **Trophies**, **Journal**, **Gallery** and **Up next**, then **Files**, **Notes**, **Controller test**, **Themes** and the **Handbook**.
 
-![Start › Tools: Back, then Stats (highlighted), Trophies, Journal, Gallery, Up next, Files and Notes, more below. No Plaza here: private mode is on.](../../site/assets/screenshots/guide/start-tools.webp "Start › Tools")
+![Start › Tools: Tandem's own apps in a list, the Shop and the Plaza among them.](../../site/assets/screenshots/guide/start-tools.webp "Start › Tools")
 
-That keeps the Start panel's first page short: places to go, and ways to arrange the home. Widgets are edited where they sit (<kbd>Y</kbd> on one) or in **Settings › Home & layout › Dock & widgets › Customize widgets**.
+That keeps the Start panel's first page short: places to go, and ways to arrange the home. Widgets are edited where they sit (<kbd>Y</kbd> on one) or in **Settings › Make it yours › Widgets › Customize widgets**.
 
 ### Switching layouts
 
@@ -193,7 +194,7 @@ That keeps the Start panel's first page short: places to go, and ways to arrange
 | <kbd>A</kbd> | Keep what shows (saved) |
 | <kbd>B</kbd> or <kbd>Start</kbd> | Put back the layout you had, and its size, as if nothing happened |
 
-Each layout keeps its own settings: switching to another and back finds the first as you left it. Inside a system or collection, <kbd>Start</kbd> › **Folders open as** does the same with Grid, List, Carousel, Shelf and Case, for the home layout in use (on Grid, <kbd>L2</kbd> / <kbd>R2</kbd> change the card size). The same choices are in **Settings › Home & layout**.
+Each layout keeps its own settings: switching to another and back finds the first as you left it. Inside a system or collection, <kbd>Start</kbd> › **Games view** does the same with Grid, List, Carousel, Shelf and Case, for the home layout in use (on Grid, <kbd>L2</kbd> / <kbd>R2</kbd> change the card size). The same choices are in **Settings › Make it yours**.
 
 ## The top bar
 
@@ -207,18 +208,18 @@ A bar along the top of every screen but the icon grid home (and folders opened f
 | **▦ Grid** (the games view) | Inside a system or collection | The next view: Grid, List, Carousel, Shelf, Case (and System world on Console) |
 | **★ Stats** | Only with **Stats and Quick buttons** on, everywhere but Stats | The Stats screen |
 | **◐ Quick** | Only with **Stats and Quick buttons** on | Quick settings |
-| Battery, clock | As set in **Settings › Home & layout › Clock** and **Battery** | |
+| Battery, clock | As set in **Settings › Make it yours › Top bar › Clock** and **Battery** | |
 
-Stats and Quick are off at first: <kbd>Start</kbd> › **Tools** › **Stats** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Home & layout › Dock & widgets › Stats and Quick buttons** to have them in the bar too.
+Stats and Quick are off at first: <kbd>Start</kbd> › **Tools** › **Stats** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Make it yours › Top bar › Stats and Quick buttons** to have them in the bar too.
 
 Press <kbd>▲</kbd> from the top of a page to reach the bar, <kbd>◀</kbd> / <kbd>▶</kbd> to move along it, and <kbd>▼</kbd> to go back to the page, onto what you had highlighted there.
 
-On the home screen, the **system bar** sits in the middle of the top bar: the Plaza, Stats, Trophies, Journal, Gallery and Up next as round buttons, one colour each, and Settings unless it is on the dock. A dot or a number on one says something is new there. A highlighted button's name and live line show in the path (**Tandem › Stats · 15m today**), and the other screen previews it: your week, the latest trophies, the newest screenshots. <kbd>A</kbd> opens it, <kbd>Y</kbd> has its menu. **Settings › Home & layout › Dock & widgets › System bar** turns it off, and their tiles come back to the icon grid.
+On the home screen, the **system bar** sits in the middle of the top bar: the Plaza, Stats, Trophies, Journal, Gallery and Up next as round buttons, one colour each, and Settings unless it is on the dock. A dot or a number on one says something is new there. A highlighted button's name and live line show in the path (**Tandem › Stats · 15m today**), and the other screen previews it: your week, the latest trophies, the newest screenshots. <kbd>A</kbd> opens it, <kbd>Y</kbd> has its menu. **Settings › Make it yours › Top bar › System bar** turns it off, and their tiles come back to the icon grid.
 
 The preview is a live card for that button. **Stats**: today as a ring that fills towards a usual day, the week as bars, and the game you played most. **Trophies**: how many you have earned, by metal, the latest three and the one you are closest to. **Journal**: a ribbon of your day, midnight to midnight, and its sessions. **Gallery**: your newest pictures. **Up next**: the next game over its art and the queue after it. **Plaza**: the people you met. **Settings**: its pages. Tap anything on the card to open it right there: a session opens the Journal on it, a picture the Gallery on it, a page that page of Settings.
 
-![Spotlight with the system bar: six round buttons in the middle of the top bar, Stats highlighted, the path reading Tandem › Stats.](../../site/assets/screenshots/guide/system-bar.webp "Top screen: the system bar, Stats highlighted")
-![The bottom screen at the same moment: the Stats preview, a bar for each day of the week, then today, the streak and the week's total.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Bottom screen: its preview")
+![Spotlight with the system bar: round buttons in the middle of the top bar, Stats highlighted.](../../site/assets/screenshots/guide/system-bar.webp "Top screen: the system bar, Stats highlighted")
+![The bottom screen at the same moment: a preview of Stats, with this week's play time.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Bottom screen: its preview")
 
 ![The top bar over a system's games: Tandem › Nintendo DS on the left, the Shelf view chip, Wi-Fi, Bluetooth, the battery and the clock on the right, over the DS games on a shelf.](../../site/assets/screenshots/guide/top-bar.webp "The top bar")
 
@@ -285,9 +286,9 @@ The top bar and the bottom screen's status pill (beside the time and battery) sh
 
 ## The Home button
 
-What <kbd>Home</kbd> does when Tandem is your Android Home app (**Settings › Play & system › Use Tandem as the Home screen**, which asks Android to make it so):
+What <kbd>Home</kbd> does when Tandem is your Android Home app (**Settings › Tandem › Home screen app**, which asks Android to make it so):
 
-- **From a game or another app**, <kbd>Home</kbd> brings you back to Tandem's home screen with every popup closed and the bottom screen restored. If a game is still running, you land on it: its **Resume page** on the icon grid, its card on Console (first on Continue, or on Recent in its system's world), where <kbd>A</kbd> resumes and <kbd>Y</kbd> twice closes it (**Settings › Home & layout › Resume page**: Opens first).
+- **From a game or another app**, <kbd>Home</kbd> brings you back to Tandem's home screen with every popup closed and the bottom screen restored. If a game is still running, you land on it: its **Resume page** on the icon grid, its card on Console (first on Continue, or on Recent in its system's world), where <kbd>A</kbd> resumes and <kbd>Y</kbd> twice closes it (**Settings › Make it yours › Keep playing › Resume page**: Opens first).
 - **With a game running and another app over it** (Discord on the bottom screen over the companion, or a browser on the top screen over the game), the first <kbd>Home</kbd> brings the game back with its companion on the bottom screen, and the game keeps the controller. <kbd>Home</kbd> again within a few seconds goes to Tandem as usual.
 - **Already on the home screen**, <kbd>Home</kbd> goes back to the start: the Resume page or the first tile.
 
@@ -320,14 +321,14 @@ On the Monitor (in the companion, or its own window out of a game):
 | <kbd>L1</kbd> / <kbd>R1</kbd> | The monitor page or Controls |
 | <kbd>Y</kbd> | Give the controller back to the game, the panel staying up |
 
-The Monitor's bar: **Companion** (in a game), **Screens** (each press steps both, bottom only, top only) and **Controls**. **Settings › Two screens › Companion & captures › Middle button opens** lands on the Monitor instead of the companion; **Settings › Two screens › Tandem Monitor › Middle button** gives the button back to AYN's panel.
+The Monitor's bar: **Companion** (in a game), **Screens** (each press steps both, bottom only, top only) and **Controls**. **Settings › Controls › Middle button › Shown first in games** lands on the Monitor instead of the companion; **Settings › Controls › Middle button › Middle button opens** gives the button back to AYN's panel.
 
 **Volume keys.** They turn both screens up or down together: the game on top and whatever plays on the bottom screen, the companion and the Monitor included. For one screen louder than the other, set the two volume sliders in the Monitor's **Controls**; the keys keep that gap. The bottom screen follows through [Shizuku](resume.md), and during a game through Tandem's accessibility service.
 
 ## A button for the Monitor
 
 Handhelds without a middle button (a Retroid Pocket, say) can open the same panel with any button (on two screens, the companion, as above):
-**Settings › Two screens › Tandem Monitor › Open the Monitor with › Pick a button…**, then press it. Choose how it
+**Settings › Controls › Middle button › Monitor button › Pick a button…**, then press it. Choose how it
 opens the panel: a **Press** (the button becomes the Monitor's), a **Double press** (the default: the first press
 still reaches the game at once, the quick second one opens the panel) or a **Hold** (the press reaches the game,
 holding it opens the panel). It works during games through Tandem's accessibility service (the **Button** row opens it while it is off). See
@@ -344,7 +345,7 @@ Inside Tandem, a controller's Home (guide, Xbox) button works like <kbd>Home</kb
 | Press | What it does |
 | --- | --- |
 | Tap | The same as Home: closes every popup and goes to the home screen, a second tap goes back to the first tile |
-| Hold | Tandem's game switcher, or Android's recent apps (**Hold the Home button**) |
+| Hold | Tandem's game switcher, or Android's recent apps (**Hold Home button**) |
 
 To make it work in games and other apps too:
 
@@ -390,14 +391,14 @@ Emulators bind player 1 to the built-in controls (Eden by the controller's GUID,
 
 - **During a game**, a controller that connects offers itself on the bottom screen: **Play with Xbox Wireless Controller?** Press its <kbd>A</kbd> or <kbd>Start</kbd> (or tap **Play with it**). Without the companion on the bottom screen, Android shows the same question as a short message over the game. It goes away by itself after about 12 seconds.
 - **Controller** in Quick settings (hold <kbd>Start</kbd>), or **Settings › Controls › Controller in games**, steps through **Built-in** and each connected controller.
-- **Always use a connected pad** takes any controller that connects straight away, without asking.
+- **Switch automatically** takes any controller that connects straight away, without asking.
 - **Disconnecting** the controller (switched off, unplugged, out of range) goes back to the built-in controls by itself.
 - The built-in controls keep working alongside: both drive player 1.
 
 > [!IMPORTANT]
 > Passthrough needs **Shizuku** (or root): a game only reads the built-in controller, and only they can feed it. Without either, the setting says so and the Quick settings tile stays hidden. With root and no Shizuku, the root app asks once.
 
-**Two players.** Leave **Always use a connected pad** off and answer **Not now** (or just let the offer go): the controller then stays a controller of its own, and the emulator needs it mapped as **Player 2** in its controller settings.
+**Two players.** Leave **Switch automatically** off and answer **Not now** (or just let the offer go): the controller then stays a controller of its own, and the emulator needs it mapped as **Player 2** in its controller settings.
 
 <details>
 <summary>How the buttons line up, and rumble</summary>
@@ -420,8 +421,8 @@ Rumble stays on the handheld. While a controller plays as the built-in one, Andr
 
 **On a game:** what you do with it, and **Edit game** for everything you change about it. No More page.
 
-- Play (or Resume), Close game (while it runs), Favorite, Status (Backlog, Playing, Finished, Completed, Shelved, Endless or none; see [Game status](library.md#game-status)), Add to Up next.
-- On a game from [This week](library.md#this-week)'s board: Other picks for this row, and Don't suggest this (takes it off This week for good; **Settings › Reset suggestions** brings it back). Played it elsewhere? Set **Status** to **Finished**: no play time is made up, and This week moves on.
+- Play (or Resume), Close game (while it runs), Favorite, Status (Backlog, Playing, Finished, Completed, Shelved, Endless, one of your own or none; see [Game status](library.md#game-status)), Your rating, Add to Up next.
+- On a game from [This week](library.md#this-week)'s board: Other picks for this row, and Don't suggest this (takes it off This week for good; **Settings › Playing › Reset suggestions** brings it back). Played it elsewhere? Set **Status** to **Finished**: no play time is made up, and This week moves on.
 - Notes, Manual (only when the game has one; see [Manuals and guides](library.md#manuals-and-guides)), Achievements (Steam and RetroAchievements games, once signed in; see [RetroAchievements](library.md#retroachievements)).
 - **Edit game**: the game's edit screen, in five sections: **Art** (Find art, what each screen shows, and every picture), **Details**, **Play** (emulator, screens, companion app, performance), **Organize** (favorite, status, folders, pin, hide, sessions) and **Reset & delete**. It says **No art** on a game that has none yet, and opens on **Find art** for it. See [Editing a game](library.md#editing-a-game). What each screen shows is in **Art** too (see [The pictures on the screens](library.md#the-pictures-on-the-screens)).
 - View options (sort, titles, hidden games), as <kbd>Y</kbd> on the system shows them.
@@ -480,18 +481,18 @@ The 3DS-style home: a grid of icons, folders and widgets you arrange yourself.
 | <kbd>Y</kbd> (tap) | The lift: Open and Edit beside the tile; on an empty spot, its card (see [the lift](#y-on-the-icon-grid-the-lift)) |
 | <kbd>Y</kbd> (hold) | Pick the tile up to move it (below). A ring runs round the tile while you hold; at the end of it (0.4 s) the tile lifts off with a buzz. Let go sooner and it's a tap |
 | <kbd>X</kbd> | Swap the screens. Inside a folder: the next view (Grid, Shelf, Case, Carousel; see [Home folders](library.md#home-folders)) |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Bigger or smaller icons. With fixed rows (**Rows of icons**), <kbd>L1</kbd> means fewer rows and <kbd>R1</kbd> more, from 1 to 5 (1 to 3 on the bottom screen); <kbd>L1</kbd> on the biggest automatic size steps on to fixed rows. Tiles ease to their new size and the highlighted one stays where it is. |
-| <kbd>L2</kbd> | Show or hide the Recently played strip (or set it to always show). On the Continue card: the game before (unless **Flip through recent games** is off) |
-| <kbd>R2</kbd> | The side panel (see [The side panel](#the-side-panel)). On the Continue card: the game after (unless **Flip through recent games** is off) |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Bigger or smaller icons. With fixed rows, <kbd>L1</kbd> means fewer rows and <kbd>R1</kbd> more, from 1 to 5 (1 to 3 on the bottom screen); <kbd>L1</kbd> on the biggest automatic size steps on to fixed rows; picking an **Icon size** goes back to automatic. Tiles ease to their new size and the highlighted one stays where it is. |
+| <kbd>L2</kbd> | Show or hide the Recently played strip (or set it to always show). On the Continue card: the game before (unless **Flip recent games** is off) |
+| <kbd>R2</kbd> | The side panel (see [The side panel](#the-side-panel)). On the Continue card: the game after (unless **Flip recent games** is off) |
 | <kbd>B</kbd> | Back to the first icon |
 
 At **1 row** the grid looks like the 3DS HOME menu zoomed all the way in: one row of big icons in the middle of the screen, and the highlighted item's kind, name, count or play time and a strip of its art above it.
 
 **On the Resume page:** <kbd>A</kbd> resumes the game, <kbd>Y</kbd> closes it (press twice: closing loses unsaved progress), <kbd>X</kbd> opens the game switcher when more than one game runs. The first <kbd>Y</kbd> turns its Close into **Again to close** for four seconds; the second closes. A long press there opens the game's options, never Close.
 
-**The Continue card.** With no game running, the same wide card leads the grid with your last games (**Settings › Home & layout › Grid shape › Continue card** turns it off). On it <kbd>L2</kbd> / <kbd>R2</kbd> step through up to five of them (the running ones first), the card sliding the way you went and its dots saying where you are; <kbd>A</kbd> plays (or resumes), <kbd>Y</kbd> opens the game's options (or closes a running one, twice). Hidden games never show on it. Don't want the flipping? Turn off **Grid shape › Flip through recent games**: the card keeps your last game, and <kbd>L2</kbd> / <kbd>R2</kbd> on it do what they do on the rest of the grid.
+**The Continue card.** With no game running, the same wide card leads the grid with your last games (**Settings › Make it yours › Keep playing › Continue card** turns it off). On it <kbd>L2</kbd> / <kbd>R2</kbd> step through up to five of them (the running ones first), the card sliding the way you went and its dots saying where you are; <kbd>A</kbd> plays (or resumes), <kbd>Y</kbd> opens the game's options (or closes a running one, twice). Hidden games never show on it. Don't want the flipping? Turn off **Grid shape › Flip recent games**: the card keeps your last game, and <kbd>L2</kbd> / <kbd>R2</kbd> on it do what they do on the rest of the grid.
 
-**The travelling highlight.** The highlight ring glides from icon to icon on a little spring and the icon it lands on lifts; **Settings › Look & feel › Motion › Travelling highlight** makes it jump instead (so does **Reduce motion**).
+**The travelling highlight.** The highlight ring glides from icon to icon on a little spring and the icon it lands on lifts; **Settings › Make it yours › Colour & highlight › Travelling highlight** makes it jump instead (so does **Reduce motion**).
 
 **Moving a tile.** Hold <kbd>Y</kbd> on it: it rises off the grid, sways a little, and glides from spot to spot. The hints at the top (inside a folder, on the other screen) say what each button does:
 
@@ -575,13 +576,13 @@ A widget on the grid covers 1×1, 2×1, 1×2 or 2×2 cells (columns × rows); no
 
 ### Corners
 
-How round the icons are: **Settings › Home & layout › Grid shape › Icon roundness**, from **Sharp** (square corners) through Crisp, Soft, **Rounded** (the default, 20%), Round and Pebble to **Circle**. <kbd>◀</kbd> / <kbd>▶</kbd> step it and the tiles in the side panel ease into each shape as you go. A shared look (**Share my look**) carries it.
+How round the icons are: **Settings › Make it yours › Layout & icons › Icon roundness**, from **Sharp** (square corners) through Crisp, Soft, **Rounded** (the default, 20%), Round and Pebble to **Circle**. <kbd>◀</kbd> / <kbd>▶</kbd> step it and the tiles in the side panel ease into each shape as you go. A shared look (**Share my look**) carries it.
 
 One tile can keep its own: <kbd>Y</kbd> › **Edit** › **Look** › **Corners**. It starts on **Grid** (it follows Icon roundness); <kbd>▶</kbd> gives it its own, from square to round. A tile with its own corners says **Own corners** under its picture on the edit screen; <kbd>◀</kbd> back to **Grid** follows the grid again. **Shape** › rounded square or circle overrides both. A tile's own corners are yours alone: they stay in your grid and never travel in a shared look.
 
 ### Feel each move
 
-Tandem gives a very light tick from the handheld's motor each time the highlight moves (grids, menus, the edit screen: wherever the move sound plays), a slightly fuller one for each page, tab or section turned with <kbd>L1</kbd> / <kbd>R1</kbd> (one sound and one tick per press, however the highlight settles on the new page), and a fuller one still when a tile is picked up or dropped. Holding a direction gives a gentle patter instead of a constant buzz. **Settings › Controls › Buttons › Feel each move**: **Light** (the default), **Firm**, or **Off**. It goes through Android's own touch feedback, so Android's **Vibration & haptics › Touch feedback** must be on.
+Tandem gives a very light tick from the handheld's motor each time the highlight moves (grids, menus, the edit screen: wherever the move sound plays), a slightly fuller one for each page, tab or section turned with <kbd>L1</kbd> / <kbd>R1</kbd> (one sound and one tick per press, however the highlight settles on the new page), and a fuller one still when a tile is picked up or dropped. Holding a direction gives a gentle patter instead of a constant buzz. **Settings › Controls › Buttons › Vibration**: **Light** (the default), **Firm**, or **Off**. It goes through Android's own touch feedback, so Android's **Vibration & haptics › Touch feedback** must be on.
 
 ## Built-in apps
 
@@ -590,7 +591,7 @@ Tandem's own apps open from the system bar (Plaza, Stats, Trophies, Journal, Gal
 | App | Buttons |
 | --- | --- |
 | Gallery | The top screen shows the highlighted screenshot or clip large; the other screen is the browser, a timeline grouped by day and game. The D-pad moves, <kbd>L1</kbd> / <kbd>R1</kbd> jump between groups and <kbd>L2</kbd> / <kbd>R2</kbd> between days (or drag the date scrubber). <kbd>A</kbd> zooms in (the D-pad looks around) or plays a clip with its sound. <kbd>X</kbd> opens the albums: All, On this day, Favorites, Screenshots, Clips, one per game and one per system. <kbd>Y</kbd> has Add to Favorites, Share, Slideshow, Set as wallpaper, Use as game art, Select several and Delete. <kbd>Select</kbd> (or holding <kbd>A</kbd>) selects several: <kbd>A</kbd> picks one, <kbd>X</kbd> the whole group, <kbd>Y</kbd> shares, favorites or deletes them, <kbd>B</kbd> stops |
-| Journal | <kbd>A</kbd> writes a note for a session, <kbd>Y</kbd> a note for the game; the chips switch between Timeline, Games and With notes |
+| Journal | <kbd>A</kbd> writes a note for a session, <kbd>Y</kbd> a note for the game, <kbd>X</kbd> rates it; the chips switch between Timeline, Games and With notes. The other screen shows the highlighted one whole: when, how long, and your notes |
 | Notes | <kbd>A</kbd> opens a notebook, a note or the highlighted part of a note, <kbd>X</kbd> adds, <kbd>Y</kbd> has the options, <kbd>Select</kbd> searches; drawing has its own buttons (see [Notes](notes.md)) |
 | Up next | <kbd>A</kbd> plays (or edits a note), <kbd>X</kbd> adds a game or note, <kbd>Y</kbd> removes, <kbd>Select</kbd> clears played games |
 | Files | <kbd>A</kbd> opens a folder, <kbd>Y</kbd> deletes the file or folder after a confirm, <kbd>B</kbd> goes up a folder |
@@ -640,32 +641,66 @@ Find any game by typing a few letters. <kbd>X</kbd> opens search from almost any
 
 Results appear on the right as you type. Search ignores case, accents and punctuation, and also finds systems, apps and settings: they show as chips above the games.
 
-**Filters** sit in a row above the results: **System**, **Genre**, **Year** (a decade), **Rating** (2 to 5 stars and up), **Status**, **Played** (played or never played) and **Favorites**. They narrow what you typed, and with nothing typed they browse the whole library ("unplayed SNES platformers"). The count under the results is every match. **Clear filters**, at the end of the row once one is set, puts them all back to Any. They stay as you left them until Tandem closes, and work only on the handheld. They mean what the same rules mean in a [smart folder](library.md#smart-folders).
+**Filters** sit in a row above the results: **System**, **Genre**, **Year** (a decade), **Rating** (2 to 5 stars and up), **Your rating**, **Status**, **Played** (played or never played) and **Favorites**. They narrow what you typed, and with nothing typed they browse the whole library ("unplayed SNES platformers"). The count under the results is every match. **Clear filters**, at the end of the row once one is set, puts them all back to Any. They stay as you left them until Tandem closes, and work only on the handheld. They mean what the same rules mean in a [smart folder](library.md#smart-folders).
 
-![Search with the letters zeld typed on the on-screen keyboard, and thirteen matching Zelda games on the right.](../../site/assets/screenshots/search.webp "Search: the keyboard on the left, results on the right")
+![Search with "la" typed on the QWERTY keyboard, and the games that match beside it.](../../site/assets/screenshots/search.webp "Search: the keyboard beside its results")
 
 ## Text entry
 
-Anywhere Tandem needs you to type something longer, such as a name or an API key, it shows a full on-screen keyboard. **⇧** switches to capitals, **#+=** to symbols, and **Done** confirms. **Paste** (or <kbd>R1</kbd>) adds what you copied, as one line without the spaces around it: handy for a key copied in the browser. <kbd>B</kbd> cancels.
+Anywhere Tandem needs you to type something longer, such as a name or an API key, it shows a full on-screen keyboard, laid out like the one you know, with the numbers on top. **@**, **.**, **-**, **_**, **/** and **:** sit beside the letters, for logins and addresses. Touch works too. The buttons, listed on the bottom screen as you type:
+
+| Button | What it does |
+| --- | --- |
+| <kbd>A</kbd> | Type the highlighted key |
+| <kbd>L1</kbd> | Capitals (**⇧**) |
+| <kbd>L2</kbd> | Symbols (**#+=**) |
+| <kbd>R2</kbd> | Space |
+| <kbd>R1</kbd> | Paste what you copied, as one line without the spaces around it |
+| <kbd>X</kbd> | Delete the last letter. Hold to keep deleting |
+| <kbd>Y</kbd> | On a password: show or hide it |
+| <kbd>Start</kbd> | **Done** |
+| <kbd>B</kbd> | Cancel |
 
 The private mode PIN has its own keypad, laid out like a phone's: the D-pad and <kbd>A</kbd> type a digit (or tap it), <kbd>X</kbd> deletes, <kbd>Start</kbd> or **OK** confirms, <kbd>Y</kbd> is **Forgot PIN**, <kbd>B</kbd> cancels.
 
 ## Settings
 
-Settings opens on eight tiles, one per page and then Search, each with a tiny sketch of what is set now. On a page:
+Settings opens on eight tiles: Make it yours, Search and the six pages, each with a tiny sketch of what is set now. On a page:
 
 | Button | What it does |
 | --- | --- |
 | <kbd>A</kbd> | Switch a toggle, step to the next option, open a link, or run an action (the hints say which). On a choice with many options (its value has a small grid mark beside it), <kbd>A</kbd> opens them all as cards, starting on the one in use: pick one with <kbd>A</kbd>, or <kbd>B</kbd> to leave it as it is |
 | <kbd>◀</kbd> / <kbd>▶</kbd> | Move along a choice's options (a few short ones sit on the row itself, the one in use filled) or slide a number |
-| <kbd>A</kbd> on a › row that names a group (Wallpaper ›, Accounts ›) | Open that short page; <kbd>B</kbd> comes back |
+| <kbd>A</kbd> on a › row that names a group (Performance & sleep ›, Accounts ›) | Open that short page; <kbd>B</kbd> comes back |
 | <kbd>X</kbd> | Search every setting by name or by what it does ("nintendo", "bigger", "quiet"); <kbd>A</kbd> on a result takes you to it |
 | <kbd>Y</kbd> | **Learn more**: the highlighted setting in the [Handbook](handbook.md), this guide on the handheld |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Previous or next page |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | Jump to the previous or next group |
 | <kbd>B</kbd> | Back to the tiles |
 | <kbd>Start</kbd> | Close Settings |
 
 Every setting, with its default, is on [Every setting](settings.md).
+
+## Make it yours
+
+The Studio dresses your own home (see [Every setting](settings.md#make-it-yours)). Your home stays on its screen with its parts marked on it; the other screen shows the choices as pictures.
+
+![Make it yours: the home on the top screen, and under it a bar of its parts with Layout & icons picked.](../../site/assets/screenshots/guide/studio.webp "Make it yours")
+![The bottom screen of Make it yours: five tabs along the top, and the settings of the picked part as cards.](../../site/assets/screenshots/guide/studio-bottom.webp "The choices, on the other screen")
+
+| Button | What it does |
+| --- | --- |
+| D-pad | Left and Right go along the parts rail, round its ends; on a part's board, between its settings |
+| <kbd>A</kbd> | Open a part; pick a setting up (a switch flips at once); keep what you tried |
+| <kbd>◀</kbd> / <kbd>▶</kbd> with a setting picked up | Try each choice on your home |
+| <kbd>B</kbd> | Put back what you had, then back to the parts, then close |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Change tab: Discover, Parts, Setups, Fine-tune, Share |
+| <kbd>Select</kbd> | Your home as last saved; any button comes back |
+| <kbd>X</kbd> | Save |
+| <kbd>Y</kbd> | Undo the last change; again to redo it |
+| <kbd>Start</kbd> | Close |
+
+Nothing is kept until you save. If you close with unsaved changes, Tandem asks: **Save**, **Don't Save** or **Keep Editing**.
 
 ## The Handbook
 

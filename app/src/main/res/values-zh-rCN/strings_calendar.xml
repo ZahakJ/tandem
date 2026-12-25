@@ -2,7 +2,7 @@
 <!-- Simplified Chinese. Settings › Look &amp; feel › Calendar and the words of the Hijri and Chinese calendars. See docs/TRANSLATING.md and docs/i18n/glossary-zh-CN.md. -->
 <resources>
     <string name="calendar_setting">历法</string>
-    <string name="calendar_setting_help">Tandem 各处显示日期所用的历法。选两种时，第二种显示在公历日期旁边，空间不够时显示在下方。保存的日期和导出的文件仍使用公历。</string>
+    <string name="calendar_setting_help">选择日期使用的历法。</string>
     <string name="calendar_option_gregorian">公历</string>
     <string name="calendar_option_hijri">伊斯兰历</string>
     <string name="calendar_option_chinese">农历</string>

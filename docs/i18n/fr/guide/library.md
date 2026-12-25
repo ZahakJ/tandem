@@ -94,7 +94,7 @@ Tandem utilise les visuels que tu as déjà, rangés comme le font ES-DE et les 
 ROMs/downloaded_media/<system>/<kind>/<game file name>.png
 ```
 
-Une image appartient à un jeu quand son nom est le nom de fichier du jeu sans l’extension : `Some Game.png` pour `Some Game.3ds`. Tout ce qui suit un double tiret bas est ignoré, donc `Some Game__2.png` correspond aussi.
+Une image appartient à un jeu quand son nom est le nom de fichier du jeu sans l’extension : `Some Game.png` pour `Some Game.3ds`. Tout ce qui suit un double tiret bas est ignoré, donc `Some Game__2.png` correspond aussi. L’image que tu choisis dans Tandem est enregistrée sous `Some Game__tandem.png` : elle passe toujours en premier, et un autre frontend qui enregistre sa propre `Some Game.png` ne la remplace jamais. **Retirer**, sur sa page, fait revenir l’image partagée.
 
 | Sert pour | Dossiers lus, par ordre de préférence |
 | --- | --- |
@@ -292,7 +292,7 @@ Une rangée n’apparaît que si quelque chose y correspond. L’écran du bas e
 - **Il ne bouge pas de la semaine.** Les choix sont tirés à partir de la semaine (du lundi au dimanche) et d’un nombre créé une fois pour toutes sur ta console : le tableau est donc le même à chaque ouverture, et différent de celui de n’importe qui d’autre. Un jeu que tu lances quitte sa rangée (un autre prend sa place) ; une nouvelle semaine apporte un nouveau tableau. Les jeux montrés ces quatre dernières semaines restent à l’écart tant qu’il y a autre chose à montrer, et aucun système ni genre ne monopolise le tableau.
 - <kbd>X</kbd> sur une rangée refait son tirage, un peu plus loin dans sa liste : autant de jeux qu’avant, tous différents, et aucun qu’elle vient de montrer tant qu’elle en a d’autres. Une fois qu’une rangée a tout montré cette semaine, elle se remplit à nouveau avec ceux qu’elle a montrés il y a le plus longtemps. Rien d’autre ne bouge sur le tableau : le curseur reste sur la même carte, qui affiche maintenant le nouveau jeu. <kbd>Y</kbd> sur un choix propose **D’autres choix pour cette rangée**, **Pas pour moi** (il ne sera plus jamais suggéré) et **J’y ai joué ailleurs** (il passe en Terminé sans session de jeu), chacun avec Annuler ; **Ajouter aux prochains jeux** le place en haut du tableau.
 - <kbd>Select</kbd> (Surprends-moi) tombe d’abord sur un jeu du tableau de la semaine, chacun une fois, puis sur un jeu auquel tu n’as jamais joué.
-- **Paramètres › Accueil et disposition › Affichage des jeux › Choix de la semaine** désactive la collection ; **Réinitialiser les suggestions** oublie les jeux que tu as écartés, ce que le tableau a montré récemment et les relances de la semaine.
+- **Paramètres › En jeu › Entre deux jeux › Choix de la semaine** désactive la collection ; **Réinitialiser les suggestions** oublie les jeux que tu as écartés, ce que le tableau a montré récemment et les relances de la semaine.
 - Tout est calculé sur la console à partir de ce que Tandem sait déjà : temps de jeu et sessions, statuts, favoris, genres, studios, notes, durées HowLongToBeat que tu as scrapées, succès déjà récupérés, et date d’ajout de chaque jeu. Rien n’est envoyé nulle part, et tes goûts sont recalculés à chaque fois, jamais stockés. Les jeux masqués ne participent jamais, même quand ils sont affichés. Ce qui est gardé (la liste des « pas pour moi », ce qui a été montré récemment, les relances de la semaine) est dans `week.json`, sauvegardé avec tes données de jeu et jamais dans un look partagé.
 
 ## Dossiers de l’accueil
@@ -310,7 +310,7 @@ Crée tes propres dossiers sur la grille d’icônes pour regrouper jeux, applis
 | Vue | À quoi elle ressemble |
 | --- | --- |
 | Grille | Des vignettes, comme sur la grille de l’accueil |
-| Étagère | Des tranches sur des étagères, chacune de la couleur de sa jaquette avec le logo et le statut du jeu ; celle sélectionnée pivote pour montrer sa jaquette dans ses propres proportions. Les dossiers qu’il contient ont leurs propres étagères. **Paramètres › Accueil et disposition › Affichage des jeux › Style de l’étagère** choisit une bibliothèque en bois, mate ou ouverte |
+| Étagère | Des tranches sur des étagères, chacune de la couleur de sa jaquette avec le logo et le statut du jeu ; celle sélectionnée pivote pour montrer sa jaquette dans ses propres proportions. Les dossiers qu’il contient ont leurs propres étagères. **Paramètres › À ta façon › Jeux › Style de l’étagère** choisit une bibliothèque en bois, mate ou ouverte |
 | Boîtier | Chaque jeu tel qu’il est en vrai pour son système (une carte Switch, une carte Switch 2 rouge, une cartouche, un disque dans sa pochette) dans un boîtier garni de mousse, qui se soulève quand il est sélectionné |
 | Carrousel | Une jaquette à la fois, les autres pivotant sur le côté, avec le nom, le statut et le temps de jeu en dessous |
 
@@ -348,13 +348,14 @@ Un dossier intelligent se remplit tout seul à partir de règles, comme « RPG 
 | Combien | **Tous**, ou 5, 10, 20 ou 50 jeux tirés au hasard parmi les résultats. Le tirage reste le même jusqu’au prochain démarrage de Tandem. |
 | Émulateur | Seulement les jeux qui se lancent avec cet émulateur, par leur propre choix ou par celui de leur système. |
 | Note à partir de, Note jusqu’à | La note du jeu sur cinq étoiles, par demi-étoiles. Les jeux sans note sont exclus dès que l’une est réglée. |
+| Ta note à partir de, Ta note jusqu’à | Les étoiles que tu as données au jeu. Les jeux que tu n’as pas notés sont exclus dès que l’une est réglée. |
 | Développeur contient, Éditeur contient | Les développeurs ou éditeurs qui contiennent ce texte, majuscules ou pas (`Capcom`, `Square`). |
 | Joué plus de, Joué moins de | Le temps de jeu, toutes sessions comprises, en heures (de 1 à 100). Moins de prend aussi les jeux jamais lancés. |
 | Dernière partie | **Ces 1, 7, 30, 90 ou 365 derniers jours** ; **Pas depuis** 30, 90 ou 365 jours (jamais lancés compris) ; ou **Jamais**. |
 | Trier | A à Z, Joués récemment, Les plus joués, Ajoutés récemment ou Par système. Le dossier garde cet ordre ; le **Trier par** général ne s’applique pas. |
 | Ouvrir les jeux sur | **Haut**, **Bas** ou **Par défaut**. Les jeux ouverts depuis le dossier démarrent sur cet écran, sauf si le jeu a son propre réglage d’écran. |
 
-Pour un coup d’œil rapide sans créer de dossier, les filtres de la [recherche](controls.md#search) utilisent les mêmes règles : Système, Genre, Année (par décennie), Note (au moins), Statut, Joué et Favoris, avec ou sans texte saisi.
+Pour un coup d’œil rapide sans créer de dossier, les filtres de la [recherche](controls.md#search) utilisent les mêmes règles : Système, Genre, Année (par décennie), Note (au moins), Ta note (au moins), Statut, Joué et Favoris, avec ou sans texte saisi.
 
 <kbd>Y</kbd> sur un dossier intelligent propose **Modifier les règles…**, **Ouvrir les jeux sur** et, sous Plus, **Passer en dossier classique**, qui garde les jeux qu’il contient en ce moment dans un dossier ordinaire (sous forme de raccourcis, donc ils restent aussi partout ailleurs où ils sont). Sur un dossier classique, **En faire un dossier intelligent** ouvre le même formulaire, en partant des systèmes qu’il contient.
 
@@ -373,9 +374,9 @@ Pour un coup d’œil rapide sans créer de dossier, les filtres de la [recherch
 
 ## Tri et affichage
 
-<kbd>Y</kbd> sur l’écran d’un système ou d’une collection, quand un dossier est sélectionné, ouvre le menu **Affichage** (aussi dans **Paramètres › Bibliothèque et visuels › Tri et disques** et **Paramètres › Accueil et disposition › Affichage des jeux**).
+<kbd>Y</kbd> sur l’écran d’un système ou d’une collection, quand un dossier est sélectionné, ouvre le menu **Affichage** (aussi dans **Paramètres › Bibliothèque et visuels › Tri et disques** et **Paramètres › À ta façon › Jeux**).
 
-- **Trier par** : Nom, Joués récemment, Les plus joués, Année de sortie, Note, Ajoutés récemment ou Système (par système, puis par nom : pour les collections qui mélangent les systèmes). Continuer à jouer, Les plus joués et Ajoutés récemment gardent leur propre ordre.
+- **Trier par** : Nom, Joués récemment, Les plus joués, Année de sortie, Note, Ta note, Ajoutés récemment ou Système (par système, puis par nom : pour les collections qui mélangent les systèmes). Continuer à jouer, Les plus joués et Ajoutés récemment gardent leur propre ordre.
 - **Les noms sautent l’article du début :** The Legend of Zelda se range à L, tout comme la lettre où sautent <kbd>L2</kbd> / <kbd>R2</kbd>. The, A et An en anglais, toujours ; Le, La, Les et L’ en français, Der, Die et Das en allemand, El, La, Los et Las en espagnol quand Tandem ou l’appareil parle cette langue ; ال au début d’un titre arabe. Le japonais et le chinois n’en ont pas. **Ignorer « Le » et « The »** dans **Paramètres › Bibliothèque et visuels › Tri et disques** le désactive.
 - **Favoris en premier** (même page, ou <kbd>Start</kbd> › **Trier**) place tes favoris en haut de chaque liste triée, chaque partie dans l’ordre choisi. Un jeu que tu mets en favori pendant qu’une liste est ouverte bouge à sa prochaine ouverture.
 - **Titres des jeux** : afficher le nom sous chaque vignette, ou seulement le visuel.
@@ -488,6 +489,12 @@ Un jeu à jouer, ou sans statut, passe tout seul **En cours** après une session
 
 Le statut s’affiche sur l’autre écran avec le jeu, à côté de son temps de jeu face à l’estimation de HowLongToBeat (quand un scraping en a récupéré une) et de sa progression RetroAchievements. **En cours**, **À jouer** et **Terminés** sont des collections que tu peux mettre sur la grille d’icônes, et les dossiers intelligents peuvent trier par statut.
 
+### Tes propres statuts
+
+**Nouveau statut**, au bout de la liste, crée le tien : un nom (24 caractères au plus), une icône et une couleur. <kbd>Start</kbd> l’enregistre et le donne au jeu. Tu peux en avoir douze. **Modifier les statuts** permet de les changer ou de les supprimer ; Tandem demande une fois et indique combien de jeux n’auront plus de statut.
+
+Ils apparaissent partout où sont les autres : sur le jeu, dans la recherche, les dossiers intelligents, les collections et les Stats. Ils ne comptent ni comme terminés ni comme à jouer, et Tandem n’en change jamais un de lui-même.
+
 ### Trophées
 
 Tandem décerne ses propres trophées, gagnés grâce à tes parties et aux statuts de tes jeux sur tous les systèmes, jeux Switch et PC compris : 25 en bronze, argent et or (jouer une heure, finir cinq jeux, jouer sept jours d’affilée, lancer un jeu avant 7 h du matin…) et un trophée de platine, **Maître Tandem**, pour les avoir tous. Chacun est fêté au moment où tu le gagnes.
@@ -523,7 +530,7 @@ La liste est gardée sur la console une fois récupérée, donc elle s’ouvre t
 
 Un jeu Steam (un raccourci `.steam`, voir [Jeux Windows et Steam](#windows-and-steam-games)) peut afficher ses succès Steam, comme les RetroAchievements s’affichent pour les jeux console. Configure-le dans **Paramètres › Bibliothèque et visuels › Comptes › Steam** :
 
-1. **Clé Web API Steam** : ta propre clé, sur [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (n’importe quel nom de domaine fait l’affaire). Elle est gardée sur cet appareil, hors des sauvegardes d’Android, et ne va qu’à Steam.
+1. **Clé API Steam** : ta propre clé, sur [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey) (n’importe quel nom de domaine fait l’affaire). Elle est gardée sur cet appareil, hors des sauvegardes d’Android, et ne va qu’à Steam.
 2. **Compte Steam** : ton SteamID64, l’adresse de ton profil (`steamcommunity.com/profiles/…` ou `…/id/name`) ou ton nom de profil, que Tandem résout via Steam. À la connexion, chaque jeu Steam est recherché une fois.
 3. **Chercher les succès** redemande à Steam pour tous les jeux Steam. Sinon, un jeu est recherché quand tu le sélectionnes (au plus toutes les dix minutes) et quand tu reviens d’une partie (tout de suite, ou dès que deux minutes sont passées depuis la dernière recherche). **Se déconnecter** oublie la clé, le compte et tout ce qui a été récupéré avec.
 
@@ -538,6 +545,14 @@ Ensuite :
 - **Quand tu reviens** d’un jeu Steam, Tandem le recherche en arrière-plan et Pip te dit ce que tu as débloqué : un message par succès, avec son icône et sa rareté, pour les trois premiers, puis un pour le reste. Rien n’est dit la première fois qu’un jeu est recherché : te connecter avec cent succès déjà gagnés ne fait donc pas de bruit.
 
 Un jeu Steam streamé ([un fichier `.moonlight`](streaming.md#a-tile-for-each-streamed-game)) s’y joint dès que son fichier a une ligne `[steam] <app id>`. Les jeux masqués ne sont jamais recherchés, et rien n’est envoyé en mode privé. Ce que reçoit Steam est dans [Confidentialité](privacy.md#what-is-sent-and-to-whom).
+
+## Ta note
+
+<kbd>Y</kbd> › **Ta note** donne à un jeu d’une demi-étoile à cinq. <kbd>◀</kbd> <kbd>▶</kbd> avancent d’une demi-étoile, ou glisse le doigt sur les étoiles. <kbd>A</kbd> enregistre, <kbd>X</kbd> efface la note, <kbd>B</kbd> la laisse comme elle était. Dans le Journal, <kbd>X</kbd> note le jeu choisi.
+
+Elle n’est qu’à toi : le scraping n’y touche jamais, et la note téléchargée garde sa place. Trie et filtre avec elle, utilise-la dans les dossiers intelligents, et retrouve tes préférés sous **Tes mieux notés** dans les Stats.
+
+Tes statuts et tes notes restent sur la console et dans tes [sauvegardes](#back-up-and-restore). Ils ne sont jamais sur ta carte Bump ni sur Discord.
 
 ## Temps de jeu
 
@@ -555,12 +570,12 @@ L’écran **Stats** s’ouvre depuis <kbd>Start</kbd> › **Outils** › **Stat
 | Onglet | Ce qu’il montre |
 | --- | --- |
 | Résumé | Temps de jeu total, sessions et séries, un graphique sur 30 jours, tes jeux les plus joués, et le temps de jeu par système en mosaïque (une case par système, à la taille de sa part). <kbd>A</kbd> sur un système liste les jeux auxquels tu as joué dessus, du plus joué au moins joué ; la case que se partagent les plus petits systèmes (« 6 autres ») liste les jeux joués sur chacun d’eux |
-| Bibliothèque | Tes jeux joués par statut : En cours, À jouer, Terminés et complétés, En pause, Sans fin. **Trie tes jeux joués** passe en revue ceux qui n’ont pas de statut, un par un, du plus joué au moins joué |
+| Bibliothèque | Tes jeux joués par statut : En cours, À jouer, Terminés et complétés, En pause, Sans fin et tes propres statuts, avec **Tes mieux notés** en premier dès que tu as noté un jeu. **Trie tes jeux joués** passe en revue ceux qui n’ont pas de statut, un par un, du plus joué au moins joué |
 | Trophées | La vitrine des jeux que tu as finis, et tous les trophées, ceux encore verrouillés avec un anneau qui montre où tu en es |
 | Sessions | Toutes les sessions de jeu (voir plus bas) |
 | Succès | Tes RetroAchievements, quand tu es connecté |
 
-**Exporter les stats de jeu** (**Paramètres › Jeu et système › Tes données**) écrit le temps de jeu, le nombre de parties et la dernière partie de chaque jeu dans `ROMs/tandem/play-stats.csv`.
+**Exporter les stats de jeu** (**Paramètres › Tandem › Tes données**) écrit le temps de jeu, le nombre de parties et la dernière partie de chaque jeu dans `ROMs/tandem/play-stats.csv`.
 
 ### Modifier les sessions
 
@@ -588,7 +603,7 @@ Après chaque changement, le temps de jeu, le nombre de parties et la dernière 
 
 - Le temps de jeu importé d’un autre frontend n’a pas de sessions : il ne peut pas être modifié ici et reste tel quel ; **Effacer l’historique de jeu** l’efface.
 - Les notes du Journal suivent leur session, sont réunies quand deux sessions fusionnent, et partent quand une session est supprimée.
-- Les sessions d’un jeu supprimé avec **Garder les stats de jeu** restent dans la liste sous son ancien titre, avec sa jaquette enregistrée s’il y en a une.
+- Les sessions d’un jeu supprimé avec **Garder les stats, le statut et la note** restent dans la liste sous son ancien titre, avec sa jaquette enregistrée s’il y en a une.
 - Les sessions des jeux masqués n’apparaissent que tant que les jeux masqués sont affichés, et en mode privé seulement tant qu’ils sont dévoilés.
 
 </details>
@@ -599,7 +614,7 @@ Fais de la place sans quitter le canapé : <kbd>Y</kbd> sur un jeu › **Modifi
 
 - **Les fichiers du jeu,** avec toutes leurs parties (voir plus bas).
 - **Ses visuels téléchargés** (activé par défaut) : chaque image et clip nommés d’après le jeu dans `ROMs/downloaded_media/<system>/<kind>/`. Si un autre jeu du même système a le même nom de fichier, il affiche les mêmes visuels : ils restent donc.
-- **La fiche de Tandem** : ses infos, son favori, son entrée dans Prochains jeux, sa vignette sur la grille de l’accueil, ses collections et sa mémoire des dossiers masqués. **Garder les stats de jeu** (désactivé par défaut) garde son temps de jeu, ses sessions et ses notes du Journal pour l’appli Stats.
+- **La fiche de Tandem** : ses infos, son favori, son entrée dans Prochains jeux, sa vignette sur la grille de l’accueil, ses collections et sa mémoire des dossiers masqués. **Garder les stats, le statut et la note** (activé pour les jeux de la Boutique, désactivé pour les autres) garde son temps de jeu, ses sessions, ses notes du Journal, son statut et ta note pour l’appli Stats.
 - **Les sauvegardes restent dans l’émulateur.** Tandem ne sait pas où chaque émulateur les range, donc il n’y touche jamais.
 
 Maintiens **Supprimer** (<kbd>A</kbd>, ou du doigt) jusqu’à ce que l’anneau se remplisse ; lâcher avant annule. Un message indique combien de place a été libérée.
@@ -633,7 +648,7 @@ Tandem garde tout ce qu’il sait dans de simples fichiers JSON, dans le stockag
 
 - `library.json` : ce qu’il sait de chaque jeu : titre, description, genres, développeur, éditeur, année, joueurs, note, favori, masqué, émulateur choisi, chemins des visuels et historique de jeu.
 - `settings.json` : tes paramètres, y compris l’apparence, les dossiers masqués et la surveillance des dossiers.
-- `icon-grid.json` (grille de l’accueil et dossiers), `home.json` (dock et réglages de l’accueil), `widgets.json`, `sessions.json` (sessions de jeu), `journal.json`, `extras.json`, `trophies.json` (le jour où chaque trophée a été gagné ; pas dans les sauvegardes, puisque les trophées sont recalculés à partir de tes parties), `systems.json` (choix d’émulateurs, dossiers des systèmes et dossiers de jeux que tu as ajoutés), `app-prefs.json` (tes choix pour les applis Android, voir [Applis Android](apps.md)), `controllers.json`, `scraping.json` et `manual-pages.json` (la page où chaque notice a été laissée).
+- `icon-grid.json` (grille de l’accueil et dossiers), `home.json` (dock et réglages de l’accueil), `widgets.json`, `sessions.json` (sessions de jeu), `journal.json`, `own.json` (tes statuts et tes notes), `extras.json`, `trophies.json` (le jour où chaque trophée a été gagné ; pas dans les sauvegardes, puisque les trophées sont recalculés à partir de tes parties), `systems.json` (choix d’émulateurs, dossiers des systèmes et dossiers de jeux que tu as ajoutés), `app-prefs.json` (tes choix pour les applis Android, voir [Applis Android](apps.md)), `controllers.json`, `scraping.json` et `manual-pages.json` (la page où chaque notice a été laissée).
 
 </details>
 
@@ -641,11 +656,11 @@ Tandem garde tout ce qu’il sait dans de simples fichiers JSON, dans le stockag
 
 Enregistre tes favoris, ton temps de jeu, ta disposition et tes paramètres dans un dossier que tu peux copier n’importe où, et remets-les plus tard.
 
-**Sauvegarder.** **Paramètres › Jeu et système › Tes données › Sauvegarder** crée une nouvelle sauvegarde dans `ROMs/tandem/backup/<date_time>/` ; les anciennes restent. Tu choisis ce qu’elle contient, sous forme de quatre cartes que <kbd>A</kbd> coche ou décoche :
+**Sauvegarder.** **Paramètres › Tandem › Tes données › Sauvegarder** crée une nouvelle sauvegarde dans `ROMs/tandem/backup/<date_time>/` ; les anciennes restent. Tu choisis ce qu’elle contient, sous forme de quatre cartes que <kbd>A</kbd> coche ou décoche :
 
 | Partie | Contient |
 |---|---|
-| Données de jeu | Favoris, infos, temps de jeu, sessions de jeu, journal, dossiers masqués, correspondances RetroAchievements |
+| Données de jeu | Favoris, infos, statuts, tes notes, temps de jeu, sessions de jeu, journal, dossiers masqués, correspondances RetroAchievements |
 | Apparence | Thème, couleurs, fonds d’écran, sons, animations |
 | Disposition et dossiers | Grille d’icônes, dossiers, dock, widgets |
 | Systèmes et émulateurs | Choix d’émulateurs, dossiers des systèmes, choix pour les applis (écran, nom, icône), manettes, réglages de scraping |
@@ -664,7 +679,7 @@ Enregistre tes favoris, ton temps de jeu, ta disposition et tes paramètres dans
 <details>
 <summary>Sauvegardes automatiques, contenu d’une sauvegarde, et anciennes sauvegardes</summary>
 
-- **Les sauvegardes automatiques.** Tandem en enregistre une avant une restauration, avant **Importer ma config Cocoon** et avant **Réinitialiser le look**. Il garde les cinq dernières sauvegardes automatiques ; celles que tu fais toi-même restent jusqu’à ce que tu les supprimes.
+- **Les sauvegardes automatiques.** Tandem en enregistre une avant une restauration, avant **Importer la config Cocoon** et avant **Réinitialiser le look**. Il garde les cinq dernières sauvegardes automatiques ; celles que tu fais toi-même restent jusqu’à ce que tu les supprimes.
 - **Ce qu’il y a dedans.** Chaque sauvegarde est un dossier contenant les fichiers [ci-dessus](#where-your-data-lives) plus un `manifest.json` qui liste son contenu, les nombres (jeux, vignettes, dossiers, widgets, sessions) et la version de Tandem.
 - **Chaque partie est restaurée à part :** si l’une ne peut pas être lue, les autres sont quand même récupérées, et le message dit laquelle. Restaurer ne désactive jamais le mode privé, et les clés déjà sur l’appareil restent quand la sauvegarde n’en a pas.
 - **Les anciennes sauvegardes.** Une sauvegarde faite par un ancien Tandem (`library.json` et `settings.json` directement dans `ROMs/tandem/backup/`) apparaît en fin de liste comme **Ancienne sauvegarde**.

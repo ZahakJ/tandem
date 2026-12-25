@@ -75,8 +75,11 @@ import java.io.File
 class PicturePlace(val id: String, val label: String, val dir: File, val color: Color)
 
 object PictureBrowser {
-    /** An open browser: what it is for ([title]), whether it wants videos, and where the answer goes. */
-    class Ask(val title: String, val video: Boolean, val onFile: (File) -> Unit, val files: () -> Unit, val photos: () -> Unit)
+    /**
+     * An open browser: what it is for ([title]), whether it wants videos, and where the answer goes. [wallpaper]:
+     * pictures and videos together, of the kinds a wallpaper can be.
+     */
+    class Ask(val title: String, val video: Boolean, val onFile: (File) -> Unit, val files: () -> Unit, val photos: () -> Unit, val wallpaper: Boolean = false)
 
     var ask by mutableStateOf<Ask?>(null)
         private set
@@ -102,7 +105,11 @@ object PictureBrowser {
 
     fun close() { ask = null }
 
-    fun accepts(f: File, video: Boolean): Boolean = f.isFile && f.extension.lowercase() in (if (video) VIDEOS else IMAGES)
+    fun accepts(f: File, video: Boolean, wallpaper: Boolean = false): Boolean =
+        f.isFile && f.extension.lowercase() in (if (wallpaper) OwnWallpaper.extensions else if (video) VIDEOS else IMAGES)
+
+    /** [f] shows with the play mark: a video among the files offered. */
+    fun isVideo(f: File): Boolean = f.extension.lowercase() in VIDEOS + ThemePacks.videoExtensions
 
     /** [f] picked: kept as the folder to start in next time, then handed over. */
     fun pick(f: File, ctx: Context) {
@@ -140,16 +147,16 @@ object PictureBrowser {
     }
 
     /** What [d] holds for the browser: folders (no hidden ones), then the pictures (or videos) it can take. */
-    fun list(d: File, video: Boolean, newest: Boolean): List<File> {
+    fun list(d: File, video: Boolean, newest: Boolean, wallpaper: Boolean = false): List<File> {
         val all = d.listFiles().orEmpty().filter { !it.name.startsWith(".") }
         val folders = all.filter { it.isDirectory }.sortedBy { it.name.lowercase() }
-        val pics = all.filter { accepts(it, video) }.let { p -> if (newest) p.sortedByDescending { it.lastModified() } else p.sortedBy { it.name.lowercase() } }
+        val pics = all.filter { accepts(it, video, wallpaper) }.let { p -> if (newest) p.sortedByDescending { it.lastModified() } else p.sortedBy { it.name.lowercase() } }
         return folders + pics
     }
 
     /** The first picture in folder [d], for its tile (null when there is none at its top). */
-    fun cover(d: File, video: Boolean): File? =
-        d.listFiles().orEmpty().asSequence().filter { !it.name.startsWith(".") && accepts(it, video) }.minByOrNull { it.name.lowercase() }
+    fun cover(d: File, video: Boolean, wallpaper: Boolean = false): File? =
+        d.listFiles().orEmpty().asSequence().filter { !it.name.startsWith(".") && accepts(it, video, wallpaper) }.minByOrNull { it.name.lowercase() }
 
     /** The folder shown, for Android's Files app to open on (only on the shared storage it can name). */
     fun startUri(): Uri? {
@@ -167,11 +174,20 @@ private class OpenDocumentHere : ActivityResultContracts.OpenDocument() {
     }
 }
 
+/** What Android's own pickers are asked for. */
+internal enum class PictureKind(val mimes: Array<String>) {
+    Picture(arrayOf("image/*")), Video(arrayOf("video/*")), Either(arrayOf("image/*", "video/*"));
+
+    companion object { fun of(video: Boolean, wallpaper: Boolean) = if (wallpaper) Either else if (video) Video else Picture }
+}
+
 /** Opens the picture browser; see [rememberPictureChooser]. */
-class PictureChooser internal constructor(private val ctx: Context, private val files: (Boolean) -> Unit, private val photos: (Boolean) -> Unit, private val onUri: (Uri) -> Unit) {
-    /** Opens the browser titled [title]; [video] for a video instead of a picture. */
-    fun launch(title: String, video: Boolean = false) = PictureBrowser.open(
-        PictureBrowser.Ask(title, video, onFile = { onUri(Uri.fromFile(it)) }, files = { files(video) }, photos = { photos(video) }),
+class PictureChooser internal constructor(private val ctx: Context, private val files: (PictureKind) -> Unit, private val photos: (PictureKind) -> Unit, private val onUri: (Uri) -> Unit) {
+    /** Opens the browser titled [title]; [video] for a video instead of a picture, [wallpaper] for either. */
+    fun launch(title: String, video: Boolean = false, wallpaper: Boolean = false) = PictureBrowser.open(
+        PictureKind.of(video, wallpaper).let { k ->
+            PictureBrowser.Ask(title, video, onFile = { onUri(Uri.fromFile(it)) }, files = { files(k) }, photos = { photos(k) }, wallpaper = wallpaper)
+        },
         ctx,
     )
 }
@@ -189,11 +205,15 @@ fun rememberPictureChooser(onUri: (Uri) -> Unit): PictureChooser {
     return remember(ctx) {
         PictureChooser(
             ctx,
-            files = { video ->
-                runCatching { files.launch(if (video) arrayOf("video/*") else arrayOf("image/*")) }.onFailure { Toasts.show(Tx.s(R.string.library_pictures_no_files_app)) }
+            files = { kind ->
+                runCatching { files.launch(kind.mimes) }.onFailure { Toasts.show(Tx.s(R.string.library_pictures_no_files_app)) }
             },
-            photos = { video ->
-                val type = if (video) ActivityResultContracts.PickVisualMedia.VideoOnly else ActivityResultContracts.PickVisualMedia.ImageOnly
+            photos = { kind ->
+                val type = when (kind) {
+                    PictureKind.Video -> ActivityResultContracts.PickVisualMedia.VideoOnly
+                    PictureKind.Either -> ActivityResultContracts.PickVisualMedia.ImageAndVideo
+                    PictureKind.Picture -> ActivityResultContracts.PickVisualMedia.ImageOnly
+                }
                 runCatching { photos.launch(PickVisualMediaRequest(type)) }.onFailure { Toasts.show(Tx.s(R.string.library_pictures_no_photos)) }
             },
         ) { latest(it) }
@@ -252,8 +272,8 @@ fun PictureBrowserHost() {
         val dir = PictureBrowser.dir ?: Library.romsDir
         val here = placeOf(dir)
         val route = "$ROUTE:${dir.path}"
-        val entries by produceState<List<File>?>(null, dir, a.video, PictureBrowser.newest) {
-            value = withContext(Dispatchers.IO) { runCatching { PictureBrowser.list(dir, a.video, PictureBrowser.newest) }.getOrDefault(emptyList()) }
+        val entries by produceState<List<File>?>(null, dir, a.video, PictureBrowser.newest, a.wallpaper) {
+            value = withContext(Dispatchers.IO) { runCatching { PictureBrowser.list(dir, a.video, PictureBrowser.newest, a.wallpaper) }.getOrDefault(emptyList()) }
         }
         val list = entries
         val canUp = here != null && dir.path != here.dir.path
@@ -307,12 +327,12 @@ fun PictureBrowserHost() {
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         if (canUp) item(key = "up", contentType = "folder") {
-                            FolderTile(Tx.s(R.string.library_pictures_up), null, a.video, Modifier.takesFocus(route, "up", target == "up"), up = true) { up() }
+                            FolderTile(Tx.s(R.string.library_pictures_up), null, a.video, a.wallpaper, Modifier.takesFocus(route, "up", target == "up"), up = true) { up() }
                         }
                         items(list, key = { it.path }, contentType = { if (it.isDirectory) "folder" else "picture" }) { f ->
                             val m = Modifier.takesFocus(route, f.path, target == f.path)
-                            if (f.isDirectory) FolderTile(f.name, f, a.video, m) { go(f) }
-                            else PictureTile(f, a.video, m) { PictureBrowser.pick(f, ctx) }
+                            if (f.isDirectory) FolderTile(f.name, f, a.video, a.wallpaper, m) { go(f) }
+                            else PictureTile(f, a.video || (a.wallpaper && PictureBrowser.isVideo(f)), m) { PictureBrowser.pick(f, ctx) }
                         }
                     }
                 }
@@ -326,7 +346,7 @@ fun PictureBrowserHost() {
                 Spacer(Modifier.weight(1f))
                 if (list != null) {
                     val n = list.count { it.isFile }
-                    Text(Tx.p(R.plurals.library_pictures_count, n), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
+                    Text(Tx.p(if (a.wallpaper) R.plurals.library_pictures_count_files else R.plurals.library_pictures_count, n), style = MaterialTheme.typography.labelLarge, color = Palette.Muted)
                 }
             }
         }
@@ -348,10 +368,11 @@ private fun ChipButton(label: String, glyph: Glyph, color: Color, modifier: Modi
 private val Covers = mutableStateMapOf<String, File?>()
 
 @Composable
-private fun FolderTile(name: String, dir: File?, video: Boolean, modifier: Modifier, up: Boolean = false, onClick: () -> Unit) {
-    val key = dir?.path
+private fun FolderTile(name: String, dir: File?, video: Boolean, wallpaper: Boolean, modifier: Modifier, up: Boolean = false, onClick: () -> Unit) {
+    // A folder's first file depends on what is asked for: kept per kind.
+    val key = dir?.let { "${if (wallpaper) 'w' else if (video) 'v' else 'p'}:${it.path}" }
     if (key != null && key !in Covers) androidx.compose.runtime.LaunchedEffect(key) {
-        Covers[key] = withContext(Dispatchers.IO) { runCatching { PictureBrowser.cover(dir, video) }.getOrNull() }
+        Covers[key] = withContext(Dispatchers.IO) { runCatching { PictureBrowser.cover(dir, video, wallpaper) }.getOrNull() }
     }
     val cover = key?.let { Covers[it] }
     val ctx = LocalContext.current
@@ -398,40 +419,11 @@ object PictureAsk {
     internal var chooser: PictureChooser? = null
     private var pending: ((Uri) -> Unit)? = null
 
-    fun choose(title: String, video: Boolean = false, onUri: (Uri) -> Unit) {
+    fun choose(title: String, video: Boolean = false, wallpaper: Boolean = false, onUri: (Uri) -> Unit) {
         val c = chooser ?: return
         pending = onUri
-        c.launch(title, video)
+        c.launch(title, video, wallpaper)
     }
 
     internal fun deliver(uri: Uri) { pending?.invoke(uri); pending = null }
-}
-
-/**
- * Wallpaper › Your own picture…: a picture chosen in the browser (or the Files app, or Photos) is copied into
- * ROMs/tandem/wallpapers, where the wallpaper rows list it, and put on [slot] at once.
- */
-fun pickWallpaper(ctx: Context, slot: ScreenSlot) = PictureAsk.choose(Tx.s(R.string.look_wall_own_title)) { uri ->
-    val app = ctx.applicationContext
-    kotlinx.coroutines.CoroutineScope(Dispatchers.Main).launch {
-        val made = withContext(Dispatchers.IO) { runCatching { copyWallpaper(app, uri) }.getOrNull() }
-        if (made == null) { Toasts.show(Tx.s(R.string.look_wall_own_failed)); Sounds.error(); return@launch }
-        Facts.refresh(app)
-        updateLook { if (slot == ScreenSlot.Top) it.copy(wallTop = "file:${made.path}") else it.copy(wallBottom = "file:${made.path}") }
-        Toasts.show(Tx.s(R.string.look_wall_own_done, made.name))
-    }
-}
-
-/** Copies [uri] into the wallpapers folder under its own name (a number added when that name is taken). Blocking. */
-internal fun copyWallpaper(ctx: Context, uri: Uri): File {
-    val name = (if (uri.scheme == "file") uri.path?.let { File(it).name } else null)
-        ?: ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-        ?: "wallpaper.png"
-    val safe = name.replace(Regex("""[\\/:*?"<>|]"""), "_")
-    wallpaperDir.mkdirs()
-    var out = File(wallpaperDir, safe)
-    var n = 2
-    while (out.exists()) { out = File(wallpaperDir, "${safe.substringBeforeLast('.')} ($n).${safe.substringAfterLast('.', "png")}"); n++ }
-    ctx.contentResolver.openInputStream(uri)!!.use { i -> out.outputStream().use { o -> i.copyTo(o) } }
-    return out
 }

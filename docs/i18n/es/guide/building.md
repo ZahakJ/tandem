@@ -69,7 +69,7 @@ Una compilación release sin el SDK de Discord se detiene y lo avisa, salvo que 
 Tus compilaciones se firman con tu propia clave; las versiones oficiales, con la del proyecto. Las dos usan el mismo id de app, así que Android no instala una encima de la otra: para cambiar entre ellas, primero hay que desinstalar.
 
 > [!WARNING]
-> Desinstalar borra los datos de Tandem, así que respalda primero (**Ajustes › Juego y sistema › Tus datos › Respaldar**).
+> Desinstalar borra los datos de Tandem, así que respalda primero (**Ajustes › Tandem › Tus datos › Respaldar**).
 
 ## Instalar en un dispositivo
 
@@ -85,7 +85,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb logcat -s Tandem
 ```
 
-En el dispositivo, **Ajustes › Juego y sistema › Actualizaciones › Enviar un reporte de error** guarda esas mismas líneas, censuradas, sin adb.
+En el dispositivo, **Ajustes › Tandem › Reporte de error** guarda esas mismas líneas, censuradas, sin adb.
 
 ## Pruebas
 

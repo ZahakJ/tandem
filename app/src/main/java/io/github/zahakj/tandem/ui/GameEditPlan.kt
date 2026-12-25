@@ -51,14 +51,14 @@ object GameEditPlan {
 
     /** Stays on the game's Y menu (Overlays.kt GameMenu): what you do to a game, not what you change about it. */
     val MENU: Set<String> = setOf(
-        "play", "closegame", "fav", "status", "upnext", "week-reroll", "week-not",
+        "play", "closegame", "fav", "status", "myrating", "upnext", "week-reroll", "week-not",
         "notes", "manual", "steam", "ra", "edit", "view",
     )
 
     private val ART = setOf("results", "logofit", "shape", "corners", "resetlook")
     private val DETAILS = setOf("unlock", "manualfile", "ramatch")
     private val PLAY = setOf("emu", "launch", "screen", "companion", "app", "appclose", "perfmode", "perffan", "perfhz", "native", "native-progress")
-    private val ORGANIZE = setOf("fav", "status", "upnext", "home", "hide", "notes", "sessions", "folder", "also", "out", "remove", "sortfolder")
+    private val ORGANIZE = setOf("fav", "status", "myrating", "upnext", "home", "hide", "notes", "sessions", "folder", "also", "out", "remove", "sortfolder")
     private val DANGER = setOf("resetdetails", "reset", "delete")
 
     /** The section a row (by [MenuAction.id]) belongs in; a field ("f:title") is a detail. Null: not a row of this screen. */
@@ -99,7 +99,7 @@ object GameEditPlan {
         // Play
         "emu", "launch", "native", "native-progress", "screen", "companion", "app", "appclose", "perfmode", "perffan", "perfhz",
         // Organize
-        "fav", "status", "upnext", "notes", "home", "folder", "also", "out", "sortfolder", "hide", "sessions", "remove",
+        "fav", "status", "myrating", "upnext", "notes", "home", "folder", "also", "out", "sortfolder", "hide", "sessions", "remove",
         // Danger
         "resetdetails", "reset", "delete",
     )

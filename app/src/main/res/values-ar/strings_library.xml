@@ -42,18 +42,18 @@
         <item quantity="many">%1$d منصّة</item>
         <item quantity="other">%1$d منصّة</item>
     </plurals>
-    <string name="library_settings_systems_help">فعّل المنصّات أو عطّلها، واختر محاكي كل منصّة والشاشة التي تبدأ عليها ألعابها، وأضف مجلدات إضافية.</string>
+    <string name="library_settings_systems_help">فعّل المنصّات أو عطّلها واختر محاكياتها.</string>
     <string name="library_settings_apps">تطبيقات Android</string>
     <string name="library_settings_apps_value">الألعاب والتطبيقات</string>
-    <string name="library_settings_apps_help">كل تطبيق على الجهاز. علّم ما كان منها ألعابًا لتظهر في منصّة «ألعاب Android».</string>
+    <string name="library_settings_apps_help">اختر التطبيقات التي تُعدّ ألعابًا.</string>
     <string name="library_settings_single">شاشة واحدة</string>
     <string name="library_settings_single_one">مفعّل · شاشة واحدة</string>
-    <string name="library_settings_single_help">اترك الشاشة الثانية وشأنها (أو مطفأة) واستخدم العلوية وحدها. والألعاب تبدأ دائمًا على الشاشة العلوية أيضًا.</string>
+    <string name="library_settings_single_help">استخدم الشاشة العلوية فقط.</string>
     <string name="library_settings_single_only_one">وجدت شاشة واحدة فقط، فالألعاب تبدأ عليها دائمًا</string>
     <string name="library_settings_single_off">الشاشتان مستخدمتان</string>
     <string name="library_settings_single_on">الشاشة العلوية وحدها الآن؛ والألعاب تبدأ عليها أيضًا</string>
     <string name="library_settings_apps_open">التطبيقات تُفتح على</string>
-    <string name="library_settings_apps_open_help">أين يُفتح التطبيق ما لم تكن له شاشة خاصة (Y › يُفتح دائمًا على). «تلقائي»: الشاشة التي تشغّله منها. لمسة على الشاشة السفلية تفتحه هناك؛ وبذراع التحكّم يُفتح حيث المكتبة. والألعاب تحتفظ بشاشتها.</string>
+    <string name="library_settings_apps_open_help">اختر الشاشة التي تُفتح عليها التطبيقات.</string>
     <string name="library_settings_apps_open_one">العلوية · شاشة واحدة</string>
     <string name="library_settings_apps_open_only_one">وجدت شاشة واحدة فقط، فالتطبيقات تُفتح عليها</string>
     <string name="library_settings_move">اضغط رجوع مطوّلًا للنقل</string>
@@ -63,12 +63,12 @@
     <string name="library_settings_move_home_toast">هذا يحتاج خدمة زر Home</string>
     <string name="library_settings_move_off">معطّل</string>
     <string name="library_settings_move_apps">التطبيقات</string>
-    <string name="library_settings_move_games">التطبيقات + الألعاب</string>
-    <string name="library_settings_move_help">اضغط رجوع مطوّلًا لحظة والتطبيق مفتوح، فينتقل إلى الشاشة الأخرى ويُفتح عليها من الآن فصاعدًا. اضغطه مطوّلًا مرة أخرى بعدها بقليل للتراجع. «التطبيقات + الألعاب»: اللعبة في المقدّمة تنتقل أيضًا؛ ومع «التطبيقات» تبقى اللعبة مكانها دائمًا. يحتاج Shizuku وخدمة زر Home لذراع التحكّم (التحكّم).</string>
+    <string name="library_settings_move_games">مع الألعاب</string>
+    <string name="library_settings_move_help">اضغط رجوع مطوّلًا لنقل التطبيق إلى الشاشة الأخرى.</string>
     <string name="library_settings_voice">صوتك في المقاطع</string>
-    <string name="library_settings_voice_help">المقطع الذي تسجّله من رفيق اللعبة (مقطع، على الشاشة السفلية) يلتقط صوتك من الميكروفون مع صوت اللعبة. عند التعطيل، تُسجَّل اللعبة وحدها. ولا يُسمع شيء خارج المقطع.</string>
+    <string name="library_settings_voice_help">سجّل صوتك في مقاطع اللعب، وليس في أي وقت آخر.</string>
     <string name="library_settings_launch">حركة التشغيل</string>
-    <string name="library_settings_launch_help">صورة اللعبة تكبر بلمسة احتفالية صغيرة بينما يبدأ محاكيها. عند التعطيل، تبدأ الألعاب فورًا.</string>
+    <string name="library_settings_launch_help">شغّل حركة قصيرة عند بدء اللعبة.</string>
     <string name="library_start_on">تبدأ على</string>
     <string name="library_bottom_screen">الشاشة السفلية</string>
     <string name="library_top_screen">الشاشة العلوية</string>
@@ -122,22 +122,22 @@
     <string name="library_folders_took_out">أُخرج %1$s. ألعابه بعيدة عن الأنظار؛ وتفاصيلها محفوظة</string>
     <string name="library_folders_where">أين تسكن الألعاب</string>
     <string name="library_folders_roms_detail">مجلد Tandem الخاص · مُضمَّن دائمًا</string>
-    <string name="library_folders_roms_help">مجلد Tandem الخاص على مساحة التخزين الداخلية، حيث يحفظ بياناته. ويُبحث فيه عن الألعاب دائمًا أيضًا، ولا يلزم أن يحتوي أيًّا منها.</string>
+    <string name="library_folders_roms_help">مجلد Tandem الخاص، وهو مُضاف دائمًا.</string>
     <string name="library_folders_options">خيارات</string>
     <string name="library_folders_roms_always">مجلد ROMs مُضمَّن دائمًا. أضف مجلدات ألعابك بجانبه</string>
     <string name="library_folders_not_there">غير موجود حاليًا</string>
     <string name="library_folders_copies_only">نسخ مكرّرة فقط</string>
-    <string name="library_folders_help_there">تُكتشف الألعاب من مجلدات منصّاتها (3DS وgba وPlayStation 2…) أو من نوع ملفاتها. والزر Y يُخرجه من جديد.</string>
-    <string name="library_folders_help_gone">البطاقة أو المجلد غير متاح. ستعود ألعابه وحدها متى عاد.</string>
+    <string name="library_folders_help_there">الزر Y يُخرج هذا المجلد، وتبقى تفاصيل ألعابه محفوظة.</string>
+    <string name="library_folders_help_gone">هذا المجلد غير موجود. ستعود ألعابه متى عاد.</string>
     <string name="library_folders_no_games">لم أجد ألعابًا بعد</string>
     <string name="library_folders_pick">اختر مجلد ألعابك</string>
     <string name="library_folders_pick_value">بطاقة SD أو الجهاز</string>
-    <string name="library_folders_pick_help">اختر المجلد الذي فيه ألعابك: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو ألعاب من كل نوع معًا.</string>
+    <string name="library_folders_pick_help">اختر المجلد الذي فيه ألعابك.</string>
     <string name="library_folders_pick_action">اختيار</string>
     <string name="library_folders_rescan">ابحث عن الألعاب مجددًا</string>
     <string name="library_folders_looking">أبحث عن الألعاب…</string>
     <string name="library_folders_take_out">أخرِجه</string>
-    <string name="library_folders_take_out_note">إخراجه يُخفي ألعابه؛ وتفاصيلها محفوظة، و«تراجع» (لثوانٍ قليلة) يعيده.</string>
+    <string name="library_folders_take_out_note">تُخفى ألعابه، وتبقى تفاصيلها محفوظة.</string>
     <string name="library_folders_roms_tree_internal">صارت المحاكيات تستطيع فتح الألعاب في أي مكان على التخزين الداخلي. اختر مجلد ألعابك أيضًا إن لم يكن ROMs</string>
     <string name="library_folders_roms_tree">مجلد ROMs مُضمَّن دائمًا. وصارت المحاكيات تستطيع فتح ألعابه</string>
     <string name="library_folders_is_roms">هذا مجلد ROMs، وهو مُضمَّن دائمًا</string>
@@ -155,38 +155,22 @@
     </plurals>
     <string name="library_folders_other">مجلدات أخرى</string>
     <string name="library_folders_pick_card">اختر مجلد ألعابك…</string>
-    <string name="library_folders_pick_card_detail">على الجهاز أو بطاقة SD، أيًّا كان ترتيبه</string>
+    <string name="library_folders_pick_card_detail">على الجهاز أو بطاقة SD</string>
     <string name="library_folders_sd_out">بطاقة SD غير موجودة. ألعابها مخفية حتى تعود البطاقة، ثم تعود وحدها.</string>
     <string name="library_folders_gone">المجلد غير موجود حاليًا. ألعابه مخفية حتى يعود.</string>
-    <string name="library_folders_copy_one">اللعبة هنا موجودة بالفعل في %1$s: الملف نفسه، فتُدرج مرة واحدة من هناك. لم يضِع شيء؛ احذف النسخة من أحد المجلدين إن شئت.</string>
+    <string name="library_folders_copy_one">هذه اللعبة موجودة في %1$s، لذا تظهر مرة واحدة.</string>
     <plurals name="library_folders_copy_many">
-        <item quantity="zero">الألعاب هنا موجودة بالفعل في %2$s: الملفات نفسها، فتُدرج كل لعبة مرة واحدة من هناك. لم يضِع شيء؛ احذف النسخ من أحد المجلدين إن شئت.</item>
-        <item quantity="one">اللعبة هنا موجودة بالفعل في %2$s: الملف نفسه، فتُدرج مرة واحدة من هناك. لم يضِع شيء؛ احذف النسخة من أحد المجلدين إن شئت.</item>
-        <item quantity="two">اللعبتان هنا موجودتان بالفعل في %2$s: الملفات نفسها، فتُدرج كل منهما مرة واحدة من هناك. لم يضِع شيء؛ احذف النسخ من أحد المجلدين إن شئت.</item>
-        <item quantity="few">الألعاب الـ%1$d هنا موجودة بالفعل في %2$s: الملفات نفسها، فتُدرج كل لعبة مرة واحدة من هناك. لم يضِع شيء؛ احذف النسخ من أحد المجلدين إن شئت.</item>
-        <item quantity="many">الألعاب الـ%1$d هنا موجودة بالفعل في %2$s: الملفات نفسها، فتُدرج كل لعبة مرة واحدة من هناك. لم يضِع شيء؛ احذف النسخ من أحد المجلدين إن شئت.</item>
-        <item quantity="other">الألعاب الـ%1$d هنا موجودة بالفعل في %2$s: الملفات نفسها، فتُدرج كل لعبة مرة واحدة من هناك. لم يضِع شيء؛ احذف النسخ من أحد المجلدين إن شئت.</item>
+        <item quantity="zero">هذه الألعاب موجودة في %2$s، لذا تظهر كل منها مرة واحدة.</item>
+        <item quantity="one">هذه اللعبة موجودة في %2$s، لذا تظهر مرة واحدة.</item>
+        <item quantity="two">هاتان اللعبتان موجودتان في %2$s، لذا تظهر كل منهما مرة واحدة.</item>
+        <item quantity="few">هذه الألعاب الـ%1$d موجودة في %2$s، لذا تظهر كل منها مرة واحدة.</item>
+        <item quantity="many">هذه الألعاب الـ%1$d موجودة في %2$s، لذا تظهر كل منها مرة واحدة.</item>
+        <item quantity="other">هذه الألعاب الـ%1$d موجودة في %2$s، لذا تظهر كل منها مرة واحدة.</item>
     </plurals>
-    <string name="library_folders_none_here">لم أجد ألعابًا هنا بعد. تُكتشف الألعاب في المجلدات المسمّاة باسم منصّتها (3DS وGBA وPS2…)، والملفات التي لا تشغّلها إلا منصّة واحدة (.3ds و.nsp و.gba…) تُكتشف في أي مكان.</string>
+    <string name="library_folders_none_here">لا ألعاب هنا بعد. سمِّ كل مجلد باسم منصّته، مثل 3DS أو PS2.</string>
     <string name="library_folders_plus_copies">وهناك أيضًا %1$s، ومُدرجة من هناك.</string>
-    <string name="library_folders_art_note">تُقرأ الصور أولًا من مجلد downloaded_media في هذا المجلد، ثم من ROMs/downloaded_media. والزر Y يُخرج المجلد؛ وتفاصيل ألعابه محفوظة.</string>
+    <string name="library_folders_art_note">تُستخدم أولًا الصور الموجودة في downloaded_media داخل هذا المجلد.</string>
     <string name="library_folders_title">مجلدات الألعاب</string>
-    <plurals name="library_folders_intro_roms">
-        <item quantity="zero">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حتى الآن، ROMs وحده مُضاف، بلا ألعاب.</item>
-        <item quantity="one">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حتى الآن، ROMs وحده مُضاف، وفيه لعبة واحدة.</item>
-        <item quantity="two">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حتى الآن، ROMs وحده مُضاف، وفيه لعبتان.</item>
-        <item quantity="few">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حتى الآن، ROMs وحده مُضاف، وفيه %1$d ألعاب.</item>
-        <item quantity="many">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حتى الآن، ROMs وحده مُضاف، وفيه %1$d لعبة.</item>
-        <item quantity="other">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حتى الآن، ROMs وحده مُضاف، وفيه %1$d لعبة.</item>
-    </plurals>
-    <plurals name="library_folders_intro_more">
-        <item quantity="zero">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حاليًا، ROMs وحده مُضاف.</item>
-        <item quantity="one">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حاليًا، ROMs ومجلد آخر مُضافان.</item>
-        <item quantity="two">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حاليًا، ROMs ومجلدان آخران مُضافة.</item>
-        <item quantity="few">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حاليًا، ROMs و%1$d مجلدات أخرى مُضافة.</item>
-        <item quantity="many">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حاليًا، ROMs و%1$d مجلدًا آخر مُضافة.</item>
-        <item quantity="other">وجّه Tandem إلى المجلد الذي فيه ألعابك، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه: مجلد لكل منصّة، أو مجلد منصّة واحدة، أو كل الأنواع معًا. وتنضمّ ألعابه إلى المنصّات نفسها. حاليًا، ROMs و%1$d مجلد آخر مُضافة.</item>
-    </plurals>
     <string name="library_folders_roms_only">ROMs فقط</string>
     <plurals name="library_folders_roms_plus">
         <item quantity="zero">ROMs فقط</item>
@@ -196,9 +180,9 @@
         <item quantity="many">ROMs + %1$d مجلدًا</item>
         <item quantity="other">ROMs + %1$d مجلد</item>
     </plurals>
-    <string name="library_folders_help">المجلدات التي فيها ألعابك: اختر أي مجلد، على الجهاز أو بطاقة SD، أيًّا كان ترتيبه. ومجلد ROMs، مجلد Tandem الخاص، مُضمَّن دائمًا. تنضمّ ألعابها إلى المنصّات نفسها، والمجلد غير الموجود (البطاقة مُخرجة) يُتخطّى حتى يعود.</string>
+    <string name="library_folders_help">اختر المجلدات التي فيها ألعابك.</string>
     <string name="library_folders_watch">مراقبة مجلدات الألعاب</string>
-    <string name="library_folders_watch_help">يلاحظ الألعاب المنسوخة عبر USB أو MTP، أو بطاقة SD أُعيدت، ويعرضها بعد ثوانٍ دون إعادة بحث. فقط ما دام Tandem على الشاشة؛ لا شيء يعمل في الخلفية.</string>
+    <string name="library_folders_watch_help">أضف الألعاب الجديدة فور نسخها.</string>
 
     <string name="library_edit_title_field">العنوان</string>
     <string name="library_edit_year">السنة</string>
@@ -246,8 +230,9 @@
     <string name="library_art_updated">تمّ تحديث %1$s ✨</string>
     <string name="library_art_download_failed">تعذّر تنزيل هذه، جرّب غيرها</string>
     <string name="library_art_looking">أبحث في كل المصادر…</string>
-    <string name="library_art_nothing">لم أجد شيئًا على الإنترنت لهذه اللعبة. أضف حساب ScreenScraper أو SteamGridDB في الإعدادات لتجد المزيد.</string>
-    <string name="library_art_nothing_note">%1$s. لم أجد شيئًا على الإنترنت لهذه اللعبة. أضف حساب ScreenScraper أو SteamGridDB في الإعدادات لتجد المزيد.</string>
+    <string name="library_art_nothing">لم أجد شيئًا على الإنترنت لهذه اللعبة.</string>
+    <string name="library_art_nothing_note">%1$s. لم أجد شيئًا على الإنترنت لهذه اللعبة.</string>
+    <string name="library_art_nothing_tip">يعرف SteamGridDB ألعابًا أكثر، بمفتاح مجاني.</string>
     <plurals name="library_art_found">
         <item quantity="zero">لا نتائج</item>
         <item quantity="one">نتيجة واحدة</item>
@@ -397,7 +382,8 @@
     <string name="library_delete_no_art">لا صور منزّلة.</string>
     <string name="library_delete_saves">ملفات الحفظ تبقى في المحاكي: Tandem لا يعرف أين يحفظها كل محاكي.</string>
     <string name="library_delete_forgets">ينسى Tandem اللعبة: المفضّلة، و«على الدور»، وشبكة الرئيسية، والمجموعات، وقوائم المخفي.</string>
-    <string name="library_delete_keep_stats">احتفظ بإحصاءات اللعب</string>
+    <string name="library_delete_keep_stats">احتفظ بالإحصاءات والحالة والتقييم</string>
+    <string name="library_delete_keep_stats_off">عند الإيقاف يضيع وقت اللعب وملاحظات اليوميات والحالة وتقييمك.</string>
     <string name="library_delete_android_asks">يسألك Android قبل إلغاء التثبيت.</string>
     <string name="library_delete_cant_undo">لا رجعة في ذلك.</string>
     <string name="library_delete_cancel">إلغاء</string>
@@ -458,21 +444,21 @@
     <string name="library_cocoon_folder">مجلد</string>
     <string name="library_cocoon_no_backup">لم أجد نسخة احتياطية من Cocoon في ROMs/backups. أنشئ واحدة من إعدادات Cocoon أولًا</string>
     <string name="library_cocoon_backup_reason">استيراد Cocoon</string>
-    <string name="library_cocoon_here">إعداداتك من Cocoon هنا ✨ الإعدادات › اللعب والنظام › بياناتك › التراجع عن استيراد Cocoon يعيد ما كان</string>
+    <string name="library_cocoon_here">إعداداتك من Cocoon هنا ✨ الإعدادات › Tandem › بياناتك › التراجع عن استيراد Cocoon يعيد ما كان</string>
     <string name="library_cocoon_in">رئيسيتك وسمتك من Cocoon هنا ✨</string>
     <string name="library_cocoon_in_skipped">رئيسيتك وسمتك من Cocoon هنا ✨ (لا مقابل لـ %1$s)</string>
     <string name="library_cocoon_undo">تراجع</string>
     <string name="library_cocoon_undo_label">استيراد رئيسية Cocoon</string>
     <string name="library_cocoon_nothing_to_undo">لا يوجد استيراد من Cocoon للتراجع عنه</string>
     <string name="library_cocoon_undone">عاد كل شيء كما كان قبل استيراد Cocoon</string>
-    <string name="library_cocoon_import">استورد إعداداتي من Cocoon</string>
+    <string name="library_cocoon_import">استيراد إعداد Cocoon</string>
     <string name="library_cocoon_reading">أقرأ…</string>
     <string name="library_cocoon_no_backup_value">لا نسخة احتياطية</string>
     <string name="library_cocoon_backup_of">نسخة بتاريخ %1$s</string>
-    <string name="library_cocoon_import_help">رئيسيتك من Cocoon داخل Tandem: المربعات والمجلدات نفسها بالترتيب نفسه، وصفوف Cocoon، وحزمة سمتك بخلفيتي الفيديو والأيقونات والصور البارزة والشعارات. يقرأ أحدث نسخة احتياطية في ROMs/backups. ويمكنك التراجع.</string>
+    <string name="library_cocoon_import_help">انقل تخطيطك وسمتك وشريط تطبيقاتك من Cocoon.</string>
     <string name="library_cocoon_import_action">استيراد</string>
     <string name="library_cocoon_undo_row">التراجع عن استيراد Cocoon</string>
-    <string name="library_cocoon_undo_help">يعيد شبكة الرئيسية والمظهر والشريط كما كانت قبل استيراد إعداداتك من Cocoon.</string>
+    <string name="library_cocoon_undo_help">عُد إلى إعدادك قبل الاستيراد.</string>
     <string name="library_cocoon_title">من Cocoon</string>
     <string name="library_hidden_system_gone">منصّة · غير موجودة</string>
     <string name="library_hidden_folder_gone">مجلد · غير موجود</string>
@@ -523,14 +509,13 @@
     </plurals>
     <string name="library_droiddeck_not_installed">DroidDeck غير مثبّت</string>
     <string name="library_droiddeck_needs_root">يحتاج صلاحيات الجذر</string>
-    <string name="library_droiddeck_help_shared">يشارك DroidDeck مكتبته مع Tandem، فتنضمّ ألعابه من Steam ومن كل متجر آخر إلى ألعاب الكمبيوتر بصورها كاملة. اضغط A لإلقاء نظرة جديدة.</string>
-    <string name="library_droiddeck_help_root">يقرؤها Tandem الآن بصلاحيات الجذر، لأن DroidDeck يحتفظ بمكتبته لنفسه. وحين يشاركها DroidDeck مع التطبيقات الأخرى، يقرؤها Tandem بلا جذر. اضغط A لإلقاء نظرة جديدة.</string>
-    <string name="library_droiddeck_help_not_installed">DroidDeck غير مثبّت. ثبّته وأضف فيه لعبة من Steam أو من أي متجر آخر، وستظهر هنا من تلقاء نفسها.</string>
-    <string name="library_droiddeck_help_needs_root">يحتاج Tandem إلى صلاحيات الجذر ليقرأ مكتبة DroidDeck (إلى أن يشاركها DroidDeck مع التطبيقات الأخرى). شغّل Shizuku بصلاحيات الجذر، ثم اضغط A لإلقاء نظرة جديدة.</string>
-    <string name="library_droiddeck_help_off">معطّل: تبقى ألعاب DroidDeck خارج مكتبتك، ووقت لعبك فيها محفوظ.</string>
-    <string name="library_droiddeck_help_checking">نظرة سريعة داخل DroidDeck…</string>
+    <string name="library_droiddeck_help_shared">ألعاب DroidDeck موجودة في مكتبتك.</string>
+    <string name="library_droiddeck_help_not_installed">ثبّت DroidDeck لترى ألعابه هنا.</string>
+    <string name="library_droiddeck_help_needs_root">شغّل Shizuku بصلاحيات الجذر لترى ألعاب DroidDeck.</string>
+    <string name="library_droiddeck_help_off">ألعاب DroidDeck مستبعدة من مكتبتك.</string>
+    <string name="library_droiddeck_help_checking">جارٍ البحث عن ألعاب DroidDeck…</string>
     <string name="library_droiddeck_show">إظهار ألعاب DroidDeck</string>
-    <string name="library_droiddeck_show_help">الألعاب المثبّتة في DroidDeck، من Steam وEpic وGOG وكل متجر آخر، تنضمّ إلى ألعاب الكمبيوتر وحدها، بصور DroidDeck، وتبدأ فيه مباشرةً. احذف لعبة هناك فتغادر من هنا، ويبقى وقت لعبك فيها.</string>
+    <string name="library_droiddeck_show_help">اعرض ألعاب DroidDeck في مكتبتك.</string>
 
     <string name="library_gamenative_status">مكتبة GameNative</string>
     <plurals name="library_gamenative_found">
@@ -543,15 +528,15 @@
     </plurals>
     <string name="library_gamenative_not_installed">GameNative غير مثبّت</string>
     <string name="library_gamenative_needs_root">يحتاج صلاحيات الجذر</string>
-    <string name="library_gamenative_help_root">يقرؤها Tandem بصلاحيات الجذر، لأن GameNative يحتفظ بمكتبته لنفسه. يقرأ Tandem نسخة منها، ولا يلمس ملفات GameNative نفسها أبدًا. اضغط A لإلقاء نظرة جديدة.</string>
-    <string name="library_gamenative_help_not_installed">GameNative غير مثبّت. ثبّته ونزّل فيه لعبة من Steam أو Epic أو GOG أو Amazon، وستظهر هنا من تلقاء نفسها.</string>
-    <string name="library_gamenative_help_needs_root">يحتاج Tandem إلى صلاحيات الجذر ليقرأ مكتبة GameNative. شغّل Shizuku بصلاحيات الجذر، ثم اضغط A لإلقاء نظرة جديدة.</string>
-    <string name="library_gamenative_help_off">معطّل: تبقى ألعاب GameNative خارج مكتبتك، ووقت لعبك فيها محفوظ.</string>
-    <string name="library_gamenative_help_checking">نظرة سريعة داخل GameNative…</string>
+    <string name="library_gamenative_help_root">ألعاب GameNative موجودة في مكتبتك.</string>
+    <string name="library_gamenative_help_not_installed">ثبّت GameNative لترى ألعابه هنا.</string>
+    <string name="library_gamenative_help_needs_root">شغّل Shizuku بصلاحيات الجذر لترى ألعاب GameNative.</string>
+    <string name="library_gamenative_help_off">ألعاب GameNative مستبعدة من مكتبتك.</string>
+    <string name="library_gamenative_help_checking">جارٍ البحث عن ألعاب GameNative…</string>
     <string name="library_gamenative_show">إظهار ألعاب GameNative</string>
-    <string name="library_gamenative_show_help">الألعاب التي تنزّلها في GameNative، من Steam أو Epic أو GOG أو Amazon، تنضمّ إلى ألعاب الكمبيوتر وحدها وتبدأ فيه مباشرةً. وإن كانت في DroidDeck أيضًا، فهي مربع واحد يبدأ حيث لعبتها آخر مرة. احذف لعبة هناك فتغادر من هنا، ويبقى وقت لعبك فيها.</string>
-    <string name="library_playlists_row">إنشاء قوائم تشغيل (.m3u)</string>
-    <string name="library_playlists_help">الألعاب ذات الأقراص المتعددة تظهر في مربع واحد أصلًا. لكن بعض المحاكيات لا تبدّل الأقراص إلا بقائمة تشغيل .m3u: هذا يكتب واحدة بجانب أقراص كل لعبة ليست لها قائمة. لا يُنقل أي ملف ولا يُعاد تسميته؛ وللتراجع احذف ملف .m3u الذي أنشأه.</string>
+    <string name="library_gamenative_show_help">اعرض ألعاب GameNative في مكتبتك.</string>
+    <string name="library_playlists_row">إنشاء قوائم الأقراص</string>
+    <string name="library_playlists_help">اجعل المحاكيات تبدّل الأقراص في الألعاب متعدّدة الأقراص.</string>
     <string name="library_playlists_none">لا حاجة</string>
     <plurals name="library_playlists_count">
         <item quantity="zero">لا ألعاب بلا قائمة</item>
@@ -736,5 +721,13 @@
         <item quantity="few">%1$d صور</item>
         <item quantity="many">%1$d صورة</item>
         <item quantity="other">%1$d صورة</item>
+    </plurals>
+    <plurals name="library_pictures_count_files">
+        <item quantity="zero">لا ملفات</item>
+        <item quantity="one">ملف واحد</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">%1$d ملفات</item>
+        <item quantity="many">%1$d ملفًا</item>
+        <item quantity="other">%1$d ملف</item>
     </plurals>
 </resources>

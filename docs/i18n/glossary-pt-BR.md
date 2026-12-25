@@ -78,6 +78,12 @@ Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV)
 | Favorite | Favorito (verb: Favoritar) | |
 | Resume | Retomar | |
 | Backlog / Playing / Finished / Completed | Na fila / Jogando / Zerado / Completo | |
+| New status | Novo status | |
+| Your rating | Sua nota | The stars a player gives; not the score found online |
+| Not rated | Sem nota | |
+| Top rated | Suas melhores notas | |
+| Keep stats, status and rating | Manter estatísticas, status e nota | |
+| Dropped, Personal GOTY… | Larguei, meu GOTY… | |
 | Shelved | Na gaveta | |
 | Up next | Próximos | « Adicionar aos Próximos » / « Tirar dos Próximos » |
 | This week | Esta semana | |

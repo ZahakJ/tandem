@@ -108,17 +108,17 @@
     <plurals name="widgets_count">
         <item quantity="other">ウィジェット%1$d個</item>
     </plurals>
-    <string name="widgets_customize_help">ウィジェットの追加、移動、サイズ変更、削除：時計、バッテリー、プレイ時間、ストレージ、次に遊ぶなど。</string>
+    <string name="widgets_customize_help">ウィジェットの追加、移動、サイズ変更、削除ができます。</string>
     <string name="widgets_home">ホーム画面のウィジェット</string>
     <string name="widgets_none_yet">まだなし</string>
     <string name="widgets_home_help">ホーム画面の上にウィジェットを表示します。</string>
     <string name="widgets_grid">グリッドのウィジェット</string>
-    <string name="widgets_grid_help">アイコングリッドで ここに追加 › ウィジェット… を選んだときの置き場所：専用のスペース（縦横1〜2マス）か、ウィジェットの列か。もう置いてあるウィジェットはそのままです。</string>
+    <string name="widgets_grid_help">新しいウィジェットをグリッドのどこに置くか選びます。</string>
     <string name="widgets_grid_cells">マスに置く</string>
     <string name="widgets_grid_row">列に並べる</string>
-    <string name="widgets_bottom">待機中の下画面</string>
+    <string name="widgets_bottom">待機画面</string>
     <string name="widgets_bottom_greeting">あいさつ</string>
-    <string name="widgets_bottom_help">何も選択していないときに下画面に出すもの：ピップのあいさつか、選んだウィジェット。</string>
+    <string name="widgets_bottom_help">何も選んでいないときの下画面の表示を選びます。</string>
 
     <string name="widgets_minutes">%1$d分</string>
     <string name="widgets_hours_minutes">%1$d時間%2$d分</string>
@@ -313,8 +313,11 @@
     <string name="widgets_volume_internal">内部</string>
     <string name="widgets_volume_sd">SDカード</string>
     <string name="widgets_row_to_grid">ウィジェットの列をグリッドへ</string>
-    <string name="widgets_row_to_grid_help">列のウィジェットが、タイルのあとのマスにそのままの大きさで並びます。あとは機種のあいだに自由に配置：Y長押しで移動、ウィジェット上でYを押すとサイズ変更。</string>
+    <string name="widgets_row_to_grid_help">ウィジェットの列をグリッドのタイルに変えます。</string>
     <plurals name="widgets_row_moved">
         <item quantity="other">ウィジェット%1$d個をグリッドに移しました</item>
     </plurals>
+    <string name="widgets_row_to_grid_ask">ウィジェットをグリッドに移しますか？</string>
+    <string name="widgets_row_to_grid_detail">ウィジェットの列がグリッドのタイルになります。</string>
+    <string name="widgets_row_to_grid_yes">移す</string>
 </resources>

@@ -68,6 +68,8 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.ui.Images.install(this)
         io.github.zahakj.tandem.data.Store.init(this)
         io.github.zahakj.tandem.data.HomeStore.init(this)
+        // Whether a PC with games is connected (one small file); nothing else happens until one is (remote/).
+        io.github.zahakj.tandem.remote.PcGames.init(this)
         // The library from the last scan is read on a thread from here, while the rest starts (LibraryScan.prefetch).
         io.github.zahakj.tandem.ui.LibraryScan.prefetch(this)
         GameCompanion.attachApp(this)
@@ -92,6 +94,7 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.ui.CocoonSetup.init(this)
         io.github.zahakj.tandem.data.ExtrasStore.init(this)
         io.github.zahakj.tandem.data.WeekStore.init(this)
+        io.github.zahakj.tandem.data.OwnStore.init(this)
         io.github.zahakj.tandem.data.PlazaStore.init(this)
         io.github.zahakj.tandem.data.ControllerStore.init(this)
         // Swap A and B / Swap X and Y from an older setup become bindings.
@@ -375,6 +378,7 @@ class MainActivity : ComponentActivity() {
         val app = applicationContext
         Thread({ runCatching { RetroArchCores.refreshIfStale(app, Libraries.all.orEmpty().flatMap { it.platform.allPlayers }) } }, "tandem-cores").start()
         if (!homeBack) resumedNow()
+        io.github.zahakj.tandem.remote.PcGames.resumed()
     }
 
     /** The resume work (see onResume), skipped while Home brings the game back. */
@@ -631,6 +635,8 @@ class MainActivity : ComponentActivity() {
         // Tandem's screensaver first (Android's or the in-app one): a stick move wakes it, whatever screen is open.
         if (Dreaming.onMotion(ev)) return true
         if (Idle.onMotion(ev)) return true
+        // The colour picker: the stick moves its point.
+        if (io.github.zahakj.tandem.ui.ColourPicker.onMotion(ev)) return true
         if (io.github.zahakj.tandem.ui.PadTest.active && io.github.zahakj.tandem.ui.PadTest.onMotion(ev)) return true
         triggerAxes(ev)
         return super.dispatchGenericMotionEvent(ev)
@@ -738,10 +744,16 @@ class MainActivity : ComponentActivity() {
             if (event.action == KeyEvent.ACTION_UP) consumedBack = null
             return true
         }
+        // The colour picker: the D-pad moves its point, A keeps and B cancels, before anything under it.
+        if (io.github.zahakj.tandem.ui.ColourPicker.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Trying layouts (Start › Layout): A keeps and B puts back, before any screen or Back handler sees them.
         if (io.github.zahakj.tandem.ui.LayoutSwitch.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        // Make it yours: the D-pad, A and B are the Studio's while it is over the home.
+        if (io.github.zahakj.tandem.ui.Studio.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Nothing highlighted (after touch, say): the first D-pad press brings the highlight back.
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && code in DPAD_KEYS) io.github.zahakj.tandem.ui.FocusCards.rescue(libraryRoot())
+        // Held on a keyboard's keys: one steady pace, and no further than the edge.
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0 && isDpad(code) && restsOnKeys(code, event.repeatCount)) return true
         // A held D-pad: the highlight moves on every repeat, the details follow it more calmly (Selection.follow).
         if (isDpad(code)) Selection.holding(event.action == KeyEvent.ACTION_DOWN && event.repeatCount > 0)
         if (event.action == KeyEvent.ACTION_DOWN) when (code) {
@@ -762,13 +774,17 @@ class MainActivity : ComponentActivity() {
             KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_BACK
             else -> if (code == event.keyCode) {
                 // Held D-pad or stick: after a moment, moves come twice as fast, then three times.
-                if (event.action == KeyEvent.ACTION_DOWN && isDpad(code) && event.repeatCount >= 10) {
+                if (event.action == KeyEvent.ACTION_DOWN && isDpad(code) && event.repeatCount >= 10 && !io.github.zahakj.tandem.ui.KeyHold.onKeys) {
                     repeat(if (event.repeatCount >= 28) 2 else 1) { deliver(event) }
                 }
                 return deliver(event)
             } else code
         }
-        if (mapped == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && canGoBack()) Sounds.back()
+        if (mapped == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && canGoBack()) {
+            Sounds.back()
+            // What B goes back to finds its highlight by itself: one sound for the press, no tick for each row it passes.
+            Sounds.hushLanding()
+        }
         val out = KeyEvent(
             event.downTime, event.eventTime, event.action, mapped, event.repeatCount,
             event.metaState, event.deviceId, event.scanCode, event.flags, event.source,
@@ -808,6 +824,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun isDpad(code: Int) = code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+
+    private fun restsOnKeys(code: Int, repeat: Int): Boolean = io.github.zahakj.tandem.ui.KeyHold.rests(
+        when (code) {
+            KeyEvent.KEYCODE_DPAD_UP -> io.github.zahakj.tandem.ui.KeyLayout.Move.Up
+            KeyEvent.KEYCODE_DPAD_DOWN -> io.github.zahakj.tandem.ui.KeyLayout.Move.Down
+            KeyEvent.KEYCODE_DPAD_LEFT -> io.github.zahakj.tandem.ui.KeyLayout.Move.Left
+            else -> io.github.zahakj.tandem.ui.KeyLayout.Move.Right
+        },
+        repeat,
+    )
 
     private fun canGoBack() =
         Nav.route != Route.Home || Nav.menuFor != null || Nav.search || Nav.groupMenu || TextEntry.request != null

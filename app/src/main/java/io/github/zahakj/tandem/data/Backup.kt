@@ -126,7 +126,7 @@ object BackupFiles {
     val parts: Map<BackupCategory, List<Part>> = mapOf(
         BackupCategory.Games to listOf(
             Part("library.json"), Part("sessions.json"), Part("journal.json"), Part("achievements.json"), Part("steam.json"), Part("settings.json", gameFields),
-            Part(WeekStore.FILE), Part(PlazaStore.FILE),
+            Part(WeekStore.FILE), Part(PlazaStore.FILE), Part(OwnStore.FILE),
         ),
         BackupCategory.Look to listOf(Part("settings.json", lookFields), Part("extras.json")),
         BackupCategory.Layout to listOf(Part("icon-grid.json"), Part("home.json"), Part("widgets.json")),
@@ -396,6 +396,7 @@ object Backups {
         val appPrefs = AppPrefs.data
         val week = WeekStore.state
         val plaza = PlazaStore.data
+        val own = OwnStore.data
         return mapOf(
             "library.json" to { json.encodeToString(meta) },
             "settings.json" to { json.encodeToString(settings) },
@@ -413,12 +414,13 @@ object Backups {
             BackupFiles.APP_PREFS to { AppPrefs.encode(appPrefs) },
             WeekStore.FILE to { WeekStore.encode(week) },
             PlazaStore.FILE to { PlazaStore.encode(plaza) },
+            OwnStore.FILE to { OwnStore.encode(own) },
         )
     }
 
     private fun initAll(ctx: Context) {
         Store.init(ctx); HomeStore.init(ctx); WidgetStore.init(ctx); IconGridStore.init(ctx); SystemPrefs.init(ctx)
-        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlazaStore.init(ctx)
+        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlazaStore.init(ctx); OwnStore.init(ctx)
     }
 
     fun appVersion(ctx: Context): String =
@@ -435,7 +437,10 @@ object Backups {
     }.onFailure { android.util.Log.w("Tandem", "Automatic backup failed: ${it.javaClass.simpleName}") }.getOrNull()
 
     /** An automatic snapshot before a big change ("Quick look"): the state is taken now, the files written in the background. */
-    fun auto(ctx: Context, reason: String) {
+    fun auto(ctx: Context, reason: String, saving: Boolean = false) {
+        // In a draft nothing is on disk yet: a snapshot now would only push a real one out. [saving]: the draft is
+        // being saved, and what it replaces is what the caller has put in memory for this call.
+        if (Draft.on && !saving) return
         val app = ctx.applicationContext
         val sources = runCatching { capture(app) }.getOrNull() ?: return
         writer.execute { autoNow(app, sources, reason) }
@@ -449,7 +454,7 @@ object Backups {
         initAll(ctx)
         return BackupFiles.restore(s, ctx.applicationContext.filesDir, categories, ::check) { cat ->
             when (cat) {
-                BackupCategory.Games -> { Store.reload(); HomeStore.reload(); ExtrasStore.reload(); SteamStore.reload(); WeekStore.reload(); PlazaStore.reload() }
+                BackupCategory.Games -> { Store.reload(); HomeStore.reload(); ExtrasStore.reload(); SteamStore.reload(); WeekStore.reload(); PlazaStore.reload(); OwnStore.reload() }
                 BackupCategory.Look -> { Store.reload(); ExtrasStore.reload() }
                 BackupCategory.Layout -> { IconGridStore.reload(); HomeStore.reload(); WidgetStore.reload() }
                 BackupCategory.Systems -> { SystemPrefs.reload(); AppPrefs.reload(); ControllerStore.reload(); ScrapeConfig.reload() }
@@ -476,6 +481,7 @@ object Backups {
             BackupFiles.APP_PREFS -> json.decodeFromString<AppsData>(text)
             WeekStore.FILE -> WeekStore.decode(text)
             PlazaStore.FILE -> PlazaStore.decode(text)
+            OwnStore.FILE -> OwnStore.decode(text)
             else -> json.parseToJsonElement(text)
         }
     }

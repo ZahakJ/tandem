@@ -85,7 +85,8 @@ object ThisWeek {
 
     /** Builds the board for [key] ([state] is its This week part). Pure: changes nothing, so it may run on any thread. */
     private fun build(key: List<Any?>, state: WeekState, now: Long): Built {
-        val all = Libraries.games
+        // Only what can be played now: a game still on the PC (remote/) is no pick for the week.
+        val all = Libraries.games.filter { it.remote == null }
         val input = all.map(::weekGame)
         @Suppress("UNCHECKED_CAST")
         val upNext = (key[UP_NEXT] as List<UpNextEntry>).mapNotNull { it.key }
@@ -177,7 +178,7 @@ object ThisWeek {
      * never played, then anything. Never a game said to be not for you, while anything else is left.
      */
     fun surprise(): Game? {
-        val pool = Collections.visibleGames()
+        val pool = Collections.visibleGames().filter { it.remote == null }
         if (enabled) {
             synchronized(offered) {
                 games().filter { it.key !in offered && Privacy.canShow(it) }.randomOrNull()?.let { offered += it.key; return it }

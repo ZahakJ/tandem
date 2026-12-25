@@ -11,17 +11,16 @@
     <string name="settings_page_sound">Sound &amp; music</string>
     <string name="settings_page_controls">Controls</string>
     <string name="settings_page_library">Library &amp; art</string>
-    <string name="settings_page_play">Play &amp; system</string>
+    <string name="settings_page_play">Playing</string>
 
     <!-- What each page holds, in a sentence (the side panel beside its tile). -->
     <string name="settings_page_look_blurb">Themes and theme packs, colours, wallpapers, system icons, motion and the language.</string>
     <string name="settings_page_home_blurb">Your home layout and its screen, how games show inside a system, the dock and widgets, the clock and the screensaver.</string>
-    <string name="settings_page_screens_blurb">What each screen shows, while you browse and while you play: one screen or two, swapping them, the other screen\'s art, and moving apps between them.</string>
-    <string name="settings_page_sound_blurb">The theme pack\'s own music and sounds, UI sounds, Pip\'s voice, and your music or the built-in soundtrack.</string>
-    <string name="settings_page_controls_blurb">Button prompts, swapping A/B and X/Y, rebinding any button, your controllers and the Deck.</string>
-    <string name="settings_page_library_blurb">Game folders, rescanning and sorting, systems and emulators, artwork and its sources, and your RetroAchievements and Steam accounts.</string>
+    <string name="settings_page_screens_blurb">Choose what each screen shows.</string>
+    <string name="settings_page_sound_blurb">Change sounds, music and volume.</string>
+    <string name="settings_page_controls_blurb">Set up buttons and controllers.</string>
+    <string name="settings_page_library_blurb">Manage your games, systems and artwork.</string>
     <!-- The same, in builds with Discord. -->
-    <string name="settings_page_library_blurb_discord">Game folders, rescanning and sorting, systems and emulators, artwork and its sources, and your RetroAchievements, Steam and Discord accounts.</string>
     <string name="settings_page_play_blurb">Resuming and closing games, performance, privacy and hidden games, backups, Tandem as your Home screen, and updates.</string>
 
     <!-- A page tile's summary: a few short parts the app joins with " · ", like "Midnight · own accent · still".
@@ -40,7 +39,7 @@
     <string name="settings_page_screens_single">Top screen only</string>
     <string name="settings_page_screens_swapped">Library on the bottom</string>
     <!-- %1$s is what the bottom screen shows, like "Details" or "Art". -->
-    <string name="settings_page_screens_details">Details below · %1$s</string>
+    <string name="settings_page_screens_details">Bottom screen: %1$s</string>
     <string name="settings_page_screens_details_mode">Details</string>
     <!-- %1$s is a sound pack's name: "Soft sounds". -->
     <string name="settings_page_sound_sounds_off">Sounds off</string>
@@ -61,16 +60,9 @@
         <item quantity="other">%1$d systems</item>
     </plurals>
     <!-- How many artwork sources are switched on. -->
-    <plurals name="settings_page_library_sources">
-        <item quantity="one">%1$d source on</item>
-        <item quantity="other">%1$d sources on</item>
-    </plurals>
     <!-- Resume: picking a running game brings it back (it needs the Shizuku app). -->
     <string name="settings_page_play_resume_ready">Resume ready</string>
     <string name="settings_page_play_resume_shizuku">Resume needs Shizuku</string>
-    <!-- Whether Tandem is Android's Home screen. -->
-    <string name="settings_page_play_home">Home screen</string>
-    <string name="settings_page_play_not_home">not the Home screen</string>
 
     <!-- Subpages: short pages of rarer settings, each opened from one row on its page. The name is both the row's
          and the page's; the help shows beside it. -->
@@ -87,21 +79,21 @@
     <string name="settings_sub_dock">Dock &amp; widgets</string>
     <string name="settings_sub_dock_help">The apps dock along the home screen, and the widgets on it.</string>
     <string name="settings_sub_art">Art &amp; video</string>
-    <string name="settings_sub_art_help">The art on the other screen: video snaps, moving art, the logo\'s size and how the art fades.</string>
+    <string name="settings_sub_art_help">Change how game art and videos look.</string>
     <string name="settings_sub_pads">Connected controllers</string>
-    <string name="settings_sub_pads_help">Bluetooth and USB controllers: Nintendo button labels for each one, and what their Home button does.</string>
+    <string name="settings_sub_pads_help">Set up your other controllers.</string>
     <string name="settings_sub_deck">Deck</string>
-    <string name="settings_sub_deck_help">The Deck: the keyboard and trackpad on the bottom screen for PC games and streams.</string>
+    <string name="settings_sub_deck_help">Set up the on-screen keyboard and trackpad.</string>
     <string name="settings_sub_accounts">Accounts</string>
-    <string name="settings_sub_accounts_help">RetroAchievements and Steam achievements, and your Discord status.</string>
+    <string name="settings_sub_accounts_help">Connect your game accounts.</string>
     <string name="settings_sub_perf">Performance &amp; sleep</string>
-    <string name="settings_sub_perf_help">Performance mode, fan and refresh rate while games play, and pausing games while the handheld sleeps.</string>
+    <string name="settings_sub_perf_help">Adjust speed, cooling and sleep.</string>
     <string name="settings_sub_privacy">Privacy &amp; hidden</string>
-    <string name="settings_sub_privacy_help">Private mode and its PIN, showing hidden games, and going offline while a hidden game plays.</string>
+    <string name="settings_sub_privacy_help">Manage private mode and hidden games.</string>
     <string name="settings_sub_data">Your data</string>
-    <string name="settings_sub_data_help">Back up and restore, bring in your Cocoon setup and gamelist.xml details, and export your play stats.</string>
+    <string name="settings_sub_data_help">Back up, restore, import or export your data.</string>
     <string name="settings_sub_dev">For tinkerers</string>
-    <string name="settings_sub_dev_help">Tools for measuring smoothness and checking themes. You won\'t need them.</string>
+    <string name="settings_sub_dev_help">See figures for smoothness and load.</string>
 
     <!-- A subpage's row says what it holds, in a few words. -->
     <!-- Grid shape, when the number of rows follows the icon size. -->
@@ -141,7 +133,7 @@
     <string name="settings_group_games_systems">Games &amp; systems</string>
     <string name="settings_group_artwork_accounts">Artwork &amp; accounts</string>
     <string name="settings_group_playing">Playing</string>
-    <string name="settings_group_tandem">Tandem</string>
+    <string name="settings_group_tandem">Updates &amp; data</string>
     <string name="settings_group_wallpaper">Wallpaper</string>
     <string name="settings_group_motion">Motion</string>
     <string name="settings_group_grid_shape">Grid shape</string>
@@ -167,7 +159,7 @@
     <!-- Beside Controls › Buttons: what each hold opens (shown before the live buttons are known). -->
     <string name="settings_group_buttons_note">Hold Select: game switcher · Hold Start: quick settings</string>
     <!-- Beside Connected controllers › Game controllers: a switch on means Nintendo button labels. -->
-    <string name="settings_group_pads_note">On: Nintendo labels</string>
+    <string name="settings_group_pads_note">Turn on for the Nintendo layout</string>
     <!-- Beside Controls › Buttons: what opens the game switcher (%1$s) and the quick settings (%2$s), as bound now,
          like "Hold Select". -->
     <string name="settings_buttons_note">%1$s: game switcher · %2$s: quick settings</string>
@@ -176,7 +168,7 @@
 
     <!-- Home & layout: the icon grid's Resume page. -->
     <string name="settings_resume_page">Resume page</string>
-    <string name="settings_resume_page_help">A game still running gets a Resume page left of the grid, one press from carrying on. Opens first: coming back to Tandem while it runs brings you straight to that page. Off, a running game has no page of its own.</string>
+    <string name="settings_resume_page_help">Show a page for the running game before the grid.</string>
     <!-- The option after Off and On: the page opens first when you come back. Keep it short. -->
     <string name="settings_resume_page_land">Opens first</string>
 
@@ -196,11 +188,11 @@
     <!-- Library & art: the library rows. -->
     <string name="settings_library">Library</string>
     <string name="settings_library_sort">Sort games by</string>
-    <string name="settings_library_sort_help">The order games appear in inside each system and collection.</string>
+    <string name="settings_library_sort_help">Choose the order of your games.</string>
     <string name="settings_library_hidden">Show hidden games</string>
     <!-- Show hidden games' value while private mode is on (it asks for the PIN instead of switching). -->
     <string name="settings_library_hidden_private">Private</string>
-    <string name="settings_library_hidden_help">Games, folders and systems you hid with Y stay out of sight unless this is on; then they show, dimmed. Start › Hidden lists everything hidden, each with Unhide. In private mode it asks for your PIN.</string>
+    <string name="settings_library_hidden_help">Show games and folders you\'ve hidden.</string>
     <string name="settings_library_rescan">Rescan games</string>
     <string name="settings_library_rescan_looking">Looking…</string>
     <plurals name="settings_library_games">
@@ -213,13 +205,13 @@
     </plurals>
     <!-- Rescan games' value: how many games (%1$s, "12 games") and manuals (%2$s, "3 manuals") were found. -->
     <string name="settings_library_games_manuals">%1$s · %2$s</string>
-    <string name="settings_library_rescan_help">Look through your game folders again, for games you just copied over, and for manuals. Tandem also checks by itself whenever you come back to it. Manuals and guides go in ROMs/manuals/&lt;system&gt;/ named like the game (Pokemon Red.pdf for Pokemon Red.gb): a PDF, a zip or folder of pictures, or a text or Markdown file. Read them from a game\'s Y menu and on the bottom screen while it plays, or pick one under Y › Edit details › Manual.</string>
+    <string name="settings_library_rescan_help">Look for new games and manuals.</string>
 
     <!-- Play & system › Your data. -->
     <string name="settings_data">Your data</string>
-    <string name="settings_data_import">Import details</string>
+    <string name="settings_data_import">Import game details</string>
     <string name="settings_data_importing">Importing…</string>
-    <string name="settings_data_import_help">Fill in names, descriptions and artwork links from gamelist.xml files (ES-DE, Cocoon backups). Only blanks are filled: what you changed in Tandem stays.</string>
+    <string name="settings_data_import_help">Fill in missing details from gamelist.xml files.</string>
     <string name="settings_data_importing_details">Importing details…</string>
     <plurals name="settings_data_imported">
         <item quantity="one">Filled in details for %1$d game</item>
@@ -228,11 +220,11 @@
     <string name="settings_data_import_none">No gamelist.xml files found</string>
     <string name="settings_data_back_up">Back up</string>
     <string name="settings_data_saving">Saving…</string>
-    <string name="settings_data_back_up_help">Saves a new backup next to your games: game data, look, layout and folders, systems and emulators. Older backups stay, so you can go back to any of them after a reinstall.</string>
+    <string name="settings_data_back_up_help">Save a copy of your settings and game details.</string>
     <string name="settings_data_restore">Restore</string>
     <string name="settings_data_restoring">Restoring…</string>
     <string name="settings_data_restore_pick">Pick a backup</string>
-    <string name="settings_data_restore_help">Pick a backup, newest first, then what to put back. Tandem saves an automatic backup of how things are now before it restores.</string>
+    <string name="settings_data_restore_help">Bring back settings and game details from a backup.</string>
     <!-- Slow data work (import, backup, restore). -->
     <string name="settings_job_busy">One moment, still working…</string>
     <!-- %1$s is what went wrong, or settings_job_unknown. -->
@@ -245,17 +237,17 @@
     <string name="settings_about_resume_ready">Ready</string>
     <!-- Shizuku is an app's name. -->
     <string name="settings_about_resume_allow">Allow in Shizuku</string>
-    <string name="settings_about_resume_help">With Shizuku running, picking a game that is still open brings it back instead of restarting it.</string>
+    <string name="settings_about_resume_help">Return to a running game without restarting it.</string>
     <string name="settings_shizuku_on">Resume is on: games pick up right where you left them</string>
     <string name="settings_shizuku_start">Start the Shizuku app first, then come back here</string>
     <string name="settings_about_tandem">About Tandem</string>
     <!-- %1$s is the version, like "0.8.0"; GPL-3.0 is the licence's name. -->
     <string name="settings_about_version">Version %1$s · GPL-3.0</string>
-    <string name="settings_about_help">Free and open source (GPL-3.0). No ads, no accounts, no tracking. Your data stays on your device.</string>
+    <string name="settings_about_help">Free, open source, with no ads or tracking.</string>
     <string name="settings_about_hi">Made with love, free forever. Hi from Pip!</string>
     <string name="settings_updates">Updates</string>
-    <!-- %1$s is this version, like "0.8.0"; %2$s is settings_about_help. "Update" names the button that installs. -->
-    <string name="settings_updates_help">This is Tandem %1$s. A asks GitHub whether a newer one is out. Update downloads it, checks it is the real release (its checksum and Tandem\'s signing key) and installs it; Tandem restarts. With Shizuku it installs without a question; otherwise Android asks once to allow installs from Tandem. %2$s</string>
+    <!-- %1$s is this version, like "0.8.0". -->
+    <string name="settings_updates_help">You have Tandem %1$s.</string>
     <!-- What A does on Updates: open the update found, or check for one. Short. -->
     <string name="settings_updates_see">See update</string>
     <string name="settings_updates_check">Check</string>
@@ -268,11 +260,6 @@
     <!-- The side panel's showcases: miniatures of what a setting does. -->
     <!-- Beside the caption of the look that is the setting now. Short. -->
     <string name="settings_showcase_in_use">In use</string>
-    <!-- What the face buttons do, in the button prompts miniature (Back and Search are elsewhere). Short. -->
-    <string name="settings_showcase_play">Play</string>
-    <string name="settings_showcase_options">Options</string>
-    <!-- The corner hints miniature: Start opens the menu. Short. -->
-    <string name="settings_showcase_menu">Menu</string>
     <!-- The shelves home miniature's rows. Short. -->
     <string name="settings_showcase_continue">Continue</string>
     <string name="settings_showcase_systems">Systems</string>
@@ -282,18 +269,13 @@
 
     <!-- The first Settings screen: the search bar over the page tiles. -->
     <string name="settings_home_search">Search settings</string>
-    <string name="settings_home_search_help">Find any setting by name, or by what it does: \"bigger icons\", \"nintendo buttons\", \"music\".</string>
-    <string name="settings_home_search_panel">Type a few letters of a setting, or what you want: \"bigger icons\", \"nintendo\", \"quiet\", \"cocoon\". A result takes you straight to it and shows where it lives. X searches from any Settings page.</string>
+    <string name="settings_home_search_help">Find any setting by name.</string>
     <!-- Hint on a page: L1 and R1 step through the pages. -->
     <string name="settings_home_pages">Pages</string>
 
     <!-- Settings search (X in Settings): an on-screen keyboard and the results beside it. -->
     <!-- The empty search box. ⌕ is a magnifier sign. -->
     <string name="settings_search_box">⌕ Search settings</string>
-    <!-- Keyboard keys. Short. -->
-    <string name="settings_search_space">Space</string>
-    <!-- Hints: X deletes a letter, Left/Right go to the results, A goes to a result, B back to the keys. -->
-    <string name="settings_search_delete">Delete</string>
     <string name="settings_search_results">Results</string>
     <string name="settings_search_go">Go there</string>
     <string name="settings_search_keys">Keys</string>
@@ -320,7 +302,7 @@
     <string name="settings_search_where_layouts">Home &amp; layout › Layouts</string>
     <string name="settings_search_where_scrape">Library &amp; art › Scrape library</string>
     <string name="settings_search_where_sources">Library &amp; art › Set up sources</string>
-    <string name="settings_search_where_stats">Start › Tools › Stats</string>
+    <string name="settings_search_where_stats">Tools › Stats</string>
     <!-- What a theme or layout result is, in its value tag. -->
     <string name="settings_search_theme">Theme</string>
     <string name="settings_search_layout">Layout</string>
@@ -331,43 +313,43 @@
         <item quantity="one">%1$d kind</item>
         <item quantity="other">%1$d kinds</item>
     </plurals>
-    <string name="settings_search_kinds_help">Which pictures a scrape fetches: box art, logos, heroes, screenshots, physical boxes, videos. On the Scrape library screen.</string>
+    <string name="settings_search_kinds_help">Choose which artwork to download.</string>
     <string name="settings_search_region">Preferred region</string>
-    <string name="settings_search_region_help">Box art and names from this region are picked first. On the Scrape library screen, under Region &amp; language.</string>
+    <string name="settings_search_region_help">Choose the region for box art and names.</string>
     <string name="settings_search_language">Preferred language</string>
-    <string name="settings_search_language_help">Descriptions, genres and pictures with text come in this language when the source has it. On the Scrape library screen, under Region &amp; language.</string>
+    <string name="settings_search_language_help">Choose the language for game descriptions.</string>
     <string name="settings_search_stats">Play stats</string>
-    <string name="settings_search_stats_help">Your play time by day, system and game, every session you played, and your achievements. Export them under Play &amp; system › Your data.</string>
+    <string name="settings_search_stats_help">See your play time and history.</string>
     <!-- An art source's result: %1$s says what it gives, like "Box art, logos and videos". -->
     <string name="settings_search_source_help">%1$s.</string>
-    <string name="settings_updates_auto_help">Look for a new Tandem once a day while Tandem is open, and say so once with a message and in the Start panel. It only asks GitHub for the latest version number; nothing installs until you press Update. Off, nothing is checked or shown until you check with A on Updates. Private mode skips it.</string>
+    <string name="settings_updates_auto_help">Ask GitHub for a new version once a day.</string>
     <!-- Library & art › DroidDeck: the subpage for the games installed in DroidDeck (an app's name, the same everywhere). -->
     <string name="settings_sub_droiddeck">DroidDeck</string>
-    <string name="settings_sub_droiddeck_help">The games you\'ve installed in DroidDeck, from every store, straight into your library.</string>
+    <string name="settings_sub_droiddeck_help">Play your DroidDeck games from Tandem.</string>
     <!-- Library & art › GameNative: the subpage for the games downloaded in GameNative (an app's name, the same everywhere). -->
     <string name="settings_sub_gamenative">GameNative</string>
-    <string name="settings_sub_gamenative_help">The games you\'ve downloaded in GameNative, from every store, straight into your library.</string>
+    <string name="settings_sub_gamenative_help">Play your GameNative games from Tandem.</string>
     <string name="settings_continue_card">Continue card</string>
-    <string name="settings_continue_card_help">With no game running, the icon grid starts with a wide card of the last games you played. Highlight it and L2 / R2 step through them; A plays, Y has the game\'s options. Hidden games never show on it. A running game takes the card either way (Resume page).</string>
+    <string name="settings_continue_card_help">Start the grid with a card of your last games.</string>
     <!-- Home & layout › Icon grid: whether L2 / R2 step the Continue card through the recent games. -->
-    <string name="settings_continue_flip">Flip through recent games</string>
-    <string name="settings_continue_flip_help">On the Continue card, L2 / R2 step through the last games you played, with dots on the card. Off, the card shows only the last game, and L2 / R2 there do what they do on the rest of Home: the Recently played strip and the side panel.</string>
+    <string name="settings_continue_flip">Flip recent games</string>
+    <string name="settings_continue_flip_help">Flip through recent games on the Continue card with L2 / R2.</string>
     <!-- Library & art subpage: the sort order and multi-disc games. Keep short. -->
     <string name="settings_sub_sort">Sorting &amp; discs</string>
-    <string name="settings_sub_sort_help">The order games are listed in, and playlists for games on several discs.</string>
+    <string name="settings_sub_sort_help">Change how games are ordered.</string>
     <!-- Settings row: favourites at the top of every sorted list. -->
     <string name="settings_library_favs_first">Favorites first</string>
-    <string name="settings_library_favs_first_help">Your favorites lead every list, in the chosen order, then the rest. A game you favorite while a list is open moves the next time you open it, so nothing jumps under you.</string>
+    <string name="settings_library_favs_first_help">Show favorites at the top of every list.</string>
     <!-- Settings row: sort by name without a leading The, A, An (and Le, La… in French). Keep short. -->
     <string name="settings_library_articles">Ignore “The” and “A”</string>
-    <string name="settings_library_articles_help">Sorting by name skips a leading The, A or An, so The Legend of Zelda is under L. Le, La, Les and L’ too in French, Der, Die and Das in German, El, La, Los and Las in Spanish (Tandem\'s language or the device\'s), and ال at the start of an Arabic title.</string>
+    <string name="settings_library_articles_help">Skip words like “The” when sorting by name.</string>
     <!-- Settings row (Play & system › Updates): saves a bug report file. -->
-    <string name="settings_report">Send a bug report</string>
+    <string name="settings_report">Bug report</string>
     <!-- Value of the bug report row. Keep short. -->
-    <string name="settings_report_value">Nothing sent by itself</string>
+    <string name="settings_report_value">Not sent automatically</string>
     <!-- What A does on the bug report row. Keep short. -->
     <string name="settings_report_action">Save</string>
-    <string name="settings_report_help">Makes a zip with Tandem\'s version, your device and Android version, the settings that matter, and Tandem\'s own log. Account keys, passwords, e-mails, IP addresses, game names and the names of your folders and files are taken out first. It stays in Tandem\'s private storage, where no other app can read it, until you share it (to a GitHub issue or an e-mail).</string>
+    <string name="settings_report_help">Save a report with your personal details removed.</string>
     <!-- Toast while the bug report is being saved. -->
     <string name="settings_report_making">Saving a bug report…</string>
     <!-- Toast: the bug report couldn't be saved. -->
@@ -375,11 +357,26 @@
     <!-- Title of the popup after saving a bug report. -->
     <string name="settings_report_saved">Bug report ready</string>
     <!-- Popup text: %1$s is where the file is, like ROMs/tandem/reports/tandem-report-20261126-101500.zip. -->
-    <string name="settings_report_saved_detail">Nothing was sent, and no other app can read it. Share it to attach it to a GitHub issue or an e-mail.</string>
+    <string name="settings_report_saved_detail">It has your device, settings, systems and Tandem\'s log, without keys, logins, or game and file names. Nothing is sent unless you share it.</string>
     <!-- Button and share sheet title: share the bug report. Keep short. -->
     <string name="settings_report_share">Share…</string>
     <!-- Toast: no app could take the shared report. -->
     <string name="settings_report_share_failed">Couldn\'t share it; make a new report to try again</string>
     <string name="settings_sub_companion">Companion &amp; captures</string>
-    <string name="settings_sub_companion_help">What the middle button (AYN Thor) or your Monitor button opens in a game, the companion\'s app row, your voice in clips, and the notice a screenshot or clip leaves.</string>
+    <string name="settings_sub_companion_help">Choose what you can do beside a game.</string>
+    <string name="settings_group_between">Between games</string>
+    <string name="settings_page_playing_blurb">Choose what happens when you start and stop playing.</string>
+    <string name="settings_page_tandem_blurb">Manage updates, privacy, backups and language.</string>
+    <string name="settings_page_tandem">Tandem</string>
+    <string name="settings_hint_groups">Groups</string>
+    <string name="settings_group_more">More</string>
+    <string name="settings_needs_motion">%1$s is on. Turn it off to see this.</string>
+    <!-- Everyday words search finds a setting by; never shown. Separate them with spaces. -->
+    <string name="settings_words_updates">update upgrade version</string>
+    <string name="settings_words_achievements">trophies achievements</string>
+    <string name="settings_words_music">music songs</string>
+    <string name="settings_words_battery">battery charge percentage</string>
+    <string name="settings_words_wifi">wi-fi wireless network internet</string>
+    <string name="settings_words_loading">loading splash</string>
+    <string name="settings_words_screen_off">turn off screen black</string>
 </resources>

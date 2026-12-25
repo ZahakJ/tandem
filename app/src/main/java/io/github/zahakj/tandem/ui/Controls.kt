@@ -120,14 +120,17 @@ object Clock {
 
     fun label(id: String) = formats.firstOrNull { it.first == id }?.second ?: Tx.s(R.string.controls_clock_system)
 
-    fun format(date: Date): String? = when (Store.settings.look.clock) {
+    fun format(date: Date, how: String = Store.settings.look.clock): String? = when (how) {
         "off" -> null
-        "12" -> SimpleDateFormat("h:mm a", io.github.zahakj.tandem.Lang.locale).format(date)
+        "12" -> SimpleDateFormat(twelve(io.github.zahakj.tandem.Lang.locale), io.github.zahakj.tandem.Lang.locale).format(date)
         "24" -> SimpleDateFormat("HH:mm", io.github.zahakj.tandem.Lang.locale).format(date)
         else -> DateFormat.getTimeInstance(DateFormat.SHORT, io.github.zahakj.tandem.Lang.locale).format(date)
     }
 
-    /** Always a time, for places that are all about the clock (the bottom-screen clock face). */
+    /** The 12-hour pattern as [locale] writes it: the day period leads in Japanese, Chinese and Korean ("午後11:26"). */
+    fun twelve(locale: java.util.Locale): String = if (locale.language in setOf("ja", "zh", "ko")) "ah:mm" else "h:mm a"
+
+    /** Always a time, for places that make no sense without one (a radio song's hour, a clock's sample). */
     fun always(date: Date): String = format(date) ?: DateFormat.getTimeInstance(DateFormat.SHORT, io.github.zahakj.tandem.Lang.locale).format(date)
 }
 
@@ -139,9 +142,22 @@ object Clock {
 fun rememberMinute(): androidx.compose.runtime.State<Date> =
     androidx.compose.runtime.produceState(minuteNow()) {
         while (true) {
-            kotlinx.coroutines.delay(60_000L - System.currentTimeMillis() % 60_000L + 20L)
+            kotlinx.coroutines.delay(60_000L - WallClock.now() % 60_000L + 20L)
             value = minuteNow()
         }
     }
 
-private fun minuteNow(): Date = System.currentTimeMillis().let { Date(it - it % 60_000L) }
+private fun minuteNow(): Date = WallClock.now().let { Date(it - it % 60_000L) }
+
+/** The time of day as the clocks on screen read it: the handheld's, or another for the pictures' tests. */
+internal object WallClock {
+    var now: () -> Long = { System.currentTimeMillis() }
+}
+
+/**
+ * The time a picture of a setting shows, whatever the time is: an evening minute, so 12-hour and 24-hour never read
+ * alike, on a day whose date reads the same in every order.
+ */
+internal object SampleTime {
+    val date: Date = java.util.GregorianCalendar(2025, java.util.Calendar.JUNE, 14, 21, 41).time
+}

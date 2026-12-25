@@ -146,7 +146,7 @@
 
     <string name="week_settings_group">هذا الأسبوع</string>
     <string name="week_settings_on">اختيارات الأسبوع</string>
-    <string name="week_settings_on_help">مجموعة «هذا الأسبوع» أينما ظهرت المجموعات: ألعاب مختارة لك كل أسبوع، ومع كل واحدة سببها. تُحسب على جهازك هذا من مكتبتك ولعبك، ولا يغادره شيء.</string>
+    <string name="week_settings_on_help">اقتراح ألعاب من مكتبتك كل أسبوع.</string>
     <string name="week_settings_reset">إعادة ضبط الاقتراحات</string>
     <plurals name="week_settings_reset_value">
         <item quantity="zero">لا ألعاب مستبعدة</item>
@@ -156,7 +156,7 @@
         <item quantity="many">%1$d لعبة مستبعدة</item>
         <item quantity="other">%1$d لعبة مستبعدة</item>
     </plurals>
-    <string name="week_settings_reset_help">تُعيد الألعاب التي طلبت ألّا تُقترح، وتنسى ما عرضه «هذا الأسبوع» مؤخرًا وإعادات السحب هذا الأسبوع.</string>
+    <string name="week_settings_reset_help">أعد الألعاب التي استبعدتها وانسَ الاقتراحات السابقة.</string>
     <string name="week_settings_reset_action">إعادة ضبط</string>
     <string name="week_settings_reset_done">أُعيد ضبط الاقتراحات</string>
 </resources>

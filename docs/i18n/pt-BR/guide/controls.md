@@ -156,6 +156,7 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 
 | Linha | O que faz |
 | --- | --- |
+| Do seu jeito | O Estúdio, na sua tela inicial. Fica acima da linha em que o painel abre: <kbd>Start</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> |
 | Trocar de jogo | Só enquanto um jogo roda: o seletor de jogos |
 | Todos os apps | A gaveta de apps |
 | Configurações | O começo das Configurações, onde ficam todas as páginas e a busca: <kbd>Start</kbd>, <kbd>▼</kbd>, <kbd>A</kbd> a partir da tela inicial |
@@ -164,22 +165,22 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 | Ferramentas ▸ | Todos os apps do próprio Tandem num só lugar (veja [Ferramentas](#tools)) |
 | Novo ▸ | Na grade de ícones: Nova pasta…, Pasta inteligente…, Adicionar ao início…, Widget…. Nos outros: Widget… |
 | Ordenar ▸ | Na grade de ícones: fechar os buracos, ou a grade do início de A a Z, por jogados recentemente ou mais jogados, ou sistemas primeiro; depois, como os jogos são ordenados |
-| Layout | Experimentar todos os layouts no próprio início (veja [Trocar de layout](#switching-layouts)); o que está em uso é nomeado ao lado. Entre os jogos de um sistema ou coleção, esta linha é **Pastas abrem como**, do mesmo jeito |
+| Layout | Experimentar todos os layouts no próprio início (veja [Trocar de layout](#switching-layouts)); o que está em uso é nomeado ao lado. Entre os jogos de um sistema ou coleção, esta linha é **Visualização dos jogos**, do mesmo jeito |
 | Desfazer | Por 15 minutos depois de uma mudança na grade de ícones, com o que ele desfaz ao lado (passos mais antigos: <kbd>Y</kbd> em um espaço vazio › **Editar grade › Desfazer a última alteração**) |
 | Ocultos | Só enquanto algo está oculto: veja [Jogos ocultos](privacy.md#hidden-games-folders-and-systems) |
 | O Tandem 0.6.1 chegou | Só quando há um Tandem mais novo: <kbd>A</kbd> mostra as notas do lançamento e **Atualizar** (veja [Atualizações do app](getting-started.md#software-updates)) |
 
-Temas, sons e música ficam em **Configurações › Aparência** e **Configurações › Som e música**, e no app **Temas**.
+Temas, sons e música ficam em **Configurações › Do seu jeito** e **Configurações › Som e música**, e no app **Temas**.
 
-![O painel do Start desdobrado pela esquerda: Todos os apps, Buscar, Memória e armazenamento e Ferramentas (destacada), depois Novo, Ordenar e Layout (Grade de ícones), depois Configurações.](../../site/assets/screenshots/start-panel.webp "O painel do Start")
+![O painel Start aberto pela esquerda, com o Pip ao lado: primeiro Do seu jeito e depois o resto, com Ferramentas e Configurações.](../../site/assets/screenshots/start-panel.webp "O painel do Start")
 
 ### Ferramentas
 
 <kbd>Start</kbd> › **Ferramentas** é a casa de todos os apps do próprio Tandem, então cada um fica a dois toques mesmo com a barra do sistema desligada: a **Plaza** (com quantas pessoas novas há, ou "Esbarrão desligado"; não no modo privado), **Estatísticas**, **Troféus**, **Diário**, **Galeria** e **A seguir**, depois **Arquivos**, **Notas**, **Teste de controle**, **Temas** e o **Guia**.
 
-![Start › Ferramentas: Voltar, depois Estatísticas (destacada), Troféus, Diário, Galeria, Próximos, Arquivos e Notas, e mais embaixo. A Plaza não aparece porque o modo privado está ativado.](../../site/assets/screenshots/guide/start-tools.webp "Start › Ferramentas")
+![Start › Ferramentas: os apps do Tandem em uma lista, com a Loja e a Plaza.](../../site/assets/screenshots/guide/start-tools.webp "Start › Ferramentas")
 
-Assim a primeira página do painel do Start fica curtinha: lugares para ir e jeitos de arrumar o início. Os widgets se editam onde estão (<kbd>Y</kbd> em um deles) ou em **Configurações › Início e layout › Dock e widgets › Personalizar widgets**.
+Assim a primeira página do painel do Start fica curtinha: lugares para ir e jeitos de arrumar o início. Os widgets se editam onde estão (<kbd>Y</kbd> em um deles) ou em **Configurações › Do seu jeito › Widgets › Personalizar widgets**.
 
 ### Trocar de layout
 
@@ -193,7 +194,7 @@ Assim a primeira página do painel do Start fica curtinha: lugares para ir e jei
 | <kbd>A</kbd> | Manter o que está na tela (salvo) |
 | <kbd>B</kbd> ou <kbd>Start</kbd> | Voltar ao layout que você tinha, e ao tamanho dele, como se nada tivesse acontecido |
 
-Cada layout guarda os próprios ajustes: trocar para outro e voltar encontra o primeiro como você deixou. Dentro de um sistema ou coleção, <kbd>Start</kbd> › **Pastas abrem como** faz o mesmo com Grade, Lista, Carrossel, Estante e Estojo, para o layout do início em uso (na Grade, <kbd>L2</kbd> / <kbd>R2</kbd> mudam o tamanho dos cartões). As mesmas escolhas estão em **Configurações › Início e layout**.
+Cada layout guarda os próprios ajustes: trocar para outro e voltar encontra o primeiro como você deixou. Dentro de um sistema ou coleção, <kbd>Start</kbd> › **Visualização dos jogos** faz o mesmo com Grade, Lista, Carrossel, Estante e Estojo, para o layout do início em uso (na Grade, <kbd>L2</kbd> / <kbd>R2</kbd> mudam o tamanho dos cartões). As mesmas escolhas estão em **Configurações › Do seu jeito**.
 
 ## A barra superior
 
@@ -207,18 +208,18 @@ Uma barra no alto de todas as telas, menos o início em grade de ícones (e past
 | **▦ Grade** (a exibição dos jogos) | Dentro de um sistema ou coleção | A próxima exibição: Grade, Lista, Carrossel, Estante, Estojo (e Mundo do sistema no Console) |
 | **★ Estatísticas** | Só com **Botões Estatísticas e Rápido** ativado, em todo lugar menos nas Estatísticas | A tela de Estatísticas |
 | **◐ Rápido** | Só com **Botões Estatísticas e Rápido** ativado | Configurações rápidas |
-| Bateria, relógio | Como definido em **Configurações › Início e layout › Relógio** e **Bateria** | |
+| Bateria, relógio | Como definido em **Configurações › Do seu jeito › Barra superior › Relógio** e **Bateria** | |
 
-Estatísticas e Rápido começam desativados: <kbd>Start</kbd> › **Ferramentas** › **Estatísticas** e segurar <kbd>Start</kbd> (ou o alto do painel lateral do <kbd>R2</kbd>) já os abrem. Ative **Configurações › Início e layout › Dock e widgets › Botões Estatísticas e Rápido** para tê-los na barra também.
+Estatísticas e Rápido começam desativados: <kbd>Start</kbd> › **Ferramentas** › **Estatísticas** e segurar <kbd>Start</kbd> (ou o alto do painel lateral do <kbd>R2</kbd>) já os abrem. Ative **Configurações › Do seu jeito › Barra superior › Botões Estatísticas e Rápido** para tê-los na barra também.
 
 Aperte <kbd>▲</kbd> no alto de uma página para chegar à barra, <kbd>◀</kbd> / <kbd>▶</kbd> para andar por ela e <kbd>▼</kbd> para voltar à página, no que você tinha destacado ali.
 
-Na tela inicial, a **barra do sistema** fica no meio da barra superior: Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos como botões redondos, cada um com sua cor, e Configurações se não estiver no dock. Um ponto ou um número em um deles avisa que tem novidade ali. O botão destacado mostra o nome e a linha ao vivo no caminho (**Tandem › Estatísticas**), e a outra tela mostra uma prévia: sua semana, os últimos troféus, as capturas mais novas. <kbd>A</kbd> abre, <kbd>Y</kbd> mostra o menu dele. **Configurações › Início e layout › Dock e widgets › Barra do sistema** desliga a barra, e os blocos voltam para a grade de ícones.
+Na tela inicial, a **barra do sistema** fica no meio da barra superior: Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos como botões redondos, cada um com sua cor, e Configurações se não estiver no dock. Um ponto ou um número em um deles avisa que tem novidade ali. O botão destacado mostra o nome e a linha ao vivo no caminho (**Tandem › Estatísticas**), e a outra tela mostra uma prévia: sua semana, os últimos troféus, as capturas mais novas. <kbd>A</kbd> abre, <kbd>Y</kbd> mostra o menu dele. **Configurações › Do seu jeito › Barra superior › Barra do sistema** desliga a barra, e os blocos voltam para a grade de ícones.
 
 A prévia é um cartão ao vivo desse botão. **Estatísticas**: hoje num anel que enche rumo a um dia normal, a semana em barras e o jogo mais jogado. **Troféus**: quantos você tem, por metal, os três últimos e o que está mais perto. **Diário**: uma faixa do seu dia, de meia-noite a meia-noite, e as sessões. **Galeria**: suas capturas mais novas. **Próximos**: o próximo jogo sobre a arte dele e a fila depois. **Plaza**: quem você encontrou. **Configurações**: as páginas. Toque em qualquer coisa no cartão para abrir ali mesmo: uma sessão abre o Diário nela, uma captura a Galeria nela, uma página essa página das Configurações.
 
-![Spotlight com a barra do sistema: seis botões redondos no meio da barra superior, Estatísticas destacado, o caminho mostrando Tandem › Stats.](../../site/assets/screenshots/guide/system-bar.webp "Tela superior: a barra do sistema, com Estatísticas destacado")
-![A tela inferior no mesmo momento: a prévia das Estatísticas, uma barra para cada dia da semana, depois hoje, a sequência e o total da semana.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Tela inferior: a prévia")
+![O Destaque com a barra do sistema: botões redondos no meio da barra superior, com Estatísticas destacado.](../../site/assets/screenshots/guide/system-bar.webp "Tela superior: a barra do sistema, com Estatísticas destacado")
+![A tela de baixo no mesmo momento: uma prévia de Estatísticas, com o tempo jogado na semana.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Tela inferior: a prévia")
 
 ![A barra superior sobre os jogos de um sistema: Tandem › Nintendo DS à esquerda, o botão da exibição Estante, Wi-Fi, Bluetooth, a bateria e o relógio à direita, sobre os jogos de DS em uma estante.](../../site/assets/screenshots/guide/top-bar.webp "A barra superior")
 
@@ -285,9 +286,9 @@ A barra superior e a pílula de status da tela inferior (ao lado da hora e da ba
 
 ## O botão Home
 
-O que o <kbd>Home</kbd> faz quando o Tandem é o seu app de Início no Android (**Configurações › Jogo e sistema › Usar o Tandem como tela inicial**, que pede ao Android para fazer isso):
+O que o <kbd>Home</kbd> faz quando o Tandem é o seu app de Início no Android (**Configurações › Tandem › App de tela inicial**, que pede ao Android para fazer isso):
 
-- **De um jogo ou de outro app**, o <kbd>Home</kbd> leva você de volta ao início do Tandem, com todas as janelas fechadas e a tela inferior restaurada. Se um jogo ainda está rodando, você cai nele: a **Página Retomar** dele na grade de ícones, o cartão dele no Console (primeiro em Continuar, ou em Recentes no mundo do sistema dele), onde <kbd>A</kbd> retoma e <kbd>Y</kbd> duas vezes o fecha (**Configurações › Início e layout › Página Retomar**: Abre primeiro).
+- **De um jogo ou de outro app**, o <kbd>Home</kbd> leva você de volta ao início do Tandem, com todas as janelas fechadas e a tela inferior restaurada. Se um jogo ainda está rodando, você cai nele: a **Página Retomar** dele na grade de ícones, o cartão dele no Console (primeiro em Continuar, ou em Recentes no mundo do sistema dele), onde <kbd>A</kbd> retoma e <kbd>Y</kbd> duas vezes o fecha (**Configurações › Do seu jeito › Continuar jogando › Página Retomar**: Abre primeiro).
 - **Com um jogo rodando e outro app por cima** (o Discord na tela inferior sobre o companheiro, ou um navegador na tela superior sobre o jogo), o primeiro <kbd>Home</kbd> traz o jogo de volta com o companheiro na tela inferior, e o jogo fica com o controle. <kbd>Home</kbd> de novo em poucos segundos vai para o Tandem como de costume.
 - **Já no início**, o <kbd>Home</kbd> volta ao começo: a Página Retomar ou o primeiro bloco.
 
@@ -320,14 +321,14 @@ No Monitor (no companheiro, ou na janela própria fora de um jogo):
 | <kbd>L1</kbd> / <kbd>R1</kbd> | A página do monitor ou os Controles |
 | <kbd>Y</kbd> | Devolver o controle ao jogo, com o painel ainda aberto |
 
-A barra do Monitor: **Companheiro** (durante um jogo), **Telas** (cada aperto passa por ambas, só a inferior, só a superior) e **Controles**. **Configurações › Duas telas › Companheiro e capturas › O botão do meio abre** faz cair no Monitor em vez do companheiro; **Configurações › Duas telas › Tandem Monitor › Botão do meio** devolve o botão ao painel da AYN.
+A barra do Monitor: **Companheiro** (durante um jogo), **Telas** (cada aperto passa por ambas, só a inferior, só a superior) e **Controles**. **Configurações › Controles › Botão do meio › Mostrar primeiro no jogo** faz cair no Monitor em vez do companheiro; **Configurações › Controles › Botão do meio › O botão do meio abre** devolve o botão ao painel da AYN.
 
 **Botões de volume.** Eles aumentam ou diminuem as duas telas juntas: o jogo em cima e tudo o que toca na tela de baixo, o companheiro e o Monitor inclusive. Para deixar uma tela mais alta que a outra, ajuste os dois controles de volume em **Controles** no Monitor; os botões mantêm essa diferença. A tela de baixo acompanha pelo [Shizuku](resume.md) e, durante um jogo, pelo serviço de acessibilidade do Tandem.
 
 ## Um botão para o Monitor
 
 Portáteis sem botão do meio (um Retroid Pocket, por exemplo) podem abrir o mesmo painel com qualquer botão (em duas telas, o companheiro, como acima):
-**Configurações › Duas telas › Tandem Monitor › Abrir o Monitor com › Escolher um botão…**, e então aperte-o. Escolha como ele
+**Configurações › Controles › Botão do meio › Botão do Monitor › Escolher um botão…**, e então aperte-o. Escolha como ele
 abre o painel: **Um toque** (o botão passa a ser do Monitor), **Dois toques** (o padrão: o primeiro aperto
 ainda chega ao jogo na hora, o segundo, rápido, abre o painel) ou **Segurar** (o aperto chega ao jogo,
 segurá-lo abre o painel). Funciona durante os jogos pelo serviço de acessibilidade do Tandem (a linha **Botão** o abre enquanto estiver desativado). Veja
@@ -344,7 +345,7 @@ Dentro do Tandem, o botão Home (guia, Xbox) de um controle funciona como o <kbd
 | Aperte | O que faz |
 | --- | --- |
 | Toque | O mesmo que Home: fecha todas as janelas e vai para o início; um segundo toque volta ao primeiro bloco |
-| Segurar | O seletor de jogos do Tandem, ou os apps recentes do Android (**Segurar o botão Home**) |
+| Segurar | O seletor de jogos do Tandem, ou os apps recentes do Android (**Segurar Home**) |
 
 Para funcionar também nos jogos e em outros apps:
 
@@ -390,14 +391,14 @@ Os emuladores prendem o jogador 1 aos controles embutidos (o Eden pelo GUID do c
 
 - **Durante um jogo**, um controle que se conecta se oferece na tela inferior: **Jogar com Xbox Wireless Controller?** Aperte o <kbd>A</kbd> ou o <kbd>Start</kbd> dele (ou toque em **Jogar com ele**). Sem o companheiro na tela inferior, o Android mostra a mesma pergunta como uma mensagem curta sobre o jogo. Ela some sozinha depois de uns 12 segundos.
 - **Controle** nas Configurações rápidas (segure <kbd>Start</kbd>), ou **Configurações › Controles › Controle nos jogos**, passa por **Embutido** e cada controle conectado.
-- **Sempre usar um controle conectado** adota na hora qualquer controle que se conecta, sem perguntar.
+- **Trocar automaticamente** adota na hora qualquer controle que se conecta, sem perguntar.
 - **Desconectar** o controle (desligado, tirado do cabo, fora de alcance) volta sozinho para os controles embutidos.
 - Os controles embutidos continuam funcionando junto: os dois comandam o jogador 1.
 
 > [!IMPORTANT]
 > O passthrough precisa do **Shizuku** (ou root): um jogo só lê o controle embutido, e só eles podem alimentá-lo. Sem nenhum dos dois, a configuração avisa e o bloco das Configurações rápidas fica oculto. Com root e sem Shizuku, o app de root pergunta uma vez.
 
-**Dois jogadores.** Deixe **Sempre usar um controle conectado** desativado e responda **Agora não** (ou só deixe a oferta passar): o controle então continua sendo um controle próprio, e o emulador precisa tê-lo mapeado como **Player 2** nas configurações de controle.
+**Dois jogadores.** Deixe **Trocar automaticamente** desativado e responda **Agora não** (ou só deixe a oferta passar): o controle então continua sendo um controle próprio, e o emulador precisa tê-lo mapeado como **Player 2** nas configurações de controle.
 
 <details>
 <summary>Como os botões se correspondem, e a vibração</summary>
@@ -420,8 +421,8 @@ A vibração fica no portátil. Enquanto um controle joga como o embutido, o And
 
 **Em um jogo:** o que você faz com ele, e **Editar jogo** para tudo o que você muda nele. Sem página Mais.
 
-- Jogar (ou Retomar), Fechar jogo (enquanto ele roda), Favoritar, Status (Na fila, Jogando, Zerado, Completo, Na gaveta, Sem fim ou nenhum; veja [Status do jogo](library.md#game-status)), Adicionar aos Próximos.
-- Em um jogo do quadro [Esta semana](library.md#this-week): Outras opções para esta fileira e Não sugerir este (tira de Esta semana de vez; **Configurações › Redefinir sugestões** traz de volta). Jogou em outro lugar? Ponha o **Status** em **Zerado**: nenhum tempo de jogo inventado, e Esta semana segue em frente.
+- Jogar (ou Retomar), Fechar jogo (enquanto ele roda), Favoritar, Status (Na fila, Jogando, Zerado, Completo, Na gaveta, Sem fim, um seu ou nenhum; veja [Status do jogo](library.md#game-status)), Sua nota, Adicionar aos Próximos.
+- Em um jogo do quadro [Esta semana](library.md#this-week): Outras opções para esta fileira e Não sugerir este (tira de Esta semana de vez; **Configurações › Jogando › Redefinir sugestões** traz de volta). Jogou em outro lugar? Ponha o **Status** em **Zerado**: nenhum tempo de jogo inventado, e Esta semana segue em frente.
 - Notas, Manual (só quando o jogo tem um; veja [Manuais e guias](library.md#manuals-and-guides)), Conquistas (jogos da Steam e do RetroAchievements, depois de entrar na conta; veja [RetroAchievements](library.md#retroachievements)).
 - **Editar jogo**: a tela de edição do jogo, em cinco seções: **Arte** (Buscar arte e todas as imagens), **Detalhes**, **Jogar** (emulador, telas, app companheiro, desempenho), **Organizar** (favorito, status, pastas, fixar, ocultar, sessões) e **Redefinir e excluir**. Diz **Sem arte** em um jogo que ainda não tem nenhuma, e abre em **Buscar arte** para ele. Veja [Editar um jogo](library.md#editing-a-game). O que cada tela mostra também fica em **Arte** (veja [As imagens nas telas](library.md#the-pictures-on-the-screens)).
 - Opções de exibição (ordem, títulos, jogos ocultos), como o <kbd>Y</kbd> no sistema as mostra.
@@ -459,11 +460,11 @@ Uma linha com **›** é um grupo: <kbd>A</kbd> desliza o segundo nível para on
 
 | Seção | O que há nela |
 | --- | --- |
-| **Aparência** | **Renomear** (pastas, apps); **Arte** (ícone), **Cor**, **Arte principal** e **Logo**, cada um com uma miniatura de como está agora, abrem o estúdio de arte naquela página; **Cartão do nome** (ligado ou desligado: o cartão com o nome e o número de jogos embaixo do logo na outra tela); **Formato** (o da grade, um quadrado arredondado, um círculo); **Cantos** (veja [abaixo](#corners)); **Moldura da capa** (uma capa como ícone); **Redefinir aparência**. O **Escolher ícone** de um app |
+| **Do seu jeito** | **Renomear** (pastas, apps); **Arte** (ícone), **Cor**, **Arte principal** e **Logo**, cada um com uma miniatura de como está agora, abrem o estúdio de arte naquela página; **Cartão do nome** (ligado ou desligado: o cartão com o nome e o número de jogos embaixo do logo na outra tela); **Formato** (o da grade, um quadrado arredondado, um círculo); **Cantos** (veja [abaixo](#corners)); **Moldura da capa** (uma capa como ícone); **Redefinir aparência**. O **Escolher ícone** de um app |
 | **Opções** | O que há dentro, e como abre. Ordem e exibição (sistemas, coleções, gêneros); Editar regras, Tornar esta uma pasta inteligente, Manter estes jogos (pastas inteligentes); Ordenar dentro, Exibir como (pastas); Organizar como pasta / Mostrar como lista simples (sistemas); Abrir jogos na (pastas, pastas inteligentes); Sempre abrir na, Abrir na outra tela, Tratar como jogo, Fixar no dock, Ocultar da gaveta, Informações do app (apps); o tamanho de um widget, as ações próprias dele e Remover widget |
 | **Organizar** | Onde fica, depois ocultar, depois tirar: Mover para a pasta…, Adicionar também à pasta…, Tirar da pasta (Subir para…), Ordenar esta pasta…, Ocultar (Reexibir), Remover do início (ou da pasta), Excluir pasta… (manter o conteúdo, ou segurar <kbd>A</kbd> para excluir tudo), Desinstalar… (apps) |
 
-Uma seção nunca fica com uma única linha sozinha: um widget, cujo tamanho e Remover ficariam cada um isolado, mostra tudo em uma só lista de **Opções**. Uma seção com poucas linhas termina com um pequeno cartão sobre ela. A tela abre em **Aparência** quando há mais a mudar ali do que o formato e os cantos (pastas, sistemas, coleções, gêneros, apps), senão em **Opções**. O bloco de um jogo abre a tela de edição do próprio jogo, com o formato e os cantos do bloco em **Arte** e as pastas dele em **Organizar** (veja [Editar um jogo](library.md#editing-a-game)).
+Uma seção nunca fica com uma única linha sozinha: um widget, cujo tamanho e Remover ficariam cada um isolado, mostra tudo em uma só lista de **Opções**. Uma seção com poucas linhas termina com um pequeno cartão sobre ela. A tela abre em **Do seu jeito** quando há mais a mudar ali do que o formato e os cantos (pastas, sistemas, coleções, gêneros, apps), senão em **Opções**. O bloco de um jogo abre a tela de edição do próprio jogo, com o formato e os cantos do bloco em **Arte** e as pastas dele em **Organizar** (veja [Editar um jogo](library.md#editing-a-game)).
 
 O Pip reage enquanto você avança: animado em Aparência, preocupado sobre uma linha que não pode ser desfeita (Excluir, Desinstalar, Remover), um pulinho feliz quando uma mudança entra.
 
@@ -480,18 +481,18 @@ O início no estilo 3DS: uma grade de ícones, pastas e widgets que você mesmo 
 | <kbd>Y</kbd> (toque) | O bloco levantado: Abrir e Editar ao lado do bloco; em um espaço vazio, o cartão dele (veja [o bloco levantado](#y-on-the-icon-grid-the-lift)) |
 | <kbd>Y</kbd> (segurar) | Pegar o bloco para movê-lo (abaixo). Um anel corre em volta do bloco enquanto você segura; quando ele completa (0,4 s), o bloco se solta com uma vibração. Solte antes e vale como um toque |
 | <kbd>X</kbd> | Trocar as telas. Dentro de uma pasta: a próxima exibição (Grade, Estante, Estojo, Carrossel; veja [Pastas do início](library.md#home-folders)) |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Ícones maiores ou menores. Com linhas fixas (**Linhas de ícones**), <kbd>L1</kbd> significa menos linhas e <kbd>R1</kbd> mais, de 1 a 5 (1 a 3 na tela inferior); <kbd>L1</kbd> no maior tamanho automático passa para as linhas fixas. Os blocos vão suavemente para o novo tamanho e o destacado fica onde está. |
-| <kbd>L2</kbd> | Mostrar ou ocultar a faixa Jogados recentemente (ou deixá-la sempre visível). No cartão Continuar: o jogo anterior (a menos que **Passar pelos jogos recentes** esteja desativado) |
-| <kbd>R2</kbd> | O painel lateral (veja [O painel lateral](#the-side-panel)). No cartão Continuar: o jogo seguinte (a menos que **Passar pelos jogos recentes** esteja desativado) |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Ícones maiores ou menores. Com linhas fixas, <kbd>L1</kbd> significa menos linhas e <kbd>R1</kbd> mais, de 1 a 5 (1 a 3 na tela inferior); <kbd>L1</kbd> no maior tamanho automático passa para as linhas fixas; escolher um **Tamanho dos ícones** volta ao automático. Os blocos vão suavemente para o novo tamanho e o destacado fica onde está. |
+| <kbd>L2</kbd> | Mostrar ou ocultar a faixa Jogados recentemente (ou deixá-la sempre visível). No cartão Continuar: o jogo anterior (a menos que **Passar jogos recentes** esteja desativado) |
+| <kbd>R2</kbd> | O painel lateral (veja [O painel lateral](#the-side-panel)). No cartão Continuar: o jogo seguinte (a menos que **Passar jogos recentes** esteja desativado) |
 | <kbd>B</kbd> | Voltar ao primeiro ícone |
 
 Com **1 linha** a grade fica como o menu HOME do 3DS com o zoom no máximo: uma linha de ícones grandes no meio da tela e, acima, o tipo do item destacado, o nome, a contagem ou o tempo de jogo e uma faixa da arte dele.
 
 **Na Página Retomar:** <kbd>A</kbd> retoma o jogo, <kbd>Y</kbd> o fecha (aperte duas vezes: fechar perde o progresso não salvo), <kbd>X</kbd> abre o seletor de jogos quando há mais de um jogo rodando. O primeiro <kbd>Y</kbd> transforma o Fechar em **De novo para fechar** por quatro segundos; o segundo fecha. Um toque longo ali abre as opções do jogo, nunca o Fechar.
 
-**O cartão Continuar.** Sem nenhum jogo rodando, o mesmo cartão largo abre a grade com os seus últimos jogos (**Configurações › Início e layout › Formato da grade › Cartão Continuar** o desativa). Nele, <kbd>L2</kbd> / <kbd>R2</kbd> passam por até cinco deles (os que estão rodando primeiro), com o cartão deslizando na direção em que você foi e os pontos dizendo onde você está; <kbd>A</kbd> joga (ou retoma), <kbd>Y</kbd> abre as opções do jogo (ou fecha um que está rodando, apertando duas vezes). Jogos ocultos nunca aparecem nele. Não quer o passa-passa? Desative **Formato da grade › Passar pelos jogos recentes**: o cartão fica com o seu último jogo, e <kbd>L2</kbd> / <kbd>R2</kbd> nele fazem o que fazem no resto da grade.
+**O cartão Continuar.** Sem nenhum jogo rodando, o mesmo cartão largo abre a grade com os seus últimos jogos (**Configurações › Do seu jeito › Continuar jogando › Cartão Continuar** o desativa). Nele, <kbd>L2</kbd> / <kbd>R2</kbd> passam por até cinco deles (os que estão rodando primeiro), com o cartão deslizando na direção em que você foi e os pontos dizendo onde você está; <kbd>A</kbd> joga (ou retoma), <kbd>Y</kbd> abre as opções do jogo (ou fecha um que está rodando, apertando duas vezes). Jogos ocultos nunca aparecem nele. Não quer o passa-passa? Desative **Formato da grade › Passar jogos recentes**: o cartão fica com o seu último jogo, e <kbd>L2</kbd> / <kbd>R2</kbd> nele fazem o que fazem no resto da grade.
 
-**O cursor deslizante.** O anel do cursor desliza de ícone em ícone em uma pequena mola e o ícone onde ele pousa se levanta; **Configurações › Aparência › Animações › Cursor deslizante** faz com que ele pule em vez disso (**Reduzir animações** também).
+**O cursor deslizante.** O anel do cursor desliza de ícone em ícone em uma pequena mola e o ícone onde ele pousa se levanta; **Configurações › Do seu jeito › Cor e destaque › Cursor deslizante** faz com que ele pule em vez disso (**Reduzir animações** também).
 
 **Mover um bloco.** Segure <kbd>Y</kbd> nele: ele sobe da grade, balança um pouco e desliza de espaço em espaço. As dicas no alto (dentro de uma pasta, na outra tela) dizem o que cada botão faz:
 
@@ -575,13 +576,13 @@ Um widget na grade cobre 1×1, 2×1, 1×2 ou 2×2 células (colunas × linhas); 
 
 ### Cantos
 
-O quanto os ícones são arredondados: **Configurações › Início e layout › Formato da grade › Arredondamento dos ícones**, de **Anguloso** (cantos retos), passando por Nítido, Suave, **Arredondado** (o padrão, 20%), Redondo e Seixo, até **Círculo**. <kbd>◀</kbd> / <kbd>▶</kbd> mudam o passo, e os blocos no painel lateral vão suavemente para cada formato enquanto você passa. Um visual compartilhado (**Compartilhar meu visual**) leva isso junto.
+O quanto os ícones são arredondados: **Configurações › Do seu jeito › Layout e ícones › Arredondamento dos ícones**, de **Anguloso** (cantos retos), passando por Nítido, Suave, **Arredondado** (o padrão, 20%), Redondo e Seixo, até **Círculo**. <kbd>◀</kbd> / <kbd>▶</kbd> mudam o passo, e os blocos no painel lateral vão suavemente para cada formato enquanto você passa. Um visual compartilhado (**Compartilhar meu visual**) leva isso junto.
 
-Um bloco pode ter os próprios cantos: <kbd>Y</kbd> › **Editar** › **Aparência** › **Cantos**. Ele começa em **Grade** (segue o Arredondamento dos ícones); <kbd>▶</kbd> dá a ele cantos próprios, de retos a redondos. Um bloco com cantos próprios diz **Cantos próprios** embaixo da imagem na tela de edição; <kbd>◀</kbd> de volta a **Grade** segue a grade outra vez. **Formato** › quadrado arredondado ou círculo vale acima dos dois. Os cantos próprios de um bloco são só seus: ficam na sua grade e nunca viajam em um visual compartilhado.
+Um bloco pode ter os próprios cantos: <kbd>Y</kbd> › **Editar** › **Do seu jeito** › **Cantos**. Ele começa em **Grade** (segue o Arredondamento dos ícones); <kbd>▶</kbd> dá a ele cantos próprios, de retos a redondos. Um bloco com cantos próprios diz **Cantos próprios** embaixo da imagem na tela de edição; <kbd>◀</kbd> de volta a **Grade** segue a grade outra vez. **Formato** › quadrado arredondado ou círculo vale acima dos dois. Os cantos próprios de um bloco são só seus: ficam na sua grade e nunca viajam em um visual compartilhado.
 
 ### Sentir cada movimento
 
-O Tandem dá um toque bem leve com o motor do portátil a cada vez que o cursor se move (grades, menus, a tela de edição: onde quer que o som de movimento toque), um um pouco mais cheio a cada página, aba ou seção virada com <kbd>L1</kbd> / <kbd>R1</kbd> (um som e um toque por aperto, como quer que o cursor se assente na nova página), e um mais cheio ainda quando um bloco é pego ou solto. Segurar uma direção dá um tamborilar suave em vez de uma vibração constante. **Configurações › Controles › Botões › Sentir cada movimento**: **Leve** (o padrão), **Firme** ou **Desativado**. Ele passa pela resposta ao toque do próprio Android, então **Vibração e retorno tátil › Resposta ao toque** do Android precisa estar ativada.
+O Tandem dá um toque bem leve com o motor do portátil a cada vez que o cursor se move (grades, menus, a tela de edição: onde quer que o som de movimento toque), um um pouco mais cheio a cada página, aba ou seção virada com <kbd>L1</kbd> / <kbd>R1</kbd> (um som e um toque por aperto, como quer que o cursor se assente na nova página), e um mais cheio ainda quando um bloco é pego ou solto. Segurar uma direção dá um tamborilar suave em vez de uma vibração constante. **Configurações › Controles › Botões › Vibração**: **Leve** (o padrão), **Firme** ou **Desativado**. Ele passa pela resposta ao toque do próprio Android, então **Vibração e retorno tátil › Resposta ao toque** do Android precisa estar ativada.
 
 ## Apps embutidos
 
@@ -590,7 +591,7 @@ Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Tr
 | App | Botões |
 | --- | --- |
 | Galeria | A tela de cima mostra em tamanho grande a captura ou o clipe destacado; a outra tela é o navegador, uma linha do tempo agrupada por dia e por jogo. O direcional move, <kbd>L1</kbd> / <kbd>R1</kbd> pulam entre grupos e <kbd>L2</kbd> / <kbd>R2</kbd> entre dias (ou arraste a barra de datas). <kbd>A</kbd> amplia (o direcional explora a imagem) ou toca um clipe com som. <kbd>X</kbd> abre os álbuns: Tudo, Neste dia, Favoritos, Capturas, Clipes, um por jogo e um por sistema. <kbd>Y</kbd> tem Favoritar, Compartilhar, Apresentação, Usar como papel de parede, Usar como arte do jogo, Selecionar várias e Excluir. <kbd>Select</kbd> (ou segurar <kbd>A</kbd>) seleciona várias: <kbd>A</kbd> marca uma, <kbd>X</kbd> o grupo todo, <kbd>Y</kbd> compartilha, favorita ou exclui, <kbd>B</kbd> termina |
-| Diário | <kbd>A</kbd> escreve uma nota sobre uma sessão, <kbd>Y</kbd> uma nota sobre o jogo; os selos alternam entre Linha do tempo, Jogos e Com notas |
+| Diário | <kbd>A</kbd> escreve uma nota sobre uma sessão, <kbd>Y</kbd> uma nota sobre o jogo, <kbd>X</kbd> dá estrelas a ele; os selos alternam entre Linha do tempo, Jogos e Com notas. A outra tela mostra a sessão destacada por inteiro: quando foi, quanto durou e suas notas |
 | Notas | <kbd>A</kbd> abre um caderno, uma nota ou a parte destacada de uma nota, <kbd>X</kbd> adiciona, <kbd>Y</kbd> tem as opções, <kbd>Select</kbd> busca; o desenho tem botões próprios (veja [Notas](notes.md)) |
 | Próximos | <kbd>A</kbd> joga (ou edita uma nota), <kbd>X</kbd> adiciona um jogo ou uma nota, <kbd>Y</kbd> remove, <kbd>Select</kbd> limpa os jogos já jogados |
 | Arquivos | <kbd>A</kbd> abre uma pasta, <kbd>Y</kbd> exclui o arquivo ou a pasta depois de confirmar, <kbd>B</kbd> sobe uma pasta |
@@ -640,19 +641,31 @@ Ache qualquer jogo digitando algumas letras. <kbd>X</kbd> abre a busca de quase 
 
 Os resultados aparecem à direita enquanto você digita. A busca ignora maiúsculas, acentos e pontuação, e também acha sistemas, apps e configurações: eles aparecem como selos acima dos jogos.
 
-Os **filtros** ficam em uma linha acima dos resultados: **Sistema**, **Gênero**, **Ano** (uma década), **Nota** (de 2 a 5 estrelas para cima), **Status**, **Jogado** (jogado ou nunca jogado) e **Favoritos**. Eles estreitam o que você digitou e, sem nada digitado, percorrem a biblioteca inteira (“plataformas de SNES nunca jogados”). A contagem embaixo dos resultados é o total de achados. **Limpar filtros**, no fim da linha quando há algum definido, volta todos para Qualquer. Eles ficam como você deixou até o Tandem fechar, e funcionam só no portátil. Significam o mesmo que as mesmas regras em uma [pasta inteligente](library.md#smart-folders).
+Os **filtros** ficam em uma linha acima dos resultados: **Sistema**, **Gênero**, **Ano** (uma década), **Nota** (de 2 a 5 estrelas para cima), **Sua nota**, **Status**, **Jogado** (jogado ou nunca jogado) e **Favoritos**. Eles estreitam o que você digitou e, sem nada digitado, percorrem a biblioteca inteira (“plataformas de SNES nunca jogados”). A contagem embaixo dos resultados é o total de achados. **Limpar filtros**, no fim da linha quando há algum definido, volta todos para Qualquer. Eles ficam como você deixou até o Tandem fechar, e funcionam só no portátil. Significam o mesmo que as mesmas regras em uma [pasta inteligente](library.md#smart-folders).
 
-![Busca com as letras zeld digitadas no teclado na tela e treze jogos de Zelda correspondentes à direita.](../../site/assets/screenshots/search.webp "Busca: o teclado à esquerda, os resultados à direita")
+![A busca com “la” digitado no teclado QWERTY e os jogos encontrados ao lado.](../../site/assets/screenshots/search.webp "Busca: o teclado ao lado dos resultados")
 
 ## Digitar texto
 
-Onde quer que o Tandem precise que você digite algo mais longo, como um nome ou uma chave de API, ele mostra um teclado completo na tela. **⇧** muda para maiúsculas, **#+=** para símbolos, e **Pronto** confirma. **Colar** (ou <kbd>R1</kbd>) acrescenta o que você copiou, como uma linha só e sem os espaços em volta: útil para uma chave copiada no navegador. <kbd>B</kbd> cancela.
+Onde quer que o Tandem precise que você digite algo mais longo, como um nome ou uma chave de API, ele mostra um teclado completo na tela, na ordem de sempre e com os números em cima. **@**, **.**, **-**, **_**, **/** e **:** ficam ao lado das letras, para logins e endereços. O toque também funciona. Os botões, que aparecem na tela de baixo enquanto você digita:
+
+| Botão | O que faz |
+| --- | --- |
+| <kbd>A</kbd> | Digita a tecla destacada |
+| <kbd>L1</kbd> | Maiúsculas (**⇧**) |
+| <kbd>L2</kbd> | Símbolos (**#+=**) |
+| <kbd>R2</kbd> | Espaço |
+| <kbd>R1</kbd> | Cola o que você copiou, em uma linha só e sem os espaços em volta |
+| <kbd>X</kbd> | Apaga a última letra. Segure para continuar apagando |
+| <kbd>Y</kbd> | Em uma senha: mostra ou esconde |
+| <kbd>Start</kbd> | **Pronto** |
+| <kbd>B</kbd> | Cancela |
 
 O PIN do modo privado tem um teclado numérico próprio, disposto como o de um telefone: o direcional e <kbd>A</kbd> digitam um número (ou toque nele), <kbd>X</kbd> apaga, <kbd>Start</kbd> ou **OK** confirma, <kbd>Y</kbd> é **Esqueci**, <kbd>B</kbd> cancela.
 
 ## Configurações
 
-As Configurações abrem em oito blocos, um por página e depois a Busca, cada um com um pequeno esboço do que está definido agora. Em uma página:
+As Configurações abrem em oito blocos: Do seu jeito, a Busca e as seis páginas, cada um com um pequeno esboço do que está definido agora. Em uma página:
 
 | Botão | O que faz |
 | --- | --- |
@@ -662,10 +675,32 @@ As Configurações abrem em oito blocos, um por página e depois a Busca, cada u
 | <kbd>X</kbd> | Buscar qualquer configuração pelo nome ou pelo que ela faz (“nintendo”, “maiores”, “silencioso”); <kbd>A</kbd> em um resultado leva você até ela |
 | <kbd>Y</kbd> | **Saiba mais**: a configuração destacada no [Guia](handbook.md), este manual no portátil |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Página anterior ou próxima |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | Pular para o grupo anterior ou o próximo |
 | <kbd>B</kbd> | Voltar aos blocos |
 | <kbd>Start</kbd> | Fechar as Configurações |
 
 Todas as configurações, com o padrão, estão em [Todas as configurações](settings.md).
+
+## Do seu jeito
+
+O Estúdio veste a sua própria tela inicial (veja [Todas as configurações](settings.md#make-it-yours)). Sua tela inicial fica na tela dela com as partes marcadas; a outra tela mostra as opções em imagens.
+
+![Do seu jeito: a tela inicial em cima e, abaixo dela, uma barra com as partes, com a de layout e ícones escolhida.](../../../../site/assets/screenshots/guide/studio.webp "Do seu jeito")
+![A tela de baixo do Do seu jeito: cinco abas no alto e os ajustes da parte escolhida em cartões.](../../../../site/assets/screenshots/guide/studio-bottom.webp "As opções, na outra tela")
+
+| Botão | O que faz |
+| --- | --- |
+| Direcional | Esquerda e direita percorrem a faixa de partes e dão a volta nas pontas; no quadro de uma parte, entre as configurações |
+| <kbd>A</kbd> | Abre uma parte; pega uma configuração (uma chave vira na hora); mantém o que você experimentou |
+| <kbd>◀</kbd> / <kbd>▶</kbd> com uma configuração na mão | Experimentam cada opção na sua tela inicial |
+| <kbd>B</kbd> | Deixa como estava, depois volta para as partes, depois fecha |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Trocam de aba: Descobrir, Partes, Meus setups, Ajuste fino, Compartilhar |
+| <kbd>Select</kbd> | Sua tela inicial como foi salva pela última vez; qualquer botão volta para o agora |
+| <kbd>X</kbd> | Salvar |
+| <kbd>Y</kbd> | Desfazer a última alteração; de novo para refazer |
+| <kbd>Start</kbd> | Fechar |
+
+Nada fica até você salvar. Se você fechar com alterações não salvas, o Tandem pergunta: **Salvar**, **Não salvar** ou **Continuar editando**.
 
 ## O Guia
 

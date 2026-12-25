@@ -448,7 +448,7 @@ fun StageHome(libs: List<PlatformLibrary>) {
                 val groups = remember(pages) { pages.map { StripGroup(it.key, it.label, it.color) } }
                 Box(
                     Modifier.align(Alignment.TopCenter).padding(top = 6.dp).height(stripH - 6.dp)
-                        .then(if (st.onStrip && st.focused) Modifier.border(2.dp, Palette.highlightFor(st.current?.color ?: Palette.Accent), RoundedCornerShape(50)) else Modifier)
+                        .then(if (st.onStrip && st.focused) Modifier.border(2.dp, ringFor(Palette.highlightFor(st.current?.color ?: Palette.Accent), Themes.live), RoundedCornerShape(50)) else Modifier)
                         .darkChip().padding(horizontal = 8.dp, vertical = 3.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -476,7 +476,7 @@ private fun StagePageView(
     val at = if (live) st.index else frozen
     val shown = (if (live) page.entries.firstOrNull { it.key == st.spot } else null) ?: page.entries.getOrNull(at)
     Box(Modifier.fillMaxSize()) {
-        StageBackdrop(shown?.game, backdrop)
+        StudioStill { StageBackdrop(shown?.game, backdrop) }
         val rowTop = h - footH - rowH
         Box(
             Modifier.padding(start = 28.dp, end = 28.dp, top = stripH + 6.dp).fillMaxWidth().height((rowTop - stripH - 10.dp).coerceAtLeast(40.dp)),
@@ -570,7 +570,7 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
                                 m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
                                 m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                             )
-                            if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.artText(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.artText(), color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         entry?.all != null -> {
                             Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).artText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -612,7 +612,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
     val glide: () -> Float = { if (live) st.offset.value else at.toFloat() }
     val window by remember(page, live, slot, shown) { derivedStateOf { StageLayout.window(StageLayout.scroll(glide(), slot), shown, count) } }
     val running = RunningGames.list.mapNotNull { it.game?.key }.toHashSet()
-    val ringColor = Palette.highlightFor(page.color)
+    val ringColor = ringFor(Palette.highlightFor(page.color), Themes.live)
     val ringW = with(density) { (Themes.live.highlightThickness * 0.75f).coerceIn(1.2f, 6f).dp.toPx() }
     // Every cover is laid out at the highlight's size and drawn smaller when it is not the highlight, so its picture is
     // decoded for the big size and only ever shrunk: growing a small layer blurred the cover and stepped its corners.
@@ -622,7 +622,14 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
     val growPx = with(density) { (bigW - coverW).toPx() / 2f }
     // The covers either side of the highlight step aside by what it grew (and its ring), so it never lies over them.
     val pushPx = growPx + ringW + with(density) { 6.dp.toPx() }
-    Box(modifier) {
+    // At its own size the row runs off the screen's edge. Beside the Studio the home stands smaller in the screen,
+    // and the row fades out where it would have run on.
+    val ends = if (StudioStep.of[LocalScreenSlot.current.ordinal].moving) Modifier.edgeFade(
+        true, StudioRowFade,
+        { if (StageLayout.scroll(glide(), slot) > 0.01f) 1f else 0f },
+        { if (marginPx + (count - StageLayout.scroll(glide(), slot)) * pitchPx > with(density) { w.toPx() }) 1f else 0f },
+    ) else Modifier
+    Box(modifier.then(ends)) {
         for (i in window) {
             val e = page.entries[i]
             key(e.key) {
@@ -685,10 +692,11 @@ private fun StageCover(e: StageEntry, page: StagePage, coverW: Dp) {
     when {
         g != null -> GameArt(g)
         e.all != null -> Box(Modifier.fillMaxSize().background(lerp(page.color, Palette.Night, 0.45f)), contentAlignment = Alignment.Center) {
+            val ink = inkOn(lerp(page.color, Palette.Night, 0.45f), Color.White, Themes.live)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                GlyphIcon(Glyph.Forward, Color.White, Modifier.size(coverW * 0.26f))
+                GlyphIcon(Glyph.Forward, ink, Modifier.size(coverW * 0.26f))
                 Spacer(Modifier.height(6.dp))
-                Text(e.title, style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.title, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         e.item != null -> TileArtView(e.item.art, coverW)
@@ -710,7 +718,7 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
         // Trying layouts A keeps the layout instead (the try-on pill says so).
         HintPill(Modifier.awayWhileTrying()) {
             ButtonHint(
-                "A", Tx.s(if (g == null) R.string.screens_hint_open else if (runs) R.string.home_resume_hint_resume else R.string.screens_hint_play),
+                "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (runs) R.string.home_resume_hint_resume else R.string.screens_hint_play),
                 Palette.Mint,
             )
             if (g != null) ButtonHint("Y", Tx.s(if (runs) R.string.common_close else R.string.screens_hint_options), if (runs) Palette.Peach else Palette.Butter)
@@ -766,7 +774,6 @@ fun stageSettings(): SettingSection {
             choice(
                 Tx.s(R.string.home_stage_holds), Glyph.Home, Palette.Lavender, Tx.s(R.string.home_stage_holds_help),
                 Orbit.Groups, look.stageGroups, en = "Stage holds",
-                look = { v -> LayoutPreview("stage", Modifier.fillMaxSize(), rounded = false, look = look.copy(stageGroups = v)) },
             ) { v -> updateLook { it.copy(stageGroups = v) } }.copy(keywords = "stage pages groups systems collections apps"),
             choice(
                 Tx.s(R.string.home_stage_covers), Glyph.Grid, Palette.Mint, Tx.s(R.string.home_stage_covers_help),

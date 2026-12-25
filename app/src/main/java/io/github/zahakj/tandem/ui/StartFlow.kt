@@ -153,6 +153,8 @@ object StartFlow {
     private val late = Runnable {
         SwapFx.introDrop(ScreenSlot.Top)
         SwapFx.introDrop(ScreenSlot.Bottom)
+        // The home is up and has arrived: the games on your PC may join it now, and not before.
+        io.github.zahakj.tandem.remote.PcGames.wake()
     }
 
     private fun play(slot: ScreenSlot) {
@@ -252,14 +254,14 @@ private fun SplashFace(moving: Boolean) {
                         alpha = word.value
                         translationY = (1f - word.value) * 14.dp.toPx()
                     },
-                    style = MaterialTheme.typography.displaySmall.onArt(), maxLines = 1,
+                    style = MaterialTheme.typography.displaySmall.onArtInk(), maxLines = 1,
                 )
                 Spacer(Modifier.height(6.dp))
             }
             Text(
                 if (counted > 0) Tx.p(R.plurals.look_start_found, counted) else Tx.s(R.string.look_start_gathering),
                 Modifier.graphicsLayer { alpha = hint.value },
-                style = MaterialTheme.typography.titleSmall.onArt(), color = Palette.Muted,
+                style = MaterialTheme.typography.titleSmall.onArtInk(), color = Palette.Muted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }

@@ -56,13 +56,14 @@ object CompanionAppsPick {
 @Composable
 fun companionAppsRow(): SettingRow {
     val ctx = LocalContext.current
-    val names by produceState("", HomeStore.settings.companionApps) {
-        value = withContext(Dispatchers.IO) { CompanionShelf.apps(ctx).map { RunningGames.appLabel(ctx, it) } }.joinParts(", ")
+    val names by produceState(emptyList<String>(), HomeStore.settings.companionApps) {
+        value = withContext(Dispatchers.IO) { CompanionShelf.apps(ctx).map { RunningGames.appLabel(ctx, it) } }
     }
     return SettingRow(
-        Tx.s(R.string.screens_comp_apps_setting), names.ifEmpty { Tx.s(R.string.screens_comp_apps_none) }, Palette.Lavender, Glyph.Grid,
+        Tx.s(R.string.screens_comp_apps_setting), names.joinParts(", ").ifEmpty { Tx.s(R.string.screens_comp_apps_none) }, Palette.Lavender, Glyph.Grid,
         Tx.s(R.string.screens_comp_apps_setting_help, CompanionShelf.MAX), opens = true,
         keywords = "companion apps row browser discord bottom screen while playing shortcuts", en = "Companion apps",
+        inside = { names.map { it to "" } },
     ) { CompanionAppsPick.open() }
 }
 

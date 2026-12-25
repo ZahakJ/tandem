@@ -133,6 +133,7 @@ fun SystemBarPreview(id: String) {
                             "gallery" -> GalleryPanel(l, ctx, wide)
                             "upnext" -> UpNextPanel(l, ctx, wide)
                             PlazaUi.ID -> PlazaPanel(l, ctx)
+                            ShopUi.ID -> ShopPanel(l, ctx, wide)
                             else -> SettingsPanel(l, ctx, wide)
                         }
                     }
@@ -657,7 +658,7 @@ private fun nowShare(zone: ZoneId): Float = java.time.LocalTime.now(zone).toSeco
  * that grow in, and now as a small mark. Mirrored in right to left, as time reads there.
  */
 @Composable
-private fun DayRibbon(spans: List<ClosedFloatingPointRange<Float>>, now: Float?, l: Legible) {
+internal fun DayRibbon(spans: List<ClosedFloatingPointRange<Float>>, now: Float?, l: Legible) {
     val grow = rememberGrow(spans)
     val track = l.text.copy(alpha = 0.09f)
     val tick = l.text.copy(alpha = 0.22f)
@@ -707,8 +708,8 @@ private fun GalleryPanel(l: Legible, ctx: Context, wide: Boolean) {
     fun Thumb(s: Shot, modifier: Modifier, index: Int, more: Int = 0) {
         Box(modifier.riseIn(s.file.path, index + 2, 10.dp, fromScale = 0.94f).panelTap { open(s) }.clip(RoundedCornerShape(12.dp)).background(Palette.NightDeep)) {
             AsyncImage(s.file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            if (more > 0) Text("+$more", Modifier.align(Alignment.Center).darkChip().padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1)
-            else if (s.video) Box(Modifier.align(Alignment.Center).size(28.dp).darkChip(), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.Play, Color.White, Modifier.size(14.dp)) }
+            if (more > 0) Text("+$more", Modifier.align(Alignment.Center).darkChip().padding(horizontal = 10.dp, vertical = 3.dp), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Palette.OnChip, maxLines = 1)
+            else if (s.video) Box(Modifier.align(Alignment.Center).size(28.dp).darkChip(), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.Play, Palette.OnChip, Modifier.size(14.dp)) }
             if (s.time > seen && more == 0) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(10.dp).background(Palette.Peach, CircleShape))
         }
     }
@@ -725,11 +726,11 @@ private fun GalleryPanel(l: Legible, ctx: Context, wide: Boolean) {
             Box(Modifier.weight(2f).fillMaxHeight().riseIn(first.file.path, 1, 10.dp, fromScale = 0.96f).panelTap { open(first) }.clip(RoundedCornerShape(16.dp)).background(Palette.NightDeep)) {
                 AsyncImage(first.file, null, Modifier.fillMaxSize().drift(first.file.path.hashCode(), 8.dp, 14_000), contentScale = ContentScale.Crop)
                 // The caption on a small chip, never a dark band across the picture.
-                Column(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(12.dp)).background(Palette.NightDeep.copy(alpha = 0.78f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
-                    Text(first.game?.title ?: first.source, style = MaterialTheme.typography.labelLarge.forNames().copy(fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(playedAgo(first.time), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
+                Column(Modifier.align(Alignment.BottomStart).padding(8.dp).clip(RoundedCornerShape(12.dp)).background(Palette.Chip).padding(horizontal = 10.dp, vertical = 5.dp)) {
+                    Text(first.game?.title ?: first.source, style = MaterialTheme.typography.labelLarge.forNames().copy(fontWeight = FontWeight.Bold), color = Palette.OnChip, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(playedAgo(first.time), style = MaterialTheme.typography.labelSmall, color = Palette.OnChip.copy(alpha = 0.8f), maxLines = 1)
                 }
-                if (first.video) Box(Modifier.align(Alignment.Center).size(40.dp).darkChip(), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.Play, Color.White, Modifier.size(18.dp)) }
+                if (first.video) Box(Modifier.align(Alignment.Center).size(40.dp).darkChip(), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.Play, Palette.OnChip, Modifier.size(18.dp)) }
                 if (first.time > seen) Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { Tag(Tx.s(R.string.plaza_new_badge), Palette.Peach, l) }
             }
             val side = shots.drop(1).take(2)
@@ -766,24 +767,28 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
     val after = entries.indices.filter { it != nextAt }
 
     @Composable
-    fun Hero(modifier: Modifier) = Box(modifier.panelTap { open(nextAt) }.clip(RoundedCornerShape(18.dp)).background(l.text.copy(alpha = 0.06f))) {
+    fun Hero(modifier: Modifier) = BoxWithConstraints(modifier.panelTap { open(nextAt) }.clip(RoundedCornerShape(18.dp)).background(l.text.copy(alpha = 0.06f))) {
+        val room = androidx.compose.ui.unit.DpSize(maxWidth, maxHeight)
         // Its own wide art, fading in from the far side, behind the cover and the words.
         val hero = ng?.let { g -> Libraries.of(g)?.let { it.hero(g) ?: it.screenshot(g) } }
         if (hero != null) AsyncImage(
             hero, null,
-            Modifier.fillMaxSize().drift(hero.path.hashCode(), 6.dp, 16_000).graphicsLayer { alpha = 0.75f }
+            // In a card about as high as it is wide the words lie on the picture: it stays quiet behind them.
+            Modifier.fillMaxSize().drift(hero.path.hashCode(), 6.dp, 16_000).graphicsLayer { alpha = if (room.width < room.height * 1.8f) 0.32f else 0.75f }
                 .fadeMaskHorizontal(*(if (isRtl) arrayOf(0f to 1f, 0.7f to 0f) else arrayOf(0.3f to 0f, 1f to 1f))),
             contentScale = ContentScale.Crop,
         )
         Row(Modifier.fillMaxSize().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.fillMaxHeight().aspectRatio(0.72f, matchHeightConstraintsFirst = true).clip(RoundedCornerShape(12.dp)).floating(ne.added.hashCode(), bob = 2.dp, periodMs = 4600, tilt = 0.5f)) {
+            // In a tall panel a cover of the full height leaves the title a sliver: it takes at most this much of the width.
+            val cover = minOf(room.height - 24.dp, room.width * 0.4f / 0.72f)
+            Box(Modifier.height(cover).aspectRatio(0.72f, matchHeightConstraintsFirst = true).clip(RoundedCornerShape(12.dp)).floating(ne.added.hashCode(), bob = 2.dp, periodMs = 4600, tilt = 0.5f)) {
                 if (ng != null) GameArt(ng) else TandemIconTile(TIcon.Note, Palette.Butter)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Tag(Tx.s(R.string.bar_upnext_next), Palette.Sky, l)
+                if (played[nextAt]) Tag(Tx.s(R.string.apps_upnext_played), Palette.Mint, l) else Tag(Tx.s(R.string.bar_upnext_next), Palette.Sky, l)
                 Spacer(Modifier.height(6.dp))
-                Text(ng?.title ?: ne.note.orEmpty(), style = MaterialTheme.typography.titleLarge.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = if (wide) 3 else 2, overflow = TextOverflow.Ellipsis)
+                Text(ng?.title ?: ne.note.orEmpty(), style = MaterialTheme.typography.titleLarge.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = if (room.height > 200.dp) 5 else if (wide) 3 else 2, overflow = TextOverflow.Ellipsis)
                 Text(ng?.platform?.name ?: Tx.s(R.string.apps_upnext_note), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -796,7 +801,7 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
         // One segment per entry (the first twenty), the played ones filled, the next one lit.
         Row(Modifier.weight(1f).height(8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             for ((i, p) in played.take(20).withIndex()) {
-                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50)).background(when { p -> Palette.Mint; i == nextAt -> Palette.Sky; else -> l.text.copy(alpha = 0.12f) }))
+                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50)).background(when { p -> Palette.Mint; i == nextAt && all > 1 -> Palette.Sky; else -> l.text.copy(alpha = 0.12f) }))
             }
         }
     }
@@ -854,7 +859,7 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
                             if (g != null) GameArt(g) else TandemIconTile(TIcon.Note, Palette.Butter)
                             Text(
                                 "${i + 1}", Modifier.align(Alignment.TopStart).padding(4.dp).darkChip().padding(horizontal = 7.dp, vertical = 1.dp),
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Palette.OnChip, maxLines = 1,
                             )
                         }
                         Spacer(Modifier.height(4.dp))
@@ -923,8 +928,8 @@ private fun PlazaPanel(l: Legible, ctx: Context) {
 
 /** Settings' pages as tiles under Tandem's version (and a new one when it is out), each page a tap away. */
 private val SettingsTiles = listOf(
-    Triple("look", Glyph.Theme, Palette.Accent), Triple("home", Glyph.Home, Palette.Butter), Triple("screens", Glyph.Screens, Palette.Sky),
-    Triple("sound", Glyph.Music, Palette.Peach), Triple("controls", Glyph.Gamepad, Palette.Lavender), Triple("library", Glyph.Cartridge, Palette.Mint),
+    Triple(STUDIO_KEY, Glyph.Sparkle, Palette.Accent), Triple("screens", Glyph.Screens, Palette.Sky), Triple("sound", Glyph.Music, Palette.Peach),
+    Triple("controls", Glyph.Gamepad, Palette.Lavender), Triple("library", Glyph.Cartridge, Palette.Mint), Triple("play", Glyph.Play, Palette.Butter),
 )
 
 @Composable
@@ -951,13 +956,16 @@ private fun SettingsPanel(l: Legible, ctx: Context, wide: Boolean) {
                     val (page, glyph, color) = tile
                     Row(
                         Modifier.weight(1f).fillMaxHeight().riseIn(page, r * perRow + c + 2, 10.dp)
-                            .panelTap { TopBarFocus.returnTo = "settings"; SystemBar.seen("settings"); Nav.go(SettingsCategories.route(page)) }
+                            .panelTap {
+                                TopBarFocus.returnTo = "settings"; SystemBar.seen("settings")
+                                if (page == STUDIO_KEY) Studio.show() else Nav.go(SettingsCategories.route(page))
+                            }
                             .background(color.copy(alpha = 0.14f), RoundedCornerShape(16.dp)).padding(horizontal = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         GlyphChip(glyph, l.accent(color, Contrast.LARGE), 34.dp, round = true)
                         Spacer(Modifier.width(10.dp))
-                        Text(SettingsCategories.title(page), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(if (page == STUDIO_KEY) Tx.s(R.string.studio_title) else SettingsCategories.title(page), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

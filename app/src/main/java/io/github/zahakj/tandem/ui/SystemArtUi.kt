@@ -39,8 +39,8 @@ import io.github.zahakj.tandem.data.WebKind
 import io.github.zahakj.tandem.data.WebOption
 
 /*
- * Real system art, as the user meets it: Fetch system art (Settings › Look & feel › System icons, the Scrape library
- * screen, a system's artwork studio), Real art for every system (System icons), and the words for what was fetched.
+ * Real system art, as the user meets it: fetching it (Icon art's real-art options, the Scrape library screen, a
+ * system's artwork studio), and the words for what was fetched.
  * The fetching is SystemArtFetch.kt; the pictures are made by WebArt.kt.
  */
 object SystemArtUi {
@@ -105,38 +105,44 @@ object SystemArtUi {
         val n = Libraries.all.orEmpty().count { SystemArtFetch.options(it.platform.id).isNotEmpty() }
         return if (n == 0) Tx.s(R.string.look_fetch_art_none) else Tx.p(R.plurals.look_fetch_art_have, n, n)
     }
+}
 
-    /** Settings › Look & feel › System icons: real art for every system, and fetching it. */
-    fun rows(): List<SettingRow> {
-        val look = Store.settings.look
-        val now = look.systemArt ?: ""
-        return listOf(
-            choice(
-                Tx.s(R.string.look_real_art), Glyph.Image, Palette.Peach, Tx.s(R.string.look_real_art_help),
-                listOf("" to Tx.s(R.string.look_real_art_off)) + SystemArt.styles.map { it to styleLabel(it) }, now,
-                look = { v -> WebArtScene(v) },
-                en = "Real art",
-            ) { v ->
-                val before = Store.settings.look.systemArt
-                val next = v.ifEmpty { null }
-                if (next == before) return@choice
-                Store.updateSettings { it.copy(look = it.look.copy(systemArt = next)) }
-                val any = Libraries.all.orEmpty().any { SystemArtFetch.options(it.platform.id).isNotEmpty() }
-                if (next != null && !any) {
-                    Toasts.show(Tx.s(R.string.look_real_art_need_fetch), 8000, Toasts.Action(Tx.s(R.string.look_fetch_art_go)) { fetch() })
-                } else {
-                    // Back to what was there before (Tandem's set, the pack or the drawn art), in one press.
-                    Undo.offer(Tx.s(R.string.look_real_art_done, styleLabel(next))) {
-                        Store.updateSettings { it.copy(look = it.look.copy(systemArt = before)) }
+/**
+ * Before any art is on the handheld: the kind of picture [style] brings, drawn on your systems' colours (a console
+ * for photos, the name for logos, a landscape for fanart), so the three can be told apart before one is chosen.
+ */
+@Composable
+private fun WebArtSketch(style: String, modifier: Modifier) {
+    val systems = previewSystems(4).take(4).ifEmpty { listOf("switch" to "Switch", "gba" to "GBA", "psx" to "PS1", "snes" to "SNES") }
+    @Composable
+    fun Tile(id: String, short: String, m: Modifier, wide: Boolean) {
+        val color = SystemColors.of(id)
+        Box(m.background(Brush.verticalGradient(listOf(color, lerp(color, Color.Black, 0.4f)))), contentAlignment = Alignment.Center) {
+            when (style) {
+                "logos" -> ShrinkText(short, MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black), Modifier.padding(3.dp), maxLines = 1, minScale = 0.4f, color = Color.White)
+                "fanart" -> androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    drawCircle(Color.White.copy(alpha = 0.85f), size.minDimension * 0.13f, androidx.compose.ui.geometry.Offset(size.width * 0.72f, size.height * 0.3f))
+                    val hills = androidx.compose.ui.graphics.Path().apply {
+                        moveTo(0f, size.height); lineTo(0f, size.height * 0.72f)
+                        quadraticBezierTo(size.width * 0.28f, size.height * 0.38f, size.width * 0.55f, size.height * 0.7f)
+                        quadraticBezierTo(size.width * 0.8f, size.height * 0.5f, size.width, size.height * 0.66f)
+                        lineTo(size.width, size.height); close()
                     }
+                    drawPath(hills, Color.Black.copy(alpha = 0.45f))
                 }
-            },
-            SettingRow(
-                Tx.s(R.string.look_fetch_art), status(), Palette.Peach, Glyph.Download, Tx.s(R.string.look_fetch_art_help),
-                opens = true, keywords = "scrape download system art console photo logo wheel fanart banner wikimedia screenscraper retroarch",
-                en = "Fetch system art",
-            ) { if (SystemArtFetch.running) SystemArtFetch.cancel() else fetch() },
-        )
+                else -> androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val side = size.minDimension * (if (wide) 0.6f else 0.7f)
+                    drawDeviceShape(Devices.of(id), (size.width - side) / 2f, (size.height - side) / 2f, side, side, androidx.compose.ui.graphics.SolidColor(Color.White), lerp(color, Color.Black, 0.35f))
+                }
+            }
+        }
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        systems.first().let { (id, short) -> Tile(id, short, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)), wide = true) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((id, short) in systems) Tile(id, short, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(10.dp)), wide = false)
+            repeat(4 - systems.size) { Box(Modifier.weight(1f)) }
+        }
     }
 }
 
@@ -149,12 +155,7 @@ fun WebArtScene(style: String, modifier: Modifier = Modifier) {
     val systems = remember(libs, rev) {
         libs.orEmpty().map { it.platform.id }.filter { SystemArtFetch.options(it).isNotEmpty() }.take(4)
     }
-    if (systems.isEmpty()) {
-        Box(modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Palette.CardHigh).padding(16.dp), contentAlignment = Alignment.Center) {
-            Text(Tx.s(R.string.look_real_art_none_yet), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center)
-        }
-        return
-    }
+    if (systems.isEmpty()) { WebArtSketch(style, modifier); return }
     @Composable
     fun Picture(id: String, slot: ArtSlot, m: Modifier) {
         val option = remember(id, style, rev) { SystemArt.styleChoice(style, slot, WebArt.available(id, slot).keys) }

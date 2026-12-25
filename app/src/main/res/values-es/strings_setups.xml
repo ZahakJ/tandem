@@ -2,10 +2,9 @@
 <!-- Spanish. Look & feel › Setups. See docs/i18n/glossary-es.md. -->
 <resources>
     <string name="setups_title">Mis configuraciones</string>
-    <string name="setups_note">Un inicio completo con un botón</string>
     <string name="setups_save">Guardar esta configuración</string>
     <string name="setups_save_detail">Diseño, look, dock, widgets</string>
-    <string name="setups_save_help">Guarda tu inicio tal como está ahora con un nombre: el diseño, el tema y todos los ajustes de aspecto, los fondos, los íconos, el dock y los widgets. Vuelve a él con un botón. Los botones, las pantallas y los sonidos se quedan como están.</string>
+    <string name="setups_save_help">Guarda tu inicio tal como está ahora con un nombre.</string>
     <string name="setups_name_ask">Ponle nombre a esta configuración</string>
     <string name="setups_default_name">Mi configuración</string>
     <string name="setups_default_numbered">Mi configuración %1$d</string>

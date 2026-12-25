@@ -83,4 +83,36 @@ class ScanRunnerTest {
         assertEquals(listOf(true, false, true, false), states)
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
     }
+
+    /** A root command or another app that never answers: the next request scans all the same, once enough time has passed. */
+    @Test fun aScanThatNeverEndsIsStartedAgain() = runBlocking<Unit> {
+        val scope = CoroutineScope(coroutineContext + SupervisorJob())
+        var now = 0L
+        val seen = mutableListOf<Pair<Boolean, Boolean>>()
+        val shown = mutableListOf<Boolean>()
+        val never = CompletableDeferred<Unit>()
+        val runner = ScanRunner(scope, onScanning = { shown += it }, stuckMs = 1_000, clock = { now }) { announce, onlyIfChanged ->
+            seen += announce to onlyIfChanged
+            // Not even cancelling wakes it, as with a thread that is blocked.
+            if (seen.size == 1) kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { never.await() }
+        }
+        assertNotNull(runner.request(announce = false, onlyIfChanged = true))
+        yield()
+        now = 999
+        assertNull(runner.request(announce = true, onlyIfChanged = true))
+        assertTrue(runner.running)
+        now = 1_000
+        assertFalse(runner.running)
+        assertNotNull(runner.request(announce = false, onlyIfChanged = true))
+        idle(runner)
+        // The full, announced pass that waited behind the stuck one.
+        assertEquals(listOf(false to true, true to false), seen)
+        assertEquals(listOf(true, true, false), shown)
+        // The first one wakes up after all: it changes nothing any more.
+        never.complete(Unit)
+        repeat(5) { yield() }
+        assertEquals(2, seen.size)
+        assertEquals(listOf(true, true, false), shown)
+        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+    }
 }

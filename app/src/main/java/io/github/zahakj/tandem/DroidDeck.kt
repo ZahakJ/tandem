@@ -13,6 +13,8 @@ import android.util.Log
 object DroidDeck {
     const val PACKAGE = DroidDeckContract.PACKAGE
     private const val TAG = "Tandem"
+    /** How long its provider may take to answer. */
+    const val ANSWER_MS = 5_000L
 
     fun installed(ctx: Context): Boolean = versionCode(ctx) != null
 
@@ -24,6 +26,7 @@ object DroidDeck {
     /**
      * DroidDeck's games through its provider, or null when it has none (or Tandem may not read it): then they are read
      * as root. Every row is a game DroidDeck can start; store games carry their store's id when DroidDeck gives it.
+     * Throws [Within.Late] when it doesn't answer.
      */
     fun queryProvider(ctx: Context): List<AppGame>? {
         if (ctx.packageManager.resolveContentProvider(DroidDeckContract.AUTHORITY, 0) == null) return null
@@ -32,8 +35,9 @@ object DroidDeck {
             return null
         }
         val c = DroidDeckContract
-        val games = try {
-            ctx.contentResolver.query(Uri.parse(c.gamesUri()), null, null, null, null)?.use { cur ->
+        val cancel = android.os.CancellationSignal()
+        val games = try { Within.run(ANSWER_MS, stop = cancel::cancel) {
+            ctx.contentResolver.query(Uri.parse(c.gamesUri()), null, null, null, null, cancel)?.use { cur ->
                 val id = cur.getColumnIndex(c.COL_APP_ID)
                 if (id < 0) return@use null
                 fun text(col: String): String? = cur.getColumnIndex(col).takeIf { it >= 0 && !cur.isNull(it) }?.let(cur::getString)
@@ -58,6 +62,9 @@ object DroidDeck {
                 }
                 out.distinctBy { it.id }
             }
+        } } catch (e: Within.Late) {
+            Log.w(TAG, "DroidDeck's library provider didn't answer")
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "DroidDeck's library provider failed", e)
             null

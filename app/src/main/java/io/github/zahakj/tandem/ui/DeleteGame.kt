@@ -116,9 +116,9 @@ object DeleteGame {
         val running = RunningGames.list.firstOrNull { it.game?.key == g.key }
         if (running != null) {
             Confirm.ask(
-                Tx.s(R.string.library_delete_close_first),
-                Tx.s(R.string.library_delete_running, nameOf(g)),
-                Tx.s(R.string.library_delete_close_game),
+                { Tx.s(R.string.library_delete_close_first) },
+                { Tx.s(R.string.library_delete_running, nameOf(g)) },
+                { Tx.s(R.string.library_delete_close_game) },
             ) {
                 closeRunning(ctx, running) {
                     if (RunningGames.list.none { it.pkg == running.pkg }) ask(ctx, g)
@@ -127,7 +127,8 @@ object DeleteGame {
             return
         }
         withArt = true
-        keepStats = false
+        // One the Shop has can come back, and comes back as it was left.
+        keepStats = io.github.zahakj.tandem.remote.PcGames.onPc(g) != null
         FocusMemory.forget(ROUTE)
         FocusMemory.remember(ROUTE, "no")
         request = DeleteRequest(g)
@@ -214,6 +215,7 @@ object DeleteGame {
                 if (res.failed.isEmpty()) Tx.s(R.string.library_delete_done, name, freed)
                 else Tx.p(R.plurals.library_delete_done_failed, res.failed.size, name, freed, res.failed.size),
             )
+            io.github.zahakj.tandem.remote.PcGames.gone(g)
             LibraryScan.request(ctx, announce = false, onlyIfChanged = false)
         }
     }
@@ -252,14 +254,16 @@ object DeleteGame {
     private fun forget(g: Game, keepStats: Boolean) {
         val key = g.key
         val meta = g.meta
-        if (keepStats && (meta.playCount > 0 || meta.playSeconds > 0 || meta.lastPlayed > 0)) {
-            // Stats keep the title and the hidden mark, so a hidden game's old sessions stay out of sight.
-            Store.update(key) { GameMeta(title = g.title, hidden = meta.hidden, playCount = meta.playCount, playSeconds = meta.playSeconds, lastPlayed = meta.lastPlayed, firstSeen = meta.firstSeen) }
+        if (keepStats && (meta.playCount > 0 || meta.playSeconds > 0 || meta.lastPlayed > 0 || meta.status != null || meta.finishedAt > 0)) {
+            // Stats keep the title and the hidden mark, so a hidden game's old sessions stay out of sight. The status
+            // stays with them, and so does the player's rating: a game that comes back is as they left it.
+            Store.update(key) { GameMeta(title = g.title, hidden = meta.hidden, playCount = meta.playCount, playSeconds = meta.playSeconds, lastPlayed = meta.lastPlayed, firstSeen = meta.firstSeen, status = meta.status, statusAt = meta.statusAt, finishedAt = meta.finishedAt) }
         } else {
             Store.remove(key)
         }
         if (!keepStats) {
             HomeStore.forgetGame(key)
+            io.github.zahakj.tandem.data.OwnStore.rate(key, null)
             ExtrasStore.updateNotes { n -> n.copy(games = n.games - key, sessions = n.sessions.filterKeys { !it.startsWith("$key@") }) }
         }
         if (HomeStore.ra.matches.containsKey(key)) HomeStore.updateRa { it.copy(matches = it.matches - key) }
@@ -331,6 +335,8 @@ fun DeleteGameOverlay() {
                 } else if (!files.ok) {
                     Note(Tx.s(R.string.library_delete_refused, files.refused.orEmpty()), Palette.Peach)
                 } else {
+                    // Got from the PC, or there too: deleting it here changes nothing there.
+                    if (io.github.zahakj.tandem.remote.PcGames.onPc(g) != null) Note(Tx.s(R.string.shop_stays), Palette.Mint)
                     Heading(Tx.s(R.string.library_delete_files), size(ctx, files.bytes))
                     val root = Library.romsDir.parentFile ?: Library.romsDir
                     val names = files.files.map { it.file.relativeToOrNull(root)?.path ?: it.file.path }
@@ -359,9 +365,11 @@ fun DeleteGameOverlay() {
                     MenuRow(Tx.s(R.string.library_delete_keep_stats), onOff(DeleteGame.keepStats), "stats", "deletegame", target, Palette.Lavender) {
                         DeleteGame.keepStats = !DeleteGame.keepStats
                     }
+                    Note(Tx.s(R.string.library_delete_keep_stats_off))
                 }
             }
-            if (canDelete) {
+            // A game that is on the PC too can simply be got again.
+            if (canDelete && (r.isApp || io.github.zahakj.tandem.remote.PcGames.onPc(g) == null)) {
                 Text(
                     Tx.s(if (r.isApp) R.string.library_delete_android_asks else R.string.library_delete_cant_undo),
                     Modifier.fillMaxWidth().padding(top = 6.dp),

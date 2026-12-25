@@ -2,7 +2,7 @@
 <!-- Arabic. Settings › Look &amp; feel › Calendar and the words of the Hijri and Chinese calendars. See docs/TRANSLATING.md and docs/i18n/glossary-ar.md. -->
 <resources>
     <string name="calendar_setting">التقويم</string>
-    <string name="calendar_setting_help">التقويم الذي تظهر به التواريخ في كل أنحاء Tandem. مع تقويمين يأتي الثاني بجانب التاريخ الميلادي، أو تحته حيث تضيق المساحة. التواريخ المحفوظة والملفات المصدَّرة تبقى بالميلادي.</string>
+    <string name="calendar_setting_help">اختر التقويم المستخدم في التواريخ.</string>
     <string name="calendar_option_gregorian">ميلادي</string>
     <string name="calendar_option_hijri">هجري</string>
     <string name="calendar_option_chinese">صيني</string>

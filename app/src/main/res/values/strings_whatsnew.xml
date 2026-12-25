@@ -25,14 +25,14 @@
         <item quantity="one">%1$d slide</item>
         <item quantity="other">%1$d slides</item>
     </plurals>
-    <string name="whatsnew_row_help">A quick tour of what this version brought, slide by slide. It shows once by itself after an update; A shows it again.</string>
+    <string name="whatsnew_row_help">See what was added in this version.</string>
     <!-- What A does on that row. -->
     <string name="whatsnew_row_action">Show</string>
     <string name="whatsnew_switch">Show what\'s new</string>
-    <string name="whatsnew_switch_help">After an update to a new version, the tour of what it brought opens once by itself. Off, it never does; the row above still shows it.</string>
+    <string name="whatsnew_switch_help">See what was added after each update.</string>
 
     <!-- Settings › Play & system › Updates (a short page of its own): what it holds, under its row and in search. -->
-    <string name="whatsnew_sub_help">This version and new ones: check, update, and see what each brought.</string>
+    <string name="whatsnew_sub_help">Update Tandem and see what\'s new.</string>
 
     <!-- The update popup's preview -->
     <!-- Above "0.8.2 → Tandem 0.9.0" at the top of the update popup. -->
@@ -242,4 +242,32 @@
     <string name="whatsnew_0140_ps4_title">Hello, PS4</string>
     <string name="whatsnew_0140_ps4_body">A new system, PlayStation 4, with Bachata S4: one small shortcut file per game, with its details from ScreenScraper.</string>
     <string name="whatsnew_0140_ps4_short">PS4</string>
+
+    <!-- 0.15 -->
+    <string name="whatsnew_0150_tagline">Your games, your way</string>
+    <string name="whatsnew_0150_shop_title">Meet the Shop</string>
+    <string name="whatsnew_0150_shop_body">Browse the games on your own PC and get one with a single press. Play as soon as it is ready.</string>
+    <string name="whatsnew_0150_shop_short">Shop</string>
+    <!-- The saves slide: a set of its own -->
+    <string name="whatsnew_0150_studio_title">Make it yours</string>
+    <string name="whatsnew_0150_studio_body">Change your home and see it right away. Nothing stays until you save.</string>
+    <string name="whatsnew_0150_studio_short">Make it yours</string>
+    <string name="whatsnew_0150_wall_title">Your own wallpapers</string>
+    <string name="whatsnew_0150_wall_body">Use a picture, a GIF or a video. Each screen can have its own.</string>
+    <string name="whatsnew_0150_wall_short">Wallpapers</string>
+    <!-- In the picture: the kinds of wallpaper. Keep short. -->
+    <string name="whatsnew_0150_wall_picture">Picture</string>
+    <string name="whatsnew_0150_wall_video">Video</string>
+    <string name="whatsnew_0150_status_title">Your statuses and stars</string>
+    <string name="whatsnew_0150_status_body">Give your games stars and make statuses of your own. Just press Y on a game.</string>
+    <string name="whatsnew_0150_status_short">Statuses</string>
+    <!-- In the picture: two statuses a player made. Keep short. -->
+    <string name="whatsnew_0150_status_dropped">Dropped</string>
+    <string name="whatsnew_0150_status_best">Game of the year</string>
+    <string name="whatsnew_0150_case_title">True-to-life cartridges</string>
+    <string name="whatsnew_0150_case_body">In the Case view, games now look like the real cartridges and discs.</string>
+    <string name="whatsnew_0150_case_short">Cartridges</string>
+    <string name="whatsnew_0150_colour_title">Any colour, better keys</string>
+    <string name="whatsnew_0150_colour_body">Pick any colour on the wheel or type its code. The keyboard now has its letters in the usual places.</string>
+    <string name="whatsnew_0150_colour_short">Colours and keys</string>
 </resources>

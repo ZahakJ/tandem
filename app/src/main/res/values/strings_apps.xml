@@ -181,6 +181,7 @@
     <string name="apps_journal_logged">%1$s logged</string>
     <!-- Button hints. -->
     <string name="apps_journal_note">Note</string>
+    <string name="apps_journal_rate">Rate</string>
     <string name="apps_journal_game_note">Game note</string>
     <string name="apps_journal_empty">Play something and each session shows up here, ready for a note</string>
     <!-- A day heading with that day's play: "Today · 1 h 5 min". -->

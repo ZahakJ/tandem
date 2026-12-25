@@ -21,12 +21,14 @@ class TxNumbersTest {
         assertEquals("\u2068Zelda\u2069 \u206650%\u2069", Tx.rtlNumbers("\u2068Zelda\u2069 50%"))
     }
 
-    @Test fun onlyTextWithLatinOrNoLettersIsIsolated() {
+    @Test fun textThatStartsInArabicIsNotIsolated() {
         // A Latin title, a path, a number: a first-strong isolate.
         assertEquals("\u2068Nintendo 3DS\u2069", Tx.isolate("Nintendo 3DS"))
         assertEquals("\u2068/ROMs/snes\u2069", Tx.isolate("/ROMs/snes"))
         assertEquals("\u20681.2\u2069", Tx.isolate("1.2"))
-        assertEquals("\u2068لعبة Zelda\u2069", Tx.isolate("لعبة Zelda"))
+        // Text that starts in Arabic reads right to left already; a list has its names isolated one by one.
+        assertEquals("مصغّرات libretro", Tx.isolate("مصغّرات libretro"))
+        assertEquals("\u2068Zelda\u2069، \u2068Metroid\u2069", Tx.isolate("\u2068Zelda\u2069، \u2068Metroid\u2069"))
         // An Arabic count or size stays as it is ("لعبة129" otherwise).
         assertEquals("129 لعبة", Tx.isolate("129 لعبة"))
         assertEquals("16 غيغابايت", Tx.isolate("16 غيغابايت"))

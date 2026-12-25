@@ -342,6 +342,17 @@ class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private va
     /** The pass-through command on [pad] alone, if any (its repeats go through too). */
     fun passOf(pad: Pad): Command? = tapOf(bindings(), pad).firstOrNull { it.kind == Command.Kind.Pass }
 
+    /**
+     * Whether [pad], held on its own, goes on doing [command] with each repeat (deleting on a keyboard): it is its tap,
+     * and it has no hold of its own. Its release then does nothing more.
+     */
+    fun goesOn(pad: Pad, command: Command): Boolean {
+        val map = bindings()
+        if (held.singleOrNull() != pad || holdOf(map, pad).isNotEmpty() || command !in tapOf(map, pad)) return false
+        used += pad
+        return true
+    }
+
     fun down(pad: Pad, now: Long): List<Out> {
         if (pad in held) return emptyList()
         val map = bindings()

@@ -167,7 +167,7 @@ fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: St
     FocusCard(
         modifier.onFocusChanged { HomeExtras.cardFocused = it.hasFocus }.takesFocus(routeKey, HomeExtras.RESUME, target == HomeExtras.RESUME), glow = SystemColors.of(game.platform.id), shape = RoundedCornerShape(28.dp),
         onFocus = { Selection.current = Selected.GameItem(game); IconGrid.spot = null; Panels.focusedApp = null },
-        entry = true,
+        entry = true, going = running != null && RunningClose.leaving == running.pkg,
         // Y here may start closing the game, so a long press (which is Y elsewhere) opens the game's options instead.
         onLongPress = { Nav.openMenu(game) },
         onClick = { if (running != null) RunningGames.resume(ctx, running) else Launcher.launch(ctx, game) },
@@ -267,7 +267,7 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                             CloseHint(running, Tx.s(R.string.common_close))
                             if (others > 0) ButtonHint("X", Tx.s(R.string.home_resume_hint_switch), Palette.Sky)
                         } else {
-                            ButtonHint("A", Tx.s(R.string.home_continue_hint_play), Palette.Mint)
+                            ButtonHint("A", ShopWords.press(game) ?: Tx.s(R.string.home_continue_hint_play), Palette.Mint)
                             ButtonHint("Y", Tx.s(R.string.home_continue_hint_options), Palette.Butter)
                         }
                     }
@@ -288,7 +288,7 @@ private fun DeckDots(deck: List<Game>, shown: String, focused: Boolean) {
         Box(Modifier.awayWhileTrying()) { ButtonHint("L2", "", Palette.Lavender, tappable = focused && !LayoutSwitch.open) }
         deck.forEach { g ->
             val on = g.key == shown
-            Box(Modifier.size(if (on) 8.dp else 6.dp).clip(CircleShape).background(if (on) Color.White else Color.White.copy(alpha = 0.4f)))
+            Box(Modifier.size(if (on) 8.dp else 6.dp).clip(CircleShape).background(if (on) Palette.OnChip else Palette.OnChip.copy(alpha = 0.4f)))
         }
         Box(Modifier.awayWhileTrying()) { ButtonHint("R2", "", Palette.Lavender, tappable = focused && !LayoutSwitch.open) }
     }

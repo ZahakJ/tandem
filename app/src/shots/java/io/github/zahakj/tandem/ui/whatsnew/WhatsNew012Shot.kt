@@ -49,9 +49,7 @@ class WhatsNew012Shot {
         for ((n, ms) in listOf(1 to 2600L, 2 to 2400L)) {
             rule.mainClock.advanceTimeBy(ms)
             rule.waitForIdle()
-            val view = rule.activity.window.decorView
-            val full = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-            view.draw(android.graphics.Canvas(full))
+            val full = io.github.zahakj.tandem.ui.SettingsClarityShot.picture(rule.activity)
             val w = (DesignW.value * 2).toInt()
             val h = (DesignH.value * 2).toInt()
             // The picture sits at the window's top start corner.

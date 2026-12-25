@@ -21,7 +21,7 @@ import io.github.zahakj.tandem.data.SmartRule
  */
 
 object SmartFolders {
-    /** The icon-grid tile for smart folder [f]: its games, a live count on the icon, and the usual folder look. */
+    /** The icon-grid tile for smart folder [f]: its games and the usual folder look (its number: [GameCounts]). */
     fun tile(f: HomeFolder): GridItem {
         val color = folderColor(f.color)
         val games = Collections.smart(f)
@@ -30,7 +30,7 @@ object SmartFolders {
             ?: TileArt.Folder(color, Glyph.Sparkle, games.take(12).map { TileArt.GameBox(it) }, f.name.trim().take(1).uppercase().ifEmpty { null })
         val count = Tx.p(R.plurals.grid_games, games.size)
         return GridItem(
-            "folder:${f.id}", TileKind.Folder, f.name, Tx.s(R.string.grid_type_smart_folder), count, color, TileArt.Counted(base, games.size), games,
+            "folder:${f.id}", TileKind.Folder, f.name, Tx.s(R.string.grid_type_smart_folder), count, color, base, games,
             Selected.Group(f.name, count, games, color), default = false,
             open = { openFolder(route(f.id)) }, folderId = f.id,
             blurb = describe(f.rule ?: SmartRule()), packNames = names, hidden = f.hidden,
@@ -60,6 +60,8 @@ object SmartFolders {
         rule.emulator?.let { parts += emulatorName(it) }
         rule.ratingFrom?.let { parts += starsAtLeast(it) }
         rule.ratingTo?.let { parts += starsAtMost(it) }
+        rule.myRatingFrom?.let { parts += Tx.s(R.string.grid_smart_my_rating, starsAtLeast(it)) }
+        rule.myRatingTo?.let { parts += Tx.s(R.string.grid_smart_my_rating, starsAtMost(it)) }
         if (rule.developer.isNotBlank()) parts += rule.developer.trim()
         if (rule.publisher.isNotBlank()) parts += rule.publisher.trim()
         rule.playedMoreHours?.let { parts += Tx.p(R.plurals.grid_smart_more_hours, it) }

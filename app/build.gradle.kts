@@ -32,6 +32,9 @@ fun newestInSdk(what: String): String? {
 // Screenshots without a device (`-Ptandem.shots`, see docs/guide/building.md): Robolectric draws a screen at the
 // Thor's top-screen size into PNGs. Off by default, so ordinary builds and tests fetch and run nothing more.
 val shots = providers.gradleProperty("tandem.shots").isPresent
+// Tandem for the guide's pictures (`-Ptandem.pictures`, scripts/pictures.mjs): a debug build with a made-up library of its
+// own and a door for adb to open each page. No other build has any of it.
+val pictures = providers.gradleProperty("tandem.pictures").isPresent
 
 val discordNdk = if (discordAar != null) newestInSdk("ndk") else null
 val withDiscord = discordAar != null && discordAppId != null && discordNdk != null
@@ -90,10 +93,11 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 38
-        versionName = "0.14.14"
+        versionCode = 39
+        versionName = "0.15.0"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
+        buildConfigField("boolean", "PICTURES", "false")
         buildConfigField("String", "UPDATE_FROM", "\"$updateFrom\"")
         manifestPlaceholders["selfUpdate"] = selfUpdate.toString()
         if (withDiscord) {
@@ -133,6 +137,13 @@ android {
         }
         if (buildPadLink != null) getByName("main").jniLibs.srcDir(padlinkLibs)
         if (shots) getByName("test").java.srcDir("src/shots/java")
+        if (pictures) getByName("debug").apply {
+            java.srcDir("src/pictures/java")
+            manifest.srcFile("src/pictures/AndroidManifest.xml")
+            // Without src/debug's name for the app: its top bar says Tandem.
+            res.setSrcDirs(emptyList<Any>())
+        }
+        else if (shots) getByName("test").java.srcDir("src/pictures/java")
     }
     if (shots) testOptions.unitTests.isIncludeAndroidResources = true
 
@@ -162,6 +173,7 @@ android {
             isPseudoLocalesEnabled = true
             // Installs beside the release, with its own data; src/debug/res names it "Tandem (Dev)".
             applicationIdSuffix = ".dev"
+            if (pictures) buildConfigField("boolean", "PICTURES", "true")
         }
         release {
             // R8 shrinks and optimizes (inlining, removing Compose's debug-only paths). That matters a lot for
@@ -328,5 +340,7 @@ androidComponents.onVariants { variant -> variant.sources.assets?.addGeneratedSo
 // With -Ptandem.shots=<folder> the PNGs land there (default: app/build/shots).
 if (shots) tasks.withType<Test>().configureEach {
     val out = providers.gradleProperty("tandem.shots").get().takeIf { it.isNotBlank() && it != "true" }
+    // Tandem's state lives in objects: each class starts with its own, whatever the one before left open.
+    setForkEvery(1)
     systemProperty("tandem.shots", out ?: layout.buildDirectory.dir("shots").get().asFile.path)
 }

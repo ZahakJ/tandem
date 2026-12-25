@@ -73,7 +73,8 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
     val ctx = LocalContext.current
     val route = Route.Home.key
     val all = remember(libs, Store.meta, io.github.zahakj.tandem.Privacy.view) { Collections.visibleGames() }
-    val views = remember(all) { val tidied = HashMap<String, String>(); all.map { it to Collections.filterView(it, tidied) } }
+    val own = io.github.zahakj.tandem.data.OwnStore.data
+    val views = remember(all, own) { val tidied = HashMap<String, String>(); all.map { it to Collections.filterView(it, tidied) } }
     val filter = SearchState.filter
     val sort = Store.settings.sort
     val kept = remember(views, filter) {
@@ -81,7 +82,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
         if (!filter.active) views.map { it.first }
         else SearchFilter.results(views, "", filter, Int.MAX_VALUE, { "" }, { it.second }).first.map { it.first }
     }
-    val shown = remember(kept, sort) { Library.sorted(kept, sort) }
+    val shown = remember(kept, sort, own) { Library.sorted(kept, sort) }
     val latestKept = rememberUpdatedState(kept)
     val keys = remember(shown) { shown.map { LIB + it.key } }
     // Read only where it is needed (the pane, the shoulders), so a step down the list recomposes neither the list nor its
@@ -155,8 +156,10 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     EmptyNote(Tx.s(R.string.menus_search_filter_none), Tx.s(R.string.menus_search_filter_clear), Modifier.takesFocus(route, "lib:clear", true)) { SearchFilters.clear() }
                 }
-            } else LazyColumn(
-                Modifier.fillMaxWidth().weight(1f).fadingEdges(state),
+            } else Box(Modifier.fillMaxWidth().weight(1f)) {
+              val dockRoom = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+              LazyColumn(
+                Modifier.fillMaxSize().padding(bottom = with(androidx.compose.ui.platform.LocalDensity.current) { dockRoom.intValue.toDp() }).fadingEdges(state),
                 state = state,
                 contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = 10.dp, bottom = 30.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -173,6 +176,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
                 }
                 item("dock") { DockBar(inList = true) }
             }
+            StudioDockAhead(state, dockRoom) }
         }
         Spacer(Modifier.width(14.dp))
         Box(Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp, bottom = 18.dp)) {
@@ -203,6 +207,7 @@ private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: ()
                 SortOrder.MostPlayed -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }
                 SortOrder.Year -> m.year?.toString()
                 SortOrder.Rating -> m.rating?.takeIf { it > 0f }?.let { "★ ${"%.1f".format(it * 5)}" }
+                SortOrder.MyRating -> g.myRating?.let { "★ ${RatingUi.stars(it)}" }
                 SortOrder.System -> g.platform.shortName
                 else -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }
             }

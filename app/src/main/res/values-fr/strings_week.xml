@@ -110,13 +110,13 @@
 
     <string name="week_settings_group">Cette semaine</string>
     <string name="week_settings_on">Choix de la semaine</string>
-    <string name="week_settings_on_help">Une collection Cette semaine, partout où les collections apparaissent : des jeux choisis pour toi chaque semaine, chacun avec son pourquoi. Calculé sur cette console à partir de ta bibliothèque et de tes parties ; rien n’en sort.</string>
+    <string name="week_settings_on_help">Suggère chaque semaine des jeux de ta bibliothèque.</string>
     <string name="week_settings_reset">Réinitialiser les suggestions</string>
     <plurals name="week_settings_reset_value">
         <item quantity="one">%1$d jeu écarté</item>
         <item quantity="other">%1$d jeux écartés</item>
     </plurals>
-    <string name="week_settings_reset_help">Oublie les jeux que tu as écartés, ce que le tableau a montré dernièrement et les relances de la semaine.</string>
+    <string name="week_settings_reset_help">Fait revenir les jeux écartés et oublie les anciennes suggestions.</string>
     <string name="week_settings_reset_action">Réinitialiser</string>
     <string name="week_settings_reset_done">Suggestions réinitialisées</string>
 </resources>

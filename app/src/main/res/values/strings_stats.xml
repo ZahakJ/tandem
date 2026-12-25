@@ -160,6 +160,7 @@
     <string name="stats_library_shelf_beaten">Finished and completed</string>
     <string name="stats_library_shelf_shelved">Shelved</string>
     <string name="stats_library_shelf_endless">Endless</string>
+    <string name="stats_library_shelf_top">Top rated</string>
     <!-- Under a game on the Playing shelf with no progress known. -->
     <string name="stats_library_just_started">just started</string>
     <!-- When a game was finished, under it on its shelf. -->

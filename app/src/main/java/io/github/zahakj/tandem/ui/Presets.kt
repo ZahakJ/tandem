@@ -57,12 +57,12 @@ object Presets {
 
     /** A on a preset: applies it, or undoes it if it was the last one applied. */
     fun press(ctx: Context, p: LookPreset) {
-        if (undoable == p.id) { undo(ctx); return }
+        if (undoes(p.id)) { undo(ctx); return }
         // Undo always goes back to how things were before the first of a run of presets.
         if (undoable == null) before = Snapshot(Store.allSettings, HomeStore.settings, WidgetStore.config, io.github.zahakj.tandem.data.IconGridStore.config)
         io.github.zahakj.tandem.data.Backups.auto(ctx, "Quick look") // tx-ok: the reason is saved with the backup
         p.apply(ctx)
-        undoable = p.id
+        remember(p.id)
         refresh(ctx)
         Sounds.confirm()
         Toasts.show(Tx.s(R.string.look_preset_on, p.title))
@@ -80,6 +80,12 @@ object Presets {
         Toasts.show(Tx.s(R.string.look_preset_undone))
     }
 
+    /** Whether A on the preset [id] takes it off again: only while it is the one put on last and not forgotten since. */
+    internal fun undoes(id: String): Boolean = undoable == id
+
+    /** The preset [id] is the one put on last. */
+    internal fun remember(id: String) { undoable = id }
+
     /** Forgets the undo (a setup was put on since, Setups.kt): A on the preset then puts it on again. */
     fun forgetUndo() { undoable = null; before = null }
 
@@ -92,6 +98,16 @@ object Presets {
     }
 
     private fun look(change: (Look) -> Look) = Store.updateSettings { it.copy(look = change(it.look)) }
+
+    /**
+     * The theme [p] puts on over [now] when it brings one, for its card: the icon grid's starter comes with the newest
+     * Cocoon pack while a built-in theme is on (and no Cocoon backup decides instead). Null: the theme stays.
+     */
+    fun themeOf(p: LookPreset, now: Look): ThemeSpec? {
+        if (p.id != "cocoon" || ThemePacks.byId(now.theme) != null || CocoonSetup.newestBackup() != null) return null
+        val pack = ThemePacks.newestCocoonPack() ?: return null
+        return Themes.resolve(themeWorn(now, pack.id))
+    }
 
     private val Cozy = LookPreset(
         "cozy", R.string.look_preset_cozy, Palette.Butter, Glyph.Home, "shelves", R.string.look_preset_cozy_blurb,

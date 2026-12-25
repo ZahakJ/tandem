@@ -109,7 +109,7 @@ fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier
     val density = LocalDensity.current
     val line = Palette.Text
     // The same ring a highlighted tile wears (IconTile), in the theme's highlight colour.
-    val ring = lerp(Palette.highlightFor(EmptySpotColor), Color.White, 0.62f)
+    val ring = ringFor(Palette.highlightFor(EmptySpotColor), Themes.live, 0.62f)
     val ringW = with(density) { (Themes.live.highlightThickness * 0.75f).coerceIn(1.2f, 6f).dp.toPx() }
     val grow = Themes.live.focusScale.coerceIn(1f, 1.12f)
     Column(modifier.width(tile), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -220,6 +220,8 @@ internal fun gapMenuSpec(t: TileMenuTarget, catalog: GridCatalog, ctx: Context):
             })
         }
         add(MenuAction("new", Tx.s(R.string.grid_spot_group_new), Glyph.Plus, Palette.Mint, sub = Tx.s(R.string.grid_spot_group_new_sub), children = newActions(folder, at, target, route)) {})
+        // Right under New: Y, Down, A from an empty spot opens the Studio on the home's tiles.
+        if (folder == null) add(MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { IconGrid.closeMenu(); Studio.show(spot = StudioPlan.START) })
         add(MenuAction("sort", Tx.s(R.string.grid_spot_group_sort), Glyph.Sort, Palette.Sky, children = sortActions(folder)) {})
         add(MenuAction("search", Tx.s(R.string.grid_menu_search), Glyph.Search, Palette.Sky) { IconGrid.menu = null; Nav.search = true })
         add(MenuAction("grid", Tx.s(R.string.grid_spot_group_grid), Glyph.Grid, Palette.Lavender, children = gridActions(ctx, folder)) {})
@@ -237,7 +239,7 @@ internal fun gapMenuSpec(t: TileMenuTarget, catalog: GridCatalog, ctx: Context):
 private fun newActions(folder: String?, at: Int, target: SlotTarget, route: String): List<MenuAction> = buildList {
     if (GridTree.canHoldFolder(IconGridStore.config, folder)) add(MenuAction("folder", Tx.s(R.string.grid_spot_new_folder), Glyph.Folder, Palette.Butter) {
         IconGrid.closeMenu()
-        TextEntry.ask(Tx.s(R.string.grid_folder_name_title), Tx.s(R.string.grid_folder_default)) { name ->
+        TextEntry.ask({ Tx.s(R.string.grid_folder_name_title) }, Tx.s(R.string.grid_folder_default)) { name ->
             val n = name.trim().ifEmpty { Tx.s(R.string.grid_folder_unnamed) }
             val grid = shownFor(folder) ?: return@ask
             val id = IconGridStore.createFolderAt(n, grid, at, IconGridStore.config.folders.size, into = folder)
@@ -327,7 +329,7 @@ private fun gridActions(ctx: Context, folder: String?): List<MenuAction> = build
         IconGrid.closeMenu(); ScreenRoles.toggle(ctx)
     })
     add(MenuAction("look", Tx.s(R.string.grid_spot_grid_look), Glyph.Corners, Palette.Butter, sub = Tx.s(R.string.grid_spot_grid_look_sub)) {
-        IconGrid.closeMenu(); Nav.go(SettingsCategories.route("home/grid"))
+        IconGrid.closeMenu(); Studio.show(spot = StudioPlan.START)
     })
 }
 

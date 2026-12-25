@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -66,6 +68,9 @@ import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.ControllerStore
 import io.github.zahakj.tandem.data.Look
+import io.github.zahakj.tandem.data.icons
+import io.github.zahakj.tandem.data.withIcons
+import io.github.zahakj.tandem.data.BatteryShow
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -87,10 +92,10 @@ private fun <T> stepIn(list: List<T>, current: T, step: Int): T {
  * control on the row, where A steps on; more as the value, where A opens the picker. Left and Right move along the
  * options and stop at the ends. [look] draws one option as a miniature and [details] gives some a line: the
  * picker's cards show them; without a [preview] of its own the side panel plays every option in turn
- * ([ChoiceShowcase]).
+ * ([ChoiceShowcase]). With one option there is nothing to pick: the row says it, with [alone] (or the help) beside it.
  */
 internal fun choice(
-    label: String, icon: Glyph, color: Color, help: String,
+    label: String, icon: Glyph, color: Color, help: String? = null,
     options: List<Pair<String, String>>, current: String,
     preview: (@Composable () -> Unit)? = null,
     look: (@Composable (String) -> Unit)? = null,
@@ -98,8 +103,10 @@ internal fun choice(
     extra: Pair<String, () -> Unit>? = null,
     art: (@Composable (String, Color) -> Unit)? = null,
     en: String = label,
+    alone: String? = help,
     set: (String) -> Unit,
 ): SettingRow {
+    if (options.size == 1 && extra == null) return SettingRow(label, options[0].second, color, icon, alone, preview = preview, en = en, fixed = true) { Sounds.error() }
     val ids = options.map { it.first }
     val at = ids.indexOf(current).coerceAtLeast(0)
     fun move(d: Int) { ids.getOrNull(at + d)?.let(set) }
@@ -114,6 +121,77 @@ internal fun choice(
     return row
 }
 
+/**
+ * The steps of a number row: from [min] up in [step]s, and [max] itself when the last step falls short of it. Plain
+ * arithmetic, so a test can walk every dial from end to end (DialTest).
+ */
+internal class Dial(val min: Float, val max: Float, val step: Float) {
+    private val whole: Int = Math.floor(((max - min) / step + 0.001f).toDouble()).toInt().coerceAtLeast(0)
+    private val tail: Boolean = min + whole * step < max - step * 0.01f
+
+    /** How many values the dial has. */
+    val count: Int = whole + 1 + if (tail) 1 else 0
+
+    /** The value of step [i]: never a float sum's leftovers (0.30000001), always the same number for the same step. */
+    fun value(i: Int): Float {
+        val at = i.coerceIn(0, count - 1)
+        if (tail && at == count - 1) return max
+        return Math.round((min + at * step) * 10000f) / 10000f
+    }
+
+    private fun place(v: Float): Float = if (tail && v >= max - step * 0.01f) (count - 1).toFloat() else ((v - min) / step).coerceIn(0f, whole.toFloat())
+
+    /** The step nearest [v], for drawing it. */
+    fun at(v: Float): Int = Math.round(place(v)).coerceIn(0, count - 1)
+
+    /**
+     * The step [d] (-1 or 1) on from [v], or -1 below the first and [count] past the last. A value between two steps
+     * (an imported look's) lands on the next real one that way, not one beyond it.
+     */
+    fun next(v: Float, d: Int): Int {
+        val e = place(v)
+        val near = Math.round(e)
+        val on = Math.abs(e - near) < 0.02f
+        return when {
+            on -> near + d
+            d > 0 -> Math.ceil(e.toDouble()).toInt()
+            else -> Math.floor(e.toDouble()).toInt()
+        }
+    }
+
+    /**
+     * What a press makes of [value] (null: the theme decides, the step below the first when [nullable]): the new
+     * value in [to], or [moved] false at an end that doesn't go round ([wrap]).
+     */
+    class Move(val moved: Boolean, val to: Float?)
+
+    fun move(value: Float?, nullable: Boolean, d: Int, wrap: Boolean): Move {
+        if (value == null) return when {
+            d > 0 -> Move(true, value(0))
+            wrap -> Move(true, max)
+            else -> Move(false, null)
+        }
+        val n = next(value, d)
+        return when {
+            n < 0 -> if (nullable) Move(true, null) else if (wrap) Move(true, value(count - 1)) else Move(false, value)
+            n >= count -> if (!wrap) Move(false, value) else Move(true, if (nullable) null else value(0))
+            else -> Move(true, value(n))
+        }
+    }
+}
+
+/** Each number row's ladder, by its English label: how many steps it has and the one it is on (the Studio draws them). */
+internal object Dials {
+    class Steps(val count: Int, val at: Int)
+
+    val of = HashMap<String, Steps>()
+}
+
+/** Each switch's picture, by its English label: what it looks like off and on (the Studio shows the one it is on). */
+internal object Pictures {
+    val toggles = HashMap<String, @Composable (Boolean) -> Unit>()
+}
+
 /** A row for a number. `null` means "the theme decides", shown as [themeLabel] and reachable by stepping below [min]. */
 internal fun number(
     label: String, icon: Glyph, color: Color, help: String,
@@ -124,25 +202,21 @@ internal fun number(
     set: (Float?) -> Unit,
 ): SettingRow {
     val nullable = themeValue != null
+    val dial = Dial(min, max, step)
     // Left/right stop at the ends (and step onto "Theme" below the minimum); A keeps going round.
     fun move(d: Int, wrap: Boolean) {
-        val cur = value ?: themeValue ?: min
-        val next = cur + d * step
-        when {
-            nullable && value == null && d < 0 -> if (wrap) set(max)
-            nullable && value == null -> set((Math.round(next / step) * step).coerceIn(min, max))
-            nullable && next < min - step / 2 -> set(null)
-            next > max + step / 2 -> if (wrap) set(if (nullable) null else min)
-            next < min - step / 2 -> if (wrap) set(max)
-            else -> set((Math.round(next / step) * step).coerceIn(min, max))
-        }
+        val m = dial.move(value, nullable, d, wrap)
+        if (m.moved) set(m.to)
     }
     val shown = format(value ?: themeValue ?: min)
     val at = ((value ?: themeValue ?: min) - min) / (max - min).coerceAtLeast(0.0001f)
+    // "Theme" is the first rung of a ladder that has it.
+    val lead = if (nullable) 1 else 0
+    Dials.of[en] = Dials.Steps(dial.count + lead, if (value == null && nullable) 0 else dial.at(value ?: min) + lead)
     return SettingRow(
         label, shown, color, icon, help,
         onLeft = { move(-1, wrap = false) }, onRight = { move(1, wrap = false) }, preview = preview, onClick = { move(1, wrap = true) },
-        slider = at, themed = if (nullable) value == null else null, en = en,
+        slider = at.coerceIn(0f, 1f), themed = if (nullable) value == null else null, en = en,
     )
 }
 
@@ -151,11 +225,19 @@ internal fun number(
  * two in turn ([ToggleShowcase]), and switching shows the new look at once.
  */
 internal fun toggle(
-    label: String, icon: Glyph, color: Color, help: String, on: Boolean,
+    label: String, icon: Glyph, color: Color, help: String? = null, on: Boolean,
     preview: (@Composable () -> Unit)? = null,
     look: (@Composable (Boolean) -> Unit)? = null,
     en: String = label,
     set: (Boolean) -> Unit,
+): SettingRow {
+    if (look != null) Pictures.toggles[en] = look
+    return toggleRow(label, icon, color, help, on, preview, look, en, set)
+}
+
+private fun toggleRow(
+    label: String, icon: Glyph, color: Color, help: String?, on: Boolean,
+    preview: (@Composable () -> Unit)?, look: (@Composable (Boolean) -> Unit)?, en: String, set: (Boolean) -> Unit,
 ) = SettingRow(
     label, onOff(on), color, icon, help, toggle = on,
     preview = preview ?: look?.let { l -> { ToggleShowcase(on, color) { l(it) } } },
@@ -198,19 +280,28 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
     val grid: @Composable (Look) -> Unit = { l ->
         LayoutPreview("grid", Modifier.fillMaxSize(), rounded = false, look = l, focusLabel = io.github.zahakj.tandem.data.ExtrasStore.settings.focusLabels)
     }
-    return listOf(
+    // One scale: the five sizes the grid fits by itself, then fewer rows of bigger icons. Fixed rows that look like a
+    // size are that size here, so no two options give the same grid.
+    val auto = IconGrid.bigRows.coerceIn(1, 6)
+    fun rowsId(n: Int) = "r" + n
+    val bigger = (1 until minOf(auto, 6)).map { rowsId(it) to Tx.p(R.plurals.look_grid_rows_n, it) }
+    val more = if (look.gridRows > auto) listOf(rowsId(look.gridRows) to Tx.p(R.plurals.look_grid_rows_n, look.gridRows)) else emptyList()
+    val sizeNow = when { look.gridRows <= 0 -> look.gridAcross.coerceIn(5, 9).toString(); look.gridRows == auto -> 5.toString(); else -> rowsId(look.gridRows) }
+    val sizeIds = bigger.map { it.first } + (5..9).map { it.toString() } + more.map { it.first }
+    val sizes = sizeIds.mapIndexed { i, id -> id to (sizeIds.size - i).toString() }
+    fun sized(l: Look, v: String) = if (v.startsWith("r")) l.copy(gridRows = v.drop(1).toInt()) else l.copy(gridAcross = v.toInt(), gridRows = 0)
+    return listOfNotNull(
+        // One control for the size: the five sizes the grid fits by itself, and the rows L1 / R1 fixed when they did
+        // (shown as what is on; picking a size lets the rows follow it again, so every option changes the grid).
+        // One kind of name for every step: a number, the biggest icons the highest.
         choice(
             Tx.s(R.string.look_grid_icon_size), Glyph.Grid, Palette.Sky, Tx.s(R.string.look_grid_icon_size_help),
-            (5..9).map { "$it" to Tx.s(R.string.look_grid_icon_size_option, IconGrid.sizeName(it), it) }, look.gridAcross.toString(),
-            look = { v -> grid(look.copy(gridAcross = v.toInt(), gridRows = 0)) },
+            sizes,
+            sizeNow,
+            look = { v -> grid(sized(look, v)) },
             en = "Icon size",
-        ) { v -> updateLook { it.copy(gridAcross = v.toInt()) } },
-        choice(
-            Tx.s(R.string.look_grid_rows), Glyph.Grid, Palette.Sky, Tx.s(R.string.look_grid_rows_help),
-            listOf("0" to Tx.s(R.string.look_grid_rows_auto)) + (1..5).map { "$it" to Tx.p(R.plurals.look_grid_rows_n, it) }, look.gridRows.toString(),
-            look = { v -> grid(look.copy(gridRows = v.toInt())) },
-            en = "Rows of icons",
-        ) { v -> updateLook { it.copy(gridRows = v.toInt()) } },
+        ) { v -> updateLook { sized(it, v) } }
+            .copy(keywords = "bigger smaller zoom columns across rows of icons ${Tx.s(R.string.look_grid_icon_size_words)}"),
         choice(
             Tx.s(R.string.look_grid_scrolling), Glyph.Motion, Palette.Sky, Tx.s(R.string.look_grid_scrolling_help),
             listOf(
@@ -229,33 +320,45 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
             preview = { CornerPreview(look.gridRoundness, Modifier.fillMaxWidth().aspectRatio(1.6f)) }, en = "Icon roundness",
         ) { v -> updateLook { it.copy(gridRoundness = v ?: 0.2f) } },
         choice(
+            Tx.s(R.string.look_game_counts), Glyph.Dots9, Palette.Sky, Tx.s(R.string.look_game_counts_help),
+            listOf(
+                GameCounts.OFF to Tx.s(R.string.common_off), GameCounts.SMART to Tx.s(R.string.look_game_counts_smart),
+                GameCounts.ALL to Tx.s(R.string.look_game_counts_all),
+            ),
+            GameCounts.of(look.gameCounts),
+            look = { v -> GameCountsScene(v) },
+            en = "Game counts",
+        ) { v -> updateLook { it.copy(gameCounts = v) } }.copy(keywords = "number badge corner folder system smart how many"),
+        // Only with a tile that wears a GIF: without one there is nothing it would change (search says how to get one).
+        if (!AnimatedArt.anyTile()) null else choice(
             Tx.s(R.string.look_grid_animated), Glyph.Image, Palette.Sky, Tx.s(R.string.look_grid_animated_help),
             listOf(
                 AnimatedArt.ALWAYS to Tx.s(R.string.look_grid_animated_always), AnimatedArt.FOCUSED to Tx.s(R.string.look_grid_animated_focused),
                 AnimatedArt.OFF to Tx.s(R.string.look_grid_animated_off),
             ),
             io.github.zahakj.tandem.data.ExtrasStore.settings.animatedArt,
+            look = { v -> AnimatedIconsScene(v) },
             en = "Animated icons",
-        ) { v -> io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(animatedArt = v) } },
+        ) { v -> io.github.zahakj.tandem.data.ExtrasStore.update { it.copy(animatedArt = v) } }.copy(keywords = "gif animated moving webp icons play"),
         number(
             Tx.s(R.string.look_grid_gap), Glyph.Grid, Palette.Sky, Tx.s(R.string.look_grid_gap_help),
             look.gridGap, 0.1f, 0.5f, 0.04f, ::pct, preview = preview, en = "Space between icons",
         ) { v -> updateLook { it.copy(gridGap = v ?: 0.26f) } },
         number(
             Tx.s(R.string.look_grid_hero_split), Glyph.Screens, Palette.Sky, Tx.s(R.string.look_grid_hero_split_help),
-            look.gridHeroSplit, 0f, 0.5f, 0.05f, { if (it <= 0f) Tx.s(R.string.look_grid_hero_split_none) else pct(it) }, preview = preview,
+            look.gridHeroSplit, 0f, 0.5f, 0.05f, { if (it <= 0f) Tx.s(R.string.look_grid_hero_split_none) else pct(it) }, preview = { HeroSplitScene(look.gridHeroSplit) },
             en = "Hero split",
         ) { v -> updateLook { it.copy(gridHeroSplit = v ?: 0f) } },
         choice(
             Tx.s(R.string.look_grid_other_screen), Glyph.Screens, Palette.Sky, Tx.s(R.string.look_grid_other_screen_help),
             listOf("spotlight" to Tx.s(R.string.look_grid_other_screen_spotlight), "classic" to Tx.s(R.string.look_grid_other_screen_classic)), look.gridDetails,
-            look = { v -> DeviceScene(Shows.Library, if (v == "spotlight") Shows.Spotlight else Shows.Details) },
+            look = { v -> OtherScreenScene(v == "spotlight") },
             en = "Other screen",
         ) { v -> updateLook { it.copy(gridDetails = v) } },
         choice(
             Tx.s(R.string.look_grid_folders), Glyph.Folder, Palette.Sky, Tx.s(R.string.look_grid_folders_help),
-            listOf("popup" to Tx.s(R.string.look_grid_folders_popup), "fullscreen" to Tx.s(R.string.look_grid_folders_page)), look.gridFolders,
-            look = { v -> FolderOpenScene(v) },
+            listOf("popup" to Tx.s(R.string.look_home_open_folders_popup), "fullscreen" to Tx.s(R.string.look_home_open_folders_fullscreen)), look.gridFolders,
+            look = { v -> FolderScene(v) },
             en = "Folders open",
         ) { v -> updateLook { it.copy(gridFolders = v) } },
         choice(
@@ -282,18 +385,20 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
 
 /** A corner rounding (a share of the side, 0 … 0.5) as a word and its amount: "Rounded · 20%". */
 internal fun cornerName(v: Float): String {
-    val word = Tx.s(
-        when {
-            v < 0.025f -> R.string.look_grid_corner_sharp
-            v < 0.075f -> R.string.look_grid_corner_crisp
-            v < 0.125f -> R.string.look_grid_corner_soft
-            v < 0.225f -> R.string.look_grid_corner_rounded
-            v < 0.325f -> R.string.look_grid_corner_round
-            v < 0.475f -> R.string.look_grid_corner_pebble
-            else -> R.string.look_grid_corner_circle
-        },
-    )
-    return listOf(word, pct(v)).joinParts()
+    val word = cornerWord(v) ?: return pct(v)
+    return listOf(Tx.s(word), pct(v)).joinParts()
+}
+
+/** The word a rounding has, on the one step that owns it; the steps between have their number alone, so no two read alike. */
+internal fun cornerWord(v: Float): Int? = when (Math.round(v * 100)) {
+    0 -> R.string.look_grid_corner_sharp
+    5 -> R.string.look_grid_corner_crisp
+    10 -> R.string.look_grid_corner_soft
+    20 -> R.string.look_grid_corner_rounded
+    30 -> R.string.look_grid_corner_round
+    40 -> R.string.look_grid_corner_pebble
+    50 -> R.string.look_grid_corner_circle
+    else -> null
 }
 
 /**
@@ -329,24 +434,8 @@ private fun CornerPreview(value: Float, modifier: Modifier) {
     }
 }
 
-/** The Look & feel page of Settings (it kept its old route, so links to "Appearance" still land here). */
-@Composable
-fun AppearanceScreen() {
-    IconPacksDriver()
-    val look = Store.settings.look
-    // The first visit opens on the theme in use.
-    remember { if (FocusMemory.get(Route.Appearance.key) == null) FocusMemory.remember(Route.Appearance.key, "theme:${look.theme}") }
-    LaunchedEffect(Unit) { ThemePacks.refresh() }
-    // After a theme change has faded in, make sure the highlighted card still holds the focus (and is in view).
-    LaunchedEffect(look.theme) {
-        delay(600)
-        Nav.focusTick++
-    }
-    SettingsPage("look")
-}
-
 /**
- * Every appearance section, as the old Appearance screen listed them. Settings › Look & feel, Home & layout, Two
+ * Every appearance section, as the old Appearance screen listed them. The Studio's parts (StudioPlan.kt) and Settings › Two
  * screens, Controls and Sound pick their groups out of these by title and label (see SettingsCatalog.kt); a row
  * added here that no page picks still shows, under "Not placed" on Play & system (SettingsPlanTest catches it first).
  */
@@ -371,7 +460,7 @@ fun appearanceSections(): List<SettingSection> {
         wallFiles.forEach { add("file:${it.path}" to it.name) }
     }
     val accentOptions = listOf("" to Tx.s(R.string.look_accent_theme)) + AccentSwatches.map { it.second.toHex() to Tx.s(it.first) } +
-        (look.accent?.takeIf { a -> AccentSwatches.none { it.second.toHex() == a } }?.let { listOf(it to it) } ?: emptyList())
+        (look.accent?.takeIf { a -> AccentSwatches.none { it.second.toHex() == a } }?.let { listOf(it to "\u200E$it") } ?: emptyList())
 
     return listOf(
         SettingSection(Tx.s(R.string.look_group_colour), en = "Colour & highlight", rows = listOf(
@@ -380,12 +469,14 @@ fun appearanceSections(): List<SettingSection> {
                 accentOptions, look.accent ?: "",
                 preview = { AccentPreview() },
                 look = { id -> AccentScene(Themes.resolve(look.copy(accent = id.ifEmpty { null })).accent) },
-                extra = Tx.s(R.string.look_accent_type) to {
-                    TextEntry.ask(Tx.s(R.string.look_accent_hex), look.accent ?: "#") { text ->
-                        val c = parseColor(text)
-                        if (c == null) { Toasts.show(Tx.s(R.string.look_accent_bad)); Sounds.error() }
-                        else updateLook { it.copy(accent = c.toHex(), highlightColor = "accent") }
-                    }
+                // Any other colour: the picker, with the look in each colour tried. Kept, it goes where a swatch
+                // goes (a draft in Make it yours, like every option there).
+                extra = Tx.s(R.string.look_colour_custom) to {
+                    ColourPicker.open(
+                        // From the colour that is on, not the last swatch passed on the way here.
+                        Tx.s(R.string.look_accent), Themes.resolve(Studio.lookHeld ?: look).accent,
+                        preview = { c -> Box(Modifier.fillMaxSize().padding(10.dp).clip(RoundedCornerShape(10.dp))) { AccentScene(Themes.resolve(look.copy(accent = c.toHex())).accent) } },
+                    ) { c -> updateLook { it.copy(accent = c.toHex(), highlightColor = "accent") } }
                 },
                 en = "Accent colour",
             ) { id ->
@@ -397,7 +488,7 @@ fun appearanceSections(): List<SettingSection> {
                 listOf("" to Tx.s(R.string.look_theme_decides, base.highlight.label)) + HighlightStyle.entries.map { it.id to it.label }, look.highlight ?: "",
                 look = { v -> HighlightScene(HighlightStyle.of(v) ?: base.highlight) },
                 en = "Highlight style",
-            ) { v -> updateLook { it.copy(highlight = v.ifEmpty { null }) } },
+            ) { v -> updateLook { it.copy(highlight = v.ifEmpty { null }, gridHighlight = true) } },
             choice(
                 Tx.s(R.string.look_surface), Glyph.Layers, Palette.Sky, Tx.s(R.string.look_surface_help),
                 listOf("" to Tx.s(R.string.look_theme_decides, base.material.label)) + SurfaceMaterial.entries.map { it.id to it.label }, look.material ?: "",
@@ -406,28 +497,8 @@ fun appearanceSections(): List<SettingSection> {
             ) { v -> updateLook { it.copy(material = v.ifEmpty { null }) } },
         )),
         SettingSection(Tx.s(R.string.look_group_icons), en = "System icons", rows = listOf(
-            choice(
-                Tx.s(R.string.look_icon_style), Glyph.Gamepad, Palette.Accent, Tx.s(R.string.look_icon_style_help),
-                listOf("" to Tx.s(R.string.look_theme_decides, base.iconStyle.label)) + IconStyle.entries.map { it.id to it.label }, look.iconStyle ?: "",
-                look = { v -> IconStyleScene(IconStyle.of(v) ?: base.iconStyle) },
-                en = "Icon style",
-            ) { v -> updateLook { it.copy(iconStyle = v.ifEmpty { null }) } },
-            choice(
-                Tx.s(R.string.look_icons_from), Glyph.Image, Palette.Accent, Tx.s(R.string.look_icons_from_help),
-                ThemePacks.iconSources(), look.iconPack,
-                preview = { IconsPreview() },
-                en = "Icons from",
-            ) { v -> updateLook { it.copy(iconPack = v) } },
-            choice(
-                Tx.s(R.string.look_art_set), Glyph.Sparkle, Palette.Lavender, Tx.s(R.string.look_art_set_help),
-                listOf("" to Tx.s(R.string.look_art_set_off)) + ArtSet.entries.map { it.id to it.label }, look.artSet ?: "",
-                look = { v -> ArtSetScene(v) },
-                en = "Art set",
-            ) { v ->
-                updateLook { it.copy(artSet = v.ifEmpty { null }) }
-                SetArt.warmLibrary()
-            },
-        ) + SystemArtUi.rows()),
+            IconArt.row(look, base),
+        )),
         SettingSection(Tx.s(R.string.look_group_app_icons), en = "App icons", rows = listOfNotNull(
             choice(
                 Tx.s(R.string.look_app_icon_pack), Glyph.Grid, Palette.Mint, Tx.s(R.string.look_app_icon_pack_help),
@@ -435,7 +506,8 @@ fun appearanceSections(): List<SettingSection> {
                     (look.appIconPack?.takeIf { p -> Facts.iconPacks.none { it.first == p } }?.let { listOf(it to it) } ?: emptyList()),
                 look.appIconPack ?: "",
                 preview = { AppIconsPreview() },
-                en = "Icon pack",
+                details = mapOf("" to Tx.s(R.string.look_app_icon_pack_none_detail)),
+                en = "Icon pack", alone = Tx.s(R.string.look_app_icon_pack_none_detail),
             ) { v ->
                 updateLook { it.copy(appIconPack = v.ifEmpty { null }) }
                 inBackground({ io.github.zahakj.tandem.AndroidApps.refreshIcons(ctx) })
@@ -496,7 +568,7 @@ fun appearanceSections(): List<SettingSection> {
         )),
         SettingSection(Tx.s(R.string.look_group_layout), en = "Layout", rows = listOf(
             choice(
-                Tx.s(R.string.look_games_view), Glyph.Grid, Palette.Butter, Tx.s(R.string.look_games_view_help),
+                Tx.s(R.string.look_games_view), Glyph.Grid, Palette.Butter, Tx.s(if (look.homeLayout == "grid") R.string.look_games_view_help_grid else R.string.look_games_view_help),
                 GameViews, look.openView,
                 look = { v -> LayoutPreview("view-$v", Modifier.fillMaxSize(), rounded = false) },
                 en = "Games view",
@@ -509,12 +581,14 @@ fun appearanceSections(): List<SettingSection> {
                     WorldStart.LAST to Tx.s(R.string.look_world_start_last),
                 ),
                 look.worldStart,
+                look = { v -> GridPreview(start = v) },
                 en = "Systems open on",
             ) { v -> updateLook { it.copy(worldStart = v) } },
             choice(
                 Tx.s(R.string.look_console_recent), Glyph.History, Palette.Butter, Tx.s(R.string.look_console_recent_help),
                 listOf("0" to Tx.s(R.string.look_console_recent_all)) + listOf(8, 20, 50).map { "$it" to Tx.p(R.plurals.home_games_count, it) },
                 look.consoleRecent.toString(),
+                look = { v -> ContinueRowScene(v.toIntOrNull() ?: 0) },
                 en = "Continue row",
             ) { v -> updateLook { it.copy(consoleRecent = v.toIntOrNull() ?: 0) } }.copy(keywords = "console continue recent row last played games count limit"),
             choice(
@@ -564,7 +638,7 @@ fun appearanceSections(): List<SettingSection> {
                     "popup" to Tx.s(R.string.look_home_open_folders_popup),
                 ),
                 when { look.folderPopup -> "popup"; look.fullscreenFolders -> "fullscreen"; else -> "page" },
-                look = { v -> FolderOpenScene(v) },
+                look = { v -> FolderScene(v) },
                 en = "Open folders",
             ) { v -> updateLook { it.copy(folderPopup = v == "popup", fullscreenFolders = v == "fullscreen") } },
             toggle(
@@ -575,7 +649,7 @@ fun appearanceSections(): List<SettingSection> {
             toggle(
                 Tx.s(R.string.look_corner_hints), Glyph.Gamepad, Palette.Butter, Tx.s(R.string.look_corner_hints_help),
                 look.cornerHints,
-                look = { on -> CornerHintsScene(on) },
+                look = { on -> CornerHintScene(on) },
                 en = "Corner hints",
             ) { on -> updateLook { it.copy(cornerHints = on) } },
         )),
@@ -584,23 +658,27 @@ fun appearanceSections(): List<SettingSection> {
             toggle(
                 Tx.s(R.string.look_dock_apps), Glyph.Grid, Palette.Lavender, Tx.s(R.string.look_dock_apps_help),
                 io.github.zahakj.tandem.data.HomeStore.settings.showDock,
-                look = { on -> DockScene(on, look.dockStyle, look.dockTop, look.dockAutoHide) },
+                look = { on -> DockScene(on, look.dockStyle, look.dockTop, look.dockAutoHide, look.dockBackground) },
                 en = "Apps dock",
             ) { on -> io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(showDock = on) } },
             choice(
                 Tx.s(R.string.look_dock_style), Glyph.Layers, Palette.Lavender, Tx.s(R.string.look_dock_style_help),
-                DockStyles, look.dockStyle,
-                look = { v -> DockScene(true, v, look.dockTop, look.dockAutoHide) },
+                // The Library keeps its dock at the end of its list, full width: a shelf is the bar there.
+                // One choice for the bar and what lies behind it. A shelf with nothing behind it is only listed while it
+                // is the one in use (a look made before the two were one choice keeps its dock).
+                DockLooks.all(look).filter { look.homeLayout != "list" || !it.first.startsWith("shelf") || look.dockStyle == "shelf" }, DockLooks.of(look),
+                look = { v -> DockScene(true, DockLooks.style(v), look.dockTop, look.dockAutoHide, DockLooks.ground(v)) },
                 en = "Dock style",
-            ) { v -> updateLook { it.copy(dockStyle = v) } },
+            ) { v -> updateLook { DockLooks.put(it, v) } }
+                .copy(keywords = "dock background bar hide transparent floating behind shelf icons only"),
             toggle(
                 Tx.s(R.string.look_dock_top), Glyph.Swap, Palette.Lavender, Tx.s(R.string.look_dock_top_help), look.dockTop,
-                look = { on -> DockScene(true, look.dockStyle, on, look.dockAutoHide) },
+                look = { on -> DockScene(true, look.dockStyle, on, look.dockAutoHide, look.dockBackground) },
                 en = "Dock on top",
             ) { on -> updateLook { it.copy(dockTop = on) } },
             toggle(
                 Tx.s(R.string.look_dock_auto_hide), Glyph.Eye, Palette.Lavender, Tx.s(R.string.look_dock_auto_hide_help), look.dockAutoHide,
-                look = { on -> DockScene(true, look.dockStyle, look.dockTop, on) },
+                look = { on -> DockScene(true, look.dockStyle, look.dockTop, on, look.dockBackground) },
                 en = "Auto-hide dock",
             ) { on -> updateLook { it.copy(dockAutoHide = on) } },
             // Tandem's own things as the system bar in the top bar (SystemBar.kt), or as tiles on the icon grid.
@@ -612,8 +690,20 @@ fun appearanceSections(): List<SettingSection> {
             choice(
                 Tx.s(R.string.look_bar_buttons), Glyph.Sparkle, Palette.Lavender, Tx.s(R.string.look_bar_buttons_help),
                 listOf("colourful" to Tx.s(R.string.look_bar_buttons_colourful), "muted" to Tx.s(R.string.look_bar_buttons_muted)), look.barButtons,
+                look = { v -> BarButtonsScene(v == "muted") },
                 en = "Bar buttons",
             ) { v -> updateLook { it.copy(barButtons = v) } },
+            // Which of them show: held in the Studio as a strip of its own (BarPicker).
+            SettingRow(
+                Tx.s(R.string.look_bar_icons), Tx.s(R.string.look_bar_icons_count, SystemBar.shownIds().size, SystemBar.offeredIds().size),
+                Palette.Lavender, Glyph.Checklist, Tx.s(R.string.look_bar_icons_help),
+                opens = true, keywords = "hide remove top icons shop plaza stats trophies journal gallery up next settings", en = BarPicker.ROW,
+            ) { Studio.show(spot = "topbar", knob = BarPicker.ROW) },
+            // The icon grid's X and Y beside the dock.
+            toggle(
+                Tx.s(R.string.look_corner_buttons), Glyph.Buttons, Palette.Lavender, Tx.s(R.string.look_corner_buttons_help), look.cornerButtons,
+                en = "X and Y buttons",
+            ) { on -> updateLook { it.copy(cornerButtons = on) } }.copy(keywords = "hide remove corner hints swap menu search"),
         )),
         SettingSection(Tx.s(R.string.look_group_bottom), en = "Bottom screen", rows = listOf(
             choice(
@@ -656,11 +746,16 @@ fun appearanceSections(): List<SettingSection> {
             ) { on -> updateLook { it.copy(kenBurns = on) } },
         )),
         SettingSection(Tx.s(R.string.look_group_top_bar), en = "Top bar", rows = listOf(
-            toggle(
-                Tx.s(R.string.look_top_battery), Glyph.Battery, Palette.Mint, Tx.s(R.string.look_top_battery_help), look.battery,
-                look = { on -> TopBarScene(look.clock, on) },
+            choice(
+                Tx.s(R.string.look_top_battery), Glyph.Battery, Palette.Mint, Tx.s(R.string.look_top_battery_help),
+                listOf(
+                    BatteryShow.OFF to Tx.s(R.string.common_off), BatteryShow.ICON to Tx.s(R.string.look_top_battery_icon),
+                    BatteryShow.PERCENT to Tx.s(R.string.look_top_battery_percent), BatteryShow.BOTH to Tx.s(R.string.look_top_battery_both),
+                ),
+                look.batteryShow,
+                look = { v -> StatusScene(look.clock, v, clocks = false) },
                 en = "Battery",
-            ) { on -> updateLook { it.copy(battery = on) } },
+            ) { v -> updateLook { it.withBattery(v) } },
             choice(
                 Tx.s(R.string.look_top_clock), Glyph.Clock, Palette.Mint, Tx.s(R.string.look_top_clock_help),
                 listOf(
@@ -668,14 +763,19 @@ fun appearanceSections(): List<SettingSection> {
                     "24" to Tx.s(R.string.look_top_clock_24), "off" to Tx.s(R.string.look_top_clock_hidden),
                 ),
                 look.clock,
-                look = { v -> TopBarScene(v, look.battery) },
+                look = { v -> StatusScene(v, look.batteryShow, clocks = true) },
                 en = "Clock",
             ) { v -> updateLook { it.copy(clock = v) } },
             toggle(
                 Tx.s(R.string.look_top_shortcuts), Glyph.Star, Palette.Butter, Tx.s(R.string.look_top_shortcuts_help), look.topShortcuts,
-                look = { _ -> TopBarScene(look.clock, look.battery) },
+                look = { on -> BarScene(look.clock, look.battery, on) },
                 en = "Stats and Quick buttons",
             ) { on -> updateLook { it.copy(topShortcuts = on) } },
+            // The icon grid's L1 and R1 at the end of its strip.
+            toggle(
+                Tx.s(R.string.look_zoom_hint), Glyph.Zoom, Palette.Butter, Tx.s(R.string.look_zoom_hint_help), look.zoomHint,
+                en = "Zoom hint",
+            ) { on -> updateLook { it.copy(zoomHint = on) } }.copy(keywords = "hide remove magnifier l1 r1 top icon size"),
         )),
         SettingSection(Tx.s(R.string.look_group_controls), en = "Controls", rows = listOf(
             choice(
@@ -686,8 +786,9 @@ fun appearanceSections(): List<SettingSection> {
             ) { v -> updateLook { it.copy(prompts = v) } },
             // A small picture for the everyday hints (search, swap, menu, zoom), or words for all of them.
             choice(
-                Tx.s(R.string.look_controls_hints), Glyph.Menu, Palette.Lavender, "",
+                Tx.s(R.string.look_controls_hints), Glyph.Menu, Palette.Lavender, Tx.s(R.string.look_controls_hints_help),
                 listOf("icons" to Tx.s(R.string.look_controls_hints_icons), "words" to Tx.s(R.string.look_controls_hints_words)), look.hintStyle,
+                look = { v -> HintStyleScene(v) },
                 en = "Button hints",
             ) { v -> updateLook { it.copy(hintStyle = v) } },
             // The swaps are bindings (Bindings.swap): Open on B and Back on A, Options on X and Action on Y.
@@ -726,9 +827,11 @@ fun appearanceSections(): List<SettingSection> {
             ) { on -> updateLook { it.copy(swapScreens = on) }; activity?.applyScreenRoles() },
             toggle(
                 Tx.s(R.string.look_screens_rotation), Glyph.Screens, Palette.Peach, Tx.s(R.string.look_screens_rotation_help),
-                io.github.zahakj.tandem.data.SystemPrefs.data.keepRotationOff,
-                en = "Keep auto-rotate off",
-            ) { on -> io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(keepRotationOff = on) } },
+                // What is kept is whether Tandem holds it off; the switch reads the way round people ask for it.
+                !io.github.zahakj.tandem.data.SystemPrefs.data.keepRotationOff,
+                en = "Auto-rotate",
+            ) { on -> io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(keepRotationOff = !on) } }
+                .copy(keywords = "keep off ${Tx.s(R.string.look_screens_rotation_words)}"),
         )),
         soundSettings(trackCount),
         fineTuneSettings(),
@@ -738,7 +841,7 @@ fun appearanceSections(): List<SettingSection> {
                 opens = true, keywords = "share export send qr code file theme gallery community upload",
                 en = "Share my look",
             ) { Nav.go(Route.ShareLook) },
-            // Get a look is the first thing on Look & feel instead (DiscoverBanner, in lookHeader).
+            // Get a look is a row of the Studio's own (StudioRows.kt).
         )),
         SettingSection(Tx.s(R.string.look_group_extras), en = "Extras", rows = listOf(
             SettingRow(
@@ -747,7 +850,7 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Reset look",
             ) {
                 // Every look setting at once can't be undone, so it asks first.
-                Confirm.hold(Tx.s(R.string.look_reset_ask), Tx.s(R.string.look_reset_ask_body), Tx.s(R.string.look_reset_ask_do)) {
+                Confirm.hold({ Tx.s(R.string.look_reset_ask) }, { Tx.s(R.string.look_reset_ask_body) }, { Tx.s(R.string.look_reset_ask_do) }) {
                     io.github.zahakj.tandem.data.Backups.auto(ctx, "reset look") // tx-ok: the reason is saved with the backup
                     Store.updateSettings { it.copy(look = resetLook(it.look), reduceMotion = false) }
                     activity?.applyScreenRoles()
@@ -757,116 +860,6 @@ fun appearanceSections(): List<SettingSection> {
             },
         )),
     ) + listOfNotNull(themePackAudioSettings())
-}
-
-/**
- * The top of Look & feel: Get a look's banner, then the galleries: built-in themes, theme packs (with the pack
- * manager card) and setups (Setups.kt). Each is
- * one list item with its title, so highlighting a card brings the title along ([showsFromTop]); the first one brings
- * the page's top. Inside, the rows scroll with the usual room ([PaddedScrolling]), not the settings list's.
- */
-fun lookHeader(routeKey: String): SettingsHeaderSpec = SettingsHeaderSpec(
-    keys = listOf(listOf(DISCOVER_KEY), builtInThemeKeys(), packThemeKeys(), Setups.keys()),
-    content = { target, onFocusKey ->
-        val look = Store.settings.look
-        // The way to new looks comes first, before the themes you already have.
-        item(key = DISCOVER_KEY) {
-            Box(Modifier.showsFromTop(FocusRoom).padding(horizontal = FocusRoomSide, vertical = FocusRoom)) { DiscoverBanner(routeKey, target, onFocusKey) }
-        }
-        item(key = "gallery") {
-            // A theme highlighted brings the banner above into view whole, not cut at the top.
-            Column(Modifier.showsFromTop(DiscoverBannerRoom)) {
-                SettingsHeader(Tx.s(R.string.look_gallery_themes), Tx.s(R.string.look_gallery_themes_note))
-                Spacer(Modifier.height(8.dp))
-                PaddedScrolling { BuiltInThemeRow(look.theme, target, onFocusKey) }
-            }
-        }
-        item(key = "packs") {
-            Column(Modifier.showsFromTop()) {
-                SettingsHeader(Tx.s(R.string.look_gallery_packs), "Cocoon · Tandem") // tx-ok: the two pack formats' names
-                Spacer(Modifier.height(8.dp))
-                PaddedScrolling { PackThemeRow(look.theme, target, onFocusKey) }
-            }
-        }
-        // Whole homes to switch between: save this one, yours, and the four starting points.
-        item(key = "setups") {
-            Column(Modifier.showsFromTop()) {
-                SettingsHeader(Tx.s(R.string.setups_title), Tx.s(R.string.setups_note))
-                Spacer(Modifier.height(8.dp))
-                PaddedScrolling { SetupsRow(routeKey, target, onFocusKey) }
-            }
-        }
-    },
-    row = { key -> setupGalleryRow(key) ?: themeGalleryRow(key) },
-)
-
-/** The layout gallery at the top of Home & layout, with its title (see [lookHeader]). */
-fun layoutHeader(routeKey: String): SettingsHeaderSpec = SettingsHeaderSpec(
-    keys = listOf(HomeLayouts.map { "layout:${it.first}" }),
-    content = { target, onFocusKey ->
-        item(key = "layouts") {
-            Column(Modifier.showsFromTop(FocusRoom)) {
-                SettingsHeader(Tx.s(R.string.look_gallery_layouts), Tx.s(R.string.look_gallery_layouts_note))
-                Spacer(Modifier.height(8.dp))
-                PaddedScrolling { LayoutGallery(routeKey, Store.settings.look.homeLayout, target, onFocusKey) }
-            }
-        }
-    },
-    row = { key ->
-        if (!key.startsWith("layout:")) return@SettingsHeaderSpec null
-        val id = key.removePrefix("layout:")
-        val look = Store.settings.look
-        SettingRow(
-            HomeLayouts.firstOrNull { it.first == id }?.second ?: id,
-            Tx.s(if (id == look.homeLayout) R.string.look_in_use else R.string.look_gallery_layout_kind),
-            Palette.Butter, Glyph.Home, LayoutBlurbs[id]?.let { Tx.s(it) },
-            preview = { LayoutPreview(id, Modifier.fillMaxWidth().aspectRatio(1.6f)) },
-        ) {}
-    },
-)
-
-/** The side panel for a theme or pack card in the galleries. */
-private fun themeGalleryRow(key: String): SettingRow? {
-    val look = Store.allSettings.look
-    if (key == DISCOVER_KEY) return discoverRow()
-    if (key == MANAGE_PACKS_KEY) {
-        return SettingRow(
-            Tx.s(R.string.look_gallery_packs),
-            if (ThemePacks.packs.isEmpty()) Tx.s(R.string.look_packs_none) else Tx.p(R.plurals.look_packs_installed, ThemePacks.packs.size),
-            Palette.Accent, Glyph.Download, Tx.s(R.string.look_packs_manage_help),
-            opens = true,
-        ) {}
-    }
-    if (!key.startsWith("theme:")) return null
-    val id = key.removePrefix("theme:")
-    ThemePacks.byId(id)?.let { p ->
-        val spec = Themes.withParts(p.spec, look)
-        return SettingRow(
-            p.name, if (p.id == look.theme) Tx.s(R.string.look_in_use) else p.format.label, spec.accent, Glyph.Theme,
-            listOfNotNull(
-                p.description.lineSequence().firstOrNull()?.take(140)?.ifBlank { null },
-                p.author.ifBlank { null }?.let { Tx.s(R.string.look_pack_by_sentence, it) },
-                Tx.s(R.string.look_pack_contents_sentence, p.contents.replaceFirstChar { it.uppercase() }),
-                p.creditLines().takeIf { it.isNotEmpty() }?.let { Tx.s(R.string.look_pack_art, Tx.list(it)) },
-                Tx.s(R.string.look_pack_uses_hint),
-            ).joinToString("  "),
-            // One miniature, scaled to the panel: two stacked previews would spill over the hints.
-            preview = { ThemeMiniature(spec, p, Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 56.dp) },
-        ) {}
-    }
-    val t = Themes.byId(id) ?: return null
-    return SettingRow(
-        t.name, if (t.id == look.theme) Tx.s(R.string.look_in_use) else t.source, t.accent, Glyph.Theme,
-        Tx.s(R.string.look_theme_uses_hint, t.tagline),
-        preview = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                ThemeMiniature(t, null, Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 56.dp)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    t.accents.take(6).forEach { c -> Box(Modifier.size(14.dp).clip(CircleShape).background(c)) }
-                }
-            }
-        },
-    ) {}
 }
 
 /**
@@ -966,18 +959,17 @@ private fun WallpaperPreview(choice: String, slot: ScreenSlot) {
  * [moving] (the picker's many cards), backdrops hold still and a video shows as a play mark.
  */
 @Composable
-private fun WallpaperArt(choice: String, slot: ScreenSlot, moving: Boolean) {
-    val tint = Palette.Lavender
-    val theme = Themes.live
+internal fun WallpaperArt(choice: String, slot: ScreenSlot, moving: Boolean, theme: ThemeSpec = Themes.live) {
+    val tint = theme.lavender
     Box(Modifier.fillMaxSize()) {
         when {
             choice == "theme" -> {
                 val f = if (slot == ScreenSlot.Top) theme.wallpaperTop else theme.wallpaperBottom
-                if (f != null) MediaThumb(f, moving) else Backdrop(theme.backdrop, tint, moving = moving)
+                if (f != null) MediaThumb(f, moving) else Backdrop(theme.backdrop, tint, theme = theme, moving = moving)
             }
             choice == "hero" -> MiniScreen { t, _ -> miniArt(t, 0f, 0f, size.width, size.height); drawRect(Color.Black.copy(alpha = 0.25f)) }
             choice.startsWith("file:") -> MediaThumb(File(choice.removePrefix("file:")), moving)
-            else -> Backdrop(BackdropStyle.of(choice) ?: theme.backdrop, tint, moving = moving)
+            else -> Backdrop(BackdropStyle.of(choice) ?: theme.backdrop, tint, theme = theme, moving = moving)
         }
     }
 }
@@ -987,9 +979,7 @@ private fun MediaThumb(file: File, moving: Boolean = true) {
     val video = file.extension.lowercase() in ThemePacks.videoExtensions
     when {
         video && moving -> LoopingVideo(file, Modifier.fillMaxSize())
-        video -> Box(Modifier.fillMaxSize().background(Palette.NightDeep), contentAlignment = Alignment.Center) {
-            Text("▶", style = MaterialTheme.typography.headlineSmall, color = Palette.Muted)
-        }
+        video -> StillFrame(file)
         else -> AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
@@ -1037,20 +1027,46 @@ private const val PreviewCoverRatio = 0.8f
 private fun GridPreview(
     size: String = Store.settings.look.gridSize, shape: String = Store.settings.look.cardShape, titles: Boolean = Store.settings.showTitles,
     whole: Boolean = Store.settings.keepCoverRatio,
+    start: String? = null,
 ) {
+    // The owner's own games, the last played first; coloured cards stand in until there is a library.
+    val games = SceneGames.list()
     val art = when (shape) { "portrait" -> 0.7f; "landscape" -> 1.45f; else -> 1f }
-    val cols = size.removePrefix("cols:").toIntOrNull() ?: when (size) { "small" -> 6; "large" -> 4; "huge" -> 3; else -> 5 }
-    val clip = when (shape) { "circle" -> CircleShape; "square" -> RoundedCornerShape(3.dp); else -> Palette.cardShape }
+    // As many columns as the size gives on the page itself.
+    val cols = Grid.columns(size).coerceIn(2, 10)
+    // A card in the picture is a fraction of a card's size: its corner is the same fraction of the theme's.
+    val clip = when (shape) { "circle" -> CircleShape; "square" -> RoundedCornerShape(1.dp); else -> RoundedCornerShape((Themes.live.corner * 1.4f).toInt().coerceIn(14, 38)) }
     val colors = Palette.accents
-    Column(Modifier.background(Palette.NightDeep).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(2) { r ->
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Palette.NightDeep), contentAlignment = Alignment.Center) {
+    // Two whole rows in the picture: tall cards are narrower, so neither row is cut or laid over the other.
+    val rowTall = (maxHeight - 26.dp - (if (titles) 12.dp else 0.dp) - (if (start != null) 23.dp else 0.dp)) / 2
+    val wide = minOf(maxWidth - 20.dp, rowTall * art * cols + 6.dp * (cols - 1)).coerceAtLeast(40.dp)
+    // Small cards leave room for more rows of them, as the page would show.
+    val cardTall = (wide - 6.dp * (cols - 1)) / cols / art + (if (titles) 6.dp else 0.dp)
+    val lines = ((maxHeight - 20.dp - (if (start != null) 23.dp else 0.dp) + 6.dp) / (cardTall + 6.dp)).toInt().coerceIn(2, 4)
+    Column(Modifier.width(wide + 20.dp).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Where a system's page starts: on the games played lately, on all of them, or on the game left last.
+        if (start != null) Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            for ((id, glyph) in listOf(WorldStart.RECENT to Glyph.History, WorldStart.ALL to Glyph.Grid)) {
+                val lit = start == id
+                Box(Modifier.clip(CircleShape).background(if (lit) Palette.Accent else Palette.Card).padding(horizontal = 9.dp, vertical = 3.dp)) {
+                    GlyphIcon(glyph, if (lit) Palette.OnAccent else Palette.Muted, Modifier.size(11.dp))
+                }
+            }
+        }
+        repeat(lines) { r ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                repeat(cols.coerceAtMost(8)) { i ->
+                repeat(cols) { i ->
                     Column(Modifier.weight(1f)) {
                         val cover = Brush.linearGradient(listOf(colors[(i + r) % colors.size], Palette.CardHigh))
-                        Box(Modifier.fillMaxWidth().aspectRatio(art), contentAlignment = Alignment.Center) {
+                        val game = games.getOrNull(r * cols + i)
+                        val last = start == WorldStart.LAST && r == 0 && i == 2
+                        Box(
+                            Modifier.fillMaxWidth().aspectRatio(art).then(if (last) Modifier.border(2.dp, Palette.Accent, clip) else Modifier),
+                            contentAlignment = Alignment.Center,
+                        ) {
                             val shaped = if (!whole) Modifier.fillMaxSize() else if (art >= PreviewCoverRatio) Modifier.fillMaxHeight().aspectRatio(PreviewCoverRatio) else Modifier.fillMaxWidth().aspectRatio(PreviewCoverRatio)
-                            Box(shaped.clip(clip).background(cover))
+                            Box(shaped.clip(clip).background(cover)) { if (game != null) GameArt(game, fill = !whole) }
                         }
                         if (titles) {
                             Spacer(Modifier.height(3.dp))
@@ -1061,42 +1077,50 @@ private fun GridPreview(
             }
         }
     }
+    }
 }
 
 /** A sketch of the bottom screen in the given style, as tall as the box it gets. */
 @Composable
 private fun BottomPreview(mode: String) {
-    Box(Modifier.fillMaxSize().background(Palette.Night), contentAlignment = Alignment.Center) {
-        BottomSketch(mode, Modifier.fillMaxHeight().padding(vertical = 8.dp).aspectRatio(0.87f))
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Palette.Night), contentAlignment = Alignment.Center) {
+        // A small picture is that screen itself, as wide as the picture; a big one has it whole.
+        if (maxHeight < 100.dp) BottomSketch(mode, Modifier.fillMaxSize(), round = false)
+        else BottomSketch(mode, Modifier.fillMaxHeight().padding(vertical = 8.dp).aspectRatio(0.87f))
     }
 }
 
 @Composable
-private fun BottomSketch(mode: String, modifier: Modifier) {
-    Box(modifier.clip(RoundedCornerShape(12.dp)).background(Palette.NightDeep)) {
-        val art = Brush.linearGradient(listOf(Palette.Lavender, Palette.Peach, Palette.Sky))
+private fun BottomSketch(mode: String, modifier: Modifier, round: Boolean = true) {
+    // The game played last, as the bottom screen shows a game: its own art and name.
+    val game = SceneGames.list().firstOrNull()
+    Box(modifier.clip(RoundedCornerShape(if (round) 12.dp else 0.dp)).background(Palette.NightDeep)) {
         when (mode) {
             "clock" -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(Clock.always(Date()), style = MaterialTheme.typography.headlineSmall)
+                ShrinkText(Clock.always(SampleTime.date), MaterialTheme.typography.headlineSmall, Modifier.padding(horizontal = 6.dp), maxLines = 1, minScale = 0.5f)
                 Box(Modifier.width(60.dp).height(4.dp).clip(CircleShape).background(Palette.Muted))
             }
-            "art" -> Box(Modifier.fillMaxSize().background(art)) {
-                Box(Modifier.align(Alignment.BottomCenter).padding(14.dp).width(70.dp).height(14.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)))
+            "art" -> Box(Modifier.fillMaxSize()) {
+                SceneArt(game)
+                SceneName(game, Modifier.align(Alignment.BottomCenter).padding(10.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 2.dp), Color.Black, lines = 1)
             }
-            "both" -> Box(Modifier.fillMaxSize().background(art)) {
+            "both" -> Box(Modifier.fillMaxSize()) {
+                SceneArt(game)
                 Column(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp).clip(RoundedCornerShape(10.dp))
                         .background(Palette.Card.copy(alpha = 0.75f)).padding(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) { PreviewLines() }
+                ) { SceneName(game, Modifier, Palette.Text); PreviewLines() }
             }
             // The art fading down into the background, the info on its faded part.
             else -> Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().background(art).drawWithContent {
+                Box(Modifier.fillMaxSize().drawWithContent {
                     drawContent()
                     drawRect(Brush.verticalGradient(0.3f to Color.Transparent, 0.62f to Palette.NightDeep.copy(alpha = 0.88f), 1f to Palette.NightDeep.copy(alpha = 0.92f)))
-                })
-                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { PreviewLines() }
+                }) { SceneArt(game) }
+                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SceneName(game, Modifier, Palette.Text); PreviewLines()
+                }
             }
         }
     }
@@ -1125,33 +1149,6 @@ internal val LayoutBlurbs = mapOf(
     "prism" to R.string.look_layout_prism_help,
 )
 
-/** Every home layout as a live sketch in the current theme. A switches to it. */
-@Composable
-private fun LayoutGallery(routeKey: String, current: String, target: String?, onFocusKey: (String) -> Unit) {
-    GalleryRow("layouts", HomeLayouts.map { "layout:${it.first}" }, target) {
-        items(HomeLayouts, key = { it.first }) { (id, name) ->
-            val key = "layout:$id"
-            FocusCard(
-                Modifier.width(150.dp).height(122.dp).galleryItem(key).takesFocus(routeKey, key, key == target),
-                glow = Palette.Butter, shape = RoundedCornerShape(18.dp),
-                onFocus = { onFocusKey(key) },
-                onClick = { updateLook { it.copy(homeLayout = id) } },
-            ) {
-                Column(Modifier.fillMaxSize()) {
-                    LayoutPreview(id, Modifier.fillMaxWidth().weight(1f), rounded = false)
-                    Row(
-                        Modifier.fillMaxWidth().background(Palette.Card).padding(horizontal = 10.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(name.substringBefore(" ("), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (id == current) Box(Modifier.size(8.dp).clip(CircleShape).background(Palette.Butter))
-                    }
-                }
-            }
-        }
-    }
-}
-
 /**
  * A sketch of a layout in the live theme: "shelves", "grid", "carousel", "list", "console", or a games view
  * ("view-grid", "view-list", "view-carousel"). One Canvas, no images. The grid follows the icon grid's own settings;
@@ -1167,6 +1164,7 @@ fun LayoutPreview(
     look: Look = Store.allSettings.look, focusLabel: Boolean = false, strip: Float = 0f, resumePage: Boolean = false,
     drift: androidx.compose.runtime.State<Float>? = null,
     theme: ThemeSpec? = null,
+    ownDock: Boolean = true,
 ) {
     val t = theme ?: Themes.live
     // Shapes only, so in right to left the sketch is the mirror image, as the layouts themselves are; Spotlight's
@@ -1184,6 +1182,7 @@ fun LayoutPreview(
         }
         fun bar(x: Float, y: Float, bw: Float, c: Color = t.text, hh: Float = 3.5f) = drawRoundRect(c, Offset(x, y), Size(bw, hh * u), CornerRadius(2 * u))
         fun dock(y: Float) {
+            if (!ownDock) return
             val dw = w * 0.5f
             drawRoundRect(t.card.copy(alpha = 0.85f), Offset((w - dw) / 2, y), Size(dw, 9 * u), CornerRadius(5 * u))
             for (i in 0 until 5) drawCircle(accents[(i + 2) % accents.size], 2.6f * u, Offset((w - dw) / 2 + dw * (i + 0.5f) / 5, y + 4.5f * u))
@@ -1543,6 +1542,133 @@ fun CornerHints() {
             if (game) ButtonHint("Y", Tx.s(R.string.look_hints_options), Palette.Butter, glyph = Glyph.Menu)
             ButtonHint("X", Tx.s(R.string.look_hints_search), Palette.Sky, glyph = Glyph.Search)
             ButtonHint("Start", Tx.s(R.string.look_hints_menu), Palette.Lavender)
+        }
+    }
+}
+
+/**
+ * Icon art: the one place that says where every system's icon, hero and logo come from. There are four sources
+ * underneath (real art from the web, one of Tandem's sets, a pack's art, the drawn icons) and they are looked up in
+ * that order (ThemePacks.systemIcon), so an option here clears the sources above its own: what is picked is what
+ * shows, by construction. A system's own choice (its Edit › Look) still comes first.
+ */
+internal object IconArt {
+    const val THEME = "theme"
+
+    fun web(style: String) = "web:$style"
+    fun set(id: String) = "set:$id"
+    fun pack(id: String) = "pack:$id"
+    fun drawn(id: String) = "drawn:$id"
+
+    /** The option [look] amounts to; [themeHasArt]: the theme in use brings art of its own. */
+    fun current(look: Look, themeStyle: String, themeHasArt: Boolean): String = when {
+        look.systemArt != null -> web(look.systemArt)
+        io.github.zahakj.tandem.data.ArtSets.isSet(look.artSet) -> set(look.artSet!!)
+        look.iconPack == ThemePacks.ICONS_DRAWN -> drawn(look.iconStyle ?: themeStyle)
+        look.iconPack == "auto" -> if (look.iconStyle != null && !themeHasArt) drawn(look.iconStyle) else THEME // tx-ok: an option id
+        else -> pack(look.iconPack)
+    }
+
+    /** [look] with option [id] on: its own source set, every source that would hide it cleared (IconLook.put). */
+    fun put(look: Look, id: String): Look = look.withIcons(look.icons().put(id))
+
+    private fun missing(): Boolean = io.github.zahakj.tandem.Libraries.all.orEmpty().any { io.github.zahakj.tandem.data.SystemArtFetch.options(it.platform.id).isEmpty() }
+
+    /** Real art was chosen for good: what is missing for it is downloaded now (asked first on mobile data, never in private mode). */
+    fun kept() {
+        if (Store.settings.look.systemArt == null || io.github.zahakj.tandem.data.SystemArtFetch.running || !missing()) return
+        SystemArtUi.fetch()
+    }
+
+    fun row(look: Look, base: ThemeSpec): SettingRow {
+        val themeArt = ThemePacks.byId(look.theme)?.art?.takeIf { it.iconCount > 0 }
+        val packs = ThemePacks.iconSources().filter { it.first != "auto" && it.first != ThemePacks.ICONS_DRAWN } // tx-ok: an option id
+        val now = current(look, base.iconStyle.id, themeArt != null)
+        val run = io.github.zahakj.tandem.data.SystemArtFetch.run?.takeIf { !it.finished }
+        io.github.zahakj.tandem.data.SystemArtFetch.revision
+        val have = io.github.zahakj.tandem.Libraries.all.orEmpty().any { io.github.zahakj.tandem.data.SystemArtFetch.options(it.platform.id).isNotEmpty() }
+        val webLine = when {
+            run != null -> Tx.s(R.string.look_icon_art_fetching, run.done, run.total)
+            have -> Tx.s(R.string.look_icon_art_web)
+            else -> Tx.s(R.string.look_icon_art_web_fetch)
+        }
+        val options = listOf(THEME to Tx.s(R.string.look_icon_art_theme)) +
+            io.github.zahakj.tandem.data.SystemArt.styles.map { web(it) to SystemArtUi.styleLabel(it) } +
+            ArtSet.entries.map { set(it.id) to it.label } +
+            packs.map { pack(it.first) to it.second } +
+            IconStyle.entries.map { drawn(it.id) to it.label } +
+            (if (now.startsWith("pack:") && packs.none { pack(it.first) == now }) listOf(now to now.removePrefix("pack:")) else emptyList())
+        val details = options.associate { (id, _) ->
+            id to when {
+                id == THEME -> Tx.s(R.string.look_icon_art_theme_detail)
+                id.startsWith("web:") -> webLine
+                id.startsWith("set:") -> Tx.s(R.string.look_icon_art_set)
+                id.startsWith("pack:") -> Tx.s(R.string.look_icon_art_pack)
+                else -> Tx.s(R.string.look_icon_art_drawn)
+            }
+        }
+        val row = choice(
+            Tx.s(R.string.look_icon_art), Glyph.Image, Palette.Accent, Tx.s(R.string.look_icon_art_help),
+            options, now,
+            look = { id -> IconArtScene(id, base, themeArt) },
+            details = details,
+            en = "Icon art",
+        ) { id ->
+            if (id == current(Store.allSettings.look, base.iconStyle.id, themeArt != null)) return@choice
+            updateLook { put(it, id) }
+            if (id.startsWith("set:")) SetArt.warmLibrary()
+            // Picked for good (Settings): the Studio asks when the option is kept, not as the highlight passes.
+            if (!Studio.open) kept()
+        }
+        return row.copy(
+            value = if (run != null && now.startsWith("web:")) listOf(row.value, "${run.done}/${run.total}").joinParts() else row.value,
+            keywords = "system icons consoles drawn icon style icons from art set real art fetch download photos logos fanart pack pixel neon ${Tx.s(R.string.look_icon_art_words)}",
+        )
+    }
+}
+
+/** What Icon art's option [id] makes of a few of your systems. */
+@Composable
+private fun IconArtScene(id: String, base: ThemeSpec, themeArt: PackArt?) {
+    val v = id.substringAfter(':', "")
+    when {
+        id.startsWith("web:") -> WholeArtScene { WebArtScene(v, it) }
+        id.startsWith("set:") -> WholeArtScene { ArtSetScene(v, it) }
+        id.startsWith("drawn:") -> IconStyleScene(IconStyle.of(v) ?: base.iconStyle)
+        id.startsWith("pack:") -> PackIconsScene((ThemePacks.packs.firstOrNull { it.id == v }?.art ?: ThemePacks.assetPacks.firstOrNull { it.dir.name == v }?.art), base.iconStyle)
+        else -> PackIconsScene(themeArt, base.iconStyle)
+    }
+}
+
+/** A wide picture over a row of four square ones, narrowed until both fit; a low strip shows the four alone. */
+@Composable
+private fun WholeArtScene(scene: @Composable (Modifier) -> Unit) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
+        if (maxHeight < 60.dp) {
+            // The scene at its own height, seen through a window on its last row.
+            val wide = minOf(maxWidth, maxHeight * 4 + 24.dp)
+            Box(Modifier.width(wide).height((wide - 24.dp) / 4).clipToBounds()) { scene(Modifier.wrapContentHeight(Alignment.Bottom, unbounded = true)) }
+            return@BoxWithConstraints
+        }
+        // 9/16 of the width, the 8 dp between, and a quarter of what three gaps leave of the width.
+        val fits = (maxHeight - 2.dp) / 0.8125f
+        scene(Modifier.width(minOf(maxWidth, fits)))
+    }
+}
+
+/** Three of your systems as [art] has them (a pack's pictures), drawn in [style] where it has none. */
+@Composable
+private fun PackIconsScene(art: PackArt?, style: IconStyle) {
+    val systems = previewSystems(3).take(3)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))), contentAlignment = Alignment.Center) {
+        // Whole icons, however low the picture.
+        val side = minOf(64.dp, maxHeight - 12.dp, (maxWidth - 32.dp) / 3)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            systems.forEach { (sid, short) ->
+                val file = remember(art, sid) { art?.system(ThemePacks.systemIds(sid), "icon") }
+                if (file != null) AsyncImage(file, null, Modifier.size(side).clip(RoundedCornerShape(side * 0.19f)), contentScale = ContentScale.Crop)
+                else DrawnIcon(short, Devices.of(sid), Palette.forName(sid), side, style = style)
+            }
         }
     }
 }

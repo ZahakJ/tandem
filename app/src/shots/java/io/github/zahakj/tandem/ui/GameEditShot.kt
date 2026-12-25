@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.ui
 
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
@@ -104,9 +103,7 @@ class GameEditShot {
 
     private fun save(name: String) {
         rule.waitForIdle()
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 

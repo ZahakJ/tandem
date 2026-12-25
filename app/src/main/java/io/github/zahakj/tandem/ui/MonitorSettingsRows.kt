@@ -42,9 +42,10 @@ import io.github.zahakj.tandem.monitor.ShortcutSource
 import io.github.zahakj.tandem.monitor.Shortcuts
 
 /**
- * Settings › Two screens › Tandem Monitor: what opens the monitor (the Thor's middle button, a button the player picks
- * with its gesture, or nothing; monitor/Shortcut.kt), what the middle button does, the monitor's size and which of its
- * cards show (monitor/MonitorPrefs.kt; the monitor's own process reads them each time it shows).
+ * Tandem Monitor's rows. Settings › Controls › Middle button: what opens the monitor (the Thor's middle button, a button
+ * the player picks with its gesture, or nothing; monitor/Shortcut.kt) and what the middle button does. Settings › Two
+ * screens › Tandem Monitor: its size and which of its cards show, and a row that opens the button's page
+ * (monitor/MonitorPrefs.kt; the monitor's own process reads them each time it shows).
  */
 @Composable
 fun monitorSettings(): SettingSection {
@@ -63,8 +64,8 @@ fun monitorSettings(): SettingSection {
         // The button needs the monitor's process up from now on.
         if (Shortcuts.needsService(MonitorLink.settings, kind)) MonitorLink.connect(ctx)
     }
-    fun card(label: Int, icon: Glyph, on: Boolean, keywords: String, en: String, change: (MonitorSettings, Boolean) -> MonitorSettings) =
-        toggle(Tx.s(label), icon, Palette.Sky, Tx.s(R.string.monitor_card_help), on, en = en) { v -> set { change(it, v) } }.copy(keywords = keywords)
+    fun card(label: Int, help: Int, icon: Glyph, on: Boolean, keywords: String, en: String, change: (MonitorSettings, Boolean) -> MonitorSettings) =
+        toggle(Tx.s(label), icon, Palette.Sky, Tx.s(help), on, en = en) { v -> set { change(it, v) } }.copy(keywords = keywords)
 
     val shortcutRows = buildList {
         // A Retroid's own monitor button, once its key is known (ShortcutPresets), is one of the choices itself.
@@ -78,7 +79,7 @@ fun monitorSettings(): SettingSection {
         val current = if (preset != null && ShortcutPresets.inUse(sc, preset)) PRESET else sc.source.id
         add(
             choice(
-                Tx.s(R.string.monitor_open_with), Glyph.Monitor, Palette.Sky, Tx.s(R.string.monitor_open_with_help),
+                Tx.s(R.string.monitor_button), Glyph.Monitor, Palette.Sky, Tx.s(R.string.monitor_open_with_help),
                 sources, current, details = preset?.let { mapOf(PRESET to Tx.s(R.string.monitor_preset_help)) }, en = "Open the Monitor with",
             ) { id ->
                 when {
@@ -87,7 +88,7 @@ fun monitorSettings(): SettingSection {
                     id == ShortcutSource.Key.id && s.shortcutKey == null -> MonitorKeyPick.open { code -> set { it.copy(shortcut = id, shortcutKey = code) } }
                     else -> set { it.copy(shortcut = id) }
                 }
-            }.copy(keywords = "shortcut open monitor companion panel button key gesture double press hold middle retroid overlay hotkey"),
+            }.copy(keywords = "shortcut open monitor companion panel button key gesture double press hold middle retroid overlay hotkey ${Tx.s(R.string.monitor_button_words)}"),
         )
         if (sc.source == ShortcutSource.Key) {
             val name = sc.key?.let(::keyLabel) ?: Tx.s(R.string.monitor_key_none)
@@ -121,11 +122,11 @@ fun monitorSettings(): SettingSection {
         if (sc.source != ShortcutSource.Off) {
             add(
                 choice(
-                    Tx.s(if (sc.source == ShortcutSource.Device) R.string.monitor_opens_middle else R.string.monitor_opens_key), Glyph.Pip, Palette.Sky,
+                    Tx.s(R.string.monitor_opens_first), Glyph.Pip, Palette.Sky,
                     Tx.s(R.string.monitor_opens_help),
                     listOf(MonitorSettings.OPENS_COMPANION to Tx.s(R.string.screens_tab_companion), MonitorSettings.OPENS_MONITOR to Tx.s(R.string.screens_panel_monitor)),
                     if (s.opensMonitor) MonitorSettings.OPENS_MONITOR else MonitorSettings.OPENS_COMPANION, en = "Middle button opens",
-                ) { id -> set { it.copy(opens = id) } }.copy(keywords = "middle button opens companion monitor first default home"),
+                ) { id -> set { it.copy(opens = id) } }.copy(keywords = "middle button opens companion monitor first default home ${Tx.s(R.string.monitor_opens_words)}"),
             )
         }
         if (sc.source == ShortcutSource.Device) {
@@ -133,19 +134,20 @@ fun monitorSettings(): SettingSection {
                 choice(
                     Tx.s(R.string.monitor_middle), Glyph.HomeButton, Palette.Sky, Tx.s(R.string.monitor_middle_help),
                     io.github.zahakj.tandem.monitor.MiddleMode.entries.map { it.id to middleLabel(it) }, s.middle, en = "Middle button",
-                ) { id -> set { it.copy(middle = id) } }.copy(keywords = "middle button ayn panel assistant monitor fps performance overlay"),
+                ) { id -> set { it.copy(middle = id) } }.copy(keywords = "middle button ayn panel assistant monitor fps performance overlay ${Tx.s(R.string.monitor_middle_words)}"),
             )
             // Away from Home the button stays AYN's unless the player keeps it for Tandem (issue #73).
             add(
                 toggle(Tx.s(R.string.monitor_middle_away), Glyph.Lock, Palette.Sky, Tx.s(R.string.monitor_middle_away_help), s.middleAway, en = "Also when Tandem isn't Home") { v ->
                     set { it.copy(middleAway = v) }
-                }.copy(keywords = "middle button ayn panel assistant launcher home default not home stock"),
+                }.copy(keywords = "middle button ayn panel assistant launcher home default not home stock ${Tx.s(R.string.monitor_middle_away_words)}"),
             )
-            // AYN's panel is switched off only with this (AynPanel.decide), its help the whole of what it does: it changes
-            // AYN's app, which outlives Tandem, so turn it off before uninstalling.
+            // AYN's panel is switched off only with this (AynPanel.decide). It changes AYN's app, which outlives Tandem,
+            // so turning it on asks first and says to turn it off before uninstalling.
             add(
                 toggle(Tx.s(R.string.monitor_ayn_off), Glyph.EyeOff, Palette.Peach, Tx.s(R.string.monitor_ayn_off_help), s.aynOff, en = "Switch off AYN's panel") { v ->
-                    set { it.copy(aynOff = v) }
+                    if (!v) set { it.copy(aynOff = false) }
+                    else Confirm.ask({ Tx.s(R.string.monitor_ayn_off_ask) }, { Tx.s(R.string.monitor_ayn_off_ask_detail) }, { Tx.s(R.string.monitor_ayn_off_yes) }) { set { it.copy(aynOff = true) } }
                 }.copy(keywords = "ayn panel assistant switch off disable hide flash flicker middle button uninstall"),
             )
         }
@@ -165,15 +167,20 @@ fun monitorSettings(): SettingSection {
             )
         }
     }
+    val buttonPage = SettingRow(
+        SettingsCategories.title("controls/middle"), if (sc.source == ShortcutSource.Device) middleLabel(s.middleMode) else shortcutLabel(sc, ""), Palette.Sky, Glyph.HomeButton,
+        SettingsCategories.help("controls/middle"), opens = true, en = "Middle button settings",
+    ) { Nav.go(SettingsCategories.route("controls/middle")) }
     return SettingSection(Tx.s(R.string.monitor_title), en = "Tandem Monitor", rows = shortcutRows + listOf(
+        buttonPage,
         toggle(Tx.s(R.string.monitor_size), Glyph.Gauge, Palette.Sky, Tx.s(R.string.monitor_size_help), s.fpsPill, en = "Frame rate while playing") { v -> set { it.copy(fpsPill = v) } }
             .copy(keywords = "monitor overlay mini small pill corner readout fps frame rate"),
-        card(R.string.monitor_show_graph, Glyph.Chart, s.graph, "frame time graph judder stutter", en = "Frame-time graph") { m, v -> m.copy(graph = v) },
-        card(R.string.monitor_show_gpu, Glyph.Gauge, s.gpu, "gpu busy clock mhz adreno", en = "GPU card") { m, v -> m.copy(gpu = v) },
-        card(R.string.monitor_show_cpu, Glyph.Bolt, s.cpu, "cpu cores load clock ghz", en = "CPU card") { m, v -> m.copy(cpu = v) },
-        card(R.string.monitor_show_temps, Glyph.Fan, s.temps, "temperature heat thermal throttling fan", en = "Heat card") { m, v -> m.copy(temps = v) },
-        card(R.string.monitor_show_power, Glyph.Battery, s.power, "power watts battery drain", en = "Power card") { m, v -> m.copy(power = v) },
-        card(R.string.monitor_show_memory, Glyph.Memory, s.memory, "memory ram swap pressure", en = "Memory card") { m, v -> m.copy(memory = v) },
+        card(R.string.monitor_show_graph, R.string.monitor_show_graph_help, Glyph.Chart, s.graph, "frame time graph judder stutter", en = "Frame-time graph") { m, v -> m.copy(graph = v) },
+        card(R.string.monitor_show_gpu, R.string.monitor_show_gpu_help, Glyph.Gauge, s.gpu, "gpu busy clock mhz adreno", en = "GPU card") { m, v -> m.copy(gpu = v) },
+        card(R.string.monitor_show_cpu, R.string.monitor_show_cpu_help, Glyph.Bolt, s.cpu, "cpu cores load clock ghz", en = "CPU card") { m, v -> m.copy(cpu = v) },
+        card(R.string.monitor_show_temps, R.string.monitor_show_temps_help, Glyph.Fan, s.temps, "temperature heat thermal throttling fan", en = "Heat card") { m, v -> m.copy(temps = v) },
+        card(R.string.monitor_show_power, R.string.monitor_show_power_help, Glyph.Battery, s.power, "power watts battery drain", en = "Power card") { m, v -> m.copy(power = v) },
+        card(R.string.monitor_show_memory, R.string.monitor_show_memory_help, Glyph.Memory, s.memory, "memory ram swap pressure", en = "Memory card") { m, v -> m.copy(memory = v) },
         toggle(Tx.s(R.string.monitor_show_debug), Glyph.Bug, Palette.Sky, Tx.s(R.string.monitor_show_debug_help), s.debug, en = "Monitor's own cost") { v -> set { it.copy(debug = v) } }
             .copy(keywords = "debug cost cpu self check middle button broadcast"),
     ))
@@ -185,8 +192,18 @@ private fun openOverlaySettings(ctx: Context) {
     for (i in tries) if (runCatching { ctx.startActivity(i) }.isSuccess) break
 }
 
-/** Android's Accessibility settings, where Tandem's key service is switched on. */
-private fun openAccessibility(ctx: Context) {
+/**
+ * Android's Accessibility settings, where Tandem's key service is switched on. While it is off, a question first says
+ * what the service sees; once it is on, there is nothing left to agree to.
+ */
+internal fun openAccessibility(ctx: Context) {
+    if (ControllerHomeService.enabled(ctx)) { showAccessibility(ctx); return }
+    Confirm.ask(
+        { Tx.s(R.string.controls_service_ask) }, { Tx.s(R.string.controls_service_ask_detail, Tx.s(R.string.controller_home_label)) }, { Tx.s(R.string.controls_open) },
+    ) { showAccessibility(ctx) }
+}
+
+private fun showAccessibility(ctx: Context) {
     io.github.zahakj.tandem.A11yHeal.openingSettings(ctx)
     val tries = listOf(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS), Intent(Settings.ACTION_SETTINGS))
     for (i in tries) if (runCatching { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) break

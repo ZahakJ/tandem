@@ -162,6 +162,13 @@ object Packaging {
         return when {
             switch2 && spec.key == "switch" -> specs.getValue("switch2")
             spec.key == "nds" && region == Region.EU -> PackSpec("nds", 135f, 122f, 20f, CLEAR, spec.band, spec.bandInk, spec.wordmark, spec.spineMark, frontBand = 0.1f, spineBand = 0.12f, cover = 0.88f)
+            // Japan's Saturn games came in square CD cases, its Dreamcast ones with an orange strip.
+            spec.key == "saturn" && region == Region.JP -> jewel("saturn", BLACK, 0xFFFFFFFF, "SEGA SATURN", "SATURN", BandSide.Left, BandMark.None)
+            spec.key == "dreamcast" && region == Region.JP -> jewel("dreamcast", 0xFFEE7A1C, 0xFFFFFFFF, "Dreamcast", "DC", BandSide.Top, BandMark.Swirl)
+            spec.key == "snes" && region == Region.JP -> box("snes", spec.heightMm, spec.widthMm, spec.spineMm, spec.band, spec.bandInk, "SUPER FAMICOM", "SFC")
+            spec.key == "nes" && region == Region.JP -> box("nes", spec.heightMm, spec.widthMm, spec.spineMm, spec.band, spec.bandInk, "FAMILY COMPUTER", "FC", frontBand = spec.frontBand)
+            // Europe's Dreamcast has a blue swirl on a blue strip.
+            spec.key == "dreamcast" && region == Region.EU -> jewel("dreamcast", 0xFF2C6DB8, 0xFFFFFFFF, "Dreamcast", "DC", BandSide.Top, BandMark.Swirl)
             spec.key == "genesis" && (region == Region.EU || region == Region.JP) ->
                 PackSpec("genesis", 185f, 135f, 18f, BLACK, BLACK, 0xFFFFFFFF, "MEGA DRIVE", "MEGA DRIVE", frontBand = 0.1f, spineBand = 0.12f, mark = BandMark.Grid)
             else -> spec

@@ -206,19 +206,19 @@ data class ThemeSpec(
 private fun c(hex: Long) = Color(0xFF000000 or hex)
 
 /**
- * The themes that ship with Tandem: Pastel Night (the default, exactly the original Tandem look), Paper (light) and OLED
- * Black. Everything else comes from theme packs; these three are also what packs build on.
+ * The themes that ship with Tandem: Pastel Night (the default), Paper and Mist (light), OLED Black and Hearth (dark).
+ * Everything else comes from theme packs; these are also what packs build on.
  */
 object BuiltInThemes {
     val PastelNight = ThemeSpec(
         id = "pastel-night", nameRes = R.string.look_theme_pastel_night, taglineRes = R.string.look_theme_pastel_night_tagline,
-        background = c(0x13121C), backgroundDeep = c(0x0B0A12), card = c(0x211F2E), cardHigh = c(0x2C2940),
-        text = c(0xF6F3FF), muted = c(0xA7A2BF), onAccent = c(0x0B0A12),
+        background = c(0x13121C), backgroundDeep = c(0x0B0A12), card = c(0x211F2E), cardHigh = c(0x2F2B45),
+        text = c(0xF6F3FF), muted = c(0xAEA9C9), onAccent = c(0x0B0A12),
         mint = c(0x8EECC8), peach = c(0xFFB4A2), lavender = c(0xB8A8FF), sky = c(0x8FD3FF), butter = c(0xFFE49A),
     )
 
     /**
-     * Theme ids that were folded into these three, so a saved theme keeps working: the 21 game-flavoured and
+     * Theme ids that were folded into these, so a saved theme keeps working: the 21 game-flavoured and
      * everyday themes Tandem used to ship (their backdrops and icon styles are still there as wallpapers and icon
      * styles), and the ids renamed before that.
      */
@@ -232,25 +232,54 @@ object BuiltInThemes {
         "dmg" to "paper", "cozy-farm" to "paper", "cotton-candy" to "paper",
     )
 
+    /**
+     * True black with one light source: cool neutral cards and an electric cyan accent, whose family mint and sky
+     * belong to. Peach, lavender and butter stay apart as signal colours, neon rather than pastel.
+     */
     val Oled = ThemeSpec(
         id = "oled", nameRes = R.string.look_theme_oled, taglineRes = R.string.look_theme_oled_tagline,
-        background = c(0x000000), backgroundDeep = c(0x000000), card = c(0x111114), cardHigh = c(0x1C1C21),
-        text = c(0xF5F5F7), muted = c(0x9A9AA6), onAccent = c(0x000000),
-        mint = c(0x7CF2C4), peach = c(0xFF9F8A), lavender = c(0xA99BFF), sky = c(0x7CCBFF), butter = c(0xFFE07A),
-        corner = 16f, backdrop = BackdropStyle.Plain, highlight = HighlightStyle.Outline, highlightThickness = 3f,
+        background = c(0x000000), backgroundDeep = c(0x000000), card = c(0x0C0D10), cardHigh = c(0x17191E),
+        text = c(0xF4F7FA), muted = c(0x8E97A3), onAccent = c(0x000000),
+        mint = c(0x3DF5C5), peach = c(0xFF7A59), lavender = c(0x8C9BFF), sky = c(0x5AC8FF), butter = c(0xFFD23F),
+        accent = c(0x3DDCFF),
+        corner = 14f, backdrop = BackdropStyle.Plain, highlight = HighlightStyle.Outline, highlightThickness = 3f,
         iconStyle = IconStyle.Flat,
     )
 
+    /**
+     * Warm stationery: ivory paper, brown-black ink and deep pigments. Every accent reads as body text (4.5:1) on all
+     * four surfaces, and the raised card is whiter than the card, so a chip on a card shows.
+     */
     val Paper = ThemeSpec(
         id = "paper", nameRes = R.string.look_theme_paper, taglineRes = R.string.look_theme_paper_tagline,
         dark = false,
-        background = c(0xF6F1E7), backgroundDeep = c(0xEAE2D1), card = c(0xFFFFFF), cardHigh = c(0xFFFFFF),
-        text = c(0x2A2433), muted = c(0x6A6175), onAccent = c(0xFFFFFF),
-        mint = c(0x1F9E74), peach = c(0xE4684A), lavender = c(0x7559E8), sky = c(0x2387D1), butter = c(0xC08A00),
-        accent = c(0x7559E8), backdrop = BackdropStyle.Blobs, animation = AnimationStyle.Smooth, iconStyle = IconStyle.Flat,
+        background = c(0xF2EADB), backgroundDeep = c(0xE6DBC7), card = c(0xFBF6EC), cardHigh = c(0xFFFFFF),
+        text = c(0x2B2118), muted = c(0x66584B), onAccent = c(0xFFFBF3),
+        mint = c(0x2A6247), peach = c(0x9C3D52), lavender = c(0x6F4385), sky = c(0x25587F), butter = c(0x7A5200),
+        accent = c(0xA63A14), corner = 20f, backdrop = BackdropStyle.Blobs, animation = AnimationStyle.Smooth, iconStyle = IconStyle.Flat,
     )
 
-    val list: List<ThemeSpec> = listOf(PastelNight, Paper, Oled)
+    /** Cool daylight: blue-grey fog, slate ink and clear jewel colours; the airy light theme beside Paper's warm one. */
+    val Mist = ThemeSpec(
+        id = "mist", nameRes = R.string.look_theme_mist, taglineRes = R.string.look_theme_mist_tagline,
+        dark = false,
+        background = c(0xE9EEF3), backgroundDeep = c(0xDCE3EB), card = c(0xF6F9FC), cardHigh = c(0xFFFFFF),
+        text = c(0x1D2733), muted = c(0x55626F), onAccent = c(0xFFFFFF),
+        mint = c(0x12694F), peach = c(0xA83A55), lavender = c(0x6248AD), sky = c(0x0D6587), butter = c(0x7D5800),
+        accent = c(0x2A52BE), corner = 22f, backdrop = BackdropStyle.Waves, highlight = HighlightStyle.Outline, highlightThickness = 3f,
+        animation = AnimationStyle.Smooth, iconStyle = IconStyle.Flat,
+    )
+
+    /** A room lit by a fire: brown-black grounds and an amber accent; the warm dark theme beside two cool ones. */
+    val Hearth = ThemeSpec(
+        id = "hearth", nameRes = R.string.look_theme_hearth, taglineRes = R.string.look_theme_hearth_tagline,
+        background = c(0x17110D), backgroundDeep = c(0x0E0A07), card = c(0x241B15), cardHigh = c(0x32261D),
+        text = c(0xFBF1E4), muted = c(0xB9A794), onAccent = c(0x1A1008),
+        mint = c(0xA8D8A0), peach = c(0xFF9B7A), lavender = c(0xE3A6C8), sky = c(0x8CC7D9), butter = c(0xFFD98A),
+        accent = c(0xFFB454), backdrop = BackdropStyle.Fireflies, animation = AnimationStyle.Smooth,
+    )
+
+    val list: List<ThemeSpec> = listOf(PastelNight, Paper, Mist, Oled, Hearth)
 }
 
 /** Picks colours for the accent picker: each swatch's name (a string resource) and colour. */
@@ -406,7 +435,7 @@ object Themes {
 
     /** True when backdrops should hold still: reduce motion, animations off, or battery saver. */
     val still: Boolean
-        get() = live.animation == AnimationStyle.Off || powerSave()
+        get() = live.animation == AnimationStyle.Off || Store.settings.reduceMotion || powerSave()
 
     private var powerSaveAt = 0L
     private var powerSaveCached = false
@@ -430,7 +459,9 @@ object Themes {
             if (from == target) return@LaunchedEffect
             if (target.animation == AnimationStyle.Off) { live = target; return@LaunchedEffect }
             // A crossfade of the screens' pictures (SwapFx.kt); the colour blend below only when one can't be taken.
-            if (ThemeFade.run({ live = target }, 420)) return@LaunchedEffect
+            // Under a fade already going (the Studio's, for the option that changed the theme): on at once.
+            if (ThemeFade.busy) { live = target; return@LaunchedEffect }
+            if (ThemeFade.run({ live = target }, 420, art = true)) return@LaunchedEffect
             val p = Animatable(0f)
             p.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) { live = from.lerpTo(target, value) }
             live = target
@@ -501,20 +532,26 @@ object Motion {
     }
 
     /**
-     * Screen changes (Home ↔ Settings, Settings pages, folders as pages): one length and one curve everywhere, so
-     * every transition feels the same. Material's emphasized curves: arrivals decelerate, departures accelerate and
-     * finish a little sooner, so the two never fight. Tweens, not springs: a screen change never overshoots or
-     * drags on, whatever the animation style.
+     * Screen changes (Home ↔ Settings, Settings pages, folders as pages, pages of a panel): the old page is gone in
+     * [turnOutMs], then the new one comes in over [turnInMs] (PageTurn.kt). One length everywhere, never an overshoot,
+     * whatever the animation style.
      */
-    val screenMs: Int get() = when (style) {
-        AnimationStyle.Minimal -> 160
+    val screenMs: Int get() = turnOutMs + turnInMs
+
+    val turnOutMs: Int get() = when (style) {
+        AnimationStyle.Minimal -> 60
         AnimationStyle.Off -> 0
-        else -> 220
+        else -> 90
     }
 
-    fun <T> screenIn(): FiniteAnimationSpec<T> = if (style == AnimationStyle.Off) snap() else tween(screenMs, easing = EmphasizedDecelerate)
+    val turnInMs: Int get() = when (style) {
+        AnimationStyle.Minimal -> 100
+        AnimationStyle.Off -> 0
+        else -> 130
+    }
 
-    fun <T> screenOut(): FiniteAnimationSpec<T> = if (style == AnimationStyle.Off) snap() else tween(screenMs * 3 / 4, easing = EmphasizedAccelerate)
+    /** Nothing moves (Off, or Reduce motion): changes are a plain fade, or none. */
+    val still: Boolean get() = style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion
 
     val EmphasizedDecelerate = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     val EmphasizedAccelerate = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)

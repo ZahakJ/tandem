@@ -119,31 +119,41 @@
     <string name="monitor_explain_verdict">What holds the game back, from what was measured: heat first, then memory, the GPU and the CPU, then uneven pacing.</string>
 
     <!-- Settings › Play & system › Tandem Monitor -->
-    <string name="monitor_sub_help">What opens it, its size and its cards</string>
-    <string name="monitor_middle">Middle button</string>
-    <string name="monitor_middle_help">What the Thor\'s middle button opens. Tandem\'s panel shows on the bottom screen over anything: the frame rate, performance, fan, brightness and volume, and the handheld\'s other switches a step away. Press again to close it, hold to turn the bottom screen off. AYN\'s own panel opens with it and is closed again at once, unless you switch it off below.</string>
-    <string name="monitor_middle_away">Also when Tandem isn\'t Home</string>
-    <string name="monitor_middle_away_help">Off: while another app is your Home screen, the middle button opens AYN\'s own panel, as if Tandem weren\'t installed. On: Tandem keeps the button even then.</string>
-    <string name="monitor_ayn_off">Switch off AYN\'s panel</string>
-    <string name="monitor_ayn_off_help">Needs Shizuku. While Tandem is your Home screen and its panel has the middle button, AYN\'s own panel is switched off, so it never flashes up with Tandem\'s. This changes a setting in AYN\'s app that stays even without Tandem: Tandem switches AYN\'s panel back on when you turn this off, give the button back, or pick another Home screen. Turn this off before you uninstall Tandem or clear its data.</string>
+    <string name="monitor_sub_help">Choose what the Monitor shows.</string>
+    <string name="monitor_middle_sub_help">Choose what the middle button does.</string>
+    <string name="monitor_middle">Middle button opens</string>
+    <!-- Never shown: the name this row had before, so settings search still finds it by it. -->
+    <string name="monitor_middle_words">Middle button</string>
+    <string name="monitor_middle_help">Choose which panel the middle button opens.</string>
+    <string name="monitor_middle_away">Works with other Home apps</string>
+    <string name="monitor_middle_away_help">Keep the middle button for Tandem when another app is Home.</string>
+    <!-- Never shown: the name this row had before, so settings search still finds it by it. -->
+    <string name="monitor_middle_away_words">Outside Tandem</string>
+    <string name="monitor_ayn_off">Hide AYN\'s panel</string>
+    <string name="monitor_ayn_off_help">Stop AYN\'s own panel from opening, using Shizuku.</string>
     <string name="monitor_ayn_restore">Restore AYN\'s panel</string>
-    <string name="monitor_ayn_restore_help">AYN\'s own panel is switched off on this Thor, so the middle button can\'t open it. Switch it back on now (needs Shizuku).</string>
+    <string name="monitor_ayn_restore_help">Let the middle button open AYN\'s panel again.</string>
     <string name="monitor_ayn_restore_value">Switched off</string>
     <string name="monitor_ayn_restore_action">Switch on</string>
     <string name="monitor_middle_monitor">Tandem\'s panel</string>
     <string name="monitor_middle_ayn">AYN\'s panel</string>
     <string name="monitor_middle_split">Press: Tandem, hold: AYN</string>
-    <string name="monitor_size">Frame rate while playing</string>
-    <string name="monitor_size_help">The frame rate on the game\'s bottom screen while it plays, a tag beside its play time. Tap it for the whole monitor.</string>
+    <string name="monitor_size">Frame rate</string>
+    <string name="monitor_size_help">Show the frame rate on the bottom screen during games.</string>
     <string name="monitor_show_graph">Frame-time graph</string>
+    <string name="monitor_show_graph_help">Show how evenly frames arrive.</string>
     <string name="monitor_show_gpu">GPU card</string>
+    <string name="monitor_show_gpu_help">Show how hard the graphics chip works.</string>
     <string name="monitor_show_cpu">CPU card</string>
+    <string name="monitor_show_cpu_help">Show how hard the processor works.</string>
     <string name="monitor_show_temps">Heat card</string>
+    <string name="monitor_show_temps_help">Show how warm the device is.</string>
     <string name="monitor_show_power">Power card</string>
+    <string name="monitor_show_power_help">Show how much power is used.</string>
     <string name="monitor_show_memory">Memory card</string>
-    <string name="monitor_card_help">Shows this on the monitor, or leaves it out for a calmer panel.</string>
-    <string name="monitor_show_debug">Monitor\'s own cost</string>
-    <string name="monitor_show_debug_help">A small line with what the monitor itself costs (CPU time of Tandem and its shell, over the last minute) and the middle button\'s last press. For checking, not for every day.</string>
+    <string name="monitor_show_memory_help">Show how much memory is used.</string>
+    <string name="monitor_show_debug">Monitor usage</string>
+    <string name="monitor_show_debug_help">Show how much CPU the Monitor uses.</string>
 
     <!-- Tandem's panel (the middle button). Home, then the sections reached from it -->
     <string name="monitor_hub_home">Home</string>
@@ -220,15 +230,18 @@
     <string name="monitor_note_text_key">Ready for your button</string>
 
     <!-- Settings › Two screens › Tandem Monitor › Open the Monitor with: what opens the panel over a game -->
-    <string name="monitor_open_with">Open the Monitor with</string>
-    <string name="monitor_open_with_help">What opens Tandem Monitor over anything, a game included. On the Thor it\'s the middle button. Any other handheld can use a button you pick, with a press, a double press or a hold. Off: only Tandem opens it.</string>
+    <string name="monitor_open_with">Open Monitor with</string>
+    <string name="monitor_open_with_help">Choose what opens Tandem Monitor.</string>
+    <string name="monitor_button">Monitor button</string>
+    <!-- Never shown: the name this row had before, so settings search still finds it by it. -->
+    <string name="monitor_button_words">Open Monitor with</string>
     <!-- Options. Short: they may sit side by side on the row -->
     <string name="monitor_open_device">Middle button</string>
     <string name="monitor_open_key">Your button</string>
     <string name="monitor_open_pick">Pick a button…</string>
     <!-- The picked button's row -->
-    <string name="monitor_key">Button</string>
-    <string name="monitor_key_help">The button that opens the Monitor. Pick another any time: press A here, then the new button.</string>
+    <string name="monitor_key">Your button</string>
+    <string name="monitor_key_help">Choose the button that opens the Monitor.</string>
     <string name="monitor_key_none">None yet</string>
     <!-- The picked button while Tandem's accessibility service is off: %1$s the button. A opens Android's Accessibility settings -->
     <string name="monitor_key_no_access">%1$s · switch on access</string>
@@ -242,20 +255,20 @@
     <string name="monitor_key_volume_down">Volume down</string>
     <!-- How the picked button is pressed -->
     <string name="monitor_gesture">Gesture</string>
-    <string name="monitor_gesture_help">Press: the button is the Monitor\'s alone, games never see it. Double press: the first press reaches the game at once, as always, and a quick second press opens the Monitor (the game sees one ordinary press). Hold: the press reaches the game, and keeping it down a moment opens the Monitor.</string>
+    <string name="monitor_gesture_help">Choose how to press the button.</string>
     <!-- Short: three of them side by side -->
     <string name="monitor_gesture_press">Press</string>
     <string name="monitor_gesture_double">Double press</string>
     <string name="monitor_gesture_hold">Hold</string>
     <!-- Help on the Button row while Tandem's accessibility service is off (A there opens Android's Accessibility settings) -->
-    <string name="monitor_access_help">While a game plays, only an accessibility service sees the buttons. Tandem\'s (\"Tandem: Controller Home button\" in Android\'s Accessibility settings, A opens them) sees key presses only, never the screen or anything you type. It keeps just your button\'s gesture and lets every other press through. Without it your button can\'t open the Monitor.</string>
+    <string name="monitor_access_help">Turn on Tandem in Accessibility to use this button in games.</string>
     <!-- The row shown while Tandem may not draw over other apps: your button can't open anything. A opens Android's "Display over other apps" screen for Tandem -->
     <string name="monitor_overlay">Show over apps</string>
     <string name="monitor_overlay_off">Can\'t show over apps · allow it</string>
-    <string name="monitor_overlay_help">Your button opens the companion or the Monitor over the game, so Tandem needs Android\'s permission to show over other apps. A opens that screen: switch Tandem on there. Shizuku can allow it too.</string>
+    <string name="monitor_overlay_help">Allow Tandem to show over other apps to use this button.</string>
     <!-- On a Retroid Pocket, an option of Open the Monitor with: its own overlay opens on a double press of its bottom-left button. The help is the line on its picker card -->
     <string name="monitor_preset_value">Double press, bottom left</string>
-    <string name="monitor_preset_help">Your Retroid opens its own overlay with a double press of the bottom-left button. Use the same for Tandem Monitor: one press of it still does what it always did.</string>
+    <string name="monitor_preset_help">Double press the bottom-left button.</string>
     <!-- System › Monitor, and the row's summary: %1$s the button, %2$s the gesture ("Select · Double press") -->
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
     <!-- The popup that waits for the button -->
@@ -264,7 +277,11 @@
     <string name="monitor_pick_cancel">Cancel</string>
     <!-- After picking: %1$s the button -->
     <string name="monitor_pick_done">%1$s opens the Monitor now</string>
-    <string name="monitor_opens_middle">Middle button opens</string>
-    <string name="monitor_opens_key">Your button opens</string>
-    <string name="monitor_opens_help">During a game, the button holds the companion up on the bottom screen: Pip, the tools and your apps, with the Monitor one step inside. Pick Monitor to land on the Monitor instead. Out of a game it is always the Monitor.</string>
+    <string name="monitor_opens_help">Choose what you see first when you press the button in a game.</string>
+    <string name="monitor_opens_first">Shown first in games</string>
+    <!-- Never shown: the names this row had before, so settings search still finds it by them. -->
+    <string name="monitor_opens_words">Middle button opens Your button opens</string>
+    <string name="monitor_ayn_off_ask">Hide AYN\'s panel?</string>
+    <string name="monitor_ayn_off_ask_detail">Turn this off before uninstalling Tandem to get the panel back.</string>
+    <string name="monitor_ayn_off_yes">Hide</string>
 </resources>

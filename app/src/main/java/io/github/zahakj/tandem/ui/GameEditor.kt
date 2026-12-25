@@ -86,6 +86,9 @@ object GameEditor {
     /** The kind the artwork chooser opens on. */
     var artKind by mutableStateOf(MediaKind.Box)
         private set
+
+    /** The chooser moved to [kind]. */
+    internal fun kindShown(kind: MediaKind) { artKind = kind }
     var clearing by mutableStateOf<Pair<Int, Long>?>(null)
         private set
     /** Bumped after media is cleared, so sizes shown elsewhere refresh. */
@@ -210,6 +213,30 @@ private fun wholeBox(kind: MediaKind) = kind == MediaKind.Box && Store.settings.
 
 private fun aspect(kind: MediaKind) = when (kind) { MediaKind.Hero -> 16f / 9f; MediaKind.Logo -> 2f; else -> 1f }
 
+/** The least the chooser's title has beside its picture before the kinds move to a line of their own. */
+private val ArtChooserTitleRoom = 300.dp
+
+/**
+ * The chooser's header: the title (first) and the kinds to switch between (second). Side by side with a clear gap
+ * where the title has its room; else the kinds stand under it, at the end.
+ */
+@Composable
+private fun ArtChooserHeader(modifier: Modifier, content: @Composable () -> Unit) {
+    androidx.compose.ui.layout.Layout(content, modifier) { ms, c ->
+        val gap = 16.dp.roundToPx()
+        val kinds = ms[1].measure(c.copy(minWidth = 0, minHeight = 0))
+        val beside = c.maxWidth - kinds.width - gap >= ArtChooserTitleRoom.roundToPx()
+        val title = ms[0].measure(androidx.compose.ui.unit.Constraints.fixedWidth(if (beside) c.maxWidth - kinds.width - gap else c.maxWidth))
+        if (beside) {
+            val h = maxOf(title.height, kinds.height)
+            layout(c.maxWidth, h) { title.placeRelative(0, (h - title.height) / 2); kinds.placeRelative(c.maxWidth - kinds.width, (h - kinds.height) / 2) }
+        } else {
+            val under = 10.dp.roundToPx()
+            layout(c.maxWidth, title.height + under + kinds.height) { title.placeRelative(0, 0); kinds.placeRelative(c.maxWidth - kinds.width, title.height + under) }
+        }
+    }
+}
+
 @Composable
 private fun ArtChooserPanel() {
     val game = GameEditor.artFor
@@ -222,6 +249,8 @@ private fun ArtChooserPanel() {
 
     // Network only now: the user asked for art for this game.
     LaunchedEffect(game) { if (game != null) gallery = Scraper.gallery(game, FindArt.names[game.key]) }
+    // The kind shown is the one it opens on next time.
+    LaunchedEffect(kind) { if (game != null) GameEditor.kindShown(kind) }
     LaunchedEffect(game) {
         if (game == null) return@LaunchedEffect
         Buttons.events.collect { b ->
@@ -262,7 +291,9 @@ private fun ArtChooserPanel() {
         }
         val locked = kind.field in g.meta.lockedFields
         Column(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
-            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The title and the kinds share a line where both fit whole; on a narrower screen the kinds go under it.
+            ArtChooserHeader(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+              Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.height(52.dp).aspectRatio(aspect(kind)).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep),
                     contentAlignment = Alignment.Center,
@@ -272,9 +303,11 @@ private fun ArtChooserPanel() {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(Tx.s(R.string.library_art_title), style = MaterialTheme.typography.titleLarge)
+                    Text(Tx.s(R.string.library_art_title), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (locked) Tx.s(R.string.library_art_locked, g.title) else g.title, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+              }
+              Row(verticalAlignment = Alignment.CenterVertically) {
                 if (saving) Pill(Tx.s(R.string.library_art_saving), Palette.Butter, Modifier.padding(end = 10.dp))
                 ButtonHint("L1", "", Palette.Lavender)
                 Spacer(Modifier.width(6.dp))
@@ -291,6 +324,7 @@ private fun ArtChooserPanel() {
                 }
                 Spacer(Modifier.width(6.dp))
                 ButtonHint("R1", "", Palette.Lavender)
+              }
             }
             val gal = gallery
             val candidates = gal?.byKind?.get(kind).orEmpty()
@@ -312,6 +346,8 @@ private fun ArtChooserPanel() {
                 if (locked) item(key = "auto:${kind.name}") {
                     // Tandem chooses again (Pip's mark, as wherever Tandem picks for you).
                     ActionTile("", Tx.s(R.string.library_art_automatic), kind, Palette.Mint, Modifier.remembersFocus(routeKey, "auto", false), glyph = Glyph.Pip) {
+                        // This tile goes away with it: the highlight on the one beside it.
+                        FocusMemory.remember(routeKey, "device")
                         Scraper.resetArt(g, kind)
                         Toasts.show(Tx.s(R.string.library_art_automatic_again, kind.label))
                     }
@@ -342,8 +378,9 @@ private fun ArtChooserPanel() {
                         Pip(30.dp, mood = 2)
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            gal.notes.firstOrNull()?.let { Tx.s(R.string.library_art_nothing_note, it) } ?: Tx.s(R.string.library_art_nothing),
-                            style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 2,
+                            (gal.notes.firstOrNull()?.let { Tx.s(R.string.library_art_nothing_note, it) } ?: Tx.s(R.string.library_art_nothing)) +
+                                if (io.github.zahakj.tandem.data.ScrapeSource.SteamGridDb in io.github.zahakj.tandem.data.ScrapeConfig.settings.active) "" else "\n" + Tx.s(R.string.library_art_nothing_tip),
+                            style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 3,
                         )
                     }
                     else -> Text(

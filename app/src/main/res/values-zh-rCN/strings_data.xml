@@ -26,6 +26,7 @@
     <string name="data_sort_most">最常玩</string>
     <string name="data_sort_year">发行年份</string>
     <string name="data_sort_rating">评分</string>
+    <string name="data_sort_my_rating">我的评分</string>
     <string name="data_sort_added">最近添加</string>
 
     <string name="data_time_minutes">%1$d 分钟</string>
@@ -36,7 +37,7 @@
     <string name="data_screen_bottom">下屏</string>
 
     <string name="data_backup_games">游戏数据</string>
-    <string name="data_backup_games_blurb">收藏、资料、游玩时长、游玩记录、日记和隐藏的文件夹</string>
+    <string name="data_backup_games_blurb">收藏、资料、状态、评分、游玩时长、游玩记录、日记和隐藏的文件夹</string>
     <string name="data_backup_look">外观</string>
     <string name="data_backup_look_blurb">主题、颜色、壁纸、音效和动态效果</string>
     <string name="data_backup_layout">布局与文件夹</string>

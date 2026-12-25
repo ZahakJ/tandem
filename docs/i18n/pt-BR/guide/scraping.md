@@ -12,9 +12,9 @@ Duas fontes funcionam sem cadastro nenhum, e juntas cobrem a maioria das bibliot
 - O **LaunchBox** é um grande banco de dados de jogos gratuito, com capas, logos, fanart, capturas de tela e detalhes, forte em sistemas modernos (Switch, Wii U, Vita, PC) e também nos clássicos. O Tandem baixa o índice dele uma vez e procura os seus jogos no próprio portátil, então **nada sobre os seus jogos é enviado a lugar nenhum**. Se você vem do Cocoon, cuja busca funciona sem configuração, este é o equivalente mais próximo no Tandem.
 - As **miniaturas do libretro** estão sempre prontas. São ótimas para sistemas clássicos e não têm nada para jogos de Switch, Wii U ou PC.
 
-![O aviso de configuração de arte e detalhes: seis blocos de fontes na ordem em que são consultadas, da esquerda para a direita (ScreenScraper, LaunchBox, IGDB, SteamGridDB, miniaturas do libretro e HowLongToBeat), cada um com ícone, o que pede, o que oferece e o estado.](../../site/assets/screenshots/guide/set-up-sources.webp "Configurações › Biblioteca e arte › Configurar fontes")
+![Configurar fontes: um bloco para cada fonte de arte, na ordem em que são consultadas, com o que precisa e o que oferece.](../../site/assets/screenshots/guide/set-up-sources.webp "Configurações › Biblioteca e arte › Configurar fontes")
 
-1. Abra **Configurações › Biblioteca e arte** (<kbd>Start</kbd> › **Configurações**) e aperte <kbd>A</kbd> em **Configurar fontes**. O aviso **Configuração de arte e detalhes** mostra cada fonte como um bloco, na ordem em que são consultadas (da esquerda para a direita), com o que ela pede e o estado.
+1. Abra **Configurações › Biblioteca e arte** (<kbd>Start</kbd> › **Configurações**) e aperte <kbd>A</kbd> em **Configurar fontes**. O aviso **Configurar fontes** mostra cada fonte como um bloco, na ordem em que são consultadas (da esquerda para a direita), com o que ela pede e o estado.
 2. Destaque o **LaunchBox** (o estado diz **Não baixado**) e aperte <kbd>A</kbd>. O cartão dele explica o que ele oferece.
 3. Aperte <kbd>A</kbd> em **Baixar (105 MB)** e depois em **Baixar** na pergunta. Wi-Fi é melhor; em uma conexão limitada, a pergunta avisa. O Pip diz “LaunchBox pronto: … jogos ✨” quando termina. Só os seus sistemas são guardados.
 4. Opcional: **Testar** procura um jogo conhecido no dispositivo e mostra ✓ com o que achou.
@@ -105,7 +105,7 @@ Quanto tempo um jogo leva: história principal, principal + extras e 100%, mostr
 
 Um só aviso reúne todas as fontes: ative e desative, adicione chaves, teste e escolha a ordem em que são consultadas.
 
-**Configurações › Biblioteca e arte › Configurar fontes** abre o aviso **Configuração de arte e detalhes** (as boas-vindas da primeira abertura têm as mesmas fontes no passo Arte e detalhes). As mesmas fontes também estão na tela de busca, em **Fontes**.
+**Configurações › Biblioteca e arte › Configurar fontes** abre o aviso **Configurar fontes** (as boas-vindas da primeira abertura têm as mesmas fontes no passo Arte e detalhes). As mesmas fontes também estão na tela de busca, em **Fontes**.
 
 | Na lista | O que faz |
 | --- | --- |
@@ -179,7 +179,7 @@ Destaque um bloco de arte e a nota ao lado de **Iniciar a busca** diz o que é a
 <details>
 <summary>Onde as imagens baixadas são salvas</summary>
 
-As imagens baixadas são salvas em `ROMs/downloaded_media/<system>/<kind>/`, com o mesmo nome do arquivo do jogo, a organização que o ES-DE lê, e **Limpar mídia baixada** remove só o que o Tandem baixou. Mais detalhes sobre arquivos, identificação e cada fonte estão na [referência da busca](../../../SCRAPING.md); o que cada fonte recebe está em [Privacidade](privacy.md#what-is-sent-and-to-whom).
+As imagens baixadas são salvas em `ROMs/downloaded_media/<system>/<kind>/`, com o mesmo nome do arquivo do jogo, a organização que o ES-DE lê, e **Limpar mídia baixada** remove só o que o Tandem baixou. Se outro app já tiver uma imagem com esse nome, ou tiver mudado a do Tandem, esse arquivo fica como está e o download é salvo ao lado como `<game file name>__tandem`. Mais detalhes sobre arquivos, identificação e cada fonte estão na [referência da busca](../../../SCRAPING.md); o que cada fonte recebe está em [Privacidade](privacy.md#what-is-sent-and-to-whom).
 
 </details>
 
@@ -188,13 +188,13 @@ As imagens baixadas são salvas em `ROMs/downloaded_media/<system>/<kind>/`, com
 A busca traz arte para os seus **jogos**. A **arte dos sistemas** é arte para os **próprios sistemas**: uma foto do console, o logo, um banner, fanart ou um fundo, um controle, o tipo de imagem que outros frontends mostram nas telas de sistema. Como a busca, ela só é baixada quando você pede.
 
 > [!TIP]
-> **Arte de verdade para todos os sistemas:** **Configurações › Aparência › Ícones de sistemas › Buscar arte dos sistemas**, depois **Arte real** › **Fotos de consoles**, **Logos** ou **Fundos de fanart**.
+> **Arte de verdade para todos os sistemas:** **Configurações › Do seu jeito › Layout e ícones › Arte dos ícones**, depois **Fotos de consoles**, **Logos** ou **Fundos de fanart**.
 
-**Buscar arte dos sistemas** está em três lugares, e busca para todos os sistemas da sua biblioteca ou só para um:
+A arte dos sistemas é buscada em três lugares, para todos os sistemas da sua biblioteca ou só para um:
 
-- **Configurações › Aparência › Ícones de sistemas › Buscar arte dos sistemas**: todos os sistemas. Aperte <kbd>A</kbd> de novo durante a busca para pará-la.
-- **Configurações › Biblioteca e arte › Buscar arte e detalhes**, embaixo: **Arte dos sistemas › Buscar arte dos sistemas**, todos os sistemas.
-- <kbd>Y</kbd> em um sistema › **Editar** › **Aparência** › **Arte**: **Da web › Buscar na web** na página Ícone, Arte principal ou Título, só para aquele sistema.
+- **Configurações › Do seu jeito › Layout e ícones › Arte dos ícones**: escolher arte real a busca para todos os sistemas, se algum ainda não tem.
+- **Configurações › Biblioteca e arte › Buscar arte e detalhes**, embaixo: **Arte dos sistemas › Buscar arte dos sistemas**, todos os sistemas. Aperte <kbd>A</kbd> de novo durante a busca para pará-la.
+- <kbd>Y</kbd> em um sistema › **Editar** › **Do seu jeito** › **Arte**: **Da web › Buscar na web** na página Ícone, Arte principal ou Título, só para aquele sistema.
 
 A linha mostra o andamento (**12/40**) e depois quantos sistemas têm arte; uma mensagem avisa quando começa e quando termina. Em dados móveis, ele pergunta antes; no modo privado, não roda.
 
@@ -211,10 +211,10 @@ O ScreenScraper e o IGDB só são consultados quando estão ativados e configura
 
 ### Como escolher
 
-- **Para todos os sistemas de uma vez:** **Configurações › Aparência › Ícones de sistemas › Arte real**. **Fotos de consoles** põe a foto de cada console no ícone (ajustada sobre a cor do sistema, nunca cortada; uma foto feita sobre branco perde o branco em volta) e na arte principal; **Logos** põe o logo no ícone e a fanart ou a foto na arte principal; **Fundos de fanart** põe a fanart (senão um fundo, depois a foto) na arte principal. Cada opção também usa o logo como título sobre a arte principal. Uma foto de console nunca é coberta: onde o logo e o cartão do nome ficariam sobre a arte principal, a outra tela os arruma em volta do console (o logo pequeno no alto, o console no meio, o cartão do nome abaixo; em uma tela larga, o console de um lado, o logo e o nome do outro), e o banner da grade de ícones põe o console no lado oposto ao nome. Os fundos continuam preenchendo a tela. Um sistema sem nada que sirva mantém o que tinha. Uma mensagem oferece **Desfazer**, e **Desativado** recoloca o que havia antes: o seu conjunto de arte, a arte do pacote ou os ícones desenhados do Tandem, todos intactos.
-- **Para um sistema:** <kbd>Y</kbd> › **Editar** › **Aparência** › **Arte**. As páginas Ícone, Arte principal e Título têm um grupo **Da web** com todas as imagens baixadas para aquele sistema que servem à página, cada uma mostrada como vai ficar e nomeada pelo que é e de onde veio (**Foto do console · Wikimedia Commons**). A página Título só lista imagens que podem flutuar sobre a arte principal (logos e ícones). **Tema** volta a seguir a escolha de todos os sistemas; **Arte do pacote** deixa este sistema de fora.
+- **Para todos os sistemas de uma vez:** **Configurações › Do seu jeito › Layout e ícones › Arte dos ícones**. **Fotos de consoles** põe a foto de cada console no ícone (ajustada sobre a cor do sistema, nunca cortada; uma foto feita sobre branco perde o branco em volta) e na arte principal; **Logos** põe o logo no ícone e a fanart ou a foto na arte principal; **Fundos de fanart** põe a fanart (senão um fundo, depois a foto) na arte principal. Cada opção também usa o logo como título sobre a arte principal. Uma foto de console nunca é coberta: onde o logo e o cartão do nome ficariam sobre a arte principal, a outra tela os arruma em volta do console (o logo pequeno no alto, o console no meio, o cartão do nome abaixo; em uma tela larga, o console de um lado, o logo e o nome do outro), e o banner da grade de ícones põe o console no lado oposto ao nome. Os fundos continuam preenchendo a tela. Um sistema sem nada que sirva mantém o que tinha. **Tema** volta para a arte do seu tema.
+- **Para um sistema:** <kbd>Y</kbd> › **Editar** › **Do seu jeito** › **Arte**. As páginas Ícone, Arte principal e Título têm um grupo **Da web** com todas as imagens baixadas para aquele sistema que servem à página, cada uma mostrada como vai ficar e nomeada pelo que é e de onde veio (**Foto do console · Wikimedia Commons**). A página Título só lista imagens que podem flutuar sobre a arte principal (logos e ícones). **Tema** volta a seguir a escolha de todos os sistemas; **Arte do pacote** deixa este sistema de fora.
 
-A ordem, da mais forte para a mais fraca: uma imagem que você enviou, depois a escolha do próprio sistema (uma imagem da web, um conjunto de arte ou **Arte do pacote**), depois **Arte real** para todos os sistemas, depois o [conjunto de arte](themes.md#art-sets) para todos os sistemas, depois a arte do pacote, depois o ícone desenhado do Tandem.
+A ordem, da mais forte para a mais fraca: uma imagem que você enviou, depois a escolha do próprio sistema (uma imagem da web, um conjunto de arte ou **Arte do pacote**), depois **Arte dos ícones** para todos os sistemas. Onde a arte real não tem uma imagem adequada, aparece o que você tinha escolhido antes (um [conjunto de arte](themes.md#art-sets), a arte de um pacote) ou, sem isso, o ícone desenhado do Tandem.
 
 Os ícones são feitos quadrados sobre a cor do sistema, com espaço em volta da imagem; as artes principais preenchem 16:9 para a tela superior com o console mantido no meio, para a tela inferior (que mostra o meio da arte principal) também tê-lo inteiro; imagens grandes são reduzidas (no máximo 1920 pixels de largura para fundos, 1280 para o resto).
 
@@ -223,7 +223,7 @@ Os ícones são feitos quadrados sobre a cor do sistema, com espaço em volta da
 
 - As imagens são salvas em `ROMs/tandem/art/systems/<system>/`, nomeadas por fonte e tipo (`wiki-photo.jpg`, `ss-logo.png`, `ra-icon.png`), com um `credits.json` ao lado dizendo de onde cada uma veio, quem a fez e sob qual licença, conforme a fonte informa. O ES-DE e o Cocoon guardam arte de sistemas só dentro de temas, então não há uma organização compartilhada a seguir. Elas são listadas com os seus outros downloads: **Limpar mídia baixada** também as remove, e os sistemas voltam ao que mostravam antes.
 - O ícone e a arte principal feitos a partir delas ficam no cache do Tandem e são refeitos quando preciso.
-- **Arte real** é uma configuração de aparência (**Backup › Aparência**); a escolha de cada sistema é guardada com a grade de ícones (**Backup › Layout e pastas**). Novas verificações e **Ícones de** não mudam nenhuma das duas. Um backup registra as escolhas, não as imagens: depois de restaurar em outro portátil, busque a arte dos sistemas lá.
+- **Arte dos ícones** é uma configuração de aparência (**Backup › Do seu jeito**); a escolha de cada sistema é guardada com a grade de ícones (**Backup › Layout e pastas**). Novas verificações não mudam nenhuma das duas. Um backup registra as escolhas, não as imagens: depois de restaurar em outro portátil, busque a arte dos sistemas lá.
 - **Ela fica no portátil.** A arte dos sistemas é obra de outras pessoas e marca dos fabricantes: ela nunca entra em um visual compartilhado (nem as imagens nem as escolhas), e o Tandem não traz nenhuma.
 
 </details>
@@ -234,7 +234,7 @@ Ache na coluna da esquerda o que você está vendo; a da direita diz o motivo e 
 
 | O que você vê | Por quê, e o que fazer |
 | --- | --- |
-| “O modo privado mantém o Tandem offline: sem busca de arte” | O modo privado está ativado, e ele mantém o Tandem offline. Desative em **Configurações › Jogo e sistema › Privacidade e ocultos › Modo privado** (ele pede o seu PIN), faça a busca e ative de novo |
+| “O modo privado mantém o Tandem offline: sem busca de arte” | O modo privado está ativado, e ele mantém o Tandem offline. Desative em **Configurações › Tandem › Privacidade e ocultos › Modo privado** (ele pede o seu PIN), faça a busca e ative de novo |
 | **Iniciar a busca** esmaecido, “Ative pelo menos uma fonte em Fontes” | Toda fonte está desativada ou sem a chave. Ative o LaunchBox ou o libretro, ou adicione uma chave |
 | Jogos de Switch, Wii U ou PC não recebem nada | Sem chaves, só o LaunchBox e o libretro são consultados, e o libretro não tem nada para esses sistemas. Se você escolheu **Pular o LaunchBox**, ou o download dele falhou, não sobrou a quem perguntar: baixe o LaunchBox (acima) e busque de novo, ou adicione uma chave do SteamGridDB |
 | Uma fonte parece nunca ser consultada | Ela está sem chave (**Requer chave**), então é pulada. Adicione a chave no cartão dela e aperte **Testar** |

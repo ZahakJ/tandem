@@ -103,12 +103,12 @@ fun ThemePacksScreen() {
     KeepInView(grid, keys.indexOf(target).let { if (it < actions.size) 0 else it - actions.size + 2 })
     LaunchedEffect(Unit) { ThemePacks.refresh() }
 
-    Row(Modifier.fillMaxSize().padding(start = 14.dp, end = 22.dp)) {
+    Row(settingsPane) {
         LazyVerticalGrid(
             GridCells.Fixed(2),
-            Modifier.weight(1.3f).fillMaxHeight().fadingEdges(grid),
+            Modifier.weight(SettingsGrid.List).fillMaxHeight().fadingEdges(grid),
             state = grid,
-            contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = 40.dp),
+            contentPadding = PaddingValues(start = FocusRoomSide, end = FocusRoomSide, top = FocusRoom, bottom = SettingsGrid.ListBottom),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -155,11 +155,7 @@ fun ThemePacksScreen() {
                 }) { open = p.id }
             }
         }
-        Spacer(Modifier.width(8.dp))
-        Box(
-            Modifier.weight(0.8f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp).clip(RoundedCornerShape(24.dp))
-                .background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
-        ) {
+        SettingsPanel {
             val p = ThemePacks.byId(focused)
             if (p != null) PackDetails(p, look) else PacksHelp()
         }
@@ -196,7 +192,7 @@ private fun PackCard(p: ThemePack, look: Look, focus: Modifier, onFocus: () -> U
     FocusCard(Modifier.fillMaxWidth().then(focus), glow = spec.accent, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = onClick) {
         Column(Modifier.fillMaxWidth().padding(8.dp)) {
             Box {
-                ThemeMiniature(spec, p, Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)), tile = 26.dp)
+                ThemeMiniature(themeWorn(look, p.id), Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)), tile = 26.dp)
                 val mark = when {
                     look.theme == p.id -> Tx.s(R.string.look_in_use)
                     look.iconPack == p.id -> Tx.s(R.string.look_packs_its_icons)
@@ -220,7 +216,7 @@ private fun PackCard(p: ThemePack, look: Look, focus: Modifier, onFocus: () -> U
 private fun PackDetails(p: ThemePack, look: Look) {
     val spec = Themes.withParts(p.spec, look)
     Column(Modifier.fillMaxSize()) {
-        ThemeMiniature(spec, p, Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 52.dp)
+        ThemeMiniature(themeWorn(look, p.id), Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 52.dp)
         Spacer(Modifier.height(12.dp))
         Text(p.name, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (p.author.isNotBlank()) Text(
@@ -330,7 +326,7 @@ private fun PackMenu(pack: ThemePack?, onClose: () -> Unit) {
                 }
                 if ("remove" in keys) MenuRow(Tx.s(R.string.look_packs_remove), null, "remove", routeKey, target, Palette.Peach) {
                     onClose()
-                    Confirm.hold(Tx.s(R.string.look_packs_remove_ask, p.name), Tx.s(R.string.look_packs_remove_ask_body, p.dir.name), Tx.s(R.string.look_packs_remove_do)) {
+                    Confirm.hold({ Tx.s(R.string.look_packs_remove_ask, p.name) }, { Tx.s(R.string.look_packs_remove_ask_body, p.dir.name) }, { Tx.s(R.string.look_packs_remove_do) }) {
                         if (PackImport.remove(p)) {
                             editLook { l ->
                                 l.copy(

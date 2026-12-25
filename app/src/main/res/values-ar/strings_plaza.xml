@@ -161,18 +161,18 @@
     <string name="plaza_start_off">«صدفة» متوقفة</string>
 
     <string name="plaza_settings_title">صدفة</string>
-    <string name="plaza_settings_sub_help">تعرّف إلى أجهزة Tandem القريبة: شخصيتك وبطاقتك والساحة.</string>
+    <string name="plaza_settings_sub_help">التقِ بلاعبي Tandem القريبين.</string>
     <string name="plaza_settings_on">صدفة</string>
-    <string name="plaza_settings_on_help">تتبادل بطاقة صغيرة مع أجهزة Tandem التي تصادفها، عبر البلوتوث فقط. لا يغادر جهازك شيء غيرها، ولا يتصل شيء بالإنترنت. متوقفة حتى تشغّلها.</string>
+    <string name="plaza_settings_on_help">تبادل البطاقات مع لاعبي Tandem القريبين عبر البلوتوث.</string>
     <string name="plaza_settings_playing">«صدفة» أثناء اللعب</string>
-    <string name="plaza_settings_playing_help">تبقى «صدفة» تعمل واللعبة أمامك، مع إشعار. عند إيقاف هذا الخيار تتوقف مؤقتًا أثناء اللعب، وهذا يوفّر البطارية.</string>
+    <string name="plaza_settings_playing_help">واصل لقاء الآخرين أثناء اللعب.</string>
     <string name="plaza_settings_me">عدّل «أنا»</string>
-    <string name="plaza_settings_me_help">شخصيتك واسمك وتحيتك ولعبتك المفضّلة.</string>
+    <string name="plaza_settings_me_help">غيّر شخصيتك واسمك وتحيّتك.</string>
     <string name="plaza_settings_preview">ما يراه الآخرون</string>
-    <string name="plaza_settings_preview_help">ما تحمله بطاقتك بالضبط، وما لا تحمله أبدًا.</string>
+    <string name="plaza_settings_preview_help">اطّلع على ما في بطاقتك.</string>
     <string name="plaza_settings_preview_action">اعرض</string>
     <string name="plaza_settings_open">افتح الساحة</string>
-    <string name="plaza_settings_open_help">كل من صادفتهم، يتجوّلون فيها.</string>
+    <string name="plaza_settings_open_help">شاهد كل من التقيت بهم.</string>
     <string name="plaza_settings_blocked">المحظورون</string>
     <string name="plaza_settings_blocked_none">لا أحد</string>
     <plurals name="plaza_settings_blocked_n">
@@ -183,28 +183,28 @@
         <item quantity="many">%1$d محظورًا</item>
         <item quantity="other">%1$d محظور</item>
     </plurals>
-    <string name="plaza_settings_blocked_help">المحظورون لا يظهرون في الساحة أبدًا، وتُرفض بطاقاتهم ولا يُرد عليها. اضغط A مطوّلًا لرفع الحظر عن الجميع.</string>
+    <string name="plaza_settings_blocked_help">لا يظهر المحظورون في ساحتك.</string>
     <string name="plaza_settings_blocked_none_toast">لا أحد محظور.</string>
     <string name="plaza_settings_unblock_action">رفع الحظر عن الجميع</string>
     <string name="plaza_unblock_title">رفع الحظر عن الجميع؟</string>
-    <string name="plaza_unblock_detail">قد يظهرون في الساحة من جديد حين تصادفهم.</string>
+    <string name="plaza_unblock_detail">سيتمكّنون من الظهور في ساحتك مجددًا.</string>
     <string name="plaza_settings_unblocked">رُفع الحظر عن الجميع.</string>
     <string name="plaza_settings_clear">إفراغ الساحة</string>
-    <string name="plaza_settings_clear_help">ينسى كل من قابلتهم. يبقى الحظر وبطاقتك وعدّاد صدفك كما هي.</string>
+    <string name="plaza_settings_clear_help">أزل كل من التقيت بهم.</string>
     <string name="plaza_clear_title">إفراغ الساحة؟</string>
-    <string name="plaza_clear_detail">سيغادر الساحة كل من قابلتهم. لا يمكن التراجع عن هذا.</string>
+    <string name="plaza_clear_detail">يُزال كل من التقيت بهم، ويبقى الحظر وبطاقتك. لا يمكن التراجع عن هذا.</string>
     <string name="plaza_clear_yes">إفراغ</string>
     <string name="plaza_settings_cleared">الساحة فارغة من جديد.</string>
     <string name="plaza_settings_id">معرّف «صدفة»</string>
     <string name="plaza_settings_id_none">لم يُصنع بعد</string>
-    <string name="plaza_settings_id_help">رقم الأمان لمفتاح «صدفة» الخاص بك: %1$s. المفتاح لا يغادر هذا الجهاز أبدًا.</string>
-    <string name="plaza_settings_id_help_none">يُصنع مفتاح «صدفة» على هذا الجهاز أول مرة تشغّلها فيها.</string>
+    <string name="plaza_settings_id_help">رقم الأمان الخاص بك: %1$s.</string>
+    <string name="plaza_settings_id_help_none">شغّل «صدفة» لتحصل على معرّفك.</string>
     <string name="plaza_settings_id_action">اعرض</string>
     <string name="plaza_settings_id_toast">رقم الأمان: %1$s</string>
     <string name="plaza_settings_id_lost">تعذّرت قراءته</string>
-    <string name="plaza_settings_id_lost_help">لم يعد مخزن مفاتيح هذا الجهاز قادرًا على فتح مفتاح «صدفة» الخاص بك. «بداية جديدة» تصنع مفتاحًا جديدًا: سيراك من قابلتهم شخصًا جديدًا.</string>
+    <string name="plaza_settings_id_lost_help">أنشئ معرّفًا جديدًا لمواصلة استخدام «صدفة».</string>
     <string name="plaza_settings_id_reset">بداية جديدة</string>
-    <string name="plaza_id_reset_title">البدء من جديد بمفتاح جديد؟</string>
+    <string name="plaza_id_reset_title">هل تنشئ معرّفًا جديدًا؟</string>
     <string name="plaza_settings_id_reset_done">صُنع مفتاح «صدفة» جديد.</string>
 
     <string name="plaza_on_toast">«صدفة» تعمل. أجمل الصدف بانتظارك!</string>
@@ -278,4 +278,5 @@
     <string name="plaza_hint_wave">لوّح</string>
     <string name="plaza_hint_waved">لوّحت</string>
     <string name="plaza_part_finish_hint">اللونان: الثاني من لون العُرف</string>
+    <string name="plaza_id_reset_detail">سيراك من التقيت بهم شخصًا جديدًا.</string>
 </resources>

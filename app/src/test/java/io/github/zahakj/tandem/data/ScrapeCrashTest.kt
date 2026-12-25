@@ -112,12 +112,12 @@ class ScrapeCrashTest {
             "switch/Super Mario Galaxy 2.nup" to GameMeta(),
             "switch/Pinned.nup" to GameMeta(topArt = "/x/top.jpg", bottomArt = "/x/bottom.jpg"),
         )
-        val forNup = Media.keptByOthers("switch/Super Mario Galaxy 2.nup", meta)
+        val forNup = ArtPicks(dir) { null }.ofOthers("switch/Super Mario Galaxy 2.nup", "Super Mario Galaxy 2", meta)
         assertEquals(setOf(locked.path, "/x/top.jpg", "/x/bottom.jpg"), forNup)
-        assertEquals("Super Mario Galaxy 2__nup", Media.stemFor(dir, "Super Mario Galaxy 2", "nup", forNup))
-        // The game that locked it saves over its own (Find art), and a game alone keeps its plain name.
-        val forXci = Media.keptByOthers("switch/Super Mario Galaxy 2.xci", meta)
-        assertEquals("Super Mario Galaxy 2", Media.stemFor(dir, "Super Mario Galaxy 2", "xci", forXci))
-        assertEquals("Bayonetta", Media.stemFor(dir, "Bayonetta", "nup", forNup))
+        val list = DownloadList(File(dir, ".list"))
+        val own = ArtNames.own("Super Mario Galaxy 2", "nup", "switch", ArtNames.hasTwin("switch/Super Mario Galaxy 2.nup", "Super Mario Galaxy 2", meta.keys))
+        val saved = ArtPlace(dir, "Super Mario Galaxy 2", own, forNup, list).save("png", chosen = false) { it.writeText("theirs") }
+        assertEquals("Super Mario Galaxy 2__tandem-nup.png", saved?.name)
+        assertEquals("mine", locked.readText())
     }
 }

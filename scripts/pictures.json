@@ -1,0 +1,351 @@
+{
+  "about": "The guide's pictures that scripts/pictures.mjs takes on a handheld. file: under site/assets/screenshots. page: the state PictureStage puts on both screens. screen: top or bottom (two files can share a page). lang: en, plus ar for a copy under ar/; ar alone where the page itself shows Arabic. alt: the picture described, in each of the guide's languages. title: its caption, where it is new or the old one no longer fits. home: the picture on the landing page (site/index.html) that this one takes the place of.",
+  "pictures": [
+    {
+      "file": "settings.webp", "page": "settings-home", "screen": "top", "lang": ["en"],
+      "alt": {
+        "en": "Settings: Make it yours across the top with Search beside it, then Two screens, Sound & music, Controls, Library & art, Playing and Tandem.",
+        "ar": "الإعدادات: «اجعلها على ذوقك» في الأعلى وبجانبها «بحث»، ثم الشاشتان، والصوت والموسيقى، والتحكّم، والمكتبة والصور، واللعب، وTandem.",
+        "es": "Los Ajustes: Hazlo tuyo arriba, con Buscar al lado, y debajo Dos pantallas, Sonido y música, Controles, Biblioteca y arte, Al jugar y Tandem.",
+        "fr": "Les Paramètres : À ta façon en haut, avec Rechercher à côté, puis Deux écrans, Son et musique, Commandes, Bibliothèque et visuels, En jeu et Tandem.",
+        "ja": "設定画面。上に「じぶん好みに」と「検索」、その下に「2画面」「サウンドとBGM」「操作」「ライブラリとアート」「プレイ」「Tandem」が並んでいます。",
+        "pt-BR": "As Configurações: Do seu jeito no alto, com Buscar ao lado, e abaixo Duas telas, Som e música, Controles, Biblioteca e arte, Jogando e Tandem.",
+        "zh-CN": "设置：最上面是“装扮成你的”，旁边是“搜索”，下面是“双屏”“声音与音乐”“操控”“游戏库与图片”“游玩”和“Tandem”。"
+      }
+    },
+    {
+      "file": "guide/settings-home.webp", "page": "settings-home", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "Settings: Make it yours across the top with Search beside it, then Two screens, Sound & music, Controls, Library & art, Playing and Tandem.",
+        "ar": "الإعدادات: «اجعلها على ذوقك» في الأعلى وبجانبها «بحث»، ثم الشاشتان، والصوت والموسيقى، والتحكّم، والمكتبة والصور، واللعب، وTandem.",
+        "es": "Los Ajustes: Hazlo tuyo arriba, con Buscar al lado, y debajo Dos pantallas, Sonido y música, Controles, Biblioteca y arte, Al jugar y Tandem.",
+        "fr": "Les Paramètres : À ta façon en haut, avec Rechercher à côté, puis Deux écrans, Son et musique, Commandes, Bibliothèque et visuels, En jeu et Tandem.",
+        "ja": "設定画面。上に「じぶん好みに」と「検索」、その下に「2画面」「サウンドとBGM」「操作」「ライブラリとアート」「プレイ」「Tandem」が並んでいます。",
+        "pt-BR": "As Configurações: Do seu jeito no alto, com Buscar ao lado, e abaixo Duas telas, Som e música, Controles, Biblioteca e arte, Jogando e Tandem.",
+        "zh-CN": "设置：最上面是“装扮成你的”，旁边是“搜索”，下面是“双屏”“声音与音乐”“操控”“游戏库与图片”“游玩”和“Tandem”。"
+      }
+    },
+    {
+      "file": "guide/settings-arabic.webp", "page": "settings-home", "screen": "top", "lang": ["ar"],
+      "alt": {
+        "en": "Settings in Arabic: the tiles read from the right, with Make it yours highlighted at the top right and its panel on the left.",
+        "ar": "الإعدادات بالعربية: المربعات تُقرأ من اليمين، و«اجعلها على ذوقك» محدّد في أعلى اليمين، ولوحته على اليسار.",
+        "es": "Los Ajustes en árabe: los mosaicos se leen desde la derecha, con Hazlo tuyo resaltado arriba a la derecha y su panel a la izquierda.",
+        "fr": "Les Paramètres en arabe : les vignettes se lisent de droite à gauche, À ta façon est sélectionné en haut à droite et son panneau est à gauche.",
+        "ja": "アラビア語の設定画面。タイルは右から並び、右上の「じぶん好みに」が選ばれ、その説明が左に出ています。",
+        "pt-BR": "As Configurações em árabe: os blocos são lidos da direita, com Do seu jeito destacado no alto à direita e o painel dele à esquerda.",
+        "zh-CN": "阿拉伯语的设置：图块从右往左排，右上角选中“装扮成你的”，它的面板在左边。"
+      }
+    },
+    {
+      "file": "guide/settings-showcase.webp", "page": "settings-choices", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "Controls with Button prompts highlighted: its choices are on the row, and the panel beside it shows a picture of the one playing.",
+        "ar": "صفحة «التحكّم» و«رموز الأزرار» محدّد: خياراته على الصف نفسه، واللوحة بجانبه تعرض صورة للخيار الظاهر.",
+        "es": "Controles con Indicaciones de botones resaltado: sus opciones están en la fila, y el panel de al lado muestra una imagen de cada una.",
+        "fr": "Commandes avec Icônes des boutons sélectionné : ses choix sont sur la ligne, et le panneau à côté montre chacun en image.",
+        "ja": "「操作」で「ボタンガイド」を選んだところ。選択肢が行に並び、横のパネルにその見た目が出ています。",
+        "pt-BR": "Controles com Indicações de botões destacado: as opções ficam na linha, e o painel ao lado mostra uma imagem de cada uma.",
+        "zh-CN": "“操控”里选中“按键图标”：选项都在这一行上，旁边的面板用图片展示效果。"
+      }
+    },
+    {
+      "file": "guide/settings-picker.webp", "page": "settings-cards", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "UI sounds open as cards, one for each sound pack, with the one in use ticked.",
+        "ar": "«أصوات الواجهة» مفتوحة بطاقاتٍ، بطاقة لكل مجموعة أصوات، وعلى المستخدمة علامة.",
+        "es": "Sonidos de interfaz abierto en tarjetas, una por paquete de sonidos, con el que está en uso marcado.",
+        "fr": "Sons de l’interface ouvert en cartes, une par ensemble de sons, celui utilisé étant coché.",
+        "ja": "「操作音」をカードで開いたところ。サウンドパックごとに1枚あり、使用中のものにチェックが付いています。",
+        "pt-BR": "Sons da interface aberto em cartões, um para cada pacote de sons, com o que está em uso marcado.",
+        "zh-CN": "“操作音效”以卡片打开，每套音效一张，正在使用的打了勾。"
+      }
+    },
+    {
+      "file": "guide/settings-calendar.webp", "page": "settings-calendar", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "The Calendar cards: Gregorian, Hijri, Chinese, and Gregorian with either one, all showing the same day.",
+        "ar": "بطاقات التقويم: ميلادي، وهجري، وصيني، والميلادي مع أيٍّ منهما، وكلها تعرض اليوم نفسه.",
+        "es": "Las tarjetas de Calendario: gregoriano, islámico, chino y el gregoriano con cualquiera de los dos, todas con el mismo día.",
+        "fr": "Les cartes du Calendrier : grégorien, hégirien, chinois, et le grégorien avec l’un ou l’autre, toutes au même jour.",
+        "ja": "「暦法」のカード。グレゴリオ暦、ヒジュラ暦、中国暦、グレゴリオ暦との組み合わせが、どれも同じ日を表示しています。",
+        "pt-BR": "Os cartões de Calendário: gregoriano, islâmico, chinês e o gregoriano com qualquer um dos dois, todos no mesmo dia.",
+        "zh-CN": "“历法”卡片：公历、伊斯兰历、农历，以及公历配其中一种，显示的都是同一天。"
+      }
+    },
+    {
+      "file": "guide/settings-library-art.webp", "page": "settings-library", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "The Library & art page with PC games highlighted, beside Rescan games, Game folders, Systems and emulators and Sorting & discs.",
+        "ar": "صفحة «المكتبة والصور» و«ألعاب الحاسوب» محدّد، ومعه «إعادة البحث عن الألعاب» و«مجلدات الألعاب» و«المنصّات والمحاكيات» و«الترتيب والأقراص».",
+        "es": "La página Biblioteca y arte con Juegos de la PC resaltado, junto a Volver a buscar juegos, Carpetas de juegos, Sistemas y emuladores y Orden y discos.",
+        "fr": "La page Bibliothèque et visuels avec Jeux du PC sélectionné, parmi Réanalyser les jeux, Dossiers de jeux, Systèmes et émulateurs et Tri et disques.",
+        "ja": "「ライブラリとアート」のページ。「パソコンのゲーム」が選ばれ、「ゲームを再スキャン」「ゲームフォルダ」「機種とエミュレーター」「並び順とディスク」も並んでいます。",
+        "pt-BR": "A página Biblioteca e arte com Jogos do PC destacado, junto de Verificar jogos de novo, Pastas de jogos, Sistemas e emuladores e Ordem e discos.",
+        "zh-CN": "“游戏库与图片”页，选中“电脑里的游戏”，旁边还有“重新扫描游戏”“游戏文件夹”“平台和模拟器”和“排序与光盘”。"
+      }
+    },
+    {
+      "file": "guide/about-updates.webp", "page": "settings-updates", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "Settings › Tandem › Updates: Updates highlighted, with Check automatically and What's new under it.",
+        "ar": "الإعدادات › Tandem › التحديثات: «التحديثات» محدّد، وتحته «التحقّق تلقائيًا» و«الجديد».",
+        "es": "Ajustes › Tandem › Actualizaciones: Actualizaciones resaltado, con Buscar automáticamente y Novedades debajo.",
+        "fr": "Paramètres › Tandem › Mises à jour : Mises à jour sélectionné, avec Vérifier automatiquement et Nouveautés dessous.",
+        "ja": "「設定 › Tandem › アップデート」。「アップデート」が選ばれ、その下に「自動で確認」と「新機能」があります。",
+        "pt-BR": "Configurações › Tandem › Atualizações: Atualizações destacado, com Verificar automaticamente e Novidades abaixo.",
+        "zh-CN": "“设置 › Tandem › 更新”：选中“更新”，下面是“自动检查”和“新内容”。"
+      }
+    },
+    {
+      "file": "start-panel.webp", "page": "start", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "The Start panel open from the left with Pip beside it: Make it yours first, then the rest, with Tools and Settings among them.",
+        "ar": "لوحة Start مفتوحة من اليمين وبجانبها Pip: «اجعلها على ذوقك» في أولها، ثم البقية، ومنها «الأدوات» و«الإعدادات».",
+        "es": "El panel Start abierto desde la izquierda, con Pip al lado: primero Hazlo tuyo y luego el resto, con Herramientas y Ajustes.",
+        "fr": "Le panneau Start ouvert depuis la gauche, Pip à côté : À ta façon en premier, puis le reste, dont Outils et Paramètres.",
+        "ja": "左から開いたStartパネルと、横にいるPip。いちばん上に「じぶん好みに」、続きに「ツール」や「設定」などがあります。",
+        "pt-BR": "O painel Start aberto pela esquerda, com o Pip ao lado: primeiro Do seu jeito e depois o resto, com Ferramentas e Configurações.",
+        "zh-CN": "从左边打开的 Start 面板，Pip 在旁边：最上面是“装扮成你的”，下面还有“工具”“设置”等。"
+      }
+    },
+    {
+      "file": "guide/start-tools.webp", "page": "start-tools", "screen": "top", "lang": ["en"],
+      "alt": {
+        "en": "Start › Tools: Tandem's own apps in a list, the Shop and the Plaza among them.",
+        "ar": "Start › الأدوات: تطبيقات Tandem في قائمة، ومنها «المتجر» و«الساحة».",
+        "es": "Start › Herramientas: las apps de Tandem en una lista, con la Tienda y la Plaza.",
+        "fr": "Start › Outils : les applis de Tandem en liste, dont la Boutique et la Place.",
+        "ja": "「Start › ツール」。「ショップ」や「ひろば」など、Tandemのアプリが並んでいます。",
+        "pt-BR": "Start › Ferramentas: os apps do Tandem em uma lista, com a Loja e a Plaza.",
+        "zh-CN": "“Start › 工具”：Tandem 自带的应用列表，其中有“商店”和“广场”。"
+      }
+    },
+    {
+      "file": "guide/update-start-row.webp", "page": "start-update", "screen": "top", "lang": ["en"],
+      "alt": {
+        "en": "The Start panel with a row saying a new Tandem is out.",
+        "ar": "لوحة Start وفيها صف يقول إن إصدارًا جديدًا من Tandem قد صدر.",
+        "es": "El panel Start con una fila que avisa de que salió un nuevo Tandem.",
+        "fr": "Le panneau Start avec une ligne annonçant qu’un nouveau Tandem est sorti.",
+        "ja": "新しいTandemが出たことを知らせる行があるStartパネル。",
+        "pt-BR": "O painel Start com uma linha avisando que saiu um novo Tandem.",
+        "zh-CN": "Start 面板，其中一行提示 Tandem 有新版本。"
+      }
+    },
+    {
+      "file": "search.webp", "page": "search", "screen": "top", "lang": ["en", "ar"],
+      "title": { "en": "Search: the keyboard beside its results", "ar": "البحث: لوحة المفاتيح وبجانبها النتائج", "es": "Buscar: el teclado junto a los resultados", "fr": "Rechercher : le clavier à côté des résultats", "ja": "検索：キーボードと結果", "pt-BR": "Busca: o teclado ao lado dos resultados", "zh-CN": "搜索：键盘和旁边的结果" },
+      "alt": {
+        "en": "Search with \"la\" typed on the QWERTY keyboard, and the games that match beside it.",
+        "ar": "البحث وقد كُتب «la» بلوحة المفاتيح، والألعاب المطابقة بجانبها.",
+        "es": "La búsqueda con «la» escrito en el teclado QWERTY y los juegos que coinciden al lado.",
+        "fr": "La recherche avec « la » tapé sur le clavier, et les jeux correspondants à côté.",
+        "ja": "QWERTYキーボードで「la」と入力した検索画面。横に当てはまるゲームが並んでいます。",
+        "pt-BR": "A busca com “la” digitado no teclado QWERTY e os jogos encontrados ao lado.",
+        "zh-CN": "搜索：用 QWERTY 键盘输入了“la”，旁边是匹配的游戏。"
+      }
+    },
+    {
+      "file": "guide/stage-find.webp", "page": "stage-find", "screen": "top", "lang": ["en", "ar"],
+      "title": { "en": "X on Stage: Find in Super Nintendo", "ar": "X على «المسرح»: البحث في Super Nintendo", "es": "X en Escenario: buscar en Super Nintendo", "fr": "X sur Scène : Trouver dans Super Nintendo", "ja": "ステージでX：Super Nintendoの中をさがす", "pt-BR": "X no Palco: Buscar em Super Nintendo", "zh-CN": "在舞台上按 X：在 Super Nintendo 中查找" },
+      "alt": {
+        "en": "Find on Stage's Super Nintendo page: \"la\" typed on the keyboard, and only that system's games beside it.",
+        "ar": "البحث في صفحة Super Nintendo على «المسرح»: كُتب «la» بلوحة المفاتيح، وبجانبها ألعاب هذه المنصّة وحدها.",
+        "es": "Buscar en la página de Super Nintendo de Escenario: «la» en el teclado y al lado solo los juegos de ese sistema.",
+        "fr": "Trouver sur la page Super Nintendo de Scène : « la » tapé au clavier et, à côté, seulement les jeux de ce système.",
+        "ja": "「ステージ」のSuper Nintendoのページで検索したところ。「la」と入力し、横にはこの機種のゲームだけが出ています。",
+        "pt-BR": "A busca na página do Super Nintendo no Palco: “la” no teclado e, ao lado, só os jogos desse sistema.",
+        "zh-CN": "在“舞台”的 Super Nintendo 页里查找：键盘输入了“la”，旁边只有这个平台的游戏。"
+      }
+    },
+    {
+      "file": "guide/monitor-open-with.webp", "page": "monitor-button", "screen": "top", "lang": ["en", "ar"],
+      "title": { "en": "Monitor button, on the Thor", "ar": "زر المراقب، على Thor", "es": "Botón del Monitor, en la Thor", "fr": "Bouton du moniteur, sur la Thor", "ja": "Thorの「モニターのボタン」", "pt-BR": "Botão do Monitor, no Thor", "zh-CN": "Thor 上的“监控按键”" },
+      "alt": {
+        "en": "Settings › Controls › Middle button, with Monitor button open as cards: Middle button, Pick a button… and Off.",
+        "ar": "الإعدادات › التحكّم › الزر الأوسط، و«زر المراقب» مفتوح بطاقاتٍ: الزر الأوسط، و«اختر زرًا…»، و«معطّل».",
+        "es": "Ajustes › Controles › Botón central, con Botón del Monitor abierto en tarjetas: Botón central, Elegir un botón… y Desactivado.",
+        "fr": "Paramètres › Commandes › Bouton central, avec Bouton du moniteur ouvert en cartes : Bouton central, Choisir un bouton… et Désactivé.",
+        "ja": "「設定 › 操作 › 中央ボタン」で「モニターのボタン」をカードで開いたところ。「中央ボタン」「ボタンを選ぶ…」「オフ」があります。",
+        "pt-BR": "Configurações › Controles › Botão do meio, com Botão do Monitor aberto em cartões: Botão do meio, Escolher um botão… e Desativado.",
+        "zh-CN": "“设置 › 操控 › 中间键”，“监控按键”以卡片打开：“中间键”“选一个按键…”和“关”。"
+      }
+    },
+    {
+      "file": "guide/handbook-page.webp", "page": "handbook-row", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "Every setting opened at Swap A and B: its row in the Controls table, with the buttons drawn in the text.",
+        "ar": "«كل الإعدادات» مفتوحة عند «تبديل A وB»: صفّه في جدول «التحكّم»، والأزرار مرسومة داخل النص.",
+        "es": "Todos los ajustes abierto en Intercambiar A y B: su fila en la tabla de Controles, con los botones dibujados en el texto.",
+        "fr": "Tous les paramètres ouvert sur Inverser A et B : sa ligne dans le tableau Commandes, avec les boutons dessinés dans le texte.",
+        "ja": "「AとBを入れ替え」で開いた「すべての設定」。「操作」の表のその行で、文の中にボタンが描かれています。",
+        "pt-BR": "Todas as configurações aberto em Trocar A e B: a linha na tabela de Controles, com os botões desenhados no texto.",
+        "zh-CN": "“所有设置”打开在“交换 A 和 B”：它在“操控”表格里的那一行，文字中画着按键。"
+      }
+    },
+    {
+      "file": "guide/handbook-bottom.webp", "page": "handbook-row", "screen": "bottom", "lang": ["en", "ar"],
+      "alt": {
+        "en": "The bottom screen at the same moment: the page's contents, with Controls lit.",
+        "ar": "الشاشة السفلية في اللحظة نفسها: محتويات الصفحة، و«التحكّم» مضاء.",
+        "es": "La pantalla inferior en ese momento: el índice de la página, con Controles iluminado.",
+        "fr": "L’écran du bas au même moment : le sommaire de la page, Commandes allumé.",
+        "ja": "同じときの下画面。ページのもくじで「操作」が光っています。",
+        "pt-BR": "A tela de baixo no mesmo momento: o sumário da página, com Controles aceso.",
+        "zh-CN": "同一时刻的下屏：这一页的目录，“操控”亮着。"
+      }
+    },
+    {
+      "file": "guide/handbook-arabic.webp", "page": "handbook-own", "screen": "top", "lang": ["ar"],
+      "alt": {
+        "en": "The Handbook's own page in Arabic: the text reads from the right, with buttons drawn inside the sentences.",
+        "ar": "صفحة الدليل عن نفسه بالعربية: النص يُقرأ من اليمين، والأزرار مرسومة داخل الجمل.",
+        "es": "La página de la propia Guía en árabe: el texto se lee desde la derecha, con botones dibujados dentro de las frases.",
+        "fr": "La page du Guide sur lui-même, en arabe : le texte se lit de droite à gauche, avec des boutons dessinés dans les phrases.",
+        "ja": "アラビア語で開いた、ガイドブック自身のページ。文は右から読み、その中にボタンが描かれています。",
+        "pt-BR": "A página do próprio Guia em árabe: o texto é lido da direita, com botões desenhados dentro das frases.",
+        "zh-CN": "阿拉伯语的“玩家手册”介绍页：文字从右往左读，句子里画着按键。"
+      }
+    },
+    {
+      "file": "guide/set-up-sources.webp", "page": "sources", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "Set up sources: a tile for each art source, in the order they are asked, with what it needs and what it gives.",
+        "ar": "«إعداد المصادر»: مربع لكل مصدر صور بالترتيب الذي تُسأل به، وفيه ما يحتاجه وما يقدّمه.",
+        "es": "Configurar fuentes: un mosaico por cada fuente de arte, en el orden en que se consultan, con lo que necesita y lo que da.",
+        "fr": "Configurer les sources : une vignette par source, dans l’ordre où elles sont interrogées, avec ce qu’il lui faut et ce qu’elle fournit.",
+        "ja": "「取得元の設定」。画像の取得元が、使われる順にタイルで並び、必要なものと取れるものが書かれています。",
+        "pt-BR": "Configurar fontes: um bloco para cada fonte de arte, na ordem em que são consultadas, com o que precisa e o que oferece.",
+        "zh-CN": "“配置来源”：每个图片来源一个图块，按查询顺序排列，写着各自需要什么、提供什么。"
+      }
+    },
+    {
+      "file": "guide/system-bar.webp", "page": "system-bar", "screen": "top", "lang": ["en"],
+      "alt": {
+        "en": "Spotlight with the system bar: round buttons in the middle of the top bar, Stats highlighted.",
+        "ar": "«تحت الأضواء» مع شريط Tandem: أزرار مستديرة في وسط الشريط العلوي، و«الإحصاءات» محدّدة.",
+        "es": "Spotlight con la barra del sistema: botones redondos en el centro de la barra superior, con Estadísticas resaltado.",
+        "fr": "Vedette avec la barre système : des boutons ronds au milieu de la barre du haut, Stats sélectionné.",
+        "ja": "「スポットライト」とシステムバー。上部バーの中央に丸いボタンが並び、「記録」が選ばれています。",
+        "pt-BR": "O Destaque com a barra do sistema: botões redondos no meio da barra superior, com Estatísticas destacado.",
+        "zh-CN": "“聚光灯”布局和系统栏：顶栏中间一排圆形按钮，选中“统计”。"
+      }
+    },
+    {
+      "file": "guide/system-bar-bottom.webp", "page": "system-bar", "screen": "bottom", "lang": ["en"],
+      "alt": {
+        "en": "The bottom screen at the same moment: a preview of Stats, with this week's play time.",
+        "ar": "الشاشة السفلية في اللحظة نفسها: لمحة عن «الإحصاءات» ووقت اللعب هذا الأسبوع.",
+        "es": "La pantalla inferior en ese momento: un adelanto de Estadísticas, con el tiempo jugado esta semana.",
+        "fr": "L’écran du bas au même moment : un aperçu des Stats, avec le temps de jeu de la semaine.",
+        "ja": "同じときの下画面。「記録」のプレビューに、今週のプレイ時間が出ています。",
+        "pt-BR": "A tela de baixo no mesmo momento: uma prévia de Estatísticas, com o tempo jogado na semana.",
+        "zh-CN": "同一时刻的下屏：“统计”的预览，显示本周的游玩时间。"
+      }
+    },
+    {
+      "file": "guide/studio.webp", "page": "studio", "screen": "top", "lang": ["en", "ar"],
+      "home": "guide/settings-picker.webp",
+      "title": { "en": "Make it yours", "ar": "اجعلها على ذوقك", "es": "Hazlo tuyo", "fr": "À ta façon", "ja": "じぶん好みに", "pt-BR": "Do seu jeito", "zh-CN": "装扮成你的" },
+      "alt": {
+        "en": "Make it yours: the home on the top screen, and under it a bar of its parts with Layout & icons picked.",
+        "ar": "«اجعلها على ذوقك»: الرئيسية على الشاشة العلوية، وتحتها شريط بأجزائها و«التخطيط والأيقونات» مختار.",
+        "es": "Hazlo tuyo: el inicio en la pantalla superior y, debajo, una barra con sus partes y la del diseño y los íconos elegida.",
+        "fr": "À ta façon : l’accueil sur l’écran du haut et, dessous, une barre de ses éléments, celui de la disposition et des icônes choisi.",
+        "ja": "「じぶん好みに」。上画面のホームの下に、パーツを選ぶバーがあり、レイアウトとアイコンが選ばれています。",
+        "pt-BR": "Do seu jeito: a tela inicial em cima e, abaixo dela, uma barra com as partes, com a de layout e ícones escolhida.",
+        "zh-CN": "“装扮成你的”：上屏是主页，下方一条栏列出各个部件，选中的是布局与图标。"
+      }
+    },
+    {
+      "file": "guide/studio-bottom.webp", "page": "studio", "screen": "bottom", "lang": ["en", "ar"],
+      "title": { "en": "The choices, on the other screen", "ar": "الخيارات على الشاشة الأخرى", "es": "Las opciones, en la otra pantalla", "fr": "Les choix, sur l’autre écran", "ja": "選択肢はもう一方の画面に", "pt-BR": "As opções, na outra tela", "zh-CN": "选项在另一块屏幕上" },
+      "alt": {
+        "en": "The bottom screen of Make it yours: five tabs along the top, and the settings of the picked part as cards.",
+        "ar": "الشاشة السفلية من «اجعلها على ذوقك»: خمسة ألسنة في الأعلى، وإعدادات الجزء المختار في بطاقات.",
+        "es": "La pantalla inferior de Hazlo tuyo: cinco pestañas arriba y los ajustes de la parte elegida en tarjetas.",
+        "fr": "L’écran du bas d’À ta façon : cinq onglets en haut, et les réglages de l’élément choisi en cartes.",
+        "ja": "「じぶん好みに」の下画面。上に5つのタブ、その下に選んだパーツの設定がカードで並んでいます。",
+        "pt-BR": "A tela de baixo do Do seu jeito: cinco abas no alto e os ajustes da parte escolhida em cartões.",
+        "zh-CN": "“装扮成你的”的下屏：上面五个标签，下面用卡片列出所选部件的设置。"
+      }
+    },
+    {
+      "file": "guide/shop.webp", "page": "shop", "screen": "top", "lang": ["en", "ar"],
+      "title": { "en": "The Shop", "ar": "المتجر", "es": "La Tienda", "fr": "La Boutique", "ja": "ショップ", "pt-BR": "A Loja", "zh-CN": "商店" },
+      "alt": {
+        "en": "The Shop with a made-up PC: Recently added first, then a row of games for each system.",
+        "ar": "المتجر مع حاسوب افتراضي: «أضيفت حديثًا» أولًا، ثم صف ألعاب لكل منصّة.",
+        "es": "La Tienda con una PC inventada: primero Añadidos hace poco y luego una fila de juegos por sistema.",
+        "fr": "La Boutique avec un PC inventé : Ajouts récents d’abord, puis une rangée de jeux par système.",
+        "ja": "架空のパソコンにつないだ「ショップ」。最初に「最近追加」、続いて機種ごとのゲームが並んでいます。",
+        "pt-BR": "A Loja com um PC inventado: primeiro Adicionados há pouco, depois uma fileira de jogos por sistema.",
+        "zh-CN": "连接了一台虚构电脑的“商店”：先是“最近添加”，然后每个平台一行游戏。"
+      }
+    },
+    {
+      "file": "guide/shop-bottom.webp", "page": "shop", "screen": "bottom", "lang": ["en", "ar"],
+      "title": { "en": "A game on your PC", "ar": "لعبة على حاسوبك", "es": "Un juego de tu PC", "fr": "Un jeu de ton PC", "ja": "パソコンにあるゲーム", "pt-BR": "Um jogo do seu PC", "zh-CN": "电脑里的一款游戏" },
+      "alt": {
+        "en": "The bottom screen of the Shop: the highlighted game's art and details.",
+        "ar": "الشاشة السفلية من المتجر: صورة اللعبة المحدّدة وتفاصيلها.",
+        "es": "La pantalla inferior de la Tienda: el arte y los detalles del juego resaltado.",
+        "fr": "L’écran du bas de la Boutique : le visuel et les infos du jeu sélectionné.",
+        "ja": "「ショップ」の下画面。選んだゲームのアートと情報が出ています。",
+        "pt-BR": "A tela de baixo da Loja: a arte e os detalhes do jogo destacado.",
+        "zh-CN": "“商店”的下屏：所选游戏的图片和详情。"
+      }
+    },
+    {
+      "file": "guide/art-sets-picker.webp", "page": "art-sets", "screen": "bottom", "lang": ["en"],
+      "title": { "en": "Icon art", "ar": "صور الأيقونات", "es": "Arte de íconos", "fr": "Illustrations des icônes", "ja": "アイコンのアート", "pt-BR": "Arte dos ícones", "zh-CN": "图标美术" },
+      "alt": {
+        "en": "Icon art picked up in Make it yours: its choices in a row, each shown as a picture.",
+        "ar": "«صور الأيقونات» في «اجعلها على ذوقك»: خياراتها في صف، ولكل منها صورة.",
+        "es": "Arte de íconos en Hazlo tuyo: sus opciones en una fila, cada una con su imagen.",
+        "fr": "Illustrations des icônes dans À ta façon : ses choix sur une rangée, chacun en image.",
+        "ja": "「じぶん好みに」で「アイコンのアート」を選んだところ。選択肢が絵で一列に並んでいます。",
+        "pt-BR": "Arte dos ícones em Do seu jeito: as opções em uma fileira, cada uma com sua imagem.",
+        "zh-CN": "“装扮成你的”里的“图标美术”：选项排成一行，每个都有图片。"
+      }
+    },
+    {
+      "file": "guide/art-sets-bottom.webp", "page": "art-set-system", "screen": "bottom", "lang": ["en"],
+      "title": { "en": "Neon Arcade", "ar": "سهرة النيون", "es": "Arcade Neón", "fr": "Néon d’arcade", "ja": "ネオン街ゲーセン", "pt-BR": "Neon de Fliperama", "zh-CN": "霓虹街机厅" },
+      "alt": {
+        "en": "The bottom screen with a system highlighted, in the Neon Arcade set: a glowing scene and the system's name in neon.",
+        "ar": "الشاشة السفلية لمنصّة محدّدة بمجموعة «سهرة النيون»: مشهد متوهّج واسم المنصّة بالنيون.",
+        "es": "La pantalla inferior con un sistema resaltado, en el conjunto Arcade Neón: una escena luminosa y su nombre en neón.",
+        "fr": "L’écran du bas avec un système sélectionné, dans l’ensemble Néon d’arcade : un décor lumineux et son nom en néon.",
+        "ja": "機種を選んだときの下画面。「ネオン街ゲーセン」の光る背景に、機種名がネオンで描かれています。",
+        "pt-BR": "A tela de baixo com um sistema destacado, no conjunto Neon de Fliperama: uma cena luminosa e o nome em neon.",
+        "zh-CN": "选中一个平台时的下屏，用的是“霓虹街机厅”：发光的场景和霓虹灯写成的平台名。"
+      }
+    },
+    {
+      "file": "guide/welcome-home.webp", "page": "welcome-home", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "The welcome: pick a home, each one drawn as a small picture.",
+        "ar": "الترحيب: اختر رئيسيتك، وكل واحدة مرسومة في صورة صغيرة.",
+        "es": "La bienvenida: elegir un inicio, cada uno dibujado en pequeño.",
+        "fr": "La bienvenue : choisir un accueil, chacun dessiné en petit.",
+        "ja": "最初の案内。小さな絵で描かれたホームの中から選びます。",
+        "pt-BR": "As boas-vindas: escolher uma tela inicial, cada uma desenhada em miniatura.",
+        "zh-CN": "欢迎向导：选一个主页，每种都画成小图。"
+      }
+    },
+    {
+      "file": "guide/welcome-art.webp", "page": "welcome-art", "screen": "top", "lang": ["en", "ar"],
+      "alt": {
+        "en": "The welcome's art step: a tile for each source, with what it needs, and Next.",
+        "ar": "خطوة الصور في الترحيب: مربع لكل مصدر وفيه ما يحتاجه، وزر «التالي».",
+        "es": "El paso del arte en la bienvenida: un mosaico por fuente, con lo que necesita, y Siguiente.",
+        "fr": "L’étape des visuels dans la bienvenue : une vignette par source, avec ce qu’il lui faut, et Suivant.",
+        "ja": "最初の案内の画像の手順。取得元ごとに必要なものが書かれたタイルと「次へ」があります。",
+        "pt-BR": "O passo da arte nas boas-vindas: um bloco para cada fonte, com o que precisa, e Próximo.",
+        "zh-CN": "欢迎向导的图片步骤：每个来源一个图块，写着需要什么，还有“下一步”。"
+      }
+    }
+  ]
+}

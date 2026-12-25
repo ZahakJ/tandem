@@ -221,7 +221,7 @@ fun ManualScreen(route: Route.Manual) {
 
 /** Start: type a page number on the controller keyboard. */
 private fun askPage(state: ReaderState) {
-    TextEntry.ask(Tx.s(R.string.apps_manual_go_to_ask, state.count)) { typed ->
+    TextEntry.ask({ Tx.s(R.string.apps_manual_go_to_ask, state.count) }) { typed ->
         val n = typed.trim().toIntOrNull()
         if (n == null || n !in 1..state.count) Toasts.show(Tx.s(R.string.apps_manual_go_to_bad, state.count))
         else { state.go(n - 1); Sounds.page() }

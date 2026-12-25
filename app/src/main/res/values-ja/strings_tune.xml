@@ -7,7 +7,7 @@
     <string name="tune_group_highlight">カーソルとカード</string>
 
     <string name="tune_thickness">カーソルの太さ</string>
-    <string name="tune_thickness_help">選んでいるものを囲む枠の太さ。Tandemの枠はぜんぶこれに合わせます。この行の枠も変わるので、切り替えながら見てみてください。</string>
+    <string name="tune_thickness_help">選択枠の太さを決めます。</string>
     <string name="tune_thickness_hairline">極細</string>
     <string name="tune_thickness_thin">細め</string>
     <string name="tune_thickness_regular">ふつう</string>
@@ -15,7 +15,7 @@
     <string name="tune_thickness_chunky">極太</string>
 
     <string name="tune_zoom">カーソルのズーム</string>
-    <string name="tune_zoom_help">カードを選んだとき、どれだけ大きくなるか。動かない、ちょっとだけ、ぽんと大きく。</string>
+    <string name="tune_zoom_help">選んだカードの拡大幅を決めます。</string>
     <string name="tune_zoom_none">動かない</string>
     <string name="tune_zoom_nudge">ちょっと</string>
     <string name="tune_zoom_lift">ふわっと</string>
@@ -23,24 +23,22 @@
     <string name="tune_zoom_big">どーん</string>
 
     <string name="tune_corners">カードの角</string>
-    <string name="tune_corners_help">カード、タイル、パネルの角の丸さ。シャープから小石のようなまるさまで。</string>
+    <string name="tune_corners_help">カードとパネルの角の丸さを選びます。</string>
 
     <string name="tune_dock_shape">ドックのアイコンの形</string>
     <string name="tune_dock_shape_help">ドックがアプリのアイコンを切り抜く形です。</string>
 
     <string name="tune_dock_count">ドックのアイコン数</string>
-    <string name="tune_dock_count_help">ドックに並べるアプリの数。「すべてのアプリ」はいつもその後ろに付きます。</string>
+    <string name="tune_dock_count_help">ドックに表示するアプリの上限を決めます。</string>
+    <!-- The value of Dock icons: the dock shows this many apps at most. -->
+    <string name="tune_dock_count_up_to">最大%1$d個</string>
     <plurals name="tune_dock_count_n">
         <item quantity="other">%1$d個</item>
     </plurals>
 
-    <string name="tune_dock_background">ドックの背景</string>
-    <string name="tune_dock_background_help">アイコンの後ろにやわらかいバーを敷くか、アイコンだけを浮かべるか。ドックのスタイルが「アイコンだけ」のときは背景なしです。</string>
-    <string name="tune_dock_background_bar">バー</string>
-    <string name="tune_dock_background_none">浮かせる</string>
 
     <string name="tune_folder_logo">フォルダのロゴの大きさ</string>
-    <string name="tune_folder_logo_help">もう一方の画面で、機種やフォルダのアートに重ねるロゴの幅。たいていのアートにはTandemのおまかせサイズが合います。</string>
+    <string name="tune_folder_logo_help">アートに重ねるロゴの幅を決めます。</string>
     <string name="tune_folder_logo_auto">おまかせ</string>
     <string name="tune_folder_logo_small">小</string>
     <string name="tune_folder_logo_medium">中</string>

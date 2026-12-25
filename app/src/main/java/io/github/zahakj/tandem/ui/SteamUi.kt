@@ -148,7 +148,7 @@ fun steamSettings(): SettingSection {
 
 /** Asks for the key; [then] runs once it is saved (the sign-in continues), else a toast says what's next. */
 fun steamAskKey(then: (() -> Unit)? = null) {
-    TextEntry.ask(Tx.s(R.string.accounts_steam_key_ask), "", secret = true) { k ->
+    TextEntry.ask({ Tx.s(R.string.accounts_steam_key_ask) }, "", secret = true, note = { Tx.s(R.string.accounts_steam_key_note) }) { k ->
         val key = k.trim()
         if (key.isEmpty()) return@ask
         SteamStore.update { it.copy(key = key) }
@@ -163,7 +163,7 @@ fun steamSignIn() {
     if (NetGate.closed) { Toasts.show(Tx.s(R.string.accounts_ra_offline)); return }
     val acc = SteamStore.account
     if (acc.key.isBlank()) { steamAskKey(then = ::steamSignIn); return }
-    TextEntry.ask(Tx.s(R.string.accounts_steam_account_ask), acc.id) { typed ->
+    TextEntry.ask({ Tx.s(R.string.accounts_steam_account_ask) }, acc.id, note = { Tx.s(R.string.accounts_steam_account_note) }) { typed ->
         val input = SteamApi.parseAccount(typed)
         if (input == null) { Toasts.show(Tx.s(R.string.accounts_steam_not_account)); return@ask }
         Toasts.show(Tx.s(R.string.accounts_steam_asking))

@@ -62,8 +62,14 @@ object Chords {
         val pad = Pad.of(code) ?: return code
         val now = e.eventTime
         if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount > 0) {
-            // Repeats: only a pass-through key keeps going (A held on a tile), as the key it stands for.
-            return if (capture == null) engine.passOf(pad)?.let(::passCode) else null
+            if (capture != null) return null
+            // X held on a keyboard deletes on.
+            if (io.github.zahakj.tandem.ui.KeyHold.deleting && engine.goesOn(pad, Command.Action)) {
+                if (io.github.zahakj.tandem.ui.KeyHold.deletes(e.repeatCount)) fire(listOf(Command.Action), repeat = true)
+                return null
+            }
+            // Other repeats: only a pass-through key keeps going (A held on a tile), as the key it stands for.
+            return engine.passOf(pad)?.let(::passCode)
         }
         capture?.let { listener ->
             when (e.action) {

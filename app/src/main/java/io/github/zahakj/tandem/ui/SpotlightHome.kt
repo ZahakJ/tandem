@@ -88,6 +88,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.layout.layout
@@ -117,7 +118,7 @@ import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.playStatus
+import io.github.zahakj.tandem.data.shownStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -219,6 +220,8 @@ private class RailState(group: Int, index: Int, private val scope: CoroutineScop
     var spot by mutableStateOf<String?>(null)
     /** Where the panel's words begin, in px from the screen's top: the art fades into the ground from there. */
     val wordsTopState = androidx.compose.runtime.mutableFloatStateOf(-1f)
+    /** The art the fade is drawn on: the words' top is asked in its coordinates (right whatever scales the home). */
+    var art: androidx.compose.ui.layout.LayoutCoordinates? = null
     var focused by mutableStateOf(false)
     /** Only the art: the rail and the panel faded out. */
     var clean by mutableStateOf(false)
@@ -406,7 +409,7 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
         val frame = remember(w, h, railLeft) { SpotlightFrame(w.value, h.value, railLeft, if (w >= 600.dp) 28f else 16f) }
         val chrome = animateFloatAsState(if (st.clean) 0f else 1f, Motion.fade(260), label = "spotlight-chrome")
 
-        SpotBackdrop(st, frame, chrome, look.spotlightBackdrop, look.spotlightMotion)
+        StudioStill { SpotBackdrop(st, frame, chrome, look.spotlightBackdrop, look.spotlightMotion) }
         // A tap on the art: only the art (a catcher on top brings everything back, below).
         Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { st.clean = true } })
 
@@ -572,7 +575,7 @@ private fun RailView(st: RailState, rail: SpotlightRail, boxW: Dp, boxH: Dp, til
     val g = st.currentGroup
     val glow = Palette.highlightFor(g?.color ?: Palette.Mint)
     val theme = Themes.live
-    val ringColor = if (contrast(glow, theme.background) < 2.2f) lerp(glow, theme.text, 0.65f) else glow
+    val ringColor = if (!theme.dark) ringFor(glow, theme) else if (contrast(glow, theme.background) < 2.2f) lerp(glow, theme.text, 0.65f) else glow
     Box(
         modifier.clipToBounds()
             .graphicsLayer { alpha = st.railIn.value; translationY = (1f - st.railIn.value) * 18f * density }
@@ -639,7 +642,8 @@ private fun RailTile(
     val aspect = if (game != null) shape else null
     val (cw, ch) = if (game != null) SpotlightSteps.coverSize(aspect, boxW.value, boxH.value) else min(boxW, boxH).value.let { it to it }
     val corner = if (game != null) 8.dp else (ch * 0.22f).dp
-    val ringW = with(density) { Themes.live.highlightThickness.coerceIn(2f, 5f).dp.toPx() }
+    // Past Regular the ring grows at half the pace, so Bold and Chunky are two lines (5 and 6 dp) and neither is heavy.
+    val ringW = with(density) { Themes.live.highlightThickness.coerceIn(2f, 8f).let { if (it > 4f) 4f + (it - 4f) * 0.5f else it }.dp.toPx() }
     val running = game != null && RunningGames.list.any { it.game?.key == game.key }
     Column(
         Modifier.fillMaxWidth().height(tileH).graphicsLayer {
@@ -730,7 +734,7 @@ private fun SpotBackdrop(st: RailState, frame: SpotlightFrame, chrome: State<Flo
             .background(night),
     ) {
         if (mode != "dim") Crossfade(
-            shown, Modifier.fillMaxSize().spotlightFade(frame, chrome, st.wordsTopState), animationSpec = Motion.fade(420), label = "spotlight-art",
+            shown, Modifier.fillMaxSize().onPlaced { st.art = it }.spotlightFade(frame, chrome, st.wordsTopState), animationSpec = Motion.fade(420), label = "spotlight-art",
         ) { e -> if (e != null) BackdropArt(e, mode, motion) }
     }
 }
@@ -895,7 +899,10 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                     Box(Modifier.weight(1f).pointerInput(game.key) { detectTapGestures { st.toggleStory() } }, contentAlignment = Alignment.BottomStart) {
                         if (logo != null) {
-                            AnimatedLogo(game, maxWidth = if (shotCount > 0) width * 0.48f else width * 0.6f, maxHeight = logoH, sway = false)
+                            // White lettering on a light theme's pale ground gets a dark shade of its own.
+                            Box(Modifier.lightLogoShade(game)) {
+                                AnimatedLogo(game, maxWidth = if (shotCount > 0) width * 0.48f else width * 0.6f, maxHeight = logoH, sway = false)
+                            }
                         } else {
                             Text(
                                 game.title, style = (if (expanded) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.displaySmall).overArt(),
@@ -907,7 +914,9 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                 }
                 Spacer(Modifier.height(12.dp))
                 // Where the words begin: the art falls into the ground from a little above here.
-                Box(Modifier.onGloballyPositioned { st.wordsTopState.floatValue = it.positionInRoot().y }) { FactLine(game, running) }
+                Box(Modifier.onGloballyPositioned { c ->
+                    st.wordsTopState.floatValue = st.art?.takeIf { it.isAttached }?.localPositionOf(c, Offset.Zero)?.y ?: c.positionInRoot().y
+                }) { FactLine(game, running) }
                 Spacer(Modifier.height(10.dp))
                 // The story and details take what the stats and buttons below leave, and drop lines to fit it.
                 BoxWithConstraints(
@@ -951,7 +960,7 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                     PlayStats(game)
                 }
                 Spacer(Modifier.height(12.dp))
-                PanelHints(Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), menu = true, story = story != null, expanded = expanded, closes = running)
+                PanelHints(ShopWords.press(game) ?: Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), menu = true, story = story != null, expanded = expanded, closes = running)
             } }
         }
     }
@@ -1043,7 +1052,8 @@ private fun PlayStats(game: Game) {
         playProgress(meta)?.let { add(it to Tx.s(R.string.home_spotlight_played)) }
         if (meta.lastPlayed > 0) add(ago(meta.lastPlayed) to Tx.s(R.string.home_spotlight_last_played))
         if (meta.playCount > 0) add("${meta.playCount}" to Tx.p(R.plurals.home_spotlight_sessions, meta.playCount))
-        meta.playStatus?.let { add(it.label to Tx.s(R.string.home_spotlight_status)) }
+        meta.shownStatus?.let { add(it.label to Tx.s(R.string.home_spotlight_status)) }
+        game.myRating?.let { add("★ ${RatingUi.stars(it)}" to Tx.s(R.string.screens_rating)) }
         trophyChip(game)?.removePrefix("🏆 ")?.let { add(it to Tx.s(R.string.home_spotlight_achievements)) }
     }
     if (stats.isEmpty()) {

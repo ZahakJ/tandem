@@ -12,9 +12,9 @@ Two sources work with no sign-up at all, and between them they cover most librar
 - **LaunchBox** is a big free games database with box art, logos, fanart, screenshots and details, strong for modern systems (Switch, Wii U, Vita, PC) as well as classic ones. Tandem downloads its index once and looks your games up on the handheld itself, so **nothing about your games is sent anywhere**. If you come from Cocoon, whose scraper works with no setup, this is Tandem's closest equivalent.
 - **libretro thumbnails** is always ready. It is great for classic systems and has nothing for Switch, Wii U or PC games.
 
-![The Artwork & details setup popup: six source tiles in the order they are asked, left to right (ScreenScraper, LaunchBox, IGDB, SteamGridDB, libretro thumbnails and HowLongToBeat), each with its icon, what it needs, what it gives and its state.](../../site/assets/screenshots/guide/set-up-sources.webp "Settings › Library & art › Set up sources")
+![Set up sources: a tile for each art source, in the order they are asked, with what it needs and what it gives.](../../site/assets/screenshots/guide/set-up-sources.webp "Settings › Library & art › Set up sources")
 
-1. Open **Settings › Library & art** (<kbd>Start</kbd> › **Settings**) and press <kbd>A</kbd> on **Set up sources**. The **Artwork & details setup** popup shows every source as a tile, in the order they are asked (left to right), with what it needs and its state.
+1. Open **Settings › Library & art** (<kbd>Start</kbd> › **Settings**) and press <kbd>A</kbd> on **Set up sources**. The **Set up sources** popup shows every source as a tile, in the order they are asked (left to right), with what it needs and its state.
 2. Highlight **LaunchBox** (its state says **Not downloaded**) and press <kbd>A</kbd>. Its card explains what it gives.
 3. Press <kbd>A</kbd> on **Download (105 MB)**, then **Download** in the question. Wi-Fi is better; on a metered connection the question says so. Pip says "LaunchBox is ready: … games ✨" when it's done. Only your systems are kept.
 4. Optional: **Test** looks up one well-known game on the device and shows ✓ with what it found.
@@ -105,7 +105,7 @@ How long a game takes: main story, main + extras and 100 %, shown on the bottom 
 
 One popup holds every source: turn them on and off, add keys, test them and choose the order they're asked in.
 
-**Settings › Library & art › Set up sources** opens the **Artwork & details setup** popup (the first-run welcome has the same sources as its Artwork & details step). The same sources are also in the scrape screen, under **Sources**.
+**Settings › Library & art › Set up sources** opens the **Set up sources** popup (the first-run welcome has the same sources as its Artwork & details step). The same sources are also in the scrape screen, under **Sources**.
 
 | In the list | What it does |
 | --- | --- |
@@ -179,7 +179,7 @@ Highlight an art tile and the note beside **Start scraping** says what that kind
 <details>
 <summary>Where scraped pictures are saved</summary>
 
-Scraped pictures are saved in `ROMs/downloaded_media/<system>/<kind>/`, named like the game file, the layout ES-DE reads, and **Clear downloaded media** removes only what Tandem downloaded. More detail on files, matching and each source is in the [scraping reference](../SCRAPING.md); what each source receives is in [Privacy](privacy.md#what-is-sent-and-to-whom).
+Scraped pictures are saved in `ROMs/downloaded_media/<system>/<kind>/`, named like the game file, the layout ES-DE reads, and **Clear downloaded media** removes only what Tandem downloaded. If another app already has a picture by that name, or changed Tandem's, that file stays as it is and the download is saved beside it as `<game file name>__tandem`. More detail on files, matching and each source is in the [scraping reference](../SCRAPING.md); what each source receives is in [Privacy](privacy.md#what-is-sent-and-to-whom).
 
 </details>
 
@@ -188,12 +188,12 @@ Scraped pictures are saved in `ROMs/downloaded_media/<system>/<kind>/`, named li
 Scraping fetches art for your **games**. **System art** is art for the **systems themselves**: a photo of the console, its logo, a banner, fanart or a background, a controller, the kind of pictures other frontends show on their system screens. Like scraping, it is only fetched when you ask.
 
 > [!TIP]
-> **Real art for every system:** **Settings › Look & feel › System icons › Fetch system art**, then **Real art** › **Console photos**, **Logos** or **Fanart backdrops**.
+> **Real art for every system:** **Settings › Make it yours › Layout & icons › Icon art**, then **Console photos**, **Logos** or **Fanart backdrops**.
 
-**Fetch system art** is in three places, and fetches for every system in your library or just one:
+System art is fetched from three places, for every system in your library or just one:
 
-- **Settings › Look & feel › System icons › Fetch system art**: every system. Press <kbd>A</kbd> again while it runs to stop it.
-- **Settings › Library & art › Scrape library**, at the bottom: **System art › Fetch system art**, every system.
+- **Settings › Make it yours › Layout & icons › Icon art**: choosing real art fetches it for every system, when one has none yet.
+- **Settings › Library & art › Scrape library**, at the bottom: **System art › Fetch system art**, every system. Press <kbd>A</kbd> again while it runs to stop it.
 - <kbd>Y</kbd> on a system › **Edit** › **Look** › **Artwork**: **From the web › Fetch from the web** on the Icon, Hero or Title page, that system only.
 
 The row shows how far it is (**12/40**), then how many systems have art; a toast says when it starts and when it is done. On mobile data it asks first; in private mode it doesn't run.
@@ -211,10 +211,10 @@ ScreenScraper and IGDB are asked only when they are switched on and set up in **
 
 ### Choosing it
 
-- **For every system at once:** **Settings › Look & feel › System icons › Real art**. **Console photos** puts each console's photo on its icon (fitted on the system's colour, never cut; a photo shot on white loses the white around it) and on its hero; **Logos** puts the logo on the icon and fanart or the photo on the hero; **Fanart backdrops** puts fanart (else a background, then the photo) on the hero. Each also uses the logo as the title over the hero. A console photo is never covered: where the logo and the name card would sit on a hero, the other screen lays them out round the console instead (the logo small at the top, the console in the middle, the name card below it; on a wide screen the console on one side, the logo and the name on the other), and the icon grid's hero banner puts the console at the far side from the name. Backdrops keep filling the screen. A system with nothing that fits keeps what it had. A toast offers **Undo**, and **Off** puts back what was there before: your art set, the pack's art or Tandem's drawn icons, all untouched.
+- **For every system at once:** **Settings › Make it yours › Layout & icons › Icon art**. **Console photos** puts each console's photo on its icon (fitted on the system's colour, never cut; a photo shot on white loses the white around it) and on its hero; **Logos** puts the logo on the icon and fanart or the photo on the hero; **Fanart backdrops** puts fanart (else a background, then the photo) on the hero. Each also uses the logo as the title over the hero. A console photo is never covered: where the logo and the name card would sit on a hero, the other screen lays them out round the console instead (the logo small at the top, the console in the middle, the name card below it; on a wide screen the console on one side, the logo and the name on the other), and the icon grid's hero banner puts the console at the far side from the name. Backdrops keep filling the screen. A system with nothing that fits keeps what it had. **Theme** goes back to your theme's art.
 - **For one system:** <kbd>Y</kbd> › **Edit** › **Look** › **Artwork**. The Icon, Hero and Title pages have a **From the web** group with every picture fetched for that system that suits the page, each shown as it will look, and named by what it is and where it came from (**Console photo · Wikimedia Commons**). The Title page only lists pictures that can float over the hero (logos and icons). **Theme** goes back to following the choice for every system; **Pack art** keeps this system out of it.
 
-The order, strongest first: a picture you uploaded, then a system's own choice (a web picture, an art set or **Pack art**), then **Real art** for every system, then the [art set](themes.md#art-sets) for every system, then the pack's art, then Tandem's drawn icon.
+The order, strongest first: a picture you uploaded, then a system's own choice (a web picture, an art set or **Pack art**), then **Icon art** for every system. Where real art has no picture that fits, the art you had chosen before it shows (an [art set](themes.md#art-sets), a pack's art), else Tandem's drawn icon.
 
 Icons are made square on the system's colour with room around the picture; heroes fill 16:9 for the top screen with the console kept in the middle, so the bottom screen (which shows the middle of a hero) has all of it too; big pictures are scaled down (at most 1920 pixels wide for backdrops, 1280 for the rest).
 
@@ -223,7 +223,7 @@ Icons are made square on the system's colour with room around the picture; heroe
 
 - The pictures are saved in `ROMs/tandem/art/systems/<system>/`, named by source and kind (`wiki-photo.jpg`, `ss-logo.png`, `ra-icon.png`), with `credits.json` beside them saying where each came from, who made it and under which licence, as the source says. ES-DE and Cocoon keep system art only inside themes, so there is no shared layout to follow. They are listed with your other downloads: **Clear downloaded media** removes them too, and systems then go back to what they showed before.
 - The icon and hero made from them are kept in Tandem's cache and made again when needed.
-- **Real art** is a look setting (**Backup › Look**); each system's own choice is kept with the icon grid (**Backup › Layout & folders**). Rescans and **Icons from** don't change either. A backup records the choices, not the pictures: after restoring on another handheld, fetch system art there.
+- **Icon art** is a look setting (**Backup › Look**); each system's own choice is kept with the icon grid (**Backup › Layout & folders**). Rescans don't change either. A backup records the choices, not the pictures: after restoring on another handheld, fetch system art there.
 - **It stays on the handheld.** System art is other people's work and the makers' trademarks: it is never put in a shared look (neither the pictures nor the choices), and Tandem ships none of it.
 
 </details>
@@ -234,7 +234,7 @@ Find what you're seeing in the left column; the right one says why and what to d
 
 | What you see | Why, and what to do |
 | --- | --- |
-| "Private mode keeps Tandem offline: no scraping or art lookups" | Private mode is on, and it keeps Tandem offline. Turn it off in **Settings › Play & system › Privacy & hidden › Private mode** (it asks for your PIN), scrape, and turn it back on |
+| "Private mode keeps Tandem offline: no scraping or art lookups" | Private mode is on, and it keeps Tandem offline. Turn it off in **Settings › Tandem › Privacy & hidden › Private mode** (it asks for your PIN), scrape, and turn it back on |
 | **Start scraping** greyed, "Turn on at least one source under Sources" | Every source is off or missing its key. Turn on LaunchBox or libretro, or add a key |
 | Switch, Wii U or PC games get nothing | With no keys, only LaunchBox and libretro are asked, and libretro has nothing for those systems. If you chose **Skip LaunchBox**, or its download failed, nothing was left to ask: download LaunchBox (above) and scrape again, or add a SteamGridDB key |
 | A source never seems to be asked | It has no key (**Needs a key**), so it is skipped. Add the key on its card and **Test** |

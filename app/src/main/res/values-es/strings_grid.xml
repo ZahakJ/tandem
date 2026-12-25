@@ -347,6 +347,8 @@
     <string name="grid_view_shelf_sub">Lomos en estantes de madera, uno por cada carpeta interna</string>
     <string name="grid_view_case_sub">Cartuchos y discos en un estuche forrado de espuma</string>
     <string name="grid_view_carousel_sub">Una portada a la vez, las demás girando hacia los lados</string>
+    <string name="grid_view_list_sub">Filas con nombres y, al lado, la imagen del juego resaltado</string>
+    <string name="grid_view_auto">Igual que Vista de juegos</string>
     <string name="grid_view_switched">Vista %1$s</string>
     <string name="grid_delete_page">¿Borrar %1$s?</string>
     <string name="grid_delete_page_folder">¿Borrar carpeta?</string>
@@ -523,6 +525,10 @@
     <string name="grid_form_rating_help">La valoración del juego de cinco estrellas, según sus detalles o un escrapeo. Los juegos sin valoración quedan fuera cuando se fija alguna.</string>
     <string name="grid_form_stars_at_least">★ %1$s o más</string>
     <string name="grid_form_stars_at_most">★ %1$s o menos</string>
+    <string name="grid_form_my_rating_from">Tu valoración desde</string>
+    <string name="grid_form_my_rating_to">Tu valoración hasta</string>
+    <string name="grid_form_my_rating_help">Las estrellas que diste tú. Los juegos sin valorar quedan fuera.</string>
+    <string name="grid_smart_my_rating">Tu valoración %1$s</string>
     <string name="grid_form_developer">El desarrollador contiene</string>
     <string name="grid_form_developer_help">Juegos cuyo desarrollador contiene este texto, sin importar mayúsculas: \"Capcom\", \"Nintendo\". Los juegos sin desarrollador quedan fuera.</string>
     <string name="grid_form_publisher">El editor contiene</string>

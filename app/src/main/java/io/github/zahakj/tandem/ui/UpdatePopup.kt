@@ -263,9 +263,7 @@ private fun Gallery(shots: List<File>, at: Int, dir: Int, step: (Int) -> Unit, m
                     ) { change, amount -> dx += amount; change.consume() }
                 },
             transitionSpec = {
-                if (still) fadeIn(tween(120)) togetherWith fadeOut(tween(80))
-                else (slideInHorizontally(tween(340)) { (it / 3 * dir * sign).toInt() } + fadeIn(tween(240))) togetherWith
-                    (slideOutHorizontally(tween(300)) { (-it / 4 * dir * sign).toInt() } + fadeOut(tween(160)))
+                Motion.turn((dir * sign).toInt(), wide = true)
             },
             label = "update-shot",
         ) { i ->

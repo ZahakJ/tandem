@@ -15,6 +15,7 @@ import io.github.zahakj.tandem.monitor.FrameMath
 import io.github.zahakj.tandem.monitor.Snapshot
 import io.github.zahakj.tandem.monitor.VerdictIn
 import io.github.zahakj.tandem.monitor.Verdicts
+import androidx.compose.ui.test.onRoot
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -109,7 +110,7 @@ abstract class CompanionPanelShot(private val tag: String) {
         a!!
     }
 
-    @After fun tidy() { MonitorDemo.snap = null }
+    @After fun tidy() { MonitorDemo.snap = null; Charge.sample = null }
 
     private fun shoot(name: String) {
         repeat(12) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
@@ -119,8 +120,62 @@ abstract class CompanionPanelShot(private val tag: String) {
         File(dir, "companion-panel-$name-$tag.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** The battery and the clock in the top row: whole, beside the tabs and B, in every language and at a large text size. */
+    @Test fun topRow() {
+        rule.mainClock.autoAdvance = false
+        val a = rule.activity
+        val wrong = ArrayList<String>()
+        val level = io.github.zahakj.tandem.data.BatteryShow
+        fun said(): List<Pair<String, androidx.compose.ui.geometry.Rect>> {
+            val out = ArrayList<Pair<String, androidx.compose.ui.geometry.Rect>>()
+            fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+                val c = n.config
+                val t = (if (androidx.compose.ui.semantics.SemanticsProperties.ContentDescription in c) c[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString() else null)
+                    ?: (if (androidx.compose.ui.semantics.SemanticsProperties.Text in c) c[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text } else null)
+                if (n.layoutInfo.isPlaced && !t.isNullOrBlank() && n.boundsInRoot.bottom < 125f) out += t to n.boundsInRoot
+                if (androidx.compose.ui.semantics.SemanticsProperties.ContentDescription in c) return
+                n.children.forEach { walk(it) }
+            }
+            walk(rule.onRoot(useUnmergedTree = true).fetchSemanticsNode())
+            return out
+        }
+        try {
+            for (keys in listOf(false, true)) for (lang in listOf("en", "fr", "es", "pt-BR", "ar", "ja", "zh-CN")) for (font in listOf(1f, 1.3f)) for (show in level.ids) for (monitor in listOf(false, true)) {
+                if (monitor && show != level.BOTH) continue
+                Lang.choose(lang)
+                Charge.sample = Charge(100, true)
+                io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(clock = "12").withBattery(show)) }
+                rule.runOnUiThread {
+                    if (keys) a.panel.preview(over = true)
+                    if (monitor) a.showMonitor(keys = keys) else a.showCompanion()
+                    a.setContent {
+                        val d = androidx.compose.ui.platform.LocalDensity.current
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, font),
+                            androidx.compose.ui.platform.LocalLayoutDirection provides Lang.layoutDirection,
+                        ) { TandemTheme { CompanionScreen(info, a, held = keys) } }
+                    }
+                }
+                repeat(6) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
+                val name = "$lang $font keys=$keys $show monitor=$monitor"
+                val all = said()
+                val batteries = all.filter { it.first.startsWith(io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.monitor_battery, 100)) }
+                if (batteries.size != (if (show == level.OFF || monitor) 0 else 1)) wrong += "$name: ${batteries.size} batteries"
+                val clocks = all.filter { it.first == Clock.format(java.util.Date(WallClock.now())) }
+                // With little room the clock goes first.
+                if (clocks.isEmpty()) println("$name: no clock")
+                for (m in batteries + clocks) for (o in all) if (o !== m && !(o.second.left <= m.second.left && o.second.right >= m.second.right)) {
+                    if (o.second.left < m.second.right + 6 && m.second.left < o.second.right + 6) wrong += "$name: ${m.first} touches ${o.first}"
+                }
+                if (tag == "en" && show == level.BOTH && (font == 1f || lang == "fr")) shoot("row-$lang-$font-${if (keys) "keys" else "touch"}${if (monitor) "-monitor" else ""}")
+            }
+        } finally { Charge.sample = null; Lang.choose(tag) }
+        org.junit.Assert.assertEquals(emptyList<String>(), wrong)
+    }
+
     @Test fun shootAll() {
         rule.mainClock.autoAdvance = false
+        Charge.sample = Charge(64, false)
         val a = rule.activity
         // Game, for a game whose emulator draws nothing on the bottom screen: its art and details, with the two tabs.
         shoot("game")

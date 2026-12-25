@@ -101,6 +101,8 @@ object AppLibraries {
     @Volatile private var absorbed: Map<String, Tile> = emptyMap()
     @Volatile private var rootAt = 0L
     private val lock = Any()
+    /** How long one root command may take: files' times and small copies. */
+    private const val ROOT_MS = 10_000L
 
     fun init(ctx: Context) {
         if (dir != null) return
@@ -241,12 +243,14 @@ object AppLibraries {
         var dd = if (prefs.droidDeck && !ddOn) Source() else s.droidDeck
         var gn = if (prefs.gameNative && !gnOn) Source() else s.gameNative
 
-        val provided = if (ddOn) DroidDeck.queryProvider(ctx) else null
+        // One that doesn't answer in time takes no games away: what it last said stands until it does, pictures too.
+        var silent = false
+        val provided = if (ddOn) try { DroidDeck.queryProvider(ctx) } catch (_: Within.Late) { silent = true; null } else null
         if (provided != null) {
             // The rows carry each picture's link with its time in it, so a changed picture changes them too.
             dd = Source("provider:" + provided.hashCode(), provided)
         }
-        val ddRoot = ddOn && provided == null
+        val ddRoot = ddOn && provided == null && !silent
         var rootRan = false
         var rootFailed = false
         var script: String? = null
@@ -262,7 +266,7 @@ object AppLibraries {
                     val sc = Shell.script(ctx, SCRIPT)
                     val paths = (if (ddRoot) listOf(DroidDeckLibrary.LIBRARY) else emptyList()) +
                         (if (gnOn) GameNativeLibrary.DB_FILES.take(2) else emptyList())
-                    val out = Shell.su(sc, "stat", *paths.toTypedArray())?.takeIf(::ran)
+                    val out = Shell.suWithin(ROOT_MS, sc, "stat", *paths.toTypedArray())?.takeIf(::ran)
                     if (out == null) {
                         rootFailed = true
                     } else {
@@ -284,7 +288,7 @@ object AppLibraries {
         if (gamesChanged || takesSource != s.takesSource || built.first != tiles || force) writeStubs(built.first, takesSource)
         setTiles(built)
 
-        if (windows != null && (gamesChanged || force || artMissing(built.first, next.art))) {
+        if (windows != null && !silent && (gamesChanged || force || artMissing(built.first, next.art))) {
             next = next.copy(art = art(ctx, windows, built.first, next.art, provided != null, script.takeIf { rootRan }))
         }
         if (next != s) save(next)
@@ -297,7 +301,7 @@ object AppLibraries {
             src.sig.isEmpty() -> Status.Checking
             else -> Status.Found(src.games.count { it.launchable }, shared = false)
         }
-        droidDeck = status(prefs.droidDeck, ddOn, ddRoot, dd, provided != null)
+        droidDeck = status(prefs.droidDeck, ddOn, ddRoot, dd, provided != null || silent && dd.sig.startsWith("provider:"))
         gameNative = status(prefs.gameNative, gnOn, true, gn, false)
     }
 
@@ -309,7 +313,7 @@ object AppLibraries {
         val sig = "root:" + (stats[DroidDeckLibrary.LIBRARY] ?: "none")
         if (sig == last.sig) return last
         if (sig == "root:none") return Source(sig)
-        val text = Shell.su(script, "read", DroidDeckLibrary.LIBRARY)?.takeIf(::ran) ?: return last
+        val text = Shell.suWithin(ROOT_MS, script, "read", DroidDeckLibrary.LIBRARY)?.takeIf(::ran) ?: return last
         // Caught mid-write, say: keep what was there, and read it again next time.
         val games = DroidDeckLibrary.parseOrNull(text.trimEnd().removeSuffix("ok")) ?: return last
         return Source(sig, games)
@@ -328,7 +332,7 @@ object AppLibraries {
             stage.mkdirs()
             val args = listOf("copy", stage.path, ctx.cacheDir.path) +
                 GameNativeLibrary.DB_FILES.flatMap { listOf(it, File(it).name) }
-            Shell.su(script, *args.toTypedArray())?.takeIf(::ran) ?: return last
+            Shell.suWithin(ROOT_MS, script, *args.toTypedArray())?.takeIf(::ran) ?: return last
             val copy = File(stage, File(db).name)
             if (!copy.isFile) return last
             val games = GameNative.read(copy) ?: return last
@@ -368,12 +372,14 @@ object AppLibraries {
     private fun art(ctx: Context, windows: Platform, tiles: List<Tile>, known: Map<String, String>, provider: Boolean, script: String?): Map<String, String> {
         val art = known.toMutableMap()
         val viaRoot = ArrayList<Triple<Tile, ArtKind, List<String>>>()
+        var asks = provider
         for (t in tiles) {
             val stub = stubFor(t) ?: continue
             val dd = t.of(AppLibrary.DROIDDECK)
             val gn = t.of(AppLibrary.GAMENATIVE)
             for (kind in ArtKind.entries) {
-                if (provider && dd != null && providerPicture(ctx, windows, t, stub, dd, kind, art)) continue
+                // One picture that never comes: the rest is asked for next time.
+                if (asks && dd != null) try { if (providerPicture(ctx, windows, t, stub, dd, kind, art)) continue } catch (_: Within.Late) { asks = false }
                 val paths = (if (!provider && dd != null) DroidDeckLibrary.artCandidates(dd)[kind].orEmpty() else emptyList()) +
                     (gn?.let { GameNativeLibrary.artCandidates(it)[kind] }.orEmpty())
                 if (paths.isNotEmpty()) viaRoot += Triple(t, kind, paths)
@@ -390,8 +396,8 @@ object AppLibraries {
         val versioned = "?v=" in uri
         if (versioned && fresh(art[key], uri)) return true
         val bytes = try {
-            ctx.contentResolver.openInputStream(Uri.parse(uri))?.use { it.readBytes() }
-        } catch (e: Exception) {
+            Within.run(DroidDeck.ANSWER_MS) { ctx.contentResolver.openInputStream(Uri.parse(uri))?.use { it.readBytes() } }
+        } catch (e: Within.Late) { throw e } catch (e: Exception) {
             null
         } ?: return false
         val sig = if (versioned) uri else sha1(bytes)
@@ -409,7 +415,7 @@ object AppLibraries {
         val paths = wanted.flatMap { it.third }.distinct()
         val stats = HashMap<String, String>()
         for (chunk in paths.chunked(80)) {
-            val out = Shell.su(script, "stat", *chunk.toTypedArray())?.takeIf(::ran) ?: return
+            val out = Shell.suWithin(ROOT_MS, script, "stat", *chunk.toTypedArray())?.takeIf(::ran) ?: return
             stats += DroidDeckLibrary.statLines(out)
         }
         class Copy(val tile: Tile, val kind: ArtKind, val src: String, val sig: String) {
@@ -427,7 +433,7 @@ object AppLibraries {
             stage.mkdirs()
             for (chunk in copies.chunked(40)) {
                 val args = listOf("copy", stage.path, ctx.cacheDir.path) + chunk.flatMap { listOf(it.src, it.name) }
-                Shell.su(script, *args.toTypedArray())?.takeIf(::ran) ?: break
+                Shell.suWithin(ROOT_MS, script, *args.toTypedArray())?.takeIf(::ran) ?: break
                 for (c in chunk) {
                     val f = File(stage, c.name)
                     if (!f.isFile) continue

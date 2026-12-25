@@ -74,9 +74,7 @@ class RtlTextShot {
     }
 
     private fun shoot(name: String) {
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        val bmp = SettingsClarityShot.picture(rule.activity)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
@@ -98,7 +96,7 @@ class RtlTextShot {
         content {
             Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    for (g in lib.games) GameCard(g, Modifier.width(110.dp).height(150.dp), onFocus = {}, onClick = {}, showTitle = true)
+                    for (g in lib.games) GameCard(g, Modifier.width(110.dp).height(150.dp), onFocus = {}, onClick = {})
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     SystemCard(lib, Modifier.width(220.dp).height(84.dp), onFocus = {}, onClick = {})
@@ -161,7 +159,7 @@ class RtlTextShot {
                 Text(share, Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium, color = Color.White)
                 Text(blurb, Modifier.width(300.dp), style = MaterialTheme.typography.bodyMedium, color = Color.White, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    for (t in listOf("Mystery & Visual Novels", "Racing, Sports & Fighting", "Puzzle")) IconTile(tile(t), 90.dp, 20.dp, label = true, onFocus = {}, onClick = {})
+                    for (t in listOf("Mystery & Visual Novels", "Racing, Sports & Fighting", "Puzzle")) IconTile(tile(t), 90.dp, 20.dp, TitleSpot.GameList, onFocus = {}, onClick = {})
                 }
                 Box(Modifier.width(468.dp).height(300.dp)) { MonitorBottom() }
             }

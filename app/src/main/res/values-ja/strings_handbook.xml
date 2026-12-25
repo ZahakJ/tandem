@@ -47,5 +47,5 @@
     <string name="handbook_missing">そのページはこのガイドブックにありません</string>
     <string name="handbook_no_browser">%1$sを開くブラウザがありません</string>
     <string name="handbook_learn_more">くわしく</string>
-    <string name="handbook_row_help">Tandemのガイドを全ページ、この本体で。はじめの一歩も、ボタンの確認も、設定の意味もここで。どの設定でもYを押すと、その説明に飛べます。ガイドブックはドックやグリッドにも置けます。</string>
+    <string name="handbook_row_help">Tandemのすべてがわかります。</string>
 </resources>

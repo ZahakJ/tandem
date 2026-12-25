@@ -107,17 +107,17 @@
     <plurals name="widgets_count">
         <item quantity="other">%1$d 个小组件</item>
     </plurals>
-    <string name="widgets_customize_help">添加、移动、调整大小和移除小组件：时钟、电池、游玩时长、存储空间、接下来玩等等。</string>
+    <string name="widgets_customize_help">添加、移动、调整或移除小组件。</string>
     <string name="widgets_home">主页上的小组件</string>
     <string name="widgets_none_yet">还没有</string>
     <string name="widgets_home_help">在主页顶部显示你的小组件。</string>
     <string name="widgets_grid">网格上的小组件</string>
-    <string name="widgets_grid_help">在图标网格上用 添加到这里 › 小组件… 时，新小组件放在哪里：占一个自己的位置（每个方向 1 到 2 格），或放进小组件行。已经放好的小组件保持不动。</string>
+    <string name="widgets_grid_help">选择新小组件在网格上的位置。</string>
     <string name="widgets_grid_cells">占格子</string>
     <string name="widgets_grid_row">成一行</string>
-    <string name="widgets_bottom">空闲时的下屏</string>
+    <string name="widgets_bottom">空闲屏幕</string>
     <string name="widgets_bottom_greeting">问候</string>
-    <string name="widgets_bottom_help">没有选中任何东西时，下屏显示什么：Pip 的问候，或你挑选的小组件。</string>
+    <string name="widgets_bottom_help">选择下屏空闲时显示的内容。</string>
 
     <string name="widgets_minutes">%1$d 分</string>
     <string name="widgets_hours_minutes">%1$d 时 %2$d 分</string>
@@ -312,8 +312,11 @@
     <string name="widgets_volume_internal">内部存储</string>
     <string name="widgets_volume_sd">SD 卡</string>
     <string name="widgets_row_to_grid">把小组件行搬进网格</string>
-    <string name="widgets_row_to_grid_help">小组件行里的小组件会按原尺寸放进网格，排在你的图标后面。之后就能在主机之间随意摆放：长按 Y 移动，在小组件上按 Y 调整大小。</string>
+    <string name="widgets_row_to_grid_help">把小组件行变成网格上的磁贴。</string>
     <plurals name="widgets_row_moved">
         <item quantity="other">已把 %1$d 个小组件搬进网格</item>
     </plurals>
+    <string name="widgets_row_to_grid_ask">要把小组件移到网格吗？</string>
+    <string name="widgets_row_to_grid_detail">小组件行会变成网格上的磁贴。</string>
+    <string name="widgets_row_to_grid_yes">移动</string>
 </resources>

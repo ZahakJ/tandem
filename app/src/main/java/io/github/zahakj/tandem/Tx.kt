@@ -292,15 +292,18 @@ object Tx {
         else Array(args.size) { i -> args[i].let { a -> if (a is CharSequence) isolate(a) else a } }
 
     /**
-     * [text] as an argument or a part of a line in right to left: a first-strong isolate when it has left-to-right
-     * letters (a Latin title, a path) or no letters at all (a number, a version). Arabic text, a count or a size ("129
-     * لعبة", "16 غيغابايت") stays as it is: it already reads right to left, and Android lays an isolate that starts
-     * with a number and runs right to left out wrongly ("لعبة129": the number on the wrong side, the space lost).
+     * [text] as an argument or a part of a line in right to left: a first-strong isolate when its first letter runs left
+     * to right (a Latin title, a path) or it has no letters at all (a number, a version). Text that starts in Arabic
+     * ("129 لعبة", "مصغّرات libretro") stays as it is: it already reads right to left, and Android lays an isolate that
+     * runs right to left out wrongly inside a right-to-left line ("لعبة129": the parts swapped, the space lost). So does
+     * a [list], whose names are isolated one by one.
      */
-    internal fun isolate(text: CharSequence): String =
-        if (text.any { Character.getDirectionality(it).let { d -> d == Character.DIRECTIONALITY_RIGHT_TO_LEFT || d == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC } } &&
-            text.none { Character.getDirectionality(it) == Character.DIRECTIONALITY_LEFT_TO_RIGHT }
-        ) text.toString() else "\u2068$text\u2069"
+    internal fun isolate(text: CharSequence): String {
+        if (text.startsWith("\u2068")) return text.toString()
+        val first = text.firstOrNull { it.isLetter() }?.let { Character.getDirectionality(it) }
+        val rtl = first == Character.DIRECTIONALITY_RIGHT_TO_LEFT || first == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+        return if (rtl) text.toString() else "\u2068$text\u2069"
+    }
 
     /**
      * The English text of [id], whatever the language: for stable keys and for search, so an English word still

@@ -2,7 +2,7 @@
 <!-- French. Settings › Look &amp; feel › Calendar and the words of the Hijri and Chinese calendars. See docs/TRANSLATING.md and docs/i18n/glossary-fr.md. -->
 <resources>
     <string name="calendar_setting">Calendrier</string>
-    <string name="calendar_setting_help">Le calendrier dans lequel Tandem affiche les dates, partout. Avec deux, le second s’affiche à côté de la date grégorienne, ou en dessous quand la place manque. Les dates enregistrées et les fichiers exportés restent en grégorien.</string>
+    <string name="calendar_setting_help">Choisis le calendrier utilisé pour les dates.</string>
     <string name="calendar_option_gregorian">Grégorien</string>
     <string name="calendar_option_hijri">Hégirien</string>
     <string name="calendar_option_chinese">Chinois</string>

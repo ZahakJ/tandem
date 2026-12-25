@@ -347,6 +347,8 @@
     <string name="grid_view_shelf_sub">Lombadas em estantes de madeira, uma para cada pasta dentro</string>
     <string name="grid_view_case_sub">Cartuchos e discos em um estojo forrado de espuma</string>
     <string name="grid_view_carousel_sub">Uma capa por vez, as outras se afastando</string>
+    <string name="grid_view_list_sub">Linhas com nomes e, ao lado, a imagem do jogo destacado</string>
+    <string name="grid_view_auto">Igual a Visualização dos jogos</string>
     <string name="grid_view_switched">Exibição %1$s</string>
     <string name="grid_delete_page">Excluir %1$s?</string>
     <string name="grid_delete_page_folder">Excluir pasta?</string>
@@ -523,6 +525,10 @@
     <string name="grid_form_rating_help">A nota do jogo em cinco estrelas, dos detalhes ou de uma busca. Jogos sem nota ficam de fora quando qualquer um dos dois é definido.</string>
     <string name="grid_form_stars_at_least">★ %1$s ou mais</string>
     <string name="grid_form_stars_at_most">★ %1$s ou menos</string>
+    <string name="grid_form_my_rating_from">Sua nota a partir de</string>
+    <string name="grid_form_my_rating_to">Sua nota até</string>
+    <string name="grid_form_my_rating_help">As estrelas que você deu. Jogos sem a sua nota ficam de fora.</string>
+    <string name="grid_smart_my_rating">Sua nota %1$s</string>
     <string name="grid_form_developer">A desenvolvedora tem</string>
     <string name="grid_form_developer_help">Jogos cuja desenvolvedora contém este texto, em maiúsculas ou minúsculas: “Capcom”, “Nintendo”. Jogos sem uma ficam de fora.</string>
     <string name="grid_form_publisher">A distribuidora tem</string>

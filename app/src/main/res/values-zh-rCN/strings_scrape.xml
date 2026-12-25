@@ -102,7 +102,7 @@
     <string name="scrape_setup_details">资料</string>
     <string name="scrape_setup_game_details">游戏资料</string>
     <string name="scrape_setup_game_details_detail">名称、简介、类型、年份、玩家人数…</string>
-    <string name="scrape_setup_game_details_needs">需要来源：在下方开启 LaunchBox、ScreenScraper 或 IGDB</string>
+    <string name="scrape_setup_game_details_needs">需要一个来源。LaunchBox 无需账号。</string>
     <string name="scrape_setup_needs_hltb">需要 HowLongToBeat</string>
     <string name="scrape_setup_region_language">地区与语言</string>
     <string name="scrape_setup_region">地区</string>
@@ -222,15 +222,15 @@
     <string name="scrape_settings_title">图片与资料</string>
     <string name="scrape_settings_scrape">刮削游戏库</string>
     <string name="scrape_settings_scrape_value">图片与资料</string>
-    <string name="scrape_settings_scrape_help">为你的游戏下载封面、标志、主视觉图、视频和简介，来源有 LaunchBox 和 libretro（无需账号）、ScreenScraper、IGDB、SteamGridDB 和 HowLongToBeat。</string>
+    <string name="scrape_settings_scrape_help">为你的游戏下载图片和简介。</string>
     <string name="scrape_settings_sources_value">已开启 %1$d / %2$d</string>
-    <string name="scrape_settings_sources_help">图片与资料来源设置：每个来源提供什么、哪些需要账号、去哪里拿免费密钥，每个来源还有“测试”按钮。也能调整询问它们的顺序。</string>
+    <string name="scrape_settings_sources_help">选择图片和资料的来源。</string>
     <string name="scrape_settings_clear">清除已下载的媒体</string>
     <string name="scrape_settings_clear_none">还没有</string>
     <plurals name="scrape_settings_clear_files">
         <item quantity="other">%1$d 个文件 · %2$s</item>
     </plurals>
-    <string name="scrape_settings_clear_help">删除刮削下载的内容（单个平台或全部），腾出空间。删除前会先询问。</string>
+    <string name="scrape_settings_clear_help">删除已下载的图片以释放空间。</string>
     <string name="scrape_settings_wait">请等刮削结束</string>
     <string name="scrape_settings_nothing">还没下载任何东西</string>
 
@@ -249,27 +249,27 @@
     <string name="scrape_lb_failed">LaunchBox 的数据库下载失败。连上 Wi-Fi 再试试</string>
 
     <string name="scrape_guide_no_account">无需账号</string>
-    <string name="scrape_guide_lb_1">Tandem 会下载一次 LaunchBox 的免费游戏数据库（约 %1$d MB，建议用 Wi-Fi），只保留你有的平台。</string>
-    <string name="scrape_guide_lb_2">游戏在本机上查找。每月在 Wi-Fi 下刮削时更新一次。</string>
+    <string name="scrape_guide_lb_1">Tandem 会下载一次免费的游戏数据库（约 %1$d MB）。</string>
+    <string name="scrape_guide_lb_2">每月在 Wi-Fi 下刮削时更新一次。</string>
     <string name="scrape_guide_lb_sends">不发送你游戏的任何信息。图片来自 images.launchbox-app.com。</string>
-    <string name="scrape_guide_ss_account">免费账号 + 开发者 ID</string>
+    <string name="scrape_guide_ss_account">需要开发者 ID</string>
     <string name="scrape_guide_ss_1">点“获取密钥”打开 screenscraper.fr，注册一个免费账号。</string>
-    <string name="scrape_guide_ss_2">在他们的论坛（“Demande d\'accès à l\'API”）申请 API 权限，拿到开发者 ID 和密码。Tandem 没法内置一个。</string>
-    <string name="scrape_guide_ss_3">把两者都填在下面（键盘上按 R1 粘贴）。你自己的登录信息是可选的，但能让每日额度更多。</string>
+    <string name="scrape_guide_ss_2">在他们的论坛（“Demande d\'accès à l\'API”）申请 API 权限，拿到开发者 ID 和密码。</string>
+    <string name="scrape_guide_ss_3">先填开发者 ID 和密码，再填你自己的登录信息。</string>
     <string name="scrape_guide_ss_sends">你的登录信息、开发者 ID，以及每款游戏的文件名、大小、平台和校验和。</string>
     <string name="scrape_guide_igdb_account">免费 Twitch 账号</string>
     <string name="scrape_guide_igdb_1">点“获取密钥”打开 dev.twitch.tv/console/apps 并登录（Twitch 会先要求开启两步验证）。</string>
     <string name="scrape_guide_igdb_2">点 Register Your Application：名称随意，OAuth 重定向网址填 http://localhost，类别选 Application Integration，客户端类型选 Confidential。</string>
-    <string name="scrape_guide_igdb_3">复制 Client ID 后回来，点“使用复制的密钥”填好。再点 New Secret，复制 Client Secret，照样回来填。</string>
+    <string name="scrape_guide_igdb_3">复制 Client ID，回来点“使用复制的密钥”。New Secret 也照样做。</string>
     <string name="scrape_guide_igdb_sends">你的客户端 ID 和密钥（发给 Twitch），以及每款游戏的标题。</string>
     <string name="scrape_guide_sgdb_account">免费账号</string>
     <string name="scrape_guide_sgdb_1">点“获取密钥”，steamgriddb.com 会直接打开 API 页面。用 Steam 账号登录。</string>
     <string name="scrape_guide_sgdb_2">生成一个 API 密钥并复制（长按，选“复制”）。</string>
-    <string name="scrape_guide_sgdb_3">回到 Tandem，点“使用复制的密钥”。也可以在键盘上按 R1 粘贴。</string>
+    <string name="scrape_guide_sgdb_3">回来点“使用复制的密钥”。</string>
     <string name="scrape_guide_sgdb_sends">你的 API 密钥和每款游戏的标题。</string>
     <string name="scrape_guide_libretro_1">随时可用。经典平台的好帮手；不过没有 Switch、Wii U 和 PC 游戏的图片。</string>
     <string name="scrape_guide_libretro_sends">由每款游戏的文件名或标题生成的图片名。</string>
-    <string name="scrape_guide_hltb_1">用的是和 howlongtobeat.com 网站一样的搜索。它不是官方 API，网站改版时可能失效；那时刮削会直接跳过它。</string>
+    <string name="scrape_guide_hltb_1">使用 howlongtobeat.com 的搜索。网站改版后可能失效。</string>
     <string name="scrape_guide_hltb_2">时长显示在下屏。</string>
     <string name="scrape_guide_hltb_sends">每款游戏的标题。</string>
 
@@ -292,8 +292,7 @@
     <string name="scrape_tagline_libretro">经典平台的真实包装扫描和标题画面</string>
     <string name="scrape_tagline_hltb">一款游戏要玩多久：主线、支线和 100%</string>
 
-    <string name="scrape_setup_title">图片与资料来源设置</string>
-    <string name="scrape_setup_intro">刮削时从左到右依次询问，每个来源只补还缺的部分。LaunchBox 和 libretro 不需要账号。</string>
+    <string name="scrape_setup_intro">按这个顺序使用来源。</string>
     <string name="scrape_setup_hint_set_up">设置</string>
     <string name="scrape_setup_hint_order">提前 / 延后询问</string>
     <string name="scrape_setup_hint_done">完成</string>
@@ -342,7 +341,7 @@
     <string name="scrape_now_igdb_sign_in">正在登录 IGDB…</string>
     <string name="scrape_note_igdb_unavailable">IGDB 不可用</string>
     <string name="scrape_note_igdb_unreachable">连不上 IGDB，改用其他来源</string>
-    <string name="scrape_note_details_need">要获取资料，需要开启 LaunchBox、ScreenScraper 或 IGDB</string>
+    <string name="scrape_note_details_need">资料需要一个来源。LaunchBox 无需账号</string>
     <string name="scrape_now_lb_downloading">正在下载 LaunchBox 数据库…</string>
     <string name="scrape_now_lb_refreshing">正在更新 LaunchBox 数据库…</string>
     <string name="scrape_now_lb_progress">LaunchBox 数据库：%1$d%%</string>
@@ -428,4 +427,6 @@
     <string name="scrape_iidb_connected">已连上 iiDB。</string>
     <string name="scrape_iidb_key_ask">个人 iiDB API 密钥</string>
     <string name="scrape_iidb_credit">%1$s图片来自 iiSU 的 iiDB：iidb.iisu.network</string>
+    <string name="scrape_guide_ss_note">除了登录账号，还需要 ScreenScraper 的开发者 ID。LaunchBox 和 libretro 无需账号即可使用。</string>
+    <string name="scrape_key_after_dev">最后填写</string>
 </resources>

@@ -105,6 +105,18 @@ Press Home mid-game and browse a little. Tandem keeps a Resume card for the game
 
 More: [how resume works](guide/resume.md).
 
+## Your games on your PC, like a shop
+
+Keep your own games on your PC, browse them on the handheld and press A to get one. Nothing is for sale: it only shows what you put there.
+
+- **One command.** Share a folder with the free program rclone; Tandem shows the command, ready to run. Or connect a RomM server.
+- **The Shop:** big art, recently added, a row per system, search, sizes, and what is on the device already.
+- **In your library too,** in every layout, with a small cloud until you get them.
+- **Downloads** go on in the background, pick up where they stopped and never replace a file.
+- **Off until you connect a PC,** and Tandem talks to that address only. Nothing on the PC is ever changed.
+
+More: [the Shop](guide/pc-games.md).
+
 ## Art and details for every game
 
 Box art, logos, hero images, screenshots, video snaps and descriptions, from the sources you choose, saved next to your games where other frontends can use them too.
@@ -117,7 +129,7 @@ Box art, logos, hero images, screenshots, video snaps and descriptions, from the
 - **The pictures on the screens:** a game's top and bottom screens as they will look, each with its picture and who chose it. Tandem's pick is the sharpest fit, big key art and never a picture too small for the screen; or choose your own from every picture it has, with its size and where it came from.
 - **Pick art per game,** edit details by hand, and lock what you changed. Pictures come big enough to stay sharp on both screens.
 
-![Settings: eight tiles, each with a small picture of what it holds: Look and feel, Home and layout, Two screens, Sound and music, Controls, Library and art, Play and system, and a wide Search tile; a summary of the highlighted page on the right.](../site/assets/screenshots/settings.webp "Settings: a tile per page, and a summary of the one you're on.")
+![Settings: Make it yours across the top with Search beside it, then Two screens, Sound & music, Controls, Library & art, Playing and Tandem.](../site/assets/screenshots/settings.webp "Settings: a tile per page, and a summary of the one you're on.")
 
 More: [what scraping sends, and to whom](guide/privacy.md).
 
@@ -132,7 +144,7 @@ A to open or play, B to go back, Y for options on anything. Every screen remembe
 - **Rebind any button,** and open the Deck, a keyboard and trackpad for PC games and apps.
 - **Bluetooth controllers:** make a pad's Home button work everywhere, and swap A/B and X/Y per controller for Nintendo-style pads.
 
-![Search with four letters typed on a D-pad keyboard, and the matching games beside it.](../site/assets/screenshots/search.webp "Search: four letters on the D-pad keyboard.")
+![Search with "la" typed on the QWERTY keyboard, and the games that match beside it.](../site/assets/screenshots/search.webp "Search: the keyboard beside its results")
 
 More: [Controller reference](guide/controls.md).
 
@@ -156,7 +168,7 @@ Make your own Duo, turn on Bump and carry your handheld around. When another Tan
 - **Me** is where you make your Duo, Tandem's icon come alive: two rounded screens on a hinge, a Top with a glowing glass face and a Bottom with a belly screen. Pick shapes, finishes, faces, crests, bezels, decals and charms on a live preview that moves in on what you change. L1 and R1 switch tabs; X picks a random look, Y undoes.
 - **Your card** carries your Duo, a name, a preset greeting and a favourite game, plus your last game only if you share it. Never your location or your library.
 - **The Plaza** is a deck above a sea of clouds where everyone you met strolls, chats and sits about, under a constellation that grows with each new friend. The sky follows your clock.
-- **Off until you turn it on** in Settings › Play & system › Bump. Bluetooth only, no internet, no account. Cards are signed, swaps are rate limited. Android 12 or newer.
+- **Off until you turn it on** in Settings › Tandem › Bump. Bluetooth only, no internet, no account. Cards are signed, swaps are rate limited. Android 12 or newer.
 
 ![Me: your Duo on the left, two-tone with a little camera lens on its bezel, and on the right the Top tab: rows of the same Duo with each Top shape, shell colour, screen bezel and finish.](../site/assets/screenshots/guide/me-editor.webp "Me: make your Duo, then go bump into people.")
 
@@ -223,8 +235,8 @@ More: [Controller reference](guide/controls.md).
 
 The top screen is 1920×1080, the bottom one 1240×1080.
 
-![Spotlight with the system bar: six round coloured buttons in the middle of the top bar, Stats highlighted, the path reading Tandem › Stats.](../site/assets/screenshots/guide/system-bar.webp "The system bar, Tandem's own apps one press up.")
-![The bottom screen at the same moment: the Stats preview, a bar for each day of the week, then today, the streak and the week's total.](../site/assets/screenshots/guide/system-bar-bottom.webp "Its preview on the other screen.")
+![Spotlight with the system bar: round buttons in the middle of the top bar, Stats highlighted.](../site/assets/screenshots/guide/system-bar.webp "The system bar, Tandem's own apps one press up.")
+![The bottom screen at the same moment: a preview of Stats, with this week's play time.](../site/assets/screenshots/guide/system-bar-bottom.webp "Its preview on the other screen.")
 
 ![Spotlight on a Nintendo 3DS game, Super Mario 3D Land: square 3DS covers in the rail, its logo and two screenshots over its art, the story and details below.](../site/assets/screenshots/spotlight-3ds.webp "Spotlight on a 3DS game.")
 ![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, with A Resume and Y Close game in the hero.](../site/assets/screenshots/guide/console-running.webp)
@@ -233,7 +245,7 @@ The top screen is 1920×1080, the bottom one 1240×1080.
 ![Carousel with Donkey Kong Bananza's box turned round: its name, facts, story, a screenshot and play time on the back, the reels Recent, All games and the systems above.](../site/assets/screenshots/guide/carousel-back.webp "Carousel, X turns the box round.")
 
 ![Library in Most played order: 192 games, the filter chips, a list of games each ending with its play time, and Chants of Sennaar's art, facts and story beside it.](../site/assets/screenshots/guide/library.webp "Library, every game in one list.")
-![Find on Stage's Nintendo 3DS page: mar typed on the D-pad keyboard, 16 Mario games found.](../site/assets/screenshots/guide/stage-find.webp "Stage, X finds a game on the page.")
+![Find on Stage's Super Nintendo page: "la" typed on the keyboard, and only that system's games beside it.](../site/assets/screenshots/guide/stage-find.webp "X on Stage: Find in Super Nintendo")
 
 ![The top screen's page: the screen big showing the hero as Tandem's pick, Let Tandem choose ticked, and every picture as a tile with its kind, size and source.](../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page: Tandem's pick, or yours from every picture.")
 ![A game's edit screen on Art: Find art says nothing was found in LaunchBox, with Another name, Choose from results, Pick a picture and Set up SteamGridDB under it, and the box art, hero and logo tiles marked Missing.](../site/assets/screenshots/guide/game-edit-find-nothing.webp "Edit game: Find art says what happened, and what to try next.")
@@ -254,7 +266,7 @@ The top screen is 1920×1080, the bottom one 1240×1080.
 ![Bottom screen while a game still runs: its art and logo, Playing and the time, and A Resume, Y Close.](../site/assets/screenshots/game-bottom.webp "Still running? A says Resume.")
 
 ![Bottom screen for a highlighted folder: Action and Adventure, with its game count and a fan of covers.](../site/assets/screenshots/folder-bottom.webp "A folder fans out its covers.")
-![The Start panel over a blurred home, Pip beside it: All apps, Settings, Search, Memory and storage, Tools highlighted, then New, Sort and Layout.](../site/assets/screenshots/start-panel.webp "Start opens the side panel; Tools holds every one of Tandem's own apps.")
+![The Start panel open from the left with Pip beside it: Make it yours first, then the rest, with Tools and Settings among them.](../site/assets/screenshots/start-panel.webp "Start opens the side panel; Tools holds every one of Tandem's own apps.")
 
 ![The screensaver: a large clock and date, game covers drifting around, and a sleeping Pip.](../site/assets/screenshots/screensaver.webp "The screensaver, with a sleepy Pip.")
 

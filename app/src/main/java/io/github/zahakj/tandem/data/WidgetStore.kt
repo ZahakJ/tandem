@@ -93,6 +93,7 @@ object WidgetStore {
 
     fun update(change: (WidgetConfig) -> WidgetConfig) {
         val snapshot = synchronized(this) { change(config).also { config = it } }
+        if (Draft.on) return
         val d = dir ?: return
         val text = json.encodeToString(snapshot)
         writer.execute {

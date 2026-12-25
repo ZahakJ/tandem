@@ -10,6 +10,10 @@
     <string name="look_theme_oled_tagline">Du vrai noir, ta batterie dit merci</string>
     <string name="look_theme_paper">Papier</string>
     <string name="look_theme_paper_tagline">Clair, serein, ami du grand jour</string>
+    <string name="look_theme_mist">Brume</string>
+    <string name="look_theme_mist_tagline">Jour frais, couleurs limpides</string>
+    <string name="look_theme_hearth">Coin du feu</string>
+    <string name="look_theme_hearth_tagline">Braises douces, lueur d\'ambre</string>
     <!-- Where a theme comes from, beside it: a built-in one. -->
     <string name="look_theme_built_in">Intégré</string>
 
@@ -134,71 +138,69 @@
     <string name="look_theme_decides">Thème · %1$s</string>
 
     <string name="look_accent">Couleur d’accent</string>
-    <string name="look_accent_help">Ta propre couleur pour les interrupteurs et le curseur. Gauche et droite essaient les teintes ; A les montre toutes, et Saisir une couleur… accepte n’importe laquelle, comme #FF7AB6.</string>
+    <string name="look_accent_help">La couleur des interrupteurs et de la surbrillance.</string>
     <!-- The accent option that keeps the theme's own accent. -->
     <string name="look_accent_theme">Thème</string>
-    <string name="look_accent_type">Saisir une couleur…</string>
     <!-- The keyboard's title when typing a colour like #FF7AB6. -->
-    <string name="look_accent_hex">Couleur d’accent (hexa)</string>
     <string name="look_accent_bad">Ça ne ressemble pas à une couleur</string>
+    <string name="look_colour_custom">Couleur personnalisée…</string>
+    <string name="look_colour_code">Saisir un code</string>
+    <string name="look_colour_code_title">Code couleur</string>
     <string name="look_highlight">Style du curseur</string>
-    <string name="look_highlight_help">Comment la carte sélectionnée se distingue : une lueur douce, un contour net, un relief avec une grande ombre, ou un anneau qui pulse doucement.</string>
+    <string name="look_highlight_help">Choisis l’apparence de la surbrillance.</string>
     <string name="look_surface">Matière</string>
-    <string name="look_surface_help">De quoi sont faites les cartes : pleines, en verre dépoli qui laisse briller le fond d’écran, ou de simples contours.</string>
+    <string name="look_surface_help">Choisis la matière des cartes.</string>
 
-    <string name="look_icon_style">Style des icônes</string>
-    <string name="look_icon_style_help">Comment Tandem dessine les icônes des systèmes quand un pack de thème n’apporte pas les siennes : une petite console du bon genre avec le nom du système, en bulles brillantes, tubes néon, pixels, LCD, chrome et plus encore.</string>
-    <string name="look_icons_from">Icônes de</string>
-    <string name="look_icons_from_help">Utilise les icônes de systèmes, bannières et logos d’un pack avec n’importe quel thème, ou fais-les toujours dessiner. « Auto » prend les visuels du pack de thème ; avec un thème intégré, il emprunte le premier pack de dossiers intelligents Cocoon trouvé dans ROMs/assets/smart_folders. « Dessinées par Tandem » suit le style des icônes du thème.</string>
-    <!-- Icons from options; the others are the names of installed packs. -->
+    <!-- Where a system's art comes from; the others are the names of installed packs. -->
     <string name="look_icons_from_auto">Auto</string>
     <string name="look_icons_from_drawn">Dessinées par Tandem</string>
 
     <string name="look_animation">Style d’animation</string>
-    <string name="look_animation_help">Rebondi est joueur, Fluide glisse sans dépasser, Sobre est rapide et discret, Désactivé change tout d’un coup.</string>
+    <string name="look_animation_help">Choisis le style d’animation de Tandem.</string>
     <string name="look_reduce_motion">Réduire les animations</string>
-    <string name="look_reduce_motion_help">Coupe partout les fonds animés, les visuels qui défilent et les animations qui rebondissent. L’économiseur de batterie fait pareil pour les fonds d’écran.</string>
+    <string name="look_reduce_motion_help">Désactive les fonds animés et les rebonds.</string>
 
     <!-- Wallpaper: Top screen and Bottom screen offer the backdrops (look_backdrop_…), these two and the user's own files. -->
     <string name="look_wall_theme">Celui du thème</string>
     <string name="look_wall_hero">Visuel du jeu (flouté)</string>
     <string name="look_wall_top">Écran du haut</string>
-    <string name="look_wall_top_help">Un fond animé, le visuel du jeu sélectionné, ou ta propre image ou vidéo : copie des images (PNG, JPG, WebP) ou des vidéos (MP4, WebM) dans ROMs/tandem/wallpapers et elles apparaissent ici.</string>
+    <string name="look_wall_top_help">Choisis un fond, une image ou une vidéo pour l’écran du haut.</string>
     <string name="look_wall_bottom">Écran du bas</string>
-    <string name="look_wall_bottom_help">Les mêmes choix pour le second écran. Les visuels de jeux et les vidéos y font un effet fou.</string>
+    <string name="look_wall_bottom_help">Choisis un fond, une image ou une vidéo pour l’écran du bas.</string>
     <string name="look_wall_dim">Assombrir l’image</string>
-    <string name="look_wall_dim_help">Assombrit les fonds d’écran image et vidéo pour que le texte par-dessus reste bien lisible.</string>
+    <string name="look_wall_dim_help">Assombrit les fonds pour garder le texte lisible.</string>
 
-    <string name="look_games_view">Les dossiers s’ouvrent en</string>
-    <string name="look_games_view_help">Comment un système ou une collection s’ouvre avec cette disposition : grille de cartes, liste avec les infos, carrousel, tranches sur une étagère ou cartouches dans un boîtier. Chaque disposition garde le sien.</string>
+    <string name="look_games_view">Vue des jeux</string>
+    <string name="look_games_view_help">Choisis l’affichage des jeux d’un système.</string>
+    <string name="look_games_view_help_grid">Choisis l’affichage des jeux des dossiers et des systèmes, sauf ceux qui ont leur propre vue.</string>
     <string name="look_games_grid_size">Taille de la grille</string>
-    <string name="look_games_grid_size_help">La taille des cartes de jeux dans un système, ou un nombre fixe de colonnes.</string>
+    <string name="look_games_grid_size_help">Choisis la taille des cartes de jeu.</string>
     <string name="look_games_card_shape">Forme des cartes</string>
-    <string name="look_games_card_shape_help">Arrondies, carrées, rondes, hautes comme des jaquettes, ou larges pour les captures et les bannières.</string>
+    <string name="look_games_card_shape_help">Choisis la forme des cartes de jeu.</string>
     <string name="look_games_shelf_look">Style de l’étagère</string>
-    <string name="look_games_shelf_look_help">Le meuble derrière la vue Étagère d’un dossier : bois chaleureux, planches mates aux couleurs du thème, ou ouvert, avec les boîtiers posés sur ton fond d’écran et juste une fine ligne d’étagère.</string>
+    <string name="look_games_shelf_look_help">Choisis l’étagère de la vue Étagère.</string>
     <string name="look_games_keep_ratio">Garder les proportions des jaquettes</string>
-    <string name="look_games_keep_ratio_help">Chaque carte prend la forme de sa jaquette, et aucune jaquette n’est recadrée.</string>
+    <string name="look_games_keep_ratio_help">Affiche chaque jaquette en entier, sans recadrage.</string>
     <string name="look_games_titles">Titres des jeux</string>
-    <string name="look_games_titles_help">Le nom de chaque jeu sous sa carte, sous les vignettes de la grille d’icônes et dans ses dossiers. Désactivé, ils disparaissent partout.</string>
+    <string name="look_games_titles_help">Affiche le nom de chaque jeu sous sa carte.</string>
     <string name="look_home_system_tiles">Vignettes des systèmes</string>
     <string name="look_home_system_tiles_help">L’apparence des vignettes de systèmes sur l’accueil.</string>
     <string name="look_home_rows">Rayons de l’accueil</string>
     <string name="look_home_rows_help">Quels rayons l’accueil affiche, et dans quel ordre.</string>
     <string name="look_home_open_folders">Ouvrir les dossiers</string>
-    <string name="look_home_open_folders_help">En page, en page plein écran (la barre du haut s’efface pour laisser tout l’écran à la grille), ou en pop-up par-dessus l’écran où tu es.</string>
+    <string name="look_home_open_folders_help">Choisis comment s’ouvrent les dossiers.</string>
     <string name="look_home_open_folders_page">Page</string>
     <string name="look_home_open_folders_fullscreen">Plein écran</string>
     <string name="look_home_open_folders_popup">Pop-up</string>
     <string name="look_home_now_playing">En jeu</string>
-    <string name="look_home_now_playing_help">Quand un jeu tourne en arrière-plan, il s’affiche en haut de l’accueil pour que tu y replonges d’un bond.</string>
+    <string name="look_home_now_playing_help">Affiche le jeu en cours en haut de l\'accueil.</string>
     <string name="look_corner_hints">Aide dans le coin</string>
-    <string name="look_corner_hints_help">Un petit pense-bête des boutons dans le coin de l’écran du haut.</string>
+    <string name="look_corner_hints_help">Affiche un rappel des boutons dans le coin de l\'écran du haut.</string>
 
     <string name="look_dock_apps">Dock d’applis</string>
-    <string name="look_dock_apps_help">Tes applis Android préférées sur l’accueil. Appuie sur Y sur l’une d’elles pour la déplacer ou la retirer.</string>
+    <string name="look_dock_apps_help">Garde tes applis préférées sur l\'accueil.</string>
     <string name="look_dock_style">Style du dock</string>
-    <string name="look_dock_style_help">Une barre flottante, une tablette sur toute la largeur, ou juste les icônes. S’applique à toutes les dispositions sauf Rayons.</string>
+    <string name="look_dock_style_help">Choisis la forme du dock.</string>
     <string name="look_dock_top">Dock en haut</string>
     <string name="look_dock_top_help">Place le dock au-dessus des vignettes plutôt qu’en dessous.</string>
     <string name="look_dock_auto_hide">Dock rétractable</string>
@@ -206,40 +208,43 @@
 
     <!-- The bottom screen's style while you browse (Two screens › Other screen). -->
     <string name="look_bottom_style">Style</string>
-    <string name="look_bottom_style_help">Infos montre le visuel du jeu qui se fond dans sa fiche. Visuel + infos laisse le visuel animé remplir l’écran, les infos par-dessus. Visuel animé, c’est le plaisir des yeux, rien d’autre. Horloge reste tout calme.</string>
+    <string name="look_bottom_style_help">Choisis ce que l’écran du bas affiche pour un jeu.</string>
     <string name="look_bottom_logo_size">Taille du logo</string>
     <string name="look_bottom_logo_size_help">La taille du logo du jeu sur son visuel.</string>
     <string name="look_bottom_name_card">Carte du nom</string>
-    <string name="look_bottom_name_card_help">La carte avec le nom, le type et le nombre de jeux d\'un système ou d\'un dossier sous son logo, sur l\'autre écran. Désactivée, le visuel et le logo restent seuls ; la Carte du nom d\'une tuile (Modifier › Allure) peut en décider autrement.</string>
+    <string name="look_bottom_name_card_help">Affiche une carte de nom sous le logo du système.</string>
     <string name="look_bottom_art_fade">Fondu du visuel</string>
     <string name="look_bottom_art_fade_help">Comment le visuel se fond dans le fond en dessous.</string>
     <string name="look_bottom_video_snaps">Aperçus vidéo</string>
-    <string name="look_bottom_video_snaps_help">Lance la vidéo d’un jeu (depuis ROMs/downloaded_media/&lt;système&gt;/videos) quand tu t’attardes dessus. Rapide démarre plus tôt ; Économe attend plus longtemps pour qu’un défilement rapide ne décode jamais de vidéo. Toujours muette, et arrêtée pendant que tu joues.</string>
+    <string name="look_bottom_video_snaps_help">Choisis au bout de combien de temps la vidéo démarre.</string>
     <!-- Video snaps options: how soon a video starts. -->
     <string name="look_bottom_video_snaps_fast">Rapide</string>
-    <string name="look_bottom_video_snaps_balanced">Équilibré</string>
-    <string name="look_bottom_video_snaps_saver">Économe</string>
+    <string name="look_bottom_video_snaps_balanced">Normal</string>
+    <string name="look_bottom_video_snaps_saver">Lent</string>
     <string name="look_bottom_moving_art">Visuels animés</string>
     <string name="look_bottom_moving_art_help">Le visuel du jeu glisse et zoome lentement, comme une affiche vivante.</string>
 
     <string name="look_top_battery">Batterie</string>
-    <string name="look_top_battery_help">Affiche le pourcentage de batterie à côté de l’horloge.</string>
+    <string name="look_top_battery_help">Choisis l’affichage de la batterie.</string>
+    <string name="look_top_battery_icon">Icône</string>
+    <string name="look_top_battery_percent">Pourcentage</string>
+    <string name="look_top_battery_both">Icône et pourcentage</string>
     <string name="look_top_shortcuts">Boutons Stats et Rapide</string>
-    <string name="look_top_shortcuts_help">Ajoute Stats et Rapide dans la barre du haut. Start et R2 les ouvrent de toute façon.</string>
+    <string name="look_top_shortcuts_help">Ajoute Stats et Réglages à la barre du haut.</string>
     <string name="look_top_clock">Horloge</string>
-    <string name="look_top_clock_help">12 h, 24 h, comme le système, ou pas d’horloge du tout.</string>
+    <string name="look_top_clock_help">Choisis l’affichage de l’heure.</string>
     <string name="look_top_clock_system">Système</string>
     <string name="look_top_clock_12">12 h</string>
     <string name="look_top_clock_24">24 h</string>
     <string name="look_top_clock_hidden">Masquée</string>
 
     <string name="look_controls_prompts">Icônes des boutons</string>
-    <string name="look_controls_prompts_help">Comment les boutons sont dessinés dans l’aide : les pastels de Tandem, ou le style Xbox, PlayStation ou Nintendo.</string>
+    <string name="look_controls_prompts_help">Choisis le style des boutons dans les aides.</string>
     <string name="look_controls_hints">Aide des boutons</string>
     <string name="look_controls_hints_icons">Icônes</string>
     <string name="look_controls_hints_words">Mots</string>
     <string name="look_controls_swap_ab">Inverser A et B</string>
-    <string name="look_controls_swap_ab_help">Valide avec B et reviens en arrière avec A, comme sur une console Nintendo. L’aide suit le mouvement.</string>
+    <string name="look_controls_swap_ab_help">Valide avec B et reviens avec A.</string>
     <string name="look_controls_swap_xy">Inverser X et Y</string>
     <string name="look_controls_swap_xy_help">Cherche avec Y et ouvre les options avec X.</string>
     <!-- What a button does, under it in the Swap A and B / Swap X and Y pictures. Short. -->
@@ -247,7 +252,7 @@
     <string name="look_controls_does_search">Chercher</string>
     <string name="look_controls_does_options">Options</string>
     <string name="look_controls_rebind">Réassigner les boutons</string>
-    <string name="look_controls_rebind_help">Donne à n’importe quelle commande de Tandem un autre bouton, un combo de boutons pressés ensemble, ou un bouton maintenu : ouvrir, retour, le menu d’options, Start, les réglages rapides, le sélecteur de jeux, le panneau latéral, le changement de page, les jeux masqués, et un bouton pour Favori, Capture d’écran et Clip. L’aide suit partout.</string>
+    <string name="look_controls_rebind_help">Attribue les commandes de Tandem à d’autres boutons.</string>
     <!-- Rebind buttons, when nothing is rebound. -->
     <string name="look_controls_rebind_defaults">Par défaut</string>
     <!-- Rebind buttons: how many buttons are rebound. -->
@@ -257,12 +262,13 @@
     </plurals>
 
     <string name="look_screens_swap">Inverser les écrans</string>
-    <string name="look_screens_swap_help">La bibliothèque passe sur l’écran du bas (tactile) et les infos en haut, instantanément. X fait la même chose sur la grille d’icônes. Les jeux s’ouvrent toujours sur l’écran du haut.</string>
-    <string name="look_screens_rotation">Bloquer la rotation auto</string>
-    <string name="look_screens_rotation_help">La Thor réactive la rotation automatique toute seule de temps en temps. Tandem la recoupe chaque fois que tu reviens. Désactive cette option pour choisir toi-même.</string>
+    <string name="look_screens_swap_help">Déplace la bibliothèque sur l\'écran du bas.</string>
+    <string name="look_screens_rotation">Rotation automatique</string>
+    <string name="look_screens_rotation_help">Désactive-la pour que les écrans ne pivotent pas.</string>
+    <string name="look_screens_rotation_words">Rotation auto désactivée</string>
 
     <string name="look_reset">Réinitialiser le look</string>
-    <string name="look_reset_help">Retour au look d’origine de Tandem : thème, disposition, fonds d’écran, icônes et animations. Tes boutons, écrans, sons et musique, ta bibliothèque, tes favoris et ton temps de jeu ne bougent pas.</string>
+    <string name="look_reset_help">Rend à Tandem son apparence d\'origine.</string>
     <string name="look_reset_ask">Réinitialiser tout le look ?</string>
     <string name="look_reset_ask_body">Thème, disposition, fonds d’écran, icônes et animations reviennent comme au premier jour. Boutons, écrans, son et jeux restent.</string>
     <string name="look_reset_ask_do">Réinitialiser</string>
@@ -271,19 +277,17 @@
 
     <!-- Settings › Home & layout: the icon grid home (Appearance.kt). -->
     <string name="look_grid_icon_size">Taille des icônes</string>
-    <string name="look_grid_icon_size_help">Combien d’icônes tiennent en largeur, comme le zoom du menu HOME de la 3DS. L1 et R1 la changent aussi sur la grille.</string>
+    <string name="look_grid_icon_size_help">Règle la taille des icônes.</string>
+    <string name="look_grid_icon_size_words">Rangées d’icônes</string>
     <!-- An Icon size option: a size name and how many icons fit across, "Medium · 7 across". -->
     <string name="look_grid_icon_size_option">%1$s · %2$d par ligne</string>
-    <string name="look_grid_rows">Rangées d’icônes</string>
-    <string name="look_grid_rows_help">Fixe le nombre de rangées et les icônes grandissent pour remplir l’écran. Une rangée, c’est le menu HOME de la 3DS zoomé au maximum : de grosses icônes, avec les infos de l’élément sélectionné au-dessus. Auto suit Taille des icônes. L1 et R1 changent les rangées sur la grille (L1 sur les grandes icônes continue vers moins de rangées).</string>
-    <string name="look_grid_rows_auto">Auto</string>
-    <!-- A Rows of icons option: how many rows of icons the grid has. -->
+    <!-- Icon size when L1 or R1 fixed the rows: how many rows of icons the grid has. -->
     <plurals name="look_grid_rows_n">
         <item quantity="one">%1$d rangée</item>
         <item quantity="other">%1$d rangées</item>
     </plurals>
     <string name="look_grid_scrolling">Défilement</string>
-    <string name="look_grid_scrolling_help">Sur le côté avec un aperçu de la suite, une page à la fois (comme sur 3DS), ou de haut en bas.</string>
+    <string name="look_grid_scrolling_help">Choisis le défilement de la grille.</string>
     <string name="look_grid_scrolling_sideways">Latéral</string>
     <string name="look_grid_scrolling_pages">Pages</string>
     <string name="look_grid_scrolling_vertical">Vertical</string>
@@ -292,23 +296,23 @@
     <string name="look_grid_gap">Espace entre icônes</string>
     <string name="look_grid_gap_help">L’écart entre les icônes, en part d’une icône.</string>
     <string name="look_grid_hero_split">Bannière au-dessus</string>
-    <string name="look_grid_hero_split_help">Le visuel de l’icône sélectionnée au-dessus de la grille. Sans bannière (par défaut), les icônes ont tout l’écran.</string>
+    <string name="look_grid_hero_split_help">Affiche l\'illustration de l\'icône en surbrillance au-dessus de la grille.</string>
     <string name="look_grid_hero_split_none">Sans bannière</string>
     <string name="look_grid_other_screen">Autre écran</string>
-    <string name="look_grid_other_screen_help">Vedette montre l’icône sélectionnée en grand sur sa couleur (ou le visuel de son pack d’icônes) et les jeux en plein écran. Classique affiche les infos de Tandem.</string>
+    <string name="look_grid_other_screen_help">Choisis ce qu’affiche l’autre écran.</string>
     <string name="look_grid_other_screen_spotlight">Vedette</string>
     <string name="look_grid_other_screen_classic">Classique</string>
-    <string name="look_grid_folders">Ouverture des dossiers</string>
-    <string name="look_grid_folders_help">En grand panneau arrondi par-dessus la grille, ou en page entière.</string>
+    <string name="look_grid_folders">Ouvrir les dossiers</string>
+    <string name="look_grid_folders_help">Choisis comment s’ouvrent les dossiers.</string>
     <string name="look_grid_folders_popup">Sur la grille</string>
     <string name="look_grid_folders_page">Page entière</string>
     <string name="look_grid_x_button">Bouton X</string>
-    <string name="look_grid_x_button_help">Inverse les deux écrans avec X sur les accueils Grille d’icônes et Orbite (la recherche est dans le panneau Start et le menu Y de la grille), partout, ou garde X pour la recherche.</string>
+    <string name="look_grid_x_button_help">Choisis ce que fait X.</string>
     <string name="look_grid_x_button_swap_grid">Inverser sur grille et Orbite</string>
     <string name="look_grid_x_button_swap">Inverser partout</string>
     <string name="look_grid_x_button_search">Rechercher</string>
     <string name="look_grid_swap_animation">Animation d’inversion</string>
-    <string name="look_grid_swap_animation_help">Comment les écrans échangent leur place avec X. Éparpiller : les icônes s’envolent et atterrissent sur l’autre écran. Pousser : le nouveau contenu de chaque écran glisse depuis la charnière. Retourner : les deux écrans se retournent comme des cartes. Profondeur : l’ancien côté recule pendant que le nouveau s’avance.</string>
+    <string name="look_grid_swap_animation_help">Choisis l’animation d’échange des écrans.</string>
     <!-- Swap animation options: how the two screens trade places. -->
     <string name="look_swap_scatter">Éparpiller</string>
     <string name="look_swap_push">Pousser</string>
@@ -341,7 +345,7 @@
         <item quantity="one">%1$d installé</item>
         <item quantity="other">%1$d installés</item>
     </plurals>
-    <string name="look_packs_manage_help">Importe des packs Tandem ou Cocoon depuis un dossier ou un .zip : couleurs, fonds d’écran, icônes de systèmes, bannières et logos. Les packs déjà téléchargés par Cocoon dans ROMs/themes apparaissent tout seuls. Choisis quelles parties d’un pack utiliser, ou supprime-le.</string>
+    <string name="look_packs_manage_help">Importe, choisis ou retire des packs de thème.</string>
     <!-- A theme pack in the side panel, sentence by sentence: who made it, what it has, the asset packs it uses. -->
     <string name="look_pack_by_sentence">Par %1$s.</string>
     <!-- What a pack has, "Colours · 62 system icons · wallpaper", as a sentence. -->
@@ -351,13 +355,13 @@
     <string name="look_pack_uses_hint">A pour l’adopter ; le gestionnaire de packs choisit quelles parties.</string>
 
     <!-- What each home layout is like (side panel). -->
-    <string name="look_layout_shelves_help">Des rayons à parcourir : continuer à jouer, systèmes, collections et tes applis. L’accueil classique de Tandem.</string>
-    <string name="look_layout_grid_help">Chaque système, dossier, appli et jeu en icône carrée sur une seule grille bien remplie qui défile sur le côté, avec un dock en pilule. L’autre écran montre l’icône sélectionnée en grand ; X inverse les écrans.</string>
-    <string name="look_layout_carousel_help">Un carrousel : la carte sélectionnée trône en grand au milieu et les autres pivotent sur les côtés.</string>
-    <string name="look_layout_list_help">Tous les jeux dans une liste rapide : filtre par système, genre, décennie ou favoris, trie avec L1 et R1, X pour chercher, les détails à côté.</string>
-    <string name="look_layout_console_help">Un tableau de bord façon console : le visuel de l’élément sélectionné remplit l’écran, avec une rangée de grandes vignettes en bas.</string>
-    <string name="look_layout_orbit_help">La création maison de Tandem : tes systèmes, collections et applis gravitent sur un anneau lumineux de sphères de verre, celle sélectionnée en grand devant. Dans l’anneau, ses derniers jeux se dressent en rangée de jaquettes, la carte Continuer à côté. Gauche et Droite le font tourner, L1 et R1 sautent d’un groupe à l’autre, X inverse les écrans.</string>
-    <string name="look_layout_spotlight_help">Le jeu d’abord : le visuel du jeu sélectionné remplit l’écran, un bandeau de jaquettes court sur un côté, et son logo, son histoire et son temps de jeu sont de l’autre. Haut et Bas font défiler le bandeau, L1 et R1 changent de système ou de collection, X lit toute l’histoire.</string>
+    <string name="look_layout_shelves_help">Des rangées de jeux, systèmes, collections et applis.</string>
+    <string name="look_layout_grid_help">Tout en icônes sur une seule grille.</string>
+    <string name="look_layout_carousel_help">Les boîtes de jeux en carrousel.</string>
+    <string name="look_layout_list_help">Tous les jeux dans une liste rapide.</string>
+    <string name="look_layout_console_help">Une grande illustration et une rangée de tuiles.</string>
+    <string name="look_layout_orbit_help">Systèmes et applis sur un anneau lumineux.</string>
+    <string name="look_layout_spotlight_help">L\'illustration du jeu en surbrillance remplit l\'écran.</string>
 
     <!-- Corner hints: the button reminders in the corner of the top screen. Short. -->
     <string name="look_hints_play">Jouer</string>
@@ -442,7 +446,7 @@
          (Flair.kt). -->
     <string name="look_flair_group">Animations et accueil</string>
     <string name="look_flair_floating">Titres flottants</string>
-    <string name="look_flair_floating_help">Logos, icônes et titres flottent doucement et s’élèvent quand ils changent, et les bannières dérivent. Tout reste immobile avec Réduire les animations, les animations désactivées ou l’économiseur de batterie.</string>
+    <string name="look_flair_floating_help">Les titres flottent doucement sur l\'image.</string>
     <string name="look_flair_intensity">Intensité des animations</string>
     <string name="look_flair_intensity_help">Jusqu’où les choses flottent et rebondissent.</string>
     <!-- Motion intensity's options. Short. -->
@@ -450,12 +454,12 @@
     <string name="look_flair_normal">Normale</string>
     <string name="look_flair_lively">Pétillante</string>
     <string name="look_flair_recent">Bandeau Joués récemment</string>
-    <string name="look_flair_recent_help">Sur la grille d’icônes, une barre de tes derniers jeux en haut. L2 l’affiche et la masque ; A reprend un jeu.</string>
+    <string name="look_flair_recent_help">Affiche tes derniers jeux au-dessus de la grille.</string>
     <!-- Recently played strip's options: shown with the L2 button, or always (the third is Off). Short. -->
     <string name="look_flair_recent_button">Avec L2</string>
     <string name="look_flair_recent_always">Toujours</string>
     <string name="look_flair_icon_names">Noms des icônes</string>
-    <string name="look_flair_icon_names_help">Les noms sous les vignettes de la grille d’icônes : toujours, seulement pour l’icône sélectionnée, ou jamais.</string>
+    <string name="look_flair_icon_names_help">Choisis quand les icônes affichent leur nom.</string>
     <!-- Icon names' options (the third is Off). Short. -->
     <string name="look_flair_icon_names_always">Toujours</string>
     <string name="look_flair_icon_names_focus">Au curseur</string>
@@ -464,13 +468,13 @@
     <string name="look_dev">Développeur</string>
     <string name="look_dev_frames">Mesure des images</string>
     <!-- TandemJank is a log tag: leave it. -->
-    <string name="look_dev_frames_help">Compte les images lentes pendant que tu utilises Tandem et affiche les totaux dans un coin. Chaque image lente est aussi écrite dans le journal système (tag TandemJank) avec l’écran où elle a eu lieu, pour mesurer la fluidité.</string>
+    <string name="look_dev_frames_help">Compte les images lentes dans un coin de l’écran.</string>
     <string name="look_dev_tour">Défilé des thèmes</string>
     <!-- Tour every theme's value while touring: A stops it. Short. -->
     <string name="look_dev_tour_stop">Stop</string>
     <!-- Tour every theme's value: how many built-in themes it shows, plus the imported ones. -->
     <string name="look_dev_tour_count">%1$d + importés</string>
-    <string name="look_dev_tour_help">Montre chaque thème intégré et le dernier pack importé pendant quelques secondes, pour vérifier les couleurs et le texte. Ton thème reste tel quel.</string>
+    <string name="look_dev_tour_help">Affiche chaque thème pendant quelques secondes.</string>
     <!-- While touring: %1$d is the theme's place, %2$d how many, %3$s its name. -->
     <string name="look_dev_tour_toast">Thème %1$d sur %2$d : %3$s</string>
 
@@ -490,11 +494,11 @@
     <string name="look_welcome_not_now">Pas maintenant</string>
     <!-- The first step: the language. The cards under it show each language's own name. -->
     <string name="look_welcome_language">Quelle langue préfères-tu ?</string>
-    <string name="look_welcome_language_detail">Tandem la parle sur les deux écrans. Paramètres › Apparence › Langue la change quand tu veux.</string>
+    <string name="look_welcome_language_detail">Tandem la parle sur les deux écrans. Paramètres › Tandem › Langue la change quand tu veux.</string>
     <!-- Step: pick a home. -->
     <string name="look_welcome_home">Salut ! Quel accueil te ressemble ?</string>
     <string name="look_welcome_home_cocoon">J’ai trouvé des fichiers Cocoon sur cet appareil, alors la grille d’icônes passe en premier. Tu peux changer ça quand tu veux dans les Paramètres.</string>
-    <string name="look_welcome_home_detail">Choisis-en un pour commencer. Paramètres › Accueil et disposition en a d’autres, quand tu veux.</string>
+    <string name="look_welcome_home_detail">Choisis-en un pour commencer. À ta façon en a d’autres, quand tu veux.</string>
     <!-- Step: what the Cocoon app left on the device. -->
     <string name="look_welcome_cocoon">J’ai trouvé tes affaires Cocoon</string>
     <string name="look_welcome_cocoon_detail">Rien à copier : Tandem les lit là où Cocoon les range, et n’y touche jamais.</string>
@@ -521,7 +525,7 @@
     <string name="look_welcome_cocoon_keep">Garder ce thème</string>
     <!-- Step: where artwork and details come from. -->
     <string name="look_welcome_art">Visuels et infos</string>
-    <string name="look_welcome_art_detail">LaunchBox et libretro n’ont besoin d’aucun compte. IGDB, SteamGridDB et ScreenScraper en ajoutent plus avec une clé gratuite : choisis-en un pour voir comment.</string>
+    <string name="look_welcome_art_detail">LaunchBox et libretro n’ont besoin d’aucun compte. SteamGridDB en ajoute plus avec une clé gratuite.</string>
     <!-- Download LaunchBox's games database: %1$d is its size in megabytes. -->
     <string name="look_welcome_art_launchbox">Télécharger LaunchBox (%1$d Mo, Wi-Fi)</string>
     <!-- Step: resuming running games through the Shizuku app. -->
@@ -552,14 +556,14 @@
     <string name="look_preset_on">%1$s : c’est parti. Appuie encore sur A pour annuler</string>
     <string name="look_preset_undone">Retour à l’état d’avant</string>
     <string name="look_preset_cozy">Rayons douillets</string>
-    <string name="look_preset_cozy_blurb">L’accueil maison de Tandem : des rayons de jeux récents, systèmes et collections, avec infos et visuels sur l’écran du bas.</string>
+    <string name="look_preset_cozy_blurb">Des rangées de jeux récents, systèmes et collections.</string>
     <string name="look_preset_cozy_1">Accueil en rayons</string>
     <string name="look_preset_cozy_2">Grille de jeux dans les systèmes</string>
     <string name="look_preset_cozy_3">Infos sur l’écran du bas</string>
     <string name="look_preset_cozy_4">Dock d’applis flottant</string>
     <string name="look_preset_cozy_5">Bibliothèque sur l’écran du haut</string>
     <string name="look_preset_grid">Façon grille d’icônes</string>
-    <string name="look_preset_grid_blurb">Une seule grille d’icônes bien remplie qui défile sur le côté, l’icône sélectionnée en grand sur l’autre écran, X inverse les écrans.</string>
+    <string name="look_preset_grid_blurb">Une grille dense d\'icônes qui défile sur le côté.</string>
     <string name="look_preset_grid_1">Accueil en grille, 7 par ligne, défilement latéral</string>
     <string name="look_preset_grid_2">Vedette sur l’autre écran</string>
     <string name="look_preset_grid_3">X inverse les écrans sur la grille</string>
@@ -568,14 +572,14 @@
     <string name="look_preset_grid_6">Ton pack de thème Cocoon, s’il y en a un</string>
     <string name="look_preset_grid_7">Avec une sauvegarde Cocoon : ton accueil, ton dock et ton thème à l’identique</string>
     <string name="look_preset_orbit">Orbite</string>
-    <string name="look_preset_orbit_blurb">L’accueil maison de Tandem : tes systèmes, collections et applis sur un anneau lumineux de sphères, les jeux de celle sélectionnée dressés en jaquettes à l’intérieur.</string>
+    <string name="look_preset_orbit_blurb">Tes systèmes sur un anneau lumineux d\'orbes.</string>
     <string name="look_preset_orbit_1">Accueil Orbite avec systèmes, collections et applis</string>
     <string name="look_preset_orbit_2">Carte Continuer à côté des jaquettes</string>
     <string name="look_preset_orbit_3">Dock rond sous l’orbite</string>
     <string name="look_preset_orbit_4">Infos sur l’écran du bas</string>
     <string name="look_preset_orbit_5">X inverse les écrans sur Orbite</string>
     <string name="look_preset_minimal">Minimal</string>
-    <string name="look_preset_minimal_blurb">Calme et rapide : une liste compacte, des contours nets au lieu des lueurs, des animations courtes, pas de musique et moins de fioritures.</string>
+    <string name="look_preset_minimal_blurb">Une liste compacte, des contours nets et pas de musique.</string>
     <string name="look_preset_minimal_1">Accueil en liste et liste de jeux</string>
     <string name="look_preset_minimal_2">Curseur en contour, animations sobres</string>
     <string name="look_preset_minimal_3">Musique coupée</string>
@@ -588,61 +592,79 @@
     <string name="look_grid_corner_round">Rond</string>
     <string name="look_grid_corner_pebble">Galet</string>
     <string name="look_grid_corner_circle">Cercle</string>
-    <string name="look_grid_animated">Icônes animées</string>
-    <string name="look_grid_animated_help">Les GIF et WebP animés des vignettes bougent tout le temps, seulement sous le curseur, ou jamais. Ils se mettent toujours en pause pendant une partie.</string>
+    <string name="look_grid_animated">Icônes GIF</string>
+    <string name="look_grid_animated_help">Choisis quand les icônes faites d’un GIF s’animent.</string>
+    <string name="look_grid_animated_none">Fonctionne dès qu’une icône porte un GIF. Ajoute-le depuis son écran Modifier.</string>
     <string name="look_grid_animated_always">Toujours</string>
     <string name="look_grid_animated_focused">Sous le curseur</string>
     <string name="look_grid_animated_off">Jamais</string>
-    <string name="look_art_set">Collection de visuels</string>
-    <string name="look_art_set_help">L\'icône, la bannière et le logo de chaque système, dessinés par Tandem dans un seul style. Pour un seul système : Modifier › Allure › Visuels.</string>
-    <string name="look_art_set_off">Désactivé</string>
     <string name="look_art_set_pastel">Pastel bonbon</string>
     <string name="look_art_set_neon">Néon d’arcade</string>
     <string name="look_art_set_paper">Cartouche en papier</string>
     <string name="look_art_set_mono">Mono tout en finesse</string>
     <string name="look_travel">Curseur qui glisse</string>
-    <string name="look_travel_help">Sur la grille d’icônes, le curseur glisse d’une icône à l’autre avec un petit rebond, et l’icône où il se pose se soulève. Désactivé, il saute. « Réduire les animations » le désactive aussi.</string>
-    <string name="look_layout_stage_help">Horizontal dans les deux sens : chaque système, collection et Continuer est une page, L1 et R1 font glisser la page entière, et Gauche et Droite parcourent sa rangée de jaquettes pendant que l’illustration du jeu sélectionné remplit l’écran.</string>
-    <string name="look_layout_prism_help">Gauche et Droite changent de catégorie, Haut et Bas la parcourent. A ouvre un système ; à l’intérieur, Gauche et Droite sautent d’un système à l’autre et B te ramène à la liste des systèmes.</string>
-    <string name="look_real_art">Vrais visuels</string>
-    <string name="look_real_art_help">De vraies photos, logos ou fonds sur tous les systèmes d’un coup. Pour un seul système : Modifier › Allure › Visuels.</string>
+    <string name="look_travel_help">La surbrillance glisse d\'une icône à l\'autre.</string>
+    <string name="look_layout_stage_help">Une page de jaquettes par système.</string>
+    <string name="look_layout_prism_help">Les catégories en ligne, les systèmes en colonne.</string>
     <string name="look_real_art_off">Désactivé</string>
     <string name="look_real_art_photos">Photos de consoles</string>
     <string name="look_real_art_logos">Logos</string>
     <string name="look_real_art_fanart">Fonds en fanart</string>
-    <string name="look_real_art_none_yet">Pas encore de visuels de systèmes. Récupérez-les d’abord.</string>
-    <string name="look_real_art_need_fetch">Pas encore de visuels de systèmes sur cette console</string>
-    <string name="look_real_art_done">Vrais visuels : %1$s</string>
     <string name="look_fetch_art">Récupérer les visuels des systèmes</string>
-    <string name="look_fetch_art_help">Télécharge photos, logos et fonds de tes systèmes. Seuls leurs noms sont envoyés, les images restent ici.</string>
-    <string name="look_fetch_art_go">Récupérer</string>
     <string name="look_fetch_art_none">Pas encore récupérés</string>
     <plurals name="look_fetch_art_have">
         <item quantity="one">%1$d système a des visuels</item>
         <item quantity="other">%1$d systèmes ont des visuels</item>
     </plurals>
     <string name="look_system_bar">Barre système</string>
-    <string name="look_system_bar_help">La Place, les Stats, les Trophées et compagnie en petits pictos dans la barre du haut, au lieu de tuiles sur l’accueil</string>
+    <string name="look_system_bar_help">Place Plaza, Stats et le reste dans la barre du haut.</string>
     <string name="look_bar_buttons">Boutons de la barre</string>
-    <string name="look_bar_buttons_help">Les boutons ronds de la barre système, chacun de sa couleur, ou tous dans un même ton discret.</string>
+    <string name="look_bar_buttons_help">Choisis la couleur des boutons de la barre système.</string>
     <string name="look_bar_buttons_colourful">Colorés</string>
     <string name="look_bar_buttons_muted">Discrets</string>
+    <string name="look_bar_icons">Icônes de la barre</string>
+    <string name="look_bar_icons_help">Les icônes masquées restent dans Start.</string>
+    <string name="look_bar_icons_count">%1$d sur %2$d</string>
+    <string name="look_game_counts">Nombre de jeux</string>
+    <string name="look_game_counts_help">Affiche le nombre de jeux sur les dossiers.</string>
+    <string name="look_game_counts_smart">Dossiers intelligents</string>
+    <string name="look_game_counts_all">Tous les dossiers</string>
+    <string name="look_zoom_hint">Aide au zoom</string>
+    <string name="look_zoom_hint_help">Affiche L1 et R1 au-dessus de la grille d\'icônes.</string>
+    <string name="look_corner_buttons">Boutons X et Y</string>
+    <string name="look_corner_buttons_help">Affiche X et Y à côté du dock.</string>
     <string name="look_group_app_icons">Icônes des applis</string>
     <string name="look_app_icon_pack">Pack d’icônes</string>
-    <string name="look_app_icon_pack_help">Un pack d’icônes Android que tu as installé (ceux faits pour Nova, Lawnchair et les autres lanceurs) redessine les icônes de tes applis dans le dock, Toutes les applis, la grille d’icônes, les Jeux Android et l’Acolyte. Aucun garde l’icône d’origine de chaque appli. Une image que tu as choisie pour une appli (Choisir l’icône) reste prioritaire.</string>
-    <string name="look_app_icon_pack_none">Aucun</string>
+    <string name="look_app_icon_pack_help">Redessine tes icônes d\'applis avec un pack installé.</string>
+    <string name="look_app_icon_pack_none">Celles d\'Android</string>
     <string name="look_app_icon_fit">Habiller les autres</string>
-    <string name="look_app_icon_fit_help">Les applis que le pack ne dessine pas prennent son fond, son masque et son cadre, pour aller avec le reste. Tous les packs n’en ont pas.</string>
-    <string name="look_wall_own">Ta propre image…</string>
-    <string name="look_wall_own_title">Une image pour le fond d’écran</string>
-    <string name="look_wall_own_failed">Impossible de copier cette image</string>
+    <string name="look_app_icon_fit_help">Harmonise les applis absentes du pack.</string>
+    <string name="look_wall_own">Ta propre image ou vidéo…</string>
+    <string name="look_wall_own_title">Une image ou une vidéo pour le fond d’écran</string>
+    <string name="look_wall_own_failed">Impossible de copier ce fichier</string>
+    <string name="look_wall_own_room">Pas assez de place pour ce fichier</string>
+    <string name="look_wall_own_type">Tandem ne peut pas afficher ce type de fichier</string>
+    <string name="look_wall_own_copying">Copie de %1$s…</string>
     <string name="look_wall_own_done">%1$s est ton fond d’écran</string>
     <string name="look_world_start">Les systèmes s’ouvrent sur</string>
-    <string name="look_world_start_help">L’onglet sur lequel un système s’ouvre quand Console ouvre les dossiers en Monde du système : Récents (si tu y as déjà joué), Tous les jeux de A à Z, ou l’onglet où tu étais la dernière fois.</string>
+    <string name="look_world_start_help">Choisis l’onglet d’ouverture d’un système.</string>
     <string name="look_console_recent">Rangée Continuer</string>
-    <string name="look_console_recent_help">La première rangée de Console : tes jeux selon ta dernière partie, puis ceux que tu n’as pas encore commencés. Tous les jeux, ou seulement les plus récents.</string>
+    <string name="look_console_recent_help">Choisis les jeux de la première rangée.</string>
     <string name="look_console_recent_all">Tous les jeux</string>
     <string name="look_world_start_recent">Récents</string>
     <string name="look_world_start_all">Tous les jeux</string>
     <string name="look_world_start_last">Là où je m’étais arrêté</string>
+    <string name="look_icon_art">Illustrations des icônes</string>
+    <string name="look_icon_art_help">Choisis les illustrations de tes systèmes.</string>
+    <string name="look_icon_art_words">Icônes de Style des icônes Collection de visuels Vrais visuels Récupérer les visuels des systèmes</string>
+    <string name="look_icon_art_theme">Thème</string>
+    <string name="look_icon_art_theme_detail">Suit ton thème.</string>
+    <string name="look_icon_art_web">De vraies images du web.</string>
+    <string name="look_icon_art_web_fetch">Se télécharge quand tu le choisis.</string>
+    <string name="look_icon_art_fetching">Téléchargement : %1$d sur %2$d</string>
+    <string name="look_icon_art_set">Créé par Tandem.</string>
+    <string name="look_icon_art_pack">D\'un pack de thèmes.</string>
+    <string name="look_icon_art_drawn">Dessiné sur ta console.</string>
+    <string name="look_app_icon_pack_none_detail">Installe une appli de pack d’icônes pour la voir ici.</string>
+    <string name="look_controls_hints_help">Affiche les aides courantes en icônes ou en mots.</string>
 </resources>

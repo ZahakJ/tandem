@@ -1,5 +1,9 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -43,6 +47,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Lang
@@ -63,7 +69,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /*
- * "Artwork & details setup": every scraping source explained in plain words (what it gives, whether it needs an
+ * "Set up sources": every scraping source explained in plain words (what it gives, whether it needs an
  * account, exactly where to get a key), with fields for the keys and a Test button that does one real lookup.
  * The list of sources is a popup of tiles in the order they are asked, opened from Settings › Library & art › Set up
  * sources; the welcome shows the same tiles. A on a source opens its card; L1 and R1 move the highlighted source
@@ -133,12 +139,12 @@ object ArtSetup {
         if (platforms.isEmpty()) { Toasts.show(Tx.s(R.string.scrape_lb_none_of_yours)); return }
         val metered = LaunchBoxDb.metered(ctx)
         Confirm.ask(
-            Tx.s(R.string.scrape_lb_download_title),
-            Tx.p(
+            { Tx.s(R.string.scrape_lb_download_title) },
+            { Tx.p(
                 if (metered) R.plurals.scrape_lb_download_text_metered else R.plurals.scrape_lb_download_text,
                 platforms.size, LaunchBoxDb.APPROX_MB, platforms.size,
-            ),
-            Tx.s(R.string.scrape_lb_download),
+            ) },
+            { Tx.s(R.string.scrape_lb_download) },
         ) {
             Toasts.show(Tx.s(R.string.scrape_lb_downloading))
             scope.launch {
@@ -160,9 +166,9 @@ private const val SHEET = "artsetup:sheet"
 
 /**
  * How to set a source up, in plain words. [numbered] steps are done in order; otherwise they are notes. [free]: it
- * needs no account.
+ * needs no account. [note]: said over the steps, before anything is typed.
  */
-class SourceGuide(val account: String, val steps: List<String>, val sends: String, val numbered: Boolean = true, val free: Boolean = false)
+class SourceGuide(val account: String, val steps: List<String>, val sends: String, val numbered: Boolean = true, val free: Boolean = false, val note: String? = null)
 
 fun guideFor(s: ScrapeSource): SourceGuide = when (s) {
     ScrapeSource.Iidb -> SourceGuide(
@@ -185,6 +191,7 @@ fun guideFor(s: ScrapeSource): SourceGuide = when (s) {
             Tx.s(R.string.scrape_guide_ss_3),
         ),
         Tx.s(R.string.scrape_guide_ss_sends),
+        note = Tx.s(R.string.scrape_guide_ss_note),
     )
     ScrapeSource.Igdb -> SourceGuide(
         Tx.s(R.string.scrape_guide_igdb_account),
@@ -379,7 +386,7 @@ fun ArtSetupOverlay() {
                     Pip(44.dp, mood = 1)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(Tx.s(R.string.scrape_setup_title), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                        Text(Tx.s(R.string.scrape_sources_set_up), style = MaterialTheme.typography.titleLarge, maxLines = 1)
                         Text(
                             Tx.s(R.string.scrape_setup_intro),
                             style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -427,8 +434,8 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
         SourceTests.forget(s)
         if (ScrapeConfig.settings.configured(s)) SourceTests.run(ctx, s)
     }
-    fun field(key: String, label: String, ask: String, value: String, secret: Boolean = false, optional: Boolean = false, set: (ScrapeSettings, String) -> ScrapeSettings) =
-        KeyField(key, label, value, secret, optional, set = { v -> ScrapeConfig.update { set(it, v) }; keyChanged() }) {
+    fun field(key: String, label: String, ask: () -> String, value: String, secret: Boolean = false, optional: Boolean = false, waits: Boolean = false, set: (ScrapeSettings, String) -> ScrapeSettings) =
+        KeyField(key, label, value, secret, optional, waits, set = { v -> ScrapeConfig.update { set(it, v) }; keyChanged() }) {
             // A secret's keyboard opens empty: what is saved never shows, even as dots.
             TextEntry.ask(ask, if (secret) "" else value, secret = secret) { v -> ScrapeConfig.update { set(it, v) }; keyChanged() }
         }
@@ -439,21 +446,21 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
                     .onFailure { Toasts.show(Tx.s(R.string.scrape_iidb_key_error)) }
             }
             listOf(KeyField("key", Tx.s(R.string.scrape_key_api), if (IidbKey.present) "saved" else "", secret = true, set = save) {
-                TextEntry.ask(Tx.s(R.string.scrape_iidb_key_ask), secret = true, onDone = save)
+                TextEntry.ask({ Tx.s(R.string.scrape_iidb_key_ask) }, secret = true, onDone = save)
             })
         }
         ScrapeSource.ScreenScraper -> listOf(
-            field("devid", Tx.s(R.string.scrape_key_dev_id), Tx.s(R.string.scrape_key_dev_id_ask), cfg.ssDevId) { c, v -> c.copy(ssDevId = v.trim()) },
-            field("devpw", Tx.s(R.string.scrape_key_dev_pw), Tx.s(R.string.scrape_key_dev_pw_ask), cfg.ssDevPassword, secret = true) { c, v -> c.copy(ssDevPassword = v) },
-            field("user", Tx.s(R.string.scrape_key_login), Tx.s(R.string.scrape_key_login_ask), cfg.ssUser, optional = true) { c, v -> c.copy(ssUser = v.trim(), ssVerifiedUser = "") },
-            field("pw", Tx.s(R.string.scrape_key_pw), Tx.s(R.string.scrape_key_pw_ask), cfg.ssPassword, secret = true, optional = true) { c, v -> c.copy(ssPassword = v, ssVerifiedUser = "") },
+            field("devid", Tx.s(R.string.scrape_key_dev_id), { Tx.s(R.string.scrape_key_dev_id_ask) }, cfg.ssDevId) { c, v -> c.copy(ssDevId = v.trim()) },
+            field("devpw", Tx.s(R.string.scrape_key_dev_pw), { Tx.s(R.string.scrape_key_dev_pw_ask) }, cfg.ssDevPassword, secret = true) { c, v -> c.copy(ssDevPassword = v) },
+            field("user", Tx.s(R.string.scrape_key_login), { Tx.s(R.string.scrape_key_login_ask) }, cfg.ssUser, optional = true, waits = !cfg.hasScreenScraper) { c, v -> c.copy(ssUser = v.trim(), ssVerifiedUser = "") },
+            field("pw", Tx.s(R.string.scrape_key_pw), { Tx.s(R.string.scrape_key_pw_ask) }, cfg.ssPassword, secret = true, optional = true, waits = !cfg.hasScreenScraper) { c, v -> c.copy(ssPassword = v, ssVerifiedUser = "") },
         )
         ScrapeSource.Igdb -> listOf(
-            field("id", Tx.s(R.string.scrape_key_client_id), Tx.s(R.string.scrape_key_client_id_ask), cfg.igdbClientId) { c, v -> c.copy(igdbClientId = v.trim()) },
-            field("secret", Tx.s(R.string.scrape_key_secret), Tx.s(R.string.scrape_key_secret_ask), cfg.igdbSecret, secret = true) { c, v -> c.copy(igdbSecret = v.trim()) },
+            field("id", Tx.s(R.string.scrape_key_client_id), { Tx.s(R.string.scrape_key_client_id_ask) }, cfg.igdbClientId) { c, v -> c.copy(igdbClientId = v.trim()) },
+            field("secret", Tx.s(R.string.scrape_key_secret), { Tx.s(R.string.scrape_key_secret_ask) }, cfg.igdbSecret, secret = true) { c, v -> c.copy(igdbSecret = v.trim()) },
         )
         ScrapeSource.SteamGridDb -> listOf(
-            field("key", Tx.s(R.string.scrape_key_api), Tx.s(R.string.scrape_key_api_ask), cfg.sgdbKey, secret = true) { c, v -> c.copy(sgdbKey = v.trim()) },
+            field("key", Tx.s(R.string.scrape_key_api), { Tx.s(R.string.scrape_key_api_ask) }, cfg.sgdbKey, secret = true) { c, v -> c.copy(sgdbKey = v.trim()) },
         )
         else -> emptyList()
     }
@@ -539,20 +546,31 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
             }
         }
         Spacer(Modifier.height(14.dp))
-        // How to set it up beside what it gives and sends; scrolls if a small screen can't fit it, while the fields
-        // and buttons below always show.
+        // How to set it up beside what it gives and sends, its words made smaller where a large text size would run
+        // them under the fields; scrolls if a small screen still can't fit it. The fields and buttons always show.
         val scroll = rememberScrollState()
-        Column(Modifier.weight(1f, fill = false).fadingEdges(scroll).verticalScroll(scroll)) {
-            if (wide) {
-                Row {
-                    HowTo(g, Modifier.weight(1.3f))
-                    Spacer(Modifier.width(16.dp))
-                    Facts(s, g, Modifier.weight(1f))
+        val scope = rememberCoroutineScope()
+        // Steps that still don't all fit follow the highlight, the first field at their top, the
+        // last field and the buttons at their end. The card opens at its top, wherever the highlight starts.
+        val opened = remember { booleanArrayOf(false) }
+        fun follow(part: Float) {
+            if (!opened[0]) { opened[0] = true; return }
+            if (scroll.maxValue > 0) scope.launch { (scroll.maxValue * part).toInt().let { if (Motion.style == AnimationStyle.Off) scroll.scrollTo(it) else scroll.animateScrollTo(it) } }
+        }
+        BoxWithConstraints(Modifier.weight(1f, fill = false)) {
+            val room = constraints.maxHeight
+            Box(Modifier.fadingEdges(scroll).verticalScroll(scroll)) {
+                WordsToFit(room) {
+                    if (wide) Row {
+                        HowTo(g, Modifier.weight(1.3f))
+                        Spacer(Modifier.width(16.dp))
+                        Facts(s, g, Modifier.weight(1f))
+                    } else Column {
+                        HowTo(g, Modifier.fillMaxWidth())
+                        Spacer(Modifier.height(12.dp))
+                        Facts(s, g, Modifier.fillMaxWidth())
+                    }
                 }
-            } else {
-                HowTo(g, Modifier.fillMaxWidth())
-                Spacer(Modifier.height(12.dp))
-                Facts(s, g, Modifier.fillMaxWidth())
             }
         }
         if (SourceTests.running[s] == true) {
@@ -601,14 +619,14 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
         }
         if (keys.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(SheetGap)) {
-                keys.forEach { k -> KeyFieldCard(k, Modifier.weight(1f).takesFocus(SHEET, k.key, target == k.key)) }
+                keys.forEachIndexed { i, k -> KeyFieldCard(k, Modifier.weight(1f).onFocusChanged { if (it.hasFocus) follow(i / (keys.size - 1f).coerceAtLeast(1f)) }.takesFocus(SHEET, k.key, target == k.key)) }
             }
             Spacer(Modifier.height(SheetGap))
         }
         Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(SheetGap)) {
             actions.forEach { b ->
                 PillButton(
-                    b.label, b.color, Modifier.weight(1f).takesFocus(SHEET, b.key, target == b.key),
+                    b.label, b.color, Modifier.weight(1f).onFocusChanged { if (it.hasFocus) follow(1f) }.takesFocus(SHEET, b.key, target == b.key),
                     fill = true, filled = b.key == primary, onClick = b.onClick,
                 )
             }
@@ -618,13 +636,32 @@ internal fun SourceSheet(s: ScrapeSource, maxWidth: Dp, maxHeight: Dp) {
 
 private val SheetGap = 10.dp
 
+/** [content] with its text as large as fits [room] px of height, down to [least] of its size: whole lines, never one cut by an edge. */
+@Composable
+private fun WordsToFit(room: Int, least: Float = 0.64f, content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    SubcomposeLayout { constraints ->
+        fun sized(part: Float) = subcompose(part) { CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * part)) { content() } }
+            .map { it.measure(constraints.copy(minHeight = 0)) }
+        var part = 1f
+        var shown = sized(part)
+        while (part > least && shown.any { it.height > room }) {
+            part = (part - 0.04f).coerceAtLeast(least)
+            shown = sized(part)
+        }
+        layout(shown.maxOfOrNull { it.width } ?: 0, shown.maxOfOrNull { it.height } ?: 0) { shown.forEach { it.place(0, 0) } }
+    }
+}
+
 /** Whether it needs an account, as a coloured tag, then the steps in number bubbles (or the notes, with dots). */
 @Composable
 private fun HowTo(g: SourceGuide, modifier: Modifier) {
     val free = g.free
     val tone = if (free) Palette.Mint else Palette.Butter
     Column(modifier) {
-        Row(
+        // The note says it in a sentence, where there is one.
+        if (g.note != null) Text(g.note, style = MaterialTheme.typography.bodyMedium, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        else Row(
             Modifier.background(tone.copy(alpha = 0.16f), RoundedCornerShape(50)).padding(start = 9.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -696,15 +733,18 @@ private fun InfoBox(label: String, text: String, glyph: Glyph, color: Color) {
  */
 private class KeyField(
     val key: String, val label: String, val value: String, val secret: Boolean = false, val optional: Boolean = false,
+    /** Another field comes first: on its own this one does nothing, and says so. */
+    val waits: Boolean = false,
     val set: (String) -> Unit, val onClick: () -> Unit,
 ) {
     val color: Color get() = when {
         value.isNotBlank() -> Palette.Mint
+        waits -> Palette.Muted
         optional -> Palette.Lavender
         else -> Palette.Peach
     }
     val shown: String get() = when {
-        value.isBlank() -> Tx.s(if (optional) R.string.scrape_key_optional else R.string.scrape_key_not_set)
+        value.isBlank() -> Tx.s(if (waits) R.string.scrape_key_after_dev else if (optional) R.string.scrape_key_optional else R.string.scrape_key_not_set)
         secret -> Tx.s(R.string.scrape_key_saved)
         else -> value
     }
@@ -723,11 +763,8 @@ private fun KeyFieldCard(k: KeyField, modifier: Modifier) {
             GlyphChip(Glyph.Key, k.color, size = 30.dp, round = true)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text(k.label, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    k.shown, style = MaterialTheme.typography.titleSmall,
-                    color = if (k.value.isBlank() || k.secret) k.color else Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                ShrinkText(k.label, MaterialTheme.typography.labelMedium, maxLines = 1, minScale = 0.7f, color = Palette.Muted)
+                ShrinkText(k.shown, MaterialTheme.typography.titleSmall, maxLines = 1, minScale = 0.7f, color = if (k.value.isBlank() || k.secret) k.color else Palette.Text)
             }
             Spacer(Modifier.width(6.dp))
             GlyphIcon(Glyph.Pencil, Palette.Muted, Modifier.size(15.dp))

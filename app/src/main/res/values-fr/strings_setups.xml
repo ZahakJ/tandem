@@ -2,10 +2,9 @@
 <!-- French. Look & feel › Setups. See docs/i18n/glossary-fr.md. -->
 <resources>
     <string name="setups_title">Mes configs</string>
-    <string name="setups_note">Un accueil entier en une pression</string>
     <string name="setups_save">Enregistrer cette config</string>
     <string name="setups_save_detail">Disposition, look, dock, widgets</string>
-    <string name="setups_save_help">Garde ton accueil tel qu’il est maintenant, sous un nom : la disposition, le thème et tous les réglages d’apparence, les fonds d’écran, les icônes, le dock et les widgets. Tu y reviens en une pression. Les boutons, les écrans et les sons ne bougent pas.</string>
+    <string name="setups_save_help">Enregistre ton accueil tel qu\'il est, sous un nom.</string>
     <string name="setups_name_ask">Nomme cette config</string>
     <string name="setups_default_name">Ma config</string>
     <string name="setups_default_numbered">Ma config %1$d</string>

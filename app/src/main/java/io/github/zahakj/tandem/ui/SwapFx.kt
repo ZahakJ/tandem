@@ -522,29 +522,97 @@ private fun SwapOverlay(slot: ScreenSlot) {
  * recomposed everything that reads the theme on every frame of the blend: about 20 ms of main thread per frame on each
  * screen, so a theme change ran at 20-30 fps for half a second.
  */
+/**
+ * Tile pictures being read or drawn right now (TileArtView), counted from the last [watch]: a fade between two sets
+ * of art waits for them (ThemeFade.run), so no tile shows empty in between.
+ */
+internal object ArtLoads {
+    const val LIMIT_MS = 1000L
+    /** How long a tile's picture takes to fade in once it is read (Images' crossfade). */
+    private const val FADE_MS = 180L
+    private val open = java.util.concurrent.atomic.AtomicInteger(0)
+    @Volatile private var began = false
+
+    fun watch() { open.set(0); began = false }
+    fun begin() { open.incrementAndGet(); began = true }
+    fun end() { if (open.decrementAndGet() < 0) open.set(0) }
+    val idle: Boolean get() = open.get() <= 0
+
+    /** Waits out the pictures' own fade when any were read since the last look; true when there were (look again). */
+    suspend fun settle(): Boolean {
+        if (!began) return false
+        began = false
+        kotlinx.coroutines.delay(FADE_MS)
+        return true
+    }
+}
+
 object ThemeFade {
     internal val shots = arrayOfNulls<ImageBitmap>(2)
+    /** Each screen's wallpaper as it was, under its picture: what the change does to the wallpaper is held back too. */
+    internal val walls = arrayOfNulls<ImageBitmap>(2)
+    /** How far back each screen's home stood when its picture was taken (its scale and shift): see [ThemeFadeOverlay]. */
+    internal val stood = Array(2) { floatArrayOf(1f, 0f) }
+
+    /** The wallpaper keeps its own old picture up for this fade (WallpaperHold): the one taken here is not drawn too. */
+    internal fun wallKept(slot: ScreenSlot) { if (walls[slot.ordinal] != null) { walls[slot.ordinal] = null; version++ } }
     internal var version by mutableIntStateOf(0)
     internal val gone = androidx.compose.animation.core.Animatable(1f)
+    /** A fade is in flight: whatever changes under it meanwhile needs none of its own. */
+    internal var busy = false
+        private set
 
-    /** Takes the pictures, calls [apply] and fades them out; false (nothing applied) when a picture can't be had. */
-    suspend fun run(apply: () -> Unit, millis: Int): Boolean {
-        if (SwapFx.shots.any { it != null } || SwapFx.capturers.isEmpty()) return false
+    /**
+     * Takes the pictures, calls [apply] and fades them out; false (nothing applied) when a picture can't be had or a
+     * fade is already going. [hold]: how long the old pictures stay whole first, for what [apply] puts on to be
+     * loaded and drawn under them (new art), so the fade is between two finished pictures. The wallpaper is part of
+     * the old picture (a video isn't: it plays on), so one drawn in the theme's colours never shows in the new ones
+     * under the old tiles; the new one goes on at once under it (Wallpaper) and its picture is waited for with [art].
+     */
+    suspend fun run(apply: () -> Unit, millis: Int, hold: Long = 0, art: Boolean = false): Boolean {
+        if (busy || SwapFx.shots.any { it != null } || SwapFx.capturers.isEmpty()) return false
         val taken = ScreenSlot.entries.mapNotNull { slot ->
             val c = SwapFx.capturers[slot] ?: return@mapNotNull null
             slot to (withTimeoutOrNull(160) { runCatching { c() }.getOrNull() } ?: return false)
         }
+        val look = Store.settings.look
+        val behind = taken.map { (slot, _) ->
+            val key = wallpaperKey(slot, look.wallTop, look.wallBottom, Themes.live)
+            if (key.startsWith("file:") && isVideoKey(key)) null
+            else ActionMenu.wallpapers[slot]?.let { l -> withTimeoutOrNull(160) { runCatching { l.toImageBitmap() }.getOrNull() } }
+        }
+        busy = true
         try {
             gone.snapTo(0f)
-            taken.forEach { (slot, img) -> shots[slot.ordinal] = img }
+            taken.forEachIndexed { i, (slot, img) ->
+                shots[slot.ordinal] = img; walls[slot.ordinal] = behind[i]
+                val step = StudioStep.of[slot.ordinal]
+                stood[slot.ordinal][0] = step.scale(); stood[slot.ordinal][1] = step.shift()
+            }
             version++
+            if (art) ArtLoads.watch()
             apply()
             // The frame that puts the new theme on is a long one; the fade starts after it, not part way through.
             withFrameNanos { }
+            if (hold > 0) kotlinx.coroutines.delay(hold)
+            // New tile art: the old picture stays whole until every tile has its own in (and its own fade is over),
+            // or a second has gone by.
+            if (art) withTimeoutOrNull(ArtLoads.LIMIT_MS) {
+                do {
+                    // The theme goes on in the first of these, what it changes (tiles, the wallpaper) asks for its
+                    // pictures in the next, and they are counted by the third.
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    withFrameNanos { }
+                    while (!ArtLoads.idle) withFrameNanos { }
+                } while (ArtLoads.settle())
+            }
             gone.animateTo(1f, androidx.compose.animation.core.tween(millis, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         } finally {
             shots.fill(null)
+            walls.fill(null)
             version++
+            busy = false
         }
         return true
     }
@@ -555,8 +623,19 @@ object ThemeFade {
 internal fun ThemeFadeOverlay(slot: ScreenSlot) {
     @Suppress("UNUSED_VARIABLE") val version = ThemeFade.version
     val img = ThemeFade.shots[slot.ordinal] ?: return
-    Canvas(Modifier.fillMaxSize()) {
-        val a = 1f - ThemeFade.gone.value
-        if (a > 0.004f) drawImage(img, alpha = a)
+    val wall = ThemeFade.walls[slot.ordinal]
+    // One layer for both, so the old screen fades as one picture.
+    val step = StudioStep.of[slot.ordinal]
+    val stood = ThemeFade.stood[slot.ordinal]
+    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - ThemeFade.gone.value }) {
+        if (wall != null) drawImage(wall)
+        // A home that is stepping back or coming forward under the fade (the Studio closing on a look put back): its
+        // old picture moves with it, so the two stay one home.
+        val k = step.scale() / stood[0]
+        if (k in 0.9995f..1.0005f) drawImage(img)
+        else withTransform({
+            translate(size.width / 2f * (1f - k), step.shift() - stood[1] * k)
+            scale(k, k, androidx.compose.ui.geometry.Offset.Zero)
+        }) { drawImage(img) }
     }
 }

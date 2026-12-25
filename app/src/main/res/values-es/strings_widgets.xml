@@ -105,17 +105,17 @@
         <item quantity="one">%1$d widget</item>
         <item quantity="other">%1$d widgets</item>
     </plurals>
-    <string name="widgets_customize_help">Agrega, mueve, cambia de tamaño y quita widgets: reloj, batería, tiempo de juego, almacenamiento, A continuación y más.</string>
+    <string name="widgets_customize_help">Añade, mueve, cambia de tamaño o quita widgets.</string>
     <string name="widgets_home">Widgets en el inicio</string>
     <string name="widgets_none_yet">Ninguno todavía</string>
     <string name="widgets_home_help">Muestra tus widgets arriba en el inicio.</string>
     <string name="widgets_grid">Widgets en la cuadrícula</string>
-    <string name="widgets_grid_help">Dónde pone Agregar aquí › Widget… un widget nuevo en la cuadrícula de íconos: en un lugar propio, de 1 a 2 celdas por lado, o en la fila de widgets. Los widgets ya puestos se quedan donde están.</string>
+    <string name="widgets_grid_help">Elige dónde van los widgets nuevos en la cuadrícula.</string>
     <string name="widgets_grid_cells">En celdas</string>
     <string name="widgets_grid_row">Como fila</string>
-    <string name="widgets_bottom">Pantalla de abajo en reposo</string>
+    <string name="widgets_bottom">Pantalla en reposo</string>
     <string name="widgets_bottom_greeting">Saludo</string>
-    <string name="widgets_bottom_help">Lo que muestra la pantalla de abajo cuando no hay nada resaltado: el saludo de Pip o los widgets que elijas.</string>
+    <string name="widgets_bottom_help">Elige qué muestra la pantalla inferior en reposo.</string>
     <string name="widgets_minutes">%1$dm</string>
     <string name="widgets_hours_minutes">%1$dh %2$dm</string>
     <string name="widgets_under_minute">menos de 1m</string>
@@ -299,10 +299,13 @@
     <string name="widgets_volume_internal">Interno</string>
     <string name="widgets_volume_sd">Tarjeta SD</string>
     <string name="widgets_row_to_grid">Pasar la fila de widgets a la cuadrícula</string>
-    <string name="widgets_row_to_grid_help">Los widgets de la fila pasan a casillas, detrás de tus iconos y con su tamaño. Luego colócalos entre las consolas: mantén Y para moverlos e Y encima para cambiar su tamaño.</string>
+    <string name="widgets_row_to_grid_help">Convierte tu fila de widgets en mosaicos de la cuadrícula.</string>
     <plurals name="widgets_row_moved">
         <item quantity="one">%1$d widget ya está en la cuadrícula</item>
         <item quantity="many">%1$d widgets ya están en la cuadrícula</item>
         <item quantity="other">%1$d widgets ya están en la cuadrícula</item>
     </plurals>
+    <string name="widgets_row_to_grid_ask">¿Mover los widgets a la cuadrícula?</string>
+    <string name="widgets_row_to_grid_detail">La fila de widgets pasa a ser mosaicos en tu cuadrícula.</string>
+    <string name="widgets_row_to_grid_yes">Mover</string>
 </resources>
