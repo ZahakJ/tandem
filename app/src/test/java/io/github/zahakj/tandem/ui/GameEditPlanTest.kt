@@ -66,7 +66,7 @@ class GameEditPlanTest {
         assertTrue(GameEditPlan.MENU.containsAll(always))
         // Art lives in Edit game (its Art section), and Played it elsewhere is Status › Finished.
         assertTrue("art" !in GameEditPlan.MENU && "week-elsewhere" !in GameEditPlan.MENU)
-        for (moved in listOf("emu", "screen", "companion", "hide", "delete", "reset", "sessions", "home", "native")) {
+        for (moved in listOf("screen", "companion", "hide", "delete", "reset", "sessions", "home", "native")) {
             assertTrue("$moved belongs in the edit screen", moved !in GameEditPlan.MENU)
             assertNotNull(GameEditPlan.of(moved))
         }

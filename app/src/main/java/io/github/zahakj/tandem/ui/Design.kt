@@ -478,6 +478,15 @@ val rowIconInset: Dp
 /** The room between the highlight ring's inner edge and a row's leading icon. */
 private val RowIconBreathing = 10.dp
 
+/**
+ * How much a highlighted card [w] px wide zooms. The room a wide card may grow into follows the zoom asked for, so each
+ * step shows on a card the room holds back: half of it below Lift (1.08), all of it there, and up to 10 dp more past it.
+ */
+private fun focusZoom(w: Float, growPx: Float, focusScale: Float, density: Float): Float {
+    val room = growPx * ((focusScale - 1f) / 0.08f).coerceIn(0.5f, 1f) + ((focusScale - 1.08f) / 0.10f).coerceIn(0f, 1f) * 10f * density
+    return if (w > 0f) min(focusScale, 1f + room / w) else 1f
+}
+
 /** A [FocusCard] drawn as the highlighted one though it has no focus (and makes no sound): Settings drawn ahead (SettingsAhead.kt). */
 internal val LocalDrawnLit = androidx.compose.runtime.staticCompositionLocalOf { false }
 
@@ -502,7 +511,8 @@ fun FocusCard(
     val interaction = remember { MutableInteractionSource() }
     val held by interaction.collectIsFocusedAsState()
     val drawnLit = LocalDrawnLit.current
-    val focused = held || drawnLit
+    val me = remember { Any() }
+    val focused = rememberLit(me, held || drawnLit)
     var pressed by remember { mutableStateOf(false) }
     val requester = remember { FocusRequester() }
     // Set in the same focus callback as onFocus, so a long press knows when the screen has seen the new highlight.
@@ -568,7 +578,11 @@ fun FocusCard(
     val liftDp = if (!lifts) 0f else if (style == HighlightStyle.Lift) 7f else 4f
     Box(
         modifier
-            .liftOrigin()
+            .liftOrigin(shape = shape, lit = me, seen = { r ->
+                // Zoomed and raised, as the layer below draws it.
+                val s = focusZoom(r.width, growPx, focusScale, density.density) - 1f
+                androidx.compose.ui.geometry.Rect(r.left - r.width * s / 2, r.top - r.height * s / 2 - liftDp * density.density, r.right + r.width * s / 2, r.bottom + r.height * s / 2 - liftDp * density.density)
+            })
             // A press whose release never arrived (focus moved away mid-press) must not leave the card squished.
             .onFocusChanged {
                 if (it.isFocused != counted) { counted = it.isFocused; FocusCards.held(view.rootView, hasFocus, it.isFocused) }
@@ -624,11 +638,7 @@ fun FocusCard(
             .graphicsLayer {
                 val l = lift.value
                 val g = grow.value
-                val w = size.width
-                // The room a wide card may grow into follows the zoom asked for, so each step shows on a card the room
-                // holds back: half of it below Lift (1.08), all of it there, and up to 10 dp more past it.
-                val room = growPx * ((focusScale - 1f) / 0.08f).coerceIn(0.5f, 1f) + ((focusScale - 1.08f) / 0.10f).coerceIn(0f, 1f) * 10f * this.density
-                val maxScale = if (w > 0f) min(focusScale, 1f + room / w) else 1f
+                val maxScale = focusZoom(size.width, growPx, focusScale, this.density)
                 val s = if (g >= 0f) 1f + g * (maxScale - 1f) else 1f + g * 0.05f
                 scaleX = s; scaleY = s
                 translationY = -l * liftDp * this.density

@@ -79,6 +79,7 @@ import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.BandMark
 import io.github.zahakj.tandem.data.BandSide
 import io.github.zahakj.tandem.data.CoverShapeCache
+import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.PackSpec
 import io.github.zahakj.tandem.data.Packaging
 import io.github.zahakj.tandem.data.Store
@@ -344,8 +345,11 @@ object ShelfPacks {
     private fun look(ctx: Context, g: Game): Pack {
         val lib = Libraries.of(g)
         // A scrape saves scans into their folders without telling the art index, so the folder is checked too.
-        val front = lib?.boxFront(g) ?: io.github.zahakj.tandem.data.Media.saved(g, io.github.zahakj.tandem.data.MediaKind.Front)
-        val art = front ?: lib?.box(g)
+        // The cover the player chose stands before one, unless they chose the box front too.
+        val locked = g.meta.lockedFields
+        val chosen = if (MediaKind.Box.field in locked && MediaKind.Front.field !in locked) io.github.zahakj.tandem.FileChecks.file(g.meta.box) else null
+        val front = if (chosen != null) null else lib?.boxFront(g) ?: io.github.zahakj.tandem.data.Media.saved(g, io.github.zahakj.tandem.data.MediaKind.Front)
+        val art = chosen ?: front ?: lib?.box(g)
         val aspect = art?.let { f ->
             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(f.path, o)
@@ -373,7 +377,7 @@ object ShelfPacks {
         Packaging.hasBand(px, bmp.width, bmp.height, spec).also { bmp.recycle() }
     }.getOrDefault(false)
 
-    private fun id(g: Game) = g.key + "\u0000" + g.meta.box + "\u0000" + g.meta.logo
+    private fun id(g: Game) = g.key + "\u0000" + g.meta.box + "\u0000" + g.meta.logo + "\u0000" + (MediaKind.Box.field in g.meta.lockedFields)
 }
 
 /**
@@ -666,7 +670,9 @@ private fun Standing(
     val focused by interaction.collectIsFocusedAsState()
     val press = remember { TilePress() }
     // Read only while laying out and drawing, so the swing re-lays and redraws without recomposing anything.
-    val openState = animateFloatAsState(if (focused) 1f else 0f, Motion.soft(), label = "case-open")
+    val me = remember { Any() }
+    // Out of the shelf while a Y menu is about it, too.
+    val openState = animateFloatAsState(if (rememberLit(me, focused)) 1f else 0f, Motion.soft(), label = "case-open")
     val bring = remember { BringIntoViewRequester() }
     // Once it has swung open, its cover is brought fully into view (it was only a spine when the focus came).
     LaunchedEffect(focused) { if (focused) { kotlinx.coroutines.delay(260); runCatching { bring.bringIntoView() } } }
@@ -676,7 +682,7 @@ private fun Standing(
     val base = Modifier
         .bringIntoViewRequester(bring)
         .takesFocus(route, item.key, wanted)
-        .liftOrigin(0.05f)
+        .liftOrigin(0.05f, lit = me)
         .touchEntry()
         .onFocusChanged { if (it.isFocused) { onFocus(item); Sounds.move() } else press.pressed = false }
         .focusable(interactionSource = interaction)

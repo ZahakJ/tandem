@@ -154,7 +154,7 @@ The helper costs some fifty megabytes, too much beside a game. So while one play
 | Installing Tandem's update: `pm install` told the package it must be, and Android holds an update to the installed app's key | `Updates.kt` | shell |
 | Peanuts Native: library and builds | `PeanutsNative.kt` | shell |
 | Playing with another controller | `PadLink.kt` | shell |
-| Pause in sleep | `SleepFreeze.kt` | root |
+| Pause in sleep; `SleepPauseService.kt` keeps Tandem there to let the game go on | `SleepFreeze.kt` | root |
 | RetroArch's installed cores | `RetroArchCores.kt` | root |
 | DroidDeck's and GameNative's games | `AppLibraries.kt` | root |
 | Switch saves between emulators, save sync | `SaveSync.kt`, `saves/SaveLink.kt` | root |

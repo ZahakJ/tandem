@@ -253,6 +253,27 @@ class OneRowShot {
         assertEquals("at rest the tile is in the ring", ring().center.x, box(FocusMemory.get(home)!!).center.x, 1.5f)
     }
 
+    /** In the dock the row names what is highlighted there, never the first tile of the grid; back up, the tile again. */
+    @Test fun theDockIsNamedToo() {
+        open("en", OneRow.SHOWCASE, on = "game")
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        fun told() = Snapshot.withoutReadObservation { IconGrid.told(emptyList(), ctx)?.title }
+        val tile = told()
+        press(KeyEvent.KEYCODE_DPAD_DOWN); settle(900)
+        assertTrue("down goes to the dock: ${FocusMemory.get(home)}", IconGrid.lastDock in IconGrid.dockKeys && IconGrid.spot == null)
+        repeat(IconGrid.dockKeys.size) { press(KeyEvent.KEYCODE_DPAD_LEFT); settle(200) }
+        for ((i, key) in IconGrid.dockKeys.withIndex()) {
+            if (i > 0) { press(KeyEvent.KEYCODE_DPAD_RIGHT); settle(900) }
+            assertEquals(key, IconGrid.lastDock)
+            val name = if (i == 0) "All apps" else Dock.builtIn(key.removePrefix("app:"))?.title ?: io.github.zahakj.tandem.RunningGames.appLabel(ctx, key.removePrefix("app:"))
+            assertEquals(name, told())
+            assertEquals(Unit, rule.runOnUiThread { val was = io.github.zahakj.tandem.Selection.current; io.github.zahakj.tandem.Selection.current = io.github.zahakj.tandem.Selected.App("a.list.app"); assertEquals("the apps list is not the dock", name, told()); io.github.zahakj.tandem.Selection.current = was })
+            picture("dock-$i")
+        }
+        press(KeyEvent.KEYCODE_DPAD_UP); settle(900)
+        assertEquals("up is the tile it came from", tile, told())
+    }
+
     /** The very next frame after a press the row has moved. */
     @Test fun aPressAnswersOnTheNextFrame() {
         open("en", OneRow.SHOWCASE, on = null)

@@ -228,6 +228,7 @@ object Launcher {
                     val earlier = RunningGames.list.firstOrNull { it.pkg == pkg }?.let { RunningGames.sessionSeconds(it) } ?: 0L
                     GameCompanion.show(ctx, game, pkg, bottom = bottom, earlierMs = earlier * 1000)
                     CompanionApps.startFor(ctx, game, pkg, bottom = bottom)
+                    SleepFreeze.launched(ctx, pkg)
                     if (target == null || !GameResume.bringBack(ctx, target)) {
                         val intent = front ?: GameResume.launcherIntent(ctx, pkg) ?: throw ActivityNotFoundException(pkg)
                         ctx.startActivity(intent, options ?: io.github.zahakj.tandem.ui.ScreenRoles.gameLaunchOptions(ctx))
@@ -258,6 +259,7 @@ object Launcher {
         GameCompanion.show(ctx, game, if (anyApp) null else pkg, bottom = options != null)
         CompanionApps.startFor(ctx, game, if (anyApp) null else pkg, bottom = options != null)
         return try {
+            if (!anyApp) SleepFreeze.launched(ctx, pkg)
             ctx.startActivity(intent, options ?: io.github.zahakj.tandem.ui.ScreenRoles.gameLaunchOptions(ctx))
             if (!anyApp) {
                 prefs.edit().putString(pkg, key).apply()

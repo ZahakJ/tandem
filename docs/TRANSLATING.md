@@ -1,7 +1,7 @@
 # Translating Tandem
 
 Tandem speaks English, and is being made ready for العربية (Arabic), 日本語 (Japanese), 简体中文 (Simplified Chinese,
-zh-CN), Français, Español (Spanish) and Português (Brasil, pt-BR). This page is the pattern for moving text out of the code (extraction), for translating it, and
+zh-CN), Français, Español (Spanish) and Português (Brasil, pt-BR), with Italiano on its way. This page is the pattern for moving text out of the code (extraction), for translating it, and
 for laying screens out right to left in Arabic. Paths are relative to `app/src/main/`.
 
 - [How it works](#how-it-works)
@@ -153,6 +153,7 @@ Gregorian with Hijri or Chinese beside it. Every date a person sees goes through
   | French (`values-fr/`) | `one`, `other`, and `many` if you like (large round numbers: "1 000 000 de jeux") |
   | Portuguese, Brazil (`values-pt-rBR/`) | `one`, `other`; `one` covers 0 and 1, so write it to read right for both |
   | Spanish (`values-es/`) | `one`, `other`, and `many` if you like (not used so far) |
+  | Italian (`values-it/`) | `one`, `other`, and `many` if you like ("1.000.000 di giochi") |
   | Japanese, Chinese | `other` only |
 
 - A form may leave the number out ("One thing for you.", Arabic's `one` and `two` usually do), but may never use an
@@ -235,8 +236,8 @@ All run in `testDebugUnitTest`:
 - **`StringResourcesTest`** reads every `values*/strings*.xml`: keys unique and named for their file; a translation
   holds only keys English has, in the same file and of the same kind; English uses positional arguments and `%%`;
   each translated string has the same arguments as English (plurals: never more, `other` the same); plurals have
-  their language's quantities; apostrophes and quotes escaped; `Lang.offered` matches `locales_config.xml` and the
-  translation folders. It prints a coverage line per language (`ja: 120 of 2400 translated (5%)`): missing
+  their language's quantities; apostrophes and quotes escaped; `Lang.offered` matches `locales_config.xml`, and each
+  language in it is translated far enough (`Lang.READY_PERCENT`). It prints a coverage line per language (`ja: 120 of 2400 translated (5%)`): missing
   translations are allowed and show in English.
 - **`HardcodedTextTest`** guards converted files: no string literal with a letter in it passed to a call that shows
   text (the list is in the test), no `contentDescription = "…"`, no `plural(`. Ids, `en =`, `keywords =`, symbols
@@ -288,7 +289,7 @@ All run in `testDebugUnitTest`:
 ## For translators
 
 1. Copy `res/values/strings_<area>.xml` to `res/values-<lang>/strings_<area>.xml` (`values-ar`, `values-ja`,
-   `values-zh-rCN`, `values-fr`, `values-es`, `values-pt-rBR`). Keep the file name.
+   `values-zh-rCN`, `values-fr`, `values-es`, `values-pt-rBR`, `values-it`). Keep the file name.
 2. Translate the text between the tags. Keep every key, every `%1$s`/`%1$d` (you may move them in the sentence), and
    the escapes above. Delete strings you don't translate yet: they show in English.
 3. Plurals: write the quantities your language needs (table above), each a full phrase.
@@ -296,12 +297,34 @@ All run in `testDebugUnitTest`:
 5. Run `./gradlew testDebugUnitTest`: `StringResourcesTest` names any key, argument or plural problem, and prints
    how much is translated.
 
-The tone is Tandem's: plain, friendly, short. Pip is the mascot's name; leave it.
+The tone is Tandem's: plain, friendly, short. Pip is the mascot's name; leave it. Each language has its own words in
+`docs/i18n/glossary-<lang>.md`: read it first, and change it when you choose a better word.
+
+One file at a time is a fine pull request, and so is half of one: no code has to change. Good files to start with are
+`strings_common.xml`, `strings_menus.xml`, `strings_panels.xml` and `strings_home.xml`, what a player sees most.
+
+### A new language
+
+A language is offered (Settings, the first-run welcome, Android's own list) only when at least
+**`Lang.READY_PERCENT`** (80 %) of Tandem's text is in it, so nobody gets a half-English Tandem. That number, in `Tx.kt`, is
+the whole rule. Until then:
+
+- It waits in `Lang.coming`. Everything translated so far is in the repository and in the app, and not shown: a
+  handheld set to that language shows Tandem in English, as before.
+- **To see your own work**, however little there is yet, make a debug build: `./gradlew installDebug` with the handheld
+  connected, or `./gradlew assembleDebug` and open `app/build/outputs/apk/debug/`'s APK on it. It installs beside
+  your own Tandem and changes nothing there. Then pick your language in the welcome or in **Settings › Tandem ›
+  Language**: a debug build lists it at the end. What isn't translated yet shows in English.
+- `StringResourcesTest` prints how far it is, and says when it is ready.
+
+When it is ready, a maintainer moves its line from `Lang.coming` to `Lang.offered`, adds it to
+`res/xml/locales_config.xml`, and looks at every screen in it. Italian is the first to come this way: **values-it**,
+[glossary-it.md](i18n/glossary-it.md).
 
 ### The guide (the Handbook's pages)
 
 The user guide ships inside Tandem as the Handbook (`docs/guide/handbook.md`). To translate a page, copy
-`docs/guide/<page>.md` to `docs/i18n/<lang>/guide/<page>.md` (`ar`, `ja`, `zh-CN`, `fr`) and translate the words.
+`docs/guide/<page>.md` to `docs/i18n/<lang>/guide/<page>.md` (`ar`, `ja`, `zh-CN`, `fr`, `es`, `pt-BR`, `it`) and translate the words.
 Keep the links, the `<kbd>` keys, the `<!-- row: … -->` notes and the pictures' paths as they are: a link to
 `settings.md#look--feel` lands on that page in the Handbook, and a picture's `../../site/…` path is found from the
 English folder too. Only a link out of the guide (`../SETTINGS.md`) climbs two more folders (`../../../SETTINGS.md`).

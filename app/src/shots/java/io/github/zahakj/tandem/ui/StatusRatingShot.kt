@@ -114,8 +114,8 @@ class StatusRatingShot {
         open(tag)
         val g = games[4]
         menu(g); save("menu")
-        StatusUi.focusPage("menu:${g.key}", g); StatusUi.pageFor = g.key; settle(); save("status-page")
-        StatusUi.pageFor = null; Nav.closeMenus(); settle()
+        ActionMenu.group = "status"; settle(); save("status-page")
+        Nav.closeMenus(); settle()
 
         StatusEditor.create(games[7]); settle()
         TextEntry.request!!.onDone(if (tag == "ar") "أعيدها" else "Replaying"); TextEntry.request = null; settle(); save("new-status")

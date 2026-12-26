@@ -97,15 +97,14 @@ class ControllerHomeService : AccessibilityService() {
             // Android's own app list may have taken the bottom screen while Tandem was gone.
             SecondaryHome.replaceStock(this)
             // Games left open are frozen while the handheld sleeps (SleepFreeze.kt).
-            SleepFreeze.start(this)
+            SleepFreeze.hold(this, SleepFreeze)
         }
     }
 
     override fun onDestroy() {
-        SleepFreeze.stop()
         handler.removeCallbacks(hold)
         handler.removeCallbacks(backHold)
-        main.post { if (instance === this) instance = null }
+        main.post { if (instance === this) { instance = null; SleepFreeze.release(SleepFreeze) } }
         keys.quitSafely()
         super.onDestroy()
     }

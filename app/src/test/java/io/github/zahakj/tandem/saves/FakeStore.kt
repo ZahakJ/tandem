@@ -118,6 +118,15 @@ class FakeStore : LocalStore {
         if (hit && mode != Mode.ShortRead) throw IOException("fake: answer lost at call $calls")
     }
 
+    /** What was given the time of now, in order. */
+    val touched = ArrayList<String>()
+    override fun touch(path: String) {
+        val hit = tick("touch $path")
+        if (files().keys.none { it == path || it.startsWith("$path/") }) throw SaveMissing(path)
+        touched += path
+        if (hit) throw IOException("fake: answer lost at call $calls")
+    }
+
     override fun delete(path: String) {
         val hit = tick("delete $path")
         val f = files()

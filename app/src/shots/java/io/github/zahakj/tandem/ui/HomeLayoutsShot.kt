@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.toArgb
@@ -329,6 +330,25 @@ class HomeLayoutsShot {
         androidx.compose.runtime.remember { FocusMemory.remember("shot-shelf", libs.flatMap { it.games }.first { it.title == "Coral Quest" }.key) }
         GameShelfView("shot-shelf", emptyList(), libs.first { it.platform.id == "switch" }.games, false)
     }
+    /** The highlight down in the dock: the caption and the art behind still belong to the cover in the middle. */
+    private fun carouselDock(tag: String) {
+        var middle = ""
+        fun at(key: String) { rule.runOnIdle { FocusMemory.remember(Route.Home.key, key); Nav.focusTick++ }; settle(1500) }
+        shoot(tag, "carousel-dock-$tag", setup = { CarouselMode.reel = "all" }, after = {
+            middle = "g:" + Libraries.games.first { it.title == "Midnight Harbour" }.key
+            at(middle)
+            at("app:*")
+        }) { it.copy(homeLayout = "carousel") }
+        CarouselMode.reel = null
+        val on = io.github.zahakj.tandem.Selection.current
+        org.junit.Assert.assertTrue("the highlight is not in the dock: $on", on is io.github.zahakj.tandem.Selected.App)
+        // Its facts, which only the caption says.
+        rule.onNodeWithText("Harbor Lights", substring = true, useUnmergedTree = true).assertExists()
+        org.junit.Assert.assertEquals("up from the dock", middle, FocusMemory.get(Route.Home.key))
+    }
+    @Test fun carouselDock() = carouselDock("en")
+    @Test fun carouselDockArabic() = carouselDock("ar")
+
     @Test fun chosenCarouselBox() = chosen("carousel", CoverShape.Box)
     @Test fun chosenCarouselSquare() = chosen("carousel", CoverShape.Square)
     @Test fun chosenCarouselSquareArabic() = chosen("carousel", CoverShape.Square, tag = "ar")

@@ -19,7 +19,7 @@ Tandem elige la app de cada juego por su cuenta; tú puedes cambiarla juego por 
 
 Para un juego, Tandem decide así:
 
-1. **Lo juega el emulador que elegiste para él** (<kbd>Y</kbd> › **Editar juego** › **Juego** › **Emulador**; mira [Elegir un emulador](library.md#choosing-an-emulator)). Peanuts Native y Peanuts Native+ están en esa lista para todos los juegos de Switch; si es un juego que Tandem no sabe que Peanuts ya preparó, la fila dice **Primero necesita Prepare en Peanuts**, y al elegirla se abre Peanuts con el title ID del juego, si Tandem lo conoce. Asterwake también aparece; su fila dice **Inicia el juego en nativo o abre la app para prepararlo**.
+1. **Lo juega el emulador que elegiste para él** (<kbd>Y</kbd> › **Editar** › **Juego** › **Emulador**; mira [Elegir un emulador](library.md#choosing-an-emulator)). Peanuts Native y Peanuts Native+ están en esa lista para todos los juegos de Switch; si es un juego que Tandem no sabe que Peanuts ya preparó, la fila dice **Primero necesita Prepare en Peanuts**, y al elegirla se abre Peanuts con el title ID del juego, si Tandem lo conoce. Asterwake también aparece; su fila dice **Inicia el juego en nativo o abre la app para prepararlo**.
 2. Si no, **un juego que Peanuts Native ya compiló se juega ahí**. Si las dos apps de Peanuts lo compilaron, se juega en el Peanuts Native oficial, el que se mantiene al día; un juego que solo compiló Peanuts Native+ se juega ahí.
 3. Si no, el emulador del sistema (Eden Duo, luego Eden; **Ajustes › Biblioteca y arte › Sistemas y emuladores** cambia el del sistema). Un juego que Peanuts no ha compilado nunca va ahí, a menos que tú lo elijas.
 
@@ -67,15 +67,15 @@ Peanuts Native compila un juego de Switch a partir de tu propia copia, una sola 
 | Lo que ves | Dónde | Qué significa |
 | --- | --- | --- |
 | Insignia **⚡ Nativo** | En la pantalla de abajo junto al juego, y en el panel de Spotlight | Peanuts ya lo compiló: <kbd>A</kbd> lo juega de forma nativa |
-| **Compilar versión nativa** | <kbd>Y</kbd> › **Editar juego** › **Juego** | Peanuts tiene un perfil para este juego y esta versión, y puede compilarlo. <kbd>A</kbd> inicia la compilación en la app de Peanuts más completa que pueda hacerla. Pip dice “Compilando … de forma nativa. Tarda de 5 a 40 minutos; mientras tanto puedes seguir jugando” |
-| **Compilando de forma nativa** · `Importing · 31 %` | <kbd>Y</kbd> › **Editar juego** › **Juego**, mientras compila | El paso de la compilación y cuánto lleva. <kbd>A</kbd> le vuelve a preguntar a Peanuts |
+| **Compilar versión nativa** | <kbd>Y</kbd> › **Editar** › **Juego** | Peanuts tiene un perfil para este juego y esta versión, y puede compilarlo. <kbd>A</kbd> inicia la compilación en la app de Peanuts más completa que pueda hacerla. Pip dice “Compilando … de forma nativa. Tarda de 5 a 40 minutos; mientras tanto puedes seguir jugando” |
+| **Compilando de forma nativa** · `Importing · 31 %` | <kbd>Y</kbd> › **Editar** › **Juego**, mientras compila | El paso de la compilación y cuánto lleva. <kbd>A</kbd> le vuelve a preguntar a Peanuts |
 | “Peanuts Native no puede compilar esta copia: …” | Un mensaje después de Compilar | Peanuts se negó, y dice por qué (casi siempre, una versión del juego para la que no tiene perfil) |
 
 Si Peanuts no tiene perfil para un juego, no aparece ninguna fila. El progreso también se ve en la propia app de Peanuts.
 
 ![La pantalla de abajo con un juego de Switch que Peanuts Native ya compiló resaltado: su arte, su logo y la insignia ⚡ Nativo.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Un juego que Peanuts Native ya compiló")
 
-**La pantalla de abajo.** Peanuts Native dibuja él mismo la segunda pantalla de un juego cuando trae un compañero para ese juego, así que Tandem le deja la pantalla de abajo (el estilo **Dejar al emulador**). Para un juego compilado sin compañero, la pantalla de abajo muestra el Arte del juego de Tandem, como con cualquier otro juego. <kbd>Y</kbd> › **Editar juego** › **Juego** › **Pantalla de abajo al jugar** lo cambia juego por juego.
+**La pantalla de abajo.** Peanuts Native dibuja él mismo la segunda pantalla de un juego cuando trae un compañero para ese juego, así que Tandem le deja la pantalla de abajo (el estilo **Dejar al emulador**). Para un juego compilado sin compañero, la pantalla de abajo muestra el Arte del juego de Tandem, como con cualquier otro juego. <kbd>Y</kbd> › **Editar** › **Juego** › **Pantalla de abajo al jugar** lo cambia juego por juego.
 
 <details>
 <summary>Cómo se mantiene Tandem al día con Peanuts</summary>
@@ -92,7 +92,7 @@ Un juego se empareja con la biblioteca de Peanuts por su archivo, por la carpeta
 
 - **Iniciar un juego.** Tandem le pasa a Asterwake la ruta del juego: el `.nup` que Peanuts hizo a partir de un volcado (`switch/Some Game/Some Game.nup`) si existe; si no, el propio archivo o carpeta del juego. Un juego que Asterwake ya preparó inicia de inmediato. Cualquier otro abre Asterwake con el juego, para agregarlo o prepararlo; después vuelve a iniciarlo desde Tandem.
 - **No necesita Shizuku**, ni hay insignia **⚡ Nativo**: la insignia sale de la biblioteca de Peanuts.
-- **La pantalla de abajo.** En la Thor, Asterwake llena él mismo la pantalla de abajo mientras juegas (estadísticas, la portada del juego, un compañero o negro: **Settings › Display › Lower screen** en Asterwake), así que Tandem se la deja (**Dejar al emulador**). En otras consolas, Asterwake no toca esa pantalla y Tandem muestra el arte del juego como siempre. <kbd>Y</kbd> › **Editar juego** › **Juego** › **Pantalla de abajo al jugar** lo cambia juego por juego.
+- **La pantalla de abajo.** En la Thor, Asterwake llena él mismo la pantalla de abajo mientras juegas (estadísticas, la portada del juego, un compañero o negro: **Settings › Display › Lower screen** en Asterwake), así que Tandem se la deja (**Dejar al emulador**). En otras consolas, Asterwake no toca esa pantalla y Tandem muestra el arte del juego como siempre. <kbd>Y</kbd> › **Editar** › **Juego** › **Pantalla de abajo al jugar** lo cambia juego por juego.
 - **Las partidas guardadas** se quedan en Asterwake: no siguen al juego a Eden Duo ni a Peanuts.
 
 ## Una sola partida entre Eden Duo y Peanuts Native

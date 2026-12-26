@@ -71,7 +71,7 @@ Continuar es el motivo principal, pero una vez que está en marcha Shizuku o el 
 | [Peanuts Native](switch.md#peanuts-native): juegos de Switch nativos y **Compilar versión nativa** | Los juegos de Switch se juegan en Eden Duo o Eden |
 | **Cerrarla con el juego**, en la app complementaria de un juego | La app se queda abierta |
 | **Juegos ocultos sin conexión** ([modo privado](privacy.md#private-mode)) | No disponible |
-| **Pausar en suspensión** (requiere el acceso propio de la consola, o Shizuku **con root**, y tener activado [Botón Home del mando](controls.md#the-controllers-home-guide-button)) | Los juegos siguen corriendo con la pantalla apagada |
+| **Pausar en suspensión** (requiere el acceso propio de la consola, o Shizuku **con root**) | Los juegos siguen corriendo con la pantalla apagada |
 | La [sincronización de partidas de Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (requiere el acceso propio de la consola o root) | Cada app conserva su propia partida |
 
 ## Configurar Shizuku

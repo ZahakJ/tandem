@@ -679,7 +679,7 @@ internal fun DayArt(key: String) {
     val g = JournalData.game(key)
     val meta = g?.meta
     val file = remember(key, meta) { g?.let { game -> Libraries.of(game)?.let { it.hero(game) ?: it.screenshot(game) ?: it.box(game) } } }
-    if (file != null) AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else SessionArt(key, g)
+    if (file != null) AsyncImage(Images.fresh(file), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else SessionArt(key, g)
 }
 
 private val TrailHeight = 56.dp

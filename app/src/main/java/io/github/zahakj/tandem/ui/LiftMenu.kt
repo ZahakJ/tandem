@@ -13,7 +13,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -33,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,7 +57,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -72,6 +75,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -81,52 +85,127 @@ import io.github.zahakj.tandem.data.Store
 import kotlin.math.roundToInt
 
 /*
- * The icon grid's lift (Y on a tile or an empty spot). The tile rises and grows a little right where it sits (it never
- * slides away), the grid behind blurs and dims, and a short card floats beside it: Open and Edit on a tile; on an empty
- * spot a few groups (New ›, Sort ›…) whose second level slides in where the card is. One highlight serves the whole
- * card: it appears as a small circle on the first row's icon, stretches into the full bar, and glides from row to row.
- * Pip sits on the card's top edge. B (or Y) puts everything back the way it came. See [MenuSpec.compact].
+ * Every Y menu. What Y was pressed on stays where it is, whole and sharp, while the screen behind blurs and dims, and a
+ * short card floats next to it: beside it when there is room, else under or over it, never on it and never at the
+ * screen's edge. A tile or a cover rises and grows a little with its name under it; a wide row stays as it stands, for its
+ * name is on it. On an empty spot of the icon grid only the card shows. Groups (New ›, Status ›, More… ›) open in place.
+ * One highlight serves the whole card: it appears as a small circle on the first row's icon, stretches into the full bar,
+ * and glides from row to row. On the icon grid Pip sits on the card's top edge. B (or Y) puts everything back the way it
+ * came. See [MenuSpec].
  */
 
-/** The lifted item, its name, and the card beside it, all placed in window coordinates where the item sits. */
+/** Which way the card lies from what it is about. */
+internal enum class LiftSide { Left, Right, Above, Below }
+
+/** Where everything of a Y menu goes, in px. Pure, so it is unit tested (LiftPlaceTest). */
+internal class LiftPlace(
+    /** The item as lifted. */
+    val item: Rect,
+    val side: LiftSide,
+    /** The card's left edge and width, and the band of the screen it may use. */
+    val cardLeft: Float, val cardWidth: Float, val top: Float, val bottom: Float,
+    /** The item is a row across the screen: it neither grows nor moves, and says its own name. */
+    val row: Boolean,
+) {
+    companion object {
+        /**
+         * [src] is the item, on a [w] × [h] screen; the card is [card] wide (a tenth less beside a row that leaves it that) and would like to be [wants] tall. [edge] is
+         * kept clear round the item and [rim] round the card, [gap] between item and card, [name] under an item that has its name there; [most] is as
+         * wide as growing makes one. [whole]: the item is the screen's own picture of it (a row may stay a row).
+         */
+        fun of(src: Rect, w: Float, h: Float, card: Float, wants: Float, edge: Float, gap: Float, name: Float, most: Float, rtl: Boolean, whole: Boolean, rim: Float = edge): LiftPlace {
+            val row = whole && src.width > src.height * 2.4f
+            val under = if (row) 0f else name
+            val grow = if (row) 1f else minOf(1.18f, most / src.width.coerceAtLeast(1f), (h - edge * 2 - under) / src.height.coerceAtLeast(1f)).coerceAtLeast(1f)
+            val tw = src.width * grow
+            val th = src.height * grow
+            var cx = if (row) src.center.x else src.center.x.coerceIn(edge + tw / 2, (w - edge - tw / 2).coerceAtLeast(edge + tw / 2))
+            val cy = if (row) src.center.y else src.center.y.coerceIn(edge + th / 2, (h - edge - under - th / 2).coerceAtLeast(edge + th / 2))
+            val roomRight = w - (cx + tw / 2) - gap - rim
+            val roomLeft = (cx - tw / 2) - gap - rim
+            // On the end side (the right; the left in right to left) when it fits there, else on the side with more room.
+            var right = if ((if (rtl) roomLeft else roomRight) >= (if (row) card * 0.9f else card)) !rtl else roomRight >= roomLeft
+            val wide = if (row) maxOf(roomLeft, roomRight).coerceIn(card * 0.9f, card) else card
+            var beside = maxOf(roomLeft, roomRight) >= wide
+            // A cover in the middle of a narrow screen moves over by just what the card needs.
+            if (!beside && !row && tw + gap + card + edge + rim <= w) {
+                beside = true
+                if (roomRight == roomLeft) right = !rtl
+                cx = if (right) w - rim - card - gap - tw / 2 else rim + card + gap + tw / 2
+            }
+            val item = Rect(Offset(cx - tw / 2, cy - th / 2), Size(tw, th))
+            if (beside) return LiftPlace(item, if (right) LiftSide.Right else LiftSide.Left, if (right) item.right + gap else item.left - gap - wide, wide, 0f, h, row)
+            // No room on either side: under it, or over it when only that is tall enough, or else wherever there is more.
+            val below = h - rim - item.bottom - under - gap
+            val above = item.top - gap - rim
+            val down = below >= wants || (above < wants && below >= above)
+            // From the item's start, where a row has its name.
+            val left = (if (rtl) item.right - card else item.left).coerceIn(rim, (w - rim - card).coerceAtLeast(rim))
+            return if (down) LiftPlace(item, LiftSide.Below, left, card, item.bottom + under + gap, h - rim, row)
+            else LiftPlace(item, LiftSide.Above, left, card, rim, item.top - gap, row)
+        }
+    }
+}
+
+/** The lifted item, its name, and the card next to it, all placed in window coordinates where the item sits. */
 @Composable
 internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
     val density = LocalDensity.current
     var self by remember { mutableStateOf(Offset.Zero) }
     val rtl = isRtl
+    androidx.compose.runtime.DisposableEffect(s.routeKey) { ActionMenu.about = ActionMenu.originLit; onDispose { ActionMenu.about = null } }
+    val origin = remember(s.routeKey) { ActionMenu.origin?.takeIf { it.isAttached } }
+    // The screen's own picture of it, but on the icon grid, which draws its tile afresh.
+    val behind = remember(s.routeKey) { if (s.compact) null else ActionMenu.behind(origin) }
+    // Its place, and with its picture the highlighted look's: a little bigger and higher.
     val from: Rect? = remember(s.routeKey) {
-        ActionMenu.origin?.takeIf { it.isAttached }?.boundsInRoot()?.takeIf { it.width > 4f && it.height > 4f }
+        origin?.boundsInRoot()?.takeIf { it.width > 4f && it.height > 4f }?.let { if (behind != null) ActionMenu.originSeen?.invoke(it) ?: it else it }
     }
+    val lit = remember(s.routeKey) { ActionMenu.originLit != null }
+    val words = androidx.compose.ui.text.rememberTextMeasurer()
+    val titleStyle = MaterialTheme.typography.titleMedium
+    val underStyle = MaterialTheme.typography.labelMedium
     BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { self = it.positionInRoot() }, contentAlignment = AbsoluteAlignment.TopLeft) {
         val wPx = constraints.maxWidth.toFloat()
         val hPx = constraints.maxHeight.toFloat()
         fun px(d: androidx.compose.ui.unit.Dp) = with(density) { d.toPx() }
         val margin = px(14.dp)
-        val listW = px(LiftCardWidth)
-        val gap = px(20.dp)
-        val nameH = px(46.dp)
+        val edge = px(24.dp)
+        val fullW = px(LiftCardWidth)
         val src = from?.translate(-self.x, -self.y) ?: run {
             val side = px(120.dp)
             Rect(Offset(wPx * (if (rtl) 0.66f else 0.34f) - side / 2, hPx / 2 - side / 2), Size(side, side / s.aspect))
         }
-        // It grows where it is, by up to a fifth and never past 190 dp, kept on the screen with room for its name.
-        val grow = minOf(1.18f, px(190.dp) / src.width.coerceAtLeast(1f)).coerceAtLeast(1f)
-        val tw = src.width * grow
-        val th = src.height * grow
-        val cx = src.center.x.coerceIn(margin + tw / 2, (wPx - margin - tw / 2).coerceAtLeast(margin + tw / 2))
-        val cy = src.center.y.coerceIn(margin + th / 2, (hPx - margin - nameH - th / 2).coerceAtLeast(margin + th / 2))
-        val target = Rect(Offset(cx - tw / 2, cy - th / 2), Size(tw, th))
-        // The card goes on the end side (the right; the left in right to left) when it fits there, else on the side
-        // with more room, and stays on the screen whatever happens.
-        val roomRight = wPx - target.right - gap - margin
-        val roomLeft = target.left - gap - margin
-        val right = if ((if (rtl) roomLeft else roomRight) >= listW) !rtl else roomRight >= roomLeft
+        // Pip gives up its seat before a row does.
+        val pip = if (LiftFit.tall(38.dp, s.actions.size, false, pipPerch(s.pip), density.fontScale) <= maxHeight - PanelMargin * 2) s.pip else PipPeek.None
+        val perch = pipPerch(pip)
+        val says = s.named && behind != null
+        val gap = px(20.dp)
+        // Large text may wrap the line under the name, too, before it is cut.
+        val under2 = if (density.fontScale > 1.15f) 2 else 1
+        // As tall as its words need beneath it, where the card leaves them no more than its own width and the gap.
+        val under = remember(s.title, s.subtitle, src.width, s.compact, titleStyle, density) {
+            if (s.compact) px(46.dp) else {
+                val room = androidx.compose.ui.unit.Constraints(maxWidth = (minOf(src.width * 1.18f, maxOf(px(190.dp), src.width)) + px(12.dp)).roundToInt().coerceAtLeast(1))
+                words.measure(s.title, titleStyle, maxLines = 2, constraints = room).size.height +
+                    (if (s.subtitle.isNullOrBlank()) 0 else words.measure(s.subtitle, underStyle, maxLines = under2, constraints = room).size.height) + px(8.dp)
+            }
+        }
+        val place = LiftPlace.of(
+            src, wPx, hPx, fullW, px(LiftFit.tall(LiftRowHeight, s.actions.size, s.footer != null, perch, density.fontScale)),
+            edge = if (s.compact) margin else edge, gap = gap, name = if (says) 0f else under, most = px(190.dp), rtl = rtl, whole = behind != null, rim = margin,
+        )
+        val target = place.item
+        val listW = if (s.showItem) place.cardWidth else fullW
         // An empty spot shows no item: the card opens right where the spot is, from its edge.
-        val near = if (s.showItem) (if (right) target.right + gap else target.left - gap - listW) else (if (right) src.left else src.right - listW)
+        val open = if (s.showItem) place.side else if ((if (rtl) src.right else wPx - src.left) >= listW + margin) (if (rtl) LiftSide.Left else LiftSide.Right) else if (rtl) LiftSide.Right else LiftSide.Left
+        val near = if (s.showItem) place.cardLeft else if (open == LiftSide.Right) src.left else src.right - listW
         val listX = near.coerceIn(margin, (wPx - margin - listW).coerceAtLeast(margin))
         val round = ActionMenu.originRound
+        val shapeOf = remember(s.routeKey) { ActionMenu.originShape }
         androidx.compose.runtime.SideEffect { ActionMenu.lifted = target.translate(self).takeIf { s.showItem } }
         // The lifted item: drawn at its own size and moved and scaled in a layer, so nothing re-lays out per frame.
+        val grow = target.width / src.width.coerceAtLeast(1f)
         if (s.showItem) Box(
             Modifier.absoluteOffset { IntOffset(src.left.roundToInt(), src.top.roundToInt()) }
                 .size(with(density) { src.width.toDp() }, with(density) { src.height.toDp() })
@@ -139,19 +218,39 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                     scaleX = sc; scaleY = sc
                     // Lifted from nowhere: there is no tile to land on, so it fades.
                     if (from == null) alpha = p.coerceIn(0f, 1f)
-                    shape = RoundedCornerShape(percent = (round * 100).roundToInt().coerceIn(0, 50))
+                    shape = shapeOf?.takeIf { behind != null } ?: RoundedCornerShape(percent = (round * 100).roundToInt().coerceIn(0, 50))
                     clip = true
                     shadowElevation = 30f * this.density * p.coerceIn(0f, 1.2f)
                     spotShadowColor = s.color
                     ambientShadowColor = s.color
-                },
-        ) { s.art() }
-        // Its name under it, on the screen and clear of the card.
-        if (s.showItem) {
+                }
+                .testTag(LIFTED_TAG)
+                .then(if (behind == null || from == null) Modifier else {
+                    // A row is often clear between its words: a ground of its own keeps the blur from showing through.
+                    val ring = lerp(Palette.highlightFor(s.color), Palette.Text, 0.2f)
+                    val ground = if (place.row) Palette.Card.copy(alpha = 1f) else Color.Transparent
+                    Modifier.drawBehind {
+                        drawRect(ground)
+                        val at = behind.at?.takeIf { it.isAttached }?.positionInRoot() ?: Offset.Zero
+                        translate(at.x - from.left, at.y - from.top) { drawLayer(behind.picture) }
+                        // One that doesn't keep its highlight's look gets a ring, so it is plain which one this is.
+                        if (!lit) drawOutline(
+                            (shapeOf ?: RoundedCornerShape(percent = (round * 100).roundToInt().coerceIn(0, 50))).createOutline(size, layoutDirection, this), ring, alpha = lift().coerceIn(0f, 1f), style = Stroke(4.dp.toPx()),
+                        )
+                    }
+                }),
+        ) { if (behind == null) s.art() }
+        // Its name under it, on the screen and clear of the card. A row says its own.
+        if (s.showItem && !place.row && !says) {
             // Never under the card: on the card's side it stops short of it (a long name wraps to a second line).
-            val lo = if (right) margin else maxOf(margin, listX + listW + px(8.dp))
-            val hi = if (right) minOf(wPx - margin, listX - px(8.dp)) else wPx - margin
-            val nameW = maxOf(tw, px(200.dp)).coerceAtMost((hi - lo).coerceAtLeast(tw))
+            val side = if (s.compact) margin else edge
+            val lo = if (place.side == LiftSide.Left) maxOf(side, listX + listW + px(8.dp)) else side
+            val hi = if (place.side == LiftSide.Right) minOf(wPx - side, listX - px(8.dp)) else wPx - side
+            // As wide as its words, so it stays under the middle of the item wherever it can.
+            val long = remember(s.title, s.subtitle, titleStyle, underStyle) {
+                maxOf(words.measure(s.title, titleStyle, maxLines = 1).size.width, s.subtitle?.let { words.measure(it, underStyle, maxLines = 1).size.width } ?: 0) + px(4.dp)
+            }
+            val nameW = maxOf(target.width, long.coerceAtMost(px(200.dp))).coerceAtMost((hi - lo).coerceAtLeast(target.width))
             val nameX = (target.center.x - nameW / 2).coerceIn(lo, (hi - nameW).coerceAtLeast(lo))
             Column(
                 Modifier.absoluteOffset { IntOffset(nameX.roundToInt(), (target.bottom + px(8.dp)).roundToInt()) }
@@ -160,31 +259,38 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ShrinkText(s.title, MaterialTheme.typography.titleMedium.onArtInk(), maxLines = 2, textAlign = TextAlign.Center)
-                if (!s.subtitle.isNullOrBlank()) Text(
-                    s.subtitle, style = MaterialTheme.typography.labelMedium.onArtInk(), color = lerp(s.color, Palette.Text, 0.45f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                if (!s.subtitle.isNullOrBlank()) ShrinkText(s.subtitle, MaterialTheme.typography.labelMedium.onArtInk(), maxLines = under2, minScale = 0.7f, color = lerp(s.color, Palette.Text, 0.45f), textAlign = TextAlign.Center)
             }
         }
-        val fit = remember(maxHeight, s.actions.size, s.footer != null, s.pip, density.fontScale) { LiftFit.of(maxHeight, s.actions.size, s.footer != null, pipPerch(s.pip), density.fontScale) }
+        // Beside the item the card has the screen's height; over or under it, what is left there.
+        val beside = open == LiftSide.Left || open == LiftSide.Right
+        val room = if (beside) maxHeight else with(density) { (place.bottom - place.top).toDp() } + PanelMargin * 2
+        val fit = remember(room, s.actions.size, s.footer != null, pip, density.fontScale) { LiftFit.of(room, s.actions.size, s.footer != null, perch, density.fontScale) }
+        // The tallest a level may be: whole rows only.
+        val most = LiftFit.whole(room - (if (beside) fit.edge else PanelMargin) * 2 - perch, fit.row)
         Box(
-            Modifier.absoluteOffset { IntOffset(listX.roundToInt(), 0) }.width(LiftCardWidth).fillMaxHeight().padding(vertical = fit.edge),
-            contentAlignment = Alignment.CenterStart,
+            if (beside) Modifier.absoluteOffset { IntOffset(listX.roundToInt(), 0) }.width(with(density) { listW.toDp() }).fillMaxHeight().padding(vertical = fit.edge)
+            else Modifier.absoluteOffset { IntOffset(listX.roundToInt(), place.top.roundToInt()) }.width(LiftCardWidth).height(with(density) { (place.bottom - place.top).toDp() }),
+            contentAlignment = when (open) { LiftSide.Below -> Alignment.TopStart; LiftSide.Above -> Alignment.BottomStart; else -> Alignment.CenterStart },
         ) {
-            val perch = px(pipPerch(s.pip))
             Box(
                 Modifier.graphicsLayer {
                     // The card (under Pip's perch) lined up with the item's middle, as far as the screen allows; Pip
                     // always stays on the screen with it.
-                    val room = ((hPx - fit.edge.toPx() * 2) - size.height) / 2f
-                    translationY = (cy - hPx / 2 - perch / 2).coerceIn(-room.coerceAtLeast(0f), room.coerceAtLeast(0f))
-                },
+                    if (beside) {
+                        val spare = ((hPx - fit.edge.toPx() * 2) - size.height) / 2f
+                        translationY = (target.center.y - hPx / 2 - perch.toPx() / 2).coerceIn(-spare.coerceAtLeast(0f), spare.coerceAtLeast(0f))
+                    }
+                }.testTag(LIFT_CARD_TAG),
             ) {
-                if (rememberNextFrame(s.routeKey)) androidx.compose.runtime.CompositionLocalProvider(LocalLiftRow provides fit.row) { LiftCard(s, right, fit.footer, lift) }
+                if (rememberNextFrame(s.routeKey)) androidx.compose.runtime.CompositionLocalProvider(LocalLiftRow provides fit.row) { LiftCard(s, pip, open, fit.footer, most, lift) }
             }
         }
     }
 }
+
+const val LIFTED_TAG = "lifted"
+const val LIFT_CARD_TAG = "lift-card"
 
 private val LiftCardWidth = 256.dp
 private val LiftRowHeight = 44.dp
@@ -204,6 +310,16 @@ internal class LiftFit(val row: androidx.compose.ui.unit.Dp, val edge: androidx.
         /** The hint's line, as tall as its text makes it. */
         private fun footerRoom(font: Float) = maxOf(34.dp, 8.dp + 20.dp * font)
 
+        /** How tall a card with [rows] rows is, Pip on it included. */
+        fun tall(row: androidx.compose.ui.unit.Dp, rows: Int, footer: Boolean, perch: androidx.compose.ui.unit.Dp, font: Float) =
+            perch + LiftListRoom * 2 + row * rows + 2.dp * (rows - 1).coerceAtLeast(0) + (if (footer) footerRoom(font) else 0.dp)
+
+        /** The tallest a list in [room] may be with no row cut at its foot. */
+        fun whole(room: androidx.compose.ui.unit.Dp, row: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp {
+            val rows = ((room - LiftListRoom * 2 + 2.dp) / (row + 2.dp)).toInt().coerceAtLeast(1)
+            return LiftListRoom * 2 + row * rows + 2.dp * (rows - 1)
+        }
+
         fun of(screen: androidx.compose.ui.unit.Dp, rows: Int, footer: Boolean, perch: androidx.compose.ui.unit.Dp, font: Float = 1f): LiftFit {
             val wide = PanelMargin + 22.dp
             val ways = listOf(
@@ -211,7 +327,7 @@ internal class LiftFit(val row: androidx.compose.ui.unit.Dp, val edge: androidx.
                 LiftFit(LiftRowHeight, PanelMargin, false), LiftFit(40.dp, PanelMargin, false), LiftFit(38.dp, PanelMargin, false),
             )
             return ways.firstOrNull { w ->
-                perch + LiftListRoom * 2 + w.row * rows + 2.dp * (rows - 1).coerceAtLeast(0) + (if (w.footer) footerRoom(font) else 0.dp) <= screen - w.edge * 2
+                tall(w.row, rows, w.footer, perch, font) <= screen - w.edge * 2
             } ?: ways.last()
         }
     }
@@ -237,7 +353,9 @@ private fun pipPerch(p: PipPeek) = pipSize(p) * 0.86f
 
 /** The card: its rows (a group's or a page's when one is open) and Pip sitting on its top edge. */
 @Composable
-private fun LiftCard(s: MenuSpec, fromRight: Boolean, footer: Boolean, lift: () -> Float) {
+private fun LiftCard(s: MenuSpec, pip: PipPeek, side: LiftSide, footer: Boolean, most: androidx.compose.ui.unit.Dp, lift: () -> Float) {
+    val fromRight = side == LiftSide.Right
+    val beside = fromRight || side == LiftSide.Left
     val group = ActionMenu.group?.let { id -> s.actions.firstOrNull { it.id == id && it.children != null } }
     val pool = group?.children ?: s.actions
     val choosing = ActionMenu.choosing?.let { id -> pool.firstOrNull { it.id == id && it.choices != null } }
@@ -253,20 +371,22 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, footer: Boolean, lift: () 
     var focusedAction by remember { mutableStateOf<MenuAction?>(null) }
     val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
     Column {
-        if (s.pip != PipPeek.None) {
+        if (pip != PipPeek.None) {
             // Worried over something that can't be taken back, excited inside a group, happy otherwise (PipMoods).
             val mood = PipMoods.lift(focusedAction?.id, deeper = level != "main")
-            PerchedPip(s.pip, mood, level, fromRight, still, lift)
+            PerchedPip(pip, mood, level, fromRight, still, lift)
         }
         Column(
             Modifier.weight(1f, fill = false).fillMaxWidth()
                 .graphicsLayer {
                     val p = lift().coerceIn(0f, 1f)
                     alpha = p
-                    translationX = (1f - p) * (if (fromRight) -34f else 34f) * density
+                    // Out from the item, whichever way it lies.
+                    if (beside) translationX = (1f - p) * (if (fromRight) -34f else 34f) * density
+                    else translationY = (1f - p) * (if (side == LiftSide.Below) -24f else 24f) * density
                     val sc = 0.94f + 0.06f * p
                     scaleX = sc; scaleY = sc
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (fromRight) 0f else 1f, 0.5f)
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (!beside) 0.5f else if (fromRight) 0f else 1f, if (beside) 0.5f else if (side == LiftSide.Below) 0f else 1f)
                     shape = RoundedCornerShape(Radius.XL); clip = true; shadowElevation = 22f * density
                 }
                 .background(Palette.Card.copy(alpha = 0.97f))
@@ -280,7 +400,7 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, footer: Boolean, lift: () 
                     val forward = targetState != "main" && (initialState == "main" || targetState.startsWith("choose:") || targetState.startsWith("page:"))
                     Motion.turn(if (forward) toEnd else -toEnd)
                 },
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f, fill = false).heightIn(max = most),
                 label = "lift-level",
             ) { key ->
                 val routeKey = s.routeKey + ":" + key
@@ -307,7 +427,12 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, footer: Boolean, lift: () 
                     else -> s.actions
                 }.also { had[0] = it }
                 val scroll = androidx.compose.foundation.rememberScrollState()
-                PaddedScrolling(LiftListRoom) { LiftRows(routeKey, rows, onFocus = { focusedAction = it }, scroll = scroll) }
+                Box {
+                    PaddedScrolling(LiftListRoom) { LiftRows(routeKey, rows, onFocus = { focusedAction = it }, scroll = scroll) }
+                    // Rows are never cut in half, so a small arrow says there are more.
+                    if (scroll.canScrollBackward) GlyphIcon(Glyph.Chevron, Palette.Muted, Modifier.align(Alignment.TopCenter).size(9.dp).graphicsLayer { rotationZ = if (toEnd > 0) -90f else 90f })
+                    if (scroll.canScrollForward) GlyphIcon(Glyph.Chevron, Palette.Muted, Modifier.align(Alignment.BottomCenter).size(9.dp).graphicsLayer { rotationZ = if (toEnd > 0) 90f else -90f })
+                }
             }
             // What else the button does here (hold to pick the tile up), on the first level only.
             if (footer && s.footer != null && level == "main") Row(
@@ -480,6 +605,7 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var pressed by remember { mutableStateOf(false) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val opens = a.children != null || a.choices != null
     val click: () -> Unit = {
         when {
@@ -491,6 +617,9 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
                 Sounds.select()
             }
             a.choices != null -> {
+                // On the one chosen now.
+                val at = (if (":group:" in routeKey) routeKey.substringBeforeLast(":group:") else routeKey.substringBeforeLast(":main")) + ":choose:" + a.id
+                a.choices.indexOfFirst { it.selected }.let { i -> if (i >= 0) FocusMemory.remember(at, "ch:$i") else FocusMemory.forget(at) }
                 ActionMenu.choosing = a.id
                 Sounds.select()
             }
@@ -528,6 +657,11 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
                 detectTapGestures(
                     onPress = { pressed = true; tryAwaitRelease(); pressed = false },
                     onTap = { runCatching { requester.requestFocus() }; click() },
+                    // A long press explains the row's value, when it has an explanation; otherwise nothing happens.
+                    onLongPress = if (a.hold) null else { _: Offset ->
+                        runCatching { requester.requestFocus() }
+                        if (a.help != null) { Touch.buzz(haptic); Toasts.show(a.help, 5000) }
+                    },
                 )
             }
             // The icon chip sits in the pill's round start; the end leaves the pill's round end room for a picture or
@@ -550,21 +684,39 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
         // A description may take two lines: then the label sits a little closer, and the row grows by what the lines
         // need, so the highlight's ring never runs over the feet of the last one.
         val two = a.sub != null && tall >= LiftRowHeight
-        Column(Modifier.weight(1f).padding(vertical = if (two) 4.dp else 0.dp)) {
+        LabelFirst(Modifier.weight(1f), label = { Column(Modifier.padding(vertical = if (two) 4.dp else 0.dp)) {
             ShrinkText(a.label, if (two) MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp) else MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.72f)
             // Two lines for the line under it: beside a value ("Peanuts Native") one line left it as "Plays the ve…".
             if (a.sub != null) ShrinkText(a.sub, MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), Modifier.fillMaxWidth(), maxLines = if (tall < LiftRowHeight) 1 else 2, minScale = 0.66f, color = Palette.Muted)
-        }
-        if (a.preview != null) {
-            Spacer(Modifier.width(8.dp))
-            a.preview.invoke(RowPictureHeight)
-        } else if (a.value != null) {
-            Spacer(Modifier.width(6.dp))
-            ValueChip(a.value, color, cycles = a.step != null && a.choices == null, maxWidth = 96.dp)
-        }
+        } }, value = if (a.preview != null) ({ a.preview.invoke(RowPictureHeight) })
+            else if (a.value != null) ({ ValueChip(a.value, color, cycles = a.step != null && a.choices == null, maxWidth = 96.dp) }) else null, gives = a.preview == null && a.sub == null)
         if (opens) {
             Spacer(Modifier.width(4.dp))
             GlyphIcon(Glyph.Chevron, color.copy(alpha = if (focused) 0.95f else 0.6f), Modifier.size(14.dp))
         }
     }
 }
+
+/**
+ * A row's [label] and, at its end, its [value]. The value keeps its size while the label fits beside it; when both don't
+ * (long words, large text) the value [gives] way first, down to [LeastValue], and only then does the label shrink.
+ */
+@Composable
+private fun LabelFirst(modifier: Modifier, label: @Composable () -> Unit, value: (@Composable () -> Unit)?, gives: Boolean) {
+    androidx.compose.ui.layout.Layout(content = { Box { label() }; if (value != null) Box { value() } }, modifier) { ms, c ->
+        val gap = 8.dp.roundToPx()
+        val chip = ms.getOrNull(1)?.let {
+            val left = c.maxWidth - gap - ms[0].maxIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity)
+            it.measure(c.copy(minWidth = 0, minHeight = 0, maxWidth = if (gives) left.coerceIn(minOf(LeastValue.roundToPx(), c.maxWidth), c.maxWidth) else c.maxWidth))
+        }
+        val room = (c.maxWidth - (chip?.let { it.width + gap } ?: 0)).coerceAtLeast(0)
+        val words = ms[0].measure(c.copy(minWidth = room, maxWidth = room, minHeight = 0))
+        val h = maxOf(words.height, chip?.height ?: 0, c.minHeight)
+        layout(c.maxWidth, h) {
+            words.placeRelative(0, (h - words.height) / 2)
+            chip?.placeRelative(c.maxWidth - chip.width, (h - chip.height) / 2)
+        }
+    }
+}
+
+private val LeastValue = 56.dp

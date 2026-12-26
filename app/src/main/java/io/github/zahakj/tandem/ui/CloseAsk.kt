@@ -174,7 +174,7 @@ private fun SingleHeader(a: CloseAsk, r: RunningGame, e: CloseCheck.Entry, title
         val lib = game?.let { Libraries.of(it) }
         val hero = game?.let { lib?.hero(it) ?: lib?.screenshot(it) }
         // The art fades out on the left, where the text sits.
-        if (hero != null) AsyncImage(hero, null, Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0f, 0.4f to 0.2f, 1f to 0.75f), contentScale = ContentScale.Crop)
+        if (hero != null) AsyncImage(Images.fresh(hero), null, Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0f, 0.4f to 0.2f, 1f to 0.75f), contentScale = ContentScale.Crop)
         Row(Modifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.fillMaxHeight().width(112.dp)) {
                 Box(

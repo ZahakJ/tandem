@@ -60,6 +60,7 @@ import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.Platform
 import io.github.zahakj.tandem.Platforms
 import io.github.zahakj.tandem.PlayerChoices
+import io.github.zahakj.tandem.GroupTarget
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.data.Store
@@ -297,7 +298,7 @@ fun SystemsScreen() {
                             e, art, Modifier.height(art + TilePad * 2 + TileText).takesFocus(gridRoute, e.id, inGrid && e.id == target),
                             onFocus = {
                                 FocusMemory.remember(routeKey, GRID)
-                                Selection.current = Selected.Group(e.platform.name, Tx.p(R.plurals.library_games, e.games.size), e.games, e.color)
+                                Selection.current = Selected.Group(e.platform.name, Tx.p(R.plurals.library_games, e.games.size), e.games, e.color, GroupTarget.System(e.id).takeIf { e.games.isNotEmpty() })
                             },
                         ) { open = e.id }
                     }

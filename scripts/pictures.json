@@ -455,13 +455,26 @@
       "file": "guide/game-menu.webp", "page": "game-menu", "screen": "top", "lang": ["en", "ar"],
       "title": { "en": "Y on a game", "ar": "Y على لعبة", "es": "Y sobre un juego", "fr": "Y sur un jeu", "ja": "ゲームの上でY", "pt-BR": "Y em um jogo", "zh-CN": "在游戏上按 Y" },
       "alt": {
-        "en": "The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to Up next, Notes, Edit game and View options.",
-        "ar": "قائمة Y على Coral Quest: العب، أضف إلى المفضّلة، الحالة، تقييمك، أضف إلى «على الدور»، الملاحظات، تعديل اللعبة، وخيارات العرض.",
-        "es": "El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a A continuación, Notas, Editar juego y Opciones de vista.",
-        "fr": "Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter aux prochains jeux, Notes, Modifier le jeu et Options d’affichage.",
-        "ja": "Coral QuestのYメニュー：遊ぶ、お気に入りに追加、ステータス、あなたの評価、「次に遊ぶ」に追加、メモ、ゲームを編集、表示オプション。",
-        "pt-BR": "O menu do Y em Coral Quest: Jogar, Favoritar, Status, Sua nota, Adicionar aos Próximos, Notas, Editar jogo e Opções de exibição.",
-        "zh-CN": "Coral Quest 上的 Y 菜单：开玩、收藏、状态、我的评分、加入“接下来玩”、笔记、编辑游戏和显示选项。"
+        "en": "The Y menu on Coral Quest: Play, Favorite, Status, Your rating, Add to Up next, Notes, Edit and View options.",
+        "ar": "قائمة Y على Coral Quest: العب، أضف إلى المفضّلة، الحالة، تقييمك، أضف إلى «على الدور»، الملاحظات، تعديل، وخيارات العرض.",
+        "es": "El menú Y sobre Coral Quest: Jugar, Favorito, Estado, Tu valoración, Agregar a A continuación, Notas, Editar y Opciones de vista.",
+        "fr": "Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter aux prochains jeux, Notes, Modifier et Options d’affichage.",
+        "ja": "Coral QuestのYメニュー：遊ぶ、お気に入りに追加、ステータス、あなたの評価、「次に遊ぶ」に追加、メモ、編集、表示オプション。",
+        "pt-BR": "O menu do Y em Coral Quest: Jogar, Favoritar, Status, Sua nota, Adicionar aos Próximos, Notas, Editar e Opções de exibição.",
+        "zh-CN": "Coral Quest 上的 Y 菜单：开玩、收藏、状态、我的评分、加入“接下来玩”、笔记、编辑和显示选项。"
+      }
+    },
+    {
+      "file": "spotlight-menu.webp", "page": "spotlight-menu", "screen": "top", "lang": ["en"],
+      "title": { "en": "Y on Spotlight", "ar": "Y في «تحت الأضواء»", "es": "Y en Spotlight", "fr": "Y dans Vedette", "ja": "スポットライトでY", "pt-BR": "Y no Destaque", "zh-CN": "聚光灯布局上按 Y" },
+      "alt": {
+        "en": "The Y menu on Spotlight: the highlighted cover, lit in its place, with the card of actions beside it.",
+        "ar": "قائمة Y في «تحت الأضواء»: الغلاف المحدّد مضيء في مكانه، وبجانبه بطاقة الإجراءات.",
+        "es": "El menú Y en Spotlight: la portada resaltada, iluminada en su lugar, con la tarjeta de acciones al lado.",
+        "fr": "Le menu Y dans Vedette : la jaquette choisie, éclairée à sa place, avec la carte d’actions à côté.",
+        "ja": "スポットライトのYメニュー：選んだカバーが元の場所で明るく残り、横に操作のカード。",
+        "pt-BR": "O menu do Y no Destaque: a capa destacada, acesa no lugar, com o cartão de ações ao lado.",
+        "zh-CN": "聚光灯布局上的 Y 菜单：高亮的封面在原位亮着，旁边是操作卡片。"
       }
     },
     {

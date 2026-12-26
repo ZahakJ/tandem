@@ -11,7 +11,9 @@ import kotlin.math.roundToInt
  * Of every picture the game has, the one that fills the block best is shown, cropped to it:
  *   - Its kind: a real box scan first, then box art (the box picked in its details, store icons, 600 × 900 grids),
  *     then key art (hero, fan art, title screens, screenshots), which only wins where nothing box-like fits (a wide
- *     card) and never in a tall or square block while the game has a box. A box the player picked themselves (not one of the icons Cocoon or a scrape filed) leads its kind.
+ *     card) and never in a tall or square block while the game has a box. A box another app picked from anywhere but the icon folders leads its kind.
+ *   - The cover the player chose in Edit game stands before every other box, whatever its shape and size. With square covers
+ *     asked for, a square one stands before a scan of the box ([CoverRule.outranked]).
  *   - How much of it the crop keeps: a picture whose shape is far off the block's (a 3 : 1 banner in a portrait card)
  *     is not cropped into it at all.
  *   - How sharp it stays: enlarged past [SOFT] it counts for much less, so a 256 px icon never wins over a 1024 px one.
@@ -28,6 +30,8 @@ enum class CoverSource(val weight: Float, val minKeep: Float) {
     Box(1f, 0.55f),
     /** Box art the player picked themselves, from anywhere but the folders scrapes file icons in. */
     Picked(1.2f, 0.55f),
+    /** The cover the player chose for the game in Edit game: no other box is shown instead of it. */
+    Chosen(1.2f, 0.55f),
     /** Key art, title screens and screenshots: wide pictures, used where no box-like picture fits. */
     Key(0.75f, 0.45f);
 
@@ -82,20 +86,32 @@ object CoverRule {
     }
 
     /**
+     * Whether [c] is a box that another of [cands] always stands before: any but the one the player chose, and a scan
+     * of the box where the player asked for square covers ([shape]) and there is a square one that isn't a scan (made
+     * without the strip a DS or GBA box has down its side, and found in the player's own order of sources).
+     */
+    private fun outranked(c: CoverCandidate, cands: List<CoverCandidate>, shape: CoverShape): Boolean = when {
+        !c.source.boxLike || c.source == CoverSource.Chosen -> false
+        cands.any { it.source == CoverSource.Chosen } -> true
+        else -> shape == CoverShape.Square && c.source == CoverSource.Scan &&
+            cands.any { it.source.boxLike && it.source != CoverSource.Scan && shape.fits(it.width, it.height) }
+    }
+
+    /**
      * The cover for a [w] x [h] px block from [cands], or null when there is no picture. A near tie goes to the bigger
      * picture, an exact one to the first, so the order candidates come in (the details' own first) decides. [maxFill]:
      * how far the best picture may be enlarged before it is shown whole instead; a view of equal boxes in a row (the
      * carousel) passes no limit, so a small icon fills its box like the rest instead of standing smaller in its blur.
      * [least]: a box whose crop would keep less of it than this is shown whole instead (the Shop, where a game is known
-     * by its cover alone: no title is cut).
+     * by its cover alone: no title is cut). [shape]: the shape of cover the player asked for.
      */
-    fun choose(cands: List<CoverCandidate>, w: Int, h: Int, maxFill: Float = MAX_FILL, least: Float = 0f): Fit? {
+    fun choose(cands: List<CoverCandidate>, w: Int, h: Int, maxFill: Float = MAX_FILL, least: Float = 0f, shape: CoverShape = CoverShape.Box): Fit? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
         val boxOnly = keyArtBeatenByABox(cands, w, h)
         var at = -1
         var top = 0f
         cands.forEachIndexed { i, c ->
-            if (boxOnly && !c.source.boxLike) return@forEachIndexed
+            if ((boxOnly && !c.source.boxLike) || outranked(c, cands, shape)) return@forEachIndexed
             val s = score(c, w, h)
             if (s <= 0f) return@forEachIndexed
             // Near-equal (within 2 %): the bigger copy, so a 256 px icon never stands in for the 1024 px one beside it.
@@ -108,7 +124,7 @@ object CoverRule {
         var best = -1
         var most = 0f
         cands.forEachIndexed { i, c ->
-            if (boxOnly && !c.source.boxLike) return@forEachIndexed
+            if ((boxOnly && !c.source.boxLike) || outranked(c, cands, shape)) return@forEachIndexed
             val (cw, ch) = containSize(c.width, c.height, w, h)
             val s = (cw.toFloat() * ch) / (w.toFloat() * h) * c.source.weight.pow(0.5f)
             if (s > most) { most = s; best = i }
@@ -152,7 +168,7 @@ object CoverRule {
      * the game has no box. Null when there is none.
      */
     fun shapeIndex(cands: List<CoverCandidate>): Int? {
-        val boxes = cands.indices.filter { cands[it].source.boxLike }.ifEmpty { cands.indices.toList() }
+        val boxes = cands.indices.filter { cands[it].source.boxLike && !outranked(cands[it], cands, CoverShape.Box) }.ifEmpty { cands.indices.toList() }
         return boxes.maxWithOrNull(compareBy<Int>({ cands[it].source.weight }, { cands[it].width.toLong() * cands[it].height }))
     }
 
@@ -163,8 +179,8 @@ object CoverRule {
      */
     fun chosenIndex(cands: List<CoverCandidate>, shape: CoverShape): Int? {
         if (shape == CoverShape.Box) return null
-        val own = cands.indices.filter { cands[it].source == CoverSource.Picked }
-        return own.ifEmpty { cands.indices.filter { cands[it].source.boxLike } }.filter { shape.fits(cands[it].width, cands[it].height) }
+        val own = cands.indices.filter { cands[it].source == CoverSource.Chosen }.ifEmpty { cands.indices.filter { cands[it].source == CoverSource.Picked } }
+        return own.ifEmpty { cands.indices.filter { cands[it].source.boxLike && !outranked(cands[it], cands, shape) } }.filter { shape.fits(cands[it].width, cands[it].height) }
             .maxWithOrNull(compareBy<Int>({ cands[it].source.weight }, { cands[it].width.toLong() * cands[it].height }))
     }
 

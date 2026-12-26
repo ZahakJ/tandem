@@ -77,4 +77,14 @@ class GroupPagingTest {
         assertEquals("s:gba", GroupPaging.sectionJump(keys, keys[3], -1))
         assertEquals(keys[0], GroupPaging.sectionJump(keys, keys[4], 1))
     }
+
+    @Test fun theMiddleCardStaysWhileTheHighlightIsInTheDock() {
+        val cards = listOf("g:a", "g:b", "g:c")
+        assertEquals("g:b", GroupPaging.middle(cards, "g:b", "g:c"))
+        assertEquals("g:c", GroupPaging.middle(cards, "app:*", "g:c"))
+        // Nothing on it yet, or a card that is gone: the first.
+        assertEquals("g:a", GroupPaging.middle(cards, null, null))
+        assertEquals("g:a", GroupPaging.middle(cards, "app:*", "g:gone"))
+        assertEquals(null, GroupPaging.middle(emptyList(), "app:*", "g:a"))
+    }
 }

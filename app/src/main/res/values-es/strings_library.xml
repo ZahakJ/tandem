@@ -535,6 +535,7 @@
     <string name="library_gedit_kind_video">Video</string>
     <string name="library_gedit_slot_yours">Tuyo</string>
     <string name="library_gedit_slot_missing">Falta</string>
+    <string name="library_gedit_source">De %1$s</string>
     <string name="library_gedit_from_none">Todavía no hay nada aquí.</string>
     <string name="library_gedit_from_yours">Tú elegiste esta, así que los escrapeos la conservan.</string>
     <string name="library_gedit_from_scrape">Encontrada por un escrapeo. Buscar arte puede reemplazarla.</string>
@@ -612,6 +613,14 @@
     <string name="library_gedit_on_top">Ahora en la pantalla de arriba</string>
     <string name="library_gedit_on_bottom">Ahora en la pantalla de abajo</string>
     <string name="library_gedit_on_both">Ahora en las dos pantallas</string>
+    <string name="library_gedit_on_one">Ahora en la pantalla</string>
+    <string name="library_gedit_keeps_top">La pantalla de arriba conserva tu elección</string>
+    <string name="library_gedit_keeps_bottom">La pantalla de abajo conserva tu elección</string>
+    <string name="library_gedit_keeps_both">Las dos pantallas conservan tus elecciones</string>
+    <string name="library_gedit_keeps_one">La pantalla conserva tu elección</string>
+    <string name="library_gedit_also_top">Usar también en la pantalla de arriba</string>
+    <string name="library_gedit_also_bottom">Usar también en la pantalla de abajo</string>
+    <string name="library_gedit_also_one">Usar también en la pantalla</string>
     <string name="library_screenart_tandem">Elección de Tandem</string>
     <string name="library_screenart_yours">Tu elección</string>
     <string name="library_screenart_let_tandem">Dejar que Tandem elija</string>

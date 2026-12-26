@@ -43,7 +43,7 @@ Nothing is lost by skipping; everything in the welcome is in Settings. The no-ac
 5. **IGDB (optional):** a free Twitch application's **Client ID** and **Client secret** (dev.twitch.tv/console/apps). **HowLongToBeat** needs no key but is off until you press **Turn on** on its card.
 6. **iiDB (optional):** it needs an iiSU account. <kbd>A</kbd> on **iiDB**, then **Get a key**, sign in to iiSU and copy the iiDB key from your profile into **API key**. It also brings the clips for **Settings › Sound & music › Game soundbites**.
 7. Each key is tested as soon as you save it (**Test** runs it again): ✓ means it works, ✗ says why.
-8. Get the art: **Settings › Library & art › Scrape library › Start scraping** for everything, or <kbd>Y</kbd> on a system › **Scrape these games**, or <kbd>Y</kbd> on a game › **Edit game** › **Find art** for one.
+8. Get the art: **Settings › Library & art › Scrape library › Start scraping** for everything, or <kbd>Y</kbd> on a system › **Scrape these games**, or <kbd>Y</kbd> on a game › **Edit** › **Find art** for one.
 
 [Artwork and scraping](scraping.md) has a worked example and every option. If a scrape finds nothing, see [A scrape gets no art](#a-scrape-gets-no-art) below.
 
@@ -138,9 +138,9 @@ That is the normal behavior without [Shizuku](resume.md). If Shizuku is set up, 
 - **No source can answer.** A source without its key is skipped, and libretro has nothing for Switch, Wii U or PC games. Download LaunchBox's index (**Set up sources › LaunchBox › Download**), or add a SteamGridDB key.
 - **LaunchBox's index isn't downloaded,** or was skipped with **Skip LaunchBox**: the scrape notes "LaunchBox needs its database". Download it, then scrape again. A system you added later needs **Download again**.
 - **ScreenScraper's quota is used up** for the day: the scrape says so and carries on with the other sources.
-- **Nothing was missing.** In **Fill in what's missing**, games that already have their art and details are skipped. Use **Redo everything**, or <kbd>Y</kbd> › **Edit game** › **Find art**.
+- **Nothing was missing.** In **Fill in what's missing**, games that already have their art and details are skipped. Use **Redo everything**, or <kbd>Y</kbd> › **Edit** › **Find art**.
 - **The game is hidden.** Hidden games are never sent anywhere.
-- **No source knew the game.** **Missed** on the finished scrape lists them; fix the name in <kbd>Y</kbd> › **Edit game** › **Details**, or use a picture of your own: <kbd>Y</kbd> › **Edit game** › <kbd>A</kbd> on the box art tile › **Pick a picture**.
+- **No source knew the game.** **Missed** on the finished scrape lists them; fix the name in <kbd>Y</kbd> › **Edit** › **Details**, or use a picture of your own: <kbd>Y</kbd> › **Edit** › <kbd>A</kbd> on the box art tile › **Pick a picture**.
 
 The full list of messages is in [When a scrape finds nothing](scraping.md#when-a-scrape-finds-nothing).
 
@@ -169,7 +169,7 @@ Heavy games (Switch games above all) can leave Android short of memory, and it t
 
 ### My play time looks wrong
 
-Sessions shorter than ten seconds don't count (the game still becomes your last played), and a session counts for at most six hours. Play time is only recorded for games started from Tandem. To start a game's history over, <kbd>Y</kbd> › **Edit game** › **Reset & delete** › **Reset play history**.
+Sessions shorter than ten seconds don't count (the game still becomes your last played), and a session counts for at most six hours. Play time is only recorded for games started from Tandem. To start a game's history over, <kbd>Y</kbd> › **Edit** › **Reset & delete** › **Reset play history**.
 
 ### Reporting a bug
 

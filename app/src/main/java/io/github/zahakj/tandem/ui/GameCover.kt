@@ -70,7 +70,8 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
         val arts = CoverArts.of(ctx, game)
         // Rounded so a block that grows a few px (a highlight's scale is a layer, not a size) keeps its answer.
         val bw = bucket(w); val bh = bucket(h)
-        val fit = remember(arts, bw, bh, fill, least) { arts?.let { a -> CoverRule.choose(a.map { CoverCandidate(it.source, it.width, it.height) }, w, h, if (fill) Float.MAX_VALUE else CoverRule.MAX_FILL, least) } }
+        val asked = CoverShape.forSystem(game.platform.id)
+        val fit = remember(arts, bw, bh, fill, least, asked) { arts?.let { a -> CoverRule.choose(a.map { CoverCandidate(it.source, it.width, it.height) }, w, h, if (fill) Float.MAX_VALUE else CoverRule.MAX_FILL, least, asked) } }
         val next: Drawn? = when {
             only != null -> Drawn(only.file, Alignment.Center)
             arts != null && fit == null -> { LaunchedEffect(game.key) { onShown?.invoke() }; null }
@@ -357,7 +358,7 @@ object CoverArts {
 
     private fun id(g: Game): String {
         val m = g.meta
-        return g.key + "\u0000" + m.box + "\u0000" + m.hero + "\u0000" + m.titleScreen + "\u0000" + m.screenshot + "\u0000" +
+        return g.key + "\u0000" + m.box + "\u0000" + m.hero + "\u0000" + m.titleScreen + "\u0000" + m.screenshot + "\u0000" + (io.github.zahakj.tandem.data.MediaKind.Box.field in m.lockedFields) + "\u0000" +
             System.identityHashCode(Libraries.of(g))
     }
 

@@ -130,7 +130,7 @@
     <string name="scrape_setup_want_source">Ative pelo menos uma fonte em Fontes</string>
     <string name="scrape_setup_start">Iniciar a busca</string>
     <string name="scrape_setup_leave_card">Eu trabalho em segundo plano e mostro como está indo na outra tela, pausando enquanto você joga.</string>
-    <string name="scrape_setup_leave">Você pode sair desta tela. Eu continuo e pauso enquanto você joga.</string>
+    <string name="scrape_setup_leave">Eu continuo se você sair e pauso enquanto você joga.</string>
     <plurals name="scrape_games">
         <item quantity="one">%1$d jogo</item>
         <item quantity="other">%1$d jogos</item>
@@ -309,9 +309,9 @@
     <string name="scrape_tagline_sgdb">Capas, banners e logos da comunidade para PC e Switch</string>
     <string name="scrape_tagline_libretro">Scans reais de caixas e telas de título de sistemas clássicos</string>
     <string name="scrape_tagline_hltb">Quanto tempo um jogo leva: história, extras e 100%</string>
-    <string name="scrape_setup_intro">As fontes são usadas nesta ordem.</string>
+    <string name="scrape_setup_intro">Vale a primeira fonte que tiver uma imagem.</string>
     <string name="scrape_setup_hint_set_up">Configurar</string>
-    <string name="scrape_setup_hint_order">Consultar antes / depois</string>
+    <string name="scrape_setup_hint_order">Antes / depois</string>
     <string name="scrape_setup_hint_done">Concluir</string>
     <string name="scrape_key_dev_id">ID de dev</string>
     <string name="scrape_key_dev_id_ask">ID de desenvolvedor do ScreenScraper</string>
@@ -451,6 +451,27 @@
     <string name="scrape_guide_ss_note">Precisa de um ID de desenvolvedor do ScreenScraper além de um login. LaunchBox e libretro funcionam sem conta.</string>
     <string name="scrape_key_after_dev">Por último</string>
 
+    <string name="scrape_style_title">Estilo da capa</string>
+    <string name="scrape_style_any">Qualquer</string>
+    <string name="scrape_style_alternate">Ilustração</string>
+    <string name="scrape_style_blurred">Desfocado</string>
+    <string name="scrape_style_white_logo">Logo branco</string>
+    <string name="scrape_style_material">Minimalista</string>
+    <string name="scrape_style_no_logo">Sem logo</string>
+    <string name="scrape_style_note">Se o SteamGridDB não tiver, usa a melhor que houver.</string>
+    <string name="scrape_style_needs">Precisa do SteamGridDB.</string>
+
+    <string name="scrape_order_all">Toda a arte</string>
+    <string name="scrape_order_covers">Capas</string>
+    <string name="scrape_order_backgrounds">Fundos</string>
+    <string name="scrape_order_logos">Logos</string>
+    <string name="scrape_order_screenshots">Capturas</string>
+    <string name="scrape_order_same">Igual a tudo</string>
+    <string name="scrape_order_own">Ordem própria</string>
+    <string name="scrape_order_own_of">Ordem própria: %1$s</string>
+    <string name="scrape_order_region">Imagens da sua região vêm primeiro.</string>
+    <string name="scrape_order_hint_kind">Tipo de arte</string>
+
     <string name="scrape_shape_title">Formato da capa</string>
     <string name="scrape_shape_box">Como a caixa</string>
     <string name="scrape_shape_square">Quadrada</string>
@@ -458,7 +479,7 @@
     <string name="scrape_shape_rest">Como o resto</string>
     <string name="scrape_shape_note">Se nenhuma fonte tiver, usa a melhor que houver, nunca esticada.</string>
     <string name="scrape_shape_only">Só para %1$s</string>
-    <string name="scrape_shape_redo">Refazer capas neste formato</string>
+    <string name="scrape_shape_redo">Refazer capas</string>
     <string name="scrape_shape_redo_detail">As suas e as bloqueadas ficam</string>
     <string name="scrape_shape_redo_none">Nada para refazer</string>
     <plurals name="scrape_shape_redo_count">

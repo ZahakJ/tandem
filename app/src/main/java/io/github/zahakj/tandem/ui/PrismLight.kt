@@ -101,7 +101,7 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
     val file = remember(game, game?.meta, Libraries.all, slot) {
         game?.let { g ->
             Libraries.of(g)?.let { lib ->
-                lib.pinned(g, bottom = slot == ScreenSlot.Bottom) ?: lib.keyArt(g)
+                lib.keyArt(g, bottom = slot == ScreenSlot.Bottom)
             }
         }
     }

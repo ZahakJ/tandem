@@ -119,7 +119,7 @@ Los juegos de tu PC también aparecen en sus sistemas, en las colecciones y en l
 
 **Guardar juegos en** elige a qué carpeta van los juegos nuevos: `ROMs` de Tandem, o una que agregaste, por ejemplo en una tarjeta SD.
 
-Para quitar un juego de la consola, <kbd>Y</kbd> › **Editar juego** › **Quitar de esta consola**. Sigue en tu PC, y vuelve a mostrarse con su nube. Para conservar su icono, su tiempo de juego y sus carpetas tal como están, [archívalo](library.md#archiving-a-game).
+Para quitar un juego de la consola, <kbd>Y</kbd> › **Editar** › **Quitar de esta consola**. Sigue en tu PC, y vuelve a mostrarse con su nube. Para conservar su icono, su tiempo de juego y sus carpetas tal como están, [archívalo](library.md#archiving-a-game).
 
 ## Guarda tus partidas en tu PC
 

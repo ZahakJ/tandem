@@ -103,4 +103,14 @@ class LibretroHostTest {
         assertEquals(LibretroHost.Server, back.host)
         assertEquals(listOf("A (USA)", "B (Japan)"), back.names)
     }
+
+    /** GitHub cuts a very long answer short: a folder missing from such a one isn't known to be empty. */
+    @Test fun anAnswerCutShortIsKnownAsThat() {
+        val f = java.io.File.createTempFile("tree", ".json")
+        try {
+            f.writeText("""{"tree":[{"path":"Named_Boxarts/A.png"}],"truncated":false}"""); assertTrue(LibretroListing.isWhole(f))
+            f.writeText("""{"tree":[{"path":"Named_Boxarts/A.png"}],"truncated": true}"""); assertFalse(LibretroListing.isWhole(f))
+            f.writeText(""); assertFalse(LibretroListing.isWhole(f))
+        } finally { f.delete() }
+    }
 }

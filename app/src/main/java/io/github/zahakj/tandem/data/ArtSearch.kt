@@ -8,6 +8,9 @@ import java.io.File
  * asked and the picture closest to that region wins, the earlier source on a tie, so a source that has the region
  * beats one that doesn't whatever their order. A source put first because it covers this kind best ([preferred])
  * keeps that place: its picture is taken as it is found too, whatever its region.
+ *
+ * With [inOrder] (the player decided the order, [ScrapeSettings.chosenOrders]) the first source that has a picture
+ * wins: region and language only choose among that source's own.
  */
 internal class ArtSearch(
     private val sources: List<ScrapeSource>,
@@ -18,6 +21,7 @@ internal class ArtSearch(
     private val label: String = "",
     /** The source asked first because it covers this kind best ([RunSources.promoted]), or null. */
     private val preferred: ScrapeSource? = null,
+    private val inOrder: Boolean = false,
 ) {
     class Found(val source: ScrapeSource, val art: RankedUrl, val file: File)
 
@@ -43,8 +47,10 @@ internal class ArtSearch(
             if (arts.isNotEmpty()) offered = true
             trace.line("$label: asked ${s.name}, " + if (arts.isEmpty()) "it offered nothing" else "it offered ${arts.joinToString { describe(it) }}")
             listed += arts.map { s to it }
-            arts.filter { it.rank == 0 || s == preferred }.firstNotNullOfOrNull { save(s, it) }?.let {
-                trace.line("$label: chose ${s.name} ${describe(it.art)}: ${if (it.art.rank == 0) "the asked region" else "the source preferred for this kind"}, the sources after it are not asked")
+            val now = if (inOrder) Closest.order(arts) else arts.filter { it.rank == 0 || s == preferred }
+            now.firstNotNullOfOrNull { save(s, it) }?.let {
+                val why = when { inOrder -> "the first source in the chosen order"; it.art.rank == 0 -> "the asked region"; else -> "the source preferred for this kind" }
+                trace.line("$label: chose ${s.name} ${describe(it.art)}: $why, the sources after it are not asked")
                 return it
             }
         }
@@ -64,5 +70,7 @@ internal class ArtSearch(
     private companion object {
         /** A source's first two pictures are tried, as before. */
         const val PER_SOURCE = 2
+
+        val Closest = Ranking<RankedUrl>({ it.rank }, { it.languageRank })
     }
 }

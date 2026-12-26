@@ -8,8 +8,7 @@ import org.xmlpull.v1.XmlPullParser
 import java.io.File
 
 /**
- * The string resources (res/values/strings_<area>.xml and their translations in values-ar, values-ja, values-zh-rCN,
- * values-fr): what a translation may hold, so a mistake fails here rather than as a crash or a wrong word on the
+ * The string resources (res/values/strings_<area>.xml and their translations in values-<language>): what a translation may hold, so a mistake fails here rather than as a crash or a wrong word on the
  * handheld. Missing translations are allowed (they show in English); the coverage is printed. docs/TRANSLATING.md.
  */
 class StringResourcesTest {
@@ -86,10 +85,10 @@ class StringResourcesTest {
         "" to setOf("one", "other"), "en" to setOf("one", "other"),
         "ar" to setOf("zero", "one", "two", "few", "many", "other"),
         "fr" to setOf("one", "other"), "es" to setOf("one", "other"),
-        "pt-BR" to setOf("one", "other"),
+        "pt-BR" to setOf("one", "other"), "it" to setOf("one", "other"),
         "ja" to setOf("other"), "zh-CN" to setOf("other"),
     )
-    private val allowed = mapOf("fr" to setOf("one", "many", "other"), "es" to setOf("one", "many", "other"), "pt-BR" to setOf("one", "many", "other"))
+    private val allowed = mapOf("fr" to setOf("one", "many", "other"), "es" to setOf("one", "many", "other"), "pt-BR" to setOf("one", "many", "other"), "it" to setOf("one", "many", "other"))
 
     @Test fun keysAreUniqueAndNamedForTheirFile() {
         for (f in folders) {
@@ -174,13 +173,43 @@ class StringResourcesTest {
         val config = File(res, "xml/locales_config.xml").readText()
         val listed = Regex("""android:name="([^"]+)"""").findAll(config).map { it.groupValues[1] }.toList()
         assertEquals("locales_config.xml lists Lang.offered", Lang.offered.map { it.tag }, listed)
-        for (f in translations) assertTrue("${f.name} is a language Tandem doesn't offer (Lang.offered)", f.tag in listed)
+        val known = (Lang.offered + Lang.coming).map { it.tag }
+        for (f in translations) assertTrue("${f.name} is a language Tandem doesn't know: add it to Lang.coming", f.tag in known)
+        assertEquals("a language is offered or coming, not both", known.distinct(), known)
+    }
+
+    private fun done(tag: String): Int = default.entries.filter { it.translatable }.let { all ->
+        val have = translations.firstOrNull { it.tag == tag }?.byName.orEmpty()
+        if (all.isEmpty()) 100 else all.count { it.name in have } * 100 / all.size
+    }
+
+    /** The rule of [Lang.READY_PERCENT]. A language that has reached it is only pointed out: its translator's change passes as it is. */
+    @Test fun noHalfTranslatedLanguageIsOffered() {
+        for (l in Lang.offered.filter { it.tag != "en" }) {
+            assertTrue("${l.name} is ${done(l.tag)}% translated: under ${Lang.READY_PERCENT}% it belongs in Lang.coming", done(l.tag) >= Lang.READY_PERCENT)
+        }
+        for (l in Lang.coming) println("${l.name}: ${done(l.tag)}% of ${Lang.READY_PERCENT}%" + if (done(l.tag) >= Lang.READY_PERCENT) ", ready to be offered (docs/TRANSLATING.md, \"A new language\")" else "")
+    }
+
+    /** A handheld set to a language that is still coming shows Tandem in the next one it has, else in English. */
+    @Test fun aComingLanguageIsNotShownByAccident() {
+        fun said(vararg tags: String) = Lang.written(tags.map(java.util.Locale::forLanguageTag)).map { it.toLanguageTag() }
+        for (l in Lang.coming) {
+            assertEquals(listOf("en"), said(l.tag))
+            assertEquals(listOf("fr-FR"), said(l.tag, "fr-FR"))
+            assertEquals("en", io.github.zahakj.tandem.data.Handbook.langFor(java.util.Locale.forLanguageTag(l.tag), asked = false))
+            assertEquals(l.tag, io.github.zahakj.tandem.data.Handbook.langFor(java.util.Locale.forLanguageTag(l.tag), asked = true))
+        }
+        for (l in Lang.offered) assertEquals(listOf(l.tag), said(l.tag))
+        assertEquals(listOf("he-IL"), said("he-IL"))
+        assertEquals("a release lists none of them", Lang.offered, Lang.listed(translating = false))
+        assertEquals("a debug build lists them last", Lang.offered + Lang.coming, Lang.listed(translating = true))
     }
 
     @Test fun coverage() {
         val total = default.entries.count { it.translatable }
         println("String resources: $total in English")
-        for (tag in Lang.offered.map { it.tag }.filter { it != "en" }) {
+        for (tag in (Lang.offered + Lang.coming).map { it.tag }.filter { it != "en" }) {
             val f = translations.firstOrNull { it.tag == tag }
             val done = f?.entries?.size ?: 0
             println("  $tag: $done of $total translated (${if (total == 0) 100 else done * 100 / total}%), the rest shows in English")

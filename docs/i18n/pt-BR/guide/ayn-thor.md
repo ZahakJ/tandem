@@ -54,7 +54,7 @@ Você pode escolher o estilo em três níveis; a escolha do jogo vence a do sist
 
 - **Todos os jogos:** **Configurações › Duas telas › Ao jogar › Tela inferior ao jogar** (os emuladores de 3DS e DS mantêm a própria tela, não importa o que esteja escolhido).
 - **Um sistema:** **Configurações › Biblioteca e arte › Sistemas e emuladores**, <kbd>A</kbd> no sistema › **Tela inferior ao jogar**.
-- **Um jogo:** <kbd>Y</kbd> › **Editar jogo** › **Jogar** › **Tela inferior ao jogar**.
+- **Um jogo:** <kbd>Y</kbd> › **Editar** › **Jogar** › **Tela inferior ao jogar**.
 
 Jogos iniciados na tela inferior nunca a recebem.
 
@@ -140,7 +140,7 @@ De qualquer forma, o controle continua com o jogo. Um jogo que lê o teclado e o
 
 #### Suspensão e notificações
 
-- **Pausar na suspensão** (**Configurações › Jogando › Desempenho e suspensão**, ativado por padrão, precisa do acesso do próprio portátil, ou do Shizuku como root, e do [Botão Home do controle](controls.md#the-controllers-home-guide-button) ativado): um minuto depois de a tela apagar, os jogos deixados abertos são pausados, para o áudio de um emulador não manter o portátil acordado. Eles continuam de onde estavam quando você o acorda.
+- **Pausar na suspensão** (**Configurações › Jogando › Desempenho e suspensão**, ativado por padrão, precisa do acesso do próprio portátil, ou do Shizuku como root): um minuto depois de a tela apagar, os jogos deixados abertos são pausados, para o áudio de um emulador não manter o portátil acordado. Eles continuam de onde estavam quando você o acorda.
 - **Modo imersão** (**Configurações › Jogando**, ativado por padrão): enquanto um jogo roda, o Não perturbe fica ativado com regras próprias do Tandem, então nada do Android atrapalha: sem pop-ups de notificação, sons, luzes ou vibrações, só alarmes e o som do próprio jogo. As notificações continuam chegando à barra para depois. Voltar ao Tandem devolve o Não perturbe como estava, e um que você ativou nunca é tocado.
 
 <details>
@@ -185,7 +185,7 @@ Rode um jogo pesado rápido e com a ventoinha forte, e todo o resto frio e silen
 A central de controle do Thor tem um modo de desempenho (Padrão, Desempenho, Alto desempenho), um modo de ventoinha (Desligado, Silencioso, Inteligente, Esportivo ou uma velocidade personalizada) e uma taxa de atualização da tela superior (60 ou 120 Hz). O Tandem pode ajustá-los enquanto um jogo roda e devolver tudo quando você volta:
 
 - **Para todos os jogos:** **Configurações › Jogando › Desempenho e suspensão**, as linhas **Modo de desempenho**, **Modo da ventoinha** e **Taxa de atualização**. Cada uma começa em **Não mudar**, que deixa como você ajustou na central de controle.
-- **Para um jogo:** <kbd>Y</kbd> no jogo › **Editar jogo** › **Jogar**, as mesmas três linhas; <kbd>A</kbd> em uma lista as opções. **Padrão** segue as configurações acima, **Não mudar** não mexe naquela, não importa o que o padrão diga, e um valor é exclusivo deste jogo.
+- **Para um jogo:** <kbd>Y</kbd> no jogo › **Editar** › **Jogar**, as mesmas três linhas; <kbd>A</kbd> em uma lista as opções. **Padrão** segue as configurações acima, **Não mudar** não mexe naquela, não importa o que o padrão diga, e um valor é exclusivo deste jogo.
 
 Um jogo pesado de Switch pode ter Alto desempenho, Esportivo e 120 Hz enquanto os de Game Boy ficam no modo Padrão, silencioso, e em 60 Hz. O perfil do jogo aparece como uma linha na tela inferior enquanto ele roda (“Alto desempenho · Esportivo · 120 Hz”).
 
@@ -240,5 +240,5 @@ O Tandem segue o que o Android informa como A e B; se parecerem trocados, confir
 ## Dicas
 
 - **Guarde os dados do Tandem junto com seus jogos.** **Configurações › Tandem › Seus dados › Fazer backup** salva favoritos, tempo de jogo, a aparência, o layout do Início e as escolhas de emulador em `ROMs/tandem/backup/`; **Restaurar** devolve tudo em um aparelho novo.
-- **Oculte o que você não joga:** <kbd>Y</kbd> em um jogo › **Editar jogo** › **Organizar** › **Ocultar este jogo**.
+- **Oculte o que você não joga:** <kbd>Y</kbd> em um jogo › **Editar** › **Organizar** › **Ocultar este jogo**.
 - **Já buscou arte com o ES-DE?** Deixe a arte onde está, em `ES-DE/downloaded_media` ou `ROMs/downloaded_media`; o Tandem a usa de lá.

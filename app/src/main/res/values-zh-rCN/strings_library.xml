@@ -521,6 +521,7 @@
     <string name="library_gedit_kind_video">视频</string>
     <string name="library_gedit_slot_yours">你选的</string>
     <string name="library_gedit_slot_missing">缺少</string>
+    <string name="library_gedit_source">来自 %1$s</string>
     <string name="library_gedit_from_none">这里还没有。</string>
     <string name="library_gedit_from_yours">这是你选的，刮削会保留它。</string>
     <string name="library_gedit_from_scrape">刮削找到的。「找图片」可能会替换它。</string>
@@ -599,6 +600,14 @@
     <string name="library_gedit_on_top">正显示在上屏</string>
     <string name="library_gedit_on_bottom">正显示在下屏</string>
     <string name="library_gedit_on_both">正显示在两块屏上</string>
+    <string name="library_gedit_on_one">正显示在屏幕上</string>
+    <string name="library_gedit_keeps_top">上屏保留你的选择</string>
+    <string name="library_gedit_keeps_bottom">下屏保留你的选择</string>
+    <string name="library_gedit_keeps_both">两块屏都保留你的选择</string>
+    <string name="library_gedit_keeps_one">屏幕保留你的选择</string>
+    <string name="library_gedit_also_top">也用于上屏</string>
+    <string name="library_gedit_also_bottom">也用于下屏</string>
+    <string name="library_gedit_also_one">也用于屏幕</string>
     <string name="library_screenart_tandem">Tandem 精选</string>
     <string name="library_screenart_yours">你的选择</string>
     <string name="library_screenart_let_tandem">交给 Tandem 挑</string>

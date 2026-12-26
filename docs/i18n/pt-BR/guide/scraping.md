@@ -42,7 +42,7 @@ Aqui está uma busca do começo ao fim. Você tem 40 jogos de Switch, alguns sem
 2. **Concluir**, <kbd>B</kbd> e depois <kbd>A</kbd> em **Buscar arte e detalhes**.
 3. Na tela de busca, **Jogos** diz **Todos os sistemas**: aperte <kbd>◀</kbd> / <kbd>▶</kbd> até dizer **Nintendo Switch**. O lado direito diz algo como “40 jogos para verificar · 12 ainda sem capa” e, abaixo, as fontes que serão consultadas (sem chaves, `LaunchBox › libretro`).
 4. Deixe o **Modo** em **Completar o que falta** e aperte <kbd>A</kbd> em **Iniciar a busca**. Com duas telas, o Tandem volta à biblioteca e o cartão de progresso aparece na tela inferior (“Buscando em segundo plano”); a barra superior mostra **✦ Buscando 5/40**. Você pode continuar navegando; a busca pausa enquanto um jogo roda. O cartão conta os jogos **encontrados**, **com detalhes**, **faltando** e já **completos**, com **Pausar**, **Cancelar** e **Fechar** para tocar.
-5. Quando termina, o cartão resume (“Arte nova para 12 jogos · detalhes para 30”) por meio minuto. **Buscar arte e detalhes** de novo mostra a busca concluída: **Tudo pronto!**, as capas novas e **Não achados**, os jogos que nenhuma fonte conhecia, para escolher a arte à mão (<kbd>Y</kbd> › **Editar jogo** › **Arte**).
+5. Quando termina, o cartão resume (“Arte nova para 12 jogos · detalhes para 30”) por meio minuto. **Buscar arte e detalhes** de novo mostra a busca concluída: **Tudo pronto!**, as capas novas e **Não achados**, os jogos que nenhuma fonte conhecia, para escolher a arte à mão (<kbd>Y</kbd> › **Editar** › **Arte**).
 
 ![O cartão de busca na tela inferior durante uma busca: Buscando arte…, 196 de 198, a fonte consultada e o tempo restante, com Pausar e Cancelar.](../../site/assets/screenshots/guide/scrape-running.webp "Uma busca em andamento")
 ![O cartão de busca no pé da tela inferior depois de uma busca: arte nova para 5 jogos · detalhes para 173, com as contagens de encontrados, com detalhes, faltando, falhas e completos.](../../site/assets/screenshots/guide/scrape-done.webp "Uma busca concluída na tela inferior")
@@ -112,9 +112,14 @@ Um só aviso reúne todas as fontes: ative e desative, adicione chaves, teste e 
 | O direcional | Move entre os blocos |
 | <kbd>A</kbd> em uma fonte | Abre o cartão dela: o que oferece, se pede conta, onde exatamente obter uma chave e o que envia |
 | <kbd>L1</kbd> / <kbd>R1</kbd> em uma fonte | Consulta antes ou depois: o bloco anda uma posição, e o cursor vai junto |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | Vai para a ordem de outro tipo de arte |
 | <kbd>B</kbd> | Concluir |
 
 **A ordem.** Uma busca pede tudo à primeira fonte, e depois a cada uma das seguintes só o que ainda falta. A ordem padrão é ScreenScraper, LaunchBox, IGDB, SteamGridDB, miniaturas do libretro, HowLongToBeat, iiDB; uma fonte sem as chaves é simplesmente pulada, então, sem chaves, a ordem na prática é LaunchBox e depois libretro.
+
+Enquanto você não mudar a ordem, as imagens da sua região vêm primeiro, seja qual for a fonte que as tenha. Depois que você muda, vale a primeira fonte que tiver uma imagem, e a região e o idioma só escolhem entre as dela. O [formato](#cover-shape) e o [estilo da capa](#cover-style) que você escolher vêm antes da ordem: esse formato é pedido primeiro a todas as fontes.
+
+**Uma ordem para cada tipo de arte.** Em cima das fontes há abas: **Toda a arte**, **Capas**, **Fundos**, **Logos** e **Capturas**. Cada tipo diz **Igual a tudo** até você mover uma fonte ali; aí diz **Ordem própria**, e o botão **Igual a tudo** desfaz. Cada aba mostra só as fontes que têm aquele tipo.
 
 <details>
 <summary>O que o estado e o cartão de uma fonte mostram</summary>
@@ -137,12 +142,12 @@ Você pode buscar para a biblioteca inteira, um sistema ou pasta, ou um único j
 | --- | --- |
 | **Configurações › Biblioteca e arte › Buscar arte e detalhes** | A tela de busca, para todos os sistemas ou um (<kbd>A</kbd> em **Jogos** abre uma grade dos seus sistemas) |
 | <kbd>Y</kbd> em um sistema ou em uma das pastas dele › **Buscar arte e detalhes** | A tela de busca, para aquele sistema ou pasta. Na grade de ícones, um sistema cujos jogos ainda não têm capa traz a opção na primeira página da tela de edição. |
-| <kbd>Y</kbd> › **Editar jogo** › **Buscar arte** | Só aquele jogo, na hora, pede o mesmo que Buscar na biblioteca, mas busca tudo de novo (sem nunca substituir campos travados): capa, arte principal, logo e captura, mais os extras e detalhes que você escolheu. Fica destacado em um jogo ao qual falta uma delas; o cartão diz qual fonte está consultando, depois o que achou ou onde procurou em vão, com **Outro nome…**, **Escolher entre os resultados**, **Escolher uma imagem** e **Configurar …** abaixo quando não apareceu nada (veja [Editar um jogo](library.md#editing-a-game)) |
-| <kbd>Y</kbd> › **Editar jogo** › **Arte** › **Escolher entre os resultados** | Mostra o que cada fonte tem para aquele jogo; <kbd>L1</kbd> / <kbd>R1</kbd> alternam entre capa, arte principal e logo; **Deste dispositivo** abre o navegador de imagens do Tandem para escolher uma sua: ROMs, Arte do Tandem, Imagens, Downloads ou qualquer pasta, pelo direcional, com **App Arquivos** e **Fotos** a um botÃ£o |
+| <kbd>Y</kbd> › **Editar** › **Buscar arte** | Só aquele jogo, na hora, pede o mesmo que Buscar na biblioteca, mas busca tudo de novo (sem nunca substituir campos travados): capa, arte principal, logo e captura, mais os extras e detalhes que você escolheu. Fica destacado em um jogo ao qual falta uma delas; o cartão diz qual fonte está consultando, depois o que achou ou onde procurou em vão, com **Outro nome…**, **Escolher entre os resultados**, **Escolher uma imagem** e **Configurar …** abaixo quando não apareceu nada (veja [Editar um jogo](library.md#editing-a-game)) |
+| <kbd>Y</kbd> › **Editar** › **Arte** › **Escolher entre os resultados** | Mostra o que cada fonte tem para aquele jogo; <kbd>L1</kbd> / <kbd>R1</kbd> alternam entre capa, arte principal e logo; **Deste dispositivo** abre o navegador de imagens do Tandem para escolher uma sua: ROMs, Arte do Tandem, Imagens, Downloads ou qualquer pasta, pelo direcional, com **App Arquivos** e **Fotos** a um botÃ£o |
 
 **Arte mais nítida.** O Tandem guarda imagens grandes o bastante para o lugar que preenchem: capas de até 1024 pixels, arte principal 2560, logos 1200, telas de título e capturas 1920 (uma tela superior inteira). Do SteamGridDB, ele pega primeiro as maiores grades e artes principais. A arte baixada pelo Tandem 0.11 ou anterior foi guardada menor (capa 640, arte principal 1280) e não é baixada de novo sozinha: em um jogo assim, **Buscar arte** diz quais imagens podem ficar mais nítidas agora (a etiqueta diz **Mais nítida**) e <kbd>A</kbd> as baixa de novo para aquele jogo. As imagens que você mesmo escolheu ficam como estão. Para fazer vários jogos de uma vez, busque no modo **Refazer tudo**.
 
-**Na tela inferior**, uma arte principal grande vem na frente (cortada na parte mais cheia de detalhes), depois o que preencher a tela com nitidez: uma captura ou tela de título 16:9 ganha de um banner pequeno de 1920 × 620, que apareceria como uma faixa fina, e entre imagens do mesmo tipo ganha a maior. Quando a melhor ainda é pequena demais para preencher a tela sem ficar borrada, ela é mostrada inteira sobre uma cópia desfocada dela mesma, em vez de ampliada. Para escolher você mesmo, defina uma imagem para cada tela em [Editar jogo › Arte](library.md#the-pictures-on-the-screens).
+**Na tela inferior**, uma arte principal grande vem na frente (cortada na parte mais cheia de detalhes), depois o que preencher a tela com nitidez: uma captura ou tela de título 16:9 ganha de um banner pequeno de 1920 × 620, que apareceria como uma faixa fina, e entre imagens do mesmo tipo ganha a maior. Quando a melhor ainda é pequena demais para preencher a tela sem ficar borrada, ela é mostrada inteira sobre uma cópia desfocada dela mesma, em vez de ampliada. Para escolher você mesmo, defina uma imagem para cada tela em [Editar › Arte](library.md#the-pictures-on-the-screens).
 
 ![A tela de busca: Jogos em Todos os sistemas, Completar o que falta ou Refazer tudo, depois os tipos de arte como blocos com uma imagem real dos seus jogos, marcados quando ativados (Capa, Arte principal, Logo), com Tela de título desativada; à direita, 172 jogos para verificar, 1 jogo precisa de arte e 34 precisam de detalhes, uma nota sobre o modo e Iniciar a busca.](../../site/assets/screenshots/guide/scrape-library.webp "Configurações › Biblioteca e arte › Buscar arte e detalhes")
 
@@ -154,6 +159,7 @@ As opções da tela de busca:
 | Modo | Completar o que falta | Os dois lado a lado; <kbd>◀</kbd> / <kbd>▶</kbd> passa entre eles. **Completar o que falta**: todo jogo sem alguma arte ou detalhe recebe só isso. **Refazer tudo**: busca tudo de novo e substitui. Nos dois, o que você escolheu ou editou à mão fica. À direita, quantos jogos precisam de arte e de detalhes |
 | Arte | Capa, Arte principal, Logo, Captura de tela do jogo | Um bloco para cada tipo, mostrando um exemplo de um dos seus jogos. Capa, Arte principal, Logo e Captura de tela do jogo são sempre buscados (o bloco diz **Sempre buscado**), igual a **Buscar arte**; <kbd>A</kbd> alterna os extras: Tela de título, Vídeo (uns 3 MB por jogo) e **Caixa física** (fotos da caixa e da lombada reais para a vista Estante, separadas da sua capa) |
 | Formato da capa | Como a caixa | Que formato procurar primeiro: **Como a caixa**, **Quadrada** ou **Vertical**, para todos os sistemas ou, com um sistema escolhido em Jogos, só para ele. Veja [Formato da capa](#cover-shape) |
+| Estilo da capa | Qualquer | Que visual procurar primeiro, para as capas combinarem entre si. Veja [Estilo da capa](#cover-style) |
 | Detalhes do jogo | Ativado | Uma chave geral e depois uma etiqueta para cada: Nome, Descrição, Gêneros, Desenvolvedora e distribuidora, Ano de lançamento, Jogadores, Nota e Tempo para zerar (HowLongToBeat) |
 | Região e idioma | do seu dispositivo | Qual capa e descrição preferir: as quatro regiões lado a lado, os idiomas em uma grade |
 | Fontes | | As fontes na ordem em que são consultadas, com o estado de cada uma. <kbd>A</kbd> abre **Configurar fontes**, o único lugar para configurá-las e mudar a ordem |
@@ -188,25 +194,37 @@ As imagens baixadas são salvas em `ROMs/downloaded_media/<system>/<kind>/`, com
 
 **Formato da capa**, na tela **Buscar arte e detalhes**, diz quais capas procurar primeiro. Três cartões mostram os mesmos jogos em cada formato:
 
-![Formato da capa na tela de busca: três cartões, Como a caixa, Quadrada e Vertical, cada um com as mesmas três capas desenhadas nesse formato, Quadrada escolhida e marcada, e embaixo Refazer capas neste formato com 16 capas.](../../../../site/assets/screenshots/guide/cover-shape.webp "Formato da capa (ilustração)")
+![Formato da capa na tela de busca: três cartões, Como a caixa, Quadrada e Vertical, cada um com as mesmas três capas desenhadas nesse formato, Quadrada escolhida e marcada, e embaixo Estilo da capa.](../../../../site/assets/screenshots/guide/cover-shape.webp "Formato da capa (ilustração)")
 
 - **Como a caixa**: o formato que a caixa do jogo tiver. Uma capa da sua região vem antes da ordem das suas fontes.
-- **Quadrada** ou **Vertical**: esse formato é pedido primeiro a cada fonte, na ordem que você definiu. Se nenhuma fonte tiver, usa a melhor que houver, nunca esticada. As telas iniciais mostram essa capa no próprio formato, até a de um jogo de Switch. Os cartões largos e redondos continuam como estão.
+- **Quadrada** ou **Vertical**: esse formato é pedido primeiro a cada fonte, na ordem que você definiu. Se nenhuma fonte tiver, usa a melhor que houver, nunca esticada. As telas iniciais mostram essa capa no próprio formato, até a de um jogo de Switch. Os cartões largos e redondos continuam como estão. Com **Quadrada**, uma capa quadrada também vem antes do scan da caixa (`box2dfront`), que fica para a Estante.
 
 Um sistema pode ter o seu: escolha-o em **Jogos** e selecione ali, ou abra a página dele em **Sistemas e emuladores**. **Como o resto** segue a escolha feita para todos os sistemas.
 
-As capas que você já tem ficam. **Refazer capas neste formato**, embaixo dos cartões, diz quantas capas baixadas pelo Tandem têm outro formato e busca essas de novo. Onde nenhuma fonte tem o formato, a capa antiga fica. As que você escolheu ou bloqueou, e a arte de outros apps, nunca são trocadas.
+As capas que você já tem ficam. **Refazer capas**, embaixo dos cartões, diz quantas capas baixadas pelo Tandem têm outro formato, ou foram achadas com outra ordem ou outro estilo, e procura essas de novo. Onde nenhuma fonte tem uma melhor, a capa antiga fica. As que você escolheu ou bloqueou, e a arte de outros apps, nunca são trocadas.
 
-Quando você escolhe arte à mão, as imagens no seu formato vêm primeiro.
+Quando você escolhe arte à mão, as imagens no seu formato vêm primeiro. Nenhuma outra capa aparece no lugar da que você escolheu.
 
 <details>
 <summary>As mesmas capas em dois dispositivos</summary>
 
-Dois dispositivos com os mesmos ajustes terminam com as mesmas capas. Três coisas precisam ser iguais: as fontes e a ordem delas (o LaunchBox precisa estar baixado nos dois), o formato da capa, e a região e o idioma, que começam no país e no idioma de cada dispositivo. O que as fontes oferecem também muda com o tempo.
+Dois dispositivos com os mesmos ajustes terminam com as mesmas capas. Precisam ser iguais as fontes e a ordem delas (o LaunchBox precisa estar baixado nos dois), o formato e o estilo da capa, e a região e o idioma, que começam no país e no idioma de cada dispositivo. O que as fontes oferecem também muda com o tempo. A arte que já estava lá, de outro app ou de uma busca anterior, fica: **Refazer capas** procura de novo as que o Tandem baixou.
 
 Se não der para acessar uma fonte durante a busca, o Tandem usa o que as outras têm e procura de novo na próxima vez que você usar **Completar o que falta**.
 
 </details>
+
+## Estilo da capa
+
+O **Estilo da capa**, na tela **Buscar arte e detalhes**, deixa todas as capas com o mesmo visual. Os cartões mostram os mesmos jogos em cada estilo:
+
+![Estilo da capa na tela de busca: seis cartões, Qualquer, Ilustração, Desfocado, Logo branco, Minimalista e Sem logo, cada um com as mesmas capas inventadas naquele estilo, com Minimalista escolhido e marcado.](../../../../site/assets/screenshots/guide/cover-style.webp "Estilo da capa (ilustração)")
+
+O SteamGridDB é a única fonte que separa as capas por estilo, então você precisa da chave dele. Esse estilo é pedido a ele primeiro, seja qual for a ordem. Se ele não tiver nenhuma para um jogo, vale a melhor que houver. No SteamGridDB os estilos se chamam Alternate (**Ilustração**), Blurred, White Logo, Material (**Minimalista**) e No Logo.
+
+Com **Qualquer**, só a ordem decide. Para dar o novo estilo às capas que você já tem, aperte **Refazer capas**.
+
+Para saber de onde veio uma imagem, abra a arte do jogo ao editá-lo e aperte <kbd>A</kbd> nela: **De SteamGridDB**, por exemplo. O Tandem sabe isso das imagens que baixou.
 
 ## Arte dos sistemas
 
@@ -269,6 +287,6 @@ Ache na coluna da esquerda o que você está vendo; a da direita diz o motivo e 
 | “Não foi possível acessar …, usando as outras fontes”, “Sem conexão com a internet” | Sem rede, ou o serviço está fora do ar. Confira o Wi-Fi e comece de novo |
 | “Os detalhes precisam do LaunchBox, do ScreenScraper ou do IGDB ativado” | libretro, SteamGridDB e HowLongToBeat não dão descrições |
 | “Nada de novo desta vez” | Nos modos de preencher o que falta, um jogo que já tem o que você escolheu é pulado. Use **Refazer tudo**, ou **Buscar arte** para um só |
-| Um jogo que você editou mantém a arte ou o nome antigo | Você o travou ao editá-lo, e uma busca nunca substitui o que você escolheu. Use <kbd>X</kbd> no campo em **Editar jogo › Detalhes** para destravar |
+| Um jogo que você editou mantém a arte ou o nome antigo | Você o travou ao editá-lo, e uma busca nunca substitui o que você escolheu. Use <kbd>X</kbd> no campo em **Editar › Detalhes** para destravar |
 | Alguns jogos são pulados | Jogos ocultos nunca são enviados a lugar nenhum. Reexiba o jogo para buscar |
-| **Não encontrado** em um jogo | Nenhuma fonte conhecia o título. Renomeie em **Editar jogo › Detalhes** para o nome certo e use **Buscar arte**, ou **Escolher uma imagem** no bloco da capa |
+| **Não encontrado** em um jogo | Nenhuma fonte conhecia o título. Renomeie em **Editar › Detalhes** para o nome certo e use **Buscar arte**, ou **Escolher uma imagem** no bloco da capa |

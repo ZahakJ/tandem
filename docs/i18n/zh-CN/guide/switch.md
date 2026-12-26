@@ -19,7 +19,7 @@ Tandem 会自己为每款游戏挑选应用；你也可以按游戏单独指定�
 
 对于单款游戏，Tandem 是这样决定的：
 
-1. **你为它指定的模拟器优先**（<kbd>Y</kbd> › **编辑游戏** › **游玩** › **模拟器**；见[选择模拟器](library.md#choosing-an-emulator)）。每款 Switch 游戏的列表里都有 Peanuts Native 和 Peanuts Native+；如果 Tandem 不知道 Peanuts 已经为某款游戏做好准备，那一行会显示**需先在 Peanuts 里点“Prepare”**，选它会打开 Peanuts，Tandem 知道游戏的 Title ID 时还会一并带过去。Asterwake 也在列表里，那一行显示**以原生方式启动，未准备好则打开应用准备**。
+1. **你为它指定的模拟器优先**（<kbd>Y</kbd> › **编辑** › **游玩** › **模拟器**；见[选择模拟器](library.md#choosing-an-emulator)）。每款 Switch 游戏的列表里都有 Peanuts Native 和 Peanuts Native+；如果 Tandem 不知道 Peanuts 已经为某款游戏做好准备，那一行会显示**需先在 Peanuts 里点“Prepare”**，选它会打开 Peanuts，Tandem 知道游戏的 Title ID 时还会一并带过去。Asterwake 也在列表里，那一行显示**以原生方式启动，未准备好则打开应用准备**。
 2. 否则，**Peanuts Native 已经构建好的游戏就在那里运行**。如果两个 Peanuts 应用都构建了，就在官方的 Peanuts Native 里运行，也就是一直保持更新的那个；只有 Peanuts Native+ 构建过的游戏就在 Peanuts Native+ 里运行。
 3. 否则用平台的模拟器（先 Eden Duo，再 Eden；在**设置 › 游戏库与图片 › 平台和模拟器**里可以改平台的模拟器）。Peanuts 没构建过的游戏，除非你指定，否则永远不会交给它。
 
@@ -67,15 +67,15 @@ Peanuts Native 会用你自己的游戏副本，在掌机上把 Switch 游戏构
 | 你看到的 | 在哪里 | 意思 |
 | --- | --- | --- |
 | **⚡ 原生**徽章 | 下屏上和游戏一起显示，聚光灯的面板里也有 | Peanuts 已经构建好了：按 <kbd>A</kbd> 就原生运行 |
-| **构建原生版本** | <kbd>Y</kbd> › **编辑游戏** › **游玩** | Peanuts 有这款游戏这个版本的配置，可以构建。按 <kbd>A</kbd> 会在能构建它的、功能最全的 Peanuts 应用里开始构建。Pip 会说“正在原生构建 …。这需要 5 到 40 分钟；这期间你可以继续玩” |
-| **正在原生构建** · `Importing · 31 %` | 构建期间的 <kbd>Y</kbd> › **编辑游戏** › **游玩** | 构建进行到哪一步、完成了多少。按 <kbd>A</kbd> 会再问一次 Peanuts |
+| **构建原生版本** | <kbd>Y</kbd> › **编辑** › **游玩** | Peanuts 有这款游戏这个版本的配置，可以构建。按 <kbd>A</kbd> 会在能构建它的、功能最全的 Peanuts 应用里开始构建。Pip 会说“正在原生构建 …。这需要 5 到 40 分钟；这期间你可以继续玩” |
+| **正在原生构建** · `Importing · 31 %` | 构建期间的 <kbd>Y</kbd> › **编辑** › **游玩** | 构建进行到哪一步、完成了多少。按 <kbd>A</kbd> 会再问一次 Peanuts |
 | “Peanuts Native 无法构建这个版本：……” | 点构建之后的一条消息 | Peanuts 拒绝了，并说明原因（通常是它没有这个游戏版本的配置） |
 
 Peanuts 没有配置的游戏不会显示这一行。构建进度在 Peanuts 自己的应用里也能看到。
 
 ![选中一款 Peanuts Native 已构建的 Switch 游戏时的下屏：它的图片、标志和 ⚡ 原生徽章。](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Peanuts Native 已构建的游戏")
 
-**下屏**。如果 Peanuts Native 为某款游戏带了伴侣画面，它会自己画游戏的第二块屏幕，所以 Tandem 把下屏让给它（**交给模拟器**样式）。没有伴侣画面的构建游戏，下屏和其他游戏一样显示 Tandem 的游戏图片。<kbd>Y</kbd> › **编辑游戏** › **游玩** › **游戏时的下屏**可以按游戏修改。
+**下屏**。如果 Peanuts Native 为某款游戏带了伴侣画面，它会自己画游戏的第二块屏幕，所以 Tandem 把下屏让给它（**交给模拟器**样式）。没有伴侣画面的构建游戏，下屏和其他游戏一样显示 Tandem 的游戏图片。<kbd>Y</kbd> › **编辑** › **游玩** › **游戏时的下屏**可以按游戏修改。
 
 <details>
 <summary>Tandem 怎么跟上 Peanuts 的进度</summary>
@@ -92,7 +92,7 @@ Tandem 回到前台时（最多每 30 秒一次）会问 Peanuts 构建好了哪
 
 - **启动游戏。** Tandem 把游戏的路径交给 Asterwake：有 Peanuts 用转储做好的 `.nup`（`switch/Some Game/Some Game.nup`）就用它，否则用游戏自己的文件或文件夹。Asterwake 已经准备好的游戏会立刻启动；其他游戏会带着这款游戏打开 Asterwake，让你添加或准备，之后再从 Tandem 启动一次。
 - **不需要 Shizuku**，也没有 **⚡ 原生**徽章：徽章来自 Peanuts 的游戏库。
-- **下屏**。在 Thor 上，游戏运行时 Asterwake 会自己占用下屏（性能数据、游戏封面、伴侣画面或黑屏，在 Asterwake 的 **Settings › Display › Lower screen** 里选），所以 Tandem 把下屏让给它（**交给模拟器**）。在其他掌机上 Asterwake 不碰这块屏幕，Tandem 照常显示游戏图片。<kbd>Y</kbd> › **编辑游戏** › **游玩** › **游戏时的下屏**可以按游戏修改。
+- **下屏**。在 Thor 上，游戏运行时 Asterwake 会自己占用下屏（性能数据、游戏封面、伴侣画面或黑屏，在 Asterwake 的 **Settings › Display › Lower screen** 里选），所以 Tandem 把下屏让给它（**交给模拟器**）。在其他掌机上 Asterwake 不碰这块屏幕，Tandem 照常显示游戏图片。<kbd>Y</kbd> › **编辑** › **游玩** › **游戏时的下屏**可以按游戏修改。
 - **存档**留在 Asterwake 里，不会跟着游戏去 Eden Duo 或 Peanuts。
 
 ## Eden Duo 和 Peanuts Native 共用一份存档

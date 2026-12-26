@@ -27,16 +27,18 @@ import java.io.File
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 
-/**
- * The companion as it is during play (its art, then Tandem's face), with its Monitor button; then held up by the middle
- * button (CompanionPanel): on the Monitor view (Tandem Monitor's panel, the whole screen) and back on the companion,
- * with Monitor and Back to the game on top.
- * The Thor's bottom screen, 1240×1080 px at 369 dpi, English and Arabic. Only with `-Ptandem.shots[=folder]`.
- */
-abstract class CompanionPanelShot(private val tag: String) {
-    private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
+/** What the companion's pictures share: a made-up game on a fixed evening, drawn on the test's clock. */
+internal object CompanionStage {
+    /** 21:41 on a June evening, 21 minutes into the game. */
+    val now = SampleTime.date.time
+    val start = now - 1_260_000
 
-    private fun hero(): String {
+    /** Before the activity starts. */
+    fun set() { WallClock.now = { now }; MonitorDemo.snap = playing() }
+    fun tidy() { WallClock.now = { System.currentTimeMillis() }; MonitorDemo.snap = null; Charge.sample = null }
+
+    /** A made-up game's art, written once as a file. */
+    fun hero(dir: File): String {
         val w = 1240; val h = 1080
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(b)
@@ -49,19 +51,48 @@ abstract class CompanionPanelShot(private val tag: String) {
         return f.path
     }
 
+    /** 52 frames a second of 60: under pace, so the tag shows peach. */
     private fun playing(): Snapshot {
         val ms = FloatArray(120) { if (it % 7 == 0) 33.333f else 16.6667f }
         val stats = FrameMath.stats(ms, 16.6667f)!!
         val cores = List(8) { CoreNow(it, 0.3f, 2_496_000, null, null) }
         val v = Verdicts.judge(VerdictIn(true, stats, gpuBusy = 72, gpuMhz = 615, gpuMaxMhz = 719, cores = cores))
-        return Snapshot(at = System.currentTimeMillis(), access = true, pkg = "dev.eden.eden_emulator", frames = stats, graph = ms, refreshHz = 60f, cores = cores, verdict = v)
+        return Snapshot(at = now, access = true, pkg = "dev.eden.eden_emulator", frames = stats, graph = ms, refreshHz = 60f, cores = cores, verdict = v)
     }
+
+    /**
+     * The companion on the test's clock. The activity draws on the display's frames (setGatedContent), which the test's
+     * clock doesn't hold: Pip and the art move there for as long as they show, so the test would wait for a rest that
+     * never comes. Its own content goes, and the same comes back on the clock that the test turns.
+     */
+    fun onTestClock(rule: AndroidComposeTestRule<*, CompanionActivity>, info: CompanionInfo) {
+        rule.mainClock.autoAdvance = false
+        // Whatever the test before left chosen for the top row.
+        io.github.zahakj.tandem.data.Store.updateSettings { it.copy(look = it.look.copy(clock = "12").withBattery(io.github.zahakj.tandem.data.BatteryShow.BOTH)) }
+        val a = rule.activity
+        rule.runOnUiThread { a.wake(); a.setContent { TandemTheme { CompanionScreen(info, a) } } }
+    }
+
+    /** [times] quarter seconds go by; the pictures come from files, on threads that the test's clock doesn't turn either. */
+    fun settle(rule: AndroidComposeTestRule<*, CompanionActivity>, times: Int) = repeat(times) {
+        rule.mainClock.advanceTimeBy(250); Thread.sleep(15); rule.waitForIdle()
+    }
+}
+
+/**
+ * The companion as it is during play (its art, then Tandem's face), with its Monitor button; then held up by the middle
+ * button (CompanionPanel): on the Monitor view (Tandem Monitor's panel, the whole screen) and back on the companion,
+ * with Monitor and Back to the game on top.
+ * The Thor's bottom screen, 1240×1080 px at 369 dpi, English and Arabic. Only with `-Ptandem.shots[=folder]`.
+ */
+abstract class CompanionPanelShot(private val tag: String) {
+    private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots").apply { mkdirs() } }
 
     private val info by lazy {
         CompanionInfo(
             key = "switch:puddle-hop", title = "Puddle Hop: Lily Pad Rally", system = "Switch", systemId = "switch",
-            hero = hero(), box = null, logo = null, mode = GameCompanion.ART, pkg = "dev.eden.eden_emulator",
-            start = System.currentTimeMillis() - 1_260_000,
+            hero = CompanionStage.hero(dir), box = null, logo = null, mode = GameCompanion.ART, pkg = "dev.eden.eden_emulator",
+            start = CompanionStage.start,
         )
     }
 
@@ -97,7 +128,7 @@ abstract class CompanionPanelShot(private val tag: String) {
 
     private fun intent(): Intent {
         Lang.choose(tag)
-        MonitorDemo.snap = playing()
+        CompanionStage.set()
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         io.github.zahakj.tandem.data.HomeStore.init(ctx)
         apps()
@@ -110,13 +141,11 @@ abstract class CompanionPanelShot(private val tag: String) {
         a!!
     }
 
-    @After fun tidy() { MonitorDemo.snap = null; Charge.sample = null }
+    @After fun tidy() = CompanionStage.tidy()
 
     private fun shoot(name: String) {
-        repeat(12) { rule.mainClock.advanceTimeBy(250); rule.waitForIdle() }
-        val view = rule.activity.window.decorView
-        val bmp = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(android.graphics.Canvas(bmp))
+        CompanionStage.settle(rule, 12)
+        val bmp = SettingsClarityShot.picture(rule.activity)
         File(dir, "companion-panel-$name-$tag.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
@@ -174,8 +203,8 @@ abstract class CompanionPanelShot(private val tag: String) {
     }
 
     @Test fun shootAll() {
-        rule.mainClock.autoAdvance = false
         Charge.sample = Charge(64, false)
+        CompanionStage.onTestClock(rule, info)
         val a = rule.activity
         // Game, for a game whose emulator draws nothing on the bottom screen: its art and details, with the two tabs.
         shoot("game")

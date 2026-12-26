@@ -59,6 +59,12 @@ class PlainStore : LocalStore {
         runCatching { java.nio.channels.FileChannel.open(t.parent, java.nio.file.StandardOpenOption.READ).use { it.force(true) } }
     }
 
+    override fun touch(path: String) {
+        val now = java.nio.file.attribute.FileTime.fromMillis(System.currentTimeMillis())
+        // Links are neither followed nor given a time.
+        Files.walk(File(path).toPath()).use { all -> all.filter { Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.forEach { Files.setLastModifiedTime(it, now) } }
+    }
+
     private fun full(e: Throwable): Boolean = generateSequence(e) { it.cause }.take(6).any { it.message.orEmpty().let { m -> "ENOSPC" in m || "No space left" in m } }
 }
 
@@ -103,6 +109,8 @@ class RootStore(private val cache: File, private val work: (String) -> Boolean =
 
     /** The script's write is that one step: a whole copy beside [to], compared, then one move. */
     override fun swap(from: String, to: String) { read(from).use { write(to, it) }; delete(from) }
+
+    override fun touch(path: String) { if (work(path)) ask("touch", path, "work") else ask("touch", path) }
 
     /** The user folders in [root] with a save of [title], the biggest first. */
     fun users(root: String, title: String): List<String> = ask("users", root, title)

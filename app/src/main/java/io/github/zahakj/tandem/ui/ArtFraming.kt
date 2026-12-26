@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -132,6 +133,9 @@ object ArtFraming {
     /** Whether the bottom screen says so itself, or the page that offers it does. */
     internal var hinted by mutableStateOf(true)
         private set
+
+    /** The page on the bottom screen has R2 among its own hints: none is laid over them. */
+    internal var inPage by mutableStateOf(false)
 
     /** While this is composed R2 adjusts [file] with [open], and the bottom screen says so ([hint]). Nothing for a null file, or a video. */
     @Composable
@@ -383,7 +387,7 @@ fun ArtFramingStage(slot: ScreenSlot) {
     val shown = rememberLatest(ask)
     val alpha = animateFloatAsState(if (ask != null) 1f else 0f, Motion.fade(180), label = "framing")
     val gone by remember { derivedStateOf { alpha.value == 0f } }
-    if (slot == ScreenSlot.Bottom) OfferHint(ArtFraming.offered.takeIf { ask == null && ArtFraming.hinted })
+    if (slot == ScreenSlot.Bottom) OfferHint(ArtFraming.offered.takeIf { ask == null && ArtFraming.hinted && !ArtFraming.inPage })
     val a = shown ?: return
     if (ask == null && gone) return
     // One screen, or another app on the top one: the frame alone.
@@ -404,6 +408,20 @@ fun ArtFramingStage(slot: ScreenSlot) {
                 if (slot == ScreenSlot.Bottom || alone) Hints(Modifier.padding(top = 8.dp))
             }
         }
+    }
+}
+
+const val ADJUST_TAG = "adjust-chip"
+
+/**
+ * "R2 Adjust" on the picture it is about, for the eye and for a finger: over the foot of a preview or a highlighted card.
+ * The room round the chip is its own, so a finger has as much as it needs and never presses the card under it.
+ */
+@Composable
+internal fun AdjustChip(modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val go by androidx.compose.runtime.rememberUpdatedState(onClick)
+    Box(modifier.testTag(ADJUST_TAG).pointerInput(Unit) { detectTapGestures { go() } }.padding(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 6.dp)) {
+        Row(Modifier.darkChip().padding(start = 5.dp, end = 11.dp, top = 4.dp, bottom = 4.dp)) { ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, tappable = false) }
     }
 }
 

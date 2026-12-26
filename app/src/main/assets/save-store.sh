@@ -7,6 +7,8 @@
 #   save-store.sh move FROM TO [work]    moves a file or folder to a name that is free: FROM stays as it is until TO is
 #                                        there whole; cut short after that, the same move again finishes it. With work,
 #                                        the app's working copy of TO (Peanuts Native's) is made the same just before
+#   save-store.sh touch PATH [work]      gives the file, or every file in the folder, the time it is now; with work, the
+#                                        files of its working copy the very same time
 #   save-store.sh users ROOT TITLE       the user folders in ROOT that hold a save of TITLE, biggest first
 # What is made gets its owner and SELinux label from the folder it goes into: a save with others can be called damaged.
 # The last line is "ok", "none" (it isn't there), "full" or "failed". What can't be looked at is "failed", never "none";
@@ -125,6 +127,16 @@ move)
   sync
   drop "$1" || bad
   end ;;
+touch)
+  there "$1" || none "$1"
+  plain "$1" || bad
+  first="$(find "$1" -type f | head -n 1)"
+  [ -n "$first" ] || { echo ok; exit 0; }
+  touch -c "$first" && find "$1" -type f -exec touch -c -r "$first" {} + || bad
+  if [ "$2" = work ] && there "$1.work"; then
+    plain "$1.work" && find "$1.work" -type f -exec touch -c -r "$first" {} + || bad
+  fi
+  echo ok ;;
 users)
   absent "$1" && { echo ok; exit 0; }
   [ -n "$2" ] && [ -d "$1" ] && ls -A "$1" >/dev/null || bad

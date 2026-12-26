@@ -235,7 +235,9 @@ private fun Slot(route: String, item: GridItem, region: Region, wanted: Boolean,
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val press = remember { TilePress() }
-    val liftState = animateFloatAsState(if (focused) 1f else 0f, Motion.soft(), label = "cart-lift")
+    val me = remember { Any() }
+    val raised = with(androidx.compose.ui.platform.LocalDensity.current) { 16.dp.toPx() }
+    val liftState = animateFloatAsState(if (rememberLit(me, focused)) 1f else 0f, Motion.soft(), label = "cart-lift")
     // A glint that sweeps across the label once each time it is picked up.
     val glint = remember { Animatable(0f) }
     LaunchedEffect(focused) { if (focused) { glint.snapTo(0f); glint.animateTo(1f, tween(650)) } else glint.snapTo(1f) }
@@ -244,7 +246,7 @@ private fun Slot(route: String, item: GridItem, region: Region, wanted: Boolean,
     Box(
         Modifier.fillMaxWidth().aspectRatio(aspect)
             .takesFocus(route, item.key, wanted)
-            .liftOrigin(0.1f)
+            .liftOrigin(0.1f, lit = me, seen = { it.translate(0f, -raised) })
             .touchEntry()
             .onFocusChanged { if (it.isFocused) { onFocus(item); Sounds.move() } else press.pressed = false }
             .focusable(interactionSource = interaction)

@@ -229,7 +229,10 @@ object PlayNextUi {
     private var opening = false
     private var artWanted = false
 
-    private fun pressed(open: Boolean) { pressedAt = System.nanoTime(); opening = open; artWanted = true; turn++ }
+    /** The games this opening has shown for each time: they go down for the others. */
+    private val shown = HashMap<PlaySpan, Set<String>>()
+
+    private fun pressed(open: Boolean) { idea?.let { shown[span] = shown[span].orEmpty() + it.key }; pressedAt = System.nanoTime(); opening = open; artWanted = true; turn++ }
 
     internal fun drawn() {
         val ms = (System.nanoTime() - pressedAt) / 1e6f
@@ -248,6 +251,7 @@ object PlayNextUi {
     /** Opens the page on the best idea. */
     fun show() {
         if (open) { away = false; return }
+        shown.clear()
         span = PlaySpan.Any; kind = null; spot = null; column = 0; index = 0
         line = PlayNextPicks.line()
         origin = Nav.route
@@ -286,7 +290,7 @@ object PlayNextUi {
 
     /** Makes the line again for the choices as they are, keeping the idea in view if it is still on it. */
     private fun refresh(keep: String? = idea?.key, at: Int = 0) {
-        val made = PlayNextPicks.line(span, kind)
+        val made = PlayNextPicks.line(span, kind, shown.filterKeys { it != span }.values.flatten().toSet())
         line = made
         val same = keep?.let { k -> made.ideas.ideas.indexOfFirst { it.key == k } } ?: -1
         index = if (same >= 0) same else at.coerceIn(0, (made.size - 1).coerceAtLeast(0))
@@ -344,7 +348,8 @@ object PlayNextUi {
 
     private fun choose(s: Spot) {
         when (s.row) {
-            ROW_TIME -> { val v = spans[s.col]; span = if (span == v) PlaySpan.Any else v; refresh(keep = null); pressed(open = false); Sounds.toggle() }
+            // The time chosen already: the next idea for it. X clears it.
+            ROW_TIME -> { val v = spans[s.col]; if (span == v) { step(1); return }; span = v; refresh(keep = null); pressed(open = false); Sounds.toggle() }
             ROW_KIND -> { val v = kinds[s.col]; kind = if (kind == v) null else v; refresh(keep = null); pressed(open = false); Sounds.toggle() }
             ROW_YOURS -> goPlace(s.col + 1)
             ROW_LIST -> leave { Nav.go(Route.Tool("upnext")) }

@@ -137,7 +137,7 @@
     <string name="scrape_setup_want_source">「取得元」で1つ以上オンにしてください</string>
     <string name="scrape_setup_start">取得を開始</string>
     <string name="scrape_setup_leave_card">バックグラウンドで作業して、進み具合をもう一方の画面に出しますね。ゲーム中はひと休みします。</string>
-    <string name="scrape_setup_leave">この画面を離れても大丈夫。続けておきますね。ゲーム中はひと休みします。</string>
+    <string name="scrape_setup_leave">画面を離れても続けます。ゲーム中はひと休みします。</string>
     <plurals name="scrape_games">
         <item quantity="other">%1$d本</item>
     </plurals>
@@ -303,7 +303,7 @@
     <string name="scrape_tagline_libretro">クラシック機種の実物パッケージとタイトル画面</string>
     <string name="scrape_tagline_hltb">クリアまでの時間：メイン、やりこみ、100%</string>
 
-    <string name="scrape_setup_intro">取得元はこの順番で使います。</string>
+    <string name="scrape_setup_intro">画像がある最初の取得元のものを使います。</string>
     <string name="scrape_setup_hint_set_up">設定</string>
     <string name="scrape_setup_hint_order">先に／後に聞く</string>
     <string name="scrape_setup_hint_done">完了</string>
@@ -442,6 +442,27 @@
     <string name="scrape_guide_ss_note">ログインのほかに、ScreenScraperの開発者IDが必要です。LaunchBoxとlibretroはアカウントなしで使えます。</string>
     <string name="scrape_key_after_dev">最後に入力</string>
 
+    <string name="scrape_style_title">パッケージのスタイル</string>
+    <string name="scrape_style_any">おまかせ</string>
+    <string name="scrape_style_alternate">イラスト</string>
+    <string name="scrape_style_blurred">ぼかし</string>
+    <string name="scrape_style_white_logo">白いロゴ</string>
+    <string name="scrape_style_material">シンプル</string>
+    <string name="scrape_style_no_logo">ロゴなし</string>
+    <string name="scrape_style_note">SteamGridDBになければ、いちばん合う画像を使います。</string>
+    <string name="scrape_style_needs">SteamGridDBが必要です。</string>
+
+    <string name="scrape_order_all">すべてのアート</string>
+    <string name="scrape_order_covers">パッケージ</string>
+    <string name="scrape_order_backgrounds">背景</string>
+    <string name="scrape_order_logos">ロゴ</string>
+    <string name="scrape_order_screenshots">スクリーンショット</string>
+    <string name="scrape_order_same">全体と同じ</string>
+    <string name="scrape_order_own">個別の順番</string>
+    <string name="scrape_order_own_of">個別の順番：%1$s</string>
+    <string name="scrape_order_region">選んだ地域の画像を優先します。</string>
+    <string name="scrape_order_hint_kind">アートの種類</string>
+
     <string name="scrape_shape_title">パッケージの形</string>
     <string name="scrape_shape_box">箱のまま</string>
     <string name="scrape_shape_square">正方形</string>
@@ -449,7 +470,7 @@
     <string name="scrape_shape_rest">ほかと同じ</string>
     <string name="scrape_shape_note">どこにもなければ、いちばん合う画像を使います。引き伸ばしません。</string>
     <string name="scrape_shape_only">%1$sだけ</string>
-    <string name="scrape_shape_redo">この形でパッケージを取り直す</string>
+    <string name="scrape_shape_redo">パッケージを取り直す</string>
     <string name="scrape_shape_redo_detail">自分で選んだ画像とロック中の画像はそのまま</string>
     <string name="scrape_shape_redo_none">取り直すものはありません</string>
     <plurals name="scrape_shape_redo_count">

@@ -60,6 +60,17 @@ internal object ScrapeMarks {
         touch(f, (if (f.isFile) tries(f) + 1 else 0).toString())
     }
 
+    /**
+     * [picture] (the game's [kind]) is what the sources gave under [choices] (an order, a style: [ScrapeOptions.choices]):
+     * Redo covers leaves it alone until the choices change or another picture is there.
+     */
+    fun chosen(gameKey: String, kind: MediaKind, picture: File, choices: String): Boolean {
+        val f = file(gameKey, kind, "choice") ?: return false
+        return f.isFile && f.lastModified() >= picture.lastModified() - 2_000 && runCatching { f.readText() }.getOrNull() == choices
+    }
+
+    fun choose(gameKey: String, kind: MediaKind, choices: String) = touch(file(gameKey, kind, "choice"), choices)
+
     /** Every source answered. */
     fun settle(gameKey: String, kind: MediaKind) { file(gameKey, kind, "unsure")?.delete() }
 

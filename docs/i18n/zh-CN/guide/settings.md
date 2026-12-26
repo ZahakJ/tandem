@@ -394,7 +394,7 @@ Tandem 的样子，直接在你自己的主页上改。**装扮成你的** 是�
 | 设置 | 默认值 | 作用 |
 | --- | --- | --- |
 | 性能模式、风扇模式、刷新率 <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | 不更改 | AYN 掌机：任何游戏运行时使用的模式；“不更改”表示不去动它们。需要 Shizuku。在其他设备上，只有一行 **性能配置** 告诉你它们为什么不在。详见 [性能配置](ayn-thor.md#performance-profiles)。 |
-| 休眠时暂停 <!-- row: Pause games in sleep --> | 开 | 屏幕关闭一分钟后，暂停还开着的游戏，让掌机真正进入休眠。需要掌机自带的设备权限，或以 root 运行的 Shizuku，并开启[手柄 Home 键](controls.md#the-controllers-home-guide-button)。 |
+| 休眠时暂停 <!-- row: Pause games in sleep --> | 开 | 屏幕关闭一分钟后，暂停还开着的游戏，让掌机真正进入休眠。需要掌机自带的设备权限，或以 root 运行的 Shizuku。为此，有游戏开着时，Tandem 可能会保留一条静默通知。 |
 | AynRamScript | — | 查看最近报告，选择要监视的应用。选「保存监视列表」后，再另行启动或重启脚本。报告可能已过时。Tandem 只改 dropcache.conf 里的 APPS 列表。只有在 Download（或你之前选过的位置）找到 AYNRAMSCRIPT 文件夹时才会显示。 |
 
 ## Tandem

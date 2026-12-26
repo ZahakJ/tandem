@@ -51,6 +51,8 @@ class GameEditShot {
     private lateinit var full: Game
     private lateinit var banner: String
     private lateinit var two: Game
+    private lateinit var hack: Game
+    private lateinit var discs: Game
 
     private fun library() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -62,6 +64,9 @@ class GameEditShot {
         // A Switch 2 game (its title ID starts 04) with only a square store icon: its box shows on a made-up Switch 2 case.
         two = Game(sw, File("/sdcard/ROMs/switch/Sky Relay/Sky Relay.nup"), "Sky Relay", null, titleId = "0400AA0011220000")
         full = Game(snes, File("/sdcard/ROMs/snes/Star Drift.sfc"), "Star Drift", null)
+        // A hack beside its original, under the same title, and a game on three discs.
+        hack = Game(pfs.first { it.id == "nds" }, File(android.os.Environment.getExternalStorageDirectory(), "ROMs/nds/Racing games/Hacks and translations/Star Drift - The Long Way Home (Europe) (En,Fr,De,Es,It) (Night Track Pack Hack v1.2.4).nds"), "Star Drift", "Racing games")
+        discs = Game(pfs.first { it.id == "psx" }, File(android.os.Environment.getExternalStorageDirectory(), "ROMs/psx/Star Drift Saga.m3u"), "Star Drift Saga", null, discs = (1..3).map { File(android.os.Environment.getExternalStorageDirectory(), "ROMs/psx/Star Drift Saga (Disc $it).chd") })
         val video = File(dir, "art/gedit_video.mp4").apply { parentFile!!.mkdirs(); writeBytes(ByteArray(16)) }
         val box = art("Star_Drift", 600, 600, 0xFFFFB45B.toInt(), 0xFF1B2A6B.toInt(), ShotArt.Kind.Box)
         val hero = art("hero", 1280, 720, 0xFFFF9A5B.toInt(), 0xFF2B1B5E.toInt(), seed = 3)
@@ -89,6 +94,8 @@ class GameEditShot {
         Libraries.all = listOf(
             PlatformLibrary(sw, listOf(raiders, two), ArtIndex(emptyList(), true, emptyList())),
             PlatformLibrary(snes, listOf(full), ArtIndex(emptyList(), true, emptyList())),
+            PlatformLibrary(hack.platform, listOf(hack), ArtIndex(emptyList(), true, emptyList())),
+            PlatformLibrary(discs.platform, listOf(discs), ArtIndex(emptyList(), true, emptyList())),
         )
     }
 
@@ -144,6 +151,9 @@ class GameEditShot {
     @Test fun noArtFrench() = shoot("fr", "gedit-noart-fr", edit({ raiders }))
     @Test fun fullArt() = shoot("en", "gedit-full-art-en", edit({ full }, GameEditSection.Art))
     @Test fun fullDetails() = shoot("en", "gedit-full-details-en", edit({ full }, GameEditSection.Details))
+    @Test fun hackDetails() = shoot("en", "gedit-hack-details-en", edit({ hack }, GameEditSection.Details))
+    @Test fun hackDetailsArabic() = shoot("ar", "gedit-hack-details-ar", edit({ hack }, GameEditSection.Details))
+    @Test fun discsDetails() = shoot("en", "gedit-discs-details-en", edit({ discs }, GameEditSection.Details))
     @Test fun fullPlay() = shoot("en", "gedit-full-play-en", edit({ full }, GameEditSection.Play))
     @Test fun fullOrganize() = shoot("en", "gedit-full-organize-en", edit({ full }, GameEditSection.Organize))
     @Test fun fullDanger() = shoot("en", "gedit-full-danger-en", edit({ full }, GameEditSection.Danger))

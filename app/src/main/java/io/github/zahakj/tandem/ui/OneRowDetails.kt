@@ -92,7 +92,7 @@ private sealed interface Inside {
 @Composable
 internal fun OneRowDetails(items: List<GridItem>, r: OneRow, plan: RowPlan, modifier: Modifier) {
     // Read here, not by the caller, so a step recomposes only these.
-    val item = IconGrid.told(items) ?: return
+    val item = IconGrid.told(items, LocalContext.current) ?: return
     // Coming here from more rows, the icons still cross this room: the words wait until they are nearly there.
     val zoomed = remember { IconGrid.zooming }
     val covered = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || IconGrid.menu != null ||
@@ -132,7 +132,8 @@ internal fun OneRowDetails(items: List<GridItem>, r: OneRow, plan: RowPlan, modi
                     line, style = MaterialTheme.typography.titleSmall.onArtInk(), color = lerp(it.color, Palette.Text, 0.62f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (plan.under > 0.dp && it.kind != TileKind.Empty) {
+            // Not for the dock: what is inside its apps (six themes drawn small) cost late frames at every step.
+            if (plan.under > 0.dp && it.kind != TileKind.Empty && !it.key.startsWith("dock:")) {
                 Spacer(Modifier.height(RowPlan.SPACE))
                 if (r.under == "facts") BigFacts(it, plan.under, start) else InsideStrip(it, plan.under, start, shots.orEmpty())
             }
@@ -149,12 +150,13 @@ private val PicturesSeen = android.util.LruCache<String, List<File>>(64)
 /** [game]'s own screenshots and scraped ones, or none at all where there would be only one: null until they are looked up. */
 @Composable
 private fun picturesOf(game: Game): List<File>? {
+    val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
     val shots = BarGallery.shots
     val found by produceState(PicturesSeen[game.key], game.key, shots, game.meta) {
         value = withContext(Dispatchers.IO) {
             val lib = Libraries.of(game)
             // What fills the screen behind the row is not shown twice.
-            val behind = lib?.keyArt(game)
+            val behind = lib?.keyArt(game, bottom)
             val own = shots.filter { it.game?.key == game.key && !it.video }.map { it.file }
             (own + lib?.backdrops(game).orEmpty().filter { it.kind == Backdrop.Kind.Play || it.kind == Backdrop.Kind.Title }.map { it.file })
                 .distinct().filter { it != behind }.take(6).let { if (it.size < 2) emptyList() else it }
@@ -300,7 +302,11 @@ internal fun OneRowGlow(slot: ScreenSlot) {
     if (how == "off") return
     val home = (slot == ScreenSlot.Bottom) == Store.settings.look.swapScreens
     val item = if (home) IconGrid.spot else skimSettled { IconGrid.spot }
-    val tint = if (item != null) item.color.takeIf { item.kind != TileKind.Empty } else (Selection.current as? Selected.GameItem)?.let { SystemColors.of(it.game.platform.id) }
+    val tint = if (item != null) item.color.takeIf { item.kind != TileKind.Empty } else when (val on = Selection.page) {
+        is Selected.GameItem -> SystemColors.of(on.game.platform.id)
+        is Selected.App -> appTint(IconGrid.dockApp ?: on.pkg)
+        else -> null
+    }
     val color = animateColorAsState(tint ?: Color.Transparent, Motion.timed(260), label = "one-row-glow")
     val strength = if (how == "full") 0.62f else 0.3f
     val x = if (home && r.place == "start") 0.16f else 0.5f
@@ -323,7 +329,7 @@ internal fun OneRowGlow(slot: ScreenSlot) {
  */
 @Composable
 private fun RowArt(slot: ScreenSlot, game: Game?, r: OneRow) {
-    val shown = game?.takeIf { g -> Libraries.of(g)?.keyArt(g) != null }
+    val shown = game?.takeIf { g -> Libraries.of(g)?.keyArt(g, slot == ScreenSlot.Bottom) != null }
     val inks = rememberStripInks()
     val start = r.place == "start"
     KeyedContent(

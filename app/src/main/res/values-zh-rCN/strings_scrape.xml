@@ -136,7 +136,7 @@
     <string name="scrape_setup_want_source">请在“来源”里至少开启一个来源</string>
     <string name="scrape_setup_start">开始刮削</string>
     <string name="scrape_setup_leave_card">我会在后台干活，在另一块屏幕上显示进度，你玩游戏时我就先停一停。</string>
-    <string name="scrape_setup_leave">你可以离开这个页面。我会继续干活，你玩游戏时我就先停一停。</string>
+    <string name="scrape_setup_leave">离开也会继续，你玩游戏时我就先停一停。</string>
     <plurals name="scrape_games">
         <item quantity="other">%1$d 款游戏</item>
     </plurals>
@@ -302,7 +302,7 @@
     <string name="scrape_tagline_libretro">经典平台的真实包装扫描和标题画面</string>
     <string name="scrape_tagline_hltb">一款游戏要玩多久：主线、支线和 100%</string>
 
-    <string name="scrape_setup_intro">按这个顺序使用来源。</string>
+    <string name="scrape_setup_intro">使用第一个有图片的来源。</string>
     <string name="scrape_setup_hint_set_up">设置</string>
     <string name="scrape_setup_hint_order">提前 / 延后询问</string>
     <string name="scrape_setup_hint_done">完成</string>
@@ -441,6 +441,27 @@
     <string name="scrape_guide_ss_note">除了登录账号，还需要 ScreenScraper 的开发者 ID。LaunchBox 和 libretro 无需账号即可使用。</string>
     <string name="scrape_key_after_dev">最后填写</string>
 
+    <string name="scrape_style_title">封面风格</string>
+    <string name="scrape_style_any">不限</string>
+    <string name="scrape_style_alternate">完整插画</string>
+    <string name="scrape_style_blurred">模糊背景</string>
+    <string name="scrape_style_white_logo">白色标志</string>
+    <string name="scrape_style_material">极简</string>
+    <string name="scrape_style_no_logo">无标志</string>
+    <string name="scrape_style_note">SteamGridDB 没有时，会用其他最合适的封面。</string>
+    <string name="scrape_style_needs">需要 SteamGridDB。</string>
+
+    <string name="scrape_order_all">所有图片</string>
+    <string name="scrape_order_covers">封面</string>
+    <string name="scrape_order_backgrounds">背景</string>
+    <string name="scrape_order_logos">标志</string>
+    <string name="scrape_order_screenshots">截图</string>
+    <string name="scrape_order_same">与总顺序相同</string>
+    <string name="scrape_order_own">单独顺序</string>
+    <string name="scrape_order_own_of">单独顺序：%1$s</string>
+    <string name="scrape_order_region">优先用你所在地区的图片。</string>
+    <string name="scrape_order_hint_kind">图片种类</string>
+
     <string name="scrape_shape_title">封面形状</string>
     <string name="scrape_shape_box">同包装盒</string>
     <string name="scrape_shape_square">正方形</string>
@@ -448,7 +469,7 @@
     <string name="scrape_shape_rest">和其他一样</string>
     <string name="scrape_shape_note">没有来源提供时，会用其他最合适的封面，绝不拉伸。</string>
     <string name="scrape_shape_only">仅限%1$s</string>
-    <string name="scrape_shape_redo">按此形状重新获取封面</string>
+    <string name="scrape_shape_redo">重新获取封面</string>
     <string name="scrape_shape_redo_detail">你选的和已锁定的不变</string>
     <string name="scrape_shape_redo_none">没有要重新获取的</string>
     <plurals name="scrape_shape_redo_count">

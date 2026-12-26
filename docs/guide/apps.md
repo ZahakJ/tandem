@@ -42,7 +42,7 @@ To change that:
 - **Settings › Two screens › Apps open on** sets another default (Top or Bottom) for every app.
 - **Always open on** in an app's menu overrides both.
 
-Games keep their own rules: an Android game opens on the screen set for the game (<kbd>Y</kbd> › **Edit game** › **Play** › **Start on**), else the one set in its app menu, else its system's.
+Games keep their own rules: an Android game opens on the screen set for the game (<kbd>Y</kbd> › **Edit** › **Play** › **Start on**), else the one set in its app menu, else its system's.
 
 ### Moving an open app
 

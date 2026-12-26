@@ -79,6 +79,15 @@ object ScreenArt {
             .orEmpty().sortedByDescending { it.lastModified() }
     }
 
+    /**
+     * The art folder a picture among the added ones came from ("hero"), when Tandem put it there itself: a copy kept for
+     * a screen as the game got another, or one taken from the sources for a screen ("<file name>__<time>-hero.jpg").
+     * Null for the player's own.
+     */
+    fun keptFrom(f: File): String? = if ("/$DIR/" !in f.path) null else KEPT.find(f.nameWithoutExtension)?.groupValues?.get(1)
+
+    private val KEPT = Regex("""__\d+-([a-z0-9_]+)$""")
+
     /** The kind of a picture in a folder named [dir] (an art folder's, or Tandem's own), [aspect] its width over height. */
     fun kindOf(dir: String, aspect: Float?, yours: Boolean = false): ArtKind {
         if (yours) return ArtKind.Yours
@@ -109,7 +118,7 @@ object ScreenArt {
 
     /** A source's name as people know it: a [ScrapeSource] by its own label, any other as noted. */
     fun sourceName(name: String): String =
-        ScrapeSource.entries.firstOrNull { it.name == name }?.label ?: name
+        ScrapeSource.named(name)?.label ?: name
 
     /**
      * The order the picker lists pictures in: the ones that can fill a screen first (hero and fan art, banners, title
@@ -143,9 +152,10 @@ object ScreenArt {
             runCatching { android.graphics.BitmapFactory.decodeFile(f.path, o) }
             val w = o.outWidth.coerceAtLeast(0)
             val h = o.outHeight.coerceAtLeast(0)
-            val yours = f.parentFile?.path == mine
+            val kept = keptFrom(f)
+            val yours = kept == null && f.parentFile?.path == mine
             // A picture the details point at with no folder of its own (a pick from an older Tandem) is named by the field.
-            val dir = EsDe.artFolder(f)
+            val dir = kept ?: EsDe.artFolder(f)
             val kind = kindOf(dir, if (h > 0) w.toFloat() / h else null, yours).let { k ->
                 if (k != ArtKind.Other) k else when (f.path) {
                     m.hero -> ArtKind.Hero; m.titleScreen -> ArtKind.Title; m.screenshot -> ArtKind.Shot; m.box -> ArtKind.Box; m.logo -> ArtKind.Logo
@@ -165,6 +175,9 @@ object ScreenArt {
 
     /** Pins [path] behind [game] on [screens] (null [path]: back to Auto there). */
     fun pin(game: Game, screens: Set<ArtScreen>, path: String?) {
+        // One kept for the screen alone goes a while after it is let go of, not at once: Undo may want it back (Media.sweep).
+        val now = Store.get(game.key)
+        for (s in screens) pinOf(now, s)?.takeIf { it != path }?.let(::File)?.takeIf { keptFrom(it) != null }?.setLastModified(System.currentTimeMillis())
         Store.update(game.key) { m ->
             m.copy(
                 topArt = if (ArtScreen.Top in screens) path else m.topArt,

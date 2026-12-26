@@ -241,7 +241,9 @@ fun AppActionMenu() {
             MenuAction("studio", Tx.s(R.string.studio_customize_this), Glyph.Sparkle, Palette.Accent) { Panels.closeAppMenu(); Studio.show(spot = "dock") },
         ) else emptyList()
         val subtitle = if (Dock.builtIn(pkg) != null) Tx.s(R.string.app_name) else Tx.s(if (AppActions.isGame(pkg)) R.string.menus_app_kind_game else R.string.menus_app_kind_app)
-        MenuSpec("appmenu:$pkg", RunningGames.appLabel(ctx, pkg), subtitle, Palette.Sky, appMenuActions(ctx, pkg, extra = moves)) { AppTileIcon(pkg, 120.dp) }
+        MenuSpec("appmenu:$pkg", RunningGames.appLabel(ctx, pkg), subtitle, Palette.Sky, appMenuActions(ctx, pkg, extra = moves),
+            // Apps carry their label, but for a dock of bare icons.
+            named = Panels.apps || Nav.route != Route.Home || io.github.zahakj.tandem.data.Store.settings.look.dockStyle != "minimal") { AppTileIcon(pkg, 120.dp) }
     }
 }
 

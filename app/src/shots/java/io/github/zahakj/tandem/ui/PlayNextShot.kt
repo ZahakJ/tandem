@@ -177,6 +177,11 @@ class PlayNextShot {
         assertTrue(PlayNextUi.idea!!.fits)
         settle(); save("a-3-chosen")
 
+        // The same time again: the next idea for it, with the time still chosen.
+        rule.runOnUiThread { PlayNextUi.onKey(KeyEvent.KEYCODE_BUTTON_A, true, 0); PlayNextUi.onKey(KeyEvent.KEYCODE_BUTTON_A, false, 0) }
+        assertEquals(PlaySpan.Short, PlayNextUi.span)
+        assertNotEquals("Star Kite Racing", PlayNextUi.game!!.title)
+
         // X clears the choices; B goes back up to the idea.
         rule.runOnUiThread { PlayNextUi.onButton(Button.X) }
         assertEquals(PlaySpan.Any, PlayNextUi.span)

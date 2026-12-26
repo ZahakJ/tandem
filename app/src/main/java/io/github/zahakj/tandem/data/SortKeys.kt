@@ -16,6 +16,8 @@ object SortKeys {
         "fr" to listOf("les ", "le ", "la ", "l'", "l’"),
         "de" to listOf("der ", "die ", "das "),
         "es" to listOf("los ", "las ", "el ", "la "),
+        // Not "i ": the English "I" begins titles too.
+        "it" to listOf("gli ", "il ", "lo ", "la ", "le ", "l'", "l’"),
     )
 
     /** The articles to skip for [languages] (language codes, "fr" or "fr-CA"): English's, then theirs. */

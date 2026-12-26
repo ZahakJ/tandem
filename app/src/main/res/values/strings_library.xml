@@ -676,6 +676,7 @@
     <string name="library_gedit_slot_yours">Yours</string>
     <string name="library_gedit_slot_missing">Missing</string>
     <!-- One picture's page: where it came from. -->
+    <string name="library_gedit_source">From %1$s</string>
     <string name="library_gedit_from_none">Nothing here yet.</string>
     <string name="library_gedit_from_yours">You chose this one, so scrapes keep it.</string>
     <string name="library_gedit_from_scrape">Found by a scrape. Find art may replace it.</string>
@@ -778,6 +779,14 @@
     <string name="library_gedit_on_top">On the top screen now</string>
     <string name="library_gedit_on_bottom">On the bottom screen now</string>
     <string name="library_gedit_on_both">On both screens now</string>
+    <string name="library_gedit_on_one">On the screen now</string>
+    <string name="library_gedit_keeps_top">The top screen keeps your pick</string>
+    <string name="library_gedit_keeps_bottom">The bottom screen keeps your pick</string>
+    <string name="library_gedit_keeps_both">Both screens keep your picks</string>
+    <string name="library_gedit_keeps_one">The screen keeps your pick</string>
+    <string name="library_gedit_also_top">Also use on the top screen</string>
+    <string name="library_gedit_also_bottom">Also use on the bottom screen</string>
+    <string name="library_gedit_also_one">Use on the screen too</string>
     <!-- Who chose what a screen shows, on a chip with Pip (Tandem) or a pin (you). -->
     <string name="library_screenart_tandem">Tandem\'s pick</string>
     <string name="library_screenart_yours">Your pick</string>

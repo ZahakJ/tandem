@@ -369,7 +369,7 @@
     </plurals>
     <string name="home_play_freeze">Pausar na suspensão</string>
     <string name="home_play_needs_root">Shizuku com root</string>
-    <string name="home_play_freeze_help">Pausa os jogos abertos enquanto a tela está desligada. Requer o Botão Home do controle ativado.</string>
+    <string name="home_play_freeze_help">Pausa os jogos abertos enquanto a tela está desligada.</string>
     <string name="home_play_needs_root_toast">Isso requer o Shizuku com root</string>
     <string name="home_play_private">Modo privado</string>
     <string name="home_play_private_help">Tranca os jogos ocultos e mantém o Tandem offline.</string>

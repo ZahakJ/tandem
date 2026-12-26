@@ -28,7 +28,6 @@
     <string name="menus_game_achievements">実績</string>
     <string name="menus_game_achievements_help">このゲームのSteam実績をすべて、達成率つきで表示します。</string>
     <string name="menus_game_achievements_ra_help">このゲームのRetroAchievements実績をすべて。絞り込み、レア度、プレイヤーのヒントつき。</string>
-    <string name="menus_game_edit">ゲームを編集</string>
     <string name="menus_game_edit_no_art">アートなし</string>
     <plurals name="menus_game_edit_locked">
         <item quantity="other">%1$d個ロック中</item>
@@ -99,7 +98,6 @@
     <string name="menus_game_running">起動中</string>
     <string name="menus_game_running_help">このゲームはまだ起動中です。</string>
     <string name="menus_game_view">表示オプション</string>
-    <string name="menus_game_view_value">並べ替え、タイトル…</string>
 
     <string name="menus_fav_removed">お気に入りから外しました</string>
     <string name="menus_fav_added">お気に入りに追加しました ♥</string>

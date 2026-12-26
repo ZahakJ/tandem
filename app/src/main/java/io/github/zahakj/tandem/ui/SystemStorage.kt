@@ -135,14 +135,9 @@ object StoragePage {
     var version by mutableIntStateOf(0)
     var focused by mutableStateOf<StorageEntry?>(null)
     var menu by mutableStateOf<StorageEntry?>(null)
-    /** Where each row's icon is, so Y lifts the icon rather than the whole wide row (a thin strip once it fits). */
-    private val icons = HashMap<String, androidx.compose.ui.layout.LayoutCoordinates>()
 
-    fun iconAt(key: String, at: androidx.compose.ui.layout.LayoutCoordinates) { icons[key] = at }
-
-    /** Y (or a long press) on [e]: its options, lifted from its icon. */
+    /** Y (or a long press) on [e]: its options, beside its row. */
     fun openMenu(e: StorageEntry) {
-        icons[e.key]?.takeIf { it.isAttached }?.let { ActionMenu.focusAt(it, 0.32f) }
         menu = e
     }
 
@@ -161,7 +156,6 @@ object StoragePage {
     val listings = HashMap<String, List<FileEntry>>()
 
     private fun turned() {
-        icons.clear()
         listSide = true
         landing = true
         turnedAt = android.os.SystemClock.uptimeMillis()
@@ -742,9 +736,8 @@ private fun StorageRow(e: StorageEntry, share: Float, modifier: Modifier, onClic
     ) {
         Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 9.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             val g = e.game
-            val icon = Modifier.onGloballyPositioned { StoragePage.iconAt(e.key, it) }
-            if (g != null) Box(icon.size(40.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g, Modifier.fillMaxSize()) }
-            else GlyphChip(e.glyph, e.color, 40.dp, icon)
+            if (g != null) Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g, Modifier.fillMaxSize()) }
+            else GlyphChip(e.glyph, e.color, 40.dp)
             Column(Modifier.weight(1f).padding(start = 11.dp, end = 8.dp)) {
                 Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (!e.detail.isNullOrBlank()) Text(e.detail, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)

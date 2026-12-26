@@ -62,8 +62,8 @@ object Net {
      * Downloads [url] straight into [file] (a clip: never the whole of it in memory), at most [maxBytes]. A failed or
      * cancelled download leaves no file.
      */
-    fun toFile(url: String, file: File, maxBytes: Int): Long = try {
-        fetch(url, emptyMap(), maxBytes, null, true) { file.parentFile?.mkdirs(); java.io.FileOutputStream(file).buffered(64 * 1024) }
+    fun toFile(url: String, file: File, maxBytes: Int, headers: Map<String, String> = emptyMap()): Long = try {
+        fetch(url, headers, maxBytes, null, true) { file.parentFile?.mkdirs(); java.io.FileOutputStream(file).buffered(64 * 1024) }
     } catch (e: Throwable) {
         file.delete()
         throw e
@@ -165,6 +165,31 @@ object Media {
     fun otherShape(game: Game, shape: CoverShape): Boolean =
         shape != CoverShape.Box && ownCover(game)?.let(::sizeOf)?.let { (w, h) -> !shape.fits(w, h) } == true
 
+    /**
+     * True when square covers are asked for and all [game] has is a scan of its box, with the strip down its side: a
+     * square one goes beside it, in the folder for covers, and the scan stays for the Shelf.
+     */
+    private fun onlyScan(game: Game, shape: CoverShape): Boolean = shape == CoverShape.Square && MediaKind.Box.field !in game.meta.lockedFields &&
+        game.meta.box == null && !inFolders(game, listOf("icon", "covers", "boxart")) && inFolders(game, listOf("box2dfront"))
+
+    /** Whether one of the art folders [names] has a picture of [game]. */
+    private fun inFolders(game: Game, names: List<String>): Boolean = game.platform.artIds.any { id ->
+        names.any { d -> game.stem.lowercase() in dirListing(File(Library.romsDir, "downloaded_media/$id/$d")) }
+    }
+
+    /**
+     * True when Redo covers has something to look for: [game]'s cover was downloaded by Tandem and has another shape than
+     * [o] asks for, or was found under another order or style. One from the first source in the order is right as it is.
+     */
+    fun otherChoice(game: Game, o: ScrapeOptions): Boolean {
+        val shape = o.shapeFor(game.platform.id)
+        val choices = o.choices(game.platform.id) ?: return otherShape(game, shape) || onlyScan(game, shape)
+        val cover = ownCover(game) ?: return onlyScan(game, shape)
+        if (ScrapeMarks.chosen(ScrapeMarks.key(game), MediaKind.Box, cover, choices)) return false
+        if (o.coverStyle != CoverStyle.Any || otherShape(game, shape)) return true
+        return sourceOf(cover.path)?.let(ScrapeSource::named) != o.orders[MediaKind.Box]?.firstOrNull(o.sources::contains)
+    }
+
     /** True when [game]'s [kind] was chosen while a source it was asked for couldn't be reached ([ScrapeMarks.unsure]). */
     fun unsure(game: Game, kind: MediaKind): Boolean {
         if (kind.field in game.meta.lockedFields) return false
@@ -235,21 +260,58 @@ object Media {
     /**
      * Saves downloaded [data] for [game]. Pictures are decoded, scaled to the kind's size and re-encoded
      * (JPEG, or PNG when they have transparency); videos are saved as they are. Returns the file, or null when
-     * the data isn't a usable picture or clip. [chosen]: the player picked it, rather than a scrape.
+     * the data isn't a usable picture or clip.
      */
-    fun save(game: Game, kind: MediaKind, data: ByteArray, source: String? = null, chosen: Boolean = false): File? =
-        saveFile(game, kind, data, chosen)?.also { noteSource(it, source) }
+    fun save(game: Game, kind: MediaKind, data: ByteArray, source: String? = null): File? {
+        val (bytes, ext) = encoded(game, kind, data) ?: return null
+        return place(game, kind, ext) { it.writeBytes(bytes) }?.also { noteSource(it, source) }
+    }
 
-    private fun saveFile(game: Game, kind: MediaKind, data: ByteArray, chosen: Boolean): File? {
-        val (bytes, ext) = if (kind == MediaKind.Video) {
-            (clipExt(data) ?: return null).let { data to it }
+    /** A picture or clip the player chose, saved: [undo] puts back what it took the place of (null for a clip). */
+    class Chosen(val file: File, val undo: (() -> Unit)?)
+
+    /**
+     * [save] for one the player picked: it goes under Tandem's own name, always the same one, so what is there now is
+     * set aside first ([removeOwn], for Undo) and a screen it is pinned to gets a copy: a picture chosen for a screen
+     * never changes because the game got another. Null, and nothing changed, when it can't be saved or that copy can't
+     * be made.
+     */
+    fun choose(game: Game, kind: MediaKind, data: ByteArray, source: String? = null): Chosen? {
+        val (bytes, ext) = encoded(game, kind, data) ?: return null
+        if (kind == MediaKind.Video) return place(game, kind, ext, chosen = true) { it.writeBytes(bytes) }?.let { noteSource(it, source); Chosen(it, null) }
+        val before = Store.get(game.key)
+        val back = removeOwn(game, kind, stays = true)
+        val now = Store.get(game.key)
+        val dir = dirFor(game, kind)
+        val stuck = listOfNotNull(now.topArt, now.bottomArt).map(::File).any { f -> f.parentFile == dir && f.isFile && ownNames(game).any { it.equals(f.nameWithoutExtension, ignoreCase = true) } }
+        val file = (if (stuck) null else runCatching { place(game, kind, ext, chosen = true) { it.writeBytes(bytes) } }.getOrNull())
+            ?: run { back(); return null }
+        noteSource(file, source)
+        // How the old picture was framed says nothing of the new one at its path.
+        reframe(game, file.path, null)
+        sweep(ScreenArt.userDir(game))
+        return Chosen(file) {
+            file.delete()
+            back()
+            changed(file, game)
+            reframe(game, file.path, before)
+        }
+    }
+
+    /** The picture at [path] framed on each screen as in [from], or not at all. */
+    private fun reframe(game: Game, path: String, from: GameMeta?) {
+        val frames = ArtScreen.entries.associateWith { s -> from?.let { ScreenArt.framesOf(it, s)[path] } }
+        if (ArtScreen.entries.all { ScreenArt.framesOf(Store.get(game.key), it)[path] == frames[it] }) return
+        Store.update(game.key) { m -> ArtScreen.entries.fold(m) { acc, s -> ScreenArt.framed(acc, s, path, frames[s]) } }
+    }
+
+    private fun encoded(game: Game, kind: MediaKind, data: ByteArray): Pair<ByteArray, String>? = if (kind == MediaKind.Video) {
+            clipExt(data)?.let { data to it }
         } else {
             // One picture at a time: a big download decodes to tens of megabytes, and several at once is a burst of
             // memory (and garbage collection) the screens feel.
-            synchronized(decodeLock) { encodeScaled(data, kind.maxPx, cutFor(game, kind)) } ?: return null
+            synchronized(decodeLock) { encodeScaled(data, kind.maxPx, cutFor(game, kind)) }
         }
-        return place(game, kind, ext, chosen) { it.writeBytes(bytes) }
-    }
 
     /**
      * Saves a clip already downloaded to [file] (never held in memory: a clip can be tens of megabytes) for [game],
@@ -320,9 +382,10 @@ object Media {
 
     /**
      * Takes away the picture of [game]'s [kind] kept under Tandem's own name, if there is one, so the shared one
-     * shows again. It is only set aside at first: the answer puts it back, for Undo, within [ASIDE_MS].
+     * shows again. It is only set aside at first: the answer puts it back, for Undo, within [ASIDE_MS]. With [stays]
+     * another is about to take its place: it stays there until then, so no screen is without it for a moment.
      */
-    fun removeOwn(game: Game, kind: MediaKind): () -> Unit {
+    fun removeOwn(game: Game, kind: MediaKind, stays: Boolean = false): () -> Unit {
         val m = Store.get(game.key)
         val dir = dirFor(game, kind)
         val names = ownNames(game)
@@ -335,10 +398,12 @@ object Media {
                 (f.path == kind.get(m) || names.any { it.equals(f.nameWithoutExtension, ignoreCase = true) })
         }
         val moved = files.mapNotNull { f ->
-            if (f.path == m.topArt || f.path == m.bottomArt) keepPinned(game, f)
+            // Without the copy the picture stays where it is: a pin is never lost.
+            if ((f.path == m.topArt || f.path == m.bottomArt) && !keepPinned(game, f)) return@mapNotNull null
             val to = File(dir, ".${f.name}$REMOVED")
             aside += to.path
-            if (f.renameTo(to)) { moved(f, game); f to to } else { aside -= to.path; null }
+            if (stays && runCatching { f.copyTo(to, overwrite = true) }.isSuccess) f to to
+            else if (!stays && f.renameTo(to)) { moved(f, game); f to to } else { aside -= to.path; null }
         }
         if (moved.isEmpty()) return {}
         Thread({
@@ -348,22 +413,50 @@ object Media {
         return { for ((f, to) in moved) if (!f.exists() && to.renameTo(f)) moved(f, game) }
     }
 
-    /** [f] is about to go but is also pinned to a screen: the pin gets a copy with the pictures added for [game]. */
-    private fun keepPinned(game: Game, f: File) {
-        val copy = File(ScreenArt.userDir(game).apply { mkdirs() }, "${game.stem}__${System.currentTimeMillis()}.${f.extension}")
-        if (runCatching { f.copyTo(copy) }.isFailure) return
+    /** Where a picture of the kind in [folder] is kept for a screen of [game], among those added for it ([ScreenArt.keptFrom]). */
+    private fun keptFile(game: Game, folder: String, ext: String): File {
+        val dir = ScreenArt.userDir(game).apply { mkdirs() }
+        return generateSequence(System.currentTimeMillis()) { it + 1 }.map { File(dir, "${game.stem}__$it-$folder.$ext") }.first { !it.exists() }
+    }
+
+    /** [f] is about to go but is also pinned to a screen: the pin gets a copy with the pictures added for [game]. False when it can't be made. */
+    private fun keepPinned(game: Game, f: File): Boolean {
+        val copy = keptFile(game, f.parentFile?.name?.lowercase().orEmpty().ifEmpty { "hero" }, f.extension)
+        if (runCatching { f.copyTo(copy) }.isFailure) { copy.delete(); return false }
+        noteSource(copy, sourceOf(f.path))
         Store.update(game.key) { m ->
             ScreenArt.reframed(m, f.path, copy.path).copy(topArt = if (m.topArt == f.path) copy.path else m.topArt, bottomArt = if (m.bottomArt == f.path) copy.path else m.bottomArt)
         }
+        return true
+    }
+
+    /**
+     * Deletes the pictures Tandem itself kept in [dir] for a screen ([ScreenArt.keptFrom]) that no game shows any more.
+     * The player's own stay, and so does one just saved or let go of (Undo).
+     */
+    fun sweep(dir: File) {
+        val old = System.currentTimeMillis() - ASIDE_MS
+        val kept = dir.listFiles().orEmpty().filter { it.isFile && ScreenArt.keptFrom(it) != null && it.lastModified() < old }
+        if (kept.isEmpty()) return
+        val used = Store.meta.values.flatMapTo(HashSet()) { m -> listOfNotNull(m.topArt, m.bottomArt) + MediaKind.entries.mapNotNull { it.get(m) } }
+        for (f in kept) if (f.path !in used) f.delete()
+    }
+
+    /** Saves a picture from [source] that the player chose for one screen of [game]: kept there, its hero stays as it is. Null when it isn't a picture. */
+    fun saveForScreen(game: Game, data: ByteArray, source: String?): File? {
+        val (bytes, ext) = synchronized(decodeLock) { encodeScaled(data, 3840) } ?: return null
+        val target = keptFile(game, MediaKind.Hero.dir, ext)
+        val tmp = File(target.parentFile, ".${target.name}.part")
+        tmp.writeBytes(bytes)
+        if (!tmp.renameTo(target)) { tmp.delete(); return null }
+        noteSource(target, source)
+        return target
     }
 
     /** The files [removeOwn] set aside just now. */
     private val aside: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private const val REMOVED = ".removed"
     private const val ASIDE_MS = 60_000L
-
-    /** Copies a picture the user picked on the device. */
-    fun saveLocal(game: Game, kind: MediaKind, data: ByteArray): File? = save(game, kind, data, FROM_DEVICE, chosen = true)
 
     /**
      * Saves a picture the user picked on the device for the art picker, beside the game's other art but in Tandem's
@@ -645,8 +738,41 @@ val Game.lookupNames: List<String> get() =
     // An arcade set by its real names; its file's short one would only find another game that happens to be called that.
     ArcadeNames.of(this)?.let { n -> (listOfNotNull(meta.title) + n.names).distinct() } ?: listOfNotNull(title, fileTitle, io.github.zahakj.tandem.GameFinder.cleanTitle(stem), io.github.zahakj.tandem.inside.GamePictures.title(this)).distinct()
 
-/** The name to search for this game by: its title, without what only tells an arcade set from the game's other sets. */
-val Game.searchTitle: String get() = meta.title ?: ArcadeNames.of(this)?.title ?: title
+/**
+ * The name to search for this game by: the title the player gave it, else the one its file has (an arcade set's without
+ * what only tells it from the game's other sets). Not a title a scrape filled in: a second scrape, or one on another
+ * device, would then search by another name than the first and could end at another game's pictures.
+ */
+val Game.searchTitle: String get() = meta.title?.takeIf { MetaField.TITLE in meta.lockedFields } ?: ArcadeNames.of(this)?.title ?: fileTitle
+
+/**
+ * What [ask] finds by [names], asked in their order until one is sure: a title of two words or more whose find is
+ * [near] it. A name of one word (an arcade set's "1941", a file called "smb3") says too little, and so does a find that
+ * only looks like the name: that one is kept while the next names are tried, and the nearest wins, a longer name's on a
+ * tie. So a file's odd name never ends worse than the title Tandem knows.
+ */
+internal inline fun <T : Any> byNames(names: List<String>, ask: (String) -> T?, near: (String, T) -> Float = { _, _ -> 1f }): T? {
+    var held: Triple<T, Float, Int>? = null
+    for (n in names) {
+        val found = ask(n) ?: continue
+        val score = near(n, found)
+        val words = Match.tokens(n).size
+        if (score >= SURE && words > 1) return found
+        if (held == null || score > held.second || (score == held.second && words > held.third)) held = Triple(found, score, words)
+    }
+    return held?.first
+}
+
+/** How near a find must be to its name to look no further. */
+internal const val SURE = 0.9f
+
+/**
+ * [searchTitle], then what to try when that isn't sure ([byNames]): [found] (the name another source gave) and the title
+ * it has. A title the player gave is the only one.
+ */
+fun Game.searchTitles(found: String? = null): List<String> =
+    if (MetaField.TITLE in meta.lockedFields && meta.title != null) listOf(searchTitle)
+    else listOfNotNull(searchTitle, found, meta.title, io.github.zahakj.tandem.inside.GamePictures.title(this)).filter { it.isNotBlank() }.distinct().take(3)
 
 /**
  * The LaunchBox query for [g] by [titles]: on its own platform (Nintendo Switch 2 for a Switch 2 game), with its
@@ -687,17 +813,28 @@ data class Candidate(
     val rank: Int? = null, val languageRank: Int = 0,
     /** Its size (or its thumbnail's: only the proportions count), 0 when not known. */
     val width: Int = 0, val height: Int = 0,
+    /** It has the cover style asked for ([CoverStyle]). */
+    val styled: Boolean = false,
 ) {
     companion object {
         /**
-         * [all] best region first, then best language, whatever their source; equals keep the sources' order. With a
-         * [shape] chosen, the ones of that shape first, then the ones of unknown shape, then the rest.
+         * [all] as a scrape would choose: with a [shape] chosen, the ones of that shape first, then the ones of unknown
+         * shape, then the rest; then the ones of the style asked for. After that the best region, then the best
+         * language, equals staying as they came; with [inOrder] a source's place in [order] (the player's own) comes
+         * before the region.
          */
-        fun ordered(all: List<Candidate>, chain: RegionChain, shape: CoverShape = CoverShape.Box): List<Candidate> =
-            Ranking<Candidate>(
+        fun ordered(
+            all: List<Candidate>, chain: RegionChain, shape: CoverShape = CoverShape.Box,
+            order: List<ScrapeSource> = ScrapeSource.defaultOrder, inOrder: Boolean = false,
+        ): List<Candidate> {
+            val place = Ranking.positionIn(order) { c: Candidate -> ScrapeSource.named(c.source) }
+            return Ranking<Candidate>(
                 { if (shape == CoverShape.Box || shape.fits(it.width, it.height)) 0 else if (it.width == 0) 1 else 2 },
+                { if (it.styled) 0 else 1 },
+                { if (inOrder) place(it) else 0 },
                 { it.rank ?: chain.neutral }, { it.languageRank },
             ).order(all)
+        }
     }
 }
 
@@ -707,31 +844,16 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
     private val folder = mapOf(
         MediaKind.Box to "Named_Boxarts", MediaKind.Front to "Named_Boxarts", MediaKind.Title to "Named_Titles", MediaKind.Gameplay to "Named_Snaps",
     )
-    /** One picture name, with its match key and words worked out once. */
-    private class Entry(val name: String) {
-        val tokens = Match.tokens(name).toSet()
-        val key = Match.key(name)
-    }
-
-    private class Index(val host: LibretroHost, entries: List<Entry>) {
-        val names: Set<String> = entries.mapTo(HashSet()) { it.name }
-        val byKey: Map<String, List<Entry>> = entries.groupBy { it.key }
-        val byWord: Map<String, List<Entry>> = HashMap<String, MutableList<Entry>>().also { m ->
-            for (e in entries) for (t in e.tokens) m.getOrPut(t) { mutableListOf() } += e
-        }
-    }
-
     /** The lists (by [index]'s key) that couldn't be read for a reason that passes: no connection, a busy host. */
     private val unread = ConcurrentHashMap.newKeySet<String>()
 
     /** True when the list [game]'s [kind] would come from couldn't be read in this run, so nothing found says nothing. */
     fun unread(game: Game, kind: MediaKind): Boolean = ScrapeSystems.libretroAll(game.systemIds).any { "$it/${folder[kind]}" in unread }
 
-    /** What a folder's list came to; null when no host has one. */
-    private class Known(val index: Index?)
-
-    private val indexes = ConcurrentHashMap<String, Known>()
-    /** The other folders of an answer that listed them all, until they are asked for. */
+    private val indexes = PictureListCache { key -> cacheFile(key.substringBeforeLast('/'), key.substringAfterLast('/')).isFile }
+    /** Which host each list came from: its pictures are fetched from there. */
+    private val hosts = ConcurrentHashMap<String, LibretroHost>()
+    /** The other folders of an answer that listed them all, until they are asked for; only those the disk had no room for. */
     private val listings = ConcurrentHashMap<String, LibretroListing>()
     private val locks = ConcurrentHashMap<String, Any>()
 
@@ -742,28 +864,29 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
 
     /** From the host that listed the system: its pictures are fetched from where its names were read. */
     private fun url(system: String, kind: MediaKind, name: String): String {
-        val host = indexes["$system/${folder[kind]}"]?.index?.host ?: LibretroHost.Server
+        val host = hosts["$system/${folder[kind]}"] ?: LibretroHost.Server
         return host.url(system, folder.getValue(kind), name)
     }
 
     // The lists in "libretro" lacked the pictures GitHub has marked as programs, most of MAME's: read again.
     private fun cacheFile(system: String, folderName: String) = File(cacheDir, "libretro-2/${"$system/$folderName".replace('/', '_')}.txt")
 
-    private fun save(system: String, folderName: String, listing: LibretroListing) {
+    /** False when it couldn't be written. */
+    private fun save(system: String, folderName: String, listing: LibretroListing): Boolean =
         // Through a temporary file: a scrape and Find art can both be reading it.
         runCatching {
             val cache = cacheFile(system, folderName)
             if (cache.parentFile?.mkdirs() == true) File(cacheDir, "libretro").deleteRecursively()
             val tmp = File(cache.path + ".${Thread.currentThread().id}.tmp")
             tmp.writeText(listing.serialize())
-            if (!tmp.renameTo(cache)) tmp.delete()
-        }
-    }
+            tmp.renameTo(cache).also { if (!it) tmp.delete() }
+        }.getOrDefault(false)
 
-    private fun cached(system: String, folderName: String): LibretroListing? {
+    /** The list kept on the device, for a week; one [old]er when no host answers. An empty one is a folder without pictures. */
+    private fun cached(system: String, folderName: String, old: Boolean = false): LibretroListing? {
         val cache = cacheFile(system, folderName)
-        if (!cache.isFile || System.currentTimeMillis() - cache.lastModified() >= 7 * 86_400_000L) return null
-        return LibretroListing.parse(cache.readLines()).takeIf { it.names.isNotEmpty() }
+        if (!cache.isFile || (!old && System.currentTimeMillis() - cache.lastModified() >= 7 * 86_400_000L)) return null
+        return LibretroListing.parse(cache.readLines())
     }
 
     private fun listedByServer(system: String, folderName: String): LibretroListing? = runCatching {
@@ -776,12 +899,19 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
      * address 60 such answers an hour without an account: once it refuses, it is left alone for an hour.
      */
     private fun listedByGitHub(system: String, folderName: String): LibretroListing? = if (System.currentTimeMillis() < LibretroHost.gitHubRetryAt) { unread += "$system/$folderName"; null } else runCatching {
-        val json = String(Net.bytes(LibretroHost.treeUrl(system), mapOf("Accept" to "application/vnd.github+json"), maxBytes = 32 shl 20))
-        for ((name, names) in LibretroListing.fromGitHubTree(json, folder.values.toSet())) {
-            if (names.isEmpty()) continue
+        // Through a file, read piece by piece: a system's answer is some 10 MB, held twice over as bytes and as text.
+        val answer = File(cacheDir, "libretro-tree.${System.nanoTime()}.tmp")
+        var whole = false
+        val found = try {
+            Net.toFile(LibretroHost.treeUrl(system), answer, 32 shl 20, mapOf("Accept" to "application/vnd.github+json"))
+            whole = LibretroListing.isWhole(answer)
+            answer.bufferedReader().use { LibretroListing.fromGitHubTree(it, folder.values.toSet()) }
+        } finally { answer.delete() }
+        for ((name, names) in found) {
+            // A folder without pictures is kept too, or every scrape would fetch the whole answer again for it.
+            if (names.isEmpty() && !whole) continue
             val listing = LibretroListing(LibretroHost.GitHub, names)
-            save(system, name, listing)
-            listings["$system/$name"] = listing
+            if (!save(system, name, listing) || name == folderName) listings["$system/$name"] = listing
         }
         listings["$system/$folderName"]
     }.onFailure {
@@ -793,7 +923,7 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
      * Every picture of this kind for a system: from the disk cache (a week), else the server's file listing, else
      * GitHub's when the server lists nothing for it.
      */
-    private fun index(system: String, kind: MediaKind): Index? {
+    private fun index(system: String, kind: MediaKind): PictureNames? {
         val folderName = folder.getValue(kind)
         val key = "$system/$folderName"
         indexes[key]?.let { return it.index }
@@ -806,11 +936,10 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
                 val listing = listings.remove(key) ?: cached(system, folderName)
                     ?: listedByServer(system, folderName)?.also { save(system, folderName, it) }
                     ?: listedByGitHub(system, folderName)?.also { listings.remove(key) }
+                    ?: cached(system, folderName, old = true)
                 if (listing != null) unread -= key
-                // Sorted: the server and GitHub list the same names in another order, and equals keep the list's.
-                val index = listing?.let { l -> Index(l.host, l.names.sorted().map(::Entry)) }
-                indexes[key] = Known(index)
-                return index
+                if (listing != null) hosts[key] = listing.host
+                return listing?.let { PictureNames(it.names) }.also { indexes[key] = PictureListCache.Known(it) }
             } finally {
                 reading.decrementAndGet()
             }
@@ -844,37 +973,36 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
         return null
     }
 
-    private fun matches(index: Index, game: Game, arcade: ArcadeNames.Name?, pref: Region, limit: Int, close: Boolean): List<String> {
+    private fun matches(index: PictureNames, game: Game, arcade: ArcadeNames.Name?, pref: Region, limit: Int, close: Boolean): List<String> {
         // An arcade set's picture is named by its whole title, version and all: "Aero Fighters 2 _ Sonic Wings 2 (World)".
         val whole = if (arcade == null) listOf(sanitize(game.stem)) else arcade.names.map(::sanitize)
-        val same = whole.firstOrNull { it in index.names }
+        val same = whole.firstOrNull { it in index }
         if (limit == 1 && same != null) return listOf(same)
-        fun of(titles: List<String>) = titles.flatMap { index.byKey[Match.key(it)].orEmpty() }.distinct()
+        fun of(titles: List<String>) = titles.flatMap { index.titled(Match.key(it)) }.distinct()
         val titles = if (arcade == null) listOf(game.title, game.fileTitle).distinct() else (listOfNotNull(game.meta.title) + arcade.names).distinct()
         val exact = of(titles).ifEmpty { arcade?.let { of(it.parents) }.orEmpty() }
             // The name inside the game's file, only when its own finds nothing.
-            .ifEmpty { io.github.zahakj.tandem.inside.GamePictures.title(game)?.let { index.byKey[Match.key(it)] }.orEmpty() }
+            .ifEmpty { io.github.zahakj.tandem.inside.GamePictures.title(game)?.let { index.titled(Match.key(it)) }.orEmpty() }
         val pool = exact.ifEmpty {
             if (!close) return@ifEmpty emptyList()
-            val scored = LinkedHashMap<Entry, Float>()
+            val scored = LinkedHashMap<String, Float>()
             for (t in titles) {
                 val words = Match.tokens(t).toSet()
                 if (words.isEmpty()) continue
-                for (e in words.flatMap { index.byWord[it].orEmpty() }.distinct()) {
+                for ((name, s) in index.near(words, 0.8f)) {
                     // A sequel's number makes it another game; arcade lists are full of them.
-                    if (arcade != null && words.filter { w -> w.any(Char::isDigit) }.toSet() != e.tokens.filter { w -> w.any(Char::isDigit) }.toSet()) continue
-                    val s = 2f * e.tokens.intersect(words).size / (e.tokens.size + words.size)
-                    if (s >= 0.8f && s > (scored[e] ?: 0f)) scored[e] = s
+                    if (arcade != null && words.filter { w -> w.any(Char::isDigit) }.toSet() != Match.tokens(name).filter { w -> w.any(Char::isDigit) }.toSet()) continue
+                    if (s > (scored[name] ?: 0f)) scored[name] = s
                 }
             }
-            closest(scored.map { it.key.name to it.value }, 12).map { n -> scored.keys.first { it.name == n } }
+            closest(scored.map { it.key to it.value }, 12)
         }
-        val ranked = Match.ranking(pref, arcade?.names?.first() ?: game.file.name, languages).order(pool.map { it.name })
+        val ranked = Match.ranking(pref, arcade?.names?.first() ?: game.file.name, languages).order(pool)
         return (if (same != null) listOf(same) + ranked.filter { it != same } else ranked).take(limit)
     }
 
     /** True when the server lists a picture called [name] (the setup screen's Test button). */
-    fun listed(system: String, kind: MediaKind, name: String): Boolean = index(system, kind)?.names?.contains(name) == true
+    fun listed(system: String, kind: MediaKind, name: String): Boolean = index(system, kind)?.contains(name) == true
 
     /**
      * The address of the best listed picture for [game], never a guess (the Discord status's cover, see Covers.kt).
@@ -948,7 +1076,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
     }
 
     /** Looks a game up by hash and file name, then by title. Null when ScreenScraper doesn't know it. */
-    fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, title: String = game.searchTitle): SsGame? {
+    fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, titles: List<String> = game.searchTitles()): SsGame? {
         val system = ScrapeSystems.screenScraper(game) ?: return null
         // A shortcut holding a title id (a PS4 game's "[ps4_title_id] CUSA04943") is matched by that id too.
         val serial = ScrapeSystems.serial(game)
@@ -966,7 +1094,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
             if (e.code == 404) null else throw e
         }
         // A name match can come back on another system (a new Star Fox found the 1993 SNES game): not this game.
-        val found = jeu?.takeIf { onSystem(it, system) } ?: search(title, system) ?: return null
+        val found = jeu?.takeIf { onSystem(it, system) } ?: byNames(titles, { search(it, system) }) ?: return null
         return parse(found, langs, region)
     }
 
@@ -1125,19 +1253,26 @@ class SteamGridDb(key: String, private val base: String = "https://www.steamgrid
     /** SteamGridDB's id for [game], when its name search finds a close match. */
     fun gameId(game: Game): Int? = find(game.searchTitle)?.first
 
+    /** [find] by the first of [names] that is sure ([byNames]). */
+    fun find(names: List<String>): Pair<Int, String>? = byNames(names, ::find) { n, (_, name) -> Match.similarity(name, n) }
+
     /** SteamGridDB's (id, name) for the closest title, when its name search finds a close match. */
     fun find(title: String): Pair<Int, String>? {
         val hits = get("/search/autocomplete/${Net.enc(io.github.zahakj.tandem.GameFinder.cleanTitle(title))}")
-        return hits.maxByOrNull { Match.similarity(it.text("name"), title) }
+        // Two games of one name: the one listed first at SteamGridDB, not the one its answer happens to begin with.
+        return hits.minWithOrNull(compareBy({ -Match.similarity(it.text("name"), title) }, { it.int("id") ?: Int.MAX_VALUE }))
             ?.takeIf { Match.similarity(it.text("name"), title) >= 0.6f }?.let { (it.int("id") ?: 0) to it.text("name") }
     }
 
     /**
      * Box grids (square first, then the tall ones; the tall ones first for a system whose box is a tall case,
      * [portrait]), heroes and logos for [id], in the order of [langs] and then the sharpest first ([ranked]). With
-     * [only] a shape, only the grids of that shape.
+     * [only] a shape, only the grids of that shape. With a [style] the grids that have it come before all others.
      */
-    fun candidates(id: Int, kind: MediaKind, langs: List<String>, portrait: Boolean = false, only: CoverShape = CoverShape.Box): List<Candidate> {
+    fun candidates(
+        id: Int, kind: MediaKind, langs: List<String>, portrait: Boolean = false, only: CoverShape = CoverShape.Box, style: CoverStyle = CoverStyle.Any,
+    ): List<Candidate> {
+        val wanted = style.api?.takeIf { kind == MediaKind.Box }
         val square = "/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false"
         val tall = "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false"
         val paths = when (kind) {
@@ -1152,23 +1287,31 @@ class SteamGridDb(key: String, private val base: String = "https://www.steamgrid
             else -> return emptyList()
         }
         return paths.flatMap { p ->
-            ranked(kind, get(p).mapNotNull { o ->
+            var list = get(p)
+            // It lists the $PAGE with the most votes: one of the style may be further down.
+            if (wanted != null && list.size >= PAGE && list.none { it.text("style") == wanted }) list = get("$p&styles=$wanted") + list
+            ranked(kind, list.mapNotNull { o ->
                 val url = o.text("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                Image(url, o.text("thumb").ifBlank { url }, o.int("width") ?: 0, o.int("height") ?: 0, o.text("language"), o.int("score"), o.int("id") ?: 0)
+                Image(url, o.text("thumb").ifBlank { url }, o.int("width") ?: 0, o.int("height") ?: 0, o.text("language"), o.int("score"), o.int("id") ?: 0, wanted != null && o.text("style") == wanted)
             }, langs)
-        }.take(16).map {
+        }.sortedBy { if (it.styled) 0 else 1 }.take(16).map {
             Candidate(
                 kind, "SteamGridDB", it.url, it.thumb, listOf("${it.width}×${it.height}", it.language).filter(String::isNotBlank).joinToString(" · "),
                 languageRank = ScrapeLanguages.rankOf(listOfNotNull(it.language.takeIf(String::isNotBlank)), langs),
-                width = it.width, height = it.height,
+                width = it.width, height = it.height, styled = it.styled,
             )
         }
     }
 
-    /** One picture SteamGridDB lists, with the size it gives, the language of the text in it ("" for none), its votes and number. */
-    data class Image(val url: String, val thumb: String, val width: Int, val height: Int, val language: String = "", val score: Int? = null, val id: Int = 0)
+    /** One picture SteamGridDB lists, with the size it gives, the language of the text in it ("" for none), its votes and number, and whether it has the style asked for. */
+    data class Image(
+        val url: String, val thumb: String, val width: Int, val height: Int, val language: String = "", val score: Int? = null, val id: Int = 0, val styled: Boolean = false,
+    )
 
     companion object {
+        /** The most pictures one answer lists. */
+        private const val PAGE = 50
+
         fun supports(kind: MediaKind) = kind == MediaKind.Box || kind == MediaKind.Hero || kind == MediaKind.Logo
 
         /**

@@ -71,7 +71,7 @@ La reprise est la raison principale, mais une fois Shizuku lancé ou l’accès 
 | [Peanuts Native](switch.md#peanuts-native) : les jeux Switch natifs et **Créer la version native** | Les jeux Switch tournent dans Eden Duo ou Eden |
 | **La fermer avec le jeu**, pour l’appli acolyte d’un jeu | L’appli reste ouverte |
 | **Jeux masqués hors ligne** ([mode privé](privacy.md#private-mode)) | Indisponible |
-| **Pause en veille** (il faut l’accès propre à la console, ou Shizuku lancé **en root**, et [Bouton Home des manettes](controls.md#the-controllers-home-guide-button) activé) | Les jeux continuent de tourner écran éteint |
+| **Pause en veille** (il faut l’accès propre à la console, ou Shizuku lancé **en root**) | Les jeux continuent de tourner écran éteint |
 | La [synchro des sauvegardes Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (il faut l’accès propre à la console ou le root) | Chaque appli garde sa propre sauvegarde |
 
 ## Installer Shizuku

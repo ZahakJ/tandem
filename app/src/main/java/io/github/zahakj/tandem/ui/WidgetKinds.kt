@@ -896,7 +896,7 @@ private fun NowPlayingWidget(s: WidgetScope, m: Modifier) {
                 return@WidgetCard
             }
             // The art fades out on the left, where the text sits, into the card's own tint: no dark band over it.
-            if (hero != null) AsyncImage(hero, null, Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0.1f, 0.5f to 0.4f, 1f to 1f), contentScale = ContentScale.Crop)
+            if (hero != null) AsyncImage(Images.fresh(hero), null, Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0.1f, 0.5f to 0.4f, 1f to 1f), contentScale = ContentScale.Crop)
             val played = RunningGames.sessionSeconds(r)
             val detail = if (played != null && played > 60) Tx.s(R.string.widgets_np_this_time, game.platform.shortName, shortPlay(played)) else Tx.s(R.string.widgets_np_in_app, game.platform.shortName, r.appName)
             if (stacked) {

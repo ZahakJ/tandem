@@ -130,13 +130,15 @@ class SaveCheckSteps(private val ctx: Context) {
             "choose" -> { val s = ask(wait); if (s.status != SaveStatus.NeedsChoice) "nothing-to-choose" else { onMain { SaveLink.choose(game.key, if (a["keep"] == "other") s.others.first().id else null) }; settled(wait, SaveStatus.NeedsChoice); "chose=${a["keep"]}" } }
             "show" -> { ask(wait); show((a["seconds"]?.toLong() ?: 8) * 1000); "shown" }
             "earlier" -> "earlier=${earlier().size}"
+            // The player picks an earlier save: "which" is its place in the list, 0 the newest.
+            "restore" -> { ask(wait); val id = earlier()[a["which"]?.toInt() ?: 0].id; onMain { SaveLink.restore(game.key, id) }; settled(wait, SaveStatus.UpToDate); "restored" }
             else -> error("no such step")
         }
         val took = ms()
         // What it wrote down is on the storage before the process ends.
         onMain { }; Thread.sleep(400); PcStore.flush()
         val s = SaveLink.state(game.key)
-        return "$said status=${s.status} ms=$took save=${sha(save)} mine=${if (s.mine == null) 0 else 1} others=${s.others.size}"
+        return "$said status=${s.status} ms=$took save=${sha(save)} at=${save.lastModified() / 1000} now=${System.currentTimeMillis() / 1000} mine=${if (s.mine == null) 0 else 1} others=${s.others.size}"
     }
 
     /**

@@ -47,7 +47,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/welcome-art.webp` | Top | The welcome's Artwork & details step |
 | `guide/settings-home.webp` | Top | Settings, its eight tiles |
 | `guide/settings-library-art.webp` | Top | Library & art with Set up sources highlighted |
-| `guide/set-up-sources.webp` | Top | The Artwork & details setup popup |
+| `guide/set-up-sources.webp` | Top | Set up sources on All art (ArtChoiceShot render) |
 | `guide/launchbox-card.webp` | Top | LaunchBox's source card |
 | `guide/steamgriddb-card.webp` | Top | SteamGridDB's source card |
 | `guide/scrape-running.webp` | Bottom | The scrape card while a scrape runs |
@@ -88,6 +88,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/studio-number.webp`, `guide/studio-number-bottom.webp` | Top, bottom | Icon roundness being set: the home's tiles, and the scale |
 | `guide/studio-one-screen.webp` | Top | Make it yours on one screen at 1280×720 (StudioSideShot render; captioned as an illustration) |
 | `guide/cover-shape.webp` | Top | Cover shape on the scrape screen, Square chosen (CoverShapeShot render; captioned as an illustration) |
+| `guide/cover-style.webp` | Top | Cover style on the scrape screen, Minimal chosen (ArtChoiceShot render; captioned as an illustration) |
 | `guide/device-access.webp` | Top | Settings › Playing with Device access on Built in (AccessShot render, Thor size) |
 | `guide/save-question.webp` | Both | The question when a save changed in two places (SaveScreensShot render, made-up devices) |
 | `guide/save-earlier.webp` | Both | Earlier saves of a game (SaveScreensShot render) |

@@ -1,0 +1,9 @@
+Tandem 0.16.1
+- No more crash when fetching art for a large library.
+- Art follows your source order; choose a cover style.
+- Art chosen for one screen stays on that screen.
+- Holding a button no longer presses on the next page.
+- Zooming a big library is smoother.
+- One row: a cleaner top, and the dock shows each app's name.
+- Edit shows a game's file and folder.
+Thanks CruxisMithos and Gheovgos!

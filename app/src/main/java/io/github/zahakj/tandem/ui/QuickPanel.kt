@@ -367,9 +367,11 @@ private fun Modifier.holdForMore(onHold: (() -> Unit)?, progress: androidx.compo
                     if (e.nativeKeyEvent.repeatCount == 0) {
                         state.fired = false
                         state.job?.cancel()
+                        val stands = pressStands()
                         state.job = scope.launch {
                             launch { progress.snapTo(0f); progress.animateTo(1f, androidx.compose.animation.core.tween(TILE_HOLD_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing)) }
                             delay(TILE_HOLD_MS)
+                            if (!stands()) { progress.snapTo(0f); return@launch }
                             state.fired = true
                             Touch.buzz(haptic)
                             progress.snapTo(0f)

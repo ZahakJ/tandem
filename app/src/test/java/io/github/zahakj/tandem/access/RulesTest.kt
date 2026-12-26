@@ -135,6 +135,8 @@ class RulesTest {
         val save = "/data/media/0/Android/data/dev.eden.eden_emulator/files/nand/user/save/0000000000000000/00000000000000000000000000000001/01006F8002326000"
         val own = "/data/user/0/$me/cache"
         assertTrue(root("save-store.sh", "list", save))
+        assertTrue(root("save-store.sh", "touch", save)); assertTrue(root("save-store.sh", "touch", save, "work"))
+        assertFalse(root("save-store.sh", "touch", save, "-r")); assertFalse(root("save-store.sh", "touch")); assertFalse(root("save-store.sh", "touch", "/data/system"))
         assertTrue(root("save-store.sh", "read", "$save/main sav'e é.dat", "$own/saves/read1.tmp", "$own/saves"))
         assertTrue(root("save-sync.sh", "users", save, "."))
         assertTrue(root("app-games.sh", "copy", "$own/gamenative-db", own, "/data/data/app.gamenative/databases/db", "db"))

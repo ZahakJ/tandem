@@ -236,6 +236,7 @@ object Rules {
         "save-store.sh" to mapOf(
             "list" to Step(Word.Save), "read" to Step(Word.Save, Word.Own, Word.Own), "write" to Step(Word.Own, Word.Save), "delete" to Step(Word.Save),
             "move" to Step(Word.Save, Word.Save, Word.WorkOnly, least = 2), "users" to Step(Word.Save, Word.Title),
+            "touch" to Step(Word.Save, Word.WorkOnly, least = 1),
         ),
         "save-sync.sh" to mapOf(
             "users" to Step(Word.Save, Word.Title), "age" to Step(Word.Save), "stage" to Step(Word.Save, Word.Own, Word.Own),

@@ -119,7 +119,7 @@ Os jogos do seu PC também aparecem nos sistemas deles, nas coleções e na busc
 
 **Salvar jogos em** escolhe para qual pasta vão os jogos novos: a `ROMs` do Tandem, ou uma que você adicionou, como num cartão SD.
 
-Para tirar um jogo do dispositivo, <kbd>Y</kbd> › **Editar jogo** › **Remover deste dispositivo**. Ele continua no PC e volta a aparecer com a nuvem. Para manter o ícone, o tempo de jogo e as pastas como estão, [arquive-o](library.md#archiving-a-game).
+Para tirar um jogo do dispositivo, <kbd>Y</kbd> › **Editar** › **Remover deste dispositivo**. Ele continua no PC e volta a aparecer com a nuvem. Para manter o ícone, o tempo de jogo e as pastas como estão, [arquive-o](library.md#archiving-a-game).
 
 ## Guarde seus saves no PC
 

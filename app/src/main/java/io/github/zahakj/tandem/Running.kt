@@ -158,7 +158,7 @@ object RunningGames {
     @Volatile private var startedAt = 0L
 
     /** Whether a look at what runs can show something new: a game is open, or one was started a moment ago, or looking costs nothing. */
-    fun worthLooking(): Boolean = !io.github.zahakj.tandem.access.Access.rests() || list.isNotEmpty() ||
+    fun worthLooking(): Boolean = !io.github.zahakj.tandem.access.Access.rests() || list.isNotEmpty() || SleepPauseService.on ||
         startedAt > 0 && SystemClock.elapsedRealtime() - startedAt < 60_000
 
     /** Updates [list]. Blocking: call from a background thread, and only while Tandem is in front. */
@@ -179,6 +179,7 @@ object RunningGames {
             else RunningGame(pkg, appLabel(ctx, pkg), lastGame(ctx, pkg, byPath), since)
         }.sortedByDescending { it.since }
         canSee = true
+        SleepFreeze.follow(ctx, SleepFreeze.games(ctx, snap))
     }
 
     /**

@@ -481,7 +481,7 @@ private fun EditorPreview(item: GridItem, modifier: Modifier) {
 @Composable
 private fun OtherScreen(item: GridItem, modifier: Modifier) {
     val game = item.game
-    val hero = remember(item) { game?.let(FolderLooks::gameHero) ?: FolderLooks.hero(item) }
+    val hero = remember(item) { game?.let { g -> Libraries.of(g)?.keyArt(g, ScreenArtUi.detailsScreen() == io.github.zahakj.tandem.data.ArtScreen.Bottom) } ?: FolderLooks.hero(item) }
     val logo = remember(item) { game?.let { g -> Libraries.of(g)?.logo(g) } ?: FolderLooks.logo(item) }
     val bezel = RoundedCornerShape(12.dp)
     Box(

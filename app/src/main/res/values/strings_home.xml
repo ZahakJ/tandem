@@ -476,7 +476,7 @@
     </plurals>
     <string name="home_play_freeze">Pause in sleep</string>
     <string name="home_play_needs_root">Needs root Shizuku</string>
-    <string name="home_play_freeze_help">Pause open games while the screen is off. Needs Controller Home button on.</string>
+    <string name="home_play_freeze_help">Pause open games while the screen is off.</string>
     <string name="home_play_needs_root_toast">This needs Shizuku running as root</string>
     <string name="home_play_private">Private mode</string>
     <string name="home_play_private_help">Lock away hidden games and keep Tandem offline.</string>

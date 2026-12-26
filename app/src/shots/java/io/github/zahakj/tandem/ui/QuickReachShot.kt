@@ -232,14 +232,14 @@ class QuickReachShot {
         press(down); assertEquals(first, at("main"))
         for (r in 1..4) { press(up, repeat = r, up = false); assertEquals(first, at("main")) }
         press(up, repeat = 5)
-        // Its More page, Back row and all.
+        // Its More group, Back row and all.
         press(up); assertEquals("more", at("main"))
         press(a); settle(1500)
-        assertEquals("back", at("more"))
+        assertEquals("back", at("group:more"))
         press(up)
-        val end = at("more")
+        val end = at("group:more")
         assertTrue("Up on Back went nowhere", end != "back")
-        press(down); assertEquals("back", at("more"))
+        press(down); assertEquals("back", at("group:more"))
         log.append("system menu: $first .. $last, more: back .. $end\n")
         ui { Nav.closeMenus() }; settle()
         // The icon grid's card: Edit is its last row, so Y, Up, A.

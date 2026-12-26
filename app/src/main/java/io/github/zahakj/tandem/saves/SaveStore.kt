@@ -57,6 +57,13 @@ interface LocalStore : SaveStore {
      * finds the old file or the new one there, whole. Nothing needs to be at [to]. Throws [SaveMissing].
      */
     fun swap(from: String, to: String)
+
+    /**
+     * Gives the file [path], or every file in the folder, the time it is now. A file that takes another's place can be
+     * left with that one's time by the drive (Android's shared storage does), and a backup tool that goes by size and
+     * time would never see that it changed.
+     */
+    fun touch(path: String)
 }
 
 internal fun SaveStore.entry(path: String): SaveStore.Entry? {

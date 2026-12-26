@@ -160,7 +160,7 @@
     <string name="scrape_setup_want_source">Active au moins une source dans Sources</string>
     <string name="scrape_setup_start">Lancer le scraping</string>
     <string name="scrape_setup_leave_card">Je bosse en arrière-plan et je te montre où j’en suis sur l’autre écran, en pause pendant que tu joues.</string>
-    <string name="scrape_setup_leave">Tu peux quitter cet écran. Je continue et je me mets en pause pendant que tu joues.</string>
+    <string name="scrape_setup_leave">Je continue si tu pars, en pause pendant que tu joues.</string>
     <plurals name="scrape_games">
         <item quantity="one">%1$d jeu</item>
         <item quantity="other">%1$d jeux</item>
@@ -373,7 +373,7 @@
     <string name="scrape_tagline_hltb">Le temps pour finir un jeu : histoire, extras et 100 %</string>
 
     <!-- The list of sources. -->
-    <string name="scrape_setup_intro">Les sources sont utilisées dans cet ordre.</string>
+    <string name="scrape_setup_intro">La première source qui a une image est utilisée.</string>
     <string name="scrape_setup_hint_set_up">Configurer</string>
     <!-- Beside the L1 and R1 hints: they move the highlighted source. -->
     <string name="scrape_setup_hint_order">Plus tôt / plus tard</string>
@@ -545,6 +545,27 @@
     <string name="scrape_guide_ss_note">Il faut un ID développeur de ScreenScraper en plus d’un identifiant. LaunchBox et libretro marchent sans compte.</string>
     <string name="scrape_key_after_dev">En dernier</string>
 
+    <string name="scrape_style_title">Style des jaquettes</string>
+    <string name="scrape_style_any">Tous</string>
+    <string name="scrape_style_alternate">Illustration</string>
+    <string name="scrape_style_blurred">Flou</string>
+    <string name="scrape_style_white_logo">Logo blanc</string>
+    <string name="scrape_style_material">Minimaliste</string>
+    <string name="scrape_style_no_logo">Sans logo</string>
+    <string name="scrape_style_note">Si SteamGridDB n’en a pas, la meilleure disponible est utilisée.</string>
+    <string name="scrape_style_needs">Nécessite SteamGridDB.</string>
+
+    <string name="scrape_order_all">Tous les visuels</string>
+    <string name="scrape_order_covers">Jaquettes</string>
+    <string name="scrape_order_backgrounds">Fonds</string>
+    <string name="scrape_order_logos">Logos</string>
+    <string name="scrape_order_screenshots">Captures</string>
+    <string name="scrape_order_same">Comme tout</string>
+    <string name="scrape_order_own">Ordre à part</string>
+    <string name="scrape_order_own_of">Ordre à part : %1$s</string>
+    <string name="scrape_order_region">Les images de ta région passent d’abord.</string>
+    <string name="scrape_order_hint_kind">Type de visuel</string>
+
     <string name="scrape_shape_title">Forme des jaquettes</string>
     <string name="scrape_shape_box">Comme la boîte</string>
     <string name="scrape_shape_square">Carrée</string>
@@ -552,7 +573,7 @@
     <string name="scrape_shape_rest">Comme le reste</string>
     <string name="scrape_shape_note">Si aucune source ne l’a, la meilleure disponible est utilisée, jamais étirée.</string>
     <string name="scrape_shape_only">Seulement pour %1$s</string>
-    <string name="scrape_shape_redo">Refaire les jaquettes à cette forme</string>
+    <string name="scrape_shape_redo">Refaire les jaquettes</string>
     <string name="scrape_shape_redo_detail">Les tiennes et les verrouillées restent</string>
     <string name="scrape_shape_redo_none">Rien à refaire</string>
     <plurals name="scrape_shape_redo_count">

@@ -11,10 +11,18 @@ import io.github.zahakj.tandem.Backdrop
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.Store
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -72,6 +80,7 @@ object ArtPick {
         for (kept in listOf(choices, latest)) kept.keys.removeAll { k -> k.endsWith(tail) || k.contains("$tail|") }
         sizes.keys.removeAll { it.startsWith("$path:") }
         aligns.keys.removeAll { it.startsWith("$path:") }
+        details.keys.removeAll { it.startsWith("$path:") }
     }
 
     /** Works out the best picture for a [w] x [h] px screen. Reads files: call it off the main thread. */
@@ -125,25 +134,37 @@ object ArtPick {
     fun cropAlignment(f: File, aspect: Float): Alignment {
         val k = fileKey(f) + "@" + (aspect * 20).roundToInt()
         aligns[k]?.let { return it }
-        val a = runCatching { computeAlignment(f.path, aspect) }.getOrDefault(Alignment.Center)
+        val a = runCatching { computeAlignment(f, aspect) }.getOrDefault(Alignment.Center)
         aligns[k] = a
         return a
     }
 
-    private fun computeAlignment(path: String, aspect: Float): Alignment {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeFile(path, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return Alignment.Center
-        val imageAspect = bounds.outWidth.toFloat() / bounds.outHeight
+    /** How much there is to see in each column and row of a picture's thumbnail: enough to crop it to any shape without reading it again. */
+    private class Detail(val cols: FloatArray, val rows: FloatArray)
+
+    private val details = ConcurrentHashMap<String, Detail>()
+
+    private fun computeAlignment(f: File, aspect: Float): Alignment {
+        val imageAspect = size(f)?.aspect ?: return Alignment.Center
         // Already the screen's shape (give or take): nothing to choose.
         if (abs(imageAspect / aspect - 1f) < 0.04f) return Alignment.Center
-        val opts = BitmapFactory.Options().apply { inSampleSize = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / 96) }
-        val b = BitmapFactory.decodeFile(path, opts) ?: return Alignment.Center
+        val k = fileKey(f)
+        val d = details[k] ?: (detail(f) ?: return Alignment.Center).also { details[k] = it }
+        // Absolute: the busy side is found in the picture itself, which a right-to-left layout must not mirror.
+        return if (imageAspect > aspect) BiasAbsoluteAlignment(busiest(d.cols, aspect / imageAspect), 0f)
+        else BiasAbsoluteAlignment(0f, busiest(d.rows, imageAspect / aspect))
+    }
+
+    /** Reads the thumbnail of [f]; null when there is nothing to choose by. */
+    private fun detail(f: File): Detail? {
+        val s = size(f) ?: return null
+        val opts = BitmapFactory.Options().apply { inSampleSize = maxOf(1, maxOf(s.w, s.h) / 96) }
+        val b = BitmapFactory.decodeFile(f.path, opts) ?: return null
         val w = b.width; val h = b.height
         val px = IntArray(w * h)
         b.getPixels(px, 0, w, 0, 0, w, h)
         b.recycle()
-        if (w < 3 || h < 3) return Alignment.Center
+        if (w < 3 || h < 3) return null
         val lum = FloatArray(px.size) { i -> val c = px[i]; ((c shr 16 and 0xff) * 0.3f + (c shr 8 and 0xff) * 0.59f + (c and 0xff) * 0.11f) }
         // Detail: how much each pixel differs from its right and lower neighbours, summed per column and per row.
         val cols = FloatArray(w)
@@ -153,9 +174,7 @@ object ArtPick {
             val d = abs(lum[i] - lum[i + 1]) + abs(lum[i] - lum[i + w])
             cols[x] += d; rows[y] += d
         }
-        // Absolute: the busy side is found in the picture itself, which a right-to-left layout must not mirror.
-        return if (imageAspect > aspect) BiasAbsoluteAlignment(busiest(cols, aspect / imageAspect), 0f)
-        else BiasAbsoluteAlignment(0f, busiest(rows, imageAspect / aspect))
+        return Detail(cols, rows)
     }
 
     /** The bias (-1..1) of the window [frac] of [energy]'s length long holding the most detail, preferring the middle. */
@@ -175,22 +194,46 @@ object ArtPick {
         return best
     }
 
-    @Volatile private var warmed: String? = null
+    // One thread for all of it, behind everything that draws: a pass reads every game's picture.
+    private val passes by lazy {
+        CoroutineScope(SupervisorJob() + Executors.newSingleThreadExecutor { r ->
+            Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "tandem-art-pick").apply { isDaemon = true }
+        }.asCoroutineDispatcher())
+    }
+
+    private class Pass(val room: String, val job: Job)
+
+    /** The pass under way for the top screen and for the bottom one ([strict]); and the sizes that are through. */
+    private val underWay = arrayOfNulls<Pass>(2)
+    private val warmed = HashSet<String>()
+
+    /** A size that is still changing (the icons being zoomed) gets no pass until it has stood this long. */
+    private const val STANDS_MS = 500L
 
     /**
      * Works out every game's choice for a [w] x [h] screen in the background, once per size, so moving onto a game
-     * for the first time finds its picture ready instead of waiting a beat for it.
+     * for the first time finds its picture ready instead of waiting a beat for it. A new size for the same screen takes
+     * the place of the one under way: with a large library, passes left to run side by side took every core for a minute.
      */
-    suspend fun warmAll(w: Int, h: Int, strict: Boolean = false) {
+    fun warmAll(w: Int, h: Int, strict: Boolean = false): Job? = synchronized(warmed) {
         val room = roomKey(w, h) + if (strict) "s" else ""
-        if (warmed == room) return
-        warmed = room
-        withContext(Dispatchers.IO) {
-            for (g in Libraries.games) {
+        val at = if (strict) 1 else 0
+        val now = underWay[at]
+        if (now != null && now.room == room && now.job.isActive) return now.job
+        now?.job?.cancel()
+        if (room in warmed) return null
+        val job = passes.launch {
+            delay(STANDS_MS)
+            val games = Libraries.games
+            for (g in games) {
+                yield()
                 val lib = Libraries.of(g) ?: continue
-                runCatching { choose(lib.backdrops(g), w, h, strict) }
+                runCatching { choose(lib.screenBackdrops(g, bottom = strict), w, h, strict) }
             }
+            if (games.isNotEmpty()) synchronized(warmed) { warmed += room }
         }
+        underWay[at] = Pass(room, job)
+        job
     }
 }
 
@@ -256,7 +299,7 @@ object ArtFit {
 
 /**
  * The pictures that could fill the screen behind [game] on the [bottom] screen or the top one, recomputed when its
- * details change: the one pinned for that screen in its edit screen alone, else every candidate.
+ * details change (PlatformLibrary.screenBackdrops).
  */
 @Composable
 fun rememberBackdrops(game: Game, bottom: Boolean): List<Backdrop> {
@@ -271,7 +314,9 @@ fun rememberBackdrops(game: Game, bottom: Boolean): List<Backdrop> {
 @Composable
 fun rememberArtChoice(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): ArtPick.Choice? {
     // Keyed state, not produceState: a new game never shows the last one's answer for a frame.
-    val state = remember(cands, w, h, strict) { mutableStateOf(ArtPick.cached(cands, w, h, strict)) }
+    // The same paths with a new picture at one of them are chosen from again, its size and crop with it.
+    val stamp = cands.sumOf { Images.stampOf(it.file.path) }
+    val state = remember(cands, w, h, strict, stamp) { mutableStateOf(ArtPick.cached(cands, w, h, strict)) }
     LaunchedEffect(state) {
         if (state.value == null) state.value = withContext(Dispatchers.IO) { ArtPick.choose(cands, w, h, strict) }
     }

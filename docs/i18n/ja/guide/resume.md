@@ -71,7 +71,7 @@ Tandemは専用の小さなヘルパーを起動します。ヘルパーは決�
 | [Peanuts Native](switch.md#peanuts-native)：Switchのゲームのネイティブ実行と**ネイティブ版をビルド** | SwitchのゲームはEden DuoかEdenで遊びます |
 | おともアプリの**ゲームと一緒に閉じる** | アプリは開いたままになります |
 | **非表示ゲームはオフライン**（[プライベートモード](privacy.md#private-mode)） | 使えません |
-| **スリープ中は一時停止**（本体に備わっているアクセスか、**rootで**動くShizukuに加えて、[コントローラーのHOMEボタン](controls.md#the-controllers-home-guide-button)をオンにする必要があります） | 画面が消えていてもゲームは動き続けます |
+| **スリープ中は一時停止**（本体に備わっているアクセスか、**rootで**動くShizukuが必要です） | 画面が消えていてもゲームは動き続けます |
 | [Switchのセーブデータ同期](switch.md#one-save-across-eden-duo-and-peanuts-native)（本体に備わっているアクセスかrootが必要） | アプリごとに別々のセーブデータになります |
 
 ## Shizukuの準備

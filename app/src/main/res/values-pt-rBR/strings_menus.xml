@@ -26,7 +26,6 @@
     <string name="menus_game_achievements">Conquistas</string>
     <string name="menus_game_achievements_help">Todas as conquistas da Steam deste jogo, com a raridade de cada uma.</string>
     <string name="menus_game_achievements_ra_help">Todas as conquistas do RetroAchievements deste jogo, com filtros, raridade e dicas de jogadores.</string>
-    <string name="menus_game_edit">Editar jogo</string>
     <string name="menus_game_edit_no_art">Sem arte</string>
     <plurals name="menus_game_edit_locked">
         <item quantity="one">%1$d travado</item>
@@ -98,7 +97,6 @@
     <string name="menus_game_running">Em execução</string>
     <string name="menus_game_running_help">Este jogo ainda está em execução.</string>
     <string name="menus_game_view">Opções de exibição</string>
-    <string name="menus_game_view_value">Ordem, títulos…</string>
     <string name="menus_fav_removed">Removido dos favoritos</string>
     <string name="menus_fav_added">Adicionado aos favoritos ♥</string>
     <string name="menus_group_games">Jogos</string>

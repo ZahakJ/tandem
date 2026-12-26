@@ -514,7 +514,8 @@ class MonitorService : Service(), HubHost {
         override fun dispatchKeyEvent(event: KeyEvent): Boolean {
             val pad = Pad.of(event.keyCode) ?: return super.dispatchKeyEvent(event)
             if (!hub.controller) return super.dispatchKeyEvent(event)
-            if (event.action == KeyEvent.ACTION_DOWN) hub.onPad(pad)
+            // A or B held is one press: nothing on the page it opens or goes back to.
+            if (event.action == KeyEvent.ACTION_DOWN && !(event.repeatCount > 0 && (pad == Pad.A || pad == Pad.B))) hub.onPad(pad)
             return true
         }
 

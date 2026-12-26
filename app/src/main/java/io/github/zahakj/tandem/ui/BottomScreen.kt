@@ -1049,7 +1049,7 @@ internal fun ZoomGlyphHint(tappable: Boolean = true, color: Color = Palette.Text
 private fun GameFacts(game: Game, modifier: Modifier) {
     val lib = Libraries.of(game)
     val meta = game.meta
-    val heroShown = lib?.let { it.hero(game) ?: it.screenshot(game) } != null
+    val heroShown = lib?.keyArt(game, bottom = true) != null
     val box = if (heroShown) lib?.box(game) else null
     val facts = buildList {
         add(Tx.s(R.string.screens_fact_times_played) to if (meta.playCount > 0) "${meta.playCount}" else Tx.s(R.string.screens_fact_not_yet))
@@ -1070,7 +1070,7 @@ private fun GameFacts(game: Game, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         if (box != null) {
             AsyncImage(
-                box, game.title,
+                Images.fresh(box), game.title,
                 Modifier.fillMaxHeight(0.9f).widthIn(max = 200.dp).aspectRatio(0.8f, matchHeightConstraintsFirst = true).shadow(10.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)),
                 contentScale = ContentScale.Fit,
             )
@@ -1192,6 +1192,7 @@ private fun SettingDetails(s: Selected.Setting) {
     // places, so nothing jumps as they change.
     val below = PageAlong.kept(HintsBelow.content)
     val steady = below != null
+    androidx.compose.runtime.DisposableEffect(steady) { ArtFraming.inPage = !steady; onDispose { ArtFraming.inPage = false } }
     val help = MaterialTheme.typography.bodyLarge
     Column(Modifier.fillMaxSize().clearOfNowPlaying().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -1217,6 +1218,7 @@ private fun SettingDetails(s: Selected.Setting) {
         ) {
             if (below != null) below() else {
                 ButtonHint("A", s.action, s.color)
+                ArtFraming.offered?.takeIf { ArtFraming.hinted }?.let { ButtonHint("R2", Tx.s(R.string.frame_adjust), Palette.Sky, onClick = it) }
                 ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
             }
             // On a Settings page B is there already, and the hints keep to one line.
@@ -1246,6 +1248,11 @@ private fun Greeting() {
     }
 }
 
+/** [Dates.lines][io.github.zahakj.tandem.Dates.lines] of [now], made again each minute, and at once in another language or calendar. */
+@Composable
+internal fun rememberDateLines(now: Long, kind: io.github.zahakj.tandem.DateKind): Pair<String, String?> =
+    remember(now / 60_000, kind, io.github.zahakj.tandem.Lang.locale, io.github.zahakj.tandem.Dates.choice) { io.github.zahakj.tandem.Dates.lines(now, kind) }
+
 /**
  * The idle clock, shared by the bottom screen with nothing highlighted and the Greeting widget, so the two never
  * drift apart: a big light clock and the date straight on the picture (no card), and one useful line under them, the
@@ -1270,7 +1277,7 @@ internal fun IdleClock(now: Long, last: Game?, total: Int, modifier: Modifier = 
                 style = MaterialTheme.typography.displayLarge.copy(fontSize = clock, lineHeight = clock * 1.06f, fontWeight = androidx.compose.ui.text.font.FontWeight.Light).artText(),
             )
             if (showDate || time == null) {
-                val (date, date2) = remember(now / 60_000) { io.github.zahakj.tandem.Dates.lines(now, io.github.zahakj.tandem.DateKind.Today) }
+                val (date, date2) = rememberDateLines(now, io.github.zahakj.tandem.DateKind.Today)
                 Text(date, style = (if (time == null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleSmall).artText(), color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (date2 != null && showLine) Text(date2, style = MaterialTheme.typography.labelMedium.artText(), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

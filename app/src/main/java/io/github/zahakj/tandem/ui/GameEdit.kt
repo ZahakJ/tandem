@@ -232,16 +232,16 @@ fun GameEditHost() {
         val k = pending
         saving = true
         scope.launch {
-            val ok = withContext(Dispatchers.IO) {
+            val used = withContext(Dispatchers.IO) {
                 runCatching {
                     ctx.contentResolver.openInputStream(uri)?.use { input ->
                         val bytes = input.readBytes()
-                        bytes.size <= (if (k == MediaKind.Video) 200 shl 20 else 40 shl 20) && Scraper.useLocal(gg, k, bytes)
-                    } ?: false
-                }.getOrDefault(false)
+                        if (bytes.size <= (if (k == MediaKind.Video) 200 shl 20 else 40 shl 20)) Scraper.useLocal(gg, k, bytes) else null
+                    }
+                }.getOrNull()
             }
             saving = false
-            Toasts.show(if (ok) Tx.s(R.string.library_art_from_picture, slotLabel(k)) else Tx.s(R.string.library_art_bad_picture))
+            if (used != null) ScreenArtUi.saved(gg, k, Tx.s(R.string.library_art_from_picture, slotLabel(k)), used) else Toasts.show(Tx.s(R.string.library_art_bad_picture))
         }
     }
     val pickManual = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -259,23 +259,17 @@ fun GameEditHost() {
         val gg = GameEditor.editing ?: return@rememberPictureChooser
         saving = true
         scope.launch {
-            val option = withContext(Dispatchers.IO) {
+            val file = withContext(Dispatchers.IO) {
                 runCatching {
                     ctx.contentResolver.openInputStream(uri)?.use { input ->
                         val bytes = input.readBytes()
                         if (bytes.size > 40 shl 20) null else io.github.zahakj.tandem.data.Media.saveYours(gg, bytes)
                     }
-                }.getOrNull()?.let { f -> io.github.zahakj.tandem.data.ScreenArt.options(gg).firstOrNull { it.file == f } }
+                }.getOrNull()
             }
             saving = false
-            ScreenArtUi.revision++
             val screen = ScreenArtUi.screenOf(GameEditor.page) ?: io.github.zahakj.tandem.data.ArtScreen.Top
-            if (option == null) Toasts.show(Tx.s(R.string.library_art_bad_picture)) else {
-                ScreenArtUi.use(gg, screen, option)
-                // The highlight on the new picture, ticked on the screen.
-                FocusMemory.remember(GameEditor.routeOf(gg, GameEditSection.Art) + ":page:" + ScreenArtUi.page(screen), "pic:" + option.file.path)
-                Nav.focusTick++
-            }
+            if (ScreenArtUi.put(gg, screen, file)) Nav.focusTick++ else Toasts.show(Tx.s(R.string.library_art_bad_picture))
         }
     }
     val tools = remember {
@@ -809,7 +803,10 @@ private fun SectionPane(g: Game, art: GameArtFiles, sections: Map<GameEditSectio
                 }, onFocus)
             }
             section == GameEditSection.Art -> ArtSection(g, art, rows, "$base:section", onFocus, tools)
-            else -> Scrolling(Tx.s(section.label), sectionColor(section), Tx.s(section.blurb)) {
+            else -> Scrolling(
+                Tx.s(section.label), sectionColor(section), Tx.s(section.blurb),
+                head = if (section == GameEditSection.Details) ({ GameWhereLines(g, Modifier.padding(start = 14.dp, end = 8.dp, top = 6.dp)) }) else null,
+            ) {
                 LiftRows("$base:section", rows, onFocus)
             }
         }
@@ -825,10 +822,10 @@ private class OpensInPlace(pad: Float) : PaddedBringIntoView(pad) {
         get() = if (open) super.scrollAnimationSpec else androidx.compose.animation.core.snap()
 }
 
-/** A titled, scrolling column: the section's (or page's) name in its colour, a line about it, then [content]. */
+/** A titled, scrolling column: the section's (or page's) name in its colour, a line about it, [head] that stays, then [content]. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -> Unit)? = null, content: @Composable () -> Unit) {
+private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -> Unit)? = null, head: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     val state = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -836,6 +833,7 @@ private fun Scrolling(title: String, color: Color, blurb: String?, onBack: (() -
             if (onBack != null) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = onBack)
         }
         if (blurb != null) Text(blurb, Modifier.padding(start = 14.dp, end = 8.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        head?.invoke()
         // It opens at the highlighted row: only moves made after that glide.
         val pad = with(LocalDensity.current) { 40.dp.toPx() }
         val spec = remember(pad) { OpensInPlace(pad) }
@@ -1132,7 +1130,7 @@ private fun SlotPicture(k: MediaKind, file: File?, modifier: Modifier, saysNone:
             if (saysNone) Text(Tx.s(R.string.library_art_none), style = MaterialTheme.typography.labelSmall, color = Palette.Muted.copy(alpha = 0.8f), maxLines = 1)
         }
         k == MediaKind.Video -> Box(modifier.background(Brush.linearGradient(listOf(Palette.Lavender.copy(alpha = 0.4f), Palette.NightDeep))), contentAlignment = Alignment.Center) {
-            AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            AsyncImage(Images.fresh(file), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Box(Modifier.size(34.dp).background(Color.White.copy(alpha = 0.18f), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
                 GlyphIcon(Glyph.Play, Color.White, Modifier.size(16.dp))
             }
@@ -1214,18 +1212,24 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
             "pick", Tx.s(if (k == MediaKind.Video) R.string.library_gedit_pick_video else R.string.library_gedit_pick), Glyph.Image, Palette.Mint,
             sub = Tx.s(R.string.library_art_from_device),
         ) { tools.pickArt(k) })
+        // A screen that shows something else: the player's pick there, or what Tandem finds fits it better.
+        if (k == MediaKind.Hero && file != null) for (s in ScreenArtUi.screens(!ScreenRoles.oneScreen)) if (art.showing.of(s).let { it != null && it.file != file }) {
+            val top = s == io.github.zahakj.tandem.data.ArtScreen.Top
+            add(MenuAction(
+                "also:" + s.name, Tx.s(if (ScreenRoles.oneScreen) R.string.library_gedit_also_one else if (top) R.string.library_gedit_also_top else R.string.library_gedit_also_bottom),
+                if (ScreenRoles.oneScreen) Glyph.Screens else if (top) Glyph.TopScreen else Glyph.BottomScreen, Palette.Butter,
+            ) {
+                // This row goes away with it.
+                FocusMemory.remember(route, "results")
+                ScreenArtUi.useHero(g, s, file, art.showing)
+            })
+        }
         if (k in art.fromMeta) add(MenuAction("remove", Tx.s(R.string.library_gedit_remove), Glyph.Trash, Palette.Peach, sub = Tx.s(R.string.library_gedit_remove_sub)) {
             val before = Store.get(g.key)
             val putBack = Scraper.resetArt(g, k)
             Sounds.toggle(false)
             Undo.offer(Tx.s(R.string.library_gedit_removed, slotLabel(k))) {
-                putBack()
-                Store.update(g.key) { cur ->
-                    k.set(cur, k.get(before)).copy(
-                        lockedFields = if (k.field in before.lockedFields) cur.lockedFields + k.field else cur.lockedFields,
-                        coverUrl = if (k == MediaKind.Box) before.coverUrl else cur.coverUrl,
-                    )
-                }
+                Scraper.putBack(g, k, before, putBack)
             }
         })
     }
@@ -1249,6 +1253,16 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
                         }),
                         style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis,
                     )
+                    // The source it came from, when Tandem saved it and knows.
+                    val source = file?.let { io.github.zahakj.tandem.data.Media.sourceOf(it.path) }?.takeIf { it != io.github.zahakj.tandem.data.Media.FROM_DEVICE }
+                    if (source != null) Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        GlyphIcon(Glyph.Sources, Palette.Butter, Modifier.size(14.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            Tx.s(R.string.library_gedit_source, Sides.ltr(io.github.zahakj.tandem.data.ScreenArt.sourceName(source))),
+                            style = MaterialTheme.typography.labelMedium, color = Palette.Butter, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     if (file != null) Text(
                         Sides.ltr(file.name), Modifier.padding(top = 3.dp), style = MaterialTheme.typography.labelSmall, color = Palette.Muted,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -1266,6 +1280,13 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
                             }),
                             style = MaterialTheme.typography.labelMedium, color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
+                    }
+                    // A screen with the player's own pick doesn't follow the hero, and says so.
+                    val keeps = if (k == MediaKind.Hero && file != null) ScreenArtUi.keepsLine(g, file.path) else null
+                    if (keeps != null) Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        GlyphIcon(Glyph.Pin, Palette.Butter, Modifier.size(14.dp))
+                        Spacer(Modifier.width(5.dp))
+                        ShrinkText(keeps, MaterialTheme.typography.labelMedium, Modifier.weight(1f, fill = false), color = Palette.Butter)
                     }
                 }
             }

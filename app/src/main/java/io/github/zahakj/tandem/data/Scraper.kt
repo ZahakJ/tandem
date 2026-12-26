@@ -71,12 +71,26 @@ data class ScrapeOptions(
     val coverShape: CoverShape = CoverShape.Box,
     val coverShapes: Map<String, CoverShape> = emptyMap(),
     /**
-     * Only covers Tandem downloaded that haven't their system's shape ([Media.otherShape]), each replaced by one that
-     * has it; where no source has one, the cover stays.
+     * Only covers Tandem downloaded that aren't what the choices ask for: another shape ([Media.otherShape]), or found
+     * under another order or style ([Media.otherChoice]). Where no source has a better one, the cover stays.
      */
     val reshape: Boolean = false,
+    /** The kinds whose source order the player decided ([ScrapeSettings.chosenOrders]). */
+    val orders: Map<MediaKind, List<ScrapeSource>> = emptyMap(),
+    /** The style of cover to look for first. */
+    val coverStyle: CoverStyle = CoverStyle.Any,
 ) {
     fun shapeFor(platformId: String): CoverShape = coverShapes[platformId] ?: coverShape
+
+    /**
+     * What the player chose for [platformId]'s covers besides their shape (an order, a style), in words to tell one
+     * choice from another; null for nothing.
+     */
+    fun choices(platformId: String): String? {
+        val order = orders[MediaKind.Box]
+        if (order == null && coverStyle == CoverStyle.Any) return null
+        return "${shapeFor(platformId)} $coverStyle ${order?.filter(sources::contains)?.joinToString(",") { it.name } ?: "-"}"
+    }
 
     /** The details this run looks for. */
     val types: Set<MetaType> get() = if (metadata) details else emptySet()
@@ -116,6 +130,9 @@ data class ScrapeOptions(
                 // Only the details a source being asked can give: the rest would count as missing on every run.
                 s.details.filter { t -> sources.any { t in it.details } }.toSet(),
                 sources = sources, coverShape = s.coverShape, coverShapes = CoverShape.ofSystems(),
+                orders = s.chosenOrders,
+                // Only SteamGridDB knows a cover's style.
+                coverStyle = if (ScrapeSource.SteamGridDb in sources) s.coverStyle else CoverStyle.Any,
             )
 
         /** Redo covers: see [reshape]. */
@@ -228,7 +245,7 @@ object Scraper {
      * the kinds no source had for it lately.
      */
     fun needsOf(g: Game, o: ScrapeOptions): Pair<List<MediaKind>, List<MetaType>> =
-        if (o.reshape) (if (Media.otherShape(g, o.shapeFor(g.platform.id))) listOf(MediaKind.Box) else emptyList<MediaKind>()) to emptyList()
+        if (o.reshape) (if (Media.otherChoice(g, o)) listOf(MediaKind.Box) else emptyList<MediaKind>()) to emptyList()
         else o.needs(g.meta, { k -> ScrapeMarks.missed(ScrapeMarks.key(g), k) }) { k -> Media.has(g, k) && !Media.shrunk(g, k) && !Media.unsure(g, k) }
             // An arcade set's own title tells it from the game's other sets, which a source names alike.
             .let { (kinds, types) -> if (ArcadeNames.of(g) == null) kinds to types else kinds to types - MetaType.Name }
@@ -546,12 +563,13 @@ object Scraper {
             if (kinds.isEmpty() && types.isEmpty() && !needClip) { p.upToDate.incrementAndGet(); return }
 
             val hits = HashMap<ScrapeSource, Hit?>()
+            var found: String? = null
             suspend fun hit(s: ScrapeSource): Hit? {
                 if (s in hits) return hits[s]
                 waitWhileBackgrounded()
                 if (s != ScrapeSource.Hltb && sources.covers(s, g)) p.asked += s
                 p.source = s.label
-                return sources.lookup(s, g, kinds, needClip).also { hits[s] = it }
+                return sources.lookup(s, g, kinds, needClip, found).also { hits[s] = it }
             }
 
             // Details: each field from the first source that has it.
@@ -561,6 +579,7 @@ object Scraper {
                 val want = types.filter { it !in filled && it in s.details }
                 if (want.isEmpty()) continue
                 val h = hit(s) ?: continue
+                if (found == null) found = h.details.name
                 for (t in want) if (h.details.has(t)) { details = details.with(t, h.details); filled += t; trace.line("${g.title}: ${t.name} from ${s.name}") }
                 if (filled.size == types.size) break
             }
@@ -575,10 +594,11 @@ object Scraper {
                 val asked = HashSet<ScrapeSource>()
                 val shape = if (k == MediaKind.Box) o.shapeFor(g.platform.id) else CoverShape.Box
                 val title = "${k.name} \"${g.title}\""
-                if (shape != CoverShape.Box) {
+                val order = sources.orderFor(k, g)
+                suspend fun covers(from: List<ScrapeSource>, shape: CoverShape, styled: Boolean) {
                     val shaped = ShapeSearch(
-                        sources.orderFor(k, g), shape,
-                        offer = { s -> hit(s)?.covers(shape).orEmpty().also { asked += s } },
+                        from, shape,
+                        offer = { s -> hit(s)?.covers(shape).orEmpty().filter { it.styled || !styled }.also { asked += s } },
                         open = { s, art -> p.source = s.label; open(s, g, art.url, opened) },
                         sizeOf = Media::sizeOf,
                         save = { s, art, file ->
@@ -590,9 +610,18 @@ object Scraper {
                     shaped.run()?.let { saved[k] = it.file }
                     if (shaped.offered) { offered = true; offeredKinds += k }
                 }
+                // The shape first, then the style, then the order: each only where the one before has nothing.
+                val style = if (k == MediaKind.Box && o.coverStyle != CoverStyle.Any) order.filter { it == ScrapeSource.SteamGridDb } else emptyList()
+                if (shape != CoverShape.Box) {
+                    if (style.isNotEmpty()) covers(style, shape, styled = true)
+                    if (k !in saved) covers(order, shape, styled = false)
+                }
+                // With a shape asked for and not found, today's choice; Redo covers then keeps a cover it has nothing better for.
+                val choices = if (k == MediaKind.Box) o.choices(g.platform.id) else null
+                val keep = o.reshape && (choices == null || (shape != CoverShape.Box && !Media.otherShape(g, shape)))
+                if (k !in saved && !keep && style.isNotEmpty()) covers(style, CoverShape.Box, styled = true)
                 val search = ArtSearch(
-                    // With a shape asked for and not found, today's choice; Redo covers keeps the cover instead.
-                    if (k in saved || o.reshape) emptyList() else sources.orderFor(k, g),
+                    if (k in saved || keep) emptyList() else order,
                     offer = { s -> asked += s; hit(s)?.media?.invoke(k).orEmpty() },
                     fetch = { s, art ->
                         p.source = s.label
@@ -604,6 +633,7 @@ object Scraper {
                     trace = trace,
                     label = title,
                     preferred = sources.promoted(k, g),
+                    inOrder = sources.inOrder(k),
                 )
                 search.run()?.let { saved[k] = it.file }
                 if (search.offered) { offered = true; offeredKinds += k }
@@ -612,6 +642,7 @@ object Scraper {
                     k in saved -> ScrapeMarks.found(key, k)
                     k !in offeredKinds && !unsure && !o.reshape -> ScrapeMarks.miss(key, k)
                 }
+                if (choices != null && !unsure && (k in saved || o.reshape)) ScrapeMarks.choose(key, k, choices)
                 if (!unsure) ScrapeMarks.settle(key, k) else if (k in saved || k in again) ScrapeMarks.doubt(key, k)
             }
             resharpen.forEach { ScrapeMarks.check(g.key, it) }
@@ -756,7 +787,7 @@ object Scraper {
     }
 
     private suspend fun galleryOf(game: Game, name: String?): Gallery = withContext(Dispatchers.IO) {
-        val title = name?.takeIf { it.isNotBlank() } ?: game.searchTitle
+        val names = name?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: game.searchTitles()
         if (Privacy.isHidden(game)) return@withContext Gallery(emptyMap(), listOf(Tx.s(R.string.scrape_hidden_never_sent)))
         if (io.github.zahakj.tandem.NetGate.closed) return@withContext Gallery(emptyMap(), listOf(OFFLINE_NOTE))
         val ctx = appContext ?: return@withContext Gallery(emptyMap(), emptyList())
@@ -776,7 +807,7 @@ object Scraper {
         }
         if (ScrapeSource.Igdb in on) {
             try {
-                val g = runInterruptible { Igdb(cfg.igdbClientId, cfg.igdbSecret).let { it.search(title, it.platformsFor(game)) } }
+                val g = runInterruptible { Igdb(cfg.igdbClientId, cfg.igdbSecret).find(names, game) }
                 if (g != null) {
                     g.cover?.let { out.getOrPut(MediaKind.Box) { mutableListOf() } += Candidate(MediaKind.Box, "IGDB", IgdbGame.image(it, IgdbGame.COVER), IgdbGame.image(it, "cover_big")) }
                     (g.artworks + g.screenshots).take(8).forEach {
@@ -791,7 +822,7 @@ object Scraper {
         }
         if (ScrapeSource.ScreenScraper in on) {
             try {
-                val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languageChain, cfg.regionPref, title) }
+                val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languageChain, cfg.regionPref, names) }
                 if (info != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += ScreenScraper.candidates(info, k, cfg.regionPref) }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
@@ -809,8 +840,8 @@ object Scraper {
         if (ScrapeSource.SteamGridDb in on) {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
-                val id = runInterruptible { sg.find(title)?.first }
-                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, cfg.languageChain, tallFirst) } }
+                val id = runInterruptible { sg.find(names)?.first }
+                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, cfg.languageChain, tallFirst, style = cfg.coverStyle) } }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
             } catch (e: Throwable) { rethrowCancel(e)
@@ -819,7 +850,7 @@ object Scraper {
         }
         if (ScrapeSource.Iidb in on) {
             try {
-                val art = runInterruptible { IidbKey.client()?.artwork(title, game.platform.title, cfg.regionPref, kinds) }
+                val art = runInterruptible { IidbKey.client()?.let { c -> byNames(names, { n -> c.artwork(n, game.platform.title, cfg.regionPref, kinds).takeIf { a -> a.values.any { it.isNotEmpty() } } }) } }
                 art.orEmpty().forEach { (kind, urls) ->
                     out.getOrPut(kind) { mutableListOf() } += urls.map { Candidate(kind, "iiDB", it, it) }
                 }
@@ -829,8 +860,9 @@ object Scraper {
             }
         }
         val chain = RegionChain.of(cfg.regionPref)
+        val orders = cfg.chosenOrders
         if (shape != CoverShape.Box) out[MediaKind.Box]?.let { out[MediaKind.Box] = measured(ctx, it).toMutableList() }
-        Gallery(out.mapValues { (k, v) -> Candidate.ordered(v.distinctBy { it.url }, chain, if (k == MediaKind.Box) shape else CoverShape.Box) }, notes)
+        Gallery(out.mapValues { (k, v) -> Candidate.ordered(v.distinctBy { it.url }, chain, if (k == MediaKind.Box) shape else CoverShape.Box, orders[k] ?: cfg.sourceOrder, k in orders) }, notes)
     }
 
     /**
@@ -854,22 +886,46 @@ object Scraper {
     }
 
     /** Downloads a chosen candidate, saves it and locks that picture so later scrapes keep it. */
-    suspend fun use(game: Game, c: Candidate): Boolean = withContext(Dispatchers.IO) {
-        if (Privacy.isHidden(game)) return@withContext false
-        val file = try {
-            runInterruptible { Media.save(game, c.kind, Net.bytes(c.url), c.source, chosen = true) }
-        } catch (e: Throwable) { rethrowCancel(e)
-            null
-        } ?: return@withContext false
-        setArt(game, c.kind, file.path, c.url)
-        true
+    suspend fun use(game: Game, c: Candidate): Used? = withContext(Dispatchers.IO) {
+        if (Privacy.isHidden(game)) return@withContext null
+        val data = fetched(c) ?: return@withContext null
+        Media.choose(game, c.kind, data, c.source)?.let { used(game, c.kind, it, c.url) }
     }
 
     /** Saves a picture the user picked on the device as [kind] for [game], locked. */
-    suspend fun useLocal(game: Game, kind: MediaKind, data: ByteArray): Boolean = withContext(Dispatchers.IO) {
-        val file = Media.saveLocal(game, kind, data) ?: return@withContext false
-        setArt(game, kind, file.path)
-        true
+    suspend fun useLocal(game: Game, kind: MediaKind, data: ByteArray): Used? = withContext(Dispatchers.IO) {
+        Media.choose(game, kind, data, Media.FROM_DEVICE)?.let { used(game, kind, it) }
+    }
+
+    /** Downloads a chosen candidate for one screen of [game] and keeps it there: its hero stays as it is. */
+    suspend fun forScreen(game: Game, c: Candidate): File? = withContext(Dispatchers.IO) {
+        if (Privacy.isHidden(game)) return@withContext null
+        fetched(c)?.let { Media.saveForScreen(game, it, c.source) }
+    }
+
+    private suspend fun fetched(c: Candidate): ByteArray? = try {
+        runInterruptible { Net.bytes(c.url) }
+    } catch (e: Throwable) { rethrowCancel(e); null }
+
+    /** A picture or clip that is the game's now; [undo] gives it back what it had (null for a clip). */
+    class Used(val undo: (() -> Unit)?)
+
+    private fun used(game: Game, kind: MediaKind, c: Media.Chosen, url: String? = null): Used {
+        val before = Store.get(game.key)
+        setArt(game, kind, c.file.path, url)
+        val back = c.undo ?: return Used(null)
+        return Used { putBack(game, kind, before, back) }
+    }
+
+    /** Undo for a changed or removed picture: [back] puts the file back, and the details say of it what they did [before]. */
+    fun putBack(game: Game, kind: MediaKind, before: GameMeta, back: () -> Unit) {
+        back()
+        Store.update(game.key) { m ->
+            kind.set(m, kind.get(before)).copy(
+                lockedFields = if (kind.field in before.lockedFields) m.lockedFields + kind.field else m.lockedFields - kind.field,
+                coverUrl = if (kind == MediaKind.Box) before.coverUrl else m.coverUrl,
+            )
+        }
     }
 
     /** [url] is where the picture came from (null from the device); a new box keeps it as the cover address, if safe. */
@@ -904,6 +960,8 @@ object Scraper {
     fun clearDownloaded(): Pair<Int, Long> {
         val keep = Media.picks.all(Store.meta)
         val result = Media.clear(keep)
+        // And what was kept for a screen that shows something else by now.
+        File(io.github.zahakj.tandem.Library.romsDir, ScreenArt.DIR).listFiles().orEmpty().filter { it.isDirectory }.forEach(Media::sweep)
         val changes = Store.meta.filter { (_, m) -> MediaKind.entries.any { k -> k.get(m)?.let { !File(it).isFile } == true } }
             .mapValues { { m: GameMeta -> MediaKind.entries.fold(m) { acc, k -> if (k.get(acc)?.let { !File(it).isFile } == true) k.set(acc, null) else acc } } }
         Store.updateAll(changes)

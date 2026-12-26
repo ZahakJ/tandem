@@ -597,7 +597,7 @@ object SaveLink : SaveDesk {
                 "move" -> runCatching { store.walk(args[1]).sumOf { it.second.size } }.getOrDefault(0)
                 else -> 0
             }
-            step(args, if (args[0] == "list" || args[0] == "users") stepMs else limit(stepMs, bytes))
+            step(args, if (args[0] == "list" || args[0] == "users" || args[0] == "touch") stepMs else limit(stepMs, bytes))
         }
         return store
     }

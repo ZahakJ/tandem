@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.ui
 
+import io.github.zahakj.tandem.HeldPress
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import androidx.compose.animation.core.Animatable
@@ -64,6 +65,32 @@ import kotlinx.coroutines.launch
 /** How long A (or a finger) has to stay down. */
 const val HOLD_MS = 800
 
+/** The page A is pressed on: the screen and what is open over it. Compared by HeldPress; read as a key arrives. */
+internal fun pageNow(): Any = Triple(Nav.route, Layers.top, Nav.overlayOpen)
+
+/** A tile is up, or the A that lifted it is still down: that press is the move's until it ends (LiftRelease). */
+internal fun tileMoving(): Boolean = IconGrid.moving != null || LiftRelease.pending
+
+/**
+ * False for what is left of a press of A or B that has nothing to do with this page any more ([HeldPress]): [event] as
+ * MainActivity has it, [code] the button it stands for. [root]: the window the library is in.
+ */
+internal fun ownPress(event: android.view.KeyEvent, code: Int, root: () -> android.view.View?): Boolean {
+    val key = when (TryOnKeys.of(code) ?: return true) {
+        TryOnKeys.Role.Keep -> HeldPress.Key.A
+        TryOnKeys.Role.Cancel -> HeldPress.Key.B
+    }
+    // A keyboard's Enter in a text field is typing: held, it makes line after line.
+    if ((code == android.view.KeyEvent.KEYCODE_ENTER || code == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER) && root()?.findFocus()?.onCheckIsTextEditor() == true) return true
+    return HeldPress.library.passes(key, event.action == android.view.KeyEvent.ACTION_DOWN, event.repeatCount, pageNow(), kept = tileMoving())
+}
+
+/** Remembers the press that goes on now; asked later, whether a long press may still count ([HeldPress.stands]). */
+internal fun pressStands(): () -> Boolean {
+    val press = HeldPress.library.press
+    return { HeldPress.library.stands(press, pageNow()) }
+}
+
 /** One hold control's progress. Made by [rememberHold]; read [progress] only in draw or layer lambdas. */
 @Stable
 class HoldState internal constructor(
@@ -79,7 +106,8 @@ class HoldState internal constructor(
     private var stream = 0
     private var done = false
 
-    internal fun start() {
+    /** [stands]: asked when the ring is full, whether the press is still this page's ([pressStands]). */
+    internal fun start(stands: () -> Boolean = { true }) {
         if (holding) return
         holding = true
         done = false
@@ -88,9 +116,12 @@ class HoldState internal constructor(
         job = scope.launch {
             progress.snapTo(0f)
             progress.animateTo(1f, tween(HOLD_MS, easing = LinearEasing))
-            done = true
             holding = false
             Sounds.stopHold(stream)
+            if (!stands()) { progress.snapTo(0f); return@launch }
+            done = true
+            // A is still down: what is left of it does nothing on what shows next.
+            HeldPress.library.spend()
             // Felt and heard on the frame the ring fills, before the action's own work.
             Feel.confirm()
             Sounds.confirm()
@@ -137,7 +168,7 @@ fun Modifier.holdToConfirm(state: HoldState, requester: FocusRequester? = null):
         .onPreviewKeyEvent { e ->
             if (!isSelect(e.key)) return@onPreviewKeyEvent false
             when (e.type) {
-                KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) state.start()
+                KeyEventType.KeyDown -> if (e.nativeKeyEvent.repeatCount == 0) state.start(pressStands())
                 KeyEventType.KeyUp -> state.release()
             }
             true

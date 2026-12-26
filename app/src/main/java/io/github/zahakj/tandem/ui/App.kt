@@ -225,7 +225,6 @@ object Nav {
     fun openMenu(game: Game) {
         // Always open on Play, never on whatever was used last (Reset, Hide...).
         FocusMemory.forget("menu:${game.key}")
-        StatusUi.pageFor = null
         menuFor = game
     }
 

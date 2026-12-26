@@ -782,6 +782,8 @@ class MainActivity : ComponentActivity() {
             if (event.action == KeyEvent.ACTION_UP) consumedBack = null
             return true
         }
+        // What is left of a press that began on another page does nothing on this one (HeldPress).
+        if (!io.github.zahakj.tandem.ui.ownPress(event, code) { libraryRoot() }) return true
         // The colour picker: the D-pad moves its point, A keeps and B cancels, before anything under it.
         if (io.github.zahakj.tandem.ui.ColourPicker.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Adjusting a picture: the D-pad moves the frame, A keeps and B cancels.

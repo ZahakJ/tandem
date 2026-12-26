@@ -370,7 +370,7 @@
     </plurals>
     <string name="home_play_freeze">スリープ中は一時停止</string>
     <string name="home_play_needs_root">root版Shizukuが必要</string>
-    <string name="home_play_freeze_help">画面オフの間、開いているゲームを一時停止します。「コントローラーのHOMEボタン」をオンにする必要があります。</string>
+    <string name="home_play_freeze_help">画面オフの間、開いているゲームを一時停止します。</string>
     <string name="home_play_needs_root_toast">rootで動くShizukuが必要です</string>
     <string name="home_play_private">プライベートモード</string>
     <string name="home_play_private_help">非表示のゲームをロックし、Tandemをオフラインにします。</string>

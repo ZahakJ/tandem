@@ -264,6 +264,7 @@ internal object PictureStage {
         // Nothing chosen: the lake runs over both screens.
         "home-coral" to { _ -> main.postDelayed({ Selection.current = Selected.Home }, 1500) },
         "game-menu" to { _ -> game()?.let(Nav::openMenu) },
+        "spotlight-menu" to { _ -> (Selection.current as? Selected.GameItem)?.let { Nav.openMenu(it.game) } },
         "game-edit" to { _ -> game()?.let { GameEditor.edit(it) } },
         "game-edit-screen" to { _ -> game()?.let { GameEditor.edit(it); ScreenArtUi.openScreen(it, io.github.zahakj.tandem.data.ArtScreen.Top) } },
         "game-archive" to { _ ->
@@ -285,7 +286,7 @@ internal object PictureStage {
         "welcome-art" to { _ -> welcome("art") },
     )
 
-    private val layouts = mapOf("system-bar" to "spotlight", "stage-find" to "stage", "home-grid" to "grid", "home-one-row" to "grid", "home-coral" to "grid", "studio-number" to "grid")
+    private val layouts = mapOf("system-bar" to "spotlight", "spotlight-menu" to "spotlight", "stage-find" to "stage", "home-grid" to "grid", "home-one-row" to "grid", "home-coral" to "grid", "studio-number" to "grid")
 
     /** The look a page has beside its layout. */
     private val looks: Map<String, (Look) -> Look> = mapOf(
@@ -309,6 +310,17 @@ internal object PictureStage {
         looks[page]?.let { change -> Store.updateSettings { it.copy(look = change(it.look)) } }
         watchRows(a)
         main.postDelayed({ go(a.applicationContext) }, 900)
+    }
+
+    /**
+     * The home in [layout] with every made-up game on it, for measuring: on the icon grid each game is a tile of its own,
+     * scrolled as [scroll] says. Main thread.
+     */
+    fun wall(layout: String, scroll: String) {
+        clear("en", layout)
+        Store.updateSettings { it.copy(look = it.look.copy(gridScroll = scroll)) }
+        val tiles = Libraries.all.orEmpty().flatMap { it.games }.map { "game:${it.key}" }
+        io.github.zahakj.tandem.data.IconGridStore.update { it.copy(added = if (layout == "grid") tiles else emptyList()) }
     }
 
     private var pc: MadeUpPc? = null
@@ -388,6 +400,8 @@ class StageReceiver : BroadcastReceiver() {
         when (intent.getStringExtra("do")) {
             "prepare" -> thread { answer { PictureStage.prepare(ctx, intent.getIntExtra("more", 0)); "ok" } }
             "show" -> answer { PictureStage.show(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getStringExtra("page").orEmpty(), intent.getStringExtra("lang") ?: "en"); "ok" }
+            // A library of a real size on one home, for measuring (`layout`, `scroll`).
+            "wall" -> answer { PictureStage.wall(intent.getStringExtra("layout") ?: "grid", intent.getStringExtra("scroll") ?: "horizontal"); "ok ${Libraries.games.size}" }
             "check" -> answer { PictureStage.wrong() ?: "ok" }
             // Another art set on the page that shows, as someone browsing the sets puts one on after another.
             "wear" -> answer { val set = intent.getStringExtra("set").orEmpty(); Store.updateSettings { it.copy(look = it.look.copy(artSet = set)) }; "ok" }

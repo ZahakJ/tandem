@@ -26,7 +26,6 @@
     <string name="menus_game_achievements">Logros</string>
     <string name="menus_game_achievements_help">Todos los logros de Steam de este juego, con lo raro que es cada uno.</string>
     <string name="menus_game_achievements_ra_help">Todos los logros de RetroAchievements de este juego, con filtros, rareza y pistas de otros jugadores.</string>
-    <string name="menus_game_edit">Editar juego</string>
     <string name="menus_game_edit_no_art">Sin arte</string>
     <plurals name="menus_game_edit_locked">
         <item quantity="one">%1$d bloqueado</item>
@@ -98,7 +97,6 @@
     <string name="menus_game_running">Abierto</string>
     <string name="menus_game_running_help">Este juego sigue abierto.</string>
     <string name="menus_game_view">Opciones de vista</string>
-    <string name="menus_game_view_value">Orden, títulos…</string>
     <string name="menus_fav_removed">Quitado de favoritos</string>
     <string name="menus_fav_added">Agregado a favoritos ♥</string>
     <string name="menus_group_games">Juegos</string>

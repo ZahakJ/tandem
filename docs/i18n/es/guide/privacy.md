@@ -6,7 +6,7 @@ Tu biblioteca y tu historial de juego se quedan en tu consola. Tandem no tiene a
 
 Estos son todos los momentos en que Tandem habla con internet. Casi todos empiezan con algo que haces tú; los dos últimos (marcados como excepciones) son los únicos que pasan solos.
 
-- **Escrapear**: **Ajustes › Biblioteca y arte › Escrapear biblioteca**, <kbd>Y</kbd> › **Escrapear estos juegos** sobre un sistema, o **Buscar arte** en la pantalla de edición de un juego (<kbd>Y</kbd> › **Editar juego**). Un escrapeo que inicias sigue en segundo plano, con su progreso en la pantalla de abajo, hasta que termina o lo detienes.
+- **Escrapear**: **Ajustes › Biblioteca y arte › Escrapear biblioteca**, <kbd>Y</kbd> › **Escrapear estos juegos** sobre un sistema, o **Buscar arte** en la pantalla de edición de un juego (<kbd>Y</kbd> › **Editar**). Un escrapeo que inicias sigue en segundo plano, con su progreso en la pantalla de abajo, hasta que termina o lo detienes.
 - **Elegir de los resultados** en la pantalla de edición de un juego, que les pide a tus fuentes imágenes de ese juego en particular.
 - **Descargar arte de sistemas** (la pantalla **Escrapear biblioteca**, o **Editar › Hazlo tuyo › Arte** de un sistema), que descarga fotos, logos y fondos de tus sistemas en sí, nunca nada sobre tus juegos. Elegir **Fotos de consolas**, **Logos** o **Fondos de fanart** en **Ajustes › Hazlo tuyo › Diseño e íconos › Arte de íconos** hace lo mismo si algún sistema aún no tiene arte: empieza al presionar <kbd>A</kbd>, antes de guardar. Mira [Arte de sistemas](scraping.md#system-art).
 - **Probar** en la tarjeta de una fuente, que busca un juego muy conocido, nunca uno tuyo.
@@ -34,7 +34,7 @@ Tandem declara el permiso `INTERNET` de Android solo para escrapear, RetroAchiev
 
 ## Qué se envía y a quién
 
-Esto es exactamente lo que recibe cada servicio. Cada fuente se puede desactivar en **Ajustes › Biblioteca y arte › Configurar fuentes**; una fuente desactivada nunca se contacta.
+Esto es exactamente lo que recibe cada servicio. Cada fuente se puede desactivar en **Ajustes › Biblioteca y arte › Configurar fuentes**; una fuente desactivada nunca se contacta. «Título» es el nombre del juego en Tandem, y también el nombre sacado de su archivo.
 
 | Servicio | Cuándo | Qué recibe |
 | --- | --- | --- |

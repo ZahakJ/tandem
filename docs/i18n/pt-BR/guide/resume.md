@@ -71,7 +71,7 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando ou o acesso do próp
 | [Peanuts Native](switch.md#peanuts-native): jogos de Switch nativos e **Compilar versão nativa** | Os jogos de Switch rodam no Eden Duo ou no Eden |
 | O **Fechar junto com o jogo** de um app companheiro | O app continua aberto |
 | **Jogos ocultos offline** ([modo privado](privacy.md#private-mode)) | Indisponível |
-| **Pausar na suspensão** (precisa do acesso do próprio portátil, ou do Shizuku **como root**, e do [Botão Home do controle](controls.md#the-controllers-home-guide-button) ativado) | Os jogos continuam rodando com a tela apagada |
+| **Pausar na suspensão** (precisa do acesso do próprio portátil, ou do Shizuku **como root**) | Os jogos continuam rodando com a tela apagada |
 | A [sincronização de saves do Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (precisa do acesso do próprio portátil ou de root) | Cada app guarda o próprio save |
 
 ## Como configurar o Shizuku

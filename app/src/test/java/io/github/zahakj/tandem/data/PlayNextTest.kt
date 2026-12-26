@@ -254,7 +254,7 @@ class PlayNextTest {
         repeat(20) { ideas(lib) }
         val runs = 50
         val start = System.nanoTime()
-        repeat(runs) { ideas(lib, span = if (it % 2 == 0) PlaySpan.Any else PlaySpan.Short) }
+        repeat(runs) { ideas(lib, span = PlaySpan.entries[it % 4]) }
         val ms = (System.nanoTime() - start) / 1e6 / runs
         println("PlayNext: a line over 3000 games in %.2f ms".format(ms))
         assertEquals(PlayNext.MOST, ideas(lib).ideas.size)

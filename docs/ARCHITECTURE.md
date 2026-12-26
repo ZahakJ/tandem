@@ -231,8 +231,9 @@ One rule for a game's cover, on every system and in every view; new views draw `
   box the player picked, real box scans (`box2dfront`, `boxart`), box art (`icon`, `covers`), key art (hero, fan
   art, title screens, screenshots). Logos, spines and videos are never covers. A box-front picture shaped nothing
   like the system's box (a square store icon saved as a Switch front) counts as box art, not a scan.
-- `CoverRule.choose` picks per block (its shape and size in px): the source's weight (scan > box > key; the
-  player's own pick leads), how much a crop to the block keeps (each source has a floor: a 3 : 1 banner never goes
+- `CoverRule.choose` picks per block (its shape and size in px): the source's weight (scan > box > key; the cover
+  chosen in Edit game, `CoverSource.Chosen`, is never replaced by another box; with square covers asked for, a square one
+  that isn't a scan stands before every scan), how much a crop to the block keeps (each source has a floor: a 3 : 1 banner never goes
   in a portrait card), and sharpness (free up to 1.5×, then falling steeply; near ties go to the bigger copy). So a
   portrait card takes the box scan or a 600 × 900 grid, a square tile the square icon, a wide card key art.
 - Crop focus: a box cut down in height keeps its top (band, title), a squarish one its upper middle; key art is

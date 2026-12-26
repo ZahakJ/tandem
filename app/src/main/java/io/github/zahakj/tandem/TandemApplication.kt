@@ -22,6 +22,8 @@ class TandemApplication : Application() {
         if (main) io.github.zahakj.tandem.monitor.MonitorLink.init(this)
         // The handheld's own device access, back by itself where the player turned it on (access/Access.kt).
         if (main) io.github.zahakj.tandem.access.Access.init(this)
+        // A game an earlier process left paused goes on (SleepFreeze.kt).
+        if (main) SleepFreeze.start(this)
         // AYN's panel left switched off when Tandem may not keep it so (issue #73): back on as soon as Shizuku is up.
         // Shizuku hands its binder to this process when it starts, even with Tandem closed, so a player who never opens
         // Tandem gets AYN's panel back too.

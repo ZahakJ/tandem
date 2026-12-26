@@ -108,7 +108,7 @@ fun Wallpaper(slot: ScreenSlot, tint: Color, modifier: Modifier = Modifier) {
                     // One that could not be read: the theme's drawn backdrop in its place.
                     k.startsWith("file:") && k != hold.failed ->
                         MediaWallpaper(File(k.removePrefix("file:")), if (k == key) dim else if (k == hold.live) hold.dim else hold.oldDim, if (k == key) ground else if (k == hold.live) hold.ground else hold.oldGround, calm, (shared && k == key) || (under && old != null && k == live), slot, k == key, shown = { hold.shown(k) }, broke = { hold.broke(k) })
-                    k == "hero" -> { HeroWallpaper(tint, theme.backdrop, calm); CalmVeil(calm); androidx.compose.runtime.LaunchedEffect(Unit) { hold.shown(k) } }
+                    k == "hero" -> { HeroWallpaper(slot, tint, theme.backdrop, calm); CalmVeil(calm); androidx.compose.runtime.LaunchedEffect(Unit) { hold.shown(k) } }
                     else -> {
                         // Under a popup that previews on the other screen (the folder designer), this screen's backdrop rests.
                         val under = Ambient.livePreview && (slot == ScreenSlot.Bottom) == ScreenRoles.libraryOnBottom
@@ -370,11 +370,10 @@ private const val RELEASE_VIDEO_AFTER_MS = 4_000L
 
 /** The highlighted game's art, heavily blurred, behind everything. Falls back to [fallback] when there's no art. */
 @Composable
-private fun HeroWallpaper(tint: Color, fallback: BackdropStyle, calm: Boolean) {
-    val ctx = LocalContext.current
+private fun HeroWallpaper(slot: ScreenSlot, tint: Color, fallback: BackdropStyle, calm: Boolean) {
     // The page's highlight, not a system bar button over it: the background stays the game's while the bar is visited.
     val art: File? = when (val s = Selection.page) {
-        is Selected.GameItem -> Libraries.of(s.game)?.let { lib -> lib.pinned(s.game, bottom = false) ?: lib.hero(s.game) ?: lib.screenshot(s.game) ?: lib.box(s.game) }
+        is Selected.GameItem -> Libraries.of(s.game)?.let { lib -> lib.keyArt(s.game, slot == ScreenSlot.Bottom) ?: lib.box(s.game) }
         is Selected.System -> io.github.zahakj.tandem.Collections.visible(s.library.games).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) }
         is Selected.Group -> s.games.firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } }
         else -> null
@@ -386,7 +385,7 @@ private fun HeroWallpaper(tint: Color, fallback: BackdropStyle, calm: Boolean) {
             if (file != null) {
                 // A small decode is plenty for a blurred picture, and keeps memory low.
                 AsyncImage(
-                    ImageRequest.Builder(ctx).data(file).size(480).build(), null,
+                    rememberSizedRequest(file, 480), null,
                     Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }.blur(28.dp),
                     contentScale = ContentScale.Crop,
                 )

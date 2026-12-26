@@ -537,7 +537,7 @@ object GalleryUi {
     fun release(ctx: android.content.Context) {
         GalleryAura.current = null
         val cache = coil.Coil.imageLoader(ctx).memoryCache ?: return
-        val paths = shots?.mapTo(HashSet()) { "sized:" + it.file.path } ?: return
+        val paths = shots?.mapTo(HashSet()) { Images.sizedKey(it.file.path).key } ?: return
         for (k in cache.keys) {
             if (k.key !in paths) continue
             val b = cache[k]?.bitmap ?: continue
@@ -588,7 +588,7 @@ object GalleryAura {
     suspend fun make(ctx: android.content.Context, file: File): Aura? = withContext(Dispatchers.Default) {
         runCatching {
             val loader = coil.Coil.imageLoader(ctx)
-            val src = loader.memoryCache?.get(coil.memory.MemoryCache.Key("sized:" + file.path))?.bitmap
+            val src = loader.memoryCache?.get(Images.sizedKey(file.path))?.bitmap
                 ?: (loader.execute(
                     coil.request.ImageRequest.Builder(ctx).data(file).size(96).allowHardware(false)
                         .memoryCachePolicy(coil.request.CachePolicy.DISABLED).build(),
@@ -695,7 +695,7 @@ fun GalleryScreen() {
         if (view.shots.isEmpty()) return@InterceptButtons if (b == Button.X && list?.isNotEmpty() == true) { GalleryUi.openAlbums(); true } else false
         when (b) {
             Button.X -> { if (GalleryUi.selecting) GalleryUi.toggleGroup() else GalleryUi.openAlbums(); true }
-            Button.Y -> { if (!GalleryUi.picking) { GalleryUi.menu = true; Sounds.menuOpen() }; true }
+            Button.Y -> { if (!GalleryUi.picking) { ActionMenu.origin = null; GalleryUi.menu = true; Sounds.menuOpen() }; true }
             Button.L1 -> { GalleryUi.jumpGroup(-1); true }
             Button.R1 -> { GalleryUi.jumpGroup(1); true }
             Button.L2 -> { GalleryUi.jumpDay(-1); true }
@@ -1619,11 +1619,11 @@ private fun setWallpaper(ctx: android.content.Context, s: Shot, top: Boolean, bo
 /** Makes the picture the game's background, gameplay or title screen art (as a picture picked in its edit screen). */
 private fun useAsArt(g: Game, k: MediaKind, s: Shot) {
     kotlinx.coroutines.CoroutineScope(Dispatchers.Main).launch {
-        val ok = withContext(Dispatchers.IO) {
-            runCatching { s.file.length() <= (40 shl 20) && io.github.zahakj.tandem.data.Scraper.useLocal(g, k, s.file.readBytes()) }.getOrDefault(false)
+        val used = withContext(Dispatchers.IO) {
+            runCatching { if (s.file.length() <= (40 shl 20)) io.github.zahakj.tandem.data.Scraper.useLocal(g, k, s.file.readBytes()) else null }.getOrNull()
         }
-        if (ok) Sounds.confirm() else Sounds.error()
-        Toasts.show(if (ok) Tx.s(R.string.library_art_from_picture, k.label) else Tx.s(R.string.library_art_bad_picture))
+        if (used != null) Sounds.confirm() else Sounds.error()
+        if (used != null) ScreenArtUi.saved(g, k, Tx.s(R.string.library_art_from_picture, k.label), used) else Toasts.show(Tx.s(R.string.library_art_bad_picture))
     }
 }
 

@@ -60,14 +60,14 @@ Aquí eliges el emulador de cada sistema, activas o desactivas sistemas y agrega
 | --- | --- |
 | Mostrar en la biblioteca | Un interruptor: activado (lo predeterminado) o desactivado. Un sistema desactivado desaparece de la biblioteca, con todo y juegos, y espera en **Desactivados** hasta que lo vuelvas a activar |
 | Emuladores | Todos los emuladores que pueden correr el sistema, como tarjetas con sus íconos, primero los instalados: **Predeterminado** (marcado) en el que está en uso, **Instalado** en otro (<kbd>A</kbd> lo hace predeterminado), **Conseguirlo** en uno que no está instalado (abre Obtainium para una versión de GitHub si lo tienes, si no, la Play Store) |
-| Iniciar juegos en | **Pantalla de arriba** (lo predeterminado) o **Pantalla de abajo**, dos tarjetas con un pequeño dibujo de las pantallas, para los juegos de este sistema. Manda el **Iniciar en** propio de un juego (<kbd>Y</kbd> › **Editar juego** › **Juego**) |
+| Iniciar juegos en | **Pantalla de arriba** (lo predeterminado) o **Pantalla de abajo**, dos tarjetas con un pequeño dibujo de las pantallas, para los juegos de este sistema. Manda el **Iniciar en** propio de un juego (<kbd>Y</kbd> › **Editar** › **Juego**) |
 | Pantalla de abajo al jugar | Lo que muestra la pantalla de abajo mientras se juegan los juegos de este sistema, una tarjeta por opción: Arte del juego, Compañero de Tandem, Pantalla apagada, Dejar al emulador (y el Deck para juegos de PC). Sigue **Ajustes › Dos pantallas › Al jugar** hasta que elijas; 3DS y DS vienen con Dejar al emulador |
 | Carpetas | Las carpetas del sistema que existen, como tarjetas: **Integrada** para los nombres de siempre, **Agregada** en una que agregaste tú (<kbd>A</kbd> la quita, con Deshacer). Los nombres de siempre que todavía no existen comparten una tarjeta **También busca en** |
 | Agregar una carpeta… | Elige una carpeta más que tenga solo juegos de este sistema, en cualquier parte del dispositivo o de la tarjeta SD |
 
 <kbd>B</kbd> te regresa al ícono que abriste (en su nueva pestaña, si acabas de desactivar el sistema). Con una sola pantalla, Iniciar juegos en y Pantalla de abajo al jugar no aparecen.
 
-Un juego igual puede usar un emulador distinto al de su sistema: <kbd>Y</kbd> sobre él › **Editar juego** › **Juego** › **Emulador**.
+Un juego igual puede usar un emulador distinto al de su sistema: <kbd>Y</kbd> sobre él › **Editar** › **Juego** › **Emulador**.
 
 ![La página de Nintendo DS: la imagen del sistema, el fabricante y el número de juegos con el interruptor Mostrar en la biblioteca, luego los emuladores de cuatro en cuatro: WatermelonDS primero, marcado como predeterminado, dos núcleos de RetroArch marcados como Instalado, y melonDS y DraStic con Conseguirlo.](../../site/assets/screenshots/guide/system-page.webp "La página de un sistema")
 
@@ -242,7 +242,7 @@ adb shell dumpsys package <package> | grep -i activity
 
 ## Varios emuladores para un sistema
 
-Agrega más entradas a `players`. La primera es la predeterminada, y cualquier juego puede usar otra desde su menú (<kbd>Y</kbd> › **Editar juego** › **Juego** › **Emulador**). Por ejemplo, para ofrecer mGBA independiente junto a RetroArch para la GBA, agrégalo como segundo emulador.
+Agrega más entradas a `players`. La primera es la predeterminada, y cualquier juego puede usar otra desde su menú (<kbd>Y</kbd> › **Editar** › **Juego** › **Emulador**). Por ejemplo, para ofrecer mGBA independiente junto a RetroArch para la GBA, agrégalo como segundo emulador.
 
 ## Comparte lo que funciona
 

@@ -394,7 +394,7 @@ What happens when you start a game, and what Tandem does between games.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Performance mode, Fan mode, Refresh rate <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Don't change | AYN handhelds: the modes while any game plays; Don't change leaves them alone. Needs device access. Elsewhere a single **Performance profiles** row says why they're missing. See [Performance profiles](ayn-thor.md#performance-profiles). |
-| Pause in sleep <!-- row: Pause games in sleep --> | On | A minute after the screen goes off, games left open are paused so the handheld really sleeps. Needs the handheld's own device access, or Shizuku running as root, and [Controller Home button](controls.md#the-controllers-home-guide-button) switched on. |
+| Pause in sleep <!-- row: Pause games in sleep --> | On | A minute after the screen goes off, games left open are paused so the handheld really sleeps. Needs the handheld's own device access, or Shizuku running as root. While a game is open Tandem may keep a quiet notification for this. |
 | AynRamScript | — | Open the last saved status and choose apps to watch. Select Save watchlist, then start or restart the script separately. The report can be out of date. Tandem edits only the APPS list in dropcache.conf. Shows only when the AYNRAMSCRIPT folder is found in Download, or where you chose it before. |
 
 ## Tandem

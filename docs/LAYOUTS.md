@@ -88,7 +88,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   publisher, players; the genres only there), the play stats, the buttons. The buttons and play stats keep their room first; the story and
   details give up lines. No L1 R1 hint among the buttons: the strip over the rail shows the groups.
 - **Interaction:** ▲▼ the rail, L1 / R1 the group, X the whole story (scrolling), ▶ away from the rail: only the art.
-- **States:** no story: the words say how to get one (Y › Edit game › Find art); no logo: the name in display type;
+- **States:** no story: the words say how to get one (Y › Edit › Find art); no logo: the name in display type;
   players stay left to right in Arabic.
 
 ### Carousel

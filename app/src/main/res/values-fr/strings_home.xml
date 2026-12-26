@@ -478,7 +478,7 @@
     </plurals>
     <string name="home_play_freeze">Pause en veille</string>
     <string name="home_play_needs_root">Requiert Shizuku en root</string>
-    <string name="home_play_freeze_help">Met les jeux ouverts en pause quand l’écran est éteint. Bouton Home des manettes doit être activé.</string>
+    <string name="home_play_freeze_help">Met les jeux ouverts en pause quand l’écran est éteint.</string>
     <string name="home_play_needs_root_toast">Il faut que Shizuku tourne en root</string>
     <string name="home_play_private">Mode privé</string>
     <string name="home_play_private_help">Verrouille les jeux masqués et garde Tandem hors ligne.</string>

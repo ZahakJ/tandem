@@ -82,7 +82,9 @@ import io.github.zahakj.tandem.data.Media
 import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.Region
 import io.github.zahakj.tandem.data.RunState
+import io.github.zahakj.tandem.data.ArtGroup
 import io.github.zahakj.tandem.data.CoverShape
+import io.github.zahakj.tandem.data.CoverStyle
 import io.github.zahakj.tandem.data.ScrapeConfig
 import io.github.zahakj.tandem.data.ScrapeMode
 import io.github.zahakj.tandem.data.ScrapeRun
@@ -377,9 +379,11 @@ private fun ScrapeSetup() {
     // The covers Redo covers would replace, where a shape is chosen for any of the games.
     val shapes = CoverShape.ofSystems()
     val shaped = if (systemId != null) CoverShape.forSystem(systemId) != CoverShape.Box else cfg.coverShape != CoverShape.Box || shapes.values.any { it != CoverShape.Box }
-    val toReshape by produceState<Int?>(null, scope, cfg.coverShape, shapes, Store.meta.size, Scraper.run?.state) {
+    // Or where the covers have an order or a style of their own.
+    val redoes = shaped || cfg.chosenOrders.containsKey(MediaKind.Box) || (cfg.coverStyle != CoverStyle.Any && stylesReady())
+    val toReshape by produceState<Int?>(null, scope, cfg.coverShape, shapes, cfg.coverStyle, cfg.chosenOrders, cfg.active, Store.meta.size, Scraper.run?.state) {
         value = null
-        if (shaped) value = withContext(Dispatchers.IO) {
+        if (redoes) value = withContext(Dispatchers.IO) {
             val o = ScrapeOptions.reshape(cfg)
             Scraper.gamesIn(scope).count { Scraper.needsOf(it, o).first.isNotEmpty() }
         }
@@ -463,7 +467,17 @@ private fun ScrapeSetup() {
                         )
                     }
                 }
-                if (shaped) item("reshape") {
+                item("style") {
+                    Column(Modifier.showsFromTop()) {
+                        SectionTitle(Tx.s(R.string.scrape_style_title), Palette.Mint, Modifier.padding(top = 6.dp, bottom = 9.dp))
+                        CoverStyleCards { key -> Modifier.remembersFocus(route, key, false) }
+                        Text(
+                            Tx.s(if (stylesReady()) R.string.scrape_style_note else R.string.scrape_style_needs),
+                            Modifier.padding(start = 4.dp, top = 11.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted,
+                        )
+                    }
+                }
+                if (redoes) item("reshape") {
                     val n = toReshape
                     PickRow(
                         Tx.s(R.string.scrape_shape_redo), Tx.s(R.string.scrape_shape_redo_detail),
@@ -532,12 +546,14 @@ private fun ScrapeSetup() {
             }
         }
         // Summary and the start button.
-        Column(
-            Modifier.weight(0.75f).fillMaxHeight().padding(start = 10.dp, bottom = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-        ) {
-            Pip(92.dp, mood = 1)
-            Spacer(Modifier.height(10.dp))
+        BoxWithConstraints(Modifier.weight(0.75f).fillMaxHeight().padding(start = 10.dp, bottom = 16.dp)) {
+        // On a small screen Pip makes room for the words; with large text there too, only what matters stays.
+        val room = maxHeight / textRoom
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            if (room >= 320.dp) {
+                Pip(if (room < 380.dp) 60.dp else 92.dp, mood = 1)
+                Spacer(Modifier.height(10.dp))
+            }
             val p = preview
             Text(
                 when {
@@ -567,12 +583,12 @@ private fun ScrapeSetup() {
             }
             // What the highlighted kind of art is and where it shows; otherwise what the chosen mode will do (the Mode
             // row has room only for its three choices).
-            Spacer(Modifier.height(8.dp))
             // This line and the one under the button sit over the hero art: both go on the theme's legible surface
             // (UI-RULES.md "Text on wallpaper").
             val where = focusedKind
             val l = legible()
-            Text(
+            if (where != null || room >= 320.dp) Spacer(Modifier.height(8.dp))
+            if (where != null || room >= 320.dp) Text(
                 if (where != null) kindWhere(where) else Tx.s(R.string.scrape_mode_line, cfg.mode.label, cfg.mode.detail.replaceFirstChar { it.lowercase(Lang.locale) }),
                 Modifier.background(l.surface, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.bodySmall, color = l.accent(if (where != null) Palette.Mint else Palette.Lavender), textAlign = TextAlign.Center,
@@ -597,14 +613,17 @@ private fun ScrapeSetup() {
                     ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(Tx.s(R.string.scrape_setup_start), style = MaterialTheme.typography.titleLarge, color = if (canStart) Palette.NightDeep else Palette.Muted)
+                    ShrinkToFit(Modifier.padding(horizontal = 16.dp)) {
+                        Text(Tx.s(R.string.scrape_setup_start), style = MaterialTheme.typography.titleLarge, color = if (canStart) Palette.NightDeep else Palette.Muted, maxLines = 1)
+                    }
                 }
             }
             Spacer(Modifier.height(10.dp))
             Text(
                 Tx.s(if (ScrapeUi.hasCard) R.string.scrape_setup_leave_card else R.string.scrape_setup_leave),
                 Modifier.background(l.surface, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.bodyMedium, color = l.muted, textAlign = TextAlign.Center)
+                style = if (room < 320.dp) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium, color = l.muted, textAlign = TextAlign.Center)
+        }
         }
     }
 
@@ -677,6 +696,12 @@ private fun SourcesCard(modifier: Modifier) {
                     }
                 }
             }
+            // Which kinds of art go by another order than this.
+            val own = ArtGroup.entries.filter(cfg::hasOwnOrder)
+            if (own.isNotEmpty()) Text(
+                Tx.s(R.string.scrape_order_own_of, own.joinToString { it.label }), Modifier.padding(start = 4.dp, top = 8.dp),
+                style = MaterialTheme.typography.labelMedium, color = Palette.Mint, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

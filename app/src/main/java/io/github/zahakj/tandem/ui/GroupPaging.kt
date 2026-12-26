@@ -33,6 +33,12 @@ object GroupPaging {
      */
     fun keyIn(row: String, item: String): String = "$OWN$row|$item"
 
+    /**
+     * Which of the cards [keys] stands in the middle: the one the highlight is on ([now]), or, with the highlight
+     * elsewhere on the home (the dock), the one it was on [last]. The first card before it was on any.
+     */
+    fun middle(keys: List<String>, now: String?, last: String?): String? = now?.takeIf { it in keys } ?: last?.takeIf { it in keys } ?: keys.firstOrNull()
+
     /** What [key] is without its row: the item [keyIn] was given; any other key as it is. */
     fun itemOf(key: String): String = if (key.startsWith(OWN) && '|' in key) key.substringAfter('|') else key
 

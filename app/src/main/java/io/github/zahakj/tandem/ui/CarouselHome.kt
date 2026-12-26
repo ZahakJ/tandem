@@ -103,10 +103,10 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
     // another layout, the item remembered is that layout's (a grid tile, a collection): no box has that key, so a
     // request for the highlight found nothing, the first box only looked chosen, and the other screen kept showing
     // what the old layout had selected. Now the request lands on the reel's first box.
-    if (Store.settings.look.homeLayout == "carousel") androidx.compose.runtime.SideEffect {
-        val kept = FocusMemory.get(route)
-        if (reel.games.none { "g:${it.key}" == kept }) FocusMemory.remember(route, "g:${reel.games.first().key}")
-    }
+    // From the dock it lands on the box still in the middle.
+    val keys = remember(reel) { reel.games.map { "g:${it.key}" } }
+    fun middle(): String? = GroupPaging.middle(keys, FocusMemory.get(route), GroupPaging.last)
+    if (Store.settings.look.homeLayout == "carousel") androidx.compose.runtime.SideEffect { middle()?.let { FocusMemory.remember(route, it) } }
     val items = remember(reel) {
         reel.games.map { g ->
             val m = g.meta
@@ -116,10 +116,10 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
             ) { Launcher.launch(ctx, g) }
         }
     }
-    // The box in the middle: the one the reel's highlight is on.
+    // The box in the middle: the one the reel's highlight is on, or was on before it went to the dock.
     val sel = Selection.current
     val current = (sel as? Selected.GameItem)?.game?.takeIf { g -> reel.games.any { it.key == g.key } }
-        ?: reel.games.firstOrNull { "g:${it.key}" == FocusMemory.get(route) } ?: reel.games.first()
+        ?: reel.games[keys.indexOf(middle())]
     var turned by CarouselMode::turned
     val turn = animateFloatAsState(if (turned) 1f else 0f, tween(if (Motion.style == AnimationStyle.Off) 0 else 420), label = "box-turn")
     val firstKey = remember { current.key }
@@ -206,7 +206,8 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
 /** The highlighted game's key art across the whole screen, up under the top bar, fading into the night at the bottom. */
 @Composable
 private fun CarouselBackdrop(game: Game) {
-    val hero = remember(game.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.keyArt(game) }
+    val slot = LocalScreenSlot.current
+    val hero = remember(game.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.keyArt(game, slot == ScreenSlot.Bottom) }
     AnimatedContent(
         hero, Modifier.fillMaxSize().underTopBar(), transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "carousel-bg",
     ) { art ->
@@ -296,7 +297,7 @@ private fun BoxBack(game: Game, modifier: Modifier) {
             }
             if (shots.isNotEmpty()) Column(Modifier.width(150.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (f in shots) Box(Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep)) {
-                    AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    AsyncImage(Images.fresh(f), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 }
             }
         }

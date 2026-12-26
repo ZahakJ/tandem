@@ -6,7 +6,7 @@ Sua biblioteca e seu histórico de jogo ficam no seu portátil. O Tandem não te
 
 Aqui está cada momento em que o Tandem fala com a internet. Quase todos começam com algo que você faz; os dois últimos (marcados como exceções) são os únicos que acontecem sozinhos.
 
-- **Busca de arte e detalhes**: **Configurações › Biblioteca e arte › Buscar arte e detalhes**, <kbd>Y</kbd> › **Buscar arte e detalhes** em um sistema, ou **Buscar arte** na tela de edição de um jogo (<kbd>Y</kbd> › **Editar jogo**). Uma busca que você inicia continua em segundo plano, com o progresso na tela inferior, até terminar ou você pará-la.
+- **Busca de arte e detalhes**: **Configurações › Biblioteca e arte › Buscar arte e detalhes**, <kbd>Y</kbd> › **Buscar arte e detalhes** em um sistema, ou **Buscar arte** na tela de edição de um jogo (<kbd>Y</kbd> › **Editar**). Uma busca que você inicia continua em segundo plano, com o progresso na tela inferior, até terminar ou você pará-la.
 - **Escolher entre os resultados** na tela de edição de um jogo, que pede às suas fontes imagens só daquele jogo.
 - **Buscar arte dos sistemas** (a tela **Buscar arte e detalhes**, ou **Editar › Do seu jeito › Arte** de um sistema), que busca fotos, logos e fundos dos próprios sistemas, nunca nada sobre os seus jogos. Escolher **Fotos de consoles**, **Logos** ou **Fundos de fanart** em **Configurações › Do seu jeito › Layout e ícones › Arte dos ícones** faz o mesmo se algum sistema ainda não tem arte: começa quando você aperta <kbd>A</kbd>, antes de salvar. Veja [Arte dos sistemas](scraping.md#system-art).
 - **Testar** no cartão de uma fonte, que pesquisa um jogo bem conhecido, nunca um dos seus.
@@ -34,7 +34,7 @@ O Tandem declara a permissão `INTERNET` do Android apenas para a busca de arte,
 
 ## O que é enviado, e para quem
 
-É exatamente isto que cada serviço recebe. Cada fonte pode ser desativada em **Configurações › Biblioteca e arte › Configurar fontes**; uma fonte desativada nunca é contatada.
+É exatamente isto que cada serviço recebe. Cada fonte pode ser desativada em **Configurações › Biblioteca e arte › Configurar fontes**; uma fonte desativada nunca é contatada. "Título" é o nome do jogo no Tandem, e também o nome tirado do arquivo.
 
 | Serviço | Quando | O que recebe |
 | --- | --- | --- |

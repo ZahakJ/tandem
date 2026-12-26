@@ -60,14 +60,14 @@ C’est ici que tu choisis l’émulateur de chaque système, que tu actives ou 
 | --- | --- |
 | Afficher dans la bibliothèque | Un interrupteur : activé (par défaut) ou désactivé. Un système désactivé disparaît de la bibliothèque, jeux compris, et attend sous **Désactivés** que tu le réactives |
 | Émulateurs | Tous les émulateurs capables de faire tourner le système, en cartes avec leurs icônes, les installés d’abord : **Par défaut** (coché) sur celui utilisé, **Installé** sur un autre (<kbd>A</kbd> en fait l’émulateur par défaut), **L’obtenir** sur un émulateur pas installé (ouvre Obtainium pour une version GitHub si tu l’as, sinon le Play Store) |
-| Démarrer les jeux sur | **Écran du haut** (par défaut) ou **Écran du bas**, deux cartes avec un petit dessin des écrans, pour les jeux de ce système. Le réglage **Démarrer sur** d’un jeu (<kbd>Y</kbd> › **Modifier le jeu** › **Lancement**) passe avant |
+| Démarrer les jeux sur | **Écran du haut** (par défaut) ou **Écran du bas**, deux cartes avec un petit dessin des écrans, pour les jeux de ce système. Le réglage **Démarrer sur** d’un jeu (<kbd>Y</kbd> › **Modifier** › **Lancement**) passe avant |
 | Écran du bas pendant le jeu | Ce qu’affiche l’écran du bas pendant que les jeux de ce système tournent, une carte par choix : Visuels du jeu, Acolyte Tandem, Écran éteint, Laisser à l’émulateur (et le Deck pour les jeux PC). Suit **Paramètres › Deux écrans › Pendant le jeu** tant que tu ne choisis pas ; la 3DS et la DS sont réglées par défaut sur Laisser à l’émulateur |
 | Dossiers | Les dossiers du système qui existent, en cartes : **Intégré** pour les noms habituels, **Ajouté** sur un dossier que tu as ajouté (<kbd>A</kbd> le retire, avec Annuler). Les noms habituels pas encore présents se partagent une carte **Cherche aussi dans** |
 | Ajouter un dossier… | Choisit un dossier de plus qui ne contient que les jeux de ce système, n’importe où sur l’appareil ou la carte SD |
 
 <kbd>B</kbd> te ramène à la vignette que tu as ouverte (dans son nouvel onglet, si tu viens de désactiver le système). Avec un seul écran, Démarrer les jeux sur et Écran du bas pendant le jeu n’apparaissent pas.
 
-Un jeu peut toujours utiliser un autre émulateur que celui de son système : <kbd>Y</kbd> dessus › **Modifier le jeu** › **Lancement** › **Émulateur**.
+Un jeu peut toujours utiliser un autre émulateur que celui de son système : <kbd>Y</kbd> dessus › **Modifier** › **Lancement** › **Émulateur**.
 
 ![La page de la Nintendo DS : l’image du système, son fabricant et son nombre de jeux avec l’interrupteur Afficher dans la bibliothèque, puis les émulateurs par quatre : WatermelonDS en premier, coché par défaut, deux cœurs RetroArch marqués Installé, et melonDS et DraStic avec L’obtenir.](../../site/assets/screenshots/guide/system-page.webp "La page d’un système")
 
@@ -242,7 +242,7 @@ adb shell dumpsys package <package> | grep -i activity
 
 ## Plusieurs émulateurs pour un système
 
-Ajoute d’autres entrées à `players`. La première est celle par défaut, et n’importe quel jeu peut en utiliser une autre depuis son menu (<kbd>Y</kbd> › **Modifier le jeu** › **Lancement** › **Émulateur**). Par exemple, pour proposer un mGBA autonome à côté de RetroArch pour la GBA, ajoute-le comme deuxième émulateur.
+Ajoute d’autres entrées à `players`. La première est celle par défaut, et n’importe quel jeu peut en utiliser une autre depuis son menu (<kbd>Y</kbd> › **Modifier** › **Lancement** › **Émulateur**). Par exemple, pour proposer un mGBA autonome à côté de RetroArch pour la GBA, ajoute-le comme deuxième émulateur.
 
 ## Partager ce qui marche
 

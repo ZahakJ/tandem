@@ -686,6 +686,7 @@ private fun OrbView(orb: Orb, index: Int, st: OrbitState, layout: OrbitLayout, s
                 alpha = p.alpha * dim
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             }
+            .menuOrigin(st.focused && index == st.frontIndex, 0.5f, CircleShape)
             .drawWithCache {
                 val r = this.size.width / 2f
                 val mid = Offset(r, r)

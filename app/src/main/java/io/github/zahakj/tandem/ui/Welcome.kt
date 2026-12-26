@@ -205,7 +205,7 @@ internal fun StepTitle(title: String, detail: String, mood: Int = 1, small: Bool
 @Composable
 private fun LanguageStep(pick: (String) -> Unit) {
     val route = "welcome:language"
-    val options = Lang.offered
+    val options = Lang.listed
     // English starts highlighted, unless a language was already picked (Android's own per-app setting, say).
     remember { if (FocusMemory.get(route) == null && options.any { it.tag == Lang.chosen }) FocusMemory.remember(route, Lang.chosen) }
     val target = rememberFocusTarget(route, options.map { it.tag })

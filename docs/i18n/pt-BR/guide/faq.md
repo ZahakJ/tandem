@@ -43,7 +43,7 @@ Nada se perde ao pular; tudo das boas-vindas está nas Configurações. O caminh
 5. **IGDB (opcional):** o **Client ID** e o **Client secret** de um aplicativo gratuito da Twitch (dev.twitch.tv/console/apps). O **HowLongToBeat** não precisa de chave, mas fica desligado até você apertar **Ativar** no cartão dele.
 6. **iiDB (opcional):** precisa de uma conta do iiSU. <kbd>A</kbd> em **iiDB**, depois **Obter chave**: entre no iiSU, copie a chave do iiDB no seu perfil e cole em **Chave de API**. É dele também que vem o som de **Configurações › Som e música › Trechos de áudio**.
 7. Cada chave é testada assim que salva (**Testar** repete): ✓ quer dizer que funciona, ✗ diz o motivo.
-8. Busque a arte: **Configurações › Biblioteca e arte › Buscar arte e detalhes › Iniciar a busca** para tudo, ou <kbd>Y</kbd> em um sistema › **Buscar arte e detalhes**, ou <kbd>Y</kbd> em um jogo › **Editar jogo** › **Buscar arte** para um só.
+8. Busque a arte: **Configurações › Biblioteca e arte › Buscar arte e detalhes › Iniciar a busca** para tudo, ou <kbd>Y</kbd> em um sistema › **Buscar arte e detalhes**, ou <kbd>Y</kbd> em um jogo › **Editar** › **Buscar arte** para um só.
 
 [Arte e busca de detalhes](scraping.md) tem um exemplo completo e todas as opções. Se a busca não achar nada, veja [A busca não traz arte](#a-scrape-gets-no-art), abaixo.
 
@@ -138,9 +138,9 @@ Siga na ordem; os primeiros resolvem a maioria dos casos.
 - **Nenhuma fonte pode responder.** Uma fonte sem chave é pulada, e o libretro não tem nada de Switch, Wii U ou PC. Baixe o índice do LaunchBox (**Configurar fontes › LaunchBox › Baixar**) ou adicione uma chave do SteamGridDB.
 - **O índice do LaunchBox não foi baixado,** ou foi pulado com **Pular o LaunchBox**: a busca anota "O LaunchBox precisa do banco de dados dele". Baixe e busque de novo. Um sistema adicionado depois precisa de **Baixar de novo**.
 - **A cota do ScreenScraper acabou** no dia: a busca avisa e segue com as outras fontes.
-- **Não faltava nada.** Nos modos que só preenchem o que falta, jogos que já têm o que você escolheu são pulados. Use **Refazer tudo**, ou <kbd>Y</kbd> › **Editar jogo** › **Buscar arte**.
+- **Não faltava nada.** Nos modos que só preenchem o que falta, jogos que já têm o que você escolheu são pulados. Use **Refazer tudo**, ou <kbd>Y</kbd> › **Editar** › **Buscar arte**.
 - **O jogo está oculto.** Jogos ocultos nunca são enviados a lugar nenhum.
-- **Nenhuma fonte conhecia o jogo.** **Não achados**, no fim da busca, lista esses jogos; corrija o nome em <kbd>Y</kbd> › **Editar jogo** › **Detalhes**, ou use uma imagem sua: <kbd>Y</kbd> › **Editar jogo** › <kbd>A</kbd> no bloco da capa › **Escolher uma imagem**.
+- **Nenhuma fonte conhecia o jogo.** **Não achados**, no fim da busca, lista esses jogos; corrija o nome em <kbd>Y</kbd> › **Editar** › **Detalhes**, ou use uma imagem sua: <kbd>Y</kbd> › **Editar** › <kbd>A</kbd> no bloco da capa › **Escolher uma imagem**.
 
 A lista completa de mensagens está em [Quando a busca não acha nada](scraping.md#when-a-scrape-finds-nothing).
 
@@ -169,7 +169,7 @@ Jogos pesados (sobretudo de Switch) podem deixar o Android sem memória, e ele f
 
 ### Meu tempo de jogo parece errado
 
-Sessões com menos de dez segundos não contam (o jogo ainda vira o último jogado), e uma sessão conta no máximo seis horas. O tempo só é registrado em jogos iniciados pelo Tandem. Para recomeçar o histórico de um jogo, <kbd>Y</kbd> › **Editar jogo** › **Redefinir e excluir** › **Redefinir histórico de jogo**.
+Sessões com menos de dez segundos não contam (o jogo ainda vira o último jogado), e uma sessão conta no máximo seis horas. O tempo só é registrado em jogos iniciados pelo Tandem. Para recomeçar o histórico de um jogo, <kbd>Y</kbd> › **Editar** › **Redefinir e excluir** › **Redefinir histórico de jogo**.
 
 ### Relatar um bug
 

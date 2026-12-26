@@ -447,8 +447,8 @@ private fun SwitcherCard(r: RunningGame, armed: Boolean, doomed: Boolean, modifi
             androidx.compose.ui.graphics.lerp(color, Color.Black, 0.3f), androidx.compose.ui.graphics.lerp(color, Color.Black, 0.72f),
         ))))
         when {
-            wide != null -> AsyncImage(wide, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            cover != null -> AsyncImage(cover, null, Modifier.fillMaxSize().blur(14.dp).graphicsLayer { alpha = 0.7f }, contentScale = ContentScale.Crop)
+            wide != null -> AsyncImage(Images.fresh(wide), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            cover != null -> AsyncImage(Images.fresh(cover), null, Modifier.fillMaxSize().blur(14.dp).graphicsLayer { alpha = 0.7f }, contentScale = ContentScale.Crop)
             shown == null -> AppIcon(r.pkg, Modifier.align(Alignment.Center).padding(bottom = 26.dp).size(62.dp))
         }
         // Text sits on the art's own shadow, not a band.
@@ -558,7 +558,7 @@ fun NowPlayingCard(r: RunningGame, target: String?, slim: Boolean = false) {
             ) {
                 val hero = lib?.hero(game) ?: lib?.screenshot(game)
                 // The art fades out on the left, where the text sits, instead of sitting under a dark band.
-                if (hero != null) AsyncImage(hero, null, Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0.12f, 0.45f to 0.4f, 1f to 1f), contentScale = ContentScale.Crop)
+                if (hero != null) AsyncImage(Images.fresh(hero), null, Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0.12f, 0.45f to 0.4f, 1f to 1f), contentScale = ContentScale.Crop)
                 Row(Modifier.fillMaxSize().padding(if (slim) 6.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.fillMaxHeight().aspectRatio(1f).shadow(6.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp))) { GameArt(game) }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {

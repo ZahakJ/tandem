@@ -119,7 +119,7 @@ Les jeux de ton PC apparaissent aussi dans leurs systèmes, dans les collections
 
 **Enregistrer les jeux dans** choisit le dossier où vont les nouveaux jeux : `ROMs` de Tandem, ou un dossier que tu as ajouté, par exemple sur une carte SD.
 
-Pour retirer un jeu de la console, <kbd>Y</kbd> › **Modifier le jeu** › **Retirer de cette console**. Il reste sur ton PC, et retrouve son nuage. Pour garder sa vignette, son temps de jeu et ses dossiers tels quels, [archive-le](library.md#archiving-a-game) plutôt.
+Pour retirer un jeu de la console, <kbd>Y</kbd> › **Modifier** › **Retirer de cette console**. Il reste sur ton PC, et retrouve son nuage. Pour garder sa vignette, son temps de jeu et ses dossiers tels quels, [archive-le](library.md#archiving-a-game) plutôt.
 
 ## Garde tes sauvegardes sur ton PC
 

@@ -71,7 +71,7 @@ Tandem 会启动自己的一个小助手，它只做固定的几件事，也不�
 | [Peanuts Native](switch.md#peanuts-native)：原生 Switch 游戏和 **构建原生版本** | Switch 游戏在 Eden Duo 或 Eden 中运行 |
 | 配套应用的 **随游戏一起关闭** | 应用会一直开着 |
 | **隐藏游戏离线**（[隐私模式](privacy.md#private-mode)） | 不可用 |
-| **休眠时暂停**（需要掌机自带的权限，或 Shizuku **以 root 方式** 运行，并开启[手柄 Home 键](controls.md#the-controllers-home-guide-button)） | 熄屏时游戏会继续运行 |
+| **休眠时暂停**（需要掌机自带的权限，或 Shizuku **以 root 方式** 运行） | 熄屏时游戏会继续运行 |
 | [Switch 存档同步](switch.md#one-save-across-eden-duo-and-peanuts-native)（需要掌机自带的权限或 root） | 每个应用各自保存存档 |
 
 ## 设置 Shizuku

@@ -60,14 +60,14 @@ Um arquivo `.ps4` abre o jogo no Bachata S4. Dê ao arquivo o nome do jogo (`The
 | --- | --- |
 | Mostrar na biblioteca | Uma chave: ligada (padrão) ou desligada. Um sistema desligado some da biblioteca, com os jogos, e espera em **Desativados** até você religar |
 | Emuladores | Todo emulador capaz de rodar o sistema, em cartões com o ícone, instalados primeiro: **Padrão** (marcado) no que está em uso, **Instalado** em outro (<kbd>A</kbd> o torna padrão), **Obter** no que não está instalado (abre o Obtainium para um lançamento no GitHub, se você o tiver, senão a Play Store) |
-| Iniciar jogos na | **Tela superior** (padrão) ou **Tela inferior**, dois cartões com um desenho das telas, para os jogos deste sistema. O **Iniciar na** do próprio jogo (<kbd>Y</kbd> › **Editar jogo** › **Jogar**) vence |
+| Iniciar jogos na | **Tela superior** (padrão) ou **Tela inferior**, dois cartões com um desenho das telas, para os jogos deste sistema. O **Iniciar na** do próprio jogo (<kbd>Y</kbd> › **Editar** › **Jogar**) vence |
 | Tela inferior ao jogar | O que a tela inferior mostra enquanto os jogos do sistema rodam, um cartão por opção: Arte do jogo, Companheiro do Tandem, Tela apagada, Deixar com o emulador (e o Deck em jogos de PC). Segue **Configurações › Duas telas › Ao jogar** até você escolher; 3DS e DS usam por padrão Deixar com o emulador |
 | Pastas | As pastas do sistema que existem, em cartões: **Embutida** nos nomes usuais, **Adicionada** numa que você adicionou (<kbd>A</kbd> a tira, com Desfazer). Os nomes usuais que ainda não existem dividem um cartão **Também procura em** |
 | Adicionar uma pasta… | Escolhe mais uma pasta só com jogos deste sistema, em qualquer lugar do aparelho ou do cartão SD |
 
 <kbd>B</kbd> volta ao bloco que você abriu (na nova aba, se acabou de desligar o sistema). Com uma tela só, Iniciar jogos na e Tela inferior ao jogar ficam de fora.
 
-Um jogo ainda pode usar um emulador diferente do sistema: <kbd>Y</kbd> nele › **Editar jogo** › **Jogar** › **Emulador**.
+Um jogo ainda pode usar um emulador diferente do sistema: <kbd>Y</kbd> nele › **Editar** › **Jogar** › **Emulador**.
 
 ![A página do Nintendo DS: a imagem do sistema, o fabricante e o número de jogos com a chave Mostrar na biblioteca, depois os emuladores de quatro em quatro: o WatermelonDS primeiro, marcado como padrão, dois núcleos do RetroArch marcados como Instalado, e melonDS e DraStic com Obter.](../../site/assets/screenshots/guide/system-page.webp "A página de um sistema")
 
@@ -242,7 +242,7 @@ adb shell dumpsys package <package> | grep -i activity
 
 ## Vários emuladores para um sistema
 
-Adicione mais entradas em `players`. A primeira é o padrão, e qualquer jogo pode usar outra pelo menu dele (<kbd>Y</kbd> › **Editar jogo** › **Jogar** › **Emulador**). Por exemplo, para oferecer um mGBA independente ao lado do RetroArch no GBA, adicione-o como segundo emulador.
+Adicione mais entradas em `players`. A primeira é o padrão, e qualquer jogo pode usar outra pelo menu dele (<kbd>Y</kbd> › **Editar** › **Jogar** › **Emulador**). Por exemplo, para oferecer um mGBA independente ao lado do RetroArch no GBA, adicione-o como segundo emulador.
 
 ## Compartilhar o que funciona
 

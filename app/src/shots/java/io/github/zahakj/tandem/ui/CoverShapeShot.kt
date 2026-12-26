@@ -43,7 +43,7 @@ import java.io.File
 class CoverShapeShot {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
-    @After fun over() { ScreenRoles.bottomShowing = false; ScrapeUi.scope = ScrapeScope.All; ScrapeConfig.update { it.copy(coverShape = CoverShape.Box) }; SystemPrefs.updateSystem("gba") { it.copy(coverShape = null) } }
+    @After fun over() { ScreenRoles.bottomShowing = false; ScrapeUi.scope = ScrapeScope.All; ScrapeConfig.update { it.copy(coverShape = CoverShape.Box, sgdbKey = "") }; SystemPrefs.updateSystem("gba") { it.copy(coverShape = null) } }
 
     private fun shoot(name: String, tag: String, shape: CoverShape, system: String? = null, own: CoverShape? = null, page: Boolean = false, density: Float = 369f / 160f, at: String = coverShapeKey(own)) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -55,7 +55,7 @@ class CoverShapeShot {
         val list = Media::class.java.getDeclaredField("downloads").apply { isAccessible = true }.get(Media) as DownloadList
         Libraries.games.mapNotNull { it.meta.box }.map(::File).filter { it.isFile }.forEach(list::add)
         ScreenRoles.bottomShowing = true
-        ScrapeConfig.update { it.copy(coverShape = shape) }
+        ScrapeConfig.update { it.copy(coverShape = shape, sgdbKey = "feedc0de00000000000000000000abcd") }
         if (system != null) SystemPrefs.updateSystem(system) { it.copy(coverShape = own?.name) }
         ScrapeUi.scope = if (system == null) ScrapeScope.All else ScrapeScope.System(system)
         if (system != null) FocusMemory.remember("system:$system", at)

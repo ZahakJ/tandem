@@ -790,7 +790,8 @@ internal fun SpotlightArt(game: Game, mode: String, motion: Boolean, place: Alig
         } else if (art != null) {
             KenBurns(rememberSizedRequest(art, px), Modifier.fillMaxSize(), moving = motion, screen = LocalScreenSlot.current.art)
         } else {
-            val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { lib?.box(game) }
+            // A picture chosen for this screen is blurred in the cover's place.
+            val box = remember(game.key, strict, game.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { lib?.pinned(game, bottom = strict) ?: lib?.box(game) }
             val c = SystemColors.of(game.platform.id)
             Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c.copy(alpha = 0.5f), c.copy(alpha = 0.12f)))))
             // A small decode, blurred: the cover's colours without its detail. Before Android 12 the blur is
@@ -998,7 +999,7 @@ private fun ShotStrip(shots: List<java.io.File>) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (f in shots) {
             Box(Modifier.size(116.dp, 65.dp).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep)) {
-                AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                AsyncImage(Images.fresh(f), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
         }
     }

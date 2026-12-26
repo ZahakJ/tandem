@@ -454,7 +454,7 @@ private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Un
             if (art != null) {
                 // The art fades out towards the words, never a dark band behind them.
                 val stops = if (rtl) arrayOf(0f to 1f, 0.45f to 0.85f, 0.75f to 0f) else arrayOf(0.25f to 0f, 0.55f to 0.85f, 1f to 1f)
-                AsyncImage(art, null, Modifier.fillMaxSize().fadeMaskHorizontal(*stops), contentScale = ContentScale.Crop)
+                AsyncImage(Images.fresh(art), null, Modifier.fillMaxSize().fadeMaskHorizontal(*stops), contentScale = ContentScale.Crop)
             }
             Row(Modifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.fillMaxHeight().aspectRatio(0.75f).clip(RoundedCornerShape(10.dp))) { GameArt(g) }

@@ -394,6 +394,56 @@ fun hideAction(label: String, hidden: Boolean, undo: (() -> Unit)? = null, run: 
 }
 
 /**
+ * What Y offers on a game after its first row (Play, Resume, Get), the same in the same order wherever the game is: the
+ * icon grid's tile and every list, shelf and search result. [close] closes the menu, [back] opens it again (from the
+ * rating), [edit] is Edit there, and [view] opens how the games around it are sorted and shown, null on the icon grid,
+ * whose tiles stand where they are put.
+ */
+@Composable
+internal fun gameActions(g: Game, close: () -> Unit, back: () -> Unit, edit: () -> Unit, view: (() -> Unit)?): List<MenuAction> {
+    val meta = Store.get(g.key)
+    // No box art yet (a game just added): Edit says so, since Find art is the first thing there.
+    val noArt = remember(g.key, meta.box) { Libraries.of(g)?.ownBox(g) == null }
+    // Only when the game has one (ROMs/manuals, or chosen in its edit screen): a row that opens nothing helps nobody.
+    val manual = remember(g.key, io.github.zahakj.tandem.Manuals.version, meta.manual) { io.github.zahakj.tandem.Manuals.forGame(g) }
+    /** Closes everything, search too, for a page of its own. */
+    fun leaving(open: () -> Unit): () -> Unit = { close(); Nav.closeOverlays(); open() }
+    return buildList {
+        add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach, value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
+        // The statuses open in place, as the card's second level (LiftMenu.kt).
+        add(StatusUi.group(g, close))
+        add(RatingUi.action(g, back = back, close = close))
+        if (SaveUi.offered) add(SaveUi.action(g, close))
+        val queued = UpNext.contains(g)
+        add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g); close() })
+        // On this week's board: other picks for its row, and Don't suggest this (WeekBoardUi.kt).
+        addAll(weekMenuActions(g, close))
+        add(MenuAction("notes", Tx.s(R.string.menus_game_notes), icon = TIcon.Notes, color = Palette.Mint, help = Tx.s(R.string.menus_game_notes_help), onClick = leaving { NotesUi.openFor(g) }))
+        if (manual != null) add(MenuAction("manual", Tx.s(R.string.menus_game_manual), icon = TIcon.Book, color = Palette.Butter, value = io.github.zahakj.tandem.Manuals.kindOf(manual)?.label ?: Tx.s(R.string.menus_game_manual_pictures),
+            help = Tx.s(R.string.menus_game_manual_help, io.github.zahakj.tandem.Manuals.shortPath(manual)), onClick = leaving { ManualUi.open(g) }))
+        // A Steam game's achievements, once the Steam account is set (SteamUi.kt).
+        if (SteamUi.applies(g)) {
+            val steam = io.github.zahakj.tandem.SteamAchievements.cached(g)
+            add(MenuAction("steam", Tx.s(R.string.menus_game_achievements), Glyph.Trophy, Palette.Sky, value = steam?.takeIf { it.total > 0 }?.let { "${it.unlocked} / ${it.total}" },
+                help = Tx.s(R.string.menus_game_achievements_help), onClick = leaving { SteamUi.openFor(g) }))
+        }
+        // A RetroAchievements game's list, once signed in (RaUi.kt); the count from what is already known.
+        if (RaUi.applies(g)) {
+            val ra = io.github.zahakj.tandem.RetroAchievements.cachedProgress(g)
+            add(MenuAction("ra", Tx.s(R.string.menus_game_achievements), Glyph.Trophy, Palette.Butter, value = ra?.takeIf { it.total > 0 }?.let { "${it.earned} / ${it.total}" },
+                help = Tx.s(R.string.menus_game_achievements_ra_help), onClick = leaving { RaUi.openFor(g) }))
+        }
+        // The emulator it plays in, only when there is a choice, and once the game is on this device.
+        if (g.remote == null) emulatorAction(g, quick = true)?.let(::add)
+        // Everything you change about the game, art first: Find art and what each screen shows lead its Art section.
+        add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Pencil, Palette.Lavender,
+            value = if (noArt) Tx.s(R.string.menus_game_edit_no_art) else if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
+            help = Tx.s(R.string.menus_game_edit_help).takeIf { !ScreenRoles.oneScreen }, onClick = edit))
+        if (view != null) add(MenuAction("view", Tx.s(R.string.menus_game_view), Glyph.Sort, Palette.Sky, onClick = view))
+    }
+}
+
+/**
  * Y on a game: the game lifts out with a short list of what you do with it (play, favourite, status, Up next, its
  * notes, manual and achievements) and Edit game, which opens the game's edit screen (GameEdit.kt) where everything
  * you change about it lives: art (Find art, what each screen shows), details, emulator and screens, folders, hiding,
@@ -412,60 +462,19 @@ fun GameMenu() {
         val routeKey = "menu:${g.key}"
         val runningIn = runningOf(g)
         val running = runningIn != null
-        // No box art yet (a game just added): Edit… says so, since Find art is the first thing there.
-        val noArt = remember(g.key, meta.box) { Libraries.of(g)?.ownBox(g) == null }
         val actions = buildList {
             // On the PC and not here (ShopGet.kt): A gets it, or shows how far it is.
             if (g.remote != null) addAll(ShopUi.menuActions(g) { Nav.closeOverlays() })
             else add(MenuAction("play", Tx.s(if (running) R.string.menus_game_resume else R.string.menus_game_play), Glyph.Play, Palette.Mint) { Nav.closeOverlays(); Launcher.launch(ctx, g) })
             // Still open: closing it sits right under Resume, wherever the menu was opened from.
             if (runningIn != null) add(closeGameAction(ctx, runningIn) { Nav.closeMenus() })
-            add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach, value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
-            val queued = UpNext.contains(g)
-            add(StatusUi.action(g) { StatusUi.focusPage(routeKey, g); StatusUi.pageFor = g.key })
-            add(RatingUi.action(g, back = { FocusMemory.remember(routeKey + ":main", "myrating"); Nav.menuFor = g }) { Nav.closeMenus() })
-            if (SaveUi.offered) add(SaveUi.action(g) { Nav.closeMenus() })
-            add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g) })
-            // On this week's board: other picks for its row, and Don't suggest this (WeekBoardUi.kt).
-            addAll(weekMenuActions(g) { Nav.closeMenus() })
-            add(MenuAction("notes", Tx.s(R.string.menus_game_notes), icon = TIcon.Notes, color = Palette.Mint, help = Tx.s(R.string.menus_game_notes_help)) {
-                Nav.closeOverlays(); NotesUi.openFor(g)
-            })
-            // Only when the game has one (ROMs/manuals, or chosen in its edit screen): a row that opens nothing helps nobody.
-            val manual = remember(g.key, io.github.zahakj.tandem.Manuals.version, meta.manual) { io.github.zahakj.tandem.Manuals.forGame(g) }
-            if (manual != null) add(MenuAction("manual", Tx.s(R.string.menus_game_manual), icon = TIcon.Book, color = Palette.Butter, value = io.github.zahakj.tandem.Manuals.kindOf(manual)?.label ?: Tx.s(R.string.menus_game_manual_pictures),
-                help = Tx.s(R.string.menus_game_manual_help, io.github.zahakj.tandem.Manuals.shortPath(manual))) {
-                Nav.closeOverlays(); ManualUi.open(g)
-            })
-            // A Steam game's achievements, once the Steam account is set (SteamUi.kt).
-            if (SteamUi.applies(g)) {
-                val steam = io.github.zahakj.tandem.SteamAchievements.cached(g)
-                add(MenuAction("steam", Tx.s(R.string.menus_game_achievements), Glyph.Trophy, Palette.Sky, value = steam?.takeIf { it.total > 0 }?.let { "${it.unlocked} / ${it.total}" },
-                    help = Tx.s(R.string.menus_game_achievements_help)) {
-                    Nav.closeOverlays(); SteamUi.openFor(g)
-                })
-            }
-            // A RetroAchievements game's list, once signed in (RaUi.kt); the count from what is already known.
-            if (RaUi.applies(g)) {
-                val ra = io.github.zahakj.tandem.RetroAchievements.cachedProgress(g)
-                add(MenuAction("ra", Tx.s(R.string.menus_game_achievements), Glyph.Trophy, Palette.Butter, value = ra?.takeIf { it.total > 0 }?.let { "${it.earned} / ${it.total}" },
-                    help = Tx.s(R.string.menus_game_achievements_ra_help)) {
-                    Nav.closeOverlays(); RaUi.openFor(g)
-                })
-            }
-            // Everything you change about the game, art first: Find art and what each screen shows lead its Art section.
-            add(MenuAction("edit", Tx.s(R.string.menus_game_edit), Glyph.Pencil, Palette.Butter,
-                value = if (noArt) Tx.s(R.string.menus_game_edit_no_art) else if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
-                help = Tx.s(R.string.menus_game_edit_help).takeIf { !ScreenRoles.oneScreen }) {
-                GameEditor.edit(g); Nav.closeOverlays()
-            })
-            add(MenuAction("view", Tx.s(R.string.menus_game_view), Glyph.Sort, Palette.Sky, value = Tx.s(R.string.menus_game_view_value)) {
-                Nav.menuFor = null
-                Nav.openGroupMenu(routeTarget())
-            })
+            addAll(gameActions(
+                g, close = { Nav.closeMenus() }, back = { FocusMemory.remember(routeKey + ":main", "myrating"); Nav.menuFor = g },
+                edit = { GameEditor.edit(g); Nav.closeOverlays() },
+                view = { Nav.menuFor = null; Nav.openGroupMenu(routeTarget()) },
+            ))
         }
-        val page = if (StatusUi.pageFor == g.key) StatusUi.page(g, onBack = { StatusUi.pageFor = null }) { StatusUi.pageFor = null; Nav.closeMenus() } else null
-        MenuSpec(routeKey, g.title, listOfNotNull(g.platform.name, meta.year?.toString()).joinParts(), SystemColors.of(g.platform.id), actions, page) { GameArt(g) }
+        MenuSpec(routeKey, g.title, listOfNotNull(g.platform.name, meta.year?.toString()).joinParts(), SystemColors.of(g.platform.id), actions) { GameArt(g) }
     }
 }
 
@@ -494,6 +503,8 @@ fun GroupMenu() {
     val open = Nav.groupMenu
     // Remember what the menu was about while it animates away.
     val about = rememberLatest(if (open) listOf(Nav.groupTarget) else null)
+    // The tiles of All systems have their name on them.
+    val named = rememberLatest(if (open) Nav.route == Route.Systems else null) == true
     ActionMenuHost(open, onClose = { Nav.closeMenus() }) spec@{
         val list = about ?: return@spec null
         val t = list.firstOrNull()
@@ -569,7 +580,7 @@ fun GroupMenu() {
             GroupTarget.Genres -> TileArt.Tandem(TIcon.Genres, color)
             else -> TileArt.Tandem(TIcon.Star, color)
         }
-        MenuSpec("groupmenu", targetTitle(t), Tx.s(R.string.menus_group_subtitle), color, actions) {
+        MenuSpec("groupmenu", targetTitle(t), Tx.s(R.string.menus_group_subtitle), color, actions, named = named) {
             // As large as the card gives it room, never larger: on a narrow screen the card is smaller than the tile was
             // drawn, and a letter tile showed a slice of its name.
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().testTag("group-tile"), contentAlignment = Alignment.Center) {

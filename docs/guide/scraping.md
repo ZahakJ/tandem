@@ -42,7 +42,7 @@ Here is a whole run from start to finish. You have 40 Switch games, some with no
 2. **Done**, <kbd>B</kbd>, then <kbd>A</kbd> on **Scrape library**.
 3. On the scrape screen, **Games** says **All systems**: press <kbd>◀</kbd> / <kbd>▶</kbd> until it says **Nintendo Switch**. The right side says something like "40 games to check · 12 without box art yet", and under it the sources that will be asked (with no keys, `LaunchBox › libretro`).
 4. Leave **Mode** on **Fill in what's missing** and press <kbd>A</kbd> on **Start scraping**. With two screens, Tandem goes back to the library and the progress card shows on the bottom screen ("Scraping in the background"); the top bar shows **✦ Scraping 5/40**. You can keep browsing; the scrape pauses while a game plays. The card counts games **found**, given **details**, **not found** and already **complete**, with **Pause**, **Cancel** and **Close** to tap.
-5. When it's done the card sums it up ("New art for 12 games · details for 30") for half a minute. **Scrape library** again shows the finished run: **All done!**, the new covers, and **Missed**, the games no source knew, to pick art for by hand (<kbd>Y</kbd> › **Edit game** › **Art**).
+5. When it's done the card sums it up ("New art for 12 games · details for 30") for half a minute. **Scrape library** again shows the finished run: **All done!**, the new covers, and **Missed**, the games no source knew, to pick art for by hand (<kbd>Y</kbd> › **Edit** › **Art**).
 
 ![The scrape card on the bottom screen while a scrape runs: Finding art…, 196 of 198, the source being asked and the time left, with Pause and Cancel.](../../site/assets/screenshots/guide/scrape-running.webp "A scrape under way")
 ![The scrape card at the foot of the bottom screen after a scrape: New art for 5 games · details for 173, with the found, details, missing, failed and complete counts.](../../site/assets/screenshots/guide/scrape-done.webp "A finished scrape on the bottom screen")
@@ -112,9 +112,14 @@ One popup holds every source: turn them on and off, add keys, test them and choo
 | The D-pad | Moves between the tiles |
 | <kbd>A</kbd> on a source | Opens its card: what it gives, whether it needs an account, exactly where to get a key, and what it sends |
 | <kbd>L1</kbd> / <kbd>R1</kbd> on a source | Asks it earlier or later: the tile moves one place, and the highlight with it |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | Goes to the order of another kind of art |
 | <kbd>B</kbd> | Done |
 
-**The order.** A scrape asks the first source for everything, then each next one only for what is still missing. The default order is ScreenScraper, LaunchBox, IGDB, SteamGridDB, libretro thumbnails, HowLongToBeat, iiDB; a source without its keys is simply skipped, so with no keys the order is in effect LaunchBox, then libretro. For pictures the order only breaks ties: a source that has one from your region beats an earlier source that has it from another, and the sources after one that has it are not asked.
+**The order.** A scrape asks the first source for everything, then each next one only for what is still missing. The default order is ScreenScraper, LaunchBox, IGDB, SteamGridDB, libretro thumbnails, HowLongToBeat, iiDB; a source without its keys is simply skipped, so with no keys the order is in effect LaunchBox, then libretro.
+
+Until you change the order, pictures from your region come first, whichever source has them. Once you change it, the first source with a picture is used, and region and language only choose among that source's own. A [cover shape](#cover-shape) or [cover style](#cover-style) you pick comes before the order: every source is asked for the shape first.
+
+**An order for each kind of art.** The tabs over the tiles are **All art**, **Covers**, **Backgrounds**, **Logos** and **Screenshots**. Each kind says **Same as all** until you move a source there; then it says **Own order**, and the button **Same as all** takes that back. A tab shows only the sources that have that kind.
 
 <details>
 <summary>What a source's state and card show</summary>
@@ -137,12 +142,12 @@ You can scrape the whole library, one system or folder, or a single game:
 | --- | --- |
 | **Settings › Library & art › Scrape library** | The scrape screen, for all systems or one (<kbd>A</kbd> on **Games** opens a grid of your systems) |
 | <kbd>Y</kbd> on a system or one of its folders › **Scrape these games** | The scrape screen, for that system or folder. On the icon grid, a system whose games have no covers yet has it on the first page of its edit screen. |
-| <kbd>Y</kbd> › **Edit game** › **Find art** | That game alone, at once, asking for the same as Scrape library but fetching it all again (never replacing locked fields): box art, hero, logo and screenshot, plus the extras and details you picked. Highlighted on a game missing one; the card says which source it is asking, then what it found or where it looked in vain, with **Another name…**, **Choose from results**, **Pick a picture** and **Set up …** under it when nothing turned up (see [Editing a game](library.md#editing-a-game)) |
-| <kbd>Y</kbd> › **Edit game** › **Art** › **Choose from results** | Shows what every source has for that game; <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo; **From this device** opens Tandem's picture browser for a picture of your own: ROMs, Tandem art, Pictures, Downloads or any folder, by D-pad, with **Files app** and **Photos** a press away |
+| <kbd>Y</kbd> › **Edit** › **Find art** | That game alone, at once, asking for the same as Scrape library but fetching it all again (never replacing locked fields): box art, hero, logo and screenshot, plus the extras and details you picked. Highlighted on a game missing one; the card says which source it is asking, then what it found or where it looked in vain, with **Another name…**, **Choose from results**, **Pick a picture** and **Set up …** under it when nothing turned up (see [Editing a game](library.md#editing-a-game)) |
+| <kbd>Y</kbd> › **Edit** › **Art** › **Choose from results** | Shows what every source has for that game; <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo; **From this device** opens Tandem's picture browser for a picture of your own: ROMs, Tandem art, Pictures, Downloads or any folder, by D-pad, with **Files app** and **Photos** a press away |
 
 **Sharper art.** Tandem keeps pictures big enough for the place they fill: box art up to 1024 pixels, heroes 2560, logos 1200, title screens and screenshots 1920 (a full top screen). From SteamGridDB it takes the biggest grids and heroes first. Art downloaded by Tandem 0.11 or earlier was kept smaller (box 640, hero 1280) and isn't fetched again by itself: on such a game, **Find art** says which pictures can be sharper now (the pill says **Sharper**) and <kbd>A</kbd> fetches them again for that game. Pictures you chose yourself stay as they are. To do many games at once, use **Scrape library**: either mode fetches them again.
 
-**On the bottom screen** a big hero leads (cropped to its busiest part), then whatever fills the screen sharply: a 16:9 screenshot or title screen beats a small 1920 × 620 banner, which would show as a thin band, and among pictures of one kind the biggest wins. When the best one is still too small to fill it without going soft, it is shown whole over a blurred copy of itself instead of blown up. To choose yourself, pick a picture for each screen in [Edit game › Art](library.md#the-pictures-on-the-screens).
+**On the bottom screen** a big hero leads (cropped to its busiest part), then whatever fills the screen sharply: a 16:9 screenshot or title screen beats a small 1920 × 620 banner, which would show as a thin band, and among pictures of one kind the biggest wins. When the best one is still too small to fill it without going soft, it is shown whole over a blurred copy of itself instead of blown up. To choose yourself, pick a picture for each screen in [Edit › Art](library.md#the-pictures-on-the-screens).
 
 ![The scrape screen: Games on All systems, Fill in what's missing or Redo everything, then the art kinds as tiles with a real picture from your games, ticked when on (Box art, Hero, Logo), Title screen off; on the right 172 games to check, 1 game needs art and 34 need details, a note on the mode and Start scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Settings › Library & art › Scrape library")
 
@@ -154,6 +159,7 @@ The scrape screen's options:
 | Mode | Fill in what's missing | Two side by side; <kbd>◀</kbd> / <kbd>▶</kbd> moves between them. **Fill in what's missing**: every game missing any art or details gets just that. **Redo everything**: fetch it all again and replace it. Either way, art and details you picked or edited by hand stay. The right side counts the games that need art and details |
 | Artwork | Box art, Hero, Logo, Gameplay screenshot | A tile for each kind, showing it from one of your games. Box art, Hero, Logo and Gameplay screenshot are always fetched (their tiles say **Always fetched**), the same as **Find art**; <kbd>A</kbd> switches the extras: Title screen, Video snap (about 3 MB a game), and **Physical box** (real box and spine scans for the Shelf view, kept apart from your box art) |
 | Cover shape | As the box | The shape of cover to look for first: **As the box**, **Square** or **Tall**, for every system or, with one system chosen under Games, for that one. See [Cover shape](#cover-shape) |
+| Cover style | Any | The look of cover to look for first, for a grid that looks like one set. See [Cover style](#cover-style) |
 | Game details | On | A switch, then a chip for each: Name, Description, Genres, Developer & publisher, Release year, Players, Rating and Time to beat (HowLongToBeat) |
 | Region & language | from your device | Which box art, pictures with text and description to prefer: the five regions (USA, Europe, Japan, Brazil, World) side by side, the languages in a grid |
 | Sources | | The sources in the order they are asked, with each one's state. <kbd>A</kbd> opens **Set up sources**, the one place to set them up and change their order |
@@ -188,25 +194,37 @@ Scraped pictures are saved in `ROMs/downloaded_media/<system>/<kind>/`, named li
 
 **Settings › Library & art › Scrape library › Cover shape** says which covers to look for first. Three cards show the same games in each shape:
 
-![Cover shape on the scrape screen: three cards, As the box, Square and Tall, each with the same three covers drawn in that shape, Square chosen and ticked, and under them Redo covers in this shape with 16 covers.](../../site/assets/screenshots/guide/cover-shape.webp "Cover shape (an illustration)")
+![Cover shape on the scrape screen: three cards, As the box, Square and Tall, each with the same three covers drawn in that shape, Square chosen and ticked, and under them Cover style.](../../site/assets/screenshots/guide/cover-shape.webp "Cover shape (an illustration)")
 
 - **As the box**: whatever shape the game's box has. A cover from your region comes before the order of your sources.
-- **Square** or **Tall**: every source is asked for that shape first, in the order you set. If no source has it, the next best is used, never stretched. Your homes show such a cover in its own shape, a Switch game's too. Wide and round cards stay as they are.
+- **Square** or **Tall**: every source is asked for that shape first, in the order you set. If no source has it, the next best is used, never stretched. Your homes show such a cover in its own shape, a Switch game's too. Wide and round cards stay as they are. With **Square**, a square cover also comes before a box scan (`box2dfront`), which stays for the Shelf.
 
 One system can have its own: choose it under **Games** and pick there, or open **Settings › Library & art › Systems and emulators** and press <kbd>A</kbd> on the system. **Like the rest** follows the choice for every system.
 
-Covers you already have stay. **Redo covers in this shape**, under the cards, says how many covers Tandem downloaded have another shape, and fetches those again. Where no source has the shape, the old cover stays. Covers you picked or locked, and art from other apps, are never replaced.
+Covers you already have stay. **Redo covers**, under the cards, says how many covers Tandem downloaded have another shape, or were found under another order or style, and looks for those again. Where no source has a better one, the old cover stays. Covers you picked or locked, and art from other apps, are never replaced.
 
-When you choose art by hand, the pictures in your shape come first.
+When you choose art by hand, the pictures in your shape come first. No other cover is shown instead of one you chose.
 
 <details>
 <summary>The same covers on two devices</summary>
 
-Two devices with the same settings end with the same covers. Three things have to match: the sources and their order (LaunchBox has to be downloaded on both), the cover shape, and **Region & language**, which starts from each device's own country and language. What the sources offer also changes over time.
+Two devices with the same settings end with the same covers. These have to match: the sources and their order (LaunchBox has to be downloaded on both), the cover shape and style, and **Region & language**, which starts from each device's own country and language. What the sources offer also changes over time. Art that was already there, from another app or an earlier scrape, stays: **Redo covers** looks again for the ones Tandem downloaded.
 
 When a source can't be reached during a scrape, Tandem uses what the others have and looks again the next time you run **Fill in what's missing**.
 
 </details>
+
+## Cover style
+
+**Settings › Library & art › Scrape library › Cover style** keeps the covers in one look. The cards show the same games in each style:
+
+![Cover style on the scrape screen: six cards, Any, Full art, Blurred, White logo, Minimal and No logo, each with the same made-up covers drawn in that style, Minimal chosen and ticked.](../../site/assets/screenshots/guide/cover-style.webp "Cover style (an illustration)")
+
+SteamGridDB is the one source that sorts its covers by style, so you need its key. It is asked for the style first, whatever the order. If it has none for a game, the next best is used. SteamGridDB itself calls the styles Alternate (**Full art**), Blurred, White Logo, Material (**Minimal**) and No Logo.
+
+**Any** goes by the order alone. To give the covers you have the new style, press **Redo covers**.
+
+To see where a picture came from, open **Edit › Art** and press <kbd>A</kbd> on its tile: **From SteamGridDB**, for example. Tandem knows it for pictures it downloaded.
 
 ## System art
 
@@ -269,6 +287,6 @@ Find what you're seeing in the left column; the right one says why and what to d
 | "Couldn't reach …, using the other sources", "No internet connection" | No network, or the service is down. Check Wi-Fi and start again |
 | "Details need LaunchBox, ScreenScraper or IGDB turned on" | libretro, SteamGridDB and HowLongToBeat give no descriptions |
 | "Nothing new this time" | In **Fill in what's missing** a game that already has its art and details is skipped. Use **Redo everything**, or **Find art** for one |
-| A game you edited keeps its old art or name | You locked it by editing it, and scrapes never replace what you picked. Use <kbd>X</kbd> on the field in **Edit game › Details** to unlock it |
+| A game you edited keeps its old art or name | You locked it by editing it, and scrapes never replace what you picked. Use <kbd>X</kbd> on the field in **Edit › Details** to unlock it |
 | Some games are skipped | Hidden games are never sent anywhere. Unhide the game to scrape it |
-| **Not found** for a game | No source knew the title. Rename it in **Edit game › Details** to its proper name and **Find art**, or **Pick a picture** on its box art tile |
+| **Not found** for a game | No source knew the title. Rename it in **Edit › Details** to its proper name and **Find art**, or **Pick a picture** on its box art tile |

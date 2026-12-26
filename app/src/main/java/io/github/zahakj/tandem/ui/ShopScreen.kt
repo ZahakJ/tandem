@@ -310,7 +310,7 @@ private const val HEAD = 0.36f
 private fun ShopBackdrop(g: Game?, modifier: Modifier) {
     PcCovers.wides
     LaunchedEffect(g) { if (g?.remote != null) { delay(600); PcCovers.want(g, MediaKind.Hero) } }
-    val art = g?.let { Libraries.of(it) }?.let { it.keyArt(g) ?: it.box(g) }
+    val art = g?.let { Libraries.of(it) }?.let { it.keyArt(g, LocalScreenSlot.current == ScreenSlot.Bottom) ?: it.box(g) }
     val ground = Palette.Night
     Box(modifier) {
         Crossfade(art, animationSpec = Motion.timed(360), label = "shop-art") { f ->

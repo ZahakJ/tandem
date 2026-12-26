@@ -168,7 +168,7 @@
     <string name="scrape_setup_want_source">Turn on at least one source under Sources</string>
     <string name="scrape_setup_start">Start scraping</string>
     <string name="scrape_setup_leave_card">I\'ll work in the background and show how it\'s going on the other screen, pausing while you play.</string>
-    <string name="scrape_setup_leave">You can leave this screen. I\'ll keep going and pause while you play.</string>
+    <string name="scrape_setup_leave">I\'ll keep going if you leave, and pause while you play.</string>
     <plurals name="scrape_games">
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>
@@ -382,7 +382,7 @@
     <string name="scrape_tagline_hltb">How long a game takes: story, extras and 100%</string>
 
     <!-- The list of sources. -->
-    <string name="scrape_setup_intro">Sources are used in this order.</string>
+    <string name="scrape_setup_intro">The first source with a picture is used.</string>
     <string name="scrape_setup_hint_set_up">Set up</string>
     <!-- Beside the L1 and R1 hints: they move the highlighted source. -->
     <string name="scrape_setup_hint_order">Ask earlier / later</string>
@@ -566,6 +566,28 @@
     <string name="scrape_guide_ss_note">Needs a developer ID from ScreenScraper as well as a login. LaunchBox and libretro work without an account.</string>
     <string name="scrape_key_after_dev">Enter last</string>
 
+    <string name="scrape_style_title">Cover style</string>
+    <string name="scrape_style_any">Any</string>
+    <string name="scrape_style_alternate">Full art</string>
+    <string name="scrape_style_blurred">Blurred</string>
+    <string name="scrape_style_white_logo">White logo</string>
+    <string name="scrape_style_material">Minimal</string>
+    <string name="scrape_style_no_logo">No logo</string>
+    <string name="scrape_style_note">If SteamGridDB has none, the next best is used.</string>
+    <string name="scrape_style_needs">Needs SteamGridDB.</string>
+
+    <string name="scrape_order_all">All art</string>
+    <string name="scrape_order_covers">Covers</string>
+    <string name="scrape_order_backgrounds">Backgrounds</string>
+    <string name="scrape_order_logos">Logos</string>
+    <string name="scrape_order_screenshots">Screenshots</string>
+    <string name="scrape_order_same">Same as all</string>
+    <string name="scrape_order_own">Own order</string>
+    <string name="scrape_order_own_of">Own order: %1$s</string>
+
+    <string name="scrape_order_region">Pictures from your region come first.</string>
+    <string name="scrape_order_hint_kind">Kind of art</string>
+
     <string name="scrape_shape_title">Cover shape</string>
     <string name="scrape_shape_box">As the box</string>
     <string name="scrape_shape_square">Square</string>
@@ -573,7 +595,7 @@
     <string name="scrape_shape_rest">Like the rest</string>
     <string name="scrape_shape_note">If no source has it, the next best is used, never stretched.</string>
     <string name="scrape_shape_only">Only for %1$s</string>
-    <string name="scrape_shape_redo">Redo covers in this shape</string>
+    <string name="scrape_shape_redo">Redo covers</string>
     <string name="scrape_shape_redo_detail">Yours and locked ones stay</string>
     <string name="scrape_shape_redo_none">Nothing to redo</string>
     <plurals name="scrape_shape_redo_count">

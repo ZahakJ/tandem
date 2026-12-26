@@ -43,7 +43,7 @@ No pierdes nada por saltártelas; todo lo de la bienvenida está en Ajustes. El 
 5. **IGDB (opcional):** el **Client ID** y el **Client secret** de una aplicación gratis de Twitch (dev.twitch.tv/console/apps). **HowLongToBeat** no necesita clave, pero está desactivado hasta que presionas **Activar** en su tarjeta.
 6. **iiDB (opcional):** necesita una cuenta de iiSU. <kbd>A</kbd> sobre **iiDB**, luego **Conseguir una clave**: inicia sesión en iiSU, copia la clave de iiDB de tu perfil y pégala en **Clave de API**. De ahí salen también los clips de **Ajustes › Sonido y música › Fragmentos de sonido**.
 7. Cada clave se prueba en cuanto la guardas (**Probar** la vuelve a probar): ✓ quiere decir que funciona, ✗ dice por qué no.
-8. Consigue el arte: **Ajustes › Biblioteca y arte › Escrapear biblioteca › Empezar a escrapear** para todo, o <kbd>Y</kbd> sobre un sistema › **Escrapear estos juegos**, o <kbd>Y</kbd> sobre un juego › **Editar juego** › **Buscar arte** para uno solo.
+8. Consigue el arte: **Ajustes › Biblioteca y arte › Escrapear biblioteca › Empezar a escrapear** para todo, o <kbd>Y</kbd> sobre un sistema › **Escrapear estos juegos**, o <kbd>Y</kbd> sobre un juego › **Editar** › **Buscar arte** para uno solo.
 
 [Arte y escrapeo](scraping.md) tiene un ejemplo paso a paso y todas las opciones. Si un escrapeo no encuentra nada, mira [Un escrapeo no trae arte](#a-scrape-gets-no-art) más abajo.
 
@@ -138,9 +138,9 @@ Es lo normal sin [Shizuku](resume.md). Si ya configuraste Shizuku, mira [la solu
 - **Ninguna fuente puede responder.** Una fuente sin su clave se salta, y libretro no tiene nada para juegos de Switch, Wii U o PC. Descarga el índice de LaunchBox (**Configurar fuentes › LaunchBox › Descargar**) o agrega una clave de SteamGridDB.
 - **El índice de LaunchBox no está descargado,** o lo saltaste con **Omitir LaunchBox**: el escrapeo avisa “LaunchBox necesita su base de datos”. Descárgalo y vuelve a escrapear. Un sistema que agregaste después necesita **Descargar de nuevo**.
 - **Se acabó la cuota de ScreenScraper** del día: el escrapeo lo dice y sigue con las otras fuentes.
-- **No faltaba nada.** En los modos de lo que falta, los juegos que ya tienen lo que elegiste se saltan. Usa **Rehacer todo**, o <kbd>Y</kbd> › **Editar juego** › **Buscar arte**.
+- **No faltaba nada.** En los modos de lo que falta, los juegos que ya tienen lo que elegiste se saltan. Usa **Rehacer todo**, o <kbd>Y</kbd> › **Editar** › **Buscar arte**.
 - **El juego está oculto.** Los juegos ocultos nunca se envían a ningún lado.
-- **Ninguna fuente conocía el juego.** **Sin encontrar**, al terminar el escrapeo, los lista; corrige el nombre en <kbd>Y</kbd> › **Editar juego** › **Detalles**, o usa una imagen tuya: <kbd>Y</kbd> › **Editar juego** › <kbd>A</kbd> sobre el ícono de la portada › **Elegir una imagen**.
+- **Ninguna fuente conocía el juego.** **Sin encontrar**, al terminar el escrapeo, los lista; corrige el nombre en <kbd>Y</kbd> › **Editar** › **Detalles**, o usa una imagen tuya: <kbd>Y</kbd> › **Editar** › <kbd>A</kbd> sobre el ícono de la portada › **Elegir una imagen**.
 
 La lista completa de mensajes está en [Cuando un escrapeo no encuentra nada](scraping.md#when-a-scrape-finds-nothing).
 
@@ -169,7 +169,7 @@ Los juegos pesados (sobre todo los de Switch) pueden dejar a Android corto de me
 
 ### Mi tiempo de juego se ve mal
 
-Las sesiones de menos de diez segundos no cuentan (aunque el juego sí pasa a ser el último que jugaste), y una sesión cuenta como máximo seis horas. El tiempo de juego solo se registra para los juegos iniciados desde Tandem. Para que el historial de un juego empiece de cero, <kbd>Y</kbd> › **Editar juego** › **Restablecer y borrar** › **Borrar historial de juego**.
+Las sesiones de menos de diez segundos no cuentan (aunque el juego sí pasa a ser el último que jugaste), y una sesión cuenta como máximo seis horas. El tiempo de juego solo se registra para los juegos iniciados desde Tandem. Para que el historial de un juego empiece de cero, <kbd>Y</kbd> › **Editar** › **Restablecer y borrar** › **Borrar historial de juego**.
 
 ### Reportar un error
 

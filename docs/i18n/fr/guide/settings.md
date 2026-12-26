@@ -394,7 +394,7 @@ Ce qui se passe quand tu lances un jeu, et ce que fait Tandem entre deux jeux.
 | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- |
 | Mode performance, Mode du ventilateur, Fréquence d’actualisation <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Ne pas changer | Consoles AYN : les modes pendant n’importe quel jeu ; Ne pas changer n’y touche pas. Il faut Shizuku. Ailleurs, une seule ligne **Profils de performance** explique pourquoi ils manquent. Voir [Profils de performance](ayn-thor.md#performance-profiles). |
-| Pause en veille <!-- row: Pause games in sleep --> | Activé | Une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause pour que la console dorme vraiment. Il faut l’accès propre à la console, ou Shizuku lancé en root, et [Bouton Home des manettes](controls.md#the-controllers-home-guide-button) activé. |
+| Pause en veille <!-- row: Pause games in sleep --> | Activé | Une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause pour que la console dorme vraiment. Il faut l’accès propre à la console, ou Shizuku lancé en root. Tant qu’un jeu est ouvert, Tandem peut garder pour cela une notification discrète. |
 | AynRamScript | — | Consulte le dernier rapport et choisis les applis à surveiller. Choisis Enregistrer la liste, puis lance ou relance le script toi-même. Le rapport peut dater un peu. Tandem ne modifie que la liste APPS de dropcache.conf. N’apparaît que si le dossier AYNRAMSCRIPT est dans Download, ou là où tu l’as choisi avant. |
 
 ## Tandem

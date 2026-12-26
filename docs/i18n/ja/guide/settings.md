@@ -394,7 +394,7 @@ Tandemの見た目を、自分のホームの上で変えられます。**じぶ
 | 設定 | 初期値 | 内容 |
 | --- | --- | --- |
 | パフォーマンスモード、ファンモード、リフレッシュレート <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | 変更しない | AYNの携帯ゲーム機：どのゲームを遊ぶときにも使うモード。「変更しない」なら何も変えません。Shizukuが必要です。ほかの端末では**パフォーマンスプロファイル**の1行だけが出て、使えない理由を伝えます。[パフォーマンスのプロファイル](ayn-thor.md#performance-profiles)を見てください。 |
-| スリープ中は一時停止 <!-- row: Pause games in sleep --> | オン | 画面が消えて1分たつと、開いたままのゲームを一時停止して、本体がちゃんと眠れるようにします。本体に備わっているアクセスか、rootで動くShizukuに加えて、[コントローラーのHOMEボタン](controls.md#the-controllers-home-guide-button)をオンにする必要があります。 |
+| スリープ中は一時停止 <!-- row: Pause games in sleep --> | オン | 画面が消えて1分たつと、開いたままのゲームを一時停止して、本体がちゃんと眠れるようにします。本体に備わっているアクセスか、rootで動くShizukuが必要です。そのため、ゲームが開いている間は、Tandemの静かな通知が残ることがあります。 |
 | AynRamScript | — | 最新のレポートを確認し、監視するアプリを選びます。「監視リストを保存」を選んでから、スクリプトを別途起動または再起動してください。レポートは古い場合があります。Tandem が編集するのは dropcache.conf の APPS リストだけです。Download（または以前選んだ場所）に AYNRAMSCRIPT フォルダがあるときだけ表示されます。 |
 
 ## Tandem

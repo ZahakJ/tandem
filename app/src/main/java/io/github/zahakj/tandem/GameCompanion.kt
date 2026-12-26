@@ -1143,10 +1143,21 @@ class CompanionActivity : ComponentActivity() {
     /** Back to the game (the companion's B): see [putBack]. */
     fun leave() = putBack()
 
+    private val held = HeldPress()
+
+    /** What the panel shows, for [held]. */
+    private fun panelPage(): Any = listOf(
+        face.value, picker.mode, io.github.zahakj.tandem.ui.CompanionNotes.open, io.github.zahakj.tandem.ui.CompanionManual.open,
+        io.github.zahakj.tandem.ui.CompanionAchievements.open, io.github.zahakj.tandem.ui.CompanionNotes.note, io.github.zahakj.tandem.ui.CompanionNotes.typing,
+    )
+
     /** A controller button reaching the held-up panel. True when it was used. */
     internal fun panelKey(e: android.view.KeyEvent): Boolean {
         val pad = P.of(e.keyCode) ?: return false
         val down = e.action == android.view.KeyEvent.ACTION_DOWN
+        // What is left of a press that began on another page does nothing on this one.
+        val key = when (pad) { P.A -> HeldPress.Key.A; P.B -> HeldPress.Key.B; else -> null }
+        if (key != null && !held.passes(key, down, e.repeatCount, panelPage())) return true
         if (face.value == GameCompanion.MONITOR) {
             // Controls opened from the companion's quick buttons: B goes back there, on the button it came from.
             val from = controlsFrom

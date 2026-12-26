@@ -123,6 +123,53 @@ class SaveStoresTest {
         assertEquals(1, s.list("$d/saves/title.work").size)
     }
 
+    private fun aged(f: File): Long { assertTrue(f.setLastModified(1_700_000_000_000)); return f.lastModified() }
+    private fun fresh(f: File) = Math.abs(f.lastModified() - System.currentTimeMillis()) < 60_000
+
+    /** A file, and every file of a folder, says it was put there now; a link's target doesn't. */
+    @Test fun putThereNow() = both { s, d ->
+        s.put("$d/one.sav", "1"); s.put("$d/dir/a b/x", "2"); s.put("$d/dir/y", "3"); s.put("$d/other", "4")
+        val all = listOf("one.sav", "dir/a b/x", "dir/y", "other").map { File(d, it) }; all.forEach(::aged)
+        s.touch("$d/one.sav"); s.touch("$d/dir")
+        assertEquals(listOf(true, true, true, false), all.map(::fresh)); assertEquals("1", s.text("$d/one.sav")); assertEquals("3", s.text("$d/dir/y"))
+        assertThrows(java.io.IOException::class.java) { s.touch("$d/none") }; assertFalse(File(d, "none").exists())
+        File(d, "empty").mkdirs(); s.touch("$d/empty")
+        val far = File(tmp.root, "far" + File(d).name).apply { writeText("theirs") }; val was = aged(far)
+        java.nio.file.Files.createSymbolicLink(File(d, "dir/link").toPath(), far.toPath()); runCatching { s.touch("$d/dir") }
+        assertEquals(was, far.lastModified())
+    }
+
+    /** Peanuts Native's working copy gets the very same time. */
+    @Test fun theWorkingCopySaysTheSame() {
+        val s = root { it.endsWith("/title") }; val d = app.path
+        for (f in listOf("title/a", "title/b", "title.work/a", "title.work/b")) { s.put("$d/saves/$f", "x"); aged(File("$d/saves/$f")) }
+        s.touch("$d/saves/title")
+        val times = File("$d/saves").walk().filter { it.isFile }.map { java.nio.file.Files.getLastModifiedTime(it.toPath()) }.toList()
+        assertEquals(4, times.size); assertEquals(1, times.toSet().size); assertTrue(fresh(File("$d/saves/title.work/b")))
+    }
+
+    /**
+     * A save brought in over another, on a drive that leaves the replaced one's time on it: a file and a folder both say
+     * they were put there now, and a time that can't be set leaves the save brought in all the same.
+     */
+    @Test fun aSaveBroughtInSaysWhen() = both { s, d ->
+        val keeps = object : LocalStore by s {
+            override fun swap(from: String, to: String) { s.swap(from, to); aged(File(to)) }
+            override fun rename(from: String, to: String) { s.rename(from, to); File(to).walk().filter { it.isFile }.forEach(::aged) }
+        }
+        val stuck = object : LocalStore by keeps { override fun touch(path: String) = throw java.io.IOException("no times here") }
+        for ((k, store) in listOf(keeps, stuck).withIndex()) {
+            val at = "$d/$k"; s.put("$at/game.sav", "old"); s.put("$at/save/f", "old")
+            val parts = listOf(SavePart("sav", "$at/game.sav", false), SavePart("save", "$at/save", true))
+            val new = mapOf("sav" to "new", "save/f" to "new too")
+            val snap = Snapshot("test.plain", new.map { (p, t) -> SaveFile(p, t.length.toLong(), Hashes.of(t.byteInputStream()).first) })
+            var n = 0; val l = LocalSave(store, GameSave("game", "test.plain", parts, "$at/home")) { Hashes.sha("${n++}").take(16) }
+            assertTrue(l.install(Content(snap, 0) { f -> new.getValue(f.path).byteInputStream() }, l.read()!!.snapshot.hash))
+            assertEquals("new", s.text("$at/game.sav")); assertEquals("new too", s.text("$at/save/f")); assertFalse(l.swapping()); assertEquals(1, l.backups().size)
+            assertEquals(k == 0, fresh(File("$at/game.sav"))); assertEquals(k == 0, fresh(File("$at/save/f")))
+        }
+    }
+
     @Test fun usersBiggestFirst() {
         val s = root(); val d = app.path
         s.put("$d/u/A/T/f", "x".repeat(9)); s.put("$d/u/B/T/f", "x".repeat(90_000)); s.put("$d/u/C/other/f", "x"); File("$d/u/D/T").mkdirs()

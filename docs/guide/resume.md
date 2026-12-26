@@ -71,7 +71,7 @@ Resume is the main reason, but once Shizuku or the handheld's own access is on, 
 | [Peanuts Native](switch.md#peanuts-native): native Switch games and **Build native version** | Switch games play in Eden Duo or Eden |
 | A companion app's **Close it with the game** | The app stays open |
 | **Hidden games offline** ([private mode](privacy.md#private-mode)) | Not available |
-| **Pause in sleep** (needs the handheld's own access, or Shizuku running **as root**, and [Controller Home button](controls.md#the-controllers-home-guide-button) switched on) | Games keep running while the screen is off |
+| **Pause in sleep** (needs the handheld's own access, or Shizuku running **as root**) | Games keep running while the screen is off |
 | The [Switch save sync](switch.md#one-save-across-eden-duo-and-peanuts-native) (needs the handheld's own access, or root) | Each app keeps its own save |
 
 ## Setting up Shizuku

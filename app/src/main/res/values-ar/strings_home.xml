@@ -461,7 +461,7 @@
     </plurals>
     <string name="home_play_freeze">إيقاف مؤقت أثناء السكون</string>
     <string name="home_play_needs_root">يحتاج Shizuku بصلاحيات الجذر</string>
-    <string name="home_play_freeze_help">أوقف الألعاب المفتوحة مؤقتًا ما دامت الشاشة مطفأة. يلزم تفعيل «زر Home في ذراع التحكّم».</string>
+    <string name="home_play_freeze_help">أوقف الألعاب المفتوحة مؤقتًا ما دامت الشاشة مطفأة.</string>
     <string name="home_play_needs_root_toast">يحتاج هذا إلى تشغيل Shizuku بصلاحيات الجذر</string>
     <string name="home_play_private">الوضع الخاص</string>
     <string name="home_play_private_help">أقفل الألعاب المخفية وأبقِ Tandem بلا إنترنت.</string>

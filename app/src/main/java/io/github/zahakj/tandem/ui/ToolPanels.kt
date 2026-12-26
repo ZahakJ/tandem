@@ -771,7 +771,7 @@ private fun UpNextPanel(l: Legible, ctx: Context, wide: Boolean) {
         // Its own wide art, fading in from the far side, behind the cover and the words.
         val hero = ng?.let { g -> Libraries.of(g)?.let { it.hero(g) ?: it.screenshot(g) } }
         if (hero != null) AsyncImage(
-            hero, null,
+            Images.fresh(hero), null,
             // In a card about as high as it is wide the words lie on the picture: it stays quiet behind them.
             Modifier.fillMaxSize().drift(hero.path.hashCode(), 6.dp, 16_000).graphicsLayer { alpha = if (room.width < room.height * 1.8f) 0.32f else 0.75f }
                 .fadeMaskHorizontal(*(if (isRtl) arrayOf(0f to 1f, 0.7f to 0f) else arrayOf(0.3f to 0f, 1f to 1f))),

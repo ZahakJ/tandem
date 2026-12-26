@@ -93,6 +93,23 @@ class SaveSwapTest {
         }
     }
 
+    /**
+     * Killed anywhere, the one file that came in still gets its time once Tandem has started. A folder whose swap is only
+     * ended then keeps the time it came with: between two apps the newer time wins, and one may have been played since.
+     */
+    @Test fun theTimeAfterAKill() {
+        val dir = listOf(SavePart("user", "emu/save/0100", true))
+        for ((parts, was, name) in listOf(Triple(one, "ROMs/nds/game.sav", "battery"), Triple(dir, "emu/save/0100/a", "user/a"))) {
+            var ended = 0
+            killed(parts, mapOf(was to old), save(name to new)) { s, where ->
+                val c = s.calm(); val l = local(c, parts, "c"); val half = l.swapping(); l.recover()
+                if (!half || !c.bytes(was).contentEquals(new)) return@killed
+                ended++; assertEquals(where, if (parts === one) listOf(was) else emptyList<String>(), c.touched)
+            }
+            assertTrue("$ended", ended > 3)
+        }
+    }
+
     /** A swap is only finished in the places it was begun in; anything else is left as it is, for the player to be told. */
     @Test fun neverSomewhereElse() {
         val dir = listOf(SavePart("save", "emu/one/0100", true)); val other = listOf(SavePart("save", "emu/two/0100", true))

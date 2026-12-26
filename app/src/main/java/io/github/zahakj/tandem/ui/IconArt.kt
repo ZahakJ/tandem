@@ -196,13 +196,14 @@ object Images {
 
     /**
      * Forgets the picture at [file] (a new one was just saved there for the game [gameKey], by a scrape or Find art):
-     * its sized cache entry ([sizedRequest] keys it by path alone), what ArtPick worked out for it and that game's cover
+     * its sized cache entries ([sizedKey]), what ArtPick worked out for it and that game's cover
      * list, so the screens show the new one, not the old.
      */
     fun forget(file: File, gameKey: String) {
         runCatching {
             app?.let { coil.Coil.imageLoader(it).memoryCache }?.let { cache ->
-                cache.remove(coil.memory.MemoryCache.Key("sized:" + file.path))
+                val sized = sizedKeys(file.path)
+                cache.keys.filter { it.key.startsWith(sized) }.forEach { cache.remove(it) }
                 // Covers are kept per block size (GameCover).
                 cache.keys.filter { it.key.startsWith("cover:" + file.path + ":") }.forEach { cache.remove(it) }
             }
@@ -211,6 +212,11 @@ object Images {
         CoverArts.forget(gameKey, file.path)
         android.os.Handler(android.os.Looper.getMainLooper()).post { stamps[file.path] = stampOf(file.path) + 1 }
     }
+
+    private fun sizedKeys(path: String) = "sized:$path#"
+
+    /** What [sizedRequest] keeps the picture at [path] under: another key once a new picture is saved there. */
+    fun sizedKey(path: String): coil.memory.MemoryCache.Key = coil.memory.MemoryCache.Key(sizedKeys(path) + stampOf(path))
 
     /** [forget] for a picture another app saved over, whichever game's it is. */
     fun forget(file: File) = forget(file, CoverArts.gameOf(file.path).orEmpty())
@@ -251,9 +257,10 @@ private object OfflineImages : coil.intercept.Interceptor {
  * A request for [file] at [px]. Every size of one file shares one memory-cache entry: a larger decode serves a
  * smaller tile at once, and while a larger one decodes (L1 / R1 zooming in) the smaller one stands in instead of a
  * blank tile, so a zoom never blanks the grid. Also used to decode tiles ahead (IconGrid), so those hits match.
+ * A new picture at the same path is another request (Coil loads again only for one that isn't equal to the last).
  */
 fun sizedRequest(ctx: android.content.Context, file: File, px: Int): ImageRequest {
-    val key = coil.memory.MemoryCache.Key("sized:" + file.path)
+    val key = Images.sizedKey(file.path)
     return ImageRequest.Builder(ctx).data(file).size(px).precision(coil.size.Precision.INEXACT)
         .memoryCacheKey(key).placeholderMemoryCacheKey(key).crossfade(160).build()
 }

@@ -210,10 +210,11 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
         // A soft blur of the art fills the card behind the text; the art itself sits crisp on the right and fades
         // in from the left, so any hard edge in the picture (scraped art is often a composite of box, device
         // and logo) or around it melts into the blur instead of showing as a seam.
-        val still = remember(game.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.let { it.hero(game) ?: it.screenshot(game) ?: it.box(game) } }
+        val slot = LocalScreenSlot.current
+        val still = remember(game.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.let { it.keyArt(game, slot == ScreenSlot.Bottom) ?: it.box(game) } }
         if (still != null) {
             AsyncImage(
-                still, null, Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = 0.5f },
+                Images.fresh(still), null, Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = 0.5f },
                 contentScale = ContentScale.Crop,
             )
         }

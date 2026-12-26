@@ -356,6 +356,8 @@ private const val EXTRA_KEY = "extra"
 fun <T> ChoicePopup(
     open: Boolean, title: String, subtitle: String?, choices: List<PickOption<T>>, selected: T?, color: Color, route: String,
     onClose: () -> Unit, glyph: Glyph? = null, extra: Pair<String, () -> Unit>? = null,
+    /** The option whose picture R2 adjusts now, and what that opens: its card says so. */
+    adjust: Pair<T?, () -> Unit>? = null,
     onFocus: ((PickOption<T>?) -> Unit)? = null, onPick: (T) -> Unit,
 ) {
     val shown = rememberLatest(if (open) choices else null)
@@ -424,7 +426,7 @@ fun <T> ChoicePopup(
                             ChoiceTile(
                                 c.label, c.detail, c.glyph, c.art, c.value == selected, color, pictures,
                                 Modifier.height(tileH).takesFocus(route, "c:$i", target == "c:$i"),
-                                onFocus = { onFocus?.invoke(c) },
+                                adjust = adjust?.takeIf { it.first == c.value }?.second, onFocus = { onFocus?.invoke(c) },
                             ) { onPick(c.value); Sounds.toggle(); onClose() }
                         }
                         if (extra != null) item(key = EXTRA_KEY) {
@@ -449,7 +451,7 @@ fun <T> ChoicePopup(
 @Composable
 private fun ChoiceTile(
     label: String, detail: String?, glyph: Glyph?, art: (@Composable () -> Unit)?, on: Boolean, color: Color, pictures: Boolean,
-    modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit,
+    modifier: Modifier, adjust: (() -> Unit)? = null, onFocus: () -> Unit, onClick: () -> Unit,
 ) {
     FocusCard(modifier.fillMaxWidth(), glow = color, shape = RoundedCornerShape(16.dp), onFocus = onFocus, onClick = onClick) {
         Box(
@@ -467,6 +469,7 @@ private fun ChoiceTile(
                             art != null -> art()
                             glyph != null -> GlyphChip(glyph, color, size = 40.dp, round = true)
                         }
+                        if (adjust != null) AdjustChip(Modifier.align(Alignment.BottomCenter), adjust)
                     }
                     Spacer(Modifier.height(4.dp))
                     ShrinkToFit(Modifier.fillMaxWidth()) { Text(label, style = MaterialTheme.typography.titleSmall, color = ink, maxLines = 1, textAlign = TextAlign.Center) }
@@ -536,7 +539,7 @@ fun ChoicePickerOverlay() {
     }
     ChoicePopup(
         open != null, r.label, null, choices, r.selected, r.color, ChoicePicker.ROUTE,
-        onClose = { ChoicePicker.close() }, glyph = r.icon, extra = r.pickerExtra,
+        onClose = { ChoicePicker.close() }, glyph = r.icon, extra = r.pickerExtra, adjust = adjusts?.let { a -> at to a.open },
         onFocus = { c ->
             at = c?.value
             Selection.current = if (c != null) Selected.Setting(r.label, c.label, r.help, r.color, Tx.s(R.string.common_choose))

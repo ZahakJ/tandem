@@ -54,7 +54,7 @@ You can choose the style at three levels; the game's choice beats the system's, 
 
 - **Every game:** **Settings › Two screens › While playing › Bottom screen while playing** (3DS and DS emulators keep their own screen whatever it says).
 - **One system:** **Settings › Library & art › Systems and emulators**, <kbd>A</kbd> on the system › **Bottom screen while playing**.
-- **One game:** <kbd>Y</kbd> › **Edit game** › **Play** › **Bottom screen while playing**.
+- **One game:** <kbd>Y</kbd> › **Edit** › **Play** › **Bottom screen while playing**.
 
 Games started on the bottom screen never get it.
 
@@ -140,7 +140,7 @@ Either way the controller stays with the game. A game that reads the keyboard an
 
 #### Sleep and notifications
 
-- **Pause in sleep** (**Settings › Playing › Performance & sleep**, on by default, needs the handheld's own device access, or Shizuku running as root, and [Controller Home button](controls.md#the-controllers-home-guide-button) switched on): a minute after the screen goes off, games left open are paused, so an emulator's audio can't keep the handheld awake. They carry on where they were when you wake it.
+- **Pause in sleep** (**Settings › Playing › Performance & sleep**, on by default, needs the handheld's own device access, or Shizuku running as root): a minute after the screen goes off, games left open are paused, so an emulator's audio can't keep the handheld awake. They carry on where they were when you wake it.
 - **Immersion mode** (**Settings › Playing**, on by default): while a game plays, Do Not Disturb is on with Tandem's own rules, so nothing from Android cuts in: no notification pop-ups, sounds, lights or vibrations, only alarms and the game's own sound. Notifications still land in the shade for later. Coming back to Tandem puts Do Not Disturb back as it was, and one you turned on yourself is never touched.
 
 <details>
@@ -185,7 +185,7 @@ Run a demanding game fast and loud, and everything else cool and quiet, without 
 The Thor's control center has a performance mode (Standard, Performance, High performance), a fan mode (Off, Quiet, Smart, Sport, or a custom speed) and a refresh rate for the top screen (60 or 120 Hz). Tandem can set them for the time a game plays, and put them back when you come back:
 
 - **For every game:** **Settings › Playing › Performance & sleep**, the rows **Performance mode**, **Fan mode** and **Refresh rate**. Each starts at **Don't change**, which leaves that one as you set it in the control center.
-- **For one game:** <kbd>Y</kbd> on the game › **Edit game** › **Play**, the same three rows; <kbd>A</kbd> on one lists its options. **Default** follows the settings above, **Don't change** leaves that one alone whatever the default says, and a value is this game's own.
+- **For one game:** <kbd>Y</kbd> on the game › **Edit** › **Play**, the same three rows; <kbd>A</kbd> on one lists its options. **Default** follows the settings above, **Don't change** leaves that one alone whatever the default says, and a value is this game's own.
 
 A demanding Switch game can have High performance, Sport and 120 Hz while Game Boy games keep the quiet Standard mode and 60 Hz. The game's profile shows as a line on the bottom screen while it plays ("High performance · Sport · 120 Hz").
 
@@ -240,5 +240,5 @@ Tandem follows whatever Android reports as A and B; if they feel swapped, check 
 ## Tips
 
 - **Keep Tandem's data with your games.** **Settings › Tandem › Your data › Back up** saves favorites, play time, the look, the home layout and emulator choices to `ROMs/tandem/backup/`; **Restore** puts them back on a new device.
-- **Hide what you don't play:** <kbd>Y</kbd> on a game › **Edit game** › **Organize** › **Hide this game**.
+- **Hide what you don't play:** <kbd>Y</kbd> on a game › **Edit** › **Organize** › **Hide this game**.
 - **Already scraped with ES-DE?** Leave the art where it is, in `ES-DE/downloaded_media` or `ROMs/downloaded_media`; Tandem uses it from there.

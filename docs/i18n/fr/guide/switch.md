@@ -19,7 +19,7 @@ Tandem choisit l’appli de chaque jeu tout seul ; tu peux passer outre jeu par
 
 Pour un jeu donné, Tandem décide comme ceci :
 
-1. **L’émulateur que tu lui as choisi le fait tourner** (<kbd>Y</kbd> › **Modifier le jeu** › **Lancement** › **Émulateur** ; voir [Choisir un émulateur](library.md#choosing-an-emulator)). Peanuts Native et Peanuts Native+ figurent dans cette liste pour tous les jeux Switch ; pour un jeu dont Tandem ne sait pas si Peanuts l’a préparé, la ligne indique **À préparer d’abord dans Peanuts (Prepare)**, et le choisir ouvre Peanuts avec le title ID du jeu quand Tandem le connaît. Asterwake y figure aussi ; sa ligne indique **Lance le jeu en natif, ou ouvre l’appli pour le préparer**.
+1. **L’émulateur que tu lui as choisi le fait tourner** (<kbd>Y</kbd> › **Modifier** › **Lancement** › **Émulateur** ; voir [Choisir un émulateur](library.md#choosing-an-emulator)). Peanuts Native et Peanuts Native+ figurent dans cette liste pour tous les jeux Switch ; pour un jeu dont Tandem ne sait pas si Peanuts l’a préparé, la ligne indique **À préparer d’abord dans Peanuts (Prepare)**, et le choisir ouvre Peanuts avec le title ID du jeu quand Tandem le connaît. Asterwake y figure aussi ; sa ligne indique **Lance le jeu en natif, ou ouvre l’appli pour le préparer**.
 2. Sinon, **un jeu que Peanuts Native a compilé tourne dedans**. Si les deux applis Peanuts l’ont compilé, il tourne dans le Peanuts Native officiel, celui qui est tenu à jour ; un jeu compilé seulement par Peanuts Native+ tourne dans celui-ci.
 3. Sinon, l’émulateur du système (Eden Duo, puis Eden ; **Paramètres › Bibliothèque et visuels › Systèmes et émulateurs** change celui du système). Un jeu que Peanuts n’a pas compilé n’y va jamais, sauf si tu le choisis.
 
@@ -67,15 +67,15 @@ Peanuts Native compile un jeu Switch à partir de ta propre copie, une seule foi
 | Ce que tu vois | Où | Ce que ça veut dire |
 | --- | --- | --- |
 | Badge **⚡ Natif** | Sur l’écran du bas avec le jeu, et dans le panneau de Vedette | Peanuts l’a compilé : <kbd>A</kbd> le lance en natif |
-| **Créer la version native** | <kbd>Y</kbd> › **Modifier le jeu** › **Lancement** | Peanuts a un profil pour ce jeu et cette version, et peut le compiler. <kbd>A</kbd> lance la compilation dans l’appli Peanuts la plus complète qui en est capable. Pip dit « Compilation native de … en cours. Compte 5 à 40 minutes ; tu peux continuer à jouer en attendant » |
-| **Version native en cours** · `Importing · 31 %` | <kbd>Y</kbd> › **Modifier le jeu** › **Lancement**, pendant la compilation | L’étape de la compilation et où elle en est. <kbd>A</kbd> redemande à Peanuts |
+| **Créer la version native** | <kbd>Y</kbd> › **Modifier** › **Lancement** | Peanuts a un profil pour ce jeu et cette version, et peut le compiler. <kbd>A</kbd> lance la compilation dans l’appli Peanuts la plus complète qui en est capable. Pip dit « Compilation native de … en cours. Compte 5 à 40 minutes ; tu peux continuer à jouer en attendant » |
+| **Version native en cours** · `Importing · 31 %` | <kbd>Y</kbd> › **Modifier** › **Lancement**, pendant la compilation | L’étape de la compilation et où elle en est. <kbd>A</kbd> redemande à Peanuts |
 | « Peanuts Native ne peut pas compiler cette copie : … » | Un message après la compilation | Peanuts a refusé, et dit pourquoi (en général, une version du jeu pour laquelle il n’a pas de profil) |
 
 Aucune ligne ne s’affiche pour un jeu dont Peanuts n’a pas de profil. La progression s’affiche aussi dans l’appli Peanuts elle-même.
 
 ![L’écran du bas avec un jeu Switch compilé par Peanuts Native sélectionné : ses visuels, son logo et le badge ⚡ Natif.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Un jeu compilé par Peanuts Native")
 
-**L’écran du bas.** Peanuts Native dessine lui-même le second écran d’un jeu quand il fournit un compagnon pour ce jeu : Tandem lui laisse donc l’écran du bas (le style **Laisser à l’émulateur**). Pour un jeu compilé sans compagnon, l’écran du bas affiche les Visuels du jeu de Tandem, comme pour n’importe quel autre jeu. <kbd>Y</kbd> › **Modifier le jeu** › **Lancement** › **Écran du bas en jeu** le change jeu par jeu.
+**L’écran du bas.** Peanuts Native dessine lui-même le second écran d’un jeu quand il fournit un compagnon pour ce jeu : Tandem lui laisse donc l’écran du bas (le style **Laisser à l’émulateur**). Pour un jeu compilé sans compagnon, l’écran du bas affiche les Visuels du jeu de Tandem, comme pour n’importe quel autre jeu. <kbd>Y</kbd> › **Modifier** › **Lancement** › **Écran du bas en jeu** le change jeu par jeu.
 
 <details>
 <summary>Comment Tandem suit Peanuts</summary>
@@ -92,7 +92,7 @@ Un jeu est rattaché à la bibliothèque de Peanuts par son fichier, par le doss
 
 - **Lancer un jeu.** Tandem passe à Asterwake le chemin du jeu : le `.nup` que Peanuts a tiré d’un dump (`switch/Some Game/Some Game.nup`) s’il existe, sinon le fichier ou le dossier du jeu lui-même. Un jeu qu’Asterwake a préparé se lance tout de suite. Sinon, Asterwake s’ouvre avec le jeu pour l’ajouter ou le préparer ; relance-le ensuite depuis Tandem.
 - **Pas besoin de Shizuku**, et pas de badge **⚡ Natif** : le badge vient de la bibliothèque de Peanuts.
-- **L’écran du bas.** Sur la Thor, Asterwake remplit lui-même l’écran du bas pendant le jeu (stats, jaquette du jeu, un compagnon ou du noir : **Settings › Display › Lower screen** dans Asterwake) : Tandem lui laisse donc cet écran (**Laisser à l’émulateur**). Sur les autres consoles, Asterwake ne touche pas à cet écran et Tandem affiche les visuels du jeu comme d’habitude. <kbd>Y</kbd> › **Modifier le jeu** › **Lancement** › **Écran du bas en jeu** le change jeu par jeu.
+- **L’écran du bas.** Sur la Thor, Asterwake remplit lui-même l’écran du bas pendant le jeu (stats, jaquette du jeu, un compagnon ou du noir : **Settings › Display › Lower screen** dans Asterwake) : Tandem lui laisse donc cet écran (**Laisser à l’émulateur**). Sur les autres consoles, Asterwake ne touche pas à cet écran et Tandem affiche les visuels du jeu comme d’habitude. <kbd>Y</kbd> › **Modifier** › **Lancement** › **Écran du bas en jeu** le change jeu par jeu.
 - **Les sauvegardes** restent dans Asterwake : elles ne suivent pas le jeu dans Eden Duo ni dans Peanuts.
 
 ## Une seule sauvegarde entre Eden Duo et Peanuts Native

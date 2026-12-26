@@ -275,7 +275,8 @@ private fun homeEntries(libs: List<PlatformLibrary>, rows: List<RowSpec>, own: M
     val pick = rememberGameFolderPicker()
     // Hiding or unhiding a game changes counts, art and which systems show, so those are keys too.
     // The language is a key too: the entries carry their words.
-    return remember(libs, continuing, running, collections, genres.size, rows, own, Store.meta, io.github.zahakj.tandem.Privacy.view, LibraryScan.scanning, Lang.revision.intValue) {
+    val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
+    return remember(libs, bottom, continuing, running, collections, genres.size, rows, own, Store.meta, io.github.zahakj.tandem.Privacy.view, LibraryScan.scanning, Lang.revision.intValue) {
         buildList {
             fun systems() = libs.forEach { lib ->
                 val games = Collections.visible(lib.games)
@@ -295,7 +296,7 @@ private fun homeEntries(libs: List<PlatformLibrary>, rows: List<RowSpec>, own: M
                         HomeEntry(
                             // One key whichever game it holds, so the highlight stays on it when the game changes.
                             CONTINUE_ENTRY, g.title, Tx.s(if (running) R.string.home_entry_resume else R.string.home_entry_continue, g.platform.name), "▶", Palette.Mint, listOf(g),
-                            lib?.keyArt(g), Selected.GameItem(g), game = g,
+                            lib?.keyArt(g, bottom), Selected.GameItem(g), game = g,
                         ) { Launcher.launch(ctx, g) },
                     )
                 }
@@ -324,7 +325,7 @@ private fun homeEntries(libs: List<PlatformLibrary>, rows: List<RowSpec>, own: M
                     games.take(row.most).forEach { g ->
                         add(
                             HomeEntry(
-                                GroupPaging.keyIn(row.id, g.key), g.title, g.platform.name, "▶", color, listOf(g), Libraries.of(g)?.keyArt(g),
+                                GroupPaging.keyIn(row.id, g.key), g.title, g.platform.name, "▶", color, listOf(g), Libraries.of(g)?.keyArt(g, bottom),
                                 Selected.GameItem(g), game = g,
                             ) { Launcher.launch(ctx, g) },
                         )
@@ -608,7 +609,8 @@ private fun HomeStrip(entries: List<HomeEntry>, current: String?, modifier: Modi
 @Composable
 private fun HomeCarousel(entries: List<HomeEntry>) {
     val items = entries.map { e -> FlowItem(e.key, e.title, e.subtitle, e.color, e.selected, e.game, e.games, e.open) }
-    val current = entries.firstOrNull { it.key == FocusMemory.get(Route.Home.key) } ?: entries.firstOrNull()
+    val middle = GroupPaging.middle(entries.map { it.key }, FocusMemory.get(Route.Home.key), GroupPaging.last)
+    val current = entries.firstOrNull { it.key == middle }
     val now = if (Store.settings.look.nowPlaying) nowPlaying() else null
     Column(Modifier.fillMaxSize()) {
         if (Store.settings.look.dockTop) DockBar()
@@ -654,7 +656,7 @@ private fun EntryArt(e: HomeEntry) {
     if (g != null) { GameArt(g); return }
     val cover = remember(e.key) { covers(e.games, 1).firstOrNull() }
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(e.color, e.color.copy(alpha = 0.4f)))), contentAlignment = Alignment.Center) {
-        if (cover != null) AsyncImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (cover != null) AsyncImage(Images.fresh(cover), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Text(e.short.take(3), style = MaterialTheme.typography.labelLarge, color = Palette.OnAccent)
     }
 }
@@ -804,16 +806,18 @@ private fun HomeConsole(entries: List<HomeEntry>, rows: List<RowSpec>) {
  * The tabs: the home's sections, the current one lit in its colour and underlined, L1 and R1 either side. [live]: the
  * tab whose row leads with a game running now, which carries its pulse (seen from any tab); [kickerLive]: the kicker is
  * that game's, so its dot pulses too. [scrolls]: rows of the player's own are among them, as many as they like: the tabs
- * scroll between L1 and R1, the current one always in view.
+ * scroll between L1 and R1, the current one always in view. A single section has nothing to switch to: no tab and no L1
+ * or R1, only the kicker.
  */
 @Composable
 internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier: Modifier, kicker: Pair<String, Color>? = null, live: String? = null, kickerLive: Boolean = false, scrolls: Boolean = false) {
-    if (sections.size < 2 && kicker == null) { Spacer(modifier.height(30.dp)); return }
+    val alone = sections.size < 2
+    if (alone && kicker == null) { Spacer(modifier.height(34.dp)); return }
     // Over bright art a band from the top edge deepens behind the tabs and the kicker (ArtSpot), and their shadows grow.
     val spot = rememberArtSpot()
     Row(modifier.height(34.dp).artScrim(spot, ArtScrim.Top), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
       ProvideArtNeed(spot) {
-        Box(Modifier.awayWhileTrying()) { ButtonHint("L1", "", Palette.Lavender) }
+        if (!alone) Box(Modifier.awayWhileTrying()) { ButtonHint("L1", "", Palette.Lavender) }
         val tab: @Composable (StripGroup) -> Unit = { s ->
             val on = s.key == current
             val lit by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f, Motion.soft(), label = "console-tab")
@@ -834,21 +838,25 @@ internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier:
                 Box(Modifier.padding(top = 3.dp).height(3.dp).width(28.dp).graphicsLayer { scaleX = lit; alpha = lit }.clip(CircleShape).background(s.color))
             }
         }
-        if (scrolls) {
+        if (alone) Unit
+        else if (scrolls) {
             val state = rememberLazyListState()
             KeepInView(state, sections.indexOfFirst { it.key == current }, room = 40.dp)
             LazyRow(Modifier.weight(3f, fill = false).fadingEdges(state, horizontal = true, dpad = false), state = state, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 items(sections.size, key = { GroupPaging.section(sections[it].key) }) { tab(sections[it]) }
             }
         } else for (s in sections) tab(s)
-        Box(Modifier.awayWhileTrying()) { ButtonHint("R1", "", Palette.Lavender) }
+        if (!alone) Box(Modifier.awayWhileTrying()) { ButtonHint("R1", "", Palette.Lavender) }
         // In the theme's text colour on a dot of the game's: a coloured word vanished on bright key art (seen on a Duo).
         if (kicker != null) {
-            if (kickerLive) LiveDot(Modifier.padding(start = 10.dp), size = 8.dp) else Box(Modifier.padding(start = 10.dp).size(8.dp).clip(CircleShape).background(kicker.second))
-            Text(
-                kicker.first, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge.overArt(),
-                color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            // The dot keeps to its name, as in a section's heading (SectionTitle).
+            Row(Modifier.padding(start = if (alone) 0.dp else 10.dp).weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                if (kickerLive) LiveDot(size = 8.dp) else Box(Modifier.size(8.dp).clip(CircleShape).background(kicker.second))
+                Text(
+                    kicker.first, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge.overArt(),
+                    color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
       }
     }
@@ -1040,7 +1048,7 @@ fun GameListView(routeKey: String, folders: List<GroupItem>, games: List<Game>) 
                     f.title, f.subtitle, "${f.games.size}", f.color, Modifier.remembersFocus(routeKey, f.key, i == 0),
                     art = {
                         Box(Modifier.fillMaxSize().background(f.color.copy(alpha = 0.6f))) {
-                            if (cover != null) AsyncImage(cover, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            if (cover != null) AsyncImage(Images.fresh(cover), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         }
                     },
                     onFocus = { FocusMemory.remember(routeKey, f.key); focusedGame = null; io.github.zahakj.tandem.Selection.current = Selected.Group(f.title, f.subtitle, f.games, f.color, f.target) },
@@ -1393,7 +1401,8 @@ private fun consoleEntries(base: List<HomeEntry>): List<HomeEntry> {
     val lead = base.firstOrNull { it.key == CONTINUE_ENTRY } ?: return base
     val recent = io.github.zahakj.tandem.Collections.byLastPlayed()
     val limit = Store.settings.look.consoleRecent
-    return remember(base, recent, limit, Lang.revision.intValue) {
+    val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
+    return remember(base, bottom, recent, limit, Lang.revision.intValue) {
         val first = lead.game
         val games = (listOfNotNull(first) + recent).distinctBy { it.key }.filter { io.github.zahakj.tandem.Privacy.canShow(it) }
             .let { if (limit > 0) it.take(limit) else it }
@@ -1401,7 +1410,7 @@ private fun consoleEntries(base: List<HomeEntry>): List<HomeEntry> {
             val lib = Libraries.of(g)
             if (i == 0) lead.copy(key = "c:${g.key}")
             else HomeEntry(
-                "c:${g.key}", g.title, g.platform.name, "▶", Palette.Mint, listOf(g), lib?.keyArt(g),
+                "c:${g.key}", g.title, g.platform.name, "▶", Palette.Mint, listOf(g), lib?.keyArt(g, bottom),
                 Selected.GameItem(g), game = g,
             ) { Launcher.launch(ctx, g) }
         }

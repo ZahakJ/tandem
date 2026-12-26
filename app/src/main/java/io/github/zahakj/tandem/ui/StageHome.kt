@@ -498,13 +498,16 @@ private fun StageBackdrop(game: Game?, mode: String) {
     if (mode == "blur") {
         Box(under.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f)) {
             KeyedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
-                val cover = remember(g?.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { g?.let { Libraries.of(it)?.box(it) } }
-                if (cover != null) AsyncImage(cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop)
+                // A picture chosen for this screen is blurred in the cover's place.
+                val slot = LocalScreenSlot.current
+                val cover = remember(g?.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { g?.let { Libraries.of(it)?.run { pinned(it, slot == ScreenSlot.Bottom) ?: box(it) } } }
+                if (cover != null) AsyncImage(Images.fresh(cover), null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop)
             }
         }
         return
     }
-    val art = remember(game?.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g) ?: it.ownBox(g) } } }
+    val slot = LocalScreenSlot.current
+    val art = remember(game?.key, slot, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g, slot == ScreenSlot.Bottom) ?: it.ownBox(g) } } }
     // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
     // (The ground itself eases out just above the dock, so the page never ends on an edge.) It is a gradient of the
     // night, with no layer, and it only comes and goes with art, not with each game.
@@ -641,6 +644,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                             transformOrigin = TransformOrigin(0.5f, 1f)
                             scaleX = grow; scaleY = grow
                         }
+                        .menuOrigin(on && st.focused, shape = RoundedCornerShape(14.dp))
                         .drawWithContent {
                             drawContent()
                             if (ring > 0.01f) {

@@ -448,6 +448,7 @@ private fun elsewhereHits(): List<Hit> {
     fun named(@StringRes id: Int) = Tx.s(id).let { it to englishWords(Tx.en(id), it) }
     val (kinds, kindsEn) = named(R.string.settings_search_kinds)
     val (shape, shapeEn) = named(R.string.scrape_shape_title)
+    val (style, styleEn) = named(R.string.scrape_style_title)
     val (region, regionEn) = named(R.string.settings_search_region)
     val (language, languageEn) = named(R.string.settings_search_language)
     val (stats, statsEn) = named(R.string.settings_search_stats)
@@ -465,6 +466,11 @@ private fun elsewhereHits(): List<Hit> {
             "scrape:shape", shape, scrape, cfg.coverShape.label, Palette.Butter, Glyph.Image,
             Tx.s(R.string.scrape_shape_note),
             shape, "cover shape square tall 1:1 aspect ratio proportions box art scrape $shapeEn", "",
+        ) { open { ScrapeUi.open(now = true) } },
+        Hit(
+            "scrape:style", style, scrape, cfg.coverStyle.label, Palette.Butter, Glyph.Image,
+            Tx.s(R.string.scrape_style_note),
+            style, "cover style steamgriddb blurred white logo minimal material no logo box art scrape $styleEn", "",
         ) { open { ScrapeUi.open(now = true) } },
         Hit(
             "scrape:region", region, scrape, cfg.regionPref.label, Palette.Butter, Glyph.Sort,

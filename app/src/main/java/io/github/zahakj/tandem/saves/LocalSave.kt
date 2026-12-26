@@ -290,7 +290,7 @@ class LocalSave(private val store: LocalStore, private val game: GameSave, priva
         val inPlace = find().map { it.file }
         val played = game.parts.any { p -> part(inPlace, p).let { it != "-" && "${p.name} $it" !in from && "${p.name} $it" !in to } }
         val j = Journal(new, was.takeIf(Hashes::isSha), named("has"), named("had"))
-        if (played) { clear(j.was) } else finish(j)
+        if (played) { clear(j.was) } else finish(j, later = true)
     }
 
     /** Whether everything in the parts moved out is in the backup [was] as well, so that nothing is lost with them. */
@@ -315,8 +315,11 @@ class LocalSave(private val store: LocalStore, private val game: GameSave, priva
         store.swap("$home/stage/${p.name}", p.path)
     }
 
-    /** False when the game wrote meanwhile, and what it wrote is back in place. */
-    private fun finish(j: Journal): Boolean {
+    /** The files of [p] get the time of now ([LocalStore.touch]). Only a time: that it can't be set changes nothing about the save. */
+    private fun dated(p: SavePart) { try { store.touch(p.path) } catch (e: Exception) { SaveTrouble.saw("A save's time not set", e) } }
+
+    /** False when the game wrote meanwhile, and what it wrote is back in place. [later]: begun before Tandem was stopped. */
+    private fun finish(j: Journal, later: Boolean = false): Boolean {
         for (p in game.parts) {
             val old = "$home/old/${p.name}"
             val stage = "$home/stage/${p.name}"
@@ -345,6 +348,7 @@ class LocalSave(private val store: LocalStore, private val game: GameSave, priva
                     if (store.has(p.path)) { val (sha, _) = Hashes.of(store.read(p.path)); store.put("$aside/${p.name}", sha) { store.read(p.path) } }
                     store.put("$home/back/${p.name}", file.sha) { before.open(file) }
                     store.swap("$home/back/${p.name}", p.path)
+                    dated(p)
                 } else if (store.has(old)) {
                     if (store.has(p.path)) store.rename(p.path, "$aside/${p.name}")
                     store.rename(old, p.path)
@@ -355,6 +359,9 @@ class LocalSave(private val store: LocalStore, private val game: GameSave, priva
             if (now == j.new) return false
             throw SaveDamaged("the save brought in didn't check; the one before is back")
         }
+        // A folder has its files' own time already, from when they came. Ending its swap later must not make it look newer
+        // than what was played in another app since: between Eden and Peanuts that time says which save is copied (SaveSync).
+        for (p in game.parts) if (p.name in j.has && !(later && p.folder)) dated(p)
         clear(j.was)
         return true
     }

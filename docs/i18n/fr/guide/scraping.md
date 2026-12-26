@@ -42,7 +42,7 @@ Voici une session complète, du début à la fin. Tu as 40 jeux Switch, certains
 2. **OK**, <kbd>B</kbd>, puis <kbd>A</kbd> sur **Scraper la bibliothèque**.
 3. Sur l’écran de scraping, **Jeux** indique **Tous les systèmes** : appuie sur <kbd>◀</kbd> / <kbd>▶</kbd> jusqu’à **Nintendo Switch**. La partie droite affiche quelque chose comme « 40 jeux à vérifier · 12 encore sans jaquette », et en dessous les sources qui seront interrogées (sans clé, `LaunchBox › libretro`).
 4. Laisse **Mode** sur **Compléter ce qui manque** et appuie sur <kbd>A</kbd> sur **Lancer le scraping**. Avec deux écrans, Tandem revient à la bibliothèque et la carte de progression s’affiche sur l’écran du bas (« Scraping en arrière-plan ») ; la barre du haut indique **✦ Scraping 5/40**. Tu peux continuer à naviguer ; le scraping se met en pause pendant que tu joues. La carte compte les jeux **trouvés**, ceux **avec infos**, les **manquants** et ceux déjà **complets**, avec **Pause**, **Annuler** et **Fermer** à toucher.
-5. Une fois fini, la carte fait le bilan (« Nouveaux visuels pour 12 jeux · infos pour 30 ») pendant une demi-minute. **Scraper la bibliothèque** montre ensuite la session terminée : **Et voilà, c’est fini !**, les nouvelles jaquettes, et **Ratés**, les jeux qu’aucune source ne connaissait, pour leur choisir des visuels à la main (<kbd>Y</kbd> › **Modifier le jeu** › **Visuels**).
+5. Une fois fini, la carte fait le bilan (« Nouveaux visuels pour 12 jeux · infos pour 30 ») pendant une demi-minute. **Scraper la bibliothèque** montre ensuite la session terminée : **Et voilà, c’est fini !**, les nouvelles jaquettes, et **Ratés**, les jeux qu’aucune source ne connaissait, pour leur choisir des visuels à la main (<kbd>Y</kbd> › **Modifier** › **Visuels**).
 
 ![La carte de scraping sur l’écran du bas pendant un scraping : Je cherche des visuels…, 196 sur 198, la source interrogée et le temps restant, avec Pause et Annuler.](../../site/assets/screenshots/guide/scrape-running.webp "Un scraping en cours")
 ![La carte de scraping en bas de l’écran du bas après un scraping : Nouveaux visuels pour 5 jeux · infos pour 173, avec les compteurs trouvés, avec infos, manquants, échecs et complets.](../../site/assets/screenshots/guide/scrape-done.webp "Un scraping terminé, sur l’écran du bas")
@@ -112,9 +112,14 @@ Une seule fenêtre réunit toutes les sources : les activer et les désactiver,
 | La croix | Passe d’une vignette à l’autre |
 | <kbd>A</kbd> sur une source | Ouvre sa carte : ce qu’elle fournit, s’il faut un compte, où exactement obtenir une clé, et ce qu’elle envoie |
 | <kbd>L1</kbd> / <kbd>R1</kbd> sur une source | L’interroge plus tôt ou plus tard : la vignette se déplace d’une place, et le curseur avec |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | Passe à l’ordre d’un autre type de visuel |
 | <kbd>B</kbd> | OK |
 
 **L’ordre.** Un scraping demande tout à la première source, puis à chaque suivante seulement ce qui manque encore. L’ordre par défaut est ScreenScraper, LaunchBox, IGDB, SteamGridDB, Miniatures libretro, HowLongToBeat, iiDB ; une source sans ses clés est tout simplement sautée, donc sans clé l’ordre revient en fait à LaunchBox, puis libretro.
+
+Tant que tu ne changes pas l’ordre, les images de ta région passent d’abord, quelle que soit la source qui les a. Dès que tu le changes, la première source qui a une image est utilisée, et la région et la langue ne départagent plus que ses propres images. La [forme](#cover-shape) et le [style des jaquettes](#cover-style) que tu choisis passent avant l’ordre : cette forme est d’abord demandée à toutes les sources.
+
+**Un ordre par type de visuel.** Au-dessus des sources, il y a des onglets : **Tous les visuels**, **Jaquettes**, **Fonds**, **Logos** et **Captures**. Chaque type indique **Comme tout** jusqu’à ce que tu y déplaces une source ; il indique alors **Ordre à part**, et le bouton **Comme tout** annule. Un onglet ne montre que les sources qui ont ce type.
 
 <details>
 <summary>Ce que montrent l’état et la carte d’une source</summary>
@@ -137,12 +142,12 @@ Tu peux scraper toute la bibliothèque, un système ou un dossier, ou un seul je
 | --- | --- |
 | **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque** | L’écran de scraping, pour tous les systèmes ou un seul (<kbd>A</kbd> sur **Jeux** ouvre une grille de tes systèmes) |
 | <kbd>Y</kbd> sur un système ou un de ses dossiers › **Scraper ces jeux** | L’écran de scraping, pour ce système ou ce dossier. Sur la grille d’icônes, un système dont les jeux n’ont pas encore de jaquette l’a sur la première page de son écran de modification. |
-| <kbd>Y</kbd> › **Modifier le jeu** › **Trouver des visuels** | Ce jeu seul, tout de suite, avec tes réglages en mode Tout refaire (sans jamais remplacer les champs verrouillés). Toujours pour la jaquette, la bannière et le logo. Sélectionné sur un jeu auquel il en manque un ; la carte dit quelle source elle interroge, puis ce qu’elle a trouvé ou où elle a cherché en vain, avec **Autre nom…**, **Choisir parmi les résultats**, **Choisir une image** et **Configurer …** dessous quand rien n’est sorti (voir [Modifier un jeu](library.md#editing-a-game)) |
-| <kbd>Y</kbd> › **Modifier le jeu** › **Visuels** › **Choisir parmi les résultats** | Montre ce que chaque source a pour ce jeu ; <kbd>L1</kbd> / <kbd>R1</kbd> passent de la jaquette à la bannière et au logo ; **Depuis cet appareil** ouvre le navigateur d’images de Tandem pour prendre une image à toi : ROMs, Visuels Tandem, Images, Téléchargements ou n’importe quel dossier, à la croix, avec **Appli Fichiers** et **Photos** à portée de bouton |
+| <kbd>Y</kbd> › **Modifier** › **Trouver des visuels** | Ce jeu seul, tout de suite, avec tes réglages en mode Tout refaire (sans jamais remplacer les champs verrouillés). Toujours pour la jaquette, la bannière et le logo. Sélectionné sur un jeu auquel il en manque un ; la carte dit quelle source elle interroge, puis ce qu’elle a trouvé ou où elle a cherché en vain, avec **Autre nom…**, **Choisir parmi les résultats**, **Choisir une image** et **Configurer …** dessous quand rien n’est sorti (voir [Modifier un jeu](library.md#editing-a-game)) |
+| <kbd>Y</kbd> › **Modifier** › **Visuels** › **Choisir parmi les résultats** | Montre ce que chaque source a pour ce jeu ; <kbd>L1</kbd> / <kbd>R1</kbd> passent de la jaquette à la bannière et au logo ; **Depuis cet appareil** ouvre le navigateur d’images de Tandem pour prendre une image à toi : ROMs, Visuels Tandem, Images, Téléchargements ou n’importe quel dossier, à la croix, avec **Appli Fichiers** et **Photos** à portée de bouton |
 
 **Des visuels plus nets.** Tandem garde des images assez grandes pour la place qu’elles occupent : jaquettes jusqu’à 1024 pixels, bannières 2560, logos 1200, écrans titres et captures 1920 (tout l’écran du haut). Chez SteamGridDB, il prend d’abord les plus grandes grilles et bannières. Les visuels téléchargés par Tandem 0.11 ou avant étaient gardés plus petits (jaquette 640, bannière 1280) et ne sont pas re-téléchargés tout seuls : sur un tel jeu, **Trouver des visuels** dit quelles images peuvent maintenant être plus nettes (la pastille indique **Plus net**) et <kbd>A</kbd> les récupère à nouveau pour ce jeu. Les images que tu as choisies toi-même restent telles quelles. Pour beaucoup de jeux d’un coup, scrape-les en mode **Tout refaire**.
 
-**Sur l’écran du bas**, une grande bannière passe en premier (recadrée sur sa partie la plus chargée), puis ce qui remplit l’écran avec netteté : une capture ou un écran titre en 16:9 l’emporte sur un petit bandeau de 1920 × 620, qui s’afficherait en fine bande, et entre images d’un même type, la plus grande gagne. Quand la meilleure reste trop petite pour remplir l’écran sans devenir floue, elle s’affiche en entier sur une copie floutée d’elle-même au lieu d’être agrandie. Pour choisir toi-même, prends une image pour chaque écran dans [Modifier le jeu › Visuels](library.md#the-pictures-on-the-screens).
+**Sur l’écran du bas**, une grande bannière passe en premier (recadrée sur sa partie la plus chargée), puis ce qui remplit l’écran avec netteté : une capture ou un écran titre en 16:9 l’emporte sur un petit bandeau de 1920 × 620, qui s’afficherait en fine bande, et entre images d’un même type, la plus grande gagne. Quand la meilleure reste trop petite pour remplir l’écran sans devenir floue, elle s’affiche en entier sur une copie floutée d’elle-même au lieu d’être agrandie. Pour choisir toi-même, prends une image pour chaque écran dans [Modifier › Visuels](library.md#the-pictures-on-the-screens).
 
 ![L’écran de scraping : Jeux sur Tous les systèmes, Compléter ce qui manque ou Tout refaire, puis les types de visuels en vignettes avec une vraie image tirée de tes jeux, cochées quand elles sont actives (Jaquette, Bannière, Logo), avec Écran titre désactivé ; à droite, 172 jeux à vérifier, dont 1 qui a besoin de visuels et 34 d’infos, une note sur le mode et Lancer le scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Paramètres › Bibliothèque et visuels › Scraper la bibliothèque")
 
@@ -154,6 +159,7 @@ Les options de l’écran de scraping :
 | Mode | Compléter ce qui manque | Les deux côte à côte ; <kbd>◀</kbd> / <kbd>▶</kbd> passent de l’un à l’autre. **Compléter ce qui manque** : chaque jeu à qui il manque des visuels ou des infos reçoit juste ça. **Tout refaire** : récupère tout à nouveau et remplace. Dans les deux cas, ce que tu as choisi ou modifié à la main reste. À droite, le nombre de jeux qui ont besoin de visuels et d’infos |
 | Visuels | Jaquette, Bannière, Logo, Capture de jeu | Une vignette par type, qui le montre sur un de tes jeux. Jaquette, Bannière, Logo et Capture de jeu sont toujours récupérés (leur vignette dit **Toujours récupéré**), comme avec **Trouver des visuels** ; <kbd>A</kbd> active ou désactive les extras : Écran titre, Vidéo (environ 3 Mo par jeu) et **Boîte physique** (scans de la vraie boîte et de sa tranche pour la vue Étagère, à part de ta jaquette) |
 | Forme des jaquettes | Comme la boîte | La forme à chercher d’abord : **Comme la boîte**, **Carrée** ou **Verticale**, pour tous les systèmes ou, avec un système choisi dans Jeux, pour lui seul. Voir [Forme des jaquettes](#cover-shape) |
+| Style des jaquettes | Tous | L’aspect à chercher d’abord, pour des jaquettes qui vont ensemble. Voir [Style des jaquettes](#cover-style) |
 | Infos du jeu | Activé | Un interrupteur, puis une pastille pour chacune : Nom, Description, Genres, Développeur et éditeur, Année de sortie, Joueurs, Note et Durée de vie (HowLongToBeat) |
 | Région et langue | celles de ton appareil | Quelles jaquette et description privilégier : les quatre régions côte à côte, les langues en grille |
 | Sources | | Les sources dans l’ordre où elles sont interrogées, avec l’état de chacune. <kbd>A</kbd> ouvre **Configurer les sources**, le seul endroit pour les configurer et changer leur ordre |
@@ -188,25 +194,37 @@ Les images scrapées sont enregistrées dans `ROMs/downloaded_media/<system>/<ki
 
 **Forme des jaquettes**, sur l’écran **Scraper la bibliothèque**, dit quelles jaquettes chercher d’abord. Trois cartes montrent les mêmes jeux dans chaque forme :
 
-![Forme des jaquettes sur l’écran de scraping : trois cartes, Comme la boîte, Carrée et Verticale, chacune avec les trois mêmes jaquettes dessinées à cette forme, Carrée choisie et cochée, et en dessous Refaire les jaquettes à cette forme avec 16 jaquettes.](../../../../site/assets/screenshots/guide/cover-shape.webp "Forme des jaquettes (illustration)")
+![Forme des jaquettes sur l’écran de scraping : trois cartes, Comme la boîte, Carrée et Verticale, chacune avec les trois mêmes jaquettes dessinées à cette forme, Carrée choisie et cochée, et en dessous Style des jaquettes.](../../../../site/assets/screenshots/guide/cover-shape.webp "Forme des jaquettes (illustration)")
 
 - **Comme la boîte** : la forme de la boîte du jeu, quelle qu’elle soit. Une jaquette de ta région passe avant l’ordre de tes sources.
-- **Carrée** ou **Verticale** : cette forme est d’abord demandée à chaque source, dans l’ordre que tu as choisi. Si aucune source ne l’a, la meilleure disponible est utilisée, jamais étirée. Les écrans d’accueil montrent cette jaquette dans sa propre forme, même celle d’un jeu Switch. Les cartes larges et rondes ne changent pas.
+- **Carrée** ou **Verticale** : cette forme est d’abord demandée à chaque source, dans l’ordre que tu as choisi. Si aucune source ne l’a, la meilleure disponible est utilisée, jamais étirée. Les écrans d’accueil montrent cette jaquette dans sa propre forme, même celle d’un jeu Switch. Les cartes larges et rondes ne changent pas. Avec **Carrée**, une jaquette carrée passe aussi avant le scan de la boîte (`box2dfront`), qui reste pour l’Étagère.
 
 Un système peut avoir la sienne : choisis-le dans **Jeux** puis prends une carte, ou ouvre sa page dans **Systèmes et émulateurs**. **Comme le reste** suit le choix fait pour tous les systèmes.
 
-Les jaquettes que tu as déjà restent. **Refaire les jaquettes à cette forme**, sous les cartes, dit combien de jaquettes téléchargées par Tandem ont une autre forme, et les récupère à nouveau. Quand aucune source n’a la forme, l’ancienne jaquette reste. Celles que tu as choisies ou verrouillées, et les visuels d’autres applis, ne sont jamais remplacés.
+Les jaquettes que tu as déjà restent. **Refaire les jaquettes**, sous les cartes, dit combien de jaquettes téléchargées par Tandem ont une autre forme, ou ont été trouvées avec un autre ordre ou un autre style, et les cherche à nouveau. Quand aucune source n’a mieux, l’ancienne jaquette reste. Celles que tu as choisies ou verrouillées, et les visuels d’autres applis, ne sont jamais remplacés.
 
-Quand tu choisis un visuel à la main, les images à ta forme viennent en premier.
+Quand tu choisis un visuel à la main, les images à ta forme viennent en premier. Aucune autre jaquette ne remplace celle que tu as choisie.
 
 <details>
 <summary>Les mêmes jaquettes sur deux appareils</summary>
 
-Deux appareils réglés pareil finissent avec les mêmes jaquettes. Trois choses doivent être identiques : les sources et leur ordre (LaunchBox doit être téléchargé sur les deux), la forme des jaquettes, et la région et la langue, qui partent du pays et de la langue de chaque appareil. Ce que proposent les sources change aussi avec le temps.
+Deux appareils réglés pareil finissent avec les mêmes jaquettes. Doivent être identiques : les sources et leur ordre (LaunchBox doit être téléchargé sur les deux), la forme et le style des jaquettes, et la région et la langue, qui partent du pays et de la langue de chaque appareil. Ce que proposent les sources change aussi avec le temps. Les visuels déjà là, d’une autre appli ou d’un scraping précédent, restent : **Refaire les jaquettes** cherche à nouveau celles que Tandem a téléchargées.
 
 Si une source est injoignable pendant un scraping, Tandem prend ce qu’ont les autres et cherche à nouveau la prochaine fois que tu lances **Compléter ce qui manque**.
 
 </details>
+
+## Style des jaquettes
+
+Le **Style des jaquettes**, sur l’écran **Scraper la bibliothèque**, donne le même aspect à toutes les jaquettes. Les cartes montrent les mêmes jeux dans chaque style :
+
+![Style des jaquettes sur l’écran de scraping : six cartes, Tous, Illustration, Flou, Logo blanc, Minimaliste et Sans logo, chacune avec les mêmes jaquettes inventées dans ce style, Minimaliste choisi et coché.](../../../../site/assets/screenshots/guide/cover-style.webp "Style des jaquettes (illustration)")
+
+SteamGridDB est la seule source qui classe ses jaquettes par style : il te faut donc sa clé. Ce style lui est demandé d’abord, quel que soit l’ordre. S’il n’en a pas pour un jeu, la meilleure disponible est utilisée. Chez SteamGridDB, les styles s’appellent Alternate (**Illustration**), Blurred, White Logo, Material (**Minimaliste**) et No Logo.
+
+Avec **Tous**, seul l’ordre décide. Pour donner le nouveau style aux jaquettes que tu as déjà, appuie sur **Refaire les jaquettes**.
+
+Pour savoir d’où vient une image, ouvre les visuels du jeu quand tu le modifies et appuie sur <kbd>A</kbd> dessus : **Vient de SteamGridDB**, par exemple. Tandem le sait pour les images qu’il a téléchargées.
 
 ## Visuels des systèmes
 
@@ -269,6 +287,6 @@ Trouve ce que tu vois dans la colonne de gauche ; celle de droite dit pourquoi 
 | « … injoignable, je passe aux autres sources », « Pas de connexion Internet » | Pas de réseau, ou le service est en panne. Vérifie le Wi-Fi et relance |
 | « Pour les infos, active LaunchBox, ScreenScraper ou IGDB » | libretro, SteamGridDB et HowLongToBeat ne donnent pas de descriptions |
 | « Rien de neuf cette fois » | Avec **Compléter ce qui manque**, un jeu qui a déjà ses visuels et ses infos est sauté. Utilise **Tout refaire**, ou **Trouver des visuels** pour un seul jeu |
-| Un jeu que tu as modifié garde ses anciens visuels ou son ancien nom | Tu l’as verrouillé en le modifiant, et un scraping ne remplace jamais ce que tu as choisi. Utilise <kbd>X</kbd> sur le champ dans **Modifier le jeu › Infos** pour le déverrouiller |
+| Un jeu que tu as modifié garde ses anciens visuels ou son ancien nom | Tu l’as verrouillé en le modifiant, et un scraping ne remplace jamais ce que tu as choisi. Utilise <kbd>X</kbd> sur le champ dans **Modifier › Infos** pour le déverrouiller |
 | Des jeux sont sautés | Les jeux masqués ne sont jamais envoyés nulle part. Réaffiche le jeu pour le scraper |
-| **Introuvable** pour un jeu | Aucune source ne connaissait le titre. Renomme-le dans **Modifier le jeu › Infos** avec son vrai nom et **Trouver des visuels**, ou **Choisir une image** sur sa vignette de jaquette |
+| **Introuvable** pour un jeu | Aucune source ne connaissait le titre. Renomme-le dans **Modifier › Infos** avec son vrai nom et **Trouver des visuels**, ou **Choisir une image** sur sa vignette de jaquette |

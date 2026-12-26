@@ -6,7 +6,7 @@ Ta bibliothèque et ton historique de jeu restent sur ta console. Tandem n’a n
 
 Voici chaque moment où Tandem parle à Internet. Presque tous partent d’une action de ta part ; les deux derniers (marqués comme exceptions) sont les seuls qui se produisent tout seuls.
 
-- **Le scraping** : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque**, <kbd>Y</kbd> › **Scraper ces jeux** sur un système, ou **Trouver des visuels** dans l’écran de modification d’un jeu (<kbd>Y</kbd> › **Modifier le jeu**). Un scraping que tu lances continue en arrière-plan, avec sa progression sur l’écran du bas, jusqu’à ce qu’il se termine ou que tu l’arrêtes.
+- **Le scraping** : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque**, <kbd>Y</kbd> › **Scraper ces jeux** sur un système, ou **Trouver des visuels** dans l’écran de modification d’un jeu (<kbd>Y</kbd> › **Modifier**). Un scraping que tu lances continue en arrière-plan, avec sa progression sur l’écran du bas, jusqu’à ce qu’il se termine ou que tu l’arrêtes.
 - **Choisir parmi les résultats** dans l’écran de modification d’un jeu, qui demande à tes sources des images de ce seul jeu.
 - **Récupérer les visuels des systèmes** (l’écran **Scraper la bibliothèque**, ou **Modifier › Allure › Visuels** sur un système), qui récupère des photos, des logos et des fonds de tes systèmes eux-mêmes, jamais rien sur tes jeux. Choisir **Photos de consoles**, **Logos** ou **Fonds en fanart** dans **Paramètres › À ta façon › Disposition et icônes › Illustrations des icônes** fait la même chose si un système n’a pas encore de visuels : ça démarre quand tu appuies sur <kbd>A</kbd>, avant d’enregistrer. Voir [Visuels des systèmes](scraping.md#system-art).
 - **Tester** sur la carte d’une source, qui cherche un jeu très connu, jamais l’un des tiens.
@@ -34,7 +34,7 @@ Tandem déclare l’autorisation Android `INTERNET` uniquement pour le scraping,
 
 ## Ce qui est envoyé, et à qui
 
-Voici exactement ce que reçoit chaque service. Chaque source peut être désactivée dans **Paramètres › Bibliothèque et visuels › Configurer les sources** ; une source désactivée n’est jamais contactée.
+Voici exactement ce que reçoit chaque service. Chaque source peut être désactivée dans **Paramètres › Bibliothèque et visuels › Configurer les sources** ; une source désactivée n’est jamais contactée. « Titre » désigne le nom du jeu dans Tandem, et aussi le nom tiré de son fichier.
 
 | Service | Quand | Ce qu’il reçoit |
 | --- | --- | --- |

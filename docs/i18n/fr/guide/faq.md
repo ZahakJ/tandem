@@ -43,7 +43,7 @@ Rien n’est perdu en sautant cette étape : tout ce que propose la bienvenue s
 5. **IGDB (facultatif) :** le **Client ID** et le **Client secret** d’une application Twitch gratuite (dev.twitch.tv/console/apps). **HowLongToBeat** ne demande pas de clé, mais reste désactivé tant que tu n’appuies pas sur **Activer** sur sa carte.
 6. **iiDB (facultatif) :** il faut un compte iiSU. <kbd>A</kbd> sur **iiDB**, puis **Obtenir une clé** : connecte-toi à iiSU, copie la clé iiDB de ton profil et colle-la dans **Clé API**. C’est aussi lui qui fournit les sons de **Paramètres › Son et musique › Extraits sonores**.
 7. Chaque clé est testée dès que tu l’enregistres (**Tester** la relance) : ✓ veut dire qu’elle marche, ✗ dit pourquoi.
-8. Récupère les visuels : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque › Lancer le scraping** pour tout, ou <kbd>Y</kbd> sur un système › **Scraper ces jeux**, ou <kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Trouver des visuels** pour un seul.
+8. Récupère les visuels : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque › Lancer le scraping** pour tout, ou <kbd>Y</kbd> sur un système › **Scraper ces jeux**, ou <kbd>Y</kbd> sur un jeu › **Modifier** › **Trouver des visuels** pour un seul.
 
 [Visuels et scraping](scraping.md) propose un exemple complet et toutes les options. Si un scraping ne trouve rien, voir [Un scraping ne trouve aucun visuel](#a-scrape-gets-no-art) plus bas.
 
@@ -138,9 +138,9 @@ C’est le comportement normal sans [Shizuku](resume.md). Si Shizuku est configu
 - **Aucune source ne peut répondre.** Une source sans sa clé est ignorée, et libretro n’a rien pour les jeux Switch, Wii U ou PC. Télécharge l’index de LaunchBox (**Configurer les sources › LaunchBox › Télécharger**), ou ajoute une clé SteamGridDB.
 - **L’index de LaunchBox n’est pas téléchargé,** ou a été sauté avec **Passer LaunchBox** : le scraping note « LaunchBox a besoin de sa base ». Télécharge-le, puis relance le scraping. Un système ajouté plus tard demande **Retélécharger**.
 - **Le quota de ScreenScraper est épuisé** pour la journée : le scraping le dit et continue avec les autres sources.
-- **Il ne manquait rien.** Avec **Compléter ce qui manque**, les jeux qui ont déjà leurs visuels et leurs infos sont ignorés. Utilise **Tout refaire**, ou <kbd>Y</kbd> › **Modifier le jeu** › **Trouver des visuels**.
+- **Il ne manquait rien.** Avec **Compléter ce qui manque**, les jeux qui ont déjà leurs visuels et leurs infos sont ignorés. Utilise **Tout refaire**, ou <kbd>Y</kbd> › **Modifier** › **Trouver des visuels**.
 - **Le jeu est masqué.** Les jeux masqués ne sont jamais envoyés nulle part.
-- **Aucune source ne connaissait le jeu.** **Ratés**, à la fin du scraping, les liste ; corrige le nom dans <kbd>Y</kbd> › **Modifier le jeu** › **Infos**, ou utilise une image à toi : <kbd>Y</kbd> › **Modifier le jeu** › <kbd>A</kbd> sur la vignette de la jaquette › **Choisir une image**.
+- **Aucune source ne connaissait le jeu.** **Ratés**, à la fin du scraping, les liste ; corrige le nom dans <kbd>Y</kbd> › **Modifier** › **Infos**, ou utilise une image à toi : <kbd>Y</kbd> › **Modifier** › <kbd>A</kbd> sur la vignette de la jaquette › **Choisir une image**.
 
 La liste complète des messages est dans [Quand un scraping ne trouve rien](scraping.md#when-a-scrape-finds-nothing).
 
@@ -169,7 +169,7 @@ Les jeux gourmands (les jeux Switch surtout) peuvent laisser Android à court de
 
 ### Mon temps de jeu a l’air faux
 
-Les sessions de moins de dix secondes ne comptent pas (le jeu devient quand même ton dernier joué), et une session compte pour six heures au maximum. Le temps de jeu n’est enregistré que pour les jeux lancés depuis Tandem. Pour remettre à zéro l’historique d’un jeu, <kbd>Y</kbd> › **Modifier le jeu** › **Effacer** › **Effacer l’historique de jeu**.
+Les sessions de moins de dix secondes ne comptent pas (le jeu devient quand même ton dernier joué), et une session compte pour six heures au maximum. Le temps de jeu n’est enregistré que pour les jeux lancés depuis Tandem. Pour remettre à zéro l’historique d’un jeu, <kbd>Y</kbd> › **Modifier** › **Effacer** › **Effacer l’historique de jeu**.
 
 ### Signaler un bug
 

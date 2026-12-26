@@ -647,6 +647,7 @@
     <string name="library_gedit_kind_video">فيديو</string>
     <string name="library_gedit_slot_yours">من اختيارك</string>
     <string name="library_gedit_slot_missing">ناقصة</string>
+    <string name="library_gedit_source">من %1$s</string>
     <string name="library_gedit_from_none">لا شيء هنا بعد.</string>
     <string name="library_gedit_from_yours">اخترتها أنت، فيحتفظ بها الجلب.</string>
     <string name="library_gedit_from_scrape">وجدها الجلب. قد يستبدلها «اجلب الصور».</string>
@@ -725,6 +726,14 @@
     <string name="library_gedit_on_top">معروضة الآن على الشاشة العلوية</string>
     <string name="library_gedit_on_bottom">معروضة الآن على الشاشة السفلية</string>
     <string name="library_gedit_on_both">معروضة الآن على الشاشتين</string>
+    <string name="library_gedit_on_one">معروضة الآن على الشاشة</string>
+    <string name="library_gedit_keeps_top">تحتفظ الشاشة العلوية باختيارك</string>
+    <string name="library_gedit_keeps_bottom">تحتفظ الشاشة السفلية باختيارك</string>
+    <string name="library_gedit_keeps_both">تحتفظ الشاشتان باختياريك</string>
+    <string name="library_gedit_keeps_one">تحتفظ الشاشة باختيارك</string>
+    <string name="library_gedit_also_top">استخدامها على الشاشة العلوية أيضًا</string>
+    <string name="library_gedit_also_bottom">استخدامها على الشاشة السفلية أيضًا</string>
+    <string name="library_gedit_also_one">استخدامها على الشاشة أيضًا</string>
     <string name="library_screenart_tandem">اختيار Tandem</string>
     <string name="library_screenart_yours">اختيارك</string>
     <string name="library_screenart_let_tandem">دع Tandem يختار</string>

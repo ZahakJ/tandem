@@ -165,6 +165,9 @@ enum class ScrapeSource(
 
     companion object {
         val defaultOrder = listOf(ScreenScraper, LaunchBox, Igdb, SteamGridDb, Libretro, Hltb, Iidb)
+
+        /** The source a picture was noted as coming from, by its id or its name; null for anything else. */
+        fun named(name: String): ScrapeSource? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) || it.brand.equals(name, ignoreCase = true) }
     }
 }
 
@@ -260,10 +263,14 @@ data class ScrapeSettings(
     val mode: ScrapeMode = ScrapeMode.Missing,
     /** Sources in the order they are asked. Sources missing here (added in a newer Tandem) go at the end. */
     val order: List<ScrapeSource> = ScrapeSource.defaultOrder,
+    /** Kinds of art with an order of their own, by [ArtGroup] name; the others go by [order]. */
+    val orders: Map<String, List<ScrapeSource>> = emptyMap(),
     /** Sources the user turned off. HowLongToBeat starts off: it is an unofficial lookup of a website. */
     val off: Set<ScrapeSource> = setOf(ScrapeSource.Hltb),
     /** The shape of cover to look for first. A system can have its own ([SystemConfig.coverShape]). */
     val coverShape: CoverShape = CoverShape.Box,
+    /** The style of cover to look for first, where a source sorts its covers by style. */
+    val coverStyle: CoverStyle = CoverStyle.Any,
     /** Filled after a successful ScreenScraper sign-in, to show in settings. */
     val ssVerifiedUser: String = "",
     val ssThreads: Int = 0,
@@ -291,16 +298,40 @@ data class ScrapeSettings(
     /** Sources a scrape will ask, in order. */
     val active: List<ScrapeSource> get() = sourceOrder.filter { isOn(it) && configured(it) }
 
-    /** Moves [s] one place earlier (-1) or later (+1) in the order. */
-    fun moved(s: ScrapeSource, by: Int): ScrapeSettings {
-        val list = sourceOrder.toMutableList()
+    fun hasOwnOrder(g: ArtGroup): Boolean = g.name in orders
+
+    /** The sources that have art of [g], in the order they are asked for it. */
+    fun orderOf(g: ArtGroup): List<ScrapeSource> = (orders[g.name].orEmpty() + sourceOrder).distinct().filter(g::of)
+
+    /**
+     * The kinds whose order the player decided, by an order of their own or by changing the one for all, each with its
+     * sources in that order. There the first source that has a picture wins ([ArtSearch]); a kind that isn't here goes by
+     * the region first, as Tandem always did. Moving a source that has nothing of a kind doesn't decide that kind.
+     */
+    val chosenOrders: Map<MediaKind, List<ScrapeSource>> get() = MediaKind.entries.mapNotNull { k ->
+        val group = ArtGroup.entries.firstOrNull { k in it.kinds }
+        val own = group != null && hasOwnOrder(group)
+        val list = (if (own) orderOf(group!!) else sourceOrder).filter { k in it.kinds }
+        if (own || list != ScrapeSource.defaultOrder.filter { k in it.kinds }) k to list else null
+    }.toMap()
+
+    /** True when the player decided the order of [g] ([chosenOrders]), or with null the one for all. */
+    fun decidedOrder(g: ArtGroup?): Boolean =
+        if (g == null) copy(orders = emptyMap()).chosenOrders.isNotEmpty() else g.kinds.any(chosenOrders::containsKey)
+
+    /** Moves [s] one place earlier (-1) or later (+1) in the order, or in [g]'s, which becomes its own. */
+    fun moved(s: ScrapeSource, by: Int, g: ArtGroup? = null): ScrapeSettings {
+        val list = (if (g == null) sourceOrder else orderOf(g)).toMutableList()
         val i = list.indexOf(s)
         val j = (i + by).coerceIn(0, list.size - 1)
         if (i < 0 || i == j) return this
         list.removeAt(i)
         list.add(j, s)
-        return copy(order = list)
+        return if (g == null) copy(order = list) else copy(orders = orders + (g.name to list))
     }
+
+    /** [g] goes by the order for all again. */
+    fun sameOrder(g: ArtGroup): ScrapeSettings = copy(orders = orders - g.name)
 }
 
 /**

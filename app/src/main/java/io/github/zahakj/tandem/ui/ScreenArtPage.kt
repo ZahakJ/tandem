@@ -101,6 +101,53 @@ object ScreenArtUi {
         Undo.offer(toast) { ScreenArt.pin(g, setOf(screen), before) }
     }
 
+    /** Shows the picture just saved at [f] for [g] on [screen]; false when it can't be read. */
+    suspend fun put(g: Game, screen: ArtScreen, f: File?): Boolean {
+        val o = f?.let { withContext(Dispatchers.IO) { ScreenArt.options(g).firstOrNull { o -> o.file == it } } }
+        revision++
+        if (o == null) return false
+        use(g, screen, o)
+        // The highlight on the new picture, ticked on the screen.
+        FocusMemory.remember(GameEditor.routeOf(g, GameEditSection.Art) + ":page:" + page(screen), "pic:" + o.file.path)
+        return true
+    }
+
+    /** The screens whose own pick is another picture than [g]'s [hero]: they keep it whatever the hero is. */
+    private fun keeping(g: Game, hero: String?): List<ArtScreen> {
+        val m = Libraries.byKey(g.key)?.meta ?: g.meta
+        return screens(!ScreenRoles.oneScreen).filter { s -> ScreenArt.pinOf(m, s)?.let { it != hero && io.github.zahakj.tandem.FileChecks.file(it) != null } == true }
+    }
+
+    /** "The top screen keeps your pick", when [g]'s [hero] isn't what a screen of the player's own choice shows; else null. */
+    fun keepsLine(g: Game, hero: String? = (Libraries.byKey(g.key)?.meta ?: g.meta).hero): String? {
+        val on = keeping(g, hero)
+        return if (on.isEmpty()) null else Tx.s(when {
+            ScreenRoles.oneScreen -> R.string.library_gedit_keeps_one
+            on.size == 2 -> R.string.library_gedit_keeps_both
+            on.first() == ArtScreen.Top -> R.string.library_gedit_keeps_top
+            else -> R.string.library_gedit_keeps_bottom
+        })
+    }
+
+    /** Says that [g]'s [kind] is the player's new choice ([text]), which screens keep their own, and offers Undo. */
+    fun saved(g: Game, kind: MediaKind, text: String, used: io.github.zahakj.tandem.data.Scraper.Used) {
+        val words = listOfNotNull(text, if (kind == MediaKind.Hero) keepsLine(g) else null).joinParts()
+        used.undo?.let { Undo.offer(words, it) } ?: Toasts.show(words)
+    }
+
+    /**
+     * Shows [g]'s [hero] on [screen] too, with Undo: the player's pick there goes where the screen then shows the hero of
+     * itself, so it follows the next one as well; else the hero becomes the pick.
+     */
+    internal fun useHero(g: Game, screen: ArtScreen, hero: File, showing: Showing) {
+        val before = ScreenArt.pinOf(Libraries.byKey(g.key)?.meta ?: g.meta, screen)
+        ScreenArt.pin(g, setOf(screen), if (showing.auto(screen)?.file == hero) null else hero.path)
+        Sounds.confirm()
+        Undo.offer(Tx.s(if (ScreenRoles.oneScreen) R.string.library_gedit_on_one else if (screen == ArtScreen.Top) R.string.library_gedit_on_top else R.string.library_gedit_on_bottom)) {
+            ScreenArt.pin(g, setOf(screen), before)
+        }
+    }
+
     /**
      * Adjusts [file] on [screen] (ArtFraming.kt). A picture [chosen] in the list goes on the screen with it, as A would
      * put it there; one Undo takes back both. The frame is the picture's: a game that shows the very same file has it too.
@@ -191,7 +238,7 @@ private fun sized(f: File?): Shown? {
 /** Works out [Showing] for [g]. Reads the disk: off the main thread. */
 internal fun showingOf(g: Game): Showing {
     val lib = Libraries.of(g) ?: return Showing.NONE
-    val all = lib.backdrops(g)
+    val all = lib.autoBackdrops(g)
     val top = sized(lib.hero(g) ?: lib.screenshot(g))
         ?: ArtPick.choose(all, TOP_W, TOP_H, strict = false)?.let { Shown(it.file, it.width, it.height) }
     val bottom = ArtPick.choose(all, BOTTOM_W, BOTTOM_H, strict = true)?.let { Shown(it.file, it.width, it.height) }
@@ -282,7 +329,7 @@ private fun kindOf(g: Game, file: File, aspect: Float?): String {
         m.titleScreen -> ArtKind.Title
         m.screenshot -> ArtKind.Shot
         m.box -> ArtKind.Box
-        else -> ScreenArt.kindOf(io.github.zahakj.tandem.data.EsDe.artFolder(file), aspect, yours = file.parentFile?.path == ScreenArt.userDir(g).path)
+        else -> ScreenArt.keptFrom(file)?.let { ScreenArt.kindOf(it, aspect) } ?: ScreenArt.kindOf(io.github.zahakj.tandem.data.EsDe.artFolder(file), aspect, yours = file.parentFile?.path == ScreenArt.userDir(g).path)
     }
     return artKindLabel(k)
 }
@@ -344,7 +391,7 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
     val pinned = showing.pinned(s)
     val current = showing.of(s)?.file
     val auto = showing.auto(s)
-    val more = moreRows(g, addFromFile)
+    val more = moreRows(g, s, addFromFile)
     // Nothing to highlight until the pictures are read: the highlight then opens on what the screen shows now
     // (ScreenArtUi.openScreen), which an empty list would have handed to its first row.
     val ids = if (options == null) emptyList() else listOf(TANDEM) + list.map { "pic:" + it.file.path } + more.map { it.id }
@@ -355,7 +402,8 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
     // what the screen shows now.
     val preview = hovered?.let { Shown(it.file, it.width, it.height) } ?: if (onTandem) auto else showing.of(s)
     // R2 adjusts the picture on show: the highlighted one, or the one that is there.
-    ArtFraming.Offer(preview?.file) { f -> ScreenArtUi.adjust(g, s, f, chosen = hovered != null && f != current) }
+    val adjust = { f: File -> ScreenArtUi.adjust(g, s, f, chosen = hovered != null && f != current) }
+    ArtFraming.Offer(preview?.file, open = adjust)
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(if (s == ArtScreen.Top) Glyph.TopScreen else Glyph.BottomScreen, color, Modifier.size(18.dp))
@@ -364,7 +412,10 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = onBack)
         }
         Row(Modifier.fillMaxWidth().height(112.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            ScreenFrame(s, preview, Modifier.fillMaxHeight())
+            Box(contentAlignment = Alignment.BottomCenter) {
+                ScreenFrame(s, preview, Modifier.fillMaxHeight())
+                preview?.file?.takeIf { ArtFraming.can(it) }?.let { f -> AdjustChip { adjust(f) } }
+            }
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 when {
@@ -422,7 +473,7 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
 }
 
 /** Find art, the sources' results (named, with a way to set up SteamGridDB when it has no key), and a picture from a file. */
-private fun moreRows(g: Game, addFromFile: () -> Unit): List<MenuAction> = buildList {
+private fun moreRows(g: Game, screen: ArtScreen, addFromFile: () -> Unit): List<MenuAction> = buildList {
     val offline = io.github.zahakj.tandem.NetGate.closed
     if (!offline) add(MenuAction("more-find", Tx.s(R.string.library_gedit_find), Glyph.FetchArt, Palette.Mint, sub = Tx.s(R.string.library_gedit_find_sub)) {
         if (!GameEditor.searching(g)) FindArt.search(g)
@@ -432,7 +483,7 @@ private fun moreRows(g: Game, addFromFile: () -> Unit): List<MenuAction> = build
     if (!offline) add(MenuAction(
         "more-results", Tx.s(R.string.library_screenart_search), Glyph.Search, Palette.Sky,
         sub = if (asked.isEmpty()) Tx.s(R.string.library_screenart_search_none) else Tx.s(R.string.library_screenart_search_sub, Tx.list(asked.map { it.label })),
-    ) { GameEditor.chooseArt(g, MediaKind.Hero) })
+    ) { GameEditor.chooseArt(g, MediaKind.Hero, screen) })
     if (!offline && !cfg.hasSteamGridDb) add(MenuAction(
         "more-sgdb", Tx.s(R.string.library_gedit_find_setup, ScrapeSource.SteamGridDb.label), Glyph.Key, Palette.Butter, sub = Tx.s(R.string.library_screenart_sgdb_sub),
     ) { ArtSetup.open(ScrapeSource.SteamGridDb) })

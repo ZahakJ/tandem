@@ -57,6 +57,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.IidbKey
 import io.github.zahakj.tandem.data.KeyShapes
+import io.github.zahakj.tandem.data.ArtGroup
 import io.github.zahakj.tandem.data.LaunchBoxDb
 import io.github.zahakj.tandem.data.ScrapeConfig
 import io.github.zahakj.tandem.data.ScrapeSettings
@@ -88,7 +89,33 @@ object ArtSetup {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    fun openWizard() { highlighted = null; wizard = true }
+    /** The kind of art whose order the list shows; null for the order for all. */
+    var group by mutableStateOf<ArtGroup?>(null)
+
+    fun openWizard() { highlighted = null; group = null; wizard = true }
+
+    /** The sources in the order the list shows. */
+    internal fun shown(cfg: ScrapeSettings = ScrapeConfig.settings): List<ScrapeSource> = group?.let(cfg::orderOf) ?: cfg.sourceOrder
+
+    /** Shows the order of the kind before (-1) or after (1); round from the last to the first. */
+    internal fun stepGroup(by: Int) {
+        val all = listOf(null) + ArtGroup.entries
+        group = all[Math.floorMod(all.indexOf(group) + by, all.size)]
+        highlighted = null
+        // Onto the first source asked for it, ready to be moved.
+        FocusMemory.remember(WIZARD, shown().first().name)
+        Nav.focusTick++
+        Sounds.move()
+    }
+
+    /** The kind shown goes by the order for all again. */
+    internal fun sameAsAll() {
+        val g = group ?: return
+        ScrapeConfig.update { it.sameOrder(g) }
+        FocusMemory.remember(WIZARD, groupKey(g))
+        Nav.focusTick++
+        Sounds.confirm()
+    }
     fun open(s: ScrapeSource) { awaiting = null; sheet = s }
     fun close() { if (sheet != null) closeSheet() else wizard = false; Nav.focusTick++ }
     internal fun closeSheet() { sheet = null; awaiting = null }
@@ -96,9 +123,9 @@ object ArtSetup {
     /** Moves the highlighted source one place earlier (-1) or later (1); at either end it stays put. */
     internal fun moveHighlighted(by: Int) {
         val s = highlighted ?: return
-        val order = ScrapeConfig.settings.sourceOrder
-        if (order.indexOf(s) + by !in order.indices) return
-        ScrapeConfig.update { it.moved(s, by) }
+        val order = shown()
+        if (s !in order || order.indexOf(s) + by !in order.indices) return
+        ScrapeConfig.update { it.moved(s, by, group) }
         // The highlight follows the source to its new place.
         FocusMemory.remember(WIZARD, s.name)
         Nav.focusTick++
@@ -163,6 +190,49 @@ object ArtSetup {
 
 private const val WIZARD = "artsetup"
 private const val SHEET = "artsetup:sheet"
+private const val SAME = "order:same"
+
+private fun groupKey(g: ArtGroup?) = "order:${g?.name ?: "all"}"
+
+private fun groupGlyph(g: ArtGroup?) = when (g) {
+    null -> Glyph.Layers
+    ArtGroup.Covers -> Glyph.Box
+    ArtGroup.Backgrounds -> Glyph.Image
+    ArtGroup.Logos -> Glyph.Text
+    ArtGroup.Screenshots -> Glyph.Gamepad
+}
+
+/** Which order the list shows: the one for all, or a kind of art's, each saying whether it has its own. */
+@Composable
+private fun OrderTabs(target: String?, glyphs: Boolean) {
+    val cfg = ScrapeConfig.settings
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        (listOf(null) + ArtGroup.entries).forEach { g ->
+            val on = ArtSetup.group == g
+            val own = g != null && cfg.hasOwnOrder(g)
+            val color = if (own) Palette.Mint else Palette.Butter
+            FocusCard(
+                Modifier.weight(1f).height(46.dp * textRoom).takesFocus(WIZARD, groupKey(g), target == groupKey(g)), glow = color, shape = RoundedCornerShape(14.dp), lifts = false,
+                onFocus = { ArtSetup.highlighted = null }, onClick = { if (!on) { ArtSetup.group = g; Sounds.move() } },
+            ) {
+                Row(Modifier.fillMaxSize().background(color.copy(alpha = if (on) 0.28f else 0.07f)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (glyphs) {
+                        GlyphIcon(groupGlyph(g), if (on || own) color else Palette.Muted, Modifier.size(16.dp))
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        ShrinkToFit(Modifier.fillMaxWidth(), alignment = Alignment.CenterStart) {
+                            Text(g?.label ?: Tx.s(R.string.scrape_order_all), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                        }
+                        if (g != null) ShrinkToFit(Modifier.fillMaxWidth(), alignment = Alignment.CenterStart) {
+                            Text(Tx.s(if (own) R.string.scrape_order_own else R.string.scrape_order_same), style = MaterialTheme.typography.labelSmall, color = if (own) Palette.Mint else Palette.Muted, maxLines = 1)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 /**
  * How to set a source up, in plain words. [numbered] steps are done in order; otherwise they are notes. [free]: it
@@ -300,7 +370,7 @@ private val TileGap = 12.dp
  * One source as a tile, tinted by its state: its icon, name, what it needs, two lines on what it gives (left out when [compact]), and its state. A opens its setup card.
  */
 @Composable
-fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, onFocus: () -> Unit = {}) {
+fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, place: Int? = null, onFocus: () -> Unit = {}) {
     val (status, color) = sourceStatus(s)
     val on = ScrapeConfig.settings.isOn(s)
     FocusCard(modifier, glow = color, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = { ArtSetup.open(s) }) {
@@ -329,7 +399,11 @@ fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, on
                 )
             }
             Spacer(Modifier.weight(1f))
-            Pill(status, color)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Pill(status, color)
+                Spacer(Modifier.weight(1f))
+                if (place != null) Text("$place", style = MaterialTheme.typography.titleLarge, color = Palette.Text.copy(alpha = if (on) 0.75f else 0.4f), maxLines = 1)
+            }
         }
     }
 }
@@ -342,7 +416,7 @@ fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, on
 @Composable
 fun SourceGrid(
     sources: List<ScrapeSource>, columns: Int, tileHeight: Dp, route: String, target: String?,
-    compact: Boolean = false, onFocus: (ScrapeSource) -> Unit = {},
+    compact: Boolean = false, places: Boolean = false, onFocus: (ScrapeSource) -> Unit = {},
 ) {
     // Tiles by place, not by source: keyed tiles kept their old places in the FlowRow when the order changed. A moved
     // source takes the highlight to its new place through [target] instead.
@@ -350,10 +424,10 @@ fun SourceGrid(
         Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TileGap),
         verticalArrangement = Arrangement.spacedBy(TileGap), maxItemsInEachRow = columns,
     ) {
-        sources.forEach { s ->
+        sources.forEachIndexed { i, s ->
             SourceTile(
                 s, Modifier.weight(1f).height(tileHeight).takesFocus(route, s.name, target == s.name),
-                compact, onFocus = { onFocus(s) },
+                compact, place = if (places) i + 1 else null, onFocus = { onFocus(s) },
             )
         }
         // A short last row keeps its tiles the size of the others.
@@ -362,25 +436,29 @@ fun SourceGrid(
 }
 
 /** What the list needs besides its tiles: the panel's padding, the header, the hints and the gaps between them. */
-private val ListChrome = 140.dp
+private val ListChrome = 198.dp
 
 /** The popups: the list of sources (from Settings) and one source's card (from anywhere). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ArtSetupOverlay() {
     InterceptButtons(ArtSetup.wizard || ArtSetup.sheet != null) { b ->
         // L1 and R1 move the highlighted source in the list; the D-pad moves around the grid.
         if (ArtSetup.sheet == null && (b == Button.L1 || b == Button.R1)) ArtSetup.moveHighlighted(if (b == Button.R1) 1 else -1)
+        // L2 and R2 go to the kind of art before or after.
+        if (ArtSetup.sheet == null && (b == Button.L2 || b == Button.R2)) ArtSetup.stepGroup(if (b == Button.R2) 1 else -1)
         true
     }
     OverlayPanel(ArtSetup.wizard, onClose = { ArtSetup.wizard = false; Nav.focusTick++ }) {
         BoxWithConstraints(contentAlignment = Alignment.Center) {
-            val order = ScrapeConfig.settings.sourceOrder
-            val target = rememberFocusTarget(WIZARD, order.map { it.name })
-            // Three across on the top screen, two on a narrow one; the tiles share the height that is left, and drop
+            val order = ArtSetup.shown()
+            val own = ArtSetup.group?.let(ScrapeConfig.settings::hasOwnOrder) == true
+            val target = rememberFocusTarget(WIZARD, order.map { it.name } + groupKey(null) + ArtGroup.entries.map(::groupKey) + listOfNotNull(SAME.takeIf { own }))
+            // Three across on the top screen (four for the whole list, to keep it to two rows), two on a narrow one; the tiles share the height that is left, and drop
             // their two lines on what a source gives when it is too little.
-            val columns = if (maxWidth >= 600.dp) 3 else 2
+            val columns = if (maxWidth < 600.dp) 2 else if (order.size > 6 && maxWidth >= 720.dp * textRoom) 4 else 3
             val rows = (order.size + columns - 1) / columns
-            val tileHeight = ((maxHeight - ListChrome - TileGap * (rows - 1)) / rows).coerceIn(92.dp, 140.dp)
+            val tileHeight = ((maxHeight - ListChrome * (0.4f + 0.6f * textRoom) - TileGap * (rows - 1)) / rows).coerceIn(92.dp * textRoom, 140.dp * textRoom)
             PanelSurface(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Pip(44.dp, mood = 1)
@@ -388,22 +466,32 @@ fun ArtSetupOverlay() {
                     Column(Modifier.weight(1f)) {
                         Text(Tx.s(R.string.scrape_sources_set_up), style = MaterialTheme.typography.titleLarge, maxLines = 1)
                         Text(
-                            Tx.s(R.string.scrape_setup_intro),
+                            // What holds for the order shown: the player's own, or the region first as Tandem does by itself.
+                            Tx.s(if (ScrapeConfig.settings.decidedOrder(ArtSetup.group)) R.string.scrape_setup_intro else R.string.scrape_order_region),
                             style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    if (own) Spacer(Modifier.width(14.dp))
+                    if (own) PillButton(Tx.s(R.string.scrape_order_same), Palette.Butter, Modifier.takesFocus(WIZARD, SAME, target == SAME)) { ArtSetup.sameAsAll() }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(10.dp))
+                OrderTabs(target, glyphs = columns > 2)
+                Spacer(Modifier.height(4.dp))
                 // The padding is room for the highlighted tile to grow, which the scroll would clip.
-                Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                    SourceGrid(order, columns, tileHeight, WIZARD, target, compact = tileHeight < 124.dp) { ArtSetup.highlighted = it }
+                Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = 10.dp)) {
+                    SourceGrid(order, columns, tileHeight, WIZARD, target, compact = tileHeight < 124.dp * textRoom, places = true) { ArtSetup.highlighted = it }
                 }
                 Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                // On a narrow screen, or with large text, the hints take a second line.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     ButtonHint("A", Tx.s(R.string.scrape_setup_hint_set_up), Palette.Mint)
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                         ButtonHint("L1", "", Palette.Lavender)
                         ButtonHint("R1", Tx.s(R.string.scrape_setup_hint_order), Palette.Lavender)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        ButtonHint("L2", "", Palette.Butter)
+                        ButtonHint("R2", Tx.s(R.string.scrape_order_hint_kind), Palette.Butter)
                     }
                     ButtonHint("B", Tx.s(R.string.scrape_setup_hint_done), Palette.Lavender)
                 }

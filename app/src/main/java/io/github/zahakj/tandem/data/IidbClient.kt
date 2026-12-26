@@ -44,7 +44,7 @@ internal class IidbClient(
 
     fun artwork(title: String, console: String, region: Region, kinds: Collection<MediaKind>): Map<MediaKind, List<String>> {
         val slots = supported.filterKeys { it in kinds }
-        return parseArtwork(resolve(title, console, region, slots.values), slots)
+        return parseArtwork(resolve(title, console, requestRegion(region), slots.values), slots)
     }
 
     fun resolve(title: String, console: String, region: Region, slots: Collection<String>): JsonObject {
@@ -85,6 +85,8 @@ internal class IidbClient(
             if ((match?.get("status") as? JsonPrimitive)?.contentOrNull != "matched") return null
             return result["artwork"] as? JsonObject
         }
+
+        fun matched(result: JsonObject): Boolean = artworkObject(result) != null
 
         /** Only an explicit absence for a matched game is worth remembering between scrapes. */
         fun soundbiteMissing(result: JsonObject): Boolean {

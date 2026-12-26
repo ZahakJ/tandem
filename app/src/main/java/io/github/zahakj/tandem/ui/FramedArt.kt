@@ -188,7 +188,7 @@ private const val SOFT_EDGE = 0.06f
 internal fun FrameFill(file: File, tint: Color, modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val stamp = Images.stampOf(file.path)
-    val small = remember(file, stamp) { ImageRequest.Builder(ctx).data(file).size(160).build() }
+    val small = remember(file, stamp) { ImageRequest.Builder(ctx).data(file).size(160).memoryCacheKey("blur:" + file.path + "@" + stamp).build() }
     Box(modifier.fillMaxSize().background(Palette.NightDeep).background(Brush.linearGradient(listOf(tint.copy(alpha = 0.5f), tint.copy(alpha = 0.12f))))) {
         AsyncImage(small, null, Modifier.fillMaxSize().blur(36.dp, BlurredEdgeTreatment.Rectangle).graphicsLayer { alpha = 0.75f }, contentScale = ContentScale.Crop)
     }

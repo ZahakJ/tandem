@@ -4,44 +4,21 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import android.os.Build
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.absoluteOffset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,53 +27,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.AbsoluteAlignment
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 
 /*
- * The Y menus (game, view, icon grid tile, dock app): the highlighted thing lifts out of
- * where it sits and grows a little over a blurred, dimmed screen, its name under it, with a short floating list of
- * actions beside it (icon + label rows; the highlighted row glows with a gradient outline). Primary actions come
- * first; the rest sit under "More…", which scrolls on a short screen. B steps back (More → main → closed) and the
- * item settles back into its place.
+ * The Y menus (game, view, icon grid tile, dock app, Storage, Gallery, radios), all one popup: what Y was pressed on
+ * stays where it is, lit and sharp, over a blurred, dimmed screen, and a small card of actions opens beside it
+ * (LiftMenu.kt draws both). A row stays a row; a cover or tile grows a little with its name under it. What few need
+ * is a group of its own, "More…". B steps back (a group, then closed).
  */
 
 /** One action in a Y menu. */
@@ -168,16 +121,18 @@ class MenuSpec(
     /** The lifted item's shape: square tiles, tall boxes, wide cards. */
     val aspect: Float = 1f,
     /**
-     * The icon grid's lift (LiftMenu.kt): the item grows where it sits, and a short card of a few actions (and groups
-     * that open in place) floats beside it, with Pip sitting on it. False: the full list beside the item.
+     * The icon grid's own lift (LiftMenu.kt): the item is drawn afresh by [art], with Pip sitting on the card. False:
+     * the item is the screen's own picture of it, whole and sharp where it stands.
      */
     val compact: Boolean = false,
     /** How Pip shows on a compact menu: sitting on the card's top edge, smaller on an item, bigger on an empty spot. */
-    val pip: PipPeek = PipPeek.Small,
+    val pip: PipPeek = PipPeek.None,
     /** A line under a compact menu's first level, after the Options button's hint ("Hold to move"). */
     val footer: String? = null,
     /** A compact menu lifts the item and names it; false for an empty spot, where only the card (and Pip) shows. */
     val showItem: Boolean = true,
+    /** The item says its own name (an app with its label, a system on All systems): none is put under it. */
+    val named: Boolean = false,
     val art: @Composable () -> Unit,
 )
 
@@ -189,6 +144,31 @@ object ActionMenu {
     var origin: LayoutCoordinates? = null
     /** The highlighted item's corner radius as a share of its width, for the lift. */
     var originRound: Float = 0.16f
+
+    /** The highlighted item's own shape, when it has one to say (a card's); null: [originRound]. */
+    var originShape: androidx.compose.ui.graphics.Shape? = null
+
+    /**
+     * A screen or panel that blurs behind menus ([menuBackdrop]): its sharp picture as last drawn, and where it is. A menu
+     * draws the item it is about from this, so the row or cover pressed stays exactly as it was.
+     */
+    class Backdrop(val picture: androidx.compose.ui.graphics.layer.GraphicsLayer) { var at: LayoutCoordinates? = null }
+
+    internal val backdrops = ArrayList<Backdrop>()
+
+    /** The backdrop [item] is drawn in: the innermost one round it, or null when none keeps a picture. */
+    internal fun behind(item: LayoutCoordinates?): Backdrop? {
+        if (item?.isAttached != true) return null
+        val round = generateSequence(item) { it.parentCoordinates }.toList()
+        return backdrops.filter { b -> b.at?.isAttached == true && round.any { it === b.at } }.minByOrNull { b -> round.indexOfFirst { it === b.at } }
+    }
+
+    /** Whoever holds the look of [origin]'s highlight ([rememberLit]), and how far that look reaches out of its place. */
+    internal var originLit: Any? = null
+    internal var originSeen: ((Rect) -> Rect)? = null
+
+    /** The [originLit] of the item an open Y menu is about, until the menu has gone away whole. */
+    internal var about by mutableStateOf<Any?>(null)
 
     /** Where an open compact menu holds the item it lifted, in the root (the ring of a hold runs round it). */
     var lifted by mutableStateOf<Rect?>(null)
@@ -222,8 +202,8 @@ object ActionMenu {
     }
 
     /** Remembers [coords] as the place a Y menu lifts the item from. */
-    fun focusAt(coords: LayoutCoordinates?, round: Float = 0.16f) {
-        if (coords != null) { origin = coords; originRound = round }
+    fun focusAt(coords: LayoutCoordinates?, round: Float = 0.16f, shape: androidx.compose.ui.graphics.Shape? = null, lit: Any? = null, seen: ((Rect) -> Rect)? = null) {
+        if (coords != null) { origin = coords; originRound = round; originShape = shape; originLit = lit; originSeen = seen }
     }
 
     /**
@@ -233,7 +213,10 @@ object ActionMenu {
     fun place(): () -> Unit {
         val at = origin
         val round = originRound
-        return { if (at?.isAttached == true) { origin = at; originRound = round } }
+        val shape = originShape
+        val lit = originLit
+        val seen = originSeen
+        return { if (at?.isAttached == true) focusAt(at, round, shape, lit, seen) }
     }
 }
 
@@ -254,15 +237,26 @@ val LocalBehindMenus = androidx.compose.runtime.staticCompositionLocalOf { false
  */
 @Composable
 fun Modifier.menuBackdrop(enabled: Boolean = true, root: Boolean = false): Modifier {
-    if (!enabled || Build.VERSION.SDK_INT < 31) return this
+    if (!enabled || Build.VERSION.SDK_INT < 29) return this
     val content = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val behind = remember(content) { ActionMenu.Backdrop(content) }
+    androidx.compose.runtime.DisposableEffect(behind) {
+        ActionMenu.backdrops += behind
+        onDispose { ActionMenu.backdrops -= behind }
+    }
+    val placed = onGloballyPositioned { behind.at = it }
+    // Android 10 and 11 have no blur: only the picture is kept, for the item a menu lifts.
+    if (Build.VERSION.SDK_INT < 31) return placed.drawWithContent {
+        content.record { this@drawWithContent.drawContent() }
+        drawLayer(content)
+    }
     // The app's screens (App.kt), for the Start panel drawn ahead (StartMenu.prime), which covers itself with them.
     if (root) androidx.compose.runtime.DisposableEffect(content) {
         ActionMenu.screens = content
         onDispose { if (ActionMenu.screens === content) ActionMenu.screens = null }
     }
     val small = androidx.compose.ui.graphics.rememberGraphicsLayer()
-    return drawWithCache {
+    return placed.drawWithCache {
         val w = (size.width / BlurScale).toInt().coerceAtLeast(1)
         val h = (size.height / BlurScale).toInt().coerceAtLeast(1)
         val r = 18f * density / BlurScale
@@ -329,11 +323,33 @@ private fun backdropDepth(): Float = maxOf(ActionMenu.depth.floatValue, ActionMe
  * Records this item's place on screen while it has focus, so a Y menu can lift it from there. Cheap: only a field
  * write per layout, nothing recomposes.
  */
-fun Modifier.liftOrigin(round: Float = 0.16f): Modifier {
+fun Modifier.liftOrigin(round: Float = 0.16f, shape: androidx.compose.ui.graphics.Shape? = null, lit: Any? = null, seen: ((Rect) -> Rect)? = null): Modifier {
     val holder = arrayOfNulls<LayoutCoordinates>(1)
     var focused = false
-    return onGloballyPositioned { holder[0] = it; if (focused) ActionMenu.focusAt(it, round) }
-        .onFocusChanged { focused = it.isFocused || it.hasFocus; if (focused) ActionMenu.focusAt(holder[0], round) }
+    return onGloballyPositioned { holder[0] = it; if (focused) ActionMenu.focusAt(it, round, shape, lit, seen) }
+        .onFocusChanged { focused = it.isFocused || it.hasFocus; if (focused) ActionMenu.focusAt(holder[0], round, shape, lit, seen) }
+}
+
+/**
+ * [liftOrigin] for a layout that holds the focus itself and moves its own highlight (Orbit, Prism, Stage): while [on],
+ * this is the highlighted item. Goes after the layer that moves it, so its place is where it is seen.
+ */
+@Composable
+internal fun Modifier.menuOrigin(on: Boolean, round: Float = 0.16f, shape: androidx.compose.ui.graphics.Shape? = null): Modifier {
+    val at = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    LaunchedEffect(on) { if (on) ActionMenu.focusAt(at[0], round, shape) }
+    return onGloballyPositioned { at[0] = it; if (on) ActionMenu.focusAt(it, round, shape) }
+}
+
+/**
+ * Whether to draw the item [me] (its [liftOrigin]'s `lit`) as the highlighted one: while it has the focus, and on while a
+ * Y menu is about it. The menu takes the focus, but the item stays as it was, in plain sight beside the menu.
+ */
+@Composable
+internal fun rememberLit(me: Any, focused: Boolean): Boolean {
+    // Derived, so a menu opening wakes the one item and not every card of the screen.
+    val about by remember(me) { androidx.compose.runtime.derivedStateOf { ActionMenu.about === me } }
+    return focused || about
 }
 
 /**
@@ -349,9 +365,8 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
     }
     val layer = rememberLayer(visible)
     val open by rememberUpdatedState(visible)
-    var more by remember { mutableStateOf(false) }
-    val s = spec()?.let { SmartFolders.extendMenu(it) }
-    LaunchedEffect(visible) { if (visible) { more = false; ActionMenu.choosing = null; ActionMenu.group = null } }
+    val s = spec()?.let { SmartFolders.extendMenu(it).withMore() }
+    LaunchedEffect(visible) { if (visible) { ActionMenu.choosing = null; ActionMenu.group = null } }
     // The screen behind blurs in as the menu opens and clears as it closes.
     val depth = remember { Animatable(0f) }
     // Its first step in the same frame as the press ([Motion.ahead]).
@@ -367,7 +382,6 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
             ActionMenu.choosing != null -> ActionMenu.choosing = null
             s?.page != null -> s.page.onBack()
             ActionMenu.group != null -> ActionMenu.group = null
-            more ->{ more = false; FocusMemory.forget(s?.routeKey + ":more") }
             else -> onClose()
         }
     }
@@ -375,9 +389,9 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
         Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (Build.VERSION.SDK_INT >= 31) 0.42f else 0.66f)).clickable(onClick = onClose))
     }
     // No fade in, not even of a frame: the dim is over the tile by then, and it would darken for that frame.
-    // Nor a fade out for the icon grid's lift: its card and name go with [lift], and the item stays whole until it is
-    // back in its place, for the dim is still over the tile under it.
-    val landing = s?.compact == true && !io.github.zahakj.tandem.data.Store.settings.reduceMotion
+    // Nor a fade out: the card and the name go with [lift], and the item stays whole until it is back in its place, for
+    // the dim is still over the one under it.
+    val landing = !io.github.zahakj.tandem.data.Store.settings.reduceMotion
     AnimatedVisibility(
         visible, enter = androidx.compose.animation.EnterTransition.None,
         exit = if (landing) androidx.compose.animation.ExitTransition.None else fadeOut(Motion.timed(90, easing = Motion.Prompt)),
@@ -397,321 +411,20 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
                     .trapFocus()
                     // A tap outside the item and the list closes the menu, like the dim behind it.
                     .swallowTaps(onClose),
-            ) { val up = { Motion.ahead(lift.value, visible) }; if (m.compact) LiftLayout(m, up) else MenuLayout(m, more, { more = it }, up) }
+            ) { val up = { Motion.ahead(lift.value, visible) }; LiftLayout(m, up) }
         }
     }
+}
+
+/** The actions marked [MenuAction.more] as one row, More…, that opens them in place; the menu as it is when there are none. */
+@Composable
+private fun MenuSpec.withMore(): MenuSpec {
+    val (later, first) = actions.partition { it.more }
+    if (later.isEmpty()) return this
+    val row = MenuAction("more", Tx.s(R.string.menus_action_more), Glyph.More, Palette.Sky, value = "${later.size}", children = later) {}
+    return MenuSpec(routeKey, title, subtitle, color, first + row, page, aspect, compact, pip, footer, showItem, named, art)
 }
 
 private suspend fun snapshotDepth(depth: Animatable<Float, *>) {
     androidx.compose.runtime.snapshotFlow { depth.value }.collect { ActionMenu.depth.floatValue = it }
 }
-
-@Composable
-private fun MenuLayout(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit, lift: () -> Float) {
-    val density = LocalDensity.current
-    var self by remember { mutableStateOf(Offset.Zero) }
-    // Everything here is placed in the window's own coordinates (where the item sat), so with absoluteOffset, never
-    // mirrored; only the list's rows follow the language.
-    val rtl = isRtl
-    // Where the item sits now (captured once per opening, relative to this layer).
-    val from: Rect? = remember(s.routeKey) {
-        ActionMenu.origin?.takeIf { it.isAttached }?.boundsInRoot()?.takeIf { it.width > 4f && it.height > 4f }
-    }
-    BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { self = it.positionInRoot() }, contentAlignment = AbsoluteAlignment.TopLeft) {
-        val wPx = constraints.maxWidth.toFloat()
-        val hPx = constraints.maxHeight.toFloat()
-        val margin = with(density) { PanelMargin.toPx() }
-        val listW = with(density) { 290.dp.toPx() }
-        val gap = with(density) { 22.dp.toPx() }
-        val nameH = with(density) { 78.dp.toPx() } // two lines of name and the subtitle
-        // The item: where it was, or a sensible spot when it isn't known.
-        val src = from?.translate(-self.x, -self.y) ?: run {
-            val side = with(density) { 150.dp.toPx() }
-            Rect(Offset(wPx * (if (rtl) 0.72f else 0.28f) - side / 2, hPx / 2 - side / 2), Size(side, side / s.aspect))
-        }
-        // It grows a little, but never past the room left beside the list.
-        val maxW = (wPx - listW - gap - margin * 3).coerceAtLeast(80f).coerceAtMost(with(density) { 260.dp.toPx() })
-        val maxH = (hPx - nameH - margin * 2).coerceAtLeast(80f)
-        val grow = minOf(1.22f, maxW / src.width, maxH / src.height).coerceAtLeast(0.45f)
-        val tw = src.width * grow
-        val th = src.height * grow
-        // The list goes on whichever side has more room; the item slides over just enough to make space for
-        // itself and for its name, which may be wider than it (up to [nameWant]) and stays centred under it.
-        val listRight = src.center.x < wPx / 2
-        val edge = with(density) { 10.dp.toPx() } // the name may run closer to the screen's edge than the item does
-        val nameWant = minOf(with(density) { 300.dp.toPx() }, (wPx - listW - gap - edge * 2).coerceAtLeast(tw))
-        val wide = maxOf(tw, nameWant)
-        var cx = src.center.x
-        val minCx = if (listRight) maxOf(margin + tw / 2, edge + wide / 2) else maxOf(margin + listW + gap + tw / 2, listW + gap + wide / 2)
-        val maxCx = if (listRight) minOf(wPx - margin - tw / 2 - gap - listW, wPx - wide / 2 - gap - listW) else minOf(wPx - margin - tw / 2, wPx - edge - wide / 2)
-        cx = cx.coerceIn(minCx, maxCx.coerceAtLeast(minCx))
-        val cy = src.center.y.coerceIn(margin + th / 2, (hPx - margin - nameH - th / 2).coerceAtLeast(margin + th / 2))
-        val target = Rect(Offset(cx - tw / 2, cy - th / 2), Size(tw, th))
-        val round = ActionMenu.originRound
-        // The lifted item: drawn at its own size and moved and scaled in a layer, so nothing re-lays out per frame.
-        Box(
-            Modifier.absoluteOffset { IntOffset(src.left.roundToInt(), src.top.roundToInt()) }
-                .size(with(density) { src.width.toDp() }, with(density) { src.height.toDp() })
-                .graphicsLayer {
-                    val p = lift()
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
-                    translationX = (target.left - src.left) * p
-                    translationY = (target.top - src.top) * p
-                    val sc = 1f + (grow - 1f) * p
-                    scaleX = sc; scaleY = sc
-                    shape = RoundedCornerShape(percent = (round * 100).roundToInt().coerceIn(4, 50))
-                    clip = true
-                    shadowElevation = 26f * this.density * p
-                    spotShadowColor = s.color
-                    ambientShadowColor = s.color
-                },
-        ) { s.art() }
-        // The actions, floating beside it.
-        val listX = if (listRight) maxOf(target.right, cx + wide / 2) + gap else minOf(target.left, cx - wide / 2) - gap - listW
-        // Its name under it, kept on the item's side of the list and on the screen (an item at the edge would push a
-        // centred name off it); a long name wraps to two lines and shrinks a little before it ellipsizes.
-        val sideL = if (listRight) edge else listX + listW + gap / 2
-        val sideR = if (listRight) listX - gap / 2 else wPx - edge
-        // No wider than can stay centred under the item on its side of the list (never narrower than the item).
-        val centred = 2f * minOf(target.center.x - sideL, sideR - target.center.x)
-        val nameW = minOf(nameWant, centred).coerceAtLeast(tw)
-        val nameX = (target.center.x - nameW / 2).coerceIn(sideL, (sideR - nameW).coerceAtLeast(sideL))
-        Column(
-            Modifier.absoluteOffset { IntOffset(nameX.roundToInt(), (target.bottom + with(density) { 10.dp.toPx() }).roundToInt()) }
-                .width(with(density) { nameW.toDp() }).graphicsLayer { alpha = lift().coerceIn(0f, 1f); translationY = (1f - lift()) * 16f * this.density },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            ShrinkText(s.title, MaterialTheme.typography.titleLarge.onArtInk(), maxLines = 2, textAlign = TextAlign.Center)
-            if (!s.subtitle.isNullOrBlank()) Text(s.subtitle, style = MaterialTheme.typography.labelLarge, color = lerp(s.color, Palette.Text, 0.4f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        val listMaxH = hPx - margin * 2
-        Box(
-            Modifier.absoluteOffset { IntOffset(listX.roundToInt(), 0) }.width(with(density) { listW.toDp() }).fillMaxSize()
-                .padding(vertical = PanelMargin),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Box(
-                Modifier.graphicsLayer {
-                    val p = lift().coerceIn(0f, 1f)
-                    alpha = p
-                    translationX = (1f - p) * (if (listRight) -40f else 40f) * this.density
-                    // Line the list's middle up with the item, as far as the screen allows.
-                    val wanted = cy - hPx / 2
-                    val room = (listMaxH - size.height) / 2f
-                    translationY = wanted.coerceIn(-room.coerceAtLeast(0f), room.coerceAtLeast(0f))
-                },
-            ) { if (rememberNextFrame(s.routeKey)) ActionList(s, more, setMore) }
-        }
-    }
-}
-
-/** The floating card of action rows: the main page, More…, or the caller's own page. */
-@Composable
-private fun ActionList(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit) {
-    val page = s.page
-    val mainActions = s.actions.filter { !it.more }
-    val moreActions = s.actions.filter { it.more }
-    // A choice's options, over whichever list it is on.
-    val choosing = ActionMenu.choosing?.let { id -> s.actions.firstOrNull { it.id == id && it.choices != null } }
-    val pageKey = when { choosing != null -> "choose:${choosing.id}"; page != null -> "page:${page.title}"; more -> "more"; else -> "main" }
-    // A page opened or left: its highlight lands by itself, so no ticks until the player moves (before any row asks).
-    remember(pageKey) { Sounds.hushLanding() }
-    /** A on a choice opens its options, with the chosen one highlighted. */
-    fun opening(a: MenuAction): MenuAction = if (a.choices == null) a else a.withClick {
-        val at = a.choices.indexOfFirst { it.selected }
-        if (at >= 0) FocusMemory.remember("${s.routeKey}:choose:${a.id}", "ch:$at") else FocusMemory.forget("${s.routeKey}:choose:${a.id}")
-        ActionMenu.choosing = a.id
-    }
-    Column(
-        Modifier.widthIn(max = 290.dp).fillMaxWidth()
-            .graphicsLayer { shape = RoundedCornerShape(24.dp); clip = true; shadowElevation = 22f * density }
-            .background(Palette.Card.copy(alpha = 0.97f)).swallowTaps().padding(vertical = 10.dp),
-    ) {
-        Row(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Pip(18.dp, bounce = false)
-            Spacer(Modifier.width(8.dp))
-            Text(
-                when { choosing != null -> choosing.label; page != null -> page.title; more -> Tx.s(R.string.menus_action_more_title); else -> Tx.s(R.string.menus_action_options) },
-                style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-            )
-            ButtonHint("B", Tx.s(if (choosing != null || page != null || more) R.string.common_back else R.string.common_close), Palette.Lavender)
-        }
-        // A deeper page comes in from the end side (the left in right to left).
-        val toEnd = if (isRtl) -1 else 1
-        AnimatedContent(
-            pageKey,
-            // Takes what's left of the card, so a long page scrolls instead of running off a short screen.
-            Modifier.weight(1f, fill = false),
-            transitionSpec = {
-                fun depth(k: String) = when { k == "main" -> 0; k.startsWith("choose:") -> 2; else -> 1 }
-                val forward = depth(targetState) > depth(initialState)
-                Motion.turn(if (forward) toEnd else -toEnd)
-            },
-            label = "menu-page",
-        ) { key ->
-            val routeKey = s.routeKey + ":" + key
-            val chosen = if (key.startsWith("choose:")) s.actions.firstOrNull { "choose:${it.id}" == key } else null
-            // A page left slides out with the rows it had, not as the one coming in.
-            val had = remember(key) { arrayOfNulls<List<MenuAction>>(1) }
-            val rows: List<MenuAction> = when {
-                key != pageKey && had[0] != null -> had[0]!!
-                key.startsWith("choose:") -> chosen?.choices.orEmpty().mapIndexed { i, c ->
-                    MenuAction("ch:$i", c.label, c.glyph ?: chosen?.glyph, chosen?.color ?: Palette.Mint, value = if (c.selected) "✓" else null, sub = c.sub, art = c.art) {
-                        c.pick()
-                        ActionMenu.choosing = null
-                    }
-                }
-                key.startsWith("page:") && page != null -> page.actions
-                key == "more" -> listOf(MenuAction("back", Tx.s(R.string.common_back), Glyph.Back, Palette.Lavender) { setMore(false) }) + moreActions.map(::opening)
-                else -> mainActions.map(::opening) + listOfNotNull(
-                    MenuAction("more", Tx.s(R.string.menus_action_more), Glyph.More, Palette.Sky, value = "${moreActions.size}") { FocusMemory.forget(s.routeKey + ":more"); setMore(true) }
-                        .takeIf { moreActions.isNotEmpty() },
-                )
-            }.also { had[0] = it }
-            val target = rememberFocusTarget(routeKey, rows.map { it.id })
-            val ends = remember(routeKey) { HashMap<String, FocusRequester>() }
-            val at = remember(routeKey) { arrayOfNulls<String>(1) }
-            // Room inside the page (AnimatedContent clips) for the focused row's halo and growth, first and last rows too.
-            // Scrolls when the page is taller than the screen allows; the focused row is brought into view.
-            // The padding is the room scrolling keeps around the highlighted row (PaddedScrolling), so the last row's
-            // halo is never cut off at the bottom.
-            PaddedScrolling(8.dp) {
-                val scroll = rememberScrollState()
-                Column(
-                    Modifier.goesRound(rows.map { it.id }, { at[0] }, ends).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 9.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    rows.forEachIndexed { i, a ->
-                        ActionRow(a, routeKey, a.id == target, i, Modifier.focusRequester(ends.getOrPut(a.id) { FocusRequester() }).onFocusChanged { if (it.isFocused) at[0] = a.id })
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * A menu's list goes round: Up on the first row lands on the last, Down on the last on the first. Only a fresh press
- * does: a held D-pad stops at the end, so it never runs in circles. [ids] are the rows in order, [at] the highlighted
- * one, [ends] each row's own requester. Two rows have nothing to go round.
- */
-internal fun Modifier.goesRound(ids: List<String>, at: () -> String?, ends: Map<String, FocusRequester>): Modifier =
-    if (ids.size < 3) this else onPreviewKeyEvent { e ->
-        val to = when (e.key) {
-            Key.DirectionUp -> ids.last().takeIf { at() == ids.first() }
-            Key.DirectionDown -> ids.first().takeIf { at() == ids.last() }
-            else -> null
-        } ?: return@onPreviewKeyEvent false
-        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) ends[to]?.let { runCatching { it.requestFocus() } }
-        true
-    }
-
-/** One action: an icon chip, the label and maybe a value. Highlighted, it glows with a gradient outline. */
-@Composable
-internal fun ActionRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int, modifier: Modifier = Modifier, rise: Boolean = true) {
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    var pressed by remember { mutableStateOf(false) }
-    val glow = remember { Animatable(0f) }
-    LaunchedEffect(focused) { glow.animateTo(if (focused) 1f else 0f, if (Motion.style == AnimationStyle.Off) tween(0) else tween(160)) }
-    val color = a.color
-    val density = LocalDensity.current
-    val stroke = with(density) { 2.dp.toPx() }
-    val click = {
-        a.onClick()
-        Sounds.select()
-    }
-    val requester = remember { FocusRequester() }
-    val haptic = LocalHapticFeedback.current
-    // A row that can't be undone acts only when held; its icon gets the ring and the row fills as it goes.
-    val hold = if (a.hold) rememberHold(holdHint(a.label.lowercase().removeSuffix("…"))) { a.onClick() } else null
-    Row(
-        modifier.fillMaxWidth().height(42.dp).then(if (rise) Modifier.riseIn(routeKey, index, 10.dp, 0.96f, delayMs = menuRowDelay(index, wanted), spec = Flair.quick) else Modifier)
-            .takesFocus(routeKey, a.id, wanted)
-            .focusRequester(requester)
-            .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, 21.dp) else Modifier)
-            .sideSteps(a.step)
-            .onFocusChanged { if (it.isFocused) { Sounds.move(); a.onFocus?.invoke() } else pressed = false }
-            .graphicsLayer {
-                val g = glow.value
-                val sc = if (pressed) 0.97f else 1f + 0.02f * g
-                scaleX = sc; scaleY = sc
-            }
-            .drawWithCache {
-                val r = CornerRadius(size.height / 2f)
-                // Brightest at the icon end, the start side.
-                val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-                val fill = startGradient(listOf(color.copy(alpha = 0.26f), color.copy(alpha = 0.08f)), rtl)
-                val ring = Brush.linearGradient(listOf(lerp(color, Color.White, 0.55f), color, lerp(color, Color.White, 0.3f)), Offset.Zero, Offset(size.width, size.height))
-                val halo = startGradient(listOf(color.copy(alpha = 0.22f), Color.Transparent), rtl)
-                onDrawBehind {
-                    val g = glow.value
-                    if (g > 0.01f) {
-                        drawRoundRect(halo, Offset(-stroke * 2, -stroke * 2), Size(size.width + stroke * 4, size.height + stroke * 4), CornerRadius(r.x + stroke * 2), alpha = g * 0.8f)
-                        drawRoundRect(fill, cornerRadius = r, alpha = g)
-                        drawRoundRect(ring, Offset(stroke / 2, stroke / 2), Size(size.width - stroke, size.height - stroke), r, style = Stroke(stroke), alpha = g)
-                    }
-                }
-            }
-            .focusable(interactionSource = interaction)
-            .onKeyEvent { e ->
-                val select = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.ButtonA
-                if (!select) return@onKeyEvent false
-                val was = pressed
-                pressed = e.type == KeyEventType.KeyDown
-                if (e.type == KeyEventType.KeyUp && was) click()
-                true
-            }
-            .pointerInput(a) {
-                detectTapGestures(
-                    onPress = { pressed = true; tryAwaitRelease(); pressed = false },
-                    // A row is a control: the first tap acts, and the highlight follows the finger.
-                    onTap = { runCatching { requester.requestFocus() }; click() },
-                    // A long press explains the row's value, when it has an explanation; otherwise nothing happens.
-                    onLongPress = if (a.help == null) null else { _: Offset ->
-                        Touch.buzz(haptic)
-                        runCatching { requester.requestFocus() }
-                        Toasts.show(a.help, 5000)
-                    },
-                )
-            }
-            .padding(start = rowIconInset, end = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(30.dp).graphicsLayer { shape = RoundedCornerShape(if (a.art != null) 9.dp else 15.dp); clip = true }
-                .background(color.copy(alpha = 0.2f)).then(if (hold != null) Modifier.holdArc(hold, color) else Modifier),
-            contentAlignment = Alignment.Center,
-        ) {
-            when {
-                a.art != null -> a.art.invoke()
-                a.icon != null -> Box(Modifier.size(22.dp)) { TIconGlyph(a.icon, color) }
-                a.glyph != null -> Box(Modifier.size(20.dp)) { GlyphIcon(a.glyph, color) }
-            }
-        }
-        Spacer(Modifier.width(10.dp))
-        if (a.sub == null) {
-            // A long label (beside a value) takes a second line rather than losing its end.
-            ShrinkText(a.label, MaterialTheme.typography.titleSmall, Modifier.weight(1f), maxLines = 2)
-        } else {
-            Column(Modifier.weight(1f)) {
-                ShrinkText(a.label, MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.7f)
-                ShrinkText(a.sub, MaterialTheme.typography.labelSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.8f, color = Palette.Muted)
-            }
-        }
-        if (a.value != null) {
-            Spacer(Modifier.width(6.dp))
-            ValueChip(a.value, color, cycles = a.step != null && a.choices == null, maxWidth = 120.dp)
-        }
-        // A choice that opens its options: the grid mark says A shows them all.
-        if (a.choices != null) {
-            Spacer(Modifier.width(6.dp))
-            GlyphIcon(Glyph.Grid, color.copy(alpha = 0.75f), Modifier.size(13.dp))
-        }
-    }
-}
-
-/** The lifted picture for a menu about a game. */
-@Composable
-fun MenuGameArt(game: io.github.zahakj.tandem.Game) = GameArt(game)
-

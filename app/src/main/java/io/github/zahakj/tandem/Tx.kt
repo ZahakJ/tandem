@@ -37,6 +37,15 @@ object Lang {
     /** Follow Android's language. */
     const val SYSTEM = ""
 
+    /**
+     * The share of Tandem's text a language needs before it is offered: below it a screen would be half in English.
+     * This is the one rule. A language still being translated waits in [coming], and nobody meets it by accident:
+     * it isn't in the list, and a handheld set to it shows Tandem in English as before ([written]). Once
+     * StringResourcesTest says that it has this share, move its line to [offered] and add it to locales_config.xml
+     * (docs/TRANSLATING.md, "A new language"); the test keeps every offered language above it.
+     */
+    const val READY_PERCENT = 80
+
     val offered = listOf(
         Option("en", "English"),
         Option("ar", "العربية"),
@@ -46,6 +55,20 @@ object Lang {
         Option("es", "Español"),
         Option("pt-BR", "Português (Brasil)"),
     )
+
+    /** Being translated, not offered yet ([READY_PERCENT]). */
+    val coming = listOf(
+        Option("it", "Italiano"),
+    )
+
+    /** The languages to pick from. A debug build lists those still [coming] too, for their translators to see their work. */
+    val listed: List<Option> = listed(BuildConfig.DEBUG && !BuildConfig.PICTURES)
+
+    internal fun listed(translating: Boolean): List<Option> = if (translating) offered + coming else offered
+
+    /** [list] without the languages that are still [coming]: what text may be shown in. English when nothing is left. */
+    fun written(list: List<Locale>): List<Locale> =
+        list.filter { l -> coming.none { Locale.forLanguageTag(it.tag).language == l.language } }.ifEmpty { listOf(Locale.ENGLISH) }
 
     /**
      * Arabic lays every screen out right to left (docs/TRANSLATING.md, "Right to left": what mirrors, what stays left
@@ -156,7 +179,9 @@ object Lang {
         locale = want
         // Tx reads from its own resources made for [list], never the app's live ones: the text changes exactly when
         // the revision (and with it the layout direction) does, never half a screen before.
-        Tx.load(app, list)
+        // One still being translated isn't read, unless a debug build was told to: its translator is looking at it.
+        val text = if (BuildConfig.DEBUG && chosen != SYSTEM) list else LocaleList(*written(List(list.size()) { list[it] }).toTypedArray())
+        Tx.load(app, text)
         if (changed) revision.intValue++
     }
 
@@ -174,7 +199,7 @@ object Lang {
         // The pseudo-locales of a debug build (docs/TRANSLATING.md) stay as they are.
         if (l.country == "XA" || l.country == "XB") return l.toLanguageTag()
         // Back to one of ours: zh-Hans-CN and zh-CN are the same choice, any English is English.
-        return offered.firstOrNull { Locale.forLanguageTag(it.tag).let { o -> o.language == l.language && (o.country.isEmpty() || o.country == l.country || l.script == "Hans") } }?.tag
+        return listed.firstOrNull { Locale.forLanguageTag(it.tag).let { o -> o.language == l.language && (o.country.isEmpty() || o.country == l.country || l.script == "Hans") } }?.tag
             ?: l.toLanguageTag()
     }
 

@@ -394,7 +394,7 @@ O que acontece quando você inicia um jogo, e o que o Tandem faz entre um jogo e
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
 | Modo de desempenho, Modo da ventoinha, Taxa de atualização <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Não mudar | Portáteis da AYN: os modos enquanto qualquer jogo roda; Não mudar não mexe neles. Requer Shizuku. Nos outros, uma única linha **Perfis de desempenho** diz por que eles não aparecem. Veja [Perfis de desempenho](ayn-thor.md#performance-profiles). |
-| Pausar na suspensão <!-- row: Pause games in sleep --> | Ativado | Um minuto depois de a tela apagar, os jogos deixados abertos são pausados para o portátil dormir de verdade. Precisa do acesso do próprio portátil, ou do Shizuku como root, e do [Botão Home do controle](controls.md#the-controllers-home-guide-button) ativado. |
+| Pausar na suspensão <!-- row: Pause games in sleep --> | Ativado | Um minuto depois de a tela apagar, os jogos deixados abertos são pausados para o portátil dormir de verdade. Precisa do acesso do próprio portátil, ou do Shizuku como root. Enquanto houver um jogo aberto, o Tandem pode manter para isso uma notificação silenciosa. |
 | AynRamScript | — | Confira o último relatório e escolha os apps a vigiar. Selecione Salvar lista de vigia e depois inicie ou reinicie o script por conta própria. O relatório pode estar desatualizado. O Tandem edita apenas a lista APPS do dropcache.conf. Só aparece se a pasta AYNRAMSCRIPT estiver em Download, ou onde você a escolheu antes. |
 
 ## Tandem

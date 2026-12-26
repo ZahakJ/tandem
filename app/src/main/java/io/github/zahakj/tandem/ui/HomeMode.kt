@@ -229,7 +229,7 @@ fun DockRow(dock: List<String>, target: String?, state: androidx.compose.foundat
 @Composable
 private fun AppTile(pkg: String, label: String, modifier: Modifier, pinned: Boolean = false, faded: Boolean = false, onFocus: () -> Unit = {}, onClick: () -> Unit) {
     FocusCard(
-        modifier.size(width = 96.dp, height = 104.dp).liftOrigin().onFocusChanged { if (!it.isFocused && Panels.focusedApp == pkg) Panels.focusedApp = null },
+        modifier.size(width = 96.dp, height = 104.dp).onFocusChanged { if (!it.isFocused && Panels.focusedApp == pkg) Panels.focusedApp = null },
         glow = Palette.Sky,
         onFocus = { Panels.focusedApp = pkg; Selection.current = Selected.App(pkg); onFocus() },
         entry = true,

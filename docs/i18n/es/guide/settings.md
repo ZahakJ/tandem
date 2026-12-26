@@ -394,7 +394,7 @@ Lo que pasa al iniciar un juego, y lo que Tandem hace entre un juego y otro.
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | Modo de rendimiento, Modo del ventilador, Frecuencia de refresco <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | No cambiar | Consolas AYN: los modos mientras corre cualquier juego; No cambiar no los toca. Requiere Shizuku. En otras consolas, una sola fila **Perfiles de rendimiento** explica por qué no están. Mira [Perfiles de rendimiento](ayn-thor.md#performance-profiles). |
-| Pausar en suspensión <!-- row: Pause games in sleep --> | Activado | Un minuto después de que se apaga la pantalla, los juegos abiertos se pausan para que la consola duerma de verdad. Requiere el acceso propio de la consola, o Shizuku con root, y tener activado [Botón Home del mando](controls.md#the-controllers-home-guide-button). |
+| Pausar en suspensión <!-- row: Pause games in sleep --> | Activado | Un minuto después de que se apaga la pantalla, los juegos abiertos se pausan para que la consola duerma de verdad. Requiere el acceso propio de la consola, o Shizuku con root. Mientras haya un juego abierto, Tandem puede mantener para ello una notificación silenciosa. |
 | AynRamScript | — | Consulta el último informe y elige qué apps vigilar. Selecciona Guardar lista de vigilancia y luego inicia o reinicia el script por tu cuenta. El informe puede estar desactualizado. Tandem solo modifica la lista APPS de dropcache.conf. Solo aparece si la carpeta AYNRAMSCRIPT está en Download, o donde la elegiste antes. |
 
 ## Tandem

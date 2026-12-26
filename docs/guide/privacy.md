@@ -6,7 +6,7 @@ Your library and play history stay on your handheld. Tandem has no analytics, te
 
 Here is every moment Tandem talks to the internet. Almost all of them start with something you do; the last two (marked as exceptions) are the only ones that happen on their own.
 
-- **Scraping**: **Settings › Library & art › Scrape library**, <kbd>Y</kbd> › **Scrape these games** on a system, or **Find art** in a game's edit screen (<kbd>Y</kbd> › **Edit game**). A scrape you start keeps going in the background, with its progress on the bottom screen, until it finishes or you stop it.
+- **Scraping**: **Settings › Library & art › Scrape library**, <kbd>Y</kbd> › **Scrape these games** on a system, or **Find art** in a game's edit screen (<kbd>Y</kbd> › **Edit**). A scrape you start keeps going in the background, with its progress on the bottom screen, until it finishes or you stop it.
 - **Choose from results** in a game's edit screen, which asks your sources for pictures of that one game.
 - **Fetch system art** (the **Scrape library** screen, or a system's **Edit › Look › Artwork**), which fetches photos, logos and backdrops of your systems themselves, never anything about your games. Choosing **Console photos**, **Logos** or **Fanart backdrops** in **Settings › Make it yours › Layout & icons › Icon art** does the same when a system has no art yet: it starts when you press <kbd>A</kbd>, before you save. See [System art](scraping.md#system-art).
 - **Test** on a source's card, which looks up one well-known game, never one of yours.
@@ -34,7 +34,7 @@ Tandem declares Android's `INTERNET` permission for scraping, RetroAchievements,
 
 ## What is sent, and to whom
 
-This is exactly what each service receives. Each source can be switched off in **Settings › Library & art › Set up sources**; a source that is off is never contacted.
+This is exactly what each service receives. Each source can be switched off in **Settings › Library & art › Set up sources**; a source that is off is never contacted. "Title" means the game's name in Tandem, and also the name made from its file.
 
 | Service | When | What it receives |
 | --- | --- | --- |

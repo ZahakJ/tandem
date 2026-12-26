@@ -166,12 +166,12 @@ private fun PreparePrismEntry(entry: HomeEntry, w: Dp, h: Dp) {
         withContext(Dispatchers.IO) {
             val game = key?.let { entry.games.lastOrNull { it.key == key } }
                 ?: entry.games.firstOrNull() ?: return@withContext
-            val art = library.keyArt(game)
+            val art = library.keyArt(game, slot == ScreenSlot.Bottom)
             (art ?: library.box(game))?.let { loader.execute(sizedRequest(context, it, thumbPx)) }
             library.logo(game)?.let {
                 loader.execute(prismLogoRequest(context, it, logoPx, Images.stampOf(it.path)))
             }
-            (library.pinned(game, bottom = slot == ScreenSlot.Bottom) ?: art)?.let {
+            art?.let {
                 loader.execute(prismBackdropRequest(context, it, size, rtl, Images.stampOf(it.path), prismFrame(it, slot)))
             }
         }
@@ -420,7 +420,7 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
                 for (layer in listOfNotNull(previous, page)) {
                     key(layer.system != null) {
                         layer.Draw(w, h, axis, railY, selectedY, direction, accent, depth.asState(),
-                            interactive = layer === page, still = still,
+                            interactive = layer === page, lit = focused && layer === page, still = still,
                             choose = { select(category, it) }, openItem = ::openItem,
                             back = ::leaveSystem, switch = ::moveCategory)
                     }
@@ -433,7 +433,7 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
 @Composable
 private fun PrismPage.Draw(
     w: Dp, h: Dp, axis: Dp, railY: Dp, selectedY: Dp, direction: Int, accent: Color,
-    depth: State<Float>, interactive: Boolean, still: Boolean,
+    depth: State<Float>, interactive: Boolean, lit: Boolean, still: Boolean,
     choose: (HomeEntry) -> Unit, openItem: () -> Unit, back: (HomeEntry) -> Unit, switch: (Int) -> Unit,
 ) {
     fun Modifier.pageClick(action: () -> Unit) = if (interactive) clickable(onClick = action) else this
@@ -486,7 +486,7 @@ private fun PrismPage.Draw(
                         scaleX = (1f - 0.39f * distance) * (0.88f + 0.12f * show)
                         scaleY = scaleX
                         alpha = show * (1f - 0.25f * ease(-d)) * (1f - 0.55f * abs(page))
-                    }.focusProperties { canFocus = false }
+                    }.menuOrigin(lit && active, shape = RoundedCornerShape(13)).focusProperties { canFocus = false }
                     .pageClick {
                         if (active) openItem() else choose(entry)
                     })
@@ -545,7 +545,7 @@ private fun PrismPage.Draw(
                             scaleX = 1f - distance * 0.39f
                             scaleY = scaleX
                             if (index == itemIndex) alpha = 1f - ease(depth.value / 0.10f)
-                        }
+                        }.menuOrigin(lit && index == itemIndex)
                         when (val selected = entry.selected) {
                             is Selected.System -> SystemIcon(selected.library.platform, iconSize, icon)
                             is Selected.Group -> CollectionIcon(entry.key.removePrefix("col:"), entry.title, entry.color, iconSize, icon)
@@ -627,8 +627,9 @@ private fun PrismPage.Draw(
 private fun PrismThumbnail(entry: HomeEntry, width: Dp, emphasis: () -> Float, modifier: Modifier) {
     val shape = RoundedCornerShape(13)
     val game = entry.game
-    val art = remember(game, game?.meta, Libraries.all) {
-        game?.let { Libraries.of(it)?.run { keyArt(it) ?: box(it) } }
+    val slot = LocalScreenSlot.current
+    val art = remember(game, game?.meta, Libraries.all, slot) {
+        game?.let { Libraries.of(it)?.run { keyArt(it, slot == ScreenSlot.Bottom) ?: box(it) } }
     }
     Box(modifier.clip(shape).background(lerp(Palette.NightDeep, entry.color, 0.26f)), contentAlignment = Alignment.Center) {
         when {

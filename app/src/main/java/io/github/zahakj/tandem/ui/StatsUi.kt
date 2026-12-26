@@ -423,10 +423,13 @@ internal object StatsText {
         return StatView(Tx.s(R.string.story_all), line, hills, emptyList(), hint = Tx.s(R.string.apps_upnext_play), none = none)
     }
 
+    /** As [all], by system: a game that is gone counts for the system it was on, so both pages say the same time. */
     fun systems(): StatView {
-        val per = StatsData.games.filter { it.meta.playSeconds > 0 }.groupBy { it.platform.id }
-            .map { (_, g) -> Triple(g.first().platform, g.sumOf { it.meta.playSeconds }, g.size) }.sortedByDescending { it.second }
-        val hills = per.map { (p, s, n) -> Hill("sys:${p.id}", p.name, s, formatPlayLong(s), Tx.p(R.plurals.story_games, n, n), color = SystemColors.of(p.id)) }
+        val played = StatsData.games.filter { it.meta.playSeconds > 0 }.map { Triple(it.platform.id, it.key, it.meta.playSeconds) } +
+            StatsData.sessions.filter { it.k !in StatsData.byKey }.map { Triple(it.k.substringBefore('/'), it.k, it.d) }
+        val names = StatsData.games.associate { it.platform.id to it.platform.name }
+        val per = played.groupBy { it.first }.map { (id, l) -> Triple(id, l.sumOf { it.third }, l.distinctBy { it.second }.size) }.sortedByDescending { it.second }
+        val hills = per.map { (id, s, n) -> Hill("sys:$id", names[id] ?: SmartFolders.systemName(id), s, formatPlayLong(s), Tx.p(R.plurals.story_games, n, n), color = SystemColors.of(id)) }
         val none = Tx.s(R.string.stats_overview_empty)
         val line = if (hills.isEmpty()) none else line(per.sumOf { it.second }, hills.size, StatsStories.lead(per.map { it.second }), hills[0].name, systems = true)
         return StatView(Tx.s(R.string.stats_by_system), line, hills, emptyList(), none = none)

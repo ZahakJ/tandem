@@ -139,19 +139,29 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
 
     /**
      * The pictures behind the game on one screen: the one pinned for that screen ([bottom] or the top) in its edit
-     * screen when it is still there, alone, so ArtPick can only take it; else every candidate, for ArtPick to choose.
+     * screen when it is still there, alone, so ArtPick can only take it; else the ones Tandem goes by ([autoBackdrops]).
      */
     fun screenBackdrops(game: Game, bottom: Boolean): List<Backdrop> =
-        pinned(game, bottom)?.let { listOf(Backdrop(it, Backdrop.Kind.Key)) } ?: backdrops(game)
+        pinned(game, bottom)?.let { listOf(Backdrop(it, Backdrop.Kind.Key)) } ?: autoBackdrops(game)
+
+    /** What a screen with no picture of its own chosen for it shows: the hero the player chose, else every candidate, for ArtPick to choose. */
+    fun autoBackdrops(game: Game): List<Backdrop> =
+        chosenHero(game)?.let { listOf(Backdrop(it, Backdrop.Kind.Key)) } ?: backdrops(game)
+
+    /** The hero the player chose in Edit game (locked, under Tandem's own name), if it is still there; not one a scrape brought. */
+    fun chosenHero(game: Game): File? = game.meta.hero
+        ?.takeIf { MediaKind.Hero.field in game.meta.lockedFields && io.github.zahakj.tandem.data.ArtNames.isOwn(File(it).name) }
+        ?.let { FileChecks.file(it) }
 
     /** The picture pinned behind the game on the bottom screen ([bottom]) or the top one, if it is still there. */
     fun pinned(game: Game, bottom: Boolean): File? = FileChecks.file(if (bottom) game.meta.bottomArt else game.meta.topArt)
 
     /**
-     * The game's key art as the layouts that fill the top screen behind it draw it (Console, Carousel, Stage, Continue):
-     * the picture chosen for the top screen in Edit game when there is one, else its hero, else a screenshot.
+     * The game's key art as the layouts that fill the screen behind it draw it (Console, Carousel, Stage, Continue):
+     * the picture chosen for that screen in Edit game when there is one ([bottom]: the bottom one, where the library is
+     * with the screens swapped), else its hero, else a screenshot.
      */
-    fun keyArt(game: Game): File? = pinned(game, bottom = false) ?: hero(game) ?: screenshot(game)
+    fun keyArt(game: Game, bottom: Boolean = false): File? = pinned(game, bottom) ?: hero(game) ?: screenshot(game)
 
     /**
      * Every picture that could be the game's cover, with what it is (data/CoverRule.kt chooses among them for each
@@ -164,8 +174,11 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         val out = LinkedHashMap<File, CoverSource>()
         fun add(f: File?, s: CoverSource?) { if (f != null && s != null && f !in out) out[f] = s }
         // A box Cocoon or a scrape filed among the icons is box art like any other; one picked from anywhere else is the player's.
-        // A box chosen in Edit game (its field locked) is the player's too, though the picker saves it among the icons.
-        FileChecks.file(m.box)?.let { f -> add(f, if (Packaging.frontBeats(f.path) && MediaKind.Box.field !in m.lockedFields) CoverSource.Box else CoverSource.Picked) }
+        // The one chosen in Edit game (its field locked) stands before them all, though the picker saves it among the icons.
+        val chosen = MediaKind.Box.field in m.lockedFields
+        FileChecks.file(m.box)?.let { f -> add(f, if (chosen) CoverSource.Chosen else if (Packaging.frontBeats(f.path)) CoverSource.Box else CoverSource.Picked) }
+            // Its path lost (a restored backup): it is still there under Tandem's own name.
+            ?: if (chosen) Media.saved(game, MediaKind.Box)?.takeIf { io.github.zahakj.tandem.data.ArtNames.isOwn(it.name) }?.let { add(it, CoverSource.Chosen) } else Unit
         art.own(game).groupBy { it.parentFile?.path }.values.forEach { inFolder ->
             val shown = art.shown(game, inFolder.sortedByDescending { it.lastModified() }) ?: return@forEach
             add(shown, CoverSource.ofFolder(shown.parentFile?.name.orEmpty()))

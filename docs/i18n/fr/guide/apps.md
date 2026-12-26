@@ -42,7 +42,7 @@ Pour changer ça :
 - **Paramètres › Deux écrans › Ouvrir les applis sur** définit un autre réglage par défaut (Haut ou Bas) pour toutes les applis.
 - **Toujours ouvrir sur**, dans le menu d’une appli, passe avant les deux.
 
-Les jeux ont leurs propres règles : un jeu Android s’ouvre sur l’écran réglé pour le jeu (<kbd>Y</kbd> › **Modifier le jeu** › **Lancement** › **Démarrer sur**), sinon sur celui réglé dans son menu d’appli, sinon sur celui de son système.
+Les jeux ont leurs propres règles : un jeu Android s’ouvre sur l’écran réglé pour le jeu (<kbd>Y</kbd> › **Modifier** › **Lancement** › **Démarrer sur**), sinon sur celui réglé dans son menu d’appli, sinon sur celui de son système.
 
 ### Déplacer une appli ouverte
 

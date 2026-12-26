@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.Lang
+import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.HomeRows
@@ -252,6 +254,26 @@ class HomeRowsShot {
         Studio.close(); settle(2500)
         assertFalse(Studio.showing)
         save("shelves-after")
+    }
+
+    /** One row alone: no switcher over it on the Console and no name on Shelves; with a second one they are back. */
+    @Test fun oneRowAlone() {
+        val cont = Tx.s(R.string.look_home_rows_continue)
+        val name = Tx.s(R.string.home_shelves_continue)
+        val only = listOf(RowSpec("continue")) + (HomeRows.BUILT_IN - "continue").map { RowSpec(it, hidden = true) }
+        start("console") { HomeRows.put(it, only) }
+        save("one-console")
+        assertFalse("no tab alone: ${said()}", cont in said()); assertFalse("no L1", "L1" in said())
+        assertTrue("the game's system stays: ${said()}", said().any { "Switch" in it || "Nintendo" in it || "PlayStation" in it || "Game Boy" in it })
+        l1()
+        assertEquals("continue", GroupPaging.section(FocusMemory.get(Route.Home.key).orEmpty()))
+        Store.updateSettings { it.copy(look = HomeRows.put(it.look, own)) }; settle(2500)
+        assertTrue("${said()}", cont in said()); assertTrue("L1" in said())
+        Store.updateSettings { it.copy(look = HomeRows.put(it.look, only).copy(homeLayout = "shelves")) }; settle(3000)
+        save("one-shelves")
+        assertFalse("no name alone: ${said()}", name in said())
+        Store.updateSettings { it.copy(look = HomeRows.put(it.look, own)) }; settle(2500)
+        assertTrue("${said()}", name in said())
     }
 
     /** Rows of one's own with nothing in them just now: the systems, not a home with no games. */

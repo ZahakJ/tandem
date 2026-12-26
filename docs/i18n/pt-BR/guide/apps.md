@@ -42,7 +42,7 @@ Para mudar isso:
 - **Configurações › Duas telas › Apps abrem na** define outro padrão (superior ou inferior) para todos os apps.
 - **Sempre abrir na**, no menu de um app, vale acima dos dois.
 
-Os jogos têm regras próprias: um jogo Android abre na tela definida para o jogo (<kbd>Y</kbd> › **Editar jogo** › **Jogar** › **Iniciar na**), senão na definida no menu do app, senão na do sistema.
+Os jogos têm regras próprias: um jogo Android abre na tela definida para o jogo (<kbd>Y</kbd> › **Editar** › **Jogar** › **Iniciar na**), senão na definida no menu do app, senão na do sistema.
 
 ### Mover um app aberto
 

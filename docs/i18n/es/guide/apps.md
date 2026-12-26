@@ -42,7 +42,7 @@ Para cambiarlo:
 - **Ajustes › Dos pantallas › Las apps abren en** define otro predeterminado (Arriba o Abajo) para todas las apps.
 - **Abrir siempre en**, en el menú de una app, manda sobre ambos.
 
-Los juegos tienen sus propias reglas: un juego Android se abre en la pantalla elegida para el juego (<kbd>Y</kbd> › **Editar juego** › **Jugar** › **Iniciar en**), si no, en la de su menú de app, y si no, en la de su sistema.
+Los juegos tienen sus propias reglas: un juego Android se abre en la pantalla elegida para el juego (<kbd>Y</kbd> › **Editar** › **Jugar** › **Iniciar en**), si no, en la de su menú de app, y si no, en la de su sistema.
 
 ### Mover una app abierta
 

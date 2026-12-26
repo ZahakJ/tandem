@@ -231,8 +231,11 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
     val openMonitor = { activity.setMode(GameCompanion.MONITOR) }
     // The motion clock: steady while bright, whatever the input (held up with the controller too: Pip lives there); it
     // eases to rest with the dim and stops at once in the background, under a page being read, or when motion is off
-    // (reduce motion, animations Off, battery saver).
-    val steady = rememberSteadyClock(on = resumed && show == ScreenOff.Show.Bright && motion && !busy, ease = resumed && motion, easeOutMs = DIM_FADE_MS)
+    // (reduce motion, animations Off, battery saver). Nor does it run with nothing on the screen to move: under Tandem
+    // Monitor's own window, or on a game's art that stands still (ArtFace).
+    var artMoves by remember(info.key) { mutableStateOf(true) }
+    val moves = !black && (face == GameCompanion.TANDEM || artMoves)
+    val steady = rememberSteadyClock(on = resumed && show == ScreenOff.Show.Bright && motion && !busy && moves, ease = resumed && motion, easeOutMs = DIM_FADE_MS)
     val shift = rememberBurnInShift(dim && resumed)
     val tint = Palette.forName(info.systemId)
     Box(
@@ -293,7 +296,7 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                         3 -> CompanionManualPanel(info)
                         2 -> CompanionNotesPanel(info, activity)
                         1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, readings.tile ?: fps, openMonitor, readings.face ?: readings.held ?: restingFace(info))
-                        else -> ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor)
+                        else -> ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor) { artMoves = it }
                     }
                 }
                     }
@@ -357,8 +360,8 @@ private suspend fun driftTo(shift: androidx.compose.runtime.MutableState<Offset>
 @Composable
 private fun rememberTick(dim: Boolean): State<Long> {
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    return produceState(System.currentTimeMillis(), dim, owner) {
-        owner.everyWhileShown({ if (dim) 30_000L else 1_000L - System.currentTimeMillis() % 1_000L }, now = true) { value = System.currentTimeMillis() }
+    return produceState(WallClock.now(), dim, owner) {
+        owner.everyWhileShown({ if (dim) 30_000L else 1_000L - WallClock.now() % 1_000L }, now = true) { value = WallClock.now() }
     }
 }
 
@@ -392,6 +395,7 @@ private fun totalSeconds(info: CompanionInfo, now: Long): Long =
 private fun ArtFace(
     info: CompanionInfo, activity: CompanionActivity, dim: Boolean, resumed: Boolean, motion: Boolean, uncovered: Boolean,
     steady: SteadyClock, fps: io.github.zahakj.tandem.monitor.Readout? = null, openMonitor: () -> Unit = {},
+    onMoves: (Boolean) -> Unit = {},
 ) {
     val seed = info.key.hashCode() and 0x7fffffff
     val turn = (seed % 1000) / 1000f
@@ -399,7 +403,8 @@ private fun ArtFace(
     val dirY = if ((seed / 2) % 2 == 0) 1f else -1f
     val game = remember(info.key) { Libraries.byKey(info.key) }
     // The game's pictures from the library; the ones in the intent if the library isn't loaded in this process yet.
-    val cands = remember(info.key) {
+    // Looked up again when its details change: a picture chosen for this screen while it is up shows at once.
+    val cands = remember(info.key, Store.meta, Libraries.all) {
         game?.let { g -> Libraries.of(g)?.screenBackdrops(g, bottom = true) }?.takeIf { it.isNotEmpty() }
             ?: listOfNotNull(info.hero?.let { Backdrop(File(it), Backdrop.Kind.Key) }, info.box?.let { Backdrop(File(it), Backdrop.Kind.Box) })
     }
@@ -424,6 +429,10 @@ private fun ArtFace(
         // What the art fades into: the system's colour, deepened.
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(tint, Palette.Night, 0.84f)))
         val frame = rememberArtFrame(choice?.file, io.github.zahakj.tandem.data.ArtScreen.Bottom)
+        // Whether anything here reads the clock: the title sways, or the picture covers the screen and pans.
+        val pans = choice != null && !(frame != null && frame.zoom < 1f) && !(frame == null && choice.soft(wPx, hPx))
+        val moves = pans || Flair.floating
+        androidx.compose.runtime.SideEffect { onMoves(moves) }
         if (choice != null && frame != null && frame.zoom < 1f) {
             Box(Modifier.fillMaxSize().companionFade(wide).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
                 FramedWhole(choice.file, frame, tint, wPx, hPx, Modifier.fillMaxSize(), onShown = { artReady = true }, onError = { artReady = true })

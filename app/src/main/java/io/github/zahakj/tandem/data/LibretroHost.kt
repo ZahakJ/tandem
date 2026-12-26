@@ -60,8 +60,33 @@ class LibretroListing(val host: LibretroHost, val names: List<String>) {
         fun fromGitHubTree(json: String, folder: String): List<String> = fromGitHubTree(json, listOf(folder)).getValue(folder)
 
         /** The same for several [folders] in one pass: the answer for a system can be over 10 MB. */
-        fun fromGitHubTree(json: String, folders: Collection<String>): Map<String, List<String>> {
+        fun fromGitHubTree(json: String, folders: Collection<String>): Map<String, List<String>> = fromGitHubTree(json.reader(), folders)
+
+        /** True when GitHub's answer in [json] lists every file: it cuts a very long one short and says so at its end. */
+        fun isWhole(json: java.io.File): Boolean = java.io.RandomAccessFile(json, "r").use { f ->
+            val end = ByteArray(minOf(f.length(), 200L).toInt())
+            f.seek(f.length() - end.size); f.readFully(end)
+            Regex("\"truncated\"\\s*:\\s*false").containsMatchIn(String(end))
+        }
+
+        /** The same read piece by piece, so the whole answer is never in memory. */
+        fun fromGitHubTree(json: java.io.Reader, folders: Collection<String>): Map<String, List<String>> {
             val out = folders.associateWith { ArrayList<String>() }
+            val held = StringBuilder()
+            val piece = CharArray(64 * 1024)
+            while (true) {
+                val n = json.read(piece)
+                if (n < 0) break
+                held.appendRange(piece, 0, n)
+                // The last file may go on in the next piece, and so may the word that begins it.
+                val end = held.lastIndexOf(PATH).let { if (it < 0) (held.length - PATH.length).coerceAtLeast(0) else it }
+                if (end > 0) { collect(held.substring(0, end), out); held.delete(0, end) }
+            }
+            collect(held.toString(), out)
+            return out
+        }
+
+        private fun collect(json: String, out: Map<String, MutableList<String>>) {
             var at = json.indexOf(PATH)
             while (at >= 0) {
                 val start = valueAt(json, at + PATH.length)
@@ -76,7 +101,6 @@ class LibretroListing(val host: LibretroHost, val names: List<String>) {
                 }
                 at = json.indexOf(PATH, end)
             }
-            return out
         }
 
         private const val PATH = "\"path\""

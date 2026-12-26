@@ -157,7 +157,7 @@
     <string name="scrape_setup_want_source">فعّل مصدرًا واحدًا على الأقل في «المصادر»</string>
     <string name="scrape_setup_start">ابدأ الجلب</string>
     <string name="scrape_setup_leave_card">سأعمل في الخلفية وأعرض سير العمل على الشاشة الأخرى، وأتوقف مؤقتًا وأنت تلعب.</string>
-    <string name="scrape_setup_leave">يمكنك مغادرة هذه الشاشة. سأواصل العمل وأتوقف مؤقتًا وأنت تلعب.</string>
+    <string name="scrape_setup_leave">أواصل إن غادرت، وأتوقف مؤقتًا وأنت تلعب.</string>
     <plurals name="scrape_games">
         <item quantity="zero">لا ألعاب</item>
         <item quantity="one">لعبة واحدة</item>
@@ -418,7 +418,7 @@
     <string name="scrape_tagline_libretro">مسح ضوئي لعلب حقيقية وشاشات عنوان للمنصّات الكلاسيكية</string>
     <string name="scrape_tagline_hltb">كم تستغرق اللعبة: القصة، والإضافات، و100%</string>
 
-    <string name="scrape_setup_intro">تُستخدم المصادر بهذا الترتيب.</string>
+    <string name="scrape_setup_intro">تُستخدم صورة أول مصدر لديه صورة.</string>
     <string name="scrape_setup_hint_set_up">إعداد</string>
     <string name="scrape_setup_hint_order">قدّم / أخّر</string>
     <string name="scrape_setup_hint_done">تمّ</string>
@@ -592,6 +592,27 @@
     <string name="scrape_guide_ss_note">يحتاج إلى معرّف مطوّر من ScreenScraper إضافةً إلى تسجيل الدخول. أما LaunchBox وlibretro فيعملان دون حساب.</string>
     <string name="scrape_key_after_dev">أدخله أخيرًا</string>
 
+    <string name="scrape_style_title">أسلوب الغلاف</string>
+    <string name="scrape_style_any">أي أسلوب</string>
+    <string name="scrape_style_alternate">رسم كامل</string>
+    <string name="scrape_style_blurred">ضبابي</string>
+    <string name="scrape_style_white_logo">شعار أبيض</string>
+    <string name="scrape_style_material">بسيط</string>
+    <string name="scrape_style_no_logo">بلا شعار</string>
+    <string name="scrape_style_note">إن لم يوجد في SteamGridDB، يُستخدم أفضل غلاف متاح.</string>
+    <string name="scrape_style_needs">يحتاج إلى SteamGridDB.</string>
+
+    <string name="scrape_order_all">كل الصور</string>
+    <string name="scrape_order_covers">الأغلفة</string>
+    <string name="scrape_order_backgrounds">الخلفيات</string>
+    <string name="scrape_order_logos">الشعارات</string>
+    <string name="scrape_order_screenshots">لقطات الشاشة</string>
+    <string name="scrape_order_same">مثل الكل</string>
+    <string name="scrape_order_own">ترتيب خاص</string>
+    <string name="scrape_order_own_of">ترتيب خاص: %1$s</string>
+    <string name="scrape_order_region">صور منطقتك تأتي أولًا.</string>
+    <string name="scrape_order_hint_kind">نوع الصور</string>
+
     <string name="scrape_shape_title">شكل الغلاف</string>
     <string name="scrape_shape_box">كالعلبة</string>
     <string name="scrape_shape_square">مربّع</string>
@@ -599,7 +620,7 @@
     <string name="scrape_shape_rest">كالبقية</string>
     <string name="scrape_shape_note">إن لم يوجد في أي مصدر، يُستخدم أفضل غلاف متاح، دون تمطيطه أبدًا.</string>
     <string name="scrape_shape_only">لمنصّة %1$s فقط</string>
-    <string name="scrape_shape_redo">إعادة جلب الأغلفة بهذا الشكل</string>
+    <string name="scrape_shape_redo">إعادة جلب الأغلفة</string>
     <string name="scrape_shape_redo_detail">أغلفتك والمقفلة تبقى كما هي</string>
     <string name="scrape_shape_redo_none">لا شيء يحتاج إلى إعادة</string>
     <plurals name="scrape_shape_redo_count">

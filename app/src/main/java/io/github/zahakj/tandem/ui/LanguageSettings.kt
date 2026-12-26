@@ -28,11 +28,11 @@ import io.github.zahakj.tandem.Tx
  */
 
 /** A greeting in each language, the picker's miniature of it. */
-private val Hello = mapOf("en" to "Hello", "ar" to "مرحبا", "ja" to "こんにちは", "zh-CN" to "你好", "fr" to "Bonjour", "pt-BR" to "Olá", "es" to "Hola")
+private val Hello = mapOf("en" to "Hello", "ar" to "مرحبا", "ja" to "こんにちは", "zh-CN" to "你好", "fr" to "Bonjour", "pt-BR" to "Olá", "es" to "Hola", "it" to "Ciao")
 
 @Composable
 fun languageSettings(): SettingSection {
-    val options = listOf(Lang.SYSTEM to Tx.s(R.string.common_language_system)) + Lang.offered.map { it.tag to it.name }
+    val options = listOf(Lang.SYSTEM to Tx.s(R.string.common_language_system)) + Lang.listed.map { it.tag to it.name }
     val label = Tx.s(R.string.common_language)
     val row = choice(
         label, Glyph.Text, Palette.Sky, Tx.s(R.string.common_language_help),

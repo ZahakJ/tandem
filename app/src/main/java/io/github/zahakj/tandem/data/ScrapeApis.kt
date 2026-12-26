@@ -1,5 +1,6 @@
 package io.github.zahakj.tandem.data
 
+import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -102,6 +103,10 @@ class Igdb(private val clientId: String, private val secret: String) {
             ScrapeSystems.igdb(game.systemIds),
         ).distinct()
 
+    /** [search] on [game]'s platforms by the first of [names] that is sure ([byNames]). */
+    fun find(names: List<String>, game: Game): IgdbGame? =
+        platformsFor(game).let { p -> byNames(names, { search(it, p) }) { n, g -> Match.similarity(g.name.orEmpty(), n) } }
+
     /** The closest game to [title] on IGDB [platforms] (or any platform when empty), if it's close enough. */
     fun search(title: String, platforms: List<Int>): IgdbGame? {
         val clean = Library.cleanTitle(title).replace("\"", "").replace("\\", "").trim()
@@ -115,7 +120,8 @@ class Igdb(private val clientId: String, private val secret: String) {
             append("limit 10;")
         }
         val hits = query("games", q).objects()
-        val best = hits.maxByOrNull { Match.similarity(it.optString("name"), clean) } ?: return null
+        // Equal names: the one listed first at IGDB, whatever order the answer came in.
+        val best = hits.minWithOrNull(compareBy({ -Match.similarity(it.optString("name"), clean) }, { it.optInt("id", Int.MAX_VALUE) })) ?: return null
         if (Match.similarity(best.optString("name"), clean) < 0.75f) return null
         return parse(best)
     }

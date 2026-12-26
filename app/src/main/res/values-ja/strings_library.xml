@@ -522,6 +522,7 @@
     <string name="library_gedit_kind_video">動画</string>
     <string name="library_gedit_slot_yours">自分で選択</string>
     <string name="library_gedit_slot_missing">なし</string>
+    <string name="library_gedit_source">取得元：%1$s</string>
     <string name="library_gedit_from_none">まだありません。</string>
     <string name="library_gedit_from_yours">自分で選んだので、取得しても変わりません。</string>
     <string name="library_gedit_from_scrape">取得で見つけたもの。「アートを探す」で置き換わることがあります。</string>
@@ -600,6 +601,14 @@
     <string name="library_gedit_on_top">いま上画面に表示中</string>
     <string name="library_gedit_on_bottom">いま下画面に表示中</string>
     <string name="library_gedit_on_both">いま両方の画面に表示中</string>
+    <string name="library_gedit_on_one">いま画面に表示中</string>
+    <string name="library_gedit_keeps_top">上画面は自分で選んだ画像のままです</string>
+    <string name="library_gedit_keeps_bottom">下画面は自分で選んだ画像のままです</string>
+    <string name="library_gedit_keeps_both">両方の画面とも自分で選んだ画像のままです</string>
+    <string name="library_gedit_keeps_one">画面は自分で選んだ画像のままです</string>
+    <string name="library_gedit_also_top">上画面にも使う</string>
+    <string name="library_gedit_also_bottom">下画面にも使う</string>
+    <string name="library_gedit_also_one">画面にも使う</string>
     <string name="library_screenart_tandem">Tandemのおすすめ</string>
     <string name="library_screenart_yours">自分で選択</string>
     <string name="library_screenart_let_tandem">Tandemにおまかせ</string>

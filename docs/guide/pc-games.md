@@ -119,7 +119,7 @@ Games on your PC also show in their systems, in collections and in search, in ev
 
 **Save games to** chooses which game folder new games go into: Tandem's `ROMs`, or one you added, such as on an SD card.
 
-To take a game off the device, <kbd>Y</kbd> › **Edit game** › **Remove from this device**. It stays on your PC, and shows with its cloud again. To keep its tile, play time and folders as they are, [archive it](library.md#archiving-a-game) instead.
+To take a game off the device, <kbd>Y</kbd> › **Edit** › **Remove from this device**. It stays on your PC, and shows with its cloud again. To keep its tile, play time and folders as they are, [archive it](library.md#archiving-a-game) instead.
 
 ## Keep your saves on your PC
 

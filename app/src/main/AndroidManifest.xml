@@ -250,6 +250,16 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
 
+        <!-- Pause in sleep: keeps Tandem there while a game is open, to pause it and let it go on (SleepPauseService.kt). -->
+        <service
+            android:name=".SleepPauseService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Pauses the open game while the handheld sleeps and lets it go on when the screen comes on" />
+        </service>
+
         <!-- Tandem Monitor, in a process of its own so neither can take the other down (monitor/MonitorService.kt). -->
         <service
             android:name=".monitor.MonitorService"

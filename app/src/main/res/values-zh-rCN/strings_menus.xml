@@ -27,7 +27,6 @@
     <string name="menus_game_achievements">成就</string>
     <string name="menus_game_achievements_help">这款游戏的全部 Steam 成就，以及每个成就的稀有程度。</string>
     <string name="menus_game_achievements_ra_help">这款游戏的全部 RetroAchievements 成就，可筛选，附稀有度和玩家提示。</string>
-    <string name="menus_game_edit">编辑游戏</string>
     <string name="menus_game_edit_no_art">无图片</string>
     <plurals name="menus_game_edit_locked">
         <item quantity="other">%1$d 项已锁定</item>
@@ -98,7 +97,6 @@
     <string name="menus_game_running">运行中</string>
     <string name="menus_game_running_help">这款游戏还在运行。</string>
     <string name="menus_game_view">显示选项</string>
-    <string name="menus_game_view_value">排序、标题…</string>
 
     <string name="menus_fav_removed">已取消收藏</string>
     <string name="menus_fav_added">已收藏 ♥</string>

@@ -54,7 +54,7 @@ Tu peux choisir le style à trois niveaux ; le choix du jeu l’emporte sur cel
 
 - **Tous les jeux :** **Paramètres › Deux écrans › Pendant le jeu › Écran du bas en jeu** (les émulateurs 3DS et DS gardent leur propre écran quoi qu’il dise).
 - **Un système :** **Paramètres › Bibliothèque et visuels › Systèmes et émulateurs**, <kbd>A</kbd> sur le système › **Écran du bas pendant le jeu**.
-- **Un jeu :** <kbd>Y</kbd> › **Modifier le jeu** › **Lancement** › **Écran du bas en jeu**.
+- **Un jeu :** <kbd>Y</kbd> › **Modifier** › **Lancement** › **Écran du bas en jeu**.
 
 Les jeux lancés sur l’écran du bas n’y ont jamais droit.
 
@@ -140,7 +140,7 @@ Dans les deux cas, la manette reste au jeu. Un jeu qui lit le clavier et la sour
 
 #### Veille et notifications
 
-- **Pause en veille** (**Paramètres › En jeu › Performances et veille**, activé par défaut, demande l’accès propre à la console, ou Shizuku lancé en root, et [Bouton Home des manettes](controls.md#the-controllers-home-guide-button) activé) : une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause, pour que le son d’un émulateur ne garde pas la console éveillée. Ils reprennent là où ils en étaient quand tu la réveilles.
+- **Pause en veille** (**Paramètres › En jeu › Performances et veille**, activé par défaut, demande l’accès propre à la console, ou Shizuku lancé en root) : une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause, pour que le son d’un émulateur ne garde pas la console éveillée. Ils reprennent là où ils en étaient quand tu la réveilles.
 - **Mode immersion** (**Paramètres › En jeu**, activé par défaut) : pendant une partie, Ne pas déranger est activé avec les règles de Tandem, pour que rien d’Android ne vienne t’interrompre : ni notifications qui surgissent, ni sons, ni lumières, ni vibrations, seulement les alarmes et le son du jeu. Les notifications arrivent quand même dans le volet pour plus tard. En revenant dans Tandem, Ne pas déranger reprend son état d’avant, et celui que tu as activé toi-même n’est jamais touché.
 
 <details>
@@ -185,7 +185,7 @@ Fais tourner un jeu gourmand à fond (et bruyamment), et tout le reste au frais 
 Le centre de contrôle de la Thor a un mode performance (Standard, Performance, Haute performance), un mode de ventilateur (Arrêt, Silencieux, Intelligent, Sport, ou une vitesse personnalisée) et une fréquence d’actualisation pour l’écran du haut (60 ou 120 Hz). Tandem peut les régler le temps d’une partie, et les remettre comme avant à ton retour :
 
 - **Pour tous les jeux :** **Paramètres › En jeu › Performances et veille**, les lignes **Mode performance**, **Mode du ventilateur** et **Fréquence d’actualisation**. Chacune démarre sur **Ne pas changer**, qui la laisse comme tu l’as réglée dans le centre de contrôle.
-- **Pour un jeu :** <kbd>Y</kbd> sur le jeu › **Modifier le jeu** › **Lancement**, les trois mêmes lignes ; <kbd>A</kbd> sur l’une d’elles liste ses options. **Par défaut** suit les paramètres ci-dessus, **Ne pas changer** n’y touche pas quoi que dise le réglage par défaut, et une valeur est propre à ce jeu.
+- **Pour un jeu :** <kbd>Y</kbd> sur le jeu › **Modifier** › **Lancement**, les trois mêmes lignes ; <kbd>A</kbd> sur l’une d’elles liste ses options. **Par défaut** suit les paramètres ci-dessus, **Ne pas changer** n’y touche pas quoi que dise le réglage par défaut, et une valeur est propre à ce jeu.
 
 Un jeu Switch gourmand peut avoir Haute performance, Sport et 120 Hz pendant que les jeux Game Boy gardent le mode Standard tout calme et 60 Hz. Le profil du jeu s’affiche sur une ligne de l’écran du bas pendant la partie (« Haute performance · Sport · 120 Hz »).
 
@@ -240,5 +240,5 @@ Tandem suit ce qu’Android annonce comme A et B ; s’ils te semblent inversé
 ## Astuces
 
 - **Garde les données de Tandem avec tes jeux.** **Paramètres › Tandem › Tes données › Sauvegarder** enregistre les favoris, le temps de jeu, l’apparence, la disposition de l’accueil et les choix d’émulateurs dans `ROMs/tandem/backup/` ; **Restaurer** les remet en place sur un nouvel appareil.
-- **Masque ce à quoi tu ne joues pas :** <kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Ranger** › **Masquer ce jeu**.
+- **Masque ce à quoi tu ne joues pas :** <kbd>Y</kbd> sur un jeu › **Modifier** › **Ranger** › **Masquer ce jeu**.
 - **Déjà scrapé avec ES-DE ?** Laisse les visuels où ils sont, dans `ES-DE/downloaded_media` ou `ROMs/downloaded_media` ; Tandem les utilise sur place.

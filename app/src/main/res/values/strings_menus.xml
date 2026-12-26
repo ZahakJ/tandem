@@ -41,7 +41,6 @@
     <string name="menus_game_achievements">Achievements</string>
     <string name="menus_game_achievements_help">Every Steam achievement of this game, with how rare each one is.</string>
     <string name="menus_game_achievements_ra_help">Every RetroAchievements achievement of this game, with filters, rarity and players\' hints.</string>
-    <string name="menus_game_edit">Edit game</string>
     <!-- Beside Edit game when the game has no box art yet: Find art is the first thing in there. Keep it short. -->
     <string name="menus_game_edit_no_art">No art</string>
     <!-- Beside Edit game: how many details are locked (kept as the user set them). -->
@@ -138,7 +137,6 @@
     <string name="menus_game_running_help">This game is still running.</string>
     <string name="menus_game_view">View options</string>
     <!-- Beside View options: what's in it. -->
-    <string name="menus_game_view_value">Sort, titles…</string>
 
     <!-- Favorites, from the game menu or the Favorite button. -->
     <string name="menus_fav_removed">Removed from favorites</string>

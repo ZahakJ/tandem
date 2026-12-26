@@ -4,7 +4,7 @@ The reference for scraping: sources, matching, options and files. For step-by-st
 getting keys) and what to do when a scrape finds nothing, see [Artwork and scraping](guide/scraping.md).
 
 Start a scrape from **Settings › Library & art › Scrape library**, from Y on a system (**Scrape these games**), or
-from Y › **Edit game** › **Find art** for one game. **Settings › Library & art › Set up sources** (also a step in the first-run
+from Y › **Edit** › **Find art** for one game. **Settings › Library & art › Set up sources** (also a step in the first-run
 welcome) explains every source, takes its keys, and has a **Test** button that does one real lookup ("Super Mario
 Odyssey") and shows ✓ or ✗ with the reason.
 
@@ -29,7 +29,9 @@ Sources are asked in order, and each is asked only for what is still missing: if
 description but no logo, SteamGridDB is asked for the logo only. Change the order with L1 / R1 on a source in
 **Set up sources** (or ◀▶ on its row in the scrape screen). The default is ScreenScraper, LaunchBox, IGDB,
 SteamGridDB, libretro, HowLongToBeat, iiDB; a source without its keys is skipped. For heroes
-and logos of PC, Switch and other modern systems, SteamGridDB goes first when it is on.
+and logos of PC, Switch and other modern systems, SteamGridDB goes first when it is on, unless you changed the
+order. Once you do, the first source with a picture is used. Covers, backgrounds, logos and screenshots can each have an
+order of their own ([how a picture is chosen](SCRAPING-SELECTION.md#the-players-own-order)).
 
 ### LaunchBox
 

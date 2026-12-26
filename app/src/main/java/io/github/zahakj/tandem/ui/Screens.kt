@@ -176,6 +176,9 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
         Nav.focusTick++
     }
 
+    // The only row needs no name over it. In the Studio every row has its handle.
+    val lone = !held && rows.count { it.keys.isNotEmpty() && (it.id == "systems" || sections.any { s -> s.id == it.id }) } < 2
+
     val scope = rememberCoroutineScope()
     // Room above and below each row, so a focused card can grow and glow without being clipped.
     val rowPadding = PaddingValues(horizontal = 22.dp, vertical = FocusRoom)
@@ -187,7 +190,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
         Column(Modifier.onFocusChanged { if (it.hasFocus && index >= 0) scope.launch { runCatching { outer.animateScrollToItem(snapIndex(index)) } } }) {
             val spec = if (held) sections.firstOrNull { it.id == id } else null
             if (spec != null) RowHandle(spec, vertical = true, Modifier.padding(start = 22.dp))
-            else if (title != null) SectionTitle(title, color, Modifier.padding(start = 22.dp))
+            else if (title != null && !(lone && id != "apps")) SectionTitle(title, color, Modifier.padding(start = 22.dp))
             PaddedScrolling(content = content)
         }
     }

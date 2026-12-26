@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Italian (italiano, tu). Words and tone: docs/i18n/glossary-it.md. -->
+<resources>
+    <string name="common_back">Indietro</string>
+    <string name="common_close">Chiudi</string>
+    <string name="common_choose">Scegli</string>
+    <string name="common_on">Attivato</string>
+    <string name="common_off">Disattivato</string>
+    <string name="common_clear">Cancella</string>
+    <string name="common_size_free">%1$s liberi</string>
+    <string name="common_percent">%1$d%%</string>
+    <string name="common_language">Lingua</string>
+    <string name="common_language_system">Predefinita di sistema</string>
+    <string name="common_language_help">Scegli la lingua di Tandem.</string>
+    <string name="common_list_sep">", "</string>
+    <string name="common_just_now">proprio ora</string>
+    <string name="common_minute_ago">un minuto fa</string>
+    <plurals name="common_minutes_ago">
+        <item quantity="one">%1$d minuto fa</item>
+        <item quantity="other">%1$d minuti fa</item>
+    </plurals>
+    <string name="common_hour_ago">un\'ora fa</string>
+    <plurals name="common_hours_ago">
+        <item quantity="one">%1$d ora fa</item>
+        <item quantity="other">%1$d ore fa</item>
+    </plurals>
+    <string name="common_yesterday">ieri</string>
+    <plurals name="common_days_ago">
+        <item quantity="one">%1$d giorno fa</item>
+        <item quantity="other">%1$d giorni fa</item>
+    </plurals>
+</resources>

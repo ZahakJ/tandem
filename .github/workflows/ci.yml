@@ -67,6 +67,11 @@ jobs:
       - name: Unit tests
         run: ./gradlew --no-daemon --stacktrace testDebugUnitTest
 
+      # These two live beside the picture tests (app/src/shots), which the run above leaves out: a screen
+      # with nothing moving on it must ask for no frames.
+      - name: Still screens stay still
+        run: ./gradlew --no-daemon --stacktrace testDebugUnitTest -Ptandem.shots --tests '*CompanionRestsTest' --tests '*StillBehindTest'
+
       - name: Build
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 

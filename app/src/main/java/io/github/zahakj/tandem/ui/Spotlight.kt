@@ -122,6 +122,8 @@ private class Spot(
     val app: String? = null,
     /** An empty spot on the icon grid: a calm card saying what A and Y do. */
     val empty: Boolean = false,
+    /** Y has a menu for it. */
+    val menu: Boolean = true,
     /** A designed folder's look (FolderLooks.kt): its shape and text title. */
     val style: io.github.zahakj.tandem.data.FolderStyle? = null,
     /** Drawn big and faint in the colour sweep when there is no hero (built-in and glyph folders). */
@@ -176,13 +178,15 @@ private fun spotFor(s: Selected, spot: GridItem?): Spot? {
         // Anything else that is a group (a subfolder, a genre, an app in the drawer): named for what it is.
         is Selected.Group -> {
             val type = when (val t = s.target) {
-                is io.github.zahakj.tandem.GroupTarget.System -> Tx.s(R.string.home_spot_folder)
+                is io.github.zahakj.tandem.GroupTarget.System -> Tx.s(if (t.folder == null) R.string.home_spot_system else R.string.home_spot_folder)
                 is io.github.zahakj.tandem.GroupTarget.Collection -> Tx.s(if (t.id.startsWith("genre:")) R.string.home_spot_genre else R.string.home_spot_collection)
                 io.github.zahakj.tandem.GroupTarget.Genres -> Tx.s(R.string.home_spot_collection)
                 null -> if (s.games.isNotEmpty()) Tx.s(R.string.home_spot_folder) else ""
             }
             Spot(
                 "grp:${s.title}:${s.subtitle}", s.title, type, s.subtitle, s.color, null, null, null, games = s.games, coverCard = true,
+                // Systems without games are only offered there.
+                menu = s.target != null || Nav.route != Route.Systems,
             )
         }
         is Selected.App -> Spot("app:${s.pkg}", s.pkg, Tx.s(R.string.home_spot_app), "", appTint(s.pkg), null, null, null, app = s.pkg)
@@ -955,7 +959,7 @@ private fun SpotHints(s: Spot, modifier: Modifier) {
         } else {
             val resumable = s.game != null && RunningGames.list.any { it.game?.key == s.game.key }
             ButtonHint("A", ShopWords.press(s.game.takeIf { s.app == null }) ?: Tx.s(if (s.game == null) R.string.home_spot_hint_open else if (resumable) R.string.home_spot_hint_resume else R.string.home_spot_hint_play), Palette.Mint)
-            ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
+            if (s.menu) ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
             if (xSwapHint()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
             if (ScreenRoles.xSwaps()) StickSearchHint()
             // What L1 / R1 do here (the groups, the shelves, the zoom, the systems either side), in the same pill.

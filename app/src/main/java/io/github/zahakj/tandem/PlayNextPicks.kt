@@ -46,11 +46,11 @@ object PlayNextPicks {
     /** Makes the games ready ahead, so opening the page finds them. Any thread. */
     fun warm() { inputs() }
 
-    /** The ideas for [span] and [kind] at [now]. */
-    fun line(span: PlaySpan = PlaySpan.Any, kind: PlayKind? = null, now: Long = System.currentTimeMillis()): Line {
+    /** The ideas for [span] and [kind] at [now]. [shown]: the games just shown for another time. */
+    fun line(span: PlaySpan = PlaySpan.Any, kind: PlayKind? = null, shown: Set<String> = emptySet(), now: Long = System.currentTimeMillis()): Line {
         val from = inputs()
         val list = WidgetStore.config.upNext.mapNotNull { it.key }
-        val ideas = PlayNext.ideas(from.input, now, ZoneId.systemDefault(), span, kind, list, PlayNextStore.state.notNow, WeekStore.state.notForMe)
+        val ideas = PlayNext.ideas(from.input, now, ZoneId.systemDefault(), span, kind, list, PlayNextStore.state.notNow, WeekStore.state.notForMe, shown)
         return Line(ideas, from.games)
     }
 

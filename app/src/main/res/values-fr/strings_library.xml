@@ -643,6 +643,7 @@
     <string name="library_gedit_kind_video">Vidéo</string>
     <string name="library_gedit_slot_yours">À toi</string>
     <string name="library_gedit_slot_missing">Manque</string>
+    <string name="library_gedit_source">Vient de %1$s</string>
     <string name="library_gedit_from_none">Rien pour l’instant.</string>
     <string name="library_gedit_from_yours">C’est toi qui l’as choisi : le scraping le garde.</string>
     <string name="library_gedit_from_scrape">Trouvé par un scraping. Trouver des visuels peut le remplacer.</string>
@@ -721,6 +722,14 @@
     <string name="library_gedit_on_top">À l’écran du haut en ce moment</string>
     <string name="library_gedit_on_bottom">À l’écran du bas en ce moment</string>
     <string name="library_gedit_on_both">Sur les deux écrans en ce moment</string>
+    <string name="library_gedit_on_one">À l’écran en ce moment</string>
+    <string name="library_gedit_keeps_top">L’écran du haut garde ton choix</string>
+    <string name="library_gedit_keeps_bottom">L’écran du bas garde ton choix</string>
+    <string name="library_gedit_keeps_both">Les deux écrans gardent tes choix</string>
+    <string name="library_gedit_keeps_one">L’écran garde ton choix</string>
+    <string name="library_gedit_also_top">Utiliser aussi sur l’écran du haut</string>
+    <string name="library_gedit_also_bottom">Utiliser aussi sur l’écran du bas</string>
+    <string name="library_gedit_also_one">Utiliser aussi à l’écran</string>
     <string name="library_screenart_tandem">Choix de Tandem</string>
     <string name="library_screenart_yours">Ton choix</string>
     <string name="library_screenart_let_tandem">Laisser Tandem choisir</string>

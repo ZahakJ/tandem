@@ -141,7 +141,7 @@ fun AppsScreen() {
             ) {
                 items(shown, key = { it.packageName }) { app ->
                     AppTile(
-                        app, Modifier.aspectRatio(0.9f).liftOrigin().takesFocus(gridRoute, app.packageName, gridFirst && app.packageName == target),
+                        app, Modifier.aspectRatio(0.9f).takesFocus(gridRoute, app.packageName, gridFirst && app.packageName == target),
                         onFocus = {
                             focused = app
                             FocusMemory.remember(routeKey, gridRoute)

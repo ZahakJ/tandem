@@ -330,7 +330,7 @@ fun ContainedArt(
     val (dw, dh) = remember(choice, w, h) { ArtFit.containSize(choice.width, choice.height, w, h) }
     // The blur needs only a small decode; its own request, so it never takes the sharp copy's cache entry.
     val stamp = Images.stampOf(choice.file.path)
-    val small = remember(choice.file, stamp) { coil.request.ImageRequest.Builder(ctx).data(choice.file).size(160).build() }
+    val small = remember(choice.file, stamp) { coil.request.ImageRequest.Builder(ctx).data(choice.file).size(160).memoryCacheKey("blur:" + choice.file.path + "@" + stamp).build() }
     val density = LocalDensity.current
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(tint.copy(alpha = 0.5f), tint.copy(alpha = 0.12f))))) {
         KenBurns(small, Modifier.fillMaxSize().blur(36.dp, BlurredEdgeTreatment.Rectangle).graphicsLayer { alpha = 0.75f }, moving = moving)

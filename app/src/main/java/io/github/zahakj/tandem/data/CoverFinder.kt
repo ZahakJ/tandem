@@ -28,19 +28,27 @@ internal object CoverFinder {
         if (Privacy.isHidden(game) || ScrapeMarks.missed(ScrapeMarks.key(game), kind)) return null
         val s = current(ctx)
         // A Switch game is known by its case, as elsewhere in the library.
-        val kinds = if (kind == MediaKind.Box && Packaging.casesFirst(game.platform.id)) listOf(MediaKind.Front, MediaKind.Box) else listOf(kind)
+        val kinds = if (kind == MediaKind.Box && s.settings.coverStyle == CoverStyle.Any && !s.sources.inOrder(kind) && Packaging.casesFirst(game.platform.id)) listOf(MediaKind.Front, MediaKind.Box) else listOf(kind)
         var data: ByteArray? = null
         var offered = false
         var unsure = false
         runBlocking {
             if (ScrapeSource.LaunchBox in s.sources.order && game.key !in s.found) runCatching { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game)))?.let(s.found::putAll) }
             val hits = HashMap<ScrapeSource, Hit?>()
+            suspend fun hit(src: ScrapeSource) = if (src in hits) hits[src] else s.sources.lookup(src, game, kinds, soundbite = false).also { hits[src] = it }
             for (k in kinds) {
+                // The style asked for comes before the order, as in a scrape.
+                if (k == MediaKind.Box && s.settings.coverStyle != CoverStyle.Any && ScrapeSource.SteamGridDb in s.sources.order) {
+                    data = hit(ScrapeSource.SteamGridDb)?.media?.invoke(k).orEmpty().filter { it.styled }.take(2)
+                        .firstNotNullOfOrNull { art -> runCatching { Net.bytes(art.url, maxBytes = 16 shl 20) }.getOrNull() }
+                    if (data != null) break
+                }
                 val search = ArtSearch(
                     s.sources.orderFor(k, game),
-                    offer = { src -> (if (src in hits) hits[src] else s.sources.lookup(src, game, kinds, soundbite = false).also { hits[src] = it })?.media?.invoke(k).orEmpty() },
+                    offer = { src -> hit(src)?.media?.invoke(k).orEmpty() },
                     fetch = { _, art -> runCatching { Net.bytes(art.url, maxBytes = 16 shl 20) }.getOrNull()?.let { b -> data = b; HERE } },
                     preferred = s.sources.promoted(k, game),
+                    inOrder = s.sources.inOrder(k),
                 )
                 val got = search.run()
                 offered = offered || search.offered
@@ -58,7 +66,7 @@ internal object CoverFinder {
         val now = android.os.SystemClock.elapsedRealtime()
         set?.let { if (it.settings == cfg && now - it.at < 3_600_000) return it }
         val order = sources()
-        val o = ScrapeOptions(setOf(MediaKind.Box, MediaKind.Front, MediaKind.Hero), false, ScrapeMode.Missing, cfg.regionPref, cfg.languageChain, sources = order)
+        val o = ScrapeOptions(setOf(MediaKind.Box, MediaKind.Front, MediaKind.Hero), false, ScrapeMode.Missing, cfg.regionPref, cfg.languageChain, sources = order, orders = cfg.chosenOrders, coverStyle = if (ScrapeSource.SteamGridDb in order) cfg.coverStyle else CoverStyle.Any)
         var threads = 1
         val ss = if (ScrapeSource.ScreenScraper !in order) null else runCatching { ScreenScraper(cfg).also { threads = it.signIn() } }.getOrNull()
         val igdb = if (ScrapeSource.Igdb !in order) null else runCatching { Igdb(cfg.igdbClientId, cfg.igdbSecret).also { it.signIn() } }.getOrNull()

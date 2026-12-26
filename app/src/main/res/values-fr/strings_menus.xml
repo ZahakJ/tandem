@@ -40,7 +40,6 @@
     <string name="menus_game_achievements">Succès</string>
     <string name="menus_game_achievements_help">Tous les succès Steam de ce jeu, avec leur rareté.</string>
     <string name="menus_game_achievements_ra_help">Tous les succès RetroAchievements de ce jeu, avec filtres, rareté et indices des joueurs.</string>
-    <string name="menus_game_edit">Modifier le jeu</string>
     <string name="menus_game_edit_no_art">Sans visuel</string>
     <!-- Beside Edit details: how many details are locked (kept as the user set them). -->
     <plurals name="menus_game_edit_locked">
@@ -122,7 +121,6 @@
     <string name="menus_game_running_help">Ce jeu tourne encore.</string>
     <string name="menus_game_view">Options d’affichage</string>
     <!-- Beside View options: what's in it. -->
-    <string name="menus_game_view_value">Tri, titres…</string>
 
     <!-- Favorites, from the game menu or the Favorite button. -->
     <string name="menus_fav_removed">Retiré des favoris</string>

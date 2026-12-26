@@ -19,7 +19,7 @@ O Tandem escolhe o app de cada jogo sozinho; você pode mudar por jogo.
 
 Para um jogo, o Tandem decide assim:
 
-1. **O emulador que você escolheu para ele é o usado** (<kbd>Y</kbd> › **Editar jogo** › **Jogar** › **Emulador**; veja [Escolher um emulador](library.md#choosing-an-emulator)). Peanuts Native e a versão personalizada dele estão nessa lista para todo jogo de Switch; para um jogo que o Tandem não sabe se o Peanuts preparou, a linha diz **Antes, precisa de Prepare no Peanuts**, e escolhê-la abre o Peanuts com o ID de título do jogo, quando o Tandem o conhece. O Asterwake também aparece; a linha dele diz **Inicia o jogo de forma nativa ou abre o app para prepará-lo**.
+1. **O emulador que você escolheu para ele é o usado** (<kbd>Y</kbd> › **Editar** › **Jogar** › **Emulador**; veja [Escolher um emulador](library.md#choosing-an-emulator)). Peanuts Native e a versão personalizada dele estão nessa lista para todo jogo de Switch; para um jogo que o Tandem não sabe se o Peanuts preparou, a linha diz **Antes, precisa de Prepare no Peanuts**, e escolhê-la abre o Peanuts com o ID de título do jogo, quando o Tandem o conhece. O Asterwake também aparece; a linha dele diz **Inicia o jogo de forma nativa ou abre o app para prepará-lo**.
 2. Senão, **um jogo que o Peanuts Native compilou roda nele**. Se os dois apps Peanuts o compilaram, roda no Peanuts Native oficial, o que é mantido em dia; um jogo que só a versão personalizada compilou roda nela.
 3. Senão, o emulador do sistema (Eden Duo, depois Eden; **Configurações › Biblioteca e arte › Sistemas e emuladores** muda o do sistema). Um jogo que o Peanuts não compilou nunca vai para ele sem você escolher.
 
@@ -67,15 +67,15 @@ O Peanuts Native constrói um jogo de Switch a partir da sua cópia, uma vez, no
 | O que você vê | Onde | O que significa |
 | --- | --- | --- |
 | Selo **⚡ Nativo** | Na tela inferior com o jogo, e no painel do Destaque | O Peanuts o compilou: <kbd>A</kbd> joga de forma nativa |
-| **Compilar versão nativa** | <kbd>Y</kbd> › **Editar jogo** › **Jogar** | O Peanuts tem um perfil para este jogo e versão e consegue compilá-lo. <kbd>A</kbd> inicia a compilação no app Peanuts mais completo que puder. O Pip diz "Compilando … de forma nativa. Leva de 5 a 40 minutos; você pode continuar jogando enquanto isso" |
-| **Compilando de forma nativa** · `Importing · 31 %` | <kbd>Y</kbd> › **Editar jogo** › **Jogar**, durante a compilação | A etapa e o andamento da compilação. <kbd>A</kbd> pergunta de novo ao Peanuts |
+| **Compilar versão nativa** | <kbd>Y</kbd> › **Editar** › **Jogar** | O Peanuts tem um perfil para este jogo e versão e consegue compilá-lo. <kbd>A</kbd> inicia a compilação no app Peanuts mais completo que puder. O Pip diz "Compilando … de forma nativa. Leva de 5 a 40 minutos; você pode continuar jogando enquanto isso" |
+| **Compilando de forma nativa** · `Importing · 31 %` | <kbd>Y</kbd> › **Editar** › **Jogar**, durante a compilação | A etapa e o andamento da compilação. <kbd>A</kbd> pergunta de novo ao Peanuts |
 | "O Peanuts Native não consegue compilar esta cópia: …" | Uma mensagem depois de pedir a compilação | O Peanuts recusou e diz o motivo (em geral uma versão sem perfil) |
 
 Nenhuma linha aparece para um jogo sem perfil no Peanuts. O andamento também aparece no app do Peanuts.
 
 ![A tela inferior com um jogo de Switch compilado pelo Peanuts Native em destaque: a arte, o logo e o selo ⚡ Nativo.](../../site/assets/screenshots/guide/peanuts-native-badge.webp "Um jogo que o Peanuts Native compilou")
 
-**A tela inferior.** O Peanuts Native desenha ele mesmo a segunda tela do jogo quando traz um companheiro para ele, então o Tandem deixa a tela inferior para ele (o estilo **Deixar com o emulador**). Em um jogo compilado sem companheiro, a tela inferior mostra a Arte do jogo do Tandem, como em qualquer outro. <kbd>Y</kbd> › **Editar jogo** › **Jogar** › **Tela inferior ao jogar** muda isso por jogo.
+**A tela inferior.** O Peanuts Native desenha ele mesmo a segunda tela do jogo quando traz um companheiro para ele, então o Tandem deixa a tela inferior para ele (o estilo **Deixar com o emulador**). Em um jogo compilado sem companheiro, a tela inferior mostra a Arte do jogo do Tandem, como em qualquer outro. <kbd>Y</kbd> › **Editar** › **Jogar** › **Tela inferior ao jogar** muda isso por jogo.
 
 <details>
 <summary>Como o Tandem acompanha o Peanuts</summary>
@@ -92,7 +92,7 @@ O [Asterwake](https://github.com/Link-248/asterwake) roda de forma nativa jogos 
 
 - **Iniciar um jogo.** O Tandem passa ao Asterwake o caminho do jogo: o `.nup` que o Peanuts fez a partir de um dump (`switch/Some Game/Some Game.nup`), quando existe, senão o próprio arquivo ou pasta do jogo. Um jogo que o Asterwake já preparou abre na hora. Qualquer outro abre o Asterwake com o jogo, para adicioná-lo ou prepará-lo; depois é só iniciá-lo de novo pelo Tandem.
 - **Não precisa do Shizuku**, e não há selo **⚡ Nativo**: o selo vem da biblioteca do Peanuts.
-- **A tela inferior.** No Thor, o próprio Asterwake preenche a tela inferior durante o jogo (estatísticas, a capa do jogo, um companheiro ou preto: **Settings › Display › Lower screen** no Asterwake), então o Tandem deixa a tela inferior para ele (**Deixar com o emulador**). Em outros portáteis o Asterwake não mexe nessa tela, e o Tandem mostra a arte do jogo como sempre. <kbd>Y</kbd> › **Editar jogo** › **Jogar** › **Tela inferior ao jogar** muda isso por jogo.
+- **A tela inferior.** No Thor, o próprio Asterwake preenche a tela inferior durante o jogo (estatísticas, a capa do jogo, um companheiro ou preto: **Settings › Display › Lower screen** no Asterwake), então o Tandem deixa a tela inferior para ele (**Deixar com o emulador**). Em outros portáteis o Asterwake não mexe nessa tela, e o Tandem mostra a arte do jogo como sempre. <kbd>Y</kbd> › **Editar** › **Jogar** › **Tela inferior ao jogar** muda isso por jogo.
 - **Os saves** ficam no Asterwake: não acompanham o jogo para o Eden Duo nem para o Peanuts.
 
 ## Um só save entre Eden Duo e Peanuts Native

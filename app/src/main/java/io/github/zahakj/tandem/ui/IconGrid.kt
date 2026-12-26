@@ -249,15 +249,35 @@ object IconGrid {
 
     /**
      * What the one-row view tells about: the highlighted tile as it is now (its words follow the language and the
-     * library), or the game on the Continue card, which is no tile.
+     * library), or what is highlighted beside the tiles: the game on the Continue card, an app in the dock. The first
+     * tile stands in only while nothing has been highlighted yet.
      */
-    internal fun told(items: List<GridItem>): GridItem? {
+    internal fun told(items: List<GridItem>, ctx: Context): GridItem? {
         val s = spot
         if (s != null) return if (s.kind == TileKind.Empty) s else items.firstOrNull { it.key == s.key } ?: s
-        val g = (Selection.current as? io.github.zahakj.tandem.Selected.GameItem)?.game ?: return items.firstOrNull()
+        val on = Selection.page
+        if (on is Selected.App) return docked(dockApp ?: on.pkg, ctx)
+        val g = (on as? Selected.GameItem)?.game ?: return items.firstOrNull()
         return GridItem(
             "card:" + g.key, TileKind.Game, g.title, Tx.s(R.string.home_spot_game), g.platform.name, SystemColors.of(g.platform.id), TileArt.GameBox(g), listOf(g),
             io.github.zahakj.tandem.Selected.GameItem(g), default = false, open = {}, game = g,
+        )
+    }
+
+    /** The dock's app that is or was last highlighted: All apps' own list highlights apps too, and is not the dock. */
+    internal val dockApp: String? get() = lastDock?.removePrefix("app:")
+
+    /** The highlight is beside the tiles, in the dock or in a list opened from it. */
+    internal val inDock: Boolean get() = spot == null && Selection.page is Selected.App
+
+    /** An app in the dock, All apps or one of Tandem's own, as the row under the icons tells about it. */
+    private fun docked(pkg: String, ctx: Context): GridItem {
+        val own = Dock.builtIn(pkg)
+        val all = pkg == Dock.ALL_APPS
+        return GridItem(
+            "dock:$pkg", if (own != null) TileKind.BuiltIn else if (all) TileKind.AllApps else TileKind.App,
+            if (all) Tx.s(R.string.grid_all_apps) else own?.title ?: AppLabels.of(ctx, pkg), if (all) "" else Tx.s(if (own != null) R.string.grid_type_tandem_app else R.string.grid_type_app), "",
+            appTint(pkg), TileArt.App(pkg), emptyList(), Selected.App(pkg), default = false, open = { if (all) Panels.openApps() else Dock.open(ctx, pkg) }, builtIn = own,
         )
     }
 
@@ -1166,11 +1186,13 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
                             EmptyGrid(libs.isNotEmpty())
                         } else {
                             val card: (@Composable (Modifier) -> Unit)? = cardGame?.let { g -> { mod -> ResumePage(g, cardRunning, deck, route, target, mod) } }
-                            TileGrid(
-                                cells, keys, owners, widgetSpans, route, target, m, corner, mode, look.gridScroll, labels, moving, card, pageSide,
-                                onFocus = { item -> closeStrip(); Panels.focusedApp = null; Selection.follow(later = true, pass = item::passing) { IconGrid.spot = item; Selection.current = item.selected } },
-                                onResumeFocus = closeStrip, spot = spot[0],
-                            )
+                            DimmedInDock(oneRow != null) {
+                                TileGrid(
+                                    cells, keys, owners, widgetSpans, route, target, m, corner, mode, look.gridScroll, labels, moving, card, pageSide,
+                                    onFocus = { item -> closeStrip(); Panels.focusedApp = null; Selection.follow(later = true, pass = item::passing) { IconGrid.spot = item; Selection.current = item.selected } },
+                                    onResumeFocus = closeStrip, spot = spot[0],
+                                )
+                            }
                         }
                         if (oneRow != null && items.isNotEmpty()) m.row?.let { p -> OneRowDetails(
                             items, oneRow, p, Modifier.fillMaxSize().padding(top = p.textTop).swapArrive(slot, 160f, 0f, flow * 20f * px),
@@ -2147,7 +2169,8 @@ internal fun tileKey(e: KeyEvent, p: TilePress, onClick: () -> Unit, onLong: (()
         if (ne.repeatCount == 0) {
             p.pressed = true; p.long = false
             p.timer?.let(longPressHandler::removeCallbacks)
-            p.timer = if (onLong == null) null else Runnable { if (p.pressed && !p.long) { p.long = true; p.pressed = false; onLong() } }
+            val stands = pressStands()
+            p.timer = if (onLong == null) null else Runnable { if (p.pressed && !p.long && stands()) { p.long = true; p.pressed = false; onLong() } }
                 .also { longPressHandler.postDelayed(it, LongPressMs) }
         }
         else if (onLong != null && p.pressed && !p.long && held >= LongPressMs) { p.long = true; p.pressed = false; onLong() }
@@ -2769,7 +2792,7 @@ private fun TileMenuPanel(catalog: GridCatalog, arranged: List<String>) {
 
 /**
  * Y on a tile: it lifts where it is with a short card beside it. Open and Edit, Close game while the game runs, and on a
- * game its quick options (gameQuickActions). Systems, lists and folders skip the card (IconGrid.openMenu). Everything else is in Edit
+ * game its own list (gameActions). Systems, lists and folders skip the card (IconGrid.openMenu). Everything else is in Edit
  * (TileEditor.kt); holding Y picks the tile up to move it.
  */
 private fun liftRoute(t: TileMenuTarget) = IconGrid.MENU_ROUTE + ":lift:" + (t.folder ?: "") + ":" + t.key
@@ -2780,6 +2803,7 @@ internal fun artless(platformId: String): Boolean {
     return lib.games.isNotEmpty() && lib.games.none { lib.box(it) != null }
 }
 
+@Composable
 internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec {
     val widget = item.kind == TileKind.Widget
     val actions = buildList {
@@ -2794,9 +2818,14 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
         }
         // A game still open can be closed from here too, as from its game menu: right under Resume.
         runningOf(item.game?.takeIf { item.kind == TileKind.Game || item.kind == TileKind.Now })?.let { r -> add(closeGameAction(ctx, r) { IconGrid.closeMenu() }) }
-        // A game's quick options: what people change most without opening the whole edit screen.
-        item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> addAll(gameQuickActions(g, t)) }
-        if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Pencil, Palette.Lavender) {
+        val g = item.game?.takeIf { item.kind == TileKind.Game }
+        // A game's own list, as Y gives it everywhere (Overlays.kt).
+        if (g != null) addAll(gameActions(
+            g, close = { IconGrid.closeMenu() },
+            back = { IconGrid.openMenu(t.key, t.folder); FocusMemory.remember(liftRoute(t) + ":main", "myrating") },
+            edit = { IconGrid.closeMenu(); TileEditor.open(t.key, t.folder) }, view = null,
+        ))
+        else if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Pencil, Palette.Lavender) {
             IconGrid.closeMenu()
             TileEditor.open(t.key, t.folder)
         })
@@ -2816,26 +2845,6 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
             WidgetView(w, GridWidgets.sizeFor(GridWidgets.span(t.key)), Modifier.fillMaxSize(), WidgetArea.Top, interactive = false, grid = true)
         } else LiftedTileArt(item)
     }
-}
-
-/**
- * A game tile's quick options on Y, between Play and Edit: favourite it, its status, your rating, and the emulator it
- * plays in (only when there is a choice). Everything else, its pictures too, is in Edit.
- */
-private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget): List<MenuAction> = buildList {
-    val meta = Store.get(g.key)
-    add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach,
-        value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
-    // The card's own second level: the statuses slide in where the list is (LiftMenu.kt).
-    add(StatusUi.group(g) { IconGrid.closeMenu() })
-    add(RatingUi.action(g, back = {
-        IconGrid.openMenu(t.key, t.folder)
-        FocusMemory.remember(liftRoute(t) + ":main", "myrating")
-    }) { IconGrid.closeMenu() })
-    if (SaveUi.offered) add(SaveUi.action(g) { IconGrid.closeMenu() })
-    val queued = UpNext.contains(g)
-    add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g); IconGrid.closeMenu() })
-    emulatorAction(g, quick = true)?.let(::add)
 }
 
 /** Open (or Play, or Resume) for a tile. */
@@ -3814,7 +3823,8 @@ internal fun Modifier.holdToLift(onLong: () -> Unit): Modifier {
         if (!select) return@onPreviewKeyEvent false
         if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) {
             timer[0]?.let(longPressHandler::removeCallbacks)
-            timer[0] = Runnable { timer[0] = null; latest() }.also { longPressHandler.postDelayed(it, LongPressMs) }
+            val stands = pressStands()
+            timer[0] = Runnable { timer[0] = null; if (stands()) latest() }.also { longPressHandler.postDelayed(it, LongPressMs) }
         } else if (e.type == KeyEventType.KeyUp) {
             timer[0]?.let(longPressHandler::removeCallbacks)
             timer[0] = null
@@ -3846,4 +3856,12 @@ internal object LiftRelease {
         if (IconGrid.moving != null) return false
         return take(e.type == KeyEventType.KeyDown, e.nativeKeyEvent.repeatCount)
     }
+}
+
+/** One row steps back while the highlight is in the dock, so the name under it isn't taken for the middle tile's. */
+@Composable
+private fun DimmedInDock(row: Boolean, content: @Composable () -> Unit) {
+    val back by remember(row) { androidx.compose.runtime.derivedStateOf { row && IconGrid.inDock } }
+    val dim = animateFloatAsState(if (back) 0.45f else 1f, Motion.fade(if (back) 160 else 120), label = "row-in-dock")
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = dim.value }, contentAlignment = if (row) Alignment.TopCenter else Alignment.Center) { content() }
 }

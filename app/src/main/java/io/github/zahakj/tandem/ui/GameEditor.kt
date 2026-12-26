@@ -88,6 +88,10 @@ object GameEditor {
     var artKind by mutableStateOf(MediaKind.Box)
         private set
 
+    /** The screen the chooser picks for (from that screen's page): the picture goes there alone. Null: it is the game's. */
+    var artScreen by mutableStateOf<io.github.zahakj.tandem.data.ArtScreen?>(null)
+        private set
+
     /** The chooser moved to [kind]. */
     internal fun kindShown(kind: MediaKind) { artKind = kind }
     var clearing by mutableStateOf<Pair<Int, Long>?>(null)
@@ -115,10 +119,10 @@ object GameEditor {
         editing = g
     }
 
-    /** The artwork chooser for [g], on [kind]; over the edit screen when that is open (B goes back to it). */
-    fun chooseArt(g: Game, kind: MediaKind = MediaKind.Box) {
+    /** The artwork chooser for [g], on [kind], for one [screen] or for the game; over the edit screen when that is open (B goes back to it). */
+    fun chooseArt(g: Game, kind: MediaKind = MediaKind.Box, screen: io.github.zahakj.tandem.data.ArtScreen? = null) {
         if (Privacy.isHidden(g)) { Toasts.show(Tx.s(R.string.library_edit_hidden_art)); return }
-        artKind = kind; artFor = g
+        artKind = kind; artScreen = screen; artFor = g
     }
 
     fun confirmClear(size: Pair<Int, Long>?) { FocusMemory.forget("clearmedia"); clearing = size ?: (0 to 0L) }
@@ -207,6 +211,9 @@ private fun chooserLabel(k: MediaKind): String = if (k == MediaKind.Hero) Tx.s(R
 // ---------------------------------------------------------------------------------------------------------------
 // Choose artwork
 
+/** Whom the chooser picks for, kept while it slides away. */
+private class ScreenPick(val screen: io.github.zahakj.tandem.data.ArtScreen?)
+
 private val CHOOSER_KINDS = listOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo)
 
 /** Box art is shown whole, not cropped to the tile, when the player keeps cover proportions. */
@@ -252,8 +259,10 @@ private fun ArtChooserPanel() {
     LaunchedEffect(game) { if (game != null) gallery = Scraper.gallery(game, FindArt.names[game.key]) }
     // The kind shown is the one it opens on next time.
     LaunchedEffect(kind) { if (game != null) GameEditor.kindShown(kind) }
+    // For a screen: only the pictures that fill one, and a choice goes to that screen alone.
+    val screen = rememberLatest(game?.let { ScreenPick(GameEditor.artScreen) })?.screen
     LaunchedEffect(game) {
-        if (game == null) return@LaunchedEffect
+        if (game == null || GameEditor.artScreen != null) return@LaunchedEffect
         Buttons.events.collect { b ->
             val i = CHOOSER_KINDS.indexOf(kind)
             when (b) {
@@ -268,29 +277,32 @@ private fun ArtChooserPanel() {
         val k = kind
         saving = true
         scope.launch {
-            val ok = withContext(Dispatchers.IO) {
-                runCatching {
-                    ctx.contentResolver.openInputStream(uri)?.use { input ->
-                        val bytes = input.readBytes()
-                        bytes.size <= 40 shl 20 && Scraper.useLocal(g, k, bytes)
-                    } ?: false
-                }.getOrDefault(false)
+            val bytes = withContext(Dispatchers.IO) {
+                runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() }?.takeIf { it.size <= 40 shl 20 } }.getOrNull()
             }
+            val s = GameEditor.artScreen
+            if (s != null) {
+                val ok = ScreenArtUi.put(g, s, withContext(Dispatchers.IO) { bytes?.let { runCatching { io.github.zahakj.tandem.data.Media.saveYours(g, it) }.getOrNull() } })
+                saving = false
+                if (!ok) Toasts.show(Tx.s(R.string.library_art_bad_picture))
+                return@launch
+            }
+            val used = bytes?.let { runCatching { Scraper.useLocal(g, k, it) }.getOrNull() }
             saving = false
-            Toasts.show(if (ok) Tx.s(R.string.library_art_from_picture, k.label) else Tx.s(R.string.library_art_bad_picture))
+            if (used != null) ScreenArtUi.saved(g, k, Tx.s(R.string.library_art_from_picture, k.label), used) else Toasts.show(Tx.s(R.string.library_art_bad_picture))
         }
     }
 
     OverlayPanel(game != null, onClose = { GameEditor.closeChooser() }) {
         val g = shown ?: return@OverlayPanel
-        val routeKey = "art:${g.key}:${kind.name}"
+        val routeKey = "art:${g.key}:${kind.name}" + (screen?.let { ":" + it.name } ?: "")
         val lib = Libraries.of(g)
         val current: File? = when (kind) {
             MediaKind.Box -> lib?.box(g)
-            MediaKind.Hero -> lib?.hero(g)
+            MediaKind.Hero -> if (screen == null) lib?.hero(g) else lib?.pinned(g, screen == io.github.zahakj.tandem.data.ArtScreen.Bottom) ?: lib?.hero(g)
             else -> lib?.logo(g)
         }
-        val locked = kind.field in g.meta.lockedFields
+        val locked = screen == null && kind.field in g.meta.lockedFields
         Column(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
             // The title and the kinds share a line where both fit whole; on a narrower screen the kinds go under it.
             ArtChooserHeader(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
@@ -305,14 +317,14 @@ private fun ArtChooserPanel() {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(Tx.s(R.string.library_art_title), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (locked) Tx.s(R.string.library_art_locked, g.title) else g.title, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (locked) Tx.s(R.string.library_art_locked, g.title) else listOfNotNull(screen?.let(ScreenArtUi::screenName), g.title).joinParts(), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
               }
               Row(verticalAlignment = Alignment.CenterVertically) {
                 if (saving) Pill(Tx.s(R.string.library_art_saving), Palette.Butter, Modifier.padding(end = 10.dp))
-                ButtonHint("L1", "", Palette.Lavender)
-                Spacer(Modifier.width(6.dp))
-                CHOOSER_KINDS.forEach { k ->
+                if (screen == null) ButtonHint("L1", "", Palette.Lavender)
+                if (screen == null) Spacer(Modifier.width(6.dp))
+                if (screen == null) CHOOSER_KINDS.forEach { k ->
                     val on = k == kind
                     FocusCard(
                         Modifier.padding(horizontal = 4.dp).height(34.dp), glow = Palette.Lavender, shape = RoundedCornerShape(17.dp),
@@ -323,8 +335,8 @@ private fun ArtChooserPanel() {
                         }
                     }
                 }
-                Spacer(Modifier.width(6.dp))
-                ButtonHint("R1", "", Palette.Lavender)
+                if (screen == null) Spacer(Modifier.width(6.dp))
+                if (screen == null) ButtonHint("R1", "", Palette.Lavender)
               }
             }
             val gal = gallery
@@ -356,19 +368,21 @@ private fun ArtChooserPanel() {
                     ActionTile("", Tx.s(R.string.library_art_automatic), kind, Palette.Mint, Modifier.remembersFocus(routeKey, "auto", false), glyph = Glyph.Pip) {
                         // This tile goes away with it: the highlight on the one beside it.
                         FocusMemory.remember(routeKey, "device")
-                        Scraper.resetArt(g, kind)
-                        Toasts.show(Tx.s(R.string.library_art_automatic_again, kind.label))
+                        val before = g.meta
+                        val back = Scraper.resetArt(g, kind)
+                        Undo.offer(Tx.s(R.string.library_art_automatic_again, kind.label)) { Scraper.putBack(g, kind, before, back) }
                     }
                 }
-                inside?.let { f ->
+                // On a screen's page it is among the pictures already.
+                if (screen == null) inside?.let { f ->
                     item(key = "game:${kind.name}") {
                         CandidateTile(Candidate(kind, Tx.s(R.string.library_art_origin_game), f.path, f.path), Modifier.remembersFocus(routeKey, "game", false)) {
                             if (saving) return@CandidateTile
                             saving = true
                             scope.launch {
-                                val ok = runCatching { Scraper.useLocal(g, kind, withContext(Dispatchers.IO) { f.readBytes() }) }.getOrDefault(false)
+                                val used = runCatching { Scraper.useLocal(g, kind, withContext(Dispatchers.IO) { f.readBytes() }) }.getOrNull()
                                 saving = false
-                                Toasts.show(if (ok) Tx.s(R.string.library_art_updated, kind.label) else Tx.s(R.string.library_art_bad_picture))
+                                if (used != null) ScreenArtUi.saved(g, kind, Tx.s(R.string.library_art_updated, kind.label), used) else Toasts.show(Tx.s(R.string.library_art_bad_picture))
                             }
                         }
                     }
@@ -380,9 +394,15 @@ private fun ArtChooserPanel() {
                         if (saving) return@CandidateTile
                         saving = true
                         scope.launch {
-                            val ok = Scraper.use(g, c)
+                            if (screen != null) {
+                                val ok = ScreenArtUi.put(g, screen, Scraper.forScreen(g, c))
+                                saving = false
+                                if (!ok) Toasts.show(Tx.s(R.string.library_art_download_failed))
+                                return@launch
+                            }
+                            val used = Scraper.use(g, c)
                             saving = false
-                            Toasts.show(if (ok) Tx.s(R.string.library_art_updated, c.kind.label) else Tx.s(R.string.library_art_download_failed))
+                            if (used != null) ScreenArtUi.saved(g, c.kind, Tx.s(R.string.library_art_updated, c.kind.label), used) else Toasts.show(Tx.s(R.string.library_art_download_failed))
                         }
                     }
                 }

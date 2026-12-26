@@ -17,6 +17,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
@@ -70,7 +72,7 @@ class ArtFramingShot {
         b.recycle()
     }
 
-    private fun start(lang: String, swapped: Boolean = false) {
+    private fun start(lang: String, swapped: Boolean = false, one: Boolean = false) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         SettingsClarityShot.start(ctx)
         HomeLayoutsShot().apply { library(); loader() }
@@ -97,7 +99,7 @@ class ArtFramingShot {
                         Themes.Driver()
                         SwapStage(ScreenSlot.Top) { TandemTheme { if (swapped) BottomContent() else Box(Modifier.fillMaxSize()) { Main(1) } } }
                     }
-                    Box(Modifier.width(with(d) { 620.toDp() }).fillMaxHeight().clipToBounds()) {
+                    if (!one) Box(Modifier.width(with(d) { 620.toDp() }).fillMaxHeight().clipToBounds()) {
                         SwapStage(ScreenSlot.Bottom) { TandemTheme { if (swapped) Box(Modifier.fillMaxSize()) { Main(1) } else BottomContent() } }
                     }
                 }
@@ -314,6 +316,62 @@ class ArtFramingShot {
         assertNull("the picker is done", ChoicePicker.row)
         assertNull("and offers nothing", ArtFraming.offered)
     }
+
+    private fun chips() = rule.onAllNodesWithTag("adjust-chip", useUnmergedTree = true).fetchSemanticsNodes().size
+    private fun tapChip() { rule.onNodeWithTag("adjust-chip", useUnmergedTree = true).performTouchInput { click() }; settle(2500) }
+
+    /** "R2 Adjust" on the big preview and on the highlighted wallpaper: a finger opens it, and it is there only when R2 does something. */
+    private fun plain(lang: String, one: Boolean) {
+        ScreenRoles.hasBottom = !one
+        try {
+            val n = (if (one) "one-" else "") + lang
+            start(lang, one = one)
+            for (s in if (one) listOf(ArtScreen.Top) else ArtScreen.entries) {
+                rule.runOnUiThread { GameEditor.edit(game); GameEditor.section = GameEditSection.Art; ScreenArtUi.openScreen(game, s) }; settle(3000)
+                picture("chip-${s.name.lowercase()}-$n")
+                assertEquals("on the preview", 1, chips())
+                tapChip()
+                assertTrue("a finger opens it", ArtFraming.open)
+                rule.runOnUiThread { ArtFraming.cancel() }; settle(800)
+                rule.runOnUiThread { GameEditor.close() }; settle(800)
+            }
+            // The wallpapers: on a picture, and none on a drawn one.
+            val wall = "file:" + File(wallpaperDir, "Star Drift.png").path
+            Store.updateSettings { it.copy(look = it.look.copy(wallTop = wall)) }; settle(1500)
+            rule.runOnUiThread { Studio.show() }; settle(1500)
+            var row: SettingRow? = null
+            for (id in Studio.spots().map { it.id }) {
+                rule.runOnUiThread { Studio.show(spot = id) }; settle(400)
+                row = Studio.rows().firstOrNull { it.adjust != null && it.selected == wall }; if (row != null) break
+            }
+            assertNotNull("a wallpaper row", row)
+            rule.runOnUiThread { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }; settle(1500)
+            rule.runOnUiThread { ChoicePicker.open(row!!) }; settle(2500)
+            picture("chip-walls-$n")
+            assertEquals("on the highlighted wallpaper alone", 1, chips())
+            tapChip()
+            assertTrue("a finger opens it, and doesn't choose the card", ArtFraming.open && ChoicePicker.row != null)
+            rule.runOnUiThread { ArtFraming.cancel(); ChoicePicker.close() }; settle(1000)
+            Store.updateSettings { it.copy(look = it.look.copy(wallTop = "hero")) }; settle(1000)
+            rule.runOnUiThread { Studio.show() }; settle(1000)
+            rule.runOnUiThread { Studio.show(spot = Studio.spots().map { it.id }.first { id -> Studio.show(spot = id); Studio.rows().any { it.en == row!!.en && it.adjust != null } }) }; settle(600)
+            val drawn = Studio.rows().first { it.en == row!!.en && it.adjust != null }
+            rule.runOnUiThread { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }; settle(1500)
+            rule.runOnUiThread { ChoicePicker.open(drawn) }; settle(2000)
+            picture("chip-drawn-$n")
+            assertEquals("nothing to adjust, nothing said", 0, chips()); assertNull(ArtFraming.offered)
+            rule.runOnUiThread { ChoicePicker.close() }; settle(500)
+        } finally {
+            ScreenRoles.hasBottom = true
+            Store.updateSettings { it.copy(look = it.look.copy(wallTop = "theme")) }
+            Lang.choose("en")
+        }
+    }
+
+    @Test fun plainEnglish() = plain("en", one = false)
+    @Test fun plainArabic() = plain("ar", one = false)
+    @Test fun plainOneScreen() = plain("en", one = true)
+    @Test fun plainOneScreenArabic() = plain("ar", one = true)
 
     /** Screens swapped: each screen's frame stays with the screen, whichever of the two shows the library. */
     @Test fun swapped() {

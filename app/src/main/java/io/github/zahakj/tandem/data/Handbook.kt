@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import io.github.zahakj.tandem.BuildConfig
+import io.github.zahakj.tandem.Lang
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -43,8 +45,12 @@ object Handbook {
         langsCache.getOrPut(lang) { runCatching { app.assets.list("$ROOT/$lang") }.getOrNull().orEmpty().map { it.removeSuffix(".md") }.toSet() }
     }
 
-    /** The folder of the handbook for Tandem's [locale]: "ar", "zh-CN", or "en" for English and languages without one. */
-    fun langFor(locale: java.util.Locale): String = when {
+    /**
+     * The folder of the handbook for Tandem's [locale]: "ar", "zh-CN", or "en" for English and languages without one.
+     * A language still being translated is English too, as the rest of Tandem is ([Lang.written]), unless [asked] for.
+     */
+    fun langFor(locale: java.util.Locale, asked: Boolean = BuildConfig.DEBUG && Lang.chosen != Lang.SYSTEM): String = when {
+        !asked && Lang.written(listOf(locale)).first() != locale -> "en"
         locale.language == "zh" -> "zh-CN"
         locale.language == "pt" -> "pt-BR"
         else -> locale.language

@@ -78,9 +78,6 @@ object StatusUi {
     /** The Status page's row for what [g] has now: a status's id, "unknown" for one Tandem doesn't know, or "none". */
     fun currentRow(g: Game): String = g.meta.shownStatus?.id ?: if (g.meta.status != null) "unknown" else "none"
 
-    /** The game whose Status page is open in the game menu (Overlays.kt), or null. */
-    var pageFor by mutableStateOf<String?>(null)
-
     /** Sets [g]'s status to [to] (null: none), says so, and offers Undo. */
     fun set(g: Game, to: PlayStatus?) {
         val before = g.meta

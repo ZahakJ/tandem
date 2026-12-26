@@ -138,10 +138,10 @@ internal object WorldStart {
 private class WorldTab(val id: String, val strip: StripGroup, val entries: List<HomeEntry>)
 
 /** The world's tabs for [lib]: only those with something in them, so a system never played opens on All games. */
-private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color: Color): List<WorldTab> {
+private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color: Color, bottom: Boolean): List<WorldTab> {
     val games = Collections.visible(lib.games)
     fun entry(prefix: String, g: Game, line: String) = HomeEntry(
-        prefix + g.key, g.title, line, "▶", color, listOf(g), Libraries.of(g)?.keyArt(g), Selected.GameItem(g), game = g,
+        prefix + g.key, g.title, line, "▶", color, listOf(g), Libraries.of(g)?.keyArt(g, bottom), Selected.GameItem(g), game = g,
     ) { Launcher.launch(ctx, g) }
     // A game of this system running now leads Recent, whenever it was last counted as played.
     val running = nowPlaying()?.game?.key?.let { k -> games.firstOrNull { it.key == k } }
@@ -189,7 +189,8 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
     val route = Route.Home.key
     val id = lib.platform.id
     val color = Palette.forName(id)
-    val tabs = remember(lib, Store.meta, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue, io.github.zahakj.tandem.RunningGames.list) { worldTabs(ctx, lib, color) }
+    val bottom = LocalScreenSlot.current == ScreenSlot.Bottom
+    val tabs = remember(lib, bottom, Store.meta, io.github.zahakj.tandem.Privacy.view, Lang.revision.intValue, io.github.zahakj.tandem.RunningGames.list) { worldTabs(ctx, lib, color, bottom) }
     val keys = remember(tabs) { tabs.flatMap { t -> t.entries.map { it.key } } }
     // The remembered entry (L1 / R1 and a tab tap move it, then tick) says which tab is open.
     // Shown for an option of Make it yours (StudioPlace): nobody moves in it, and it opens again on the tab each value

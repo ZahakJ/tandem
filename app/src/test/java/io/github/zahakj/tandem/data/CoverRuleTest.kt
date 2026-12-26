@@ -140,6 +140,33 @@ class CoverRuleTest {
         assertEquals(0, CoverRule.choose(listOf(box(1024, 1024), CoverCandidate(CoverSource.Picked, 128, 128)), 414, 414)!!.index)
     }
 
+    /** A cover chosen by hand once lost to the box front in a tall card, where the front fits as well and is bigger. */
+    @Test fun theCoverChosenByHandIsNeverReplacedByAnotherBox() {
+        val others = listOf(scan(576, 640), scan(880, 1000), scan(640, 640), scan(396, 644), box(1024, 1024), box(600, 900), key(1920, 1080))
+        for (size in listOf(512 to 512, 256 to 256, 96 to 96, 600 to 900, 900 to 400)) for (v in View.entries) for (shape in CoverShape.entries) {
+            val chosen = CoverCandidate(CoverSource.Chosen, size.first, size.second)
+            val all = others + chosen
+            val fit = CoverRule.choose(all, v.w, v.h, shape = shape)!!
+            // A wide card may take key art, as it does for every game; never another box.
+            if (v.w <= v.h || all[fit.index].source.boxLike) assertEquals("$size in $v, $shape", others.size, fit.index)
+            assertEquals(others.size, CoverRule.shapeIndex(all))
+            assertTrue(CoverRule.chosenIndex(all, shape).let { it == null || it == others.size })
+        }
+    }
+
+    @Test fun withSquareCoversASquareOneStandsBeforeTheScanWithTheStrip() {
+        // DS, GBA (its box is square itself) and 3DS: the front from the box-front folder, and the square cover.
+        for (front in listOf(scan(576, 640), scan(1000, 1000), scan(880, 1000))) for (v in listOf(View.Square, View.BigSquare, View.ListRow, View.Portrait, View.Spotlight3ds)) {
+            val both = listOf(front, box(512, 512))
+            assertEquals("${front.width} in $v", 1, CoverRule.choose(both, v.w, v.h, shape = CoverShape.Square)!!.index)
+            assertEquals(1, CoverRule.chosenIndex(both, CoverShape.Square))
+        }
+        // As the box, and without a square cover, the scan is the cover as ever.
+        assertEquals(0, CoverRule.choose(listOf(scan(1000, 1000), box(512, 512)), 230, 230)!!.index)
+        assertEquals(0, CoverRule.choose(listOf(scan(576, 640), box(600, 900)), 230, 230, shape = CoverShape.Square)!!.index)
+        assertEquals(0, CoverRule.chosenIndex(listOf(scan(1000, 1000)), CoverShape.Square))
+    }
+
     @Test fun noPictureNoCover() {
         assertNull(CoverRule.choose(emptyList(), 100, 100))
         assertNull(CoverRule.choose(listOf(box(0, 0)), 100, 100))
