@@ -28,7 +28,6 @@
     <string name="home_hero_gradient_none">Nenhum</string>
     <string name="home_hero_running">● Em execução</string>
     <string name="home_clock_all_apps">Todos os apps</string>
-    <string name="home_clock_date">EEEE, d \'de\' MMMM</string>
     <string name="home_resume_continue">CONTINUAR</string>
     <string name="home_resume_session">%1$s nesta sessão</string>
     <string name="home_resume_hint_resume">Retomar</string>
@@ -234,19 +233,19 @@
     <string name="home_running_played">%1$s · jogado por %2$s desta vez</string>
     <string name="home_running_app">%1$s · %2$s</string>
     <string name="home_running_closed">%1$s fechado</string>
-    <string name="home_running_close_failed">Não foi possível fechar. O Shizuku está em execução?</string>
+    <string name="home_running_close_failed">Não foi possível fechar. O acesso ao dispositivo está ativado?</string>
     <plurals name="home_running_closed_all">
         <item quantity="one">%1$d jogo fechado. Tudo em ordem!</item>
         <item quantity="other">%1$d jogos fechados. Tudo em ordem!</item>
     </plurals>
-    <string name="home_running_close_all_failed">Não foi possível fechá-los. O Shizuku está em execução?</string>
+    <string name="home_running_close_all_failed">Não foi possível fechá-los. O acesso ao dispositivo está ativado?</string>
     <string name="home_running_title">Em execução agora</string>
     <plurals name="home_running_open">
         <item quantity="one">%1$d aberto</item>
         <item quantity="other">%1$d abertos</item>
     </plurals>
     <string name="home_running_no_access">Ainda não consigo ver outros apps</string>
-    <string name="home_running_no_access_detail">Inicie o Shizuku e autorize o Tandem nele, e eu mostro aqui todos os jogos em execução.</string>
+    <string name="home_running_no_access_detail">Ative o acesso ao dispositivo, e eu mostro aqui todos os jogos em execução.</string>
     <string name="home_running_nothing">Nada em execução</string>
     <string name="home_running_nothing_detail">Inicie um jogo e ele espera por você aqui.</string>
     <string name="home_running_close_all_armed">De novo pra fechar tudo</string>
@@ -294,7 +293,6 @@
     <string name="home_crumb_library">Biblioteca e arte</string>
     <string name="home_crumb_game_folders">Pastas de jogos</string>
     <string name="home_crumb_scrape">Arte e detalhes</string>
-    <string name="home_crumb_stats">Estatísticas de jogo</string>
     <string name="home_crumb_widgets">Widgets</string>
     <string name="home_crumb_controls">Controles</string>
     <string name="home_crumb_rebind">Remapear botões</string>
@@ -345,8 +343,8 @@
     <string name="home_play_title">Início e jogo</string>
     <string name="home_play_use_home">App de tela inicial</string>
     <string name="home_play_use_home_help">Abra o Tandem com o botão Home.</string>
-    <string name="home_play_needs_shizuku">Requer Shizuku</string>
-    <string name="home_play_needs_shizuku_toast">Isso requer o Shizuku em execução, com o Tandem autorizado</string>
+    <string name="home_play_needs_shizuku">Requer acesso ao dispositivo</string>
+    <string name="home_play_needs_shizuku_toast">Primeiro ative o acesso ao dispositivo nas Configurações</string>
     <string name="home_play_close_previous">Fechar o jogo anterior</string>
     <string name="home_play_close_previous_help">Fecha o jogo em execução quando você abre outro.</string>
     <string name="home_play_ask_closing">Perguntar antes de fechar</string>
@@ -371,8 +369,8 @@
     </plurals>
     <string name="home_play_freeze">Pausar na suspensão</string>
     <string name="home_play_needs_root">Shizuku com root</string>
-    <string name="home_play_freeze_help">Pausa os jogos abertos enquanto a tela está desligada.</string>
-    <string name="home_play_needs_root_toast">Isso requer o Shizuku em execução como root</string>
+    <string name="home_play_freeze_help">Pausa os jogos abertos enquanto a tela está desligada. Requer o Botão Home do controle ativado.</string>
+    <string name="home_play_needs_root_toast">Isso requer o Shizuku com root</string>
     <string name="home_play_private">Modo privado</string>
     <string name="home_play_private_help">Tranca os jogos ocultos e mantém o Tandem offline.</string>
     <string name="home_play_offline">Jogos ocultos offline</string>

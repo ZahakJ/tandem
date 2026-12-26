@@ -52,6 +52,29 @@ class LibretroHostTest {
         assertEquals(emptyList<String>(), LibretroListing.fromGitHubTree(json, "Named_Titles"))
     }
 
+    @Test fun oneAnswerGivesEveryFolderInOnePass() {
+        val n = 40_000
+        val folders = listOf("Named_Boxarts", "Named_Titles", "Named_Snaps", "Named_Logos")
+        val json = buildString {
+            append("{\"tree\":[")
+            for (i in 0 until n) append("{\"path\":\"${folders[i % 4]}/Game $i (USA).png\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"$i\"},")
+            append("{\"path\":\"Named_Boxarts/Deep/Down.png\",\"mode\":\"100644\"},{\"path\":\"Named_Boxarts/.png\",\"mode\":\"100644\"},{\"path\":\"Named_Boxarts/Cut off")
+        }
+        val all = LibretroListing.fromGitHubTree(json, folders.take(3))
+        assertEquals(setOf("Named_Boxarts", "Named_Titles", "Named_Snaps"), all.keys)
+        for ((i, f) in folders.take(3).withIndex()) assertEquals((i until n step 4).map { "Game $it (USA)" }, all[f])
+    }
+
+    @Test fun theServersPageGivesItsNames() {
+        val html = """<a href="../">up</a><a href="?C=N">N</a><a href="Alien%203%20%28USA%29.png">x</a><a href="A+B%20%26%20C.png">y</a>"""
+        assertEquals(listOf("Alien 3 (USA)", "A+B & C"), LibretroListing.fromServerPage(html))
+    }
+
+    @Test fun aPictureMarkedAsAProgramIsListed() {
+        val json = """{"tree":[{"path": "Named_Boxarts/Galaga (Midway set 1).png", "mode": "100755", "type": "blob"}]}"""
+        assertEquals(listOf("Galaga (Midway set 1)"), LibretroListing.fromGitHubTree(json, "Named_Boxarts"))
+    }
+
     @Test fun aSymbolicLinkIsNotListedBecauseItsAddressAnswersWithTextNotAPicture() {
         // "Pokemon Omega Ruby (USA) (En,Ja,Fr,De,Es,It,Ko) (Rev 2).png" is a link to the file without "(Rev 2)".
         val json = """{"tree":[

@@ -119,7 +119,29 @@ Les jeux de ton PC apparaissent aussi dans leurs systèmes, dans les collections
 
 **Enregistrer les jeux dans** choisit le dossier où vont les nouveaux jeux : `ROMs` de Tandem, ou un dossier que tu as ajouté, par exemple sur une carte SD.
 
-Pour retirer un jeu de la console, <kbd>Y</kbd> › **Modifier le jeu** › **Retirer de cette console**. Il reste sur ton PC, et retrouve son nuage.
+Pour retirer un jeu de la console, <kbd>Y</kbd> › **Modifier le jeu** › **Retirer de cette console**. Il reste sur ton PC, et retrouve son nuage. Pour garder sa vignette, son temps de jeu et ses dossiers tels quels, [archive-le](library.md#archiving-a-game) plutôt.
+
+## Garde tes sauvegardes sur ton PC
+
+Tes sauvegardes peuvent être les mêmes sur tous tes appareils, grâce à un dossier sur ton propre PC. C’est désactivé tant que tu ne l’actives pas.
+
+1. Crée sur ton PC un dossier vide pour les sauvegardes. N’utilise pas celui de tes jeux.
+2. Lance la commande que Tandem affiche, à côté de celle de tes jeux :
+
+   ```
+   rclone serve webdav "Saves" --addr :8081 --user tandem --pass <le mot de passe affiché par Tandem>
+   ```
+
+3. Active les sauvegardes dans Tandem. Il trouve le dossier sur le même PC.
+
+On peut écrire dans ce dossier, il a donc son propre mot de passe. Tes jeux restent en lecture seule. Avant de lancer un jeu, Tandem cherche un instant une sauvegarde plus récente ; si ton PC est éteint, le jeu démarre simplement. Si une sauvegarde plus récente met plus de trois secondes environ à arriver, Tandem montre où elle en est : attends, ou appuie sur <kbd>A</kbd> pour jouer avec la sauvegarde de cet appareil. Quand tu le fermes, la sauvegarde part vers ton PC. Si les deux ont changé, Tandem demande laquelle garder, signale la plus récente, et garde aussi l’autre. Deux appareils du même nom se distinguent par un petit code ; donne à chacun son nom dans les paramètres d’Android pour le voir à la place.
+
+| Pris en charge | |
+|---|---|
+| RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. Pas les jeux sur disque, sauf PlayStation |
+| melonDS | Sauvegardes à côté du jeu |
+
+Les autres émulateurs et les états sauvegardés ne sont pas pris en charge. Tandem le dit sur le jeu. RomM ne peut pas encore garder ces sauvegardes.
 
 ## En cas de problème
 

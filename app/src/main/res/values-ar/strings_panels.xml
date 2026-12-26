@@ -92,7 +92,7 @@
     <string name="panels_quick_screensaver_start">ابدأ الآن</string>
     <string name="panels_quick_android">Android</string>
     <string name="panels_quick_android_settings">الإعدادات</string>
-    <string name="panels_quick_shizuku_note">مع Shizuku، تتحكّم في Wi-Fi والبلوتوث ووضع الطيران من هنا مباشرة.</string>
+    <string name="panels_quick_shizuku_note">مع «صلاحيات الجهاز»، تتحكّم في Wi-Fi والبلوتوث ووضع الطيران من هنا مباشرة.</string>
     <string name="panels_quick_allow_write">اسمح لـ Tandem بتغيير إعدادات النظام، ثم عُد إلى هنا</string>
     <string name="panels_quick_saver_on">توفير شحن البطارية مفعّل: خلفيات ثابتة وبلا موسيقى</string>
     <string name="panels_quick_saver_off">توفير شحن البطارية معطّل</string>

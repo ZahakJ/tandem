@@ -176,6 +176,8 @@ class Player(val song: Song, val rate: Int, seed: Int = 1) {
         val tape = mix.tape
         val revRet = mix.reverbReturn
         val echoRet = mix.echoReturn
+        // An echo nobody hears isn't played: with no return, nothing of it reaches the mix.
+        val echoes = echoRet != 0f || Synth.reference
         val choRet = mix.chorusReturn
         val crackle = mix.crackle.toFloat()
         val rain = mix.rain.toFloat()
@@ -184,7 +186,7 @@ class Player(val song: Song, val rate: Int, seed: Int = 1) {
             var wetR: Float
             if (hall != null) { hall.process(revL[i], revR[i]); wetL = hall.outL; wetR = hall.outR }
             else { reverb.process(revL[i], revR[i]); wetL = reverb.outL; wetR = reverb.outR }
-            echo.process(echoIn[i], echoIn[i])
+            if (echoes) echo.process(echoIn[i], echoIn[i])
             chorus.process(choL[i], choR[i])
             var l = dryL[i] + wetL * revRet + echo.outL * echoRet + chorus.outL * choRet
             var r = dryR[i] + wetR * revRet + echo.outR * echoRet + chorus.outR * choRet

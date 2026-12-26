@@ -46,6 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -517,19 +518,22 @@ fun NowPlayingCard(r: RunningGame) = NowPlayingCard(r, FocusMemory.get(Route.Hom
  * moves up smoothly instead of jumping.
  */
 @Composable
-fun NowPlayingSlot(r: RunningGame?) {
+fun NowPlayingSlot(r: RunningGame?, slim: Boolean = false) {
     val last = remember { arrayOfNulls<RunningGame>(1) }
     if (r != null) last[0] = r
     AnimatedVisibility(
         r != null, enter = androidx.compose.animation.EnterTransition.None,
         exit = fadeOut(Motion.fade(200)) + androidx.compose.animation.shrinkVertically(Motion.timed(320)),
-    ) { (r ?: last[0])?.let { NowPlayingCard(it) } }
+    ) { (r ?: last[0])?.let { NowPlayingCard(it, FocusMemory.get(Route.Home.key), slim) } }
 }
 
-/** [target] is the home screen's focus target (see rememberFocusTarget). */
+/**
+ * [target] is the home screen's focus target (see rememberFocusTarget). [slim]: one low row with no heading, for a home
+ * whose games need the height (the Carousel's boxes).
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun NowPlayingCard(r: RunningGame, target: String?) {
+fun NowPlayingCard(r: RunningGame, target: String?, slim: Boolean = false) {
     val ctx = LocalContext.current
     val game = r.game ?: return
     val lib = Libraries.of(game)
@@ -543,8 +547,8 @@ fun NowPlayingCard(r: RunningGame, target: String?) {
     var resumeFocused by remember { mutableStateOf(false) }
     InterceptButtons(resumeFocused) { b -> if (b == Button.Y) { resumePageClose(ctx, r); true } else false }
     Column(Modifier.bringIntoViewRequester(reveal).padding(horizontal = 22.dp).studioAnchor("hero")) {
-        SectionTitle(Tx.s(R.string.home_now_title), Palette.Mint)
-        Row(Modifier.fillMaxWidth().height(112.dp).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (!slim) SectionTitle(Tx.s(R.string.home_now_title), Palette.Mint)
+        Row(Modifier.fillMaxWidth().height(if (slim) 70.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f) else 112.dp).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             FocusCard(
                 Modifier.weight(1f).fillMaxHeight().onFocusChanged { resumeFocused = it.hasFocus }.takesFocus(route, "now:resume", target == "now:resume"),
                 glow = color, going = RunningClose.leaving == r.pkg,
@@ -555,17 +559,19 @@ fun NowPlayingCard(r: RunningGame, target: String?) {
                 val hero = lib?.hero(game) ?: lib?.screenshot(game)
                 // The art fades out on the left, where the text sits, instead of sitting under a dark band.
                 if (hero != null) AsyncImage(hero, null, Modifier.fillMaxSize().fadeMaskHorizontal(0f to 0.12f, 0.45f to 0.4f, 1f to 1f), contentScale = ContentScale.Crop)
-                Row(Modifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxSize().padding(if (slim) 6.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.fillMaxHeight().aspectRatio(1f).shadow(6.dp, RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp))) { GameArt(game) }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(Tx.s(R.string.home_now_paused_in, r.appName).uppercase(Lang.locale), style = MaterialTheme.typography.labelMedium, color = Palette.Mint, maxLines = 1)
                         Text(game.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(r.detail(), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
+                        if (!slim) Text(r.detail(), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
                     }
-                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val hints = @Composable {
                         ButtonHint("A", Tx.s(R.string.home_running_hint_resume), Palette.Mint)
                         CloseHint(r, Tx.s(R.string.home_running_hint_close))
                     }
+                    if (slim) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) { hints() }
+                    else Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { hints() }
                     Spacer(Modifier.width(6.dp))
                 }
             }
@@ -577,9 +583,11 @@ fun NowPlayingCard(r: RunningGame, target: String?) {
                     onClick = { Panels.openSwitcher() },
                 ) {
                     // The other running games as a small fanned stack, the switcher in miniature, and how many.
-                    Column(Modifier.fillMaxSize().padding(vertical = 8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                        MiniStack(RunningGames.list.filter { it.pkg != r.pkg }.take(2))
-                        Spacer(Modifier.height(6.dp))
+                    Column(Modifier.fillMaxSize().padding(vertical = if (slim) 4.dp else 8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (!slim) {
+                            MiniStack(RunningGames.list.filter { it.pkg != r.pkg }.take(2))
+                            Spacer(Modifier.height(6.dp))
+                        }
                         Text("+$others " + Tx.s(R.string.home_now_more), style = MaterialTheme.typography.labelLarge, color = Palette.readable(Palette.Lavender), maxLines = 1)
                     }
                 }
@@ -668,7 +676,7 @@ fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.D
         }
         // Stats and Quick only when asked for (Appearance › Top bar): Start and R2 already open them.
         if (Store.settings.look.topShortcuts && room >= TopChipsRoom + 170.dp) {
-            if (Nav.route != Route.Stats) TopChip(Tx.s(R.string.home_top_stats), Palette.Butter) { Nav.go(Route.Stats) }
+            TopChip(Tx.s(R.string.home_top_stats), Palette.Butter) { StatsUi.show() }
             TopChip(Tx.s(R.string.home_top_quick), Palette.Lavender) { Panels.toggleQuick() }
         }
     } }

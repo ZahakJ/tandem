@@ -70,7 +70,7 @@
     <string name="studio_after">Después</string>
     <string name="studio_more">+%1$d más</string>
     <string name="studio_change_line">%1$s: %2$s</string>
-    <string name="studio_change_tiles">Mosaicos del inicio</string>
+    <string name="studio_change_tiles">Íconos del inicio</string>
     <string name="studio_change_other">Otros ajustes</string>
     <string name="studio_setup_ask">¿Usar %1$s?</string>
     <string name="studio_setup_replaces">Tu tema, diseño, dock y widgets pueden cambiar.</string>

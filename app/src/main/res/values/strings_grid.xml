@@ -181,7 +181,7 @@
     <!-- The designer's title on one of its pages: "Design · Icon". -->
     <string name="grid_design_page">Design · %1$s</string>
     <string name="grid_design_icon">Icon</string>
-    <string name="grid_design_colour">Colour</string>
+    <string name="grid_design_colour">Color</string>
     <!-- The big picture behind the folder's games (the hero art). -->
     <string name="grid_design_hero">Hero</string>
     <!-- How the folder's name is drawn: text or a logo. -->
@@ -216,7 +216,7 @@
     <string name="grid_design_glyph">Glyph</string>
     <string name="grid_design_emoji">Emoji</string>
     <string name="grid_design_picture">Picture</string>
-    <string name="grid_design_colour_sweep">Colour sweep</string>
+    <string name="grid_design_colour_sweep">Color sweep</string>
     <string name="grid_design_cover_wall">Cover wall</string>
     <string name="grid_design_game_hero">A game\'s hero</string>
     <!-- The title as text: "Text · Bold · Medium". %1$s is the weight, %2$s the size. -->
@@ -232,8 +232,8 @@
     <string name="grid_design_size_small">Small</string>
     <string name="grid_design_size_medium">Medium</string>
     <string name="grid_design_size_large">Large</string>
-    <string name="grid_design_no_picture">This icon has no picture to take a colour from</string>
-    <string name="grid_design_no_colour">No clear colour in that art</string>
+    <string name="grid_design_no_picture">This icon has no picture to take a color from</string>
+    <string name="grid_design_no_colour">No clear color in that art</string>
     <string name="grid_design_picture_failed">Couldn\'t use that picture</string>
     <!-- ROMs/tandem/art/folders is a folder on the device; keep it as it is. -->
     <string name="grid_design_picture_saved">Saved to ROMs/tandem/art/folders</string>
@@ -330,13 +330,8 @@
         <item quantity="one">Icons: %1$d row</item>
         <item quantity="other">Icons: %1$d rows</item>
     </plurals>
-    <!-- %1$s is one of the icon sizes below. -->
+    <!-- %1$s says how many: "7 columns". -->
     <string name="grid_zoom_icons">Icons: %1$s</string>
-    <string name="grid_size_large">Large</string>
-    <string name="grid_size_largeish">Large-ish</string>
-    <string name="grid_size_medium">Medium</string>
-    <string name="grid_size_smallish">Small-ish</string>
-    <string name="grid_size_small">Small</string>
 
     <!-- What each collection is, on the other screen. "Y › …" names menu items as they are written there. -->
     <string name="grid_blurb_fav">Games you\'ve hearted. Y › Favorite on any game</string>
@@ -360,6 +355,8 @@
     <string name="grid_played_time">%1$s played</string>
     <!-- Time played, before the time: "Played 3 h 20 min". -->
     <string name="grid_played_for">Played %1$s</string>
+    <!-- Under the chosen icon with one row: %1$s is "yesterday", "3 days ago" or a date. -->
+    <string name="grid_row_last_played">Last played %1$s</string>
 
     <!-- The home grid with nothing on it. -->
     <string name="grid_empty_title">Your home grid is empty</string>
@@ -370,7 +367,7 @@
     <string name="grid_running_badge">Playing</string>
 
     <!-- Moving a tile (Y › Move). -->
-    <string name="grid_move_cancelled">Move cancelled: it went back to its spot</string>
+    <string name="grid_move_cancelled">Move canceled: it went back to its spot</string>
     <string name="grid_move_now_playing">Now playing stays at the front</string>
     <!-- %1$s is how the folder is sorted ("A–Z"…). -->
     <string name="grid_move_sorted">Sorted %1$s. Y › Sort › Manual to move things by hand</string>
@@ -593,20 +590,22 @@
     <string name="grid_spot_grid_look_sub">Size, rows, corners</string>
     <!-- Y › Edit: the edit screen's sections, stepped with L1 / R1. Short: they sit side by side as tabs. -->
     <string name="grid_edit_section_look">Look</string>
-    <string name="grid_edit_section_look_blurb">Its name, picture, colour, shape and corners</string>
+    <string name="grid_edit_section_look_blurb">Its name, picture, color, shape and corners</string>
     <string name="grid_edit_section_options">Options</string>
     <string name="grid_edit_section_options_blurb">What\'s inside, and how it opens</string>
     <string name="grid_edit_section_organize">Organize</string>
     <string name="grid_edit_section_organize_blurb">Where it lives, hiding it, taking it away</string>
     <!-- A card under a section's rows when it has only a few: one friendly line about the section. -->
     <string name="grid_edit_tip_look">Every change shows at once: here, on the grid and on the other screen.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="grid_edit_tip_look_one">Every change shows at once, here and on the grid.</string>
     <string name="grid_edit_tip_options">Where a value shows ◂ ▸, Left and Right change it in place.</string>
     <string name="grid_edit_tip_organize">Hidden things wait in Start › Hidden, ready to come back.</string>
     <!-- Over the tile's name on the edit screen; %1$s is its kind (Folder, System, App…). -->
     <string name="grid_edit_heading">Edit · %1$s</string>
     <string name="grid_edit_done">Done</string>
     <string name="grid_edit_artwork">Artwork</string>
-    <string name="grid_edit_artwork_sub">Icons, glyphs, covers or your own picture</string>
+    <string name="grid_edit_artwork_sub">Icons, covers or your own</string>
     <string name="grid_edit_hero_sub">The big picture on the other screen</string>
     <string name="grid_edit_logo">Logo</string>
     <string name="grid_edit_logo_sub">The title over the hero</string>
@@ -641,6 +640,7 @@
     <string name="grid_design_group_yours">Your pictures</string>
     <!-- Artwork studio, for a system: a heading over Tandem's drawn art sets (Make it yours › Icon art). -->
     <string name="grid_design_group_sets">Tandem sets</string>
+    <string name="grid_design_group_drawings">Tandem\'s drawings</string>
     <!-- Artwork studio, for a system when an art set is on for every system: keep the pack's art (or Tandem's drawn icon) here. -->
     <string name="grid_design_set_none">Pack art</string>
     <!-- Artwork studio, for a system: a heading over the pictures fetched from the web for it (Fetch system art). -->
@@ -666,7 +666,7 @@
     <string name="grid_form_combine_all">All rules</string>
     <!-- Option of the Match row. Keep short. -->
     <string name="grid_form_combine_any">Any rule</string>
-    <string name="grid_form_combine_help">All rules: a game must pass every rule you set. Any rule: one is enough, so \"Favourites\" and \"RPG\" gives every favourite and every RPG. Rules left at Any don\'t count.</string>
+    <string name="grid_form_combine_help">All rules: a game must pass every rule you set. Any rule: one is enough, so \"Favorites\" and \"RPG\" gives every favorite and every RPG. Rules left at Any don\'t count.</string>
     <!-- Smart folder form row: the lowest rating. -->
     <string name="grid_form_rating_from">Rating from</string>
     <!-- Smart folder form row: the highest rating. -->

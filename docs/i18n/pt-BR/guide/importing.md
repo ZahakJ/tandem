@@ -18,13 +18,21 @@ Para cada sistema, o Tandem olha estes lugares e usa todos os arquivos que achar
 | Origem | Local |
 | --- | --- |
 | Uma gamelist ao lado dos jogos | `ROMs/<system folder>/gamelist.xml` |
-| ES-DE | `ES-DE/gamelists/<system>/gamelist.xml` no armazenamento interno |
+| ES-DE | `ES-DE/gamelists/<system>/gamelist.xml` no armazenamento interno ou em um cartão SD |
 | Cocoon | A pasta `ROMs/backups/cocoon_backup_*` mais nova, em `categories/metadata/<system>/gamelist.xml` |
 
 `<system>` é o `id` do sistema ou um dos nomes `art` dele no [`platforms.json`](platforms.md), então para o 3DS tanto `n3ds` quanto `3ds` funcionam.
 
 > [!TIP]
 > Para importar do Cocoon, faça primeiro um backup no Cocoon e confira que ele foi salvo em `ROMs/backups/`.
+
+## A arte do ES-DE fica onde está
+
+O Tandem mostra as imagens, os vídeos e os manuais que o ES-DE buscou direto da pasta do ES-DE. Nada é copiado, e o Tandem nunca grava, renomeia nem apaga nada lá.
+
+- **Onde:** `ES-DE/downloaded_media` na raiz do armazenamento interno ou de um cartão SD, ou a pasta definida no ES-DE como **Game media directory**.
+- **O que você buscar depois no ES-DE** aparece após a próxima verificação, sem importar nada.
+- **O que é seu vem primeiro:** a arte que você escolheu no Tandem, depois a das suas pastas de jogos e de `ROMs/downloaded_media`, e então a do ES-DE.
 
 ## O que vem junto
 

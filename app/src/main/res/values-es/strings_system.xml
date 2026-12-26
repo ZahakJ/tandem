@@ -69,8 +69,8 @@
         <item quantity="other">Se cerraron %1$d apps, %2$s liberados</item>
     </plurals>
     <string name="system_mem_bulk_failed">No se pudieron cerrar</string>
-    <string name="system_mem_shizuku_button">Configurar Shizuku</string>
-    <string name="system_mem_only_tandem">Sin Shizuku, Tandem solo se ve a sí mismo. Configúralo para ver todas las apps, también las abiertas fuera de Tandem, y cerrarlas.</string>
+    <string name="system_mem_shizuku_button">Activar acceso</string>
+    <string name="system_mem_only_tandem">Sin el acceso al dispositivo, Tandem solo se ve a sí mismo. Actívalo para ver todas las apps, también las abiertas fuera de Tandem, y cerrarlas.</string>
     <string name="system_mem_breakdown">Dónde está tu memoria</string>
     <string name="system_mem_part_apps">Apps</string>
     <string name="system_mem_part_android">Android</string>
@@ -90,7 +90,7 @@
     <string name="system_disk_measuring">Midiendo qué llena tu almacenamiento…</string>
     <string name="system_disk_measuring_update">Midiendo de nuevo…</string>
     <string name="system_disk_measured">Medido %1$s. Select vuelve a medir.</string>
-    <string name="system_disk_without_shizuku">Las apps y los datos de emuladores necesitan Shizuku para medirse; por ahora cuentan como Otros.</string>
+    <string name="system_disk_without_shizuku">Las apps y los datos de emuladores necesitan el acceso al dispositivo para medirse; por ahora cuentan como Otros.</string>
     <string name="system_disk_measuring_again">Midiendo de nuevo</string>
     <string name="system_disk_kind_games">Juegos</string>
     <string name="system_disk_kind_pc">Juegos de PC</string>
@@ -101,8 +101,8 @@
     <string name="system_disk_kind_other">Otros</string>
     <string name="system_disk_free_part">Libre</string>
     <string name="system_disk_free_short">libre</string>
-    <string name="system_disk_needs_shizuku_short">Shizuku</string>
-    <string name="system_disk_needs_shizuku">Requiere Shizuku</string>
+    <string name="system_disk_needs_shizuku_short">Sin acceso</string>
+    <string name="system_disk_needs_shizuku">Requiere acceso al dispositivo</string>
     <string name="system_disk_places">Lugares</string>
     <string name="system_disk_internal">Almacenamiento interno</string>
     <string name="system_disk_place_storage">Todas las carpetas, la más grande primero</string>
@@ -132,7 +132,7 @@
     <string name="system_disk_cache_changed">modificado %1$s</string>
     <string name="system_disk_caches_note">Los emuladores crean estas cachés al jugar y las vuelven a crear cuando hace falta: los juegos pueden tener tirones la primera vez después.</string>
     <string name="system_disk_caches_none">No hay cachés de emuladores que borrar.</string>
-    <string name="system_disk_caches_need_shizuku">Los emuladores guardan sus cachés en sus propias carpetas: Tandem necesita Shizuku para verlas.</string>
+    <string name="system_disk_caches_need_shizuku">Los emuladores guardan sus cachés en sus propias carpetas: Tandem necesita el acceso al dispositivo para verlas.</string>
     <string name="system_disk_largest_none">Todavía no se encontró nada grande.</string>
     <string name="system_disk_folder_empty">Esta carpeta está vacía.</string>
     <string name="system_disk_go_back">Volver</string>

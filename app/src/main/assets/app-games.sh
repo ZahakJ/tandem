@@ -5,7 +5,9 @@
 #   app-games.sh stat FILE...                    "<size> <mtime> <path>" for each FILE that exists
 #   app-games.sh read FILE                       the file's text, then "ok" on a line of its own
 #   app-games.sh copy DIR REF SRC NAME [...]     copies each SRC to DIR/NAME, owned and labelled like REF (Tandem's
-#                                                folder), so Tandem can read and delete the copies
+#                                                folder), so Tandem can read and delete the copies. A SRC that isn't
+#                                                there is left out; one that couldn't be copied leaves nothing behind,
+#                                                and "failed NAME" and a last "failed" are printed instead of "ok"
 cmd="$1"; shift
 case "$cmd" in
 stat)
@@ -24,11 +26,18 @@ copy)
   [ -d "$dir" ] || { echo "no folder $dir"; exit 2; }
   owner="$(stat -c %u:%g "$ref")"
   label="$(stat -c %C "$ref")"
+  [ -n "$owner" ] && [ -n "$label" ] || { echo "no owner for $dir"; exit 2; }
+  bad=0
   while [ $# -ge 2 ]; do
-    src="$1"; dst="$dir/$2"; shift 2
+    src="$1"; name="$2"; dst="$dir/$2"; shift 2
     [ -f "$src" ] || continue
-    cp "$src" "$dst" && chown "$owner" "$dst" && chmod 600 "$dst" && chcon "$label" "$dst"
+    if ! { cp "$src" "$dst" && chown "$owner" "$dst" && chmod 600 "$dst" && chcon "$label" "$dst"; }; then
+      rm -f "$dst"
+      echo "failed $name"
+      bad=1
+    fi
   done
+  [ "$bad" = 0 ] || { echo failed; exit 1; }
   echo ok
   exit 0 ;;
 *)

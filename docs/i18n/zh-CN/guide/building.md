@@ -102,7 +102,7 @@ adb logcat -s Tandem
 <details>
 <summary>助手是怎么构建和打包的</summary>
 
-助手是一个小 C 程序，`app/src/padlink/padlink.c`。构建时会用 SDK 里最新的 NDK 把它编译成 64 位 ARM 版本（任务 `buildPadLink`），打包为 `lib/arm64-v8a/libpadlink.so`；原生库会在安装时解压出来（`useLegacyPackaging`），这样 Tandem 才能通过 Shizuku 或 `su` 运行它。想在设备上手动试试：`adb shell <Tandem's lib folder>/libpadlink.so` 会打印它的用法。
+助手是一个小 C 程序，`app/src/padlink/padlink.c`。构建时会用 SDK 里最新的 NDK 把它编译成 64 位 ARM 版本（任务 `buildPadLink` 和 `buildAccess`），打包为 `lib/arm64-v8a/libpadlink.so`；原生库会在安装时解压出来（`useLegacyPackaging`），这样 Tandem 才能通过 Shizuku 或 `su` 运行它。想在设备上手动试试：`adb shell <Tandem's lib folder>/libpadlink.so` 会打印它的用法。第二个程序 `app/src/access/letgo.c` 用来启动“设备权限”背后的助手（[工作原理](../../../DEVICE-ACCESS.md)，英文）。
 
 </details>
 

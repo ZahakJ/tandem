@@ -88,6 +88,8 @@ enum class Command(@StringRes private val labelRes: Int, val default: Binding?, 
     Clip(R.string.controls_command_clip, null, R.string.controls_command_clip_help),
     /** A game's whole story, from wherever it is shown clipped: on a stick click, which nothing else uses. */
     Story(R.string.controls_command_story, Binding.of(Pad.R3), R.string.controls_command_story_help),
+    /** Search, from the home and the lists of games: on the other stick click, so it is there where X does something else. */
+    Search(R.string.controls_command_search, Binding.of(Pad.L3), R.string.controls_command_search_help),
     /**
      * Picking a tile up to move it: the Options button held on the icon grid. Never stored and never rebound on its
      * own: it follows whatever Options is bound to, and exists only while the grid has a tile to pick up
@@ -96,8 +98,11 @@ enum class Command(@StringRes private val labelRes: Int, val default: Binding?, 
     Grab(R.string.controls_command_grab, null, R.string.controls_command_grab_help),
     ControllerHome(R.string.controls_command_home, Binding.of(Pad.Home), R.string.controls_command_home_help);
 
-    val label: String get() = Tx.s(labelRes)
-    val help: String get() = Tx.s(helpRes)
+    // X only searches where there are no screens to swap.
+    private val searches: Boolean get() = this == Action && io.github.zahakj.tandem.ui.ScreenRoles.oneScreen
+
+    val label: String get() = Tx.s(if (searches) R.string.controls_command_action_one else labelRes)
+    val help: String get() = Tx.s(if (searches) R.string.controls_command_action_help_one else helpRes)
 
     /** How the command reaches the rest of Tandem. */
     enum class Kind {
@@ -130,6 +135,7 @@ enum class Command(@StringRes private val labelRes: Int, val default: Binding?, 
         Screenshot -> Button.Screenshot
         Clip -> Button.Clip
         Story -> Button.Story
+        Search -> Button.Search
         Grab -> Button.Grab
         else -> null
     }
@@ -166,10 +172,19 @@ object Bindings {
 
     val defaults: Map<Command, Binding?> = Command.entries.associateWith { it.default }
 
-    /** The live map from what controllers.json stores: only the commands that differ from their default ("" is unbound). */
-    fun resolve(stored: Map<String, String>): Map<Command, Binding?> = Command.entries.associateWith { c ->
-        val s = stored[c.name] ?: return@associateWith c.default
-        if (s.isEmpty()) null else Binding.parse(s) ?: c.default
+    /**
+     * The live map from what controllers.json stores: only the commands that differ from their default ("" is unbound).
+     * A binding somebody chose wins over a default: a command still on its default gets no button while another command
+     * was given that very button (a default added in a later version, on a button already put to use).
+     */
+    fun resolve(stored: Map<String, String>): Map<Command, Binding?> {
+        val chosen = HashMap<Command, Binding>()
+        for (c in Command.entries) stored[c.name]?.takeIf { it.isNotEmpty() }?.let { Binding.parse(it) }?.let { chosen[c] = it }
+        return Command.entries.associateWith { c ->
+            chosen[c]?.let { return@associateWith it }
+            if (stored[c.name]?.isEmpty() == true) return@associateWith null
+            c.default?.takeIf { d -> chosen.none { (_, b) -> b == d } }
+        }
     }
 
     /** What to store for [map]: the differences from the defaults, so a new default reaches everyone who hasn't changed it. */
@@ -301,7 +316,14 @@ object Bindings {
  *
  * Pure: the host calls [down], [up] and, at [deadline], [tick], and carries out the [Out]s.
  */
-class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private val holdMs: Long = Bindings.HOLD_MS) {
+class ChordEngine(
+    private val bindings: () -> Map<Command, Binding?>, private val holdMs: Long = Bindings.HOLD_MS,
+    /**
+     * Options does its tap on the way down though holding it picks the tile up ([Command.Grab]): its menu opens at once
+     * and turns into the pick-up when the button stays down. Only where the hold can take the tap back.
+     */
+    private val early: () -> Boolean = { false },
+) {
     sealed interface Out {
         /** The commands bound to one binding, as one press; [repeat] when it is a held shoulder's repeat ([REPEATS]). */
         data class Fire(val commands: List<Command>, val repeat: Boolean = false) : Out
@@ -316,6 +338,10 @@ class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private va
     private val used = HashSet<Pad>()
     /** Held buttons whose down went out as [Out.Pass] or [Out.Unbound], so their up must follow. */
     private val forwarded = HashSet<Pad>()
+    /** The held button whose tap went out on the way down though its hold still runs ([early]). */
+    private var tapped: Pad? = null
+    /** What the hold under way fires, as it was when the button went down: a menu its tap opened changes the bindings. */
+    private var holdFires: List<Command> = emptyList()
     private var holdPad: Pad? = null
     private var holdStart = 0L
     /** A shoulder held on its own that repeats its tap ([REPEATS]), or is about to. */
@@ -326,9 +352,9 @@ class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private va
      * Null when no hold is running.
      */
     fun charging(): Pair<Command, LongRange>? {
-        val pad = holdPad ?: return null
+        if (holdPad == null) return null
         val at = deadline ?: return null
-        val c = holdOf(bindings(), pad).firstOrNull() ?: return null
+        val c = holdFires.firstOrNull() ?: return null
         return c to (holdStart..at)
     }
 
@@ -375,12 +401,18 @@ class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private va
             if (hold.isNotEmpty()) {
                 holdPad = pad
                 holdStart = now
+                holdFires = hold
                 deadline = now + if (Command.Grab in hold) minOf(holdMs, Bindings.GRAB_MS) else holdMs
             } else if (held.size == 1 && repeatsOn(map, pad)) {
                 // It waits for its release because of a chord (L1 + R1 + Select), so holding it would do nothing: held on
                 // its own a while, it pages instead, at a steady pace, until it is let go or another button joins.
                 repeatPad = pad
                 deadline = now + REPEAT_DELAY_MS
+            }
+            val tap = tapOf(map, pad)
+            if (Command.Grab in hold && held.size == 1 && tap.isNotEmpty() && map.values.none { it != null && it.chord && pad in it.pads } && early()) {
+                tapped = pad
+                return listOf(Out.Fire(tap))
             }
             return emptyList()
         }
@@ -406,10 +438,11 @@ class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private va
             forwarded.remove(pad) -> listOf(if (pass != null) Out.Pass(pass, pad, false) else Out.Unbound(pad, false))
             // The down was lost (a reset while the button was held): a pass-through key still gets its release.
             !wasHeld -> if (pass != null) listOf(Out.Pass(pass, pad, false)) else emptyList()
-            pad in used -> emptyList()
+            pad in used || pad == tapped -> emptyList()
             tap.isNotEmpty() -> listOf(Out.Fire(tap))
             else -> emptyList()
         }
+        if (tapped == pad) tapped = null
         used -= pad
         return out
     }
@@ -431,7 +464,7 @@ class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private va
         deadline = null
         if (pad == null || pad !in held || pad in used) return emptyList()
         used += pad
-        val hold = holdOf(bindings(), pad)
+        val hold = holdFires
         return if (hold.isEmpty()) emptyList() else listOf(Out.Fire(hold))
     }
 
@@ -440,6 +473,7 @@ class ChordEngine(private val bindings: () -> Map<Command, Binding?>, private va
         held.clear()
         used.clear()
         forwarded.clear()
+        tapped = null
         holdPad = null
         repeatPad = null
         deadline = null

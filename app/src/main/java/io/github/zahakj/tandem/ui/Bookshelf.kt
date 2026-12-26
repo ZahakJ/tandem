@@ -197,12 +197,27 @@ object CoverShapes {
         })
     }
 
-    /** The picture's width over height from its header, remembered with the picture; null when it can't be read. */
-    private fun measure(ctx: Context, id: String, key: String, file: File): Float? {
+    /** Measures again, after a scrape, the covers whose picture was replaced by another in the same place (Redo covers). */
+    fun recheck(ctx: Context) {
+        val known = synchronized(stamps) { stamps.toMap() }
+        inBackground({
+            val news = CoverShapeCache.replaced(known, ::ratio)
+            if (news.isEmpty()) return@inBackground
+            synchronized(stamps) { for ((id, n) in news) stamps[id] = known.getValue(id).first to n.second }
+            main.post { for ((id, n) in news) shapes[id]?.value = n.first; saveLater(ctx) }
+        })
+    }
+
+    /** The picture's width over height from its header; null when it can't be read. */
+    private fun ratio(file: File): Float? {
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, o)
-        if (o.outWidth <= 0 || o.outHeight <= 0) return null
-        val ratio = o.outWidth.toFloat() / o.outHeight
+        return if (o.outWidth <= 0 || o.outHeight <= 0) null else o.outWidth.toFloat() / o.outHeight
+    }
+
+    /** [ratio], remembered with the picture. */
+    private fun measure(ctx: Context, id: String, key: String, file: File): Float? {
+        val ratio = ratio(file) ?: return null
         synchronized(stamps) { stamps[id] = key to CoverShapeCache.Stamp.of(file) }
         main.post { saveLater(ctx) }
         return ratio
@@ -693,7 +708,9 @@ private fun Standing(
     val spinePx = with(density) { size.spine.toPx() }
     // The cover's shape, as every view draws it (Packaging.frontRatio): a Switch case's always, else a real box scan's
     // own, else the system's real cover (the art is fitted into it); a system without packaging keeps its picture's.
-    val ratio = Packaging.frontRatio(
+    // A cover in the shape the player chose keeps it (CoverShape), whatever the case.
+    val own = CoverArts.chosen(ctx, game)
+    val ratio = own?.ratio ?: Packaging.frontRatio(
         spec, pack?.takeIf { it.scan && it.art != null }?.aspect, if (spec == null) CoverShapes.of(ctx, game) else null,
     )
     val cover = size.height * ratio
@@ -737,7 +754,7 @@ private fun Standing(
                 val plastic = spec?.plastic
                 Box(Modifier.fillMaxSize().then(if (plastic != null) Modifier.background(Color(plastic)).padding(3.dp).clip(RoundedCornerShape(2.dp)) else Modifier)) {
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides direction) {
-                        GameCover(game, size.height)
+                        GameCover(game, size.height, only = own)
                         PcGameMark(game)
                     }
                 }

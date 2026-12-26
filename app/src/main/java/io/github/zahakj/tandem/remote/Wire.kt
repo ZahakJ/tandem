@@ -73,12 +73,18 @@ class Wire(
     private val idle = ArrayDeque<Line>()
     private val live: MutableSet<Socket> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
+    /** What goes out with a request: [length] bytes, from the start each time it is opened. */
+    class Upload(val length: Long, val type: String, val open: () -> InputStream)
+
     /** Sends a request and hands its answer to [read]. [path] is encoded and follows the address's own folder. */
     fun <T> request(
         method: String, path: String, headers: Map<String, String> = emptyMap(), body: ByteArray? = null,
         type: String = "application/json", read: (Reply) -> T,
-    ): T {
-        val (reply, end) = send(method, address.base + path, headers, body, type)
+    ): T = request(method, path, headers, body?.let { b -> Upload(b.size.toLong(), type) { b.inputStream() } }, read)
+
+    /** The same with a body that is read as it goes. */
+    fun <T> request(method: String, path: String, headers: Map<String, String>, body: Upload?, read: (Reply) -> T): T {
+        val (reply, end) = send(method, address.base + path, headers, body)
         try { return read(reply) }
         // Hung up in the middle of the answer (Tandem's own say what they mean already).
         catch (e: IOException) { throw if (e.javaClass.name.startsWith("java")) broken(e) else e }
@@ -87,7 +93,7 @@ class Wire(
 
     /** Like [request], leaving the answer open: close what comes with it. */
     fun open(method: String, path: String, headers: Map<String, String> = emptyMap()): Pair<Reply, Closeable> =
-        send(method, address.base + path, headers, null, "")
+        send(method, address.base + path, headers, null)
 
     fun close() { synchronized(idle) { idle.toList().also { idle.clear() } }.forEach { it.socket.quietly() } }
 
@@ -98,7 +104,7 @@ class Wire(
     fun greeting(): String { gate(); val line = connect(); try { return greet(line) } catch (e: IOException) { throw e as? SourceError ?: broken(e) } finally { line.socket.quietly() } }
 
     private fun greet(line: Line): String {
-        val (reply, end) = exchange(line, "OPTIONS", address.base + "/", emptyMap(), null, "", stranger = true)
+        val (reply, end) = exchange(line, "OPTIONS", address.base + "/", emptyMap(), null, stranger = true)
         try { reply.bytes(64 * 1024); return Greeting.of(reply) } finally { end.close() }
     }
 
@@ -112,10 +118,10 @@ class Wire(
         return if (line.reusable) line else connect()
     }
 
-    private fun send(method: String, target: String, headers: Map<String, String>, body: ByteArray?, type: String): Pair<Reply, Closeable> {
+    private fun send(method: String, target: String, headers: Map<String, String>, body: Upload?): Pair<Reply, Closeable> {
         var at = target
         for (hop in 0..HOPS) {
-            val (reply, end) = once(method, at, headers, body, type)
+            val (reply, end) = once(method, at, headers, body)
             if (reply.status !in REDIRECTS) return reply to end
             val to = reply.header("location")
             end.close()
@@ -142,18 +148,18 @@ class Wire(
         return u.rawPath.orEmpty().ifEmpty { "/" } + (u.rawQuery?.let { "?$it" } ?: "")
     }
 
-    private fun once(method: String, target: String, headers: Map<String, String>, body: ByteArray?, type: String): Pair<Reply, Closeable> {
+    private fun once(method: String, target: String, headers: Map<String, String>, body: Upload?): Pair<Reply, Closeable> {
         gate()
         val kept = synchronized(idle) { idle.removeLastOrNull() }
         if (kept != null) {
             // A kept connection may have been closed by the PC meanwhile: reads are simply asked again on a new one.
             if (method == "GET" || method == "HEAD" || method == "PROPFIND") {
-                try { return exchange(kept, method, target, headers, body, type) } catch (e: SourceError) { kept.socket.quietly(); throw e } catch (_: IOException) { kept.socket.quietly() }
+                try { return exchange(kept, method, target, headers, body) } catch (e: SourceError) { kept.socket.quietly(); throw e } catch (_: IOException) { kept.socket.quietly() }
             } else kept.socket.quietly()
         }
         val fresh = known()
         try {
-            return exchange(fresh, method, target, headers, body, type)
+            return exchange(fresh, method, target, headers, body)
         } catch (e: SourceError) {
             fresh.socket.quietly(); throw e
         } catch (e: IOException) {
@@ -235,30 +241,32 @@ class Wire(
         return seen
     }
 
-    private fun exchange(line: Line, method: String, target: String, headers: Map<String, String>, body: ByteArray?, type: String, /** Names nobody, and hands the connection back to its caller. */ stranger: Boolean = false): Pair<Reply, Closeable> {
+    private fun exchange(line: Line, method: String, target: String, headers: Map<String, String>, body: Upload?, /** Names nobody, and hands the connection back to its caller. */ stranger: Boolean = false): Pair<Reply, Closeable> {
         val head = buildString {
             append(method).append(' ').append(target.ifEmpty { "/" }).append(" HTTP/1.1\r\n")
             append("Host: ").append(address.hostHeader).append("\r\n")
             append("User-Agent: Tandem\r\nAccept-Encoding: identity\r\nConnection: keep-alive\r\n")
             auth?.takeIf { !stranger }?.let { append("Authorization: ").append(it).append("\r\n") }
             for ((k, v) in headers) append(k).append(": ").append(v).append("\r\n")
-            if (body != null) append("Content-Type: ").append(type).append("\r\nContent-Length: ").append(body.size).append("\r\n")
+            if (body != null) append("Content-Type: ").append(body.type).append("\r\nContent-Length: ").append(body.length).append("\r\n")
             append("\r\n")
         }
         // Nothing typed or received may add a line of its own.
         if (head.any { it.code > 0xff } || head.split("\r\n").any { l -> l.any { it < ' ' } }) throw SourceError(SourceError.Kind.BadAddress)
         val out = line.socket.getOutputStream()
         out.write(head.toByteArray(Charsets.ISO_8859_1))
-        if (body != null) out.write(body)
-        out.flush()
+        // An answer may come before all is sent (no room, not allowed): the PC then stops listening, and says why.
+        val stopped = if (body != null) send(body, out) else { out.flush(); null }
         val input = line.input
         var status: Int
         var fields: Map<String, String>
         do {
-            val first = line(input, HEAD) ?: throw EOFException()
+            val first = (if (stopped == null) line(input, HEAD) else try { line(input, HEAD) } catch (_: IOException) { throw stopped }) ?: throw stopped ?: EOFException()
             status = Regex("""HTTP/1\.[01] (\d{3})( .*)?""").matchEntire(first)?.groupValues?.get(1)?.toInt() ?: throw SourceError(SourceError.Kind.NotIt)
             fields = head(input)
         } while (status in 100..199)
+        // Taken whole though not all of it was sent: that can't be.
+        if (stopped != null && status < 400) throw stopped
         val length = fields["content-length"]?.trim()?.toLongOrNull()?.takeIf { it >= 0 } ?: -1L
         val chunked = fields["transfer-encoding"]?.contains("chunked", true) == true
         val empty = method == "HEAD" || status == 204 || status == 304
@@ -268,13 +276,29 @@ class Wire(
             length >= 0 -> Sized(input, length)
             else -> Rest(input)
         }
-        val keep = (empty || chunked || length >= 0) && !fields["connection"].orEmpty().contains("close", true)
+        val keep = stopped == null && (empty || chunked || length >= 0) && !fields["connection"].orEmpty().contains("close", true)
         val end = Closeable {
             if (!keep || !stream.finished) line.socket.quietly()
             else if (stranger) line.reusable = true
             else synchronized(idle) { idle.addLast(line); if (idle.size > lanes) idle.removeFirst() else null }?.socket?.quietly()
         }
         return Reply(status, fields, if (chunked) -1 else if (empty) 0 else length, Gated(stream)) to end
+    }
+
+    /** Sends [body]; hands back why the PC stopped taking it. */
+    private fun send(body: Upload, out: java.io.OutputStream): IOException? {
+        val b = ByteArray(64 * 1024)
+        var left = body.length
+        body.open().use { from ->
+            while (left > 0) {
+                val n = from.read(b, 0, minOf(b.size.toLong(), left).toInt())
+                if (n < 0) throw EOFException("shorter than it said")
+                gate()
+                try { out.write(b, 0, n) } catch (e: IOException) { return e }
+                left -= n
+            }
+        }
+        return try { out.flush(); null } catch (e: IOException) { e }
     }
 
     private fun head(input: InputStream): Map<String, String> {

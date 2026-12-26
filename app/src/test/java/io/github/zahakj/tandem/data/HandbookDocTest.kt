@@ -92,7 +92,7 @@ class HandbookDocTest {
     @Test fun tables() {
         val p = page(
             "# T\n\nL.\n\n| Group | Setting | Default | What it does |\n| --- | :---: | ---: | :--- |\n" +
-                "| Colour | Accent colour | the theme's | Your colour, `a|b` and <kbd>A</kbd>. |\n| Colour | Pipe \\| here |\n",
+                "| Colour | Accent color | the theme's | Your colour, `a|b` and <kbd>A</kbd>. |\n| Colour | Pipe \\| here |\n",
         )
         val t = p.blocks[0] as HbBlock.Table
         assertEquals(listOf("Group", "Setting", "Default", "What it does"), t.head.map { HandbookMd.plain(it) })
@@ -108,12 +108,12 @@ class HandbookDocTest {
     @Test fun aSettingsRowIsFoundByItsName() {
         val p = page(
             "# T\n\nL.\n\n| Setting | Default | What it does |\n| --- | --- | --- |\n| Top screen, Bottom screen | x | y |\n| **Wallpaper ›** | | z |\n\n" +
-                "| Group | Setting | Default | What it does |\n| --- | --- | --- | --- |\n| Colour | Accent colour | a | b |\n",
+                "| Group | Setting | Default | What it does |\n| --- | --- | --- | --- |\n| Colour | Accent color | a | b |\n",
             slug = "settings",
         )
         assertEquals(0 to 0, p.findRow("Bottom screen"))
         assertEquals(0 to 1, p.findRow("Wallpaper"))
-        assertEquals(1 to 0, p.findRow("accent colour"))
+        assertEquals(1 to 0, p.findRow("accent color"))
         assertNull(p.findRow("Colour"))
         assertNull(p.findRow("Nothing like it"))
     }
@@ -237,7 +237,7 @@ class HandbookDocTest {
         val listed = index.flatMap { s -> s.entries.map { it.slug } }.toSet()
         assertEquals(slugs - listed, emptySet<String>())
         // Learn more: a settings row the guide lists is found.
-        assertNotNull(parsed["settings"]!!.findRow("Accent colour"))
+        assertNotNull(parsed["settings"]!!.findRow("Accent color"))
         assertNotNull(parsed["settings"]!!.findRow("Swap A and B"))
     }
 

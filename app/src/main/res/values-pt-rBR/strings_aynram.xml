@@ -28,14 +28,14 @@
     <string name="aynram_add_help">Escolha um app para vigiar.</string>
     <string name="aynram_none">Não há mais apps para adicionar.</string>
     <string name="aynram_run">Executar script</string>
-    <string name="aynram_run_help">Inicie ou pare o AynRamScript nos ajustes do console.</string>
+    <string name="aynram_run_help">Inicie ou pare o AynRamScript nos ajustes do portátil.</string>
     <string name="aynram_run_basic">Iniciar Basic</string>
     <string name="aynram_run_plus">Iniciar Plus</string>
     <string name="aynram_stop">Parar script</string>
     <string name="aynram_handoff">Vá em Advanced → Run script as Root e escolha este arquivo:\n\n%1$s</string>
-    <string name="aynram_open_settings">Abrir ajustes do console</string>
+    <string name="aynram_open_settings">Abrir ajustes do portátil</string>
     <string name="aynram_missing_script">%1$s não está na pasta do script.</string>
-    <string name="aynram_manual">Abra os ajustes do console e execute %1$s como root.</string>
+    <string name="aynram_manual">Abra os ajustes do portátil e execute %1$s como root.</string>
     <string name="aynram_save_first">Salve a lista primeiro.</string>
     <string name="aynram_done">O AynRamScript confirmou a mudança.</string>
     <string name="aynram_no_report">Ainda não há relatório novo. Tente atualizar.</string>

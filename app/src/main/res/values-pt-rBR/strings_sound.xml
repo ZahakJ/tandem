@@ -52,6 +52,9 @@
     <string name="sound_pack_glass_blurb">Tons de cristal limpos e brilhantes que ressoam um pouco mais. Nítido e polido.</string>
     <string name="sound_pack_air">Ar</string>
     <string name="sound_pack_air_blurb">Sopros suaves e tons puros e arredondados. Calmo e espaçoso.</string>
+    <string name="sound_mood_cloud">Acordes suaves entre as nuvens</string>
+    <string name="sound_mood_lamp">Piano elétrico no fim da noite</string>
+    <string name="sound_mood_shore">Notas de cristal à beira-mar, à noite</string>
     <string name="sound_mood_plaza">Marimba ao sol</string>
     <string name="sound_mood_lagoon">Kalimba ao entardecer</string>
     <string name="sound_mood_terrace">Violão da manhã</string>

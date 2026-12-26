@@ -62,8 +62,12 @@
     <string name="controls_command_options">Game options</string>
     <string name="controls_command_options_help">Opens the options for the highlighted item.</string>
     <string name="controls_command_action">Swap screens / Search</string>
+    <!-- X where there is one screen: nothing to swap there, and its row in Rebind must not read like the Search command. -->
+    <string name="controls_command_action_one">Search / Delete letter</string>
     <!-- "X button" names the setting Settings › Controls › X button. -->
     <string name="controls_command_action_help">Search, or swap screens on the icon grid. Deletes a letter on the keyboard.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="controls_command_action_help_one">Search. Deletes a letter on the keyboard.</string>
     <string name="controls_command_start">Start menu</string>
     <string name="controls_command_start_help">The Start panel; in Settings it closes Settings, and in forms it confirms.</string>
     <string name="controls_command_quick">Quick settings</string>
@@ -73,7 +77,7 @@
     <string name="controls_command_switcher_chord">Running games, together</string>
     <string name="controls_command_switcher_chord_help">Opens the game switcher with two buttons pressed together.</string>
     <string name="controls_command_surprise">Surprise me</string>
-    <string name="controls_command_surprise_help">Jumps to a random game you haven’t played. Also Undo on a message.</string>
+    <string name="controls_command_surprise_help">Opens Play next. Press again there for a random idea. Also Undo on a message.</string>
     <string name="controls_command_hidden">Hidden games</string>
     <string name="controls_command_hidden_help">Turns private mode on, then shows or hides your hidden games.</string>
     <string name="controls_command_previous">Previous tab or page</string>
@@ -86,14 +90,16 @@
     <string name="controls_command_page_down_help">The next letter in a list of games, a page down elsewhere.</string>
     <string name="controls_command_side_panel">Side panel</string>
     <string name="controls_command_side_panel_help">Pip, quick settings and notifications, on the home screen.</string>
-    <string name="controls_command_favourite">Favourite</string>
-    <string name="controls_command_favourite_help">Adds the highlighted game to your favourites, or removes it.</string>
+    <string name="controls_command_favourite">Favorite</string>
+    <string name="controls_command_favourite_help">Adds the highlighted game to your favorites, or removes it.</string>
     <string name="controls_command_screenshot">Screenshot</string>
     <string name="controls_command_screenshot_help">Takes a screenshot of the game on the other screen.</string>
     <string name="controls_command_clip">Clip</string>
     <string name="controls_command_clip_help">Records 15 seconds of the game on the other screen. Press again to stop.</string>
     <string name="controls_command_story">Read the story</string>
     <string name="controls_command_story_help">Opens the highlighted game’s whole story.</string>
+    <string name="controls_command_search">Search</string>
+    <string name="controls_command_search_help">Searches your games, from the home and from any list of games.</string>
     <string name="controls_command_home">Controller Home</string>
     <string name="controls_command_home_help">Press for Home. Hold for what Hold Home button says.</string>
 
@@ -171,13 +177,13 @@
     <!-- The status chip: how keys reach the game. Short. -->
     <string name="controls_deck_direct">Direct</string>
     <string name="controls_deck_shell">Shell</string>
-    <string name="controls_deck_no_shizuku">Needs Shizuku</string>
+    <string name="controls_deck_no_shizuku">Needs device access</string>
     <string name="controls_deck_connecting">Connecting…</string>
     <!-- What the status chip says when tapped. -->
     <string name="controls_deck_direct_said">Keys and the pointer go straight into Android\'s input service, in a few milliseconds</string>
     <string name="controls_deck_shell_said">Android kept Tandem from the input service, so each key runs an input command: it takes a moment, and clicks land where the pad\'s cursor points</string>
-    <string name="controls_deck_no_shizuku_said">Start Shizuku and allow Tandem, then open the Deck again</string>
-    <string name="controls_deck_connecting_said">Asking Shizuku…</string>
+    <string name="controls_deck_no_shizuku_said">Turn on Device access, then open the Deck again</string>
+    <string name="controls_deck_connecting_said">One moment…</string>
     <string name="controls_deck_trackpad_hint">Drag to point · tap to click · two fingers for a right click or to scroll</string>
     <!-- Settings › Controls › Deck. -->
     <string name="controls_deck_sensitivity">Trackpad sensitivity</string>
@@ -202,7 +208,7 @@
     <!-- Why it can't be used (Settings › Controls › Controller in games). -->
     <string name="controls_padlink_no_helper">This build of Tandem has no controller helper.</string>
     <string name="controls_padlink_no_builtin">This device has no built-in controller to stand in for.</string>
-    <string name="controls_padlink_needs_shizuku">Start Shizuku to use another controller in games.</string>
+    <string name="controls_padlink_needs_shizuku">Turn on Device access to use another controller in games.</string>
     <!-- Notices. %1$s a controller's name. -->
     <string name="controls_padlink_builtin">Back to the built-in controls</string>
     <string name="controls_padlink_playing">Playing with %1$s</string>

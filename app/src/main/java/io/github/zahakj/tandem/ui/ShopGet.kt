@@ -59,8 +59,11 @@ object ShopGet {
     }
 
     /** A on a game that isn't here, anywhere in Tandem ([Launcher.launch] comes here). */
-    fun ask(g: Game) {
-        if (g.remote == null) return
+    fun ask(game: Game) {
+        val r = game.remote ?: return
+        // An archived one the PC doesn't have comes back another way.
+        if (ArchiveGame.getBack(game)) return
+        val g = r.archived?.let { a -> PcGames.there(game.key)?.let { pc -> game.copy(discs = pc.discs, remote = pc.remote?.archived(a)) } } ?: game
         val job = PcGames.jobOf(g)
         if (job != null && job.stage != Stage.Done) { FocusMemory.remember(Route.Tool(ShopUi.DOWNLOADS).key, job.id); ShopUi.downloads(); return }
         FocusMemory.forget(ROUTE)
@@ -117,14 +120,14 @@ fun ShopGetOverlay() {
         val target = rememberFocusTarget(ShopGet.ROUTE, listOfNotNull(yes, "no"))
         PanelSurface(Modifier.width(580.dp)) {
             Row(Modifier.fillMaxWidth()) {
-                Box(Modifier.width(132.dp).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(r.game, fill = true) }
+                Box(Modifier.width(if (oneNarrow) 104.dp else 132.dp).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(r.game, fill = true, least = WHOLE) }
                 Spacer(Modifier.width(18.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(Tx.s(R.string.shop_ask, r.game.title), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     when {
                         r.problem != null -> {
                             Text(r.problem.first, style = MaterialTheme.typography.titleSmall, color = Palette.Peach, maxLines = 2)
-                            Text(r.problem.second, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            Text(r.problem.second, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = linesOf(3), overflow = TextOverflow.Ellipsis)
                         }
                         o == null -> Text(Tx.s(R.string.shop_connect_checking), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
                         else -> {

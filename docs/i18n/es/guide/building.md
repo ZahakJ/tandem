@@ -102,7 +102,7 @@ El passthrough del mando ([Controles](controls.md#play-with-a-controller-passthr
 <details>
 <summary>Cómo se compila y empaqueta el ayudante</summary>
 
-El ayudante es un pequeño programa en C, `app/src/padlink/padlink.c`. La compilación lo compila para ARM de 64 bits con el NDK más nuevo del SDK (la tarea `buildPadLink`) y lo empaqueta como `lib/arm64-v8a/libpadlink.so`; las bibliotecas nativas se desempaquetan al instalar (`useLegacyPackaging`), así Tandem puede ejecutarlo a través de Shizuku o `su`. Para probarlo a mano en un dispositivo: `adb shell <Tandem's lib folder>/libpadlink.so` muestra cómo se usa.
+El ayudante es un pequeño programa en C, `app/src/padlink/padlink.c`. La compilación lo compila para ARM de 64 bits con el NDK más nuevo del SDK (las tareas `buildPadLink` y `buildAccess`) y lo empaqueta como `lib/arm64-v8a/libpadlink.so`; las bibliotecas nativas se desempaquetan al instalar (`useLegacyPackaging`), así Tandem puede ejecutarlo a través de Shizuku o `su`. Para probarlo a mano en un dispositivo: `adb shell <Tandem's lib folder>/libpadlink.so` muestra cómo se usa. El segundo programa, `app/src/access/letgo.c`, arranca el ayudante del acceso al dispositivo ([cómo funciona](../../../DEVICE-ACCESS.md), en inglés).
 
 </details>
 

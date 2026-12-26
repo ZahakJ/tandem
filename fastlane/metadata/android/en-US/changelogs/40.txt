@@ -1,0 +1,9 @@
+Tandem 0.16.0
+- Quiet in sleep: music, clocks and videos stop.
+- Get your emulators, at first setup and in Settings.
+- Make it yours on one screen, art for every console, the Coral theme, new music.
+- Archive a game; keep saves on your own PC.
+- Square or tall covers; arcade games by their real names.
+- Trophies, Journal, Stats and Play next redesigned.
+- Device access built in on AYN and Retroid.
+Thanks Gheovgos and CruxisMithos!

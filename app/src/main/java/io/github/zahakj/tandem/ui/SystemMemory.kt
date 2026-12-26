@@ -223,7 +223,7 @@ object MemoryPage {
     /** X: close every background app that isn't a game, after asking. */
     fun closeBackground(ctx: Context) {
         val list = bulk
-        if (!privileged) { askShizuku(); return }
+        if (!privileged) { askAccess(ctx); return }
         if (list.isEmpty()) { Toasts.show(Tx.s(R.string.system_mem_bulk_none)); return }
         val bytes = list.sumOf { it.app.rss }
         Confirm.ask(
@@ -392,7 +392,7 @@ private fun MemoryShortcuts() {
     val bulk = MemoryPage.bulk
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         when {
-            !MemoryPage.privileged -> ButtonHint("X", Tx.s(R.string.system_mem_shizuku_button), Palette.Sky, onClick = { askShizuku() })
+            !MemoryPage.privileged -> ButtonHint("X", Tx.s(R.string.system_mem_shizuku_button), Palette.Sky, onClick = { askAccess(ctx) })
             // Nothing is said before it is known.
             MemoryPage.rows == null -> Text("", style = MaterialTheme.typography.labelMedium)
             bulk.isEmpty() -> Text(Tx.s(R.string.system_mem_bulk_button_none), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -472,7 +472,7 @@ internal fun ShizukuNote(text: String) {
     ) {
         GlyphChip(Glyph.Shield, Palette.Sky, 30.dp)
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = linesOf(3), overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -480,6 +480,8 @@ internal fun ShizukuNote(text: String) {
 private fun MemoryRow(r: MemRow, share: Float, modifier: Modifier, onClick: () -> Unit) {
     val color = MemoryPage.stateColor(r.app.state)
     val glow = if (r.game != null || r.emulator) Palette.Mint else color
+    // Narrow, the name has the room; the size and the state are the line under it.
+    val narrow = oneNarrow
     FocusCard(
         modifier.fillMaxWidth().height(58.dp), glow = glow, shape = RoundedCornerShape(16.dp), entry = true,
         onFocus = {
@@ -499,8 +501,10 @@ private fun MemoryRow(r: MemRow, share: Float, modifier: Modifier, onClick: () -
                         Box(Modifier.size(14.dp)) { GlyphIcon(Glyph.Lock, Palette.Muted) }
                     }
                 }
-                Text(memorySub(r), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (narrow) OneLine(listOf(size(r.app.rss), MemoryPage.stateLabel(r.app.state)).joinParts(), MaterialTheme.typography.labelMedium, color = Palette.Muted)
+                else Text(memorySub(r), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (narrow) return@Row
             Pill(MemoryPage.stateLabel(r.app.state), color)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.width(74.dp), horizontalAlignment = Alignment.End) {

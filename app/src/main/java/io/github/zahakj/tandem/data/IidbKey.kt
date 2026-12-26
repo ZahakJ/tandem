@@ -31,13 +31,13 @@ internal object IidbKey {
         getKey(alias, null) as? SecretKey
     }
 
-    @Synchronized fun client(): IidbClient? {
+    @Synchronized fun client(patient: Boolean = false): IidbClient? {
         if (!present) return null
         val key = existing() ?: return null
         val bytes = file.readFully()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, bytes, 0, 12))
-        return IidbClient(cipher.doFinal(bytes, 12, bytes.size - 12).toString(Charsets.UTF_8))
+        return IidbClient(cipher.doFinal(bytes, 12, bytes.size - 12).toString(Charsets.UTF_8), patient)
     }
 
     @Synchronized fun save(value: String) {

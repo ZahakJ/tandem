@@ -67,6 +67,19 @@ object ScanCache {
         return fresh
     }
 
+    /** Whether [dir] was listed by a scan and there then. */
+    fun knows(dir: File): Boolean = listings[dir.path]?.let { it.modified != 0L } == true
+
+    /** Something a scan worked out, kept with the listings under [key] (never a path) for the next start. */
+    fun remember(key: String, values: List<String>) {
+        if (listings[key]?.files.orEmpty() == values) return
+        listings[key] = Listing(0, values, emptyList())
+        dirty = true
+        generation++
+    }
+
+    fun recall(key: String): List<String>? = listings[key]?.files
+
     /** Writes the cache if anything changed. Call off the main thread after a scan. */
     fun save() {
         val target = file ?: return

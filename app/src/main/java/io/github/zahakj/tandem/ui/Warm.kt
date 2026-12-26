@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.Library
-import io.github.zahakj.tandem.LaunchDisplay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -50,16 +49,13 @@ object Facts {
     /** Tandem holds the Home role. */
     var isHome by mutableStateOf(false)
         private set
-    /** There is a second display games can use. */
-    var hasSecondScreen by mutableStateOf(true)
-        private set
     /** Installed Android icon packs, as (package, name). */
     var iconPacks by mutableStateOf<List<Pair<String, String>>>(emptyList())
         private set
 
     private class Snapshot(
         val wallpapers: List<File>, val musicTracks: Int, val cocoonBackup: File?, val cocoonPlatformFiles: Int,
-        val isHome: Boolean, val hasSecondScreen: Boolean, val iconPacks: List<Pair<String, String>>,
+        val isHome: Boolean, val iconPacks: List<Pair<String, String>>,
     )
 
     private fun read(ctx: Context) = Snapshot(
@@ -68,7 +64,6 @@ object Facts {
         cocoonBackup = runCatching { CocoonSetup.newestBackup() }.getOrNull(),
         cocoonPlatformFiles = runCatching { File(Library.romsDir, "platforms").listFiles { f -> f.name.endsWith(".json", true) }?.size ?: 0 }.getOrDefault(0),
         isHome = runCatching { HomeMode.isDefault(ctx) }.getOrDefault(false),
-        hasSecondScreen = runCatching { LaunchDisplay.secondary(ctx) != null }.getOrDefault(false),
         iconPacks = runCatching { AppIconPacks.installed(ctx) }.getOrDefault(emptyList()),
     )
 
@@ -79,7 +74,6 @@ object Facts {
         cocoonBackup = s.cocoonBackup
         cocoonPlatformFiles = s.cocoonPlatformFiles
         isHome = s.isHome
-        hasSecondScreen = s.hasSecondScreen
         iconPacks = s.iconPacks
         loaded = true
     }

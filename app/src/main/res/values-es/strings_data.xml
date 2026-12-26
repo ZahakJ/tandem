@@ -15,8 +15,8 @@
     <string name="data_status_finished_blurb">Vi los créditos, aquí o donde sea</string>
     <string name="data_status_completed">Completado</string>
     <string name="data_status_completed_blurb">Todo hecho, 100%</string>
-    <string name="data_status_shelved">Archivado</string>
-    <string name="data_status_shelved_blurb">Apartado por ahora</string>
+    <string name="data_status_shelved">Apartado</string>
+    <string name="data_status_shelved_blurb">Para otro momento</string>
     <string name="data_status_endless">Sin fin</string>
     <string name="data_status_endless_blurb">Sin final: por diversión</string>
     <string name="data_sort_name">Nombre</string>

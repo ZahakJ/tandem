@@ -84,7 +84,7 @@ internal fun RaBadge(a: RetroAchievements.Achievement, size: Dp, modifier: Modif
     val request = remember(a.badgeUrl) { ImageRequest.Builder(ctx).data(a.badgeUrl).size(BADGE_PX).build() }
     AsyncImage(
         request, a.title,
-        modifier.size(size).clip(RoundedCornerShape(size * 0.2f)).background(Palette.CardHigh).alpha(if (a.earned) 1f else 0.55f),
+        modifier.size(size).clip(rounded(size * 0.2f)).background(Palette.CardHigh).alpha(if (a.earned) 1f else 0.55f),
         colorFilter = if (a.earned) null else greyscale,
     )
 }

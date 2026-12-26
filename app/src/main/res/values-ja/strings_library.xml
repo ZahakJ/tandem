@@ -33,6 +33,29 @@
         <item quantity="other">%1$d機種</item>
     </plurals>
     <string name="library_settings_systems_help">機種のオン・オフとエミュレーターを設定します。</string>
+    <string name="library_settings_esde">ES-DEのエミュレーター</string>
+    <string name="library_settings_esde_help">ES-DEのリストにあるインストール済みエミュレーターも選べます。</string>
+    <string name="library_settings_esde_again">ES-DEを読み直す</string>
+    <string name="library_settings_esde_again_help">ES-DEのリストを今すぐ読み直します。</string>
+    <string name="library_settings_esde_off">先に「ES-DEのエミュレーター」をオンにしてください</string>
+    <string name="library_settings_esde_none">リストが見つかりません</string>
+    <string name="library_settings_esde_broken">%1$sを最後まで読めません</string>
+    <string name="library_esde_left">ES-DEのうち使えないもの</string>
+    <string name="library_esde_left_line">%1$s：%2$s</string>
+    <string name="library_esde_no_rule">どのアプリかリストに書かれていません</string>
+    <string name="library_esde_unknown">%1$sには対応していません</string>
+    <string name="library_esde_no_screen">今のバージョンはこの方法で起動できません</string>
+    <string name="library_esde_closed">ほかのアプリからは開けません</string>
+    <string name="library_esde_android">ゲームではなくAndroidアプリを開くものです</string>
+    <string name="library_esde_unclear">コマンドを読めません</string>
+    <string name="library_esde_gone">%1$sは使えなくなりました。</string>
+    <string name="library_esde_gone_instead">%1$sは使えなくなりました。代わりに%2$sで起動します。</string>
+    <plurals name="library_settings_esde_found">
+        <item quantity="other">エミュレーター%1$d個</item>
+    </plurals>
+    <plurals name="library_esde_left_more">
+        <item quantity="other">ほか%1$d件</item>
+    </plurals>
     <string name="library_settings_apps">Androidアプリ</string>
     <string name="library_settings_apps_value">ゲームとアプリ</string>
     <string name="library_settings_apps_help">ゲームとして扱うアプリを選びます。</string>
@@ -47,9 +70,9 @@
     <string name="library_settings_apps_open_one">上画面 · 1画面</string>
     <string name="library_settings_apps_open_only_one">画面が1つしか見つからないので、アプリはその画面で開きます</string>
     <string name="library_settings_move">「戻る」長押しで移動</string>
-    <string name="library_settings_move_needs_shizuku">Shizukuが必要</string>
+    <string name="library_settings_move_needs_shizuku">本体アクセスが必要</string>
     <string name="library_settings_move_needs_home">HOMEボタンのサービスが必要</string>
-    <string name="library_settings_move_shizuku_toast">Shizukuが必要です</string>
+    <string name="library_settings_move_shizuku_toast">先に設定で「本体アクセス」をオンにしてください</string>
     <string name="library_settings_move_home_toast">HOMEボタンのサービスが必要です</string>
     <string name="library_settings_move_off">オフ</string>
     <string name="library_settings_move_apps">アプリ</string>
@@ -316,7 +339,7 @@
     <string name="library_delete_ask_uninstall">「%1$s」をアンインストールしますか？</string>
     <string name="library_delete_ask">「%1$s」を削除しますか？</string>
     <string name="library_delete_freed">%1$s解放</string>
-    <string name="library_delete_app_note">Androidがもう一度確認してから、アプリとそのデータ（セーブも含む）をすべて削除します。そのあとTandemもこのゲームを忘れます：お気に入り、次に遊ぶ、ホームのグリッド、非表示のリスト。</string>
+    <string name="library_delete_app_note">Androidがもう一度確認してから、アプリとそのデータ（セーブデータも含む）をすべて削除します。そのあとTandemもこのゲームを忘れます：お気に入り、次に遊ぶ、ホームのグリッド、非表示のリスト。</string>
     <string name="library_delete_looking">ファイルを確認しています…</string>
     <string name="library_delete_refused">%1$s。何も削除しません。</string>
     <string name="library_delete_files">ゲームのファイル</string>
@@ -330,7 +353,7 @@
     <string name="library_delete_art_keep">残す</string>
     <string name="library_delete_art_shared">同じ名前のほかのゲームが使っているので、ダウンロードしたアートは残ります。</string>
     <string name="library_delete_no_art">ダウンロードしたアートはありません。</string>
-    <string name="library_delete_saves">セーブはエミュレーターに残ります。どこに保存されているか、Tandemにはわからないためです。</string>
+    <string name="library_delete_saves">セーブデータはエミュレーターに残ります。どこに保存されているか、Tandemにはわからないためです。</string>
     <string name="library_delete_forgets">Tandemはこのゲームを忘れます：お気に入り、次に遊ぶ、ホームのグリッド、コレクション、非表示のリスト。</string>
     <string name="library_delete_keep_stats">記録・ステータス・評価は残す</string>
     <string name="library_delete_keep_stats_off">オフにすると、プレイ時間、日記のひとこと、ステータス、評価は消えます。</string>
@@ -549,11 +572,13 @@
     <string name="library_art_kind_front">実物パッケージ</string>
     <string name="library_art_kind_spine">パッケージの背</string>
     <string name="library_art_kind_logo">ロゴ</string>
+    <string name="library_art_kind_icon">アイコン</string>
     <string name="library_art_kind_yours">自分の画像</string>
     <string name="library_art_kind_other">画像</string>
     <string name="library_art_origin_yours">自分のファイル</string>
     <string name="library_art_origin_download">ダウンロード済み</string>
     <string name="library_art_origin_folder">アートフォルダ</string>
+    <string name="library_art_origin_game">ゲームから</string>
     <string name="library_screenart_preview">プレビュー</string>
     <string name="library_screenart_top">上画面</string>
     <string name="library_screenart_bottom">下画面</string>
@@ -570,6 +595,7 @@
     <string name="library_screenart_file_sub">本体にある画像をこの画面に表示</string>
     <string name="library_screenart_small">下画面を埋めるには小さすぎるため、ぼかした自分の上に小さく全体を表示します</string>
     <string name="library_gedit_on_screens">画面に出すもの</string>
+    <string name="library_gedit_on_screen">画面に出すもの</string>
     <string name="library_gedit_its_pictures">このゲームのアート</string>
     <string name="library_gedit_on_top">いま上画面に表示中</string>
     <string name="library_gedit_on_bottom">いま下画面に表示中</string>

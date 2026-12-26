@@ -16,7 +16,8 @@ import io.github.zahakj.tandem.data.HomeStore
  * stopped (SIGSTOP, as Android's own freezer does to cached apps), so their audio goes quiet and the device can
  * suspend; the screen coming on lets them carry on (SIGCONT) exactly where they were.
  *
- * Needs a Shizuku that runs as root (it can signal other apps' processes); without it nothing happens. The frozen
+ * Needs the handheld's own device access, or a Shizuku that runs as root (it can signal other apps' processes);
+ * without either nothing happens. The frozen
  * process ids are kept in preferences, so a Tandem restart thaws anything a previous process left stopped.
  */
 object SleepFreeze {
@@ -58,6 +59,8 @@ object SleepFreeze {
 
     fun stop() {
         main.removeCallbacks(freeze)
+        // Nothing would let them go on any more.
+        app?.let { ctx -> Thread({ thawNow(ctx) }, "tandem-thaw").start() }
         receiver?.let { r -> runCatching { app?.unregisterReceiver(r) } }
         receiver = null
     }
@@ -69,6 +72,23 @@ object SleepFreeze {
         if (name == pkg || name.startsWith("$pkg:")) w[0].toIntOrNull() else null
     }.toList()
 
+    /** Which of [pids] go on, from what `kill` [said]: the helper names them, a root shell says nothing at all. Plain, for tests. */
+    fun wentOn(said: String?, pids: List<Int>): Set<Int> = when {
+        said == null -> emptySet()
+        said.isBlank() -> pids.toSet()
+        else -> said.trim().split(' ').mapNotNull { it.toIntOrNull() }.toSet().intersect(pids.toSet())
+    }
+
+    /** Lets go on whatever is paused, before the way to do it is given up. Blocking. */
+    fun letGo(ctx: Context) = thawNow(ctx)
+
+    /** Of [pids], those still there in [ps]; null when [ps] can't tell (without the first process it doesn't show all). Plain, for tests. */
+    fun still(ps: String?, pids: List<Int>): List<Int>? {
+        val there = ps.orEmpty().lineSequence().mapNotNull { it.trim().substringBefore(' ').toIntOrNull() }.toSet()
+        return if (1 in there) pids.filter { it in there } else null
+    }
+
+    @Synchronized
     private fun freezeNow(ctx: Context) {
         if (!Shell.ready()) return
         val snap = Processes.snapshot(maxAgeMs = 0) ?: return
@@ -77,19 +97,38 @@ object SleepFreeze {
         val ps = Shell.run("ps", "-A", "-o", "PID,NAME")
         val pids = games.flatMap { pidsOf(ps, it) }
         if (pids.isEmpty()) return
-        save(ctx, pids)
-        Shell.run("kill", "-STOP", *pids.map(Int::toString).toTypedArray())
+        save(ctx, (load(ctx) + pids).distinct())
+        Shell.asRoot("kill", "-STOP", *pids.map(Int::toString).toTypedArray())
         Log.i(TAG, "Asleep: froze ${games.joinToString()} (${pids.size} processes)")
+        // Woken just as they were paused.
+        if (ctx.getSystemService(android.os.PowerManager::class.java)?.isInteractive == true) thawNow(ctx)
     }
 
+    /**
+     * Lets them go on. They stay on the list until that is certain, or they are gone: whatever carries it out may have to
+     * be started for it, and a game must never stay paused because that didn't work at once.
+     */
+    @Synchronized
     private fun thawNow(ctx: Context) {
-        val pids = load(ctx)
-        if (pids.isEmpty()) return
-        if (!Shell.waitReady(5_000)) return
-        Shell.run("kill", "-CONT", *pids.map(Int::toString).toTypedArray())
-        save(ctx, emptyList())
-        Log.i(TAG, "Awake: thawed ${pids.size} processes")
+        for (wait in RETRY_MS) {
+            val pids = load(ctx)
+            if (pids.isEmpty()) return
+            if (Shell.waitReady(5_000)) {
+                val on = wentOn(Shell.asRoot("kill", "-CONT", *pids.map(Int::toString).toTypedArray()), pids)
+                val rest = (pids - on).let { r -> if (r.isEmpty()) r else still(Shell.run("ps", "-A", "-o", "PID,NAME"), r) ?: r }
+                save(ctx, rest)
+                if (rest.isEmpty()) {
+                    Log.i(TAG, "Awake: thawed ${pids.size} processes")
+                    return
+                }
+            }
+            Log.w(TAG, "Awake: ${load(ctx).size} processes are still frozen")
+            Thread.sleep(wait)
+        }
     }
+
+    /** How long after each try the next comes; after the last, the screen's next coming on is one. */
+    private val RETRY_MS = longArrayOf(500, 1_000, 2_000, 5_000, 10_000, 30_000)
 
     private fun save(ctx: Context, pids: List<Int>) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, pids.joinToString(",")).commit()

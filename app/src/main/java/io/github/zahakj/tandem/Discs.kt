@@ -168,6 +168,7 @@ object Discs {
                 box = m.box ?: p.box, hero = m.hero ?: p.hero, logo = m.logo ?: p.logo, screenshot = m.screenshot ?: p.screenshot,
                 titleScreen = m.titleScreen ?: p.titleScreen, video = m.video ?: p.video, timeToBeat = m.timeToBeat ?: p.timeToBeat,
                 topArt = m.topArt ?: p.topArt, bottomArt = m.bottomArt ?: p.bottomArt,
+                topFrames = m.topFrames?.let { p.topFrames.orEmpty() + it } ?: p.topFrames, bottomFrames = m.bottomFrames?.let { p.bottomFrames.orEmpty() + it } ?: p.bottomFrames,
                 favorite = m.favorite || p.favorite,
                 playCount = m.playCount + p.playCount, playSeconds = m.playSeconds + p.playSeconds,
                 lastPlayed = maxOf(m.lastPlayed, p.lastPlayed),

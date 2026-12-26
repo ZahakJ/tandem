@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,6 +62,10 @@ fun themeWorn(look: io.github.zahakj.tandem.data.Look, id: String): io.github.za
         if (pack.spec.wallpaperTop != null) l = l.copy(wallTop = "theme")
         if (pack.spec.wallpaperBottom != null) l = l.copy(wallBottom = "theme")
         if (!pack.art.isEmpty) l = l.copy(iconPack = "auto")
+    } else BuiltInThemes.list.firstOrNull { it.id == id }?.let { t ->
+        // A built-in theme with pictures of its own is those pictures: they go on, as a pack's do.
+        if (t.wallpaperTop != null) l = l.copy(wallTop = "theme")
+        if (t.wallpaperBottom != null) l = l.copy(wallBottom = "theme")
     }
     return l
 }
@@ -129,7 +132,7 @@ fun previewSystems(n: Int = 3, layout: String = Store.settings.look.homeLayout):
  * Every card of a look, a theme or a pack passes the look that choosing it gives, so the card and the home agree.
  */
 @Composable
-fun ThemeMiniature(look: Look, modifier: Modifier = Modifier, moving: Boolean = false, tile: Dp = 40.dp, spec: ThemeSpec = remember(look) { Themes.resolve(look) }) {
+fun ThemeMiniature(look: Look, modifier: Modifier = Modifier, moving: Boolean = false, tile: Dp = 40.dp, spec: ThemeSpec = remember(look) { Themes.resolve(look) }, low: Boolean = false) {
     val layout = look.homeLayout
     val systems = previewSystems(layout = layout).take(3)
     val icons = remember(look) { look.icons() }
@@ -141,7 +144,8 @@ fun ThemeMiniature(look: Look, modifier: Modifier = Modifier, moving: Boolean = 
         if (whole != null) AsyncImage(whole, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else {
             WallpaperArt(look.wallTop, ScreenSlot.Top, moving, spec)
-            Row(Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // [low]: along the bottom, so a wallpaper that is a picture keeps its middle.
+            Row(if (low) Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp) else Modifier.align(Alignment.Center), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 systems.forEachIndexed { i, (id, short) -> SystemFace(id, short, wears[i], icons, look, spec, tile) }
             }
         }
@@ -154,13 +158,13 @@ fun ThemeMiniature(look: Look, modifier: Modifier = Modifier, moving: Boolean = 
 private fun SystemFace(id: String, short: String, wear: IconWear, icons: io.github.zahakj.tandem.data.IconLook, look: Look, spec: ThemeSpec, tile: Dp) {
     val layout = look.homeLayout
     // The icon grid rounds its tiles by its own setting; the other homes by the theme's corner.
-    val shape = RoundedCornerShape(if (layout == "grid") tile * look.gridRoundness.coerceIn(0f, 0.5f) else tile * (spec.corner / 104f).coerceIn(0.05f, 0.3f))
+    val shape = rounded(if (layout == "grid") tile * look.gridRoundness.coerceIn(0f, 0.5f) else tile * (spec.corner / 104f).coerceIn(0.05f, 0.3f))
     val color = spec.accents[(id.hashCode() and 0x7fffffff) % spec.accents.size]
     when (wear) {
         is IconWear.Own -> Box(Modifier.size(tile).clip(shape).background(spec.card)) {
             IconGrid.menuData?.first?.item("s:$id")?.art?.let { TileArtView(it.bare, tile) }
         }
-        is IconWear.Set -> Box(Modifier.size(tile).clip(shape)) { SetIconPreview(wear.id, id, short, tone = SetTone.of(spec)) }
+        is IconWear.Set -> Box(Modifier.size(tile).clip(shape)) { SetIconPreview(wear.id, id, short, tone = SetTone.of(spec), subject = ArtSubjects.of(id, all = look.artSubject)) }
         // A picture not made yet leaves a calm tile in the theme's card colour, never another style.
         is IconWear.Web, is IconWear.Pack -> Box(Modifier.size(tile).clip(shape).background(spec.card)) {
             ThemePacks.iconFile(id, wear, icons)?.let { AsyncImage(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
@@ -168,9 +172,9 @@ private fun SystemFace(id: String, short: String, wear: IconWear, icons: io.gith
         is IconWear.Drawn -> {
             val style = IconStyle.of(wear.style)
             when {
-                // The icon grid and the Spotlight draw a plain system as its monogram; a named style is drawn everywhere.
-                style == null && (layout == "grid" || layout == "spotlight") -> Box(Modifier.size(tile).clip(shape)) { Monogram(short, SystemColors.of(id), tile) }
-                else -> DrawnIcon(short, Devices.of(id), color, tile, style = style ?: spec.iconStyle, theme = spec, showLabel = tile >= 36.dp)
+                // The icon grid and the Spotlight draw a plain system on a tile of its own (Look.tileArt); a named style is drawn everywhere.
+                style == null && (layout == "grid" || layout == "spotlight") -> Box(Modifier.size(tile).clip(shape)) { TileArtView(plainSystemArt(id, short, SystemColors.of(id), drawn = null, tiles = look.tileArt, subject = look.artSubject), tile) }
+                else -> DrawnIcon(short, Devices.of(id), color, tile, style = style ?: spec.iconStyle, theme = spec, showLabel = tile >= 36.dp, system = id, subject = ArtSubjects.of(id, all = look.artSubject))
             }
         }
     }

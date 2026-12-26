@@ -140,7 +140,7 @@ button again (or <kbd>B</kbd>, **Close**) puts the bottom screen back as it was 
 
 ![The Companion tab while Pokémon Emerald runs: Pip, the game's name, its time and Close game, the Monitor card; under This game, Screenshot, Clip, Notes and Achievements; under Apps, All apps and Choose; and brightness, volume and Wi-Fi along the bottom.](../../site/assets/screenshots/guide/companion-panel-game.webp "The companion")
 
-**Settings › Controls › Middle button › Shown first in games** can make it land on the Monitor instead.
+**Settings › Playing › Monitor panel › Shown first in games** can make it land on the Monitor instead.
 
 Over a recent custom Peanuts Native build the companion can put the game's second screen away while an app you opened is on
 the bottom screen, and **Game** brings it back. An app opened from the companion shows on the bottom screen while the
@@ -184,7 +184,7 @@ So a game that drops from 60 to 25 and stays there changes Pip's face once, a fe
 between 54 and 58 never does.
 
 The frame rate never blinks out: when frames stop for a moment (a pause, a loading screen, a still menu) the last
-reading stays, greyed, marked *last seen*, for as long as the game is in front. When the emulator stops reporting the
+reading stays, grayed, marked *last seen*, for as long as the game is in front. When the emulator stops reporting the
 game's own count, its last figure stays a few seconds before the display's count takes over.
 
 Under the header, three chips (each outlined, with a cycle mark) change at a press of <kbd>A</kbd> (or a tap): **Refresh rate** (60 or 120 Hz, AYN's "60 FPS mode"), **Performance** (Standard, Performance, High) and **Fan** (Off, Quiet, Smart, Sport, as far as the performance mode allows). A small status line on top has the time, the network's speed and the battery.
@@ -208,11 +208,11 @@ The switches are AYN's, set the way AYN's panel sets them, so AYN's apps see the
 [Shizuku](resume.md): Android lets only the shell change AYN's settings. Without it they can't change, and the monitor
 still works.
 
-**Settings › Controls › Middle button › Middle button opens** can give the button back:
+**Settings › Playing › Monitor panel** can give the button back:
 
 - **Tandem's panel** (the default).
 - **AYN's panel**: as it always was.
-- **Press: Tandem, hold: AYN**: a short press for Tandem's panel, a long press for AYN's.
+- **Both**: a short press for Tandem's panel, a long press for AYN's.
 
 ### AYN panel → Tandem
 
@@ -231,13 +231,13 @@ Everything AYN's own panel has, and where it is in Tandem's: on the monitor page
 | Vibration | Vibration | Controls |
 | Ambient LED | Stick lights | Controls |
 | Force Landscape (page 2) | Force landscape | Controls |
-| Theme Mode (page 2, AYN's panel colours) | Tandem's theme, in Settings | Not on the panel |
+| Theme Mode (page 2, AYN's panel colors) | Tandem's theme, in Settings | Not on the panel |
 | Mode: top and bottom screen brightness | Brightness, top and bottom | Controls |
 | Mode: volume and bottom screen volume | Volume, top and bottom | Controls |
 | Mode: dual screen, top only, bottom only | Screens button (and a held middle button) | Monitor page |
 | Task (recent apps) | Close game, in the game's header | Companion |
 | Settings (AYN's main page) | The monitor page | Monitor page |
-| TEMP | Heat, coloured as it warms | Monitor page |
+| TEMP | Heat, colored as it warms | Monitor page |
 | FAN % | Fan chip (mode and %), and on the Heat card | Monitor page |
 | CPU GHz | CPU | Monitor page |
 | GPU MHz | GPU, with how busy it is | Monitor page |
@@ -263,9 +263,26 @@ everyone, issue #73), Tandem switches it back on by itself: at the next boot, af
 at once with **Restore AYN's panel**. If Tandem was removed first, this brings AYN's panel back (with adb), then
 restart the Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`.
 
+## Whose panel opens
+
+**Settings › Playing › Monitor panel** decides whose panel opens, with which button, and on which screen. It shows only what your handheld can do:
+
+- **Tandem's panel**: the default on the Thor.
+- **AYN's panel** or **Retroid's panel**: the maker's own, as it came. The default on a Retroid Pocket Duo.
+- **Both**: on the Thor, press for Tandem's and hold for AYN's. On the Duo's own button, press for Retroid's and double press for Tandem's. It takes the Duo's own button: press it once with Tandem open and the choice appears.
+- **Off**: on a handheld with no panel of its own, where it is the default. Only Tandem opens the Monitor then (System › Monitor).
+
+**Opens on** puts Tandem's panel on the bottom screen (the default) or on the top one, over the game. The companion stays on the bottom screen, so on the top one it is always the Monitor.
+
+### On a Retroid Pocket Duo
+
+The Duo's own monitor button stays Retroid's until you say otherwise; the welcome asks once. To give it to Tandem, choose **Tandem's panel** and press it. Retroid's panel hears the press too, so Tandem closes it again at once: it may flash for a moment. Holding the button still turns the bottom screen off, as Retroid made it.
+
+Tandem never switches Retroid's panel off or changes its settings. Choose **Retroid's panel**, or remove Tandem, and the button is as it came. Closing Retroid's panel takes [Shizuku](resume.md): without it, Retroid's button stays Retroid's, and a button you pick still opens Tandem's.
+
 ## Opening it with any button
 
-**Settings › Controls › Middle button › Monitor button** decides what opens the panel over a game:
+**Settings › Playing › Monitor panel › Monitor button** decides what opens the panel over a game:
 
 - **Middle button** (the Thor only, and its default): the middle button, as above.
 - **Pick a button…**: press A, then the button you want; any button works, a system key such as Back too. Then pick
@@ -274,13 +291,13 @@ restart the Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.ser
   - **Double press** (the default): the first press reaches the game at once, exactly as it always would; a quick
     second press opens the Monitor, and only that second press is kept from the game.
   - **Hold**: the press reaches the game; keep it down a moment (0.6 s) and the Monitor opens.
-- **Off**: nothing opens it but Tandem (System › Monitor). Every handheld but the Thor starts here.
+- **Monitor button** (a Retroid Pocket Duo's own): offered once you have pressed it with Tandem open.
 
 Picking a button on the Thor gives the middle button back to AYN's panel.
 
-![Settings › Controls › Middle button, with Monitor button open as cards: Middle button, Pick a button… and Off.](../../site/assets/screenshots/guide/monitor-open-with.webp "Monitor button, on the Thor")
+![Settings › Playing › Monitor panel on the Thor: Tandem's panel, AYN's panel and Both, each with its picture.](../../site/assets/screenshots/guide/monitor-open-with.webp "Monitor panel, on the Thor")
 
-![Settings › Two screens › Tandem Monitor on a Retroid Pocket: Open the Monitor with set to Your button, Button (Select, in peach: access still to switch on) and Gesture (Press, Double press, Hold) on Double press, the help beside them.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Open the Monitor with, on a Retroid Pocket (an illustration)")
+![The same page on a Retroid Pocket Duo with Both on its own button: a press for Retroid's panel, a double press for Tandem's.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Monitor panel, on a Retroid Pocket (an illustration)")
 
 **Why a double press lets the first press through.** During a game only an accessibility service sees the buttons,
 and it can keep a key or let it go, but can't hand a kept key on later. Holding every press back to wait for a
@@ -294,8 +311,7 @@ Android's Accessibility settings. Until it is on, the **Button** row says so in 
 or what you type, keeps just your button's gesture and lets every other press through. The Thor's middle button
 doesn't need it.
 
-**On a Retroid Pocket** Tandem knows there is no middle button, so it starts on **Off** and waits for a button you
-pick; until then the monitor's process doesn't sit in the background.
+While no button is Tandem's, the monitor's process doesn't sit in the background.
 
 ## In System
 
@@ -317,14 +333,14 @@ free memory, the apps holding the most, and free storage.
   switch off what you don't look at.
 - **Monitor usage** (Tandem › For tinkerers): a small line with what the monitor itself costs, and what the middle button last sent.
 
-**Settings › Controls › Middle button › Shown first in games**:
+**Settings › Playing › Monitor panel › Shown first in games**:
 **Companion** (the default) or **Monitor**, in a game.
 
-**Settings › Controls › Middle button**:
+**Settings › Playing › Monitor panel**:
 
 - **Monitor button** ([above](#opening-it-with-any-button)): the middle button, a button you pick with its
   gesture, or off. With a picked button: **Your button** and **Gesture**.
-- **Middle button opens** ([above](#the-middle-button)), on the Thor while it opens the Monitor.
+- **Monitor panel** ([above](#whose-panel-opens)): Tandem's, the maker's, or both, and the screen Tandem's opens on.
 
 ## What it costs
 

@@ -295,7 +295,8 @@ fun MeEditorScreen() {
         Row(Modifier.fillMaxSize().padding(start = 18.dp, end = 14.dp, top = 8.dp, bottom = 10.dp)) {
             // The stage: your Duo, big, on a little deck at dusk, with your greeting and name; the camera moves in on
             // what you are choosing.
-            Box(Modifier.width(280.dp).fillMaxHeight()) {
+            val narrow = oneNarrow
+            Box(Modifier.width(if (narrow) 226.dp else 280.dp).fillMaxHeight()) {
                 MeStage(me, edits, (MeEditor.focusZoom as? Zoom) ?: Zoom.Whole, Modifier.fillMaxSize())
                 if (MeEditor.guide >= 0) PipGuide(Modifier.align(Alignment.BottomCenter).padding(10.dp))
             }
@@ -322,11 +323,9 @@ fun MeEditorScreen() {
                         PartsTab(t, active, shown[0], pickPart)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp, start = 14.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val bold = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold)
-                    ButtonHint("X", Tx.s(R.string.plaza_hint_random), DockInk.Butter, textColor = DockInk.Text, labelStyle = bold)
-                    ButtonHint("Y", Tx.s(R.string.plaza_hint_undo), DockInk.Peach, textColor = DockInk.Text, labelStyle = bold)
-                    ButtonHint("B", Tx.s(R.string.plaza_hint_done), DockInk.Mint, textColor = DockInk.Text, labelStyle = bold)
+                if (narrow) FitHints(Modifier.padding(top = 2.dp, bottom = 10.dp, start = 10.dp, end = 10.dp)) { MeHints() }
+                else Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp, start = 14.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MeHints()
                 }
             }
         }
@@ -446,7 +445,10 @@ private fun MeTabs(tab: Int, pick: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp, start = 10.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         ShoulderKey(if (rtl) "R1" else "L1")
         Row(Modifier.weight(1f).padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            // Where there is no room for all of them, the one chosen and those beside it.
+            val near = if (oneNarrow) (tab - 1).coerceIn(0, MeTab.entries.size - 3).let { it..it + 2 } else MeTab.entries.indices
             MeTab.entries.forEachIndexed { i, t ->
+                if (i !in near) return@forEachIndexed
                 val on = i == tab
                 Row(
                     Modifier.height(32.dp)
@@ -676,9 +678,12 @@ private fun SectionHead(title: String, note: String?) {
     Row(Modifier.fillMaxWidth().padding(start = 2.dp, end = 4.dp, top = 6.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(DockInk.Mint))
         Spacer(Modifier.width(8.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        Spacer(Modifier.weight(1f))
-        if (note != null) Text(note, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = DockInk.Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
+        val narrow = oneNarrow && note != null
+        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = if (narrow) Modifier else Modifier.weight(1f, fill = false))
+        // Little room: the name whole, and the note on two lines beside it.
+        if (narrow) Text(note.orEmpty(), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Faint, textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 12.dp))
+        else Spacer(Modifier.weight(1f))
+        if (!narrow && note != null) Text(note, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = DockInk.Faint, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
     }
 }
 
@@ -976,9 +981,9 @@ private fun PipGuide(modifier: Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Pip(40.dp, mood = 1)
-                Spacer(Modifier.width(8.dp))
-                Text(Tx.s(lines[s]), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = DockInk.Soft, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                // A narrow stage gives the words the whole card.
+                if (!oneNarrow) { Pip(40.dp, mood = 1); Spacer(Modifier.width(8.dp)) }
+                Text(Tx.s(lines[s]), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = DockInk.Soft, maxLines = linesOf(4), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Tx.s(R.string.plaza_guide_step, s + 1, 3), style = MaterialTheme.typography.labelMedium, color = DockInk.Faint, modifier = Modifier.weight(1f))
@@ -997,4 +1002,12 @@ private fun PipGuide(modifier: Modifier) {
 @Composable
 fun MeFace(modifier: Modifier = Modifier, size: Dp = 48.dp) {
     Canvas(modifier.size(size)) { drawAvatar(PlazaStore.data.me.avatar, shadow = false) }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.MeHints() {
+    val bold = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold)
+    ButtonHint("X", Tx.s(R.string.plaza_hint_random), DockInk.Butter, textColor = DockInk.Text, labelStyle = bold)
+    ButtonHint("Y", Tx.s(R.string.plaza_hint_undo), DockInk.Peach, textColor = DockInk.Text, labelStyle = bold)
+    ButtonHint("B", Tx.s(R.string.plaza_hint_done), DockInk.Mint, textColor = DockInk.Text, labelStyle = bold)
 }

@@ -24,7 +24,7 @@ Toutes les pages du guide, dans l’ordre de lecture. Si tu débutes, commence p
 | [Tes jeux sur ton PC : la Boutique](pc-games.md) | Récupère tes jeux depuis ton PC |
 | [Bump et la Place](plaza.md) | Crée ton personnage et fais des rencontres |
 
-## À ton goût
+## À ta façon
 
 | Page | Ce qu’on y trouve |
 | --- | --- |

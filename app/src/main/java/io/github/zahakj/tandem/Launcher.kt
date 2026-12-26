@@ -32,7 +32,9 @@ object Launcher {
     private val scope = MainScope()
 
     /** Everything needed to start one game, worked out before the launch animation plays. */
-    class Plan(val game: Game, val spec: LaunchSpec, val intent: Intent?, val uri: Uri?, val bottom: Boolean)
+    class Plan(val game: Game, val spec: LaunchSpec, val intent: Intent?, val uri: Uri?, val bottom: Boolean, /** The player starts it on a save left half moved, knowing that. */ val halfSave: Boolean = false) {
+        fun onHalfSave() = Plan(game, spec, intent, uri, bottom, halfSave = true)
+    }
 
     /** True while [launch] asks Shizuku whether the launch would close a running game; further presses wait. */
     private var checking = false
@@ -55,6 +57,10 @@ object Launcher {
         when (val prepared = prepare(ctx, game)) {
             is LaunchProblem -> { Log.i(TAG, "Not started ${LogSafe.game(game.key)}: ${prepared.javaClass.simpleName}"); LaunchFx.problem = prepared }
             is Plan -> {
+                // The emulator it was set to went from ES-DE's lists: said once, as it plays in another now.
+                io.github.zahakj.tandem.ui.EsDeText.goneOnce(game, prepared.spec)?.let { io.github.zahakj.tandem.ui.Toasts.show(it) }
+                // The game takes the screens: Play next, the Journal, Trophies and Stats are put away under it.
+                io.github.zahakj.tandem.ui.Places.closeAll()
                 // [bottom]: this once on the bottom (true) or top screen, whatever the game's own choice.
                 val p = if (bottom == null || bottom == prepared.bottom) prepared
                 else Plan(prepared.game, prepared.spec, prepared.intent, prepared.uri, bottom)
@@ -96,6 +102,7 @@ object Launcher {
     /** Starts [p] without asking: the launch sound, then the animation (or straight away with motion off). */
     fun proceed(ctx: Context, p: Plan, quick: Boolean = false) {
         if (LaunchFx.busy) return
+        io.github.zahakj.tandem.access.Access.ahead()
         io.github.zahakj.tandem.ui.GameSoundbites.stop()
         io.github.zahakj.tandem.ui.Sounds.launch()
         if (LaunchFx.canAnimate()) LaunchFx.play(ctx, p, quick)
@@ -159,8 +166,13 @@ object Launcher {
         onMain { io.github.zahakj.tandem.ui.GameSoundbites.stop() }
         val pkg = if (plan.game.platform.isApps) AndroidApps.packageOf(plan.game) else plan.spec.packageName
         if (!Offline.beforeLaunch(ctx, plan.game, pkg)) { Offline.launchFailed(ctx); return LaunchProblem.NotOffline(plan.game, plan) }
+        // A save left half moved is put right first, or the game doesn't start on it.
+        if (!plan.halfSave) io.github.zahakj.tandem.saves.SaveLink.beforeLaunch(plan.game, plan.spec)?.let { Offline.launchFailed(ctx); return LaunchProblem.HalfSave(plan.game, plan, it == io.github.zahakj.tandem.saves.SaveLink.Half.Access) }
         // A Switch game in both Eden Duo and Peanuts Native carries on from whichever save is newer.
-        SaveSync.beforeLaunch(ctx, plan.game, pkg)?.let { said -> onMain { io.github.zahakj.tandem.ui.Toasts.show(said) } }
+        // In the saves' own line: nothing syncs a save while this copies one.
+        if (plan.game.platform.id == "switch" && !plan.halfSave) io.github.zahakj.tandem.saves.SaveLink.alone { SaveSync.beforeLaunch(ctx, plan.game, pkg) }?.let { said -> onMain { io.github.zahakj.tandem.ui.Toasts.show(said) } }
+        // Then a newer save on the player's PC, if it answers in a moment.
+        if (!plan.halfSave && !io.github.zahakj.tandem.saves.SaveLink.fetch(plan.game, plan.spec)) { Offline.launchFailed(ctx); return LaunchProblem.Left(plan.game) }
         val problem = try { open(ctx, plan) } catch (e: Exception) { Offline.launchFailed(ctx); throw e }
         if (problem != null) Offline.launchFailed(ctx)
         return problem
@@ -370,6 +382,7 @@ object Sessions {
         if (elapsed < MIN_PLAY_MS) return null
         // A Steam game may have unlocked something: looked up in the background, announced when it has.
         SteamAchievements.afterSession(key)
+        io.github.zahakj.tandem.saves.SaveLink.ended(key)
         return {
             io.github.zahakj.tandem.data.Store.update(key) {
                 val played = it.copy(playSeconds = it.playSeconds + elapsed / 1000, lastPlayed = now, playCount = it.playCount + if (newPlay) 1 else 0)
@@ -386,8 +399,17 @@ object Sessions {
         if (m.lastPlayed >= now) m else m.copy(lastPlayed = now)
 }
 
+/**
+ * What Android keeps from apps, done with the shell's rights: by Tandem's own helper where the player turned the
+ * handheld's device access on (access/Access.kt), else through Shizuku. Every feature asks here, and only here.
+ */
 object Shell {
-    fun ready(): Boolean {
+    /** Commands may be run now, whichever way. Cheap; any thread. */
+    fun ready(): Boolean = io.github.zahakj.tandem.access.Access.ready() || shizuku()
+
+    /** Shizuku runs, allows Tandem, and wasn't turned off for it. */
+    internal fun shizuku(): Boolean {
+        if (io.github.zahakj.tandem.access.Access.off()) return false
         val ok = try {
             Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         } catch (t: Throwable) {
@@ -398,12 +420,12 @@ object Shell {
         return ok
     }
 
-    /** Shizuku is [ready] and runs as root (some things, like pausing other apps' processes, need that). */
-    fun root(): Boolean = ready() && runCatching { Shizuku.getUid() == 0 }.getOrDefault(false)
+    /** Commands may also be run as root ([asRoot]): some things, like pausing other apps' processes, need that. */
+    fun root(): Boolean = io.github.zahakj.tandem.access.Access.ready() || shizuku() && runCatching { Shizuku.getUid() == 0 }.getOrDefault(false)
 
     /**
-     * Waits up to [timeoutMs] for Shizuku in a process that has only just started (its binder arrives a moment
-     * after). Blocking: call off the main thread.
+     * Waits up to [timeoutMs] for [ready] in a process that has only just started (the helper and Shizuku's binder
+     * arrive a moment after). Blocking: call off the main thread.
      */
     fun waitReady(timeoutMs: Long): Boolean {
         val end = android.os.SystemClock.elapsedRealtime() + timeoutMs
@@ -414,7 +436,7 @@ object Shell {
         }
     }
 
-    /** Runs one shell command through Shizuku and returns its output, or null when Shizuku isn't available. */
+    /** Runs one shell command and returns its output, or null when there is no way to. */
     fun run(vararg cmd: String): String? = exec(cmd, cmd.size)
 
     /**
@@ -424,26 +446,49 @@ object Shell {
      */
     fun runSecret(shown: Int, vararg cmd: String): String? = exec(cmd, shown)
 
+    /**
+     * [run] as root, where [root] says so: the helper's root part, or a Shizuku that runs as root itself. Null
+     * without either. Blocking.
+     */
+    fun asRoot(vararg cmd: String): String? {
+        val part = io.github.zahakj.tandem.access.Access.rootHelper()
+        if (part != null) return said({ part.start(cmd.asList()) }, cmd.firstOrNull().orEmpty())
+        return if (root()) run(*cmd) else null
+    }
+
     private fun exec(cmd: Array<out String>, shown: Int, started: (Process) -> Unit = {}): String? {
+        val what = cmd.take(shown).joinToString(" ") + if (shown < cmd.size) " …" else ""
+        io.github.zahakj.tandem.access.Access.helper()?.let { h -> return said({ h.start(cmd.asList()) }, what, started) }
         // No Shizuku (its link down after Tandem was killed, say): root, on a handheld whose root Tandem may use.
-        if (!ready()) return rootExec(cmd, shown, started)
-        return try {
-            // newProcess is private in Shizuku 13, but still the simplest way to run a single command.
-            val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-            m.isAccessible = true
-            val p = m.invoke(null, arrayOf(*cmd), null, null) as Process
-            try {
-                started(p)
-                val out = p.inputStream.bufferedReader().readText()
-                p.waitFor()
-                out
-            } finally {
-                release(p)
-            }
-        } catch (t: Throwable) {
-            Log.w("Tandem", "Shizuku command failed: ${cmd.take(shown).joinToString(" ")}${if (shown < cmd.size) " …" else ""}", t)
-            null
+        if (!shizuku()) return rootExec(cmd, shown, started)
+        return said({ shizukuProcess(cmd) }, what, started)
+    }
+
+    /** All a program [start]ed prints until it ends; null when it couldn't start. [what] it was goes in the log then. */
+    private fun said(start: () -> Process, what: String, started: (Process) -> Unit = {}): String? = try {
+        val p = start()
+        try {
+            started(p)
+            printed(p).also { p.waitFor() }
+        } finally {
+            release(p)
         }
+    } catch (t: Throwable) {
+        Log.w("Tandem", "Shell command failed: $what", t)
+        null
+    }
+
+    /** All [p] prints until it ends. Its errors are read too, and dropped: more than a pipe holds would keep it from ending. */
+    internal fun printed(p: Process): String {
+        Thread({ runCatching { val b = ByteArray(8192); p.errorStream.use { while (it.read(b) >= 0) Unit } } }, "tandem-shell-errors").apply { isDaemon = true; start() }
+        return p.inputStream.bufferedReader().readText()
+    }
+
+    private fun shizukuProcess(cmd: Array<out String>): Process {
+        // newProcess is private in Shizuku 13, but still the simplest way to run a single command.
+        val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
+        m.isAccessible = true
+        return m.invoke(null, arrayOf(*cmd), null, null) as Process
     }
 
     /** [exec] through `su`, when root may be asked (io.github.zahakj.tandem.monitor.RootShell); null otherwise. Blocking. */
@@ -453,20 +498,19 @@ object Shell {
         val line = shellLine(cmd.asList())
         val p = ProcessBuilder("su", "-c", line).redirectErrorStream(false).start()
         started(p)
-        val out = p.inputStream.bufferedReader().readText()
+        val out = printed(p)
         if (!p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS)) { p.destroy(); return null }
         if (p.exitValue() != 0 && out.isEmpty()) null else out
     }.onFailure { Log.w("Tandem", "Root command failed: ${cmd.take(shown).joinToString(" ")}") }.getOrNull()
 
-    /** Starts [cmd] through Shizuku and hands back the running process (its stdin, stdout), or null. */
+    /** Starts [cmd] and hands back the running process (its stdin, stdout), or null. */
     fun spawn(cmd: List<String>): Process? {
-        if (!ready()) return null
+        val h = io.github.zahakj.tandem.access.Access.helper()
+        if (h == null && !shizuku()) return null
         return try {
-            val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-            m.isAccessible = true
-            m.invoke(null, cmd.toTypedArray(), null, null) as Process
+            h?.start(cmd) ?: shizukuProcess(cmd.toTypedArray())
         } catch (t: Throwable) {
-            Log.w("Tandem", "Shizuku couldn't start ${cmd.firstOrNull()}", t)
+            Log.w("Tandem", "Couldn't start ${cmd.firstOrNull()}", t)
             null
         }
     }
@@ -483,24 +527,45 @@ object Shell {
     }
 
     /**
-     * Runs the shell script at [script] (see [script]) as root: `su` through Shizuku, each argument quoted. Its
-     * output, or null when Shizuku isn't available. Without `su` the output is empty, so scripts print a word of
-     * their own to say they ran. Blocking: call off the main thread.
+     * Runs the shell script at [script] (see [script]) as root: the helper's root part, which takes it out of the APK
+     * itself, else `su` through Shizuku, each argument quoted. Its output, or null when there is no way to. Without
+     * `su` the output is empty, so scripts print a word of their own to say they ran. Blocking: call off the main thread.
      */
-    fun su(script: String, vararg args: String): String? =
-        run("su", "-c", shellLine(listOf("sh", script) + args))
+    fun su(script: String, vararg args: String): String? = suExec(script, args.asList())
+
+    private fun suExec(script: String, args: List<String>, gaveUp: () -> Boolean = { false }, started: (Process) -> Unit = {}): String? {
+        fun run(): String? {
+            // Nothing begins once nobody waits for it: it would come after what was done instead.
+            if (gaveUp()) return null
+            val part = io.github.zahakj.tandem.access.Access.rootHelper()
+            return if (part != null) said({ part.script(File(script).name, args) }, File(script).name, started)
+            else exec(arrayOf("su", "-c", shellLine(listOf("sh", script) + args)), 1, started)
+        }
+        return if (File(script).name.startsWith("save-")) oneScript(::run) else run()
+    }
+
+    private val scripts = Any()
+
+    /** Runs [f], a step at saves (save-sync.sh, save-store.sh), once no other runs: two at one save would undo each other's work. Whoever has a time limit waits within it. */
+    internal fun <T> oneScript(f: () -> T): T = synchronized(scripts, f)
 
     /** [su], given [ms] to answer: after that it is ended and counts as not having run (null). */
-    fun suWithin(ms: Long, script: String, vararg args: String): String? {
+    fun suWithin(ms: Long, script: String, vararg args: String): String? =
+        within(ms, args.firstOrNull().orEmpty()) { gaveUp, started -> suExec(script, args.asList(), gaveUp, started) }
+
+    /** [run], given [ms] to answer in the same way: for what others wait on. */
+    fun runWithin(ms: Long, vararg cmd: String): String? = within(ms, cmd.first()) { _, started -> exec(cmd, 1, started) }
+
+    private fun within(ms: Long, name: String, f: (gaveUp: () -> Boolean, started: (Process) -> Unit) -> String?): String? {
         val lock = Any()
         var late = false
         var process: Process? = null
         return try {
             Within.run(ms, stop = { synchronized(lock) { late = true; process }?.destroy() }) {
-                exec(arrayOf("su", "-c", shellLine(listOf("sh", script) + args)), 1) { p -> if (synchronized(lock) { process = p; late }) p.destroy() }
+                f({ synchronized(lock) { late } }) { p -> if (synchronized(lock) { process = p; late }) p.destroy() }
             }
         } catch (_: Within.Late) {
-            Log.w("Tandem", "A root command didn't answer in ${ms / 1000} s: ${args.firstOrNull()}")
+            Log.w("Tandem", "A command didn't answer in ${ms / 1000} s: $name")
             null
         }
     }
@@ -511,6 +576,20 @@ object Shell {
         val wanted = ctx.assets.open(name).use { it.readBytes() }
         if (!f.isFile || !f.readBytes().contentEquals(wanted)) f.writeBytes(wanted)
         return f.path
+    }
+
+    /**
+     * Whether [p] still runs. Not [Process.isAlive]: for a process Shizuku started that throws for as long as it runs,
+     * because the "hasn't exited" it waits for comes back from Shizuku as another exception (the one Java's own is a
+     * kind of). Anything else means Shizuku itself is gone.
+     */
+    fun alive(p: Process): Boolean = try { p.exitValue(); false } catch (e: IllegalArgumentException) { true } catch (e: RuntimeException) { false }
+
+    /** Whether [p] ends within [ms]; not Process.waitFor with a time, for the reason [alive] gives. Blocking. */
+    fun ends(p: Process, ms: Long): Boolean {
+        val until = System.nanoTime() + ms * 1_000_000
+        while (alive(p)) { if (System.nanoTime() >= until) return false; Thread.sleep(10) }
+        return true
     }
 
     /** Lets go of a finished process: closes its output, ends it on Shizuku's side and drops Shizuku's reference. */

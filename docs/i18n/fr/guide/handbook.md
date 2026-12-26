@@ -13,7 +13,7 @@ Ce guide, dans Tandem : toutes ses pages, à lire à la manette sur la console,
 
 ## L’accueil
 
-Les rubriques du guide (Démarrer, Jouer, À ton goût, Bibliothèque, Appareil), chacune avec une carte par page, dans le même ordre que sur le site. La carte du haut sert à chercher ; en dessous, **Reprendre là où tu t’es arrêté** ouvre la dernière page lue, à l’endroit où tu t’es arrêté.
+Les rubriques du guide (Démarrer, Jouer, À ta façon, Bibliothèque, Appareil), chacune avec une carte par page, dans le même ordre que sur le site. La carte du haut sert à chercher ; en dessous, **Reprendre là où tu t’es arrêté** ouvre la dernière page lue, à l’endroit où tu t’es arrêté.
 
 ## Lire une page
 

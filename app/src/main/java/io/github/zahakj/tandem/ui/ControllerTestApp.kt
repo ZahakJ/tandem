@@ -110,7 +110,10 @@ fun ControllerTestScreen() {
     }
     ToolScaffold(app, PadTest.device, sideWidth = 190.dp, hints = {
         Text(Tx.s(R.string.apps_pad_press), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
-        Box(Modifier.swallowTaps { PadTest.leave() }) { ButtonHint("B", Tx.s(R.string.apps_pad_leave), Palette.Lavender, onClick = { PadTest.leave() }) }
+        Box(Modifier.swallowTaps { PadTest.leave() }) {
+            val leave: @Composable () -> Unit = { ButtonHint("B", Tx.s(R.string.apps_pad_leave), Palette.Lavender, onClick = { PadTest.leave() }) }
+            if (ScreenRoles.oneScreen) FitHints { leave() } else leave()
+        }
     }) {
         Row(Modifier.fillMaxSize().padding(vertical = 10.dp)) {
             Box(Modifier.weight(1f).fillMaxSize()) { PadDrawing(Modifier.fillMaxSize()) }

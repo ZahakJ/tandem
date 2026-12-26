@@ -152,7 +152,7 @@ rend la manette au jeu ; <kbd>L1</kbd> / <kbd>R1</kbd>, de part et d’autre de
 
 ![L’onglet Acolyte pendant une partie de Pokémon Émeraude : Pip, le nom du jeu, son temps et Fermer le jeu, la carte Moniteur ; sous Ce jeu, Capture, Clip, Notes et Succès ; sous Applis, Toutes les applis et Choisir ; et la luminosité, le volume et le Wi-Fi en bas.](../../site/assets/screenshots/guide/companion-panel-game.webp "L’acolyte")
 
-**Paramètres › Commandes › Bouton central › Affiché d’abord en jeu** peut le faire arriver directement sur le
+**Paramètres › En jeu › Panneau du moniteur › Affiché d’abord en jeu** peut le faire arriver directement sur le
 Moniteur.
 
 Par-dessus Peanuts+ (plus158 et suivants), l’acolyte peut ranger le second écran du jeu pendant qu’une appli que tu as
@@ -226,11 +226,11 @@ Ces réglages sont ceux d’AYN, modifiés comme le fait le panneau d’AYN, don
 Ils ont besoin de [Shizuku](resume.md) : Android ne laisse que le shell modifier les réglages d’AYN. Sans lui, ils ne
 peuvent pas changer, mais le Moniteur fonctionne quand même.
 
-**Paramètres › Commandes › Bouton central › Le bouton central ouvre** permet de rendre le bouton :
+**Paramètres › En jeu › Panneau du moniteur** permet de rendre le bouton :
 
 - **Panneau de Tandem** (par défaut).
 - **Panneau d’AYN** : comme avant.
-- **Appui : Tandem, maintien : AYN** : un appui court pour le panneau de Tandem, un appui long pour celui d’AYN.
+- **Les deux** : un appui court pour le panneau de Tandem, un appui long pour celui d’AYN.
 
 ### Panneau d’AYN → Tandem
 
@@ -282,9 +282,26 @@ coupaient chez tout le monde, issue #73), Tandem le rallume tout seul : au déma
 quand Shizuku démarre, ou tout de suite avec **Rétablir le panneau d’AYN**. Si Tandem a été désinstallé d’abord, ceci
 rend le panneau d’AYN (avec adb), puis redémarre la Thor : `adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`.
 
+## Quel panneau s’ouvre
+
+**Paramètres › En jeu › Panneau du moniteur** décide du panneau qui s’ouvre, du bouton et de l’écran. On n’y voit que ce que ta console sait faire :
+
+- **Panneau de Tandem** : le choix par défaut sur la Thor.
+- **Panneau d’AYN** ou **Panneau de Retroid** : celui du fabricant, tel quel. C’est le choix par défaut sur la Retroid Pocket Duo.
+- **Les deux** : sur la Thor, un appui pour celui de Tandem, un maintien pour celui d’AYN. Sur le bouton de la Duo, un appui pour celui de Retroid, un double appui pour celui de Tandem. Il faut le bouton de la Duo : appuie dessus une fois avec Tandem ouvert, et le choix apparaît.
+- **Désactivé** : sur une console sans panneau à elle, où c’est le choix par défaut. Seul Tandem ouvre alors le Moniteur (Système › Moniteur).
+
+**S’ouvre sur** place le panneau de Tandem sur l’écran du bas (par défaut) ou sur celui du haut, par-dessus le jeu. L’acolyte reste sur l’écran du bas : en haut, c’est toujours le Moniteur.
+
+### Sur une Retroid Pocket Duo
+
+Le bouton du moniteur de la Duo reste à Retroid tant que tu ne dis pas le contraire ; l’accueil te pose la question une fois. Pour le donner à Tandem, choisis **Panneau de Tandem** et appuie dessus. Le panneau de Retroid entend aussi l’appui, alors Tandem le referme aussitôt : il peut apparaître un instant. Garder le bouton enfoncé éteint toujours l’écran du bas, comme Retroid l’a voulu.
+
+Tandem ne désactive jamais le panneau de Retroid et ne change aucun de ses réglages. Choisis **Panneau de Retroid**, ou retire Tandem, et le bouton redevient comme avant. Fermer le panneau de Retroid demande [Shizuku](resume.md) : sans lui, le bouton de Retroid reste à Retroid, et un bouton de ton choix ouvre toujours celui de Tandem.
+
 ## L’ouvrir avec n’importe quel bouton
 
-**Paramètres › Commandes › Bouton central › Bouton du moniteur** décide de ce qui ouvre le panneau par-dessus
+**Paramètres › En jeu › Panneau du moniteur › Bouton du moniteur** décide de ce qui ouvre le panneau par-dessus
 un jeu :
 
 - **Bouton central** (la Thor seulement, et son choix par défaut) : le bouton central, comme plus haut.
@@ -294,13 +311,13 @@ un jeu :
   - **Double appui** (par défaut) : le premier appui arrive au jeu tout de suite, exactement comme d’habitude ; un
     second appui rapide ouvre le Moniteur, et seul ce second appui est caché au jeu.
   - **Maintien** : l’appui arrive au jeu ; garde le bouton enfoncé un instant (0,6 s) et le Moniteur s’ouvre.
-- **Désactivé** : rien ne l’ouvre à part Tandem (Système › Moniteur). Toutes les consoles sauf la Thor démarrent là.
+- **Bouton du moniteur** (celui de la Retroid Pocket Duo) : proposé dès que tu as appuyé dessus avec Tandem ouvert.
 
 Choisir un bouton sur la Thor rend le bouton central au panneau d’AYN.
 
-![Paramètres › Commandes › Bouton central, avec Bouton du moniteur ouvert en cartes : Bouton central, Choisir un bouton… et Désactivé.](../../site/assets/screenshots/guide/monitor-open-with.webp "Bouton du moniteur, sur la Thor")
+![Paramètres › En jeu › Panneau du moniteur sur la Thor : Panneau de Tandem, Panneau d’AYN et Les deux, chacun avec son image.](../../site/assets/screenshots/guide/monitor-open-with.webp "Panneau du moniteur, sur la Thor")
 
-![Paramètres › Deux écrans › Moniteur Tandem sur une Retroid Pocket : Ouvrir le moniteur avec réglé sur Ton bouton, Bouton (Select, en pêche : accès encore à activer) et Geste (Appui, Double appui, Maintien) sur Double appui, l’aide à côté.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Ouvrir le moniteur avec, sur une Retroid Pocket (une illustration)")
+![La même page sur une Retroid Pocket Duo, Les deux sur son propre bouton : un appui pour le panneau de Retroid, un double appui pour celui de Tandem.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Panneau du moniteur, sur une Retroid Pocket (une illustration)")
 
 **Pourquoi un double appui laisse passer le premier.** Pendant une partie, seul un service d’accessibilité voit les
 boutons, et il peut garder une touche ou la laisser passer, mais pas rendre plus tard une touche gardée. Retenir chaque
@@ -315,8 +332,7 @@ paramètres d’accessibilité d’Android. Tant qu’il n’est pas activé, la
 ni ce que tu tapes, ne garde que le geste de ton bouton et laisse passer tous les autres appuis. Le bouton central de
 la Thor n’en a pas besoin.
 
-**Sur une Retroid Pocket**, Tandem sait qu’il n’y a pas de bouton central : il démarre donc sur **Désactivé** et attend
-que tu choisisses un bouton ; d’ici là, le processus du Moniteur ne reste pas en arrière-plan.
+Tant qu’aucun bouton n’est à Tandem, le processus du Moniteur ne reste pas en arrière-plan.
 
 ## Dans Système
 
@@ -339,13 +355,13 @@ aperçu en direct du reste de la console : la mémoire libre, les applis qui en
 - **Charge du moniteur** (Tandem › Pour les bidouilleurs) : une petite ligne avec ce que coûte le Moniteur lui-même, et ce que le bouton central a envoyé
   en dernier.
 
-**Paramètres › Commandes › Bouton central › Affiché d’abord en jeu** : **Acolyte** (par défaut) ou **Moniteur**, en jeu.
+**Paramètres › En jeu › Panneau du moniteur › Affiché d’abord en jeu** : **Acolyte** (par défaut) ou **Moniteur**, en jeu.
 
-**Paramètres › Commandes › Bouton central** :
+**Paramètres › En jeu › Panneau du moniteur** :
 
 - **Bouton du moniteur** ([plus haut](#opening-it-with-any-button)) : le bouton central, un bouton de ton choix
   avec son geste, ou désactivé. Avec un bouton choisi : **Ton bouton** et **Geste**.
-- **Le bouton central ouvre** ([plus haut](#the-middle-button)), sur la Thor quand il ouvre le Moniteur.
+- **Panneau du moniteur** ([plus haut](#whose-panel-opens)) : celui de Tandem, celui du fabricant ou les deux, et l’écran où s’ouvre celui de Tandem.
 
 ## Ce que ça coûte
 

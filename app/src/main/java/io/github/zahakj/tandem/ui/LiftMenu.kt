@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,6 +63,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -123,6 +125,7 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
         val near = if (s.showItem) (if (right) target.right + gap else target.left - gap - listW) else (if (right) src.left else src.right - listW)
         val listX = near.coerceIn(margin, (wPx - margin - listW).coerceAtLeast(margin))
         val round = ActionMenu.originRound
+        androidx.compose.runtime.SideEffect { ActionMenu.lifted = target.translate(self).takeIf { s.showItem } }
         // The lifted item: drawn at its own size and moved and scaled in a layer, so nothing re-lays out per frame.
         if (s.showItem) Box(
             Modifier.absoluteOffset { IntOffset(src.left.roundToInt(), src.top.roundToInt()) }
@@ -134,6 +137,8 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                     translationY = (target.top - src.top) * p
                     val sc = 1f + (grow - 1f) * p
                     scaleX = sc; scaleY = sc
+                    // Lifted from nowhere: there is no tile to land on, so it fades.
+                    if (from == null) alpha = p.coerceIn(0f, 1f)
                     shape = RoundedCornerShape(percent = (round * 100).roundToInt().coerceIn(0, 50))
                     clip = true
                     shadowElevation = 30f * this.density * p.coerceIn(0f, 1.2f)
@@ -161,8 +166,9 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                 )
             }
         }
+        val fit = remember(maxHeight, s.actions.size, s.footer != null, s.pip, density.fontScale) { LiftFit.of(maxHeight, s.actions.size, s.footer != null, pipPerch(s.pip), density.fontScale) }
         Box(
-            Modifier.absoluteOffset { IntOffset(listX.roundToInt(), 0) }.width(LiftCardWidth).fillMaxHeight().padding(vertical = PanelMargin + 22.dp),
+            Modifier.absoluteOffset { IntOffset(listX.roundToInt(), 0) }.width(LiftCardWidth).fillMaxHeight().padding(vertical = fit.edge),
             contentAlignment = Alignment.CenterStart,
         ) {
             val perch = px(pipPerch(s.pip))
@@ -170,19 +176,46 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
                 Modifier.graphicsLayer {
                     // The card (under Pip's perch) lined up with the item's middle, as far as the screen allows; Pip
                     // always stays on the screen with it.
-                    val room = ((hPx - (PanelMargin + 22.dp).toPx() * 2) - size.height) / 2f
+                    val room = ((hPx - fit.edge.toPx() * 2) - size.height) / 2f
                     translationY = (cy - hPx / 2 - perch / 2).coerceIn(-room.coerceAtLeast(0f), room.coerceAtLeast(0f))
                 },
-            ) { if (rememberNextFrame(s.routeKey)) LiftCard(s, right, lift) }
+            ) {
+                if (rememberNextFrame(s.routeKey)) androidx.compose.runtime.CompositionLocalProvider(LocalLiftRow provides fit.row) { LiftCard(s, right, fit.footer, lift) }
+            }
         }
     }
 }
 
 private val LiftCardWidth = 256.dp
 private val LiftRowHeight = 44.dp
+/** The rows' height on the card in hand: lower when a tile has many of them ([LiftFit]). */
+private val LocalLiftRow = androidx.compose.runtime.staticCompositionLocalOf { LiftRowHeight }
 /** Room above the first row and below the last, inside the scroll, for the highlight's halo and growth. */
 private val LiftListRoom = 9.dp
 private val RowShape = RoundedCornerShape(percent = 50)
+
+/**
+ * How a card with [row]-tall rows stands on the screen, [edge] from its top and bottom, so that every row of the first
+ * level is whole: a tile with many of them has the card reach further, then lower rows, and gives up the hint under
+ * them ([footer]) before any row is cut. More than that scrolls.
+ */
+internal class LiftFit(val row: androidx.compose.ui.unit.Dp, val edge: androidx.compose.ui.unit.Dp, val footer: Boolean) {
+    companion object {
+        /** The hint's line, as tall as its text makes it. */
+        private fun footerRoom(font: Float) = maxOf(34.dp, 8.dp + 20.dp * font)
+
+        fun of(screen: androidx.compose.ui.unit.Dp, rows: Int, footer: Boolean, perch: androidx.compose.ui.unit.Dp, font: Float = 1f): LiftFit {
+            val wide = PanelMargin + 22.dp
+            val ways = listOf(
+                LiftFit(LiftRowHeight, wide, footer), LiftFit(LiftRowHeight, PanelMargin, footer), LiftFit(40.dp, PanelMargin, footer),
+                LiftFit(LiftRowHeight, PanelMargin, false), LiftFit(40.dp, PanelMargin, false), LiftFit(38.dp, PanelMargin, false),
+            )
+            return ways.firstOrNull { w ->
+                perch + LiftListRoom * 2 + w.row * rows + 2.dp * (rows - 1).coerceAtLeast(0) + (if (w.footer) footerRoom(font) else 0.dp) <= screen - w.edge * 2
+            } ?: ways.last()
+        }
+    }
+}
 
 /**
  * A row's picture of its value (the edit screen's artwork, colour, hero and logo): 7 dp clear of the highlight's top
@@ -204,7 +237,7 @@ private fun pipPerch(p: PipPeek) = pipSize(p) * 0.86f
 
 /** The card: its rows (a group's or a page's when one is open) and Pip sitting on its top edge. */
 @Composable
-private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
+private fun LiftCard(s: MenuSpec, fromRight: Boolean, footer: Boolean, lift: () -> Float) {
     val group = ActionMenu.group?.let { id -> s.actions.firstOrNull { it.id == id && it.children != null } }
     val pool = group?.children ?: s.actions
     val choosing = ActionMenu.choosing?.let { id -> pool.firstOrNull { it.id == id && it.choices != null } }
@@ -277,7 +310,7 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
                 PaddedScrolling(LiftListRoom) { LiftRows(routeKey, rows, onFocus = { focusedAction = it }, scroll = scroll) }
             }
             // What else the button does here (hold to pick the tile up), on the first level only.
-            if (s.footer != null && level == "main") Row(
+            if (footer && s.footer != null && level == "main") Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, bottom = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) { ButtonHint("Y", s.footer, Palette.Muted, tappable = false) }
@@ -378,6 +411,8 @@ internal fun LiftRows(
     scroll: androidx.compose.foundation.ScrollState? = null,
 ) {
     val tops = remember(routeKey) { mutableStateMapOf<Int, Float>() }
+    // A row whose description takes two lines is taller: the highlight is as tall as the row it is on.
+    val talls = remember(routeKey) { mutableStateMapOf<Int, Float>() }
     // By id: a row appearing or going away above it moves the highlight along with its row. Its place is kept for the
     // moment between a pressed row going away and the next one taking the highlight.
     var focusedId by remember(routeKey) { mutableStateOf<String?>(null) }
@@ -392,33 +427,46 @@ internal fun LiftRows(
     LaunchedEffect(glide, glide.shown) { glide.open(still) }
     val color by animateColorAsState(rows.getOrNull(focused)?.color ?: Palette.Mint, if (still) tween(0) else tween(180), label = "lift-pill")
     val density = LocalDensity.current
-    val rowH = with(density) { LiftRowHeight.toPx() }
+    val rowH = with(density) { LocalLiftRow.current.toPx() }
     val stroke = with(density) { 2.dp.toPx() }
     val rtl = isRtl
     // The padding is inside the scroll: room for the highlight's halo and growth at the first and last rows, which
     // scrolling brings into view with the row (PaddedScrolling).
+    // The card's list goes round: Up from the first row is the last one, Down from the last the first. A held D-pad stops
+    // at the end, so it never runs in circles.
+    val ends = remember(routeKey) { HashMap<String, FocusRequester>() }
+    val round = if (scroll == null || rows.size < 3) Modifier else Modifier.onPreviewKeyEvent { e ->
+        val to = when (e.key) {
+            Key.DirectionUp -> rows.last().takeIf { focused == 0 }
+            Key.DirectionDown -> rows.first().takeIf { focused == rows.lastIndex }
+            else -> null
+        } ?: return@onPreviewKeyEvent false
+        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) ends[to.id]?.let { runCatching { it.requestFocus() } }
+        true
+    }
     Box(
-        (if (scroll != null) Modifier.verticalScroll(scroll) else Modifier).padding(horizontal = 8.dp, vertical = LiftListRoom).drawBehind {
+        round.then(if (scroll != null) Modifier.verticalScroll(scroll) else Modifier).padding(horizontal = 8.dp, vertical = LiftListRoom).drawBehind {
             val pill = glide.pill(size.width, rowH, rtl) ?: return@drawBehind
             if (focused < 0) return@drawBehind
             val w = pill.width
             val x = pill.left
             val top = pill.top
             val r = CornerRadius(rowH / 2f)
+            val tall = maxOf(rowH, talls[focused] ?: rowH)
             val halo = Brush.horizontalGradient(listOf(color.copy(alpha = 0.26f), Color.Transparent), startX = if (rtl) x + w else x, endX = if (rtl) x else x + w)
-            drawRoundRect(halo, Offset(x - stroke * 2, top - stroke * 2), Size(w + stroke * 4, rowH + stroke * 4), CornerRadius(r.x + stroke * 2), alpha = 0.8f)
+            drawRoundRect(halo, Offset(x - stroke * 2, top - stroke * 2), Size(w + stroke * 4, tall + stroke * 4), CornerRadius(r.x + stroke * 2), alpha = 0.8f)
             val fill = Brush.horizontalGradient(listOf(color.copy(alpha = 0.3f), color.copy(alpha = 0.1f)), startX = if (rtl) x + w else x, endX = if (rtl) x else x + w)
-            drawRoundRect(fill, Offset(x, top), Size(w, rowH), r)
-            val ring = Brush.linearGradient(listOf(lerp(color, Color.White, 0.6f), color, lerp(color, Color.White, 0.3f)), Offset(x, top), Offset(x + w, top + rowH))
-            drawRoundRect(ring, Offset(x + stroke / 2, top + stroke / 2), Size(w - stroke, rowH - stroke), r, style = Stroke(stroke))
+            drawRoundRect(fill, Offset(x, top), Size(w, tall), r)
+            val ring = Brush.linearGradient(listOf(lerp(color, Color.White, 0.6f), color, lerp(color, Color.White, 0.3f)), Offset(x, top), Offset(x + w, top + tall))
+            drawRoundRect(ring, Offset(x + stroke / 2, top + stroke / 2), Size(w - stroke, tall - stroke), r, style = Stroke(stroke))
         },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Each row is its own, not whatever stands at its place: a row that goes away takes only its own focus with it.
             rows.forEachIndexed { i, a -> androidx.compose.runtime.key(a.id) {
                 LiftRow(
-                    a, routeKey, a.id == target, i,
-                    Modifier.onPlaced { tops[i] = it.positionInParent().y },
+                    a, routeKey, a.id == target, i, ends.getOrPut(a.id) { FocusRequester() },
+                    Modifier.onPlaced { tops[i] = it.positionInParent().y; talls[i] = it.size.height.toFloat() },
                     onFocused = { focusedId = a.id; onFocus(a) },
                 )
             } }
@@ -428,11 +476,10 @@ internal fun LiftRows(
 
 /** One row of the card: an icon chip, the label (and a quieter line), a value, and › on a group. */
 @Composable
-private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int, modifier: Modifier, onFocused: () -> Unit) {
+private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int, requester: FocusRequester, modifier: Modifier, onFocused: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     var pressed by remember { mutableStateOf(false) }
-    val requester = remember { FocusRequester() }
     val opens = a.children != null || a.choices != null
     val click: () -> Unit = {
         when {
@@ -452,12 +499,14 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
     }
     val hold = if (a.hold) rememberHold(holdHint(a.label.lowercase().removeSuffix("…"))) { a.onClick() } else null
     val color = a.color
+    val tall = LocalLiftRow.current
     Row(
-        modifier.fillMaxWidth().height(LiftRowHeight)
-            .riseIn(routeKey, index, 8.dp, 0.96f, delayMs = menuRowDelay(index, wanted))
+        // A row whose description takes two lines grows by what they need; the others keep the row's height.
+        modifier.fillMaxWidth().heightIn(min = tall)
+            .riseIn(routeKey, index, 8.dp, 0.96f, delayMs = menuRowDelay(index, wanted), spec = Flair.quick)
             .takesFocus(routeKey, a.id, wanted)
             .focusRequester(requester)
-            .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, LiftRowHeight / 2) else Modifier)
+            .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, tall / 2) else Modifier)
             .sideSteps(a.step)
             .onFocusChanged { if (it.isFocused) { Sounds.move(); onFocused(); a.onFocus?.invoke() } else pressed = false }
             // Clipped to the highlight's own shape (a pill as tall as the row), so nothing in the row ever pokes out of it.
@@ -498,11 +547,13 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
             }
         }
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            ShrinkText(a.label, MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.72f)
+        // A description may take two lines: then the label sits a little closer, and the row grows by what the lines
+        // need, so the highlight's ring never runs over the feet of the last one.
+        val two = a.sub != null && tall >= LiftRowHeight
+        Column(Modifier.weight(1f).padding(vertical = if (two) 4.dp else 0.dp)) {
+            ShrinkText(a.label, if (two) MaterialTheme.typography.titleSmall.copy(lineHeight = 18.sp) else MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.72f)
             // Two lines for the line under it: beside a value ("Peanuts Native") one line left it as "Plays the ve…".
-            // (Set close, so the two lines fit the row's height under the label.)
-            if (a.sub != null) ShrinkText(a.sub, MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), Modifier.fillMaxWidth(), maxLines = 2, minScale = 0.8f, color = Palette.Muted)
+            if (a.sub != null) ShrinkText(a.sub, MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), Modifier.fillMaxWidth(), maxLines = if (tall < LiftRowHeight) 1 else 2, minScale = 0.66f, color = Palette.Muted)
         }
         if (a.preview != null) {
             Spacer(Modifier.width(8.dp))

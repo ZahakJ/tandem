@@ -84,19 +84,25 @@ internal object PictureStage {
 
     /**
      * Tandem always looks in ROMs on internal storage too, whose folders any app can see by name: here that is a
-     * folder of this app's own, so nothing of the handheld's comes into a picture.
+     * folder of this app's own, so nothing of the handheld's comes into a picture. A test's folder ([dir]) is made up
+     * already: a constant can be set anew on Android, never on a computer's Java.
      */
-    private fun ownFolder(ctx: Context) {
-        val dir = File(ctx.filesDir, "ROMs").apply { mkdirs() }
-        io.github.zahakj.tandem.Library::class.java.getDeclaredField("romsDir").apply { isAccessible = true }.set(null, dir)
-        check(io.github.zahakj.tandem.Library.romsDir == dir) { "the ROMs folder is still the handheld's" }
+    fun ownFolder(ctx: Context, dir: File = File(ctx.filesDir, "ROMs")) {
+        dir.mkdirs()
+        // Asked of the field itself: a shrunk build reads a constant once and takes it for good.
+        val field = io.github.zahakj.tandem.Library::class.java.getDeclaredField("romsDir").apply { isAccessible = true }
+        if (field.get(null) != dir) field.set(null, dir)
+        check(field.get(null) == dir) { "the ROMs folder is still the handheld's" }
         // Nor does it ask for root: the question would lie over the pictures.
         io.github.zahakj.tandem.monitor.RootShell.there = { false }
     }
 
-    /** Draws the games and writes the settings the pictures share, before Tandem is opened. Blocking. */
-    fun prepare(ctx: Context) {
-        ownFolder(ctx)
+    /**
+     * Draws the games and writes the settings the pictures share, before Tandem is opened. Blocking. With [more], that
+     * many further games with a box of their own each: a library of a real size, for measuring (`--ei more 1000`).
+     */
+    fun prepare(ctx: Context, more: Int = 0, roms: File = File(ctx.filesDir, "ROMs")) {
+        ownFolder(ctx, roms)
         // One minute for every picture, from the first frame: the clocks look again only once a minute.
         val at = GregorianCalendar(2026, Calendar.DECEMBER, 20, 19, 41).timeInMillis
         WallClock.now = { at }
@@ -122,7 +128,16 @@ internal object PictureStage {
                 )
             }
         }
-        Store.updateAll(meta)
+        val here = made.filter { it.here }
+        val further = (1..more).associate { n ->
+            val like = here[n % here.size]
+            val file = "${like.title} $n.${like.ending}"
+            File(folder(ctx), "${like.system}/$file").writeBytes(ByteArray(1024))
+            val box = File(art, "more-$n.png")
+            File(art, "${like.title.replace(' ', '-')}-box.png").copyTo(box, overwrite = true)
+            "${like.system}/$file" to { m: GameMeta -> m.copy(box = box.path, year = like.year, genres = listOf(like.genre), players = "1") }
+        }
+        Store.updateAll(meta + further)
         Store.updateSettings { Settings(autoImportDone = true, welcomeDone = true, whatsNew = false, cocoonSetupDone = true, look = look()) }
         HomeStore.updateSettings { it.copy(dock = listOf("tandem:files", "tandem:notes", "tandem:themes", "tandem:handbook"), privateMode = false) }
         SystemPrefs.update {
@@ -176,6 +191,7 @@ internal object PictureStage {
         TextEntry.request = null
         Welcome.step = 0
         if (Studio.open) { Studio.close(); if (Studio.open) Studio.leaveWith(1) }
+        GameEditor.close(); Nav.closeMenus(); SystemsReturn.open = null
         Nav.closeOverlays()
         SearchState.query = ""; SearchState.reset()
         while (Nav.back()) Unit
@@ -215,8 +231,9 @@ internal object PictureStage {
         "settings-calendar" to { _ -> cards("tandem", "Language/Calendar") },
         "settings-library" to { _ -> page("library", "Games & systems/PC games") },
         "settings-updates" to { _ -> page("play/updates", "Updates/Updates") },
-        "monitor-button" to { _ -> cards("controls/middle", "Middle button & Monitor/Open the Monitor with") },
+        "monitor-button" to { _ -> cards("controls/middle", "Middle button & Monitor/Monitor panel") },
         "sources" to { _ -> page("library", "Artwork & accounts/Set up sources"); main.postDelayed({ ArtSetup.openWizard() }, 1200) },
+        "emulators" to { _ -> EmulatorsUi.open() },
         "start" to { _ -> StartMenu.show() },
         "start-tools" to { _ -> StartMenu.show(); StartMenu.page = "tools" },
         "start-update" to { _ ->
@@ -235,17 +252,52 @@ internal object PictureStage {
         },
         "handbook-own" to { ctx -> handbook(ctx, HbLink.Page("handbook", "")) },
         "studio" to { _ -> Studio.show() },
+        "studio-discover" to { _ -> Studio.show(tab = Studio.Tab.Discover, card = "theme:coral") },
+        "studio-setups" to { _ -> Studio.show(tab = Studio.Tab.Setups) },
+        "studio-tune" to { _ -> Studio.show(tab = Studio.Tab.Tune) },
+        "studio-share" to { _ -> Studio.show(tab = Studio.Tab.Share) },
+        "studio-part" to { _ -> Studio.show(spot = "tiles", knob = "Icon art") },
+        "studio-number" to { _ -> Studio.show(spot = "tiles", knob = "Icon roundness"); main.postDelayed({ Studio.tapKnob("Icon roundness") }, 1500) },
+        // The homes themselves, with the made-up library.
+        "home-grid" to { _ -> onTile("s:snes") },
+        "home-one-row" to { _ -> onTile("s:snes") },
+        // Nothing chosen: the lake runs over both screens.
+        "home-coral" to { _ -> main.postDelayed({ Selection.current = Selected.Home }, 1500) },
+        "game-menu" to { _ -> game()?.let(Nav::openMenu) },
+        "game-edit" to { _ -> game()?.let { GameEditor.edit(it) } },
+        "game-edit-screen" to { _ -> game()?.let { GameEditor.edit(it); ScreenArtUi.openScreen(it, io.github.zahakj.tandem.data.ArtScreen.Top) } },
+        "game-archive" to { _ ->
+            game()?.let { g ->
+                GameEditor.edit(g); GameEditor.section = GameEditSection.Danger
+                FocusMemory.remember(GameEditor.routeOf(g, GameEditSection.Danger) + ":section", "archive")
+            }
+        },
+        // A system of no games yet has its page all the same: the Nintendo DS, with what plays it.
+        "system-page" to { _ -> SystemsReturn.open = "nds"; Nav.goNow(Route.Systems) },
+        "systems" to { _ -> Nav.goNow(Route.Systems) },
         "art-sets" to { _ -> Studio.show(knob = "Icon art"); main.postDelayed({ Studio.tapKnob("Icon art") }, 1500) },
         "art-set-system" to { _ ->
             Store.updateSettings { it.copy(look = look("grid").copy(artSet = io.github.zahakj.tandem.data.ArtSets.NEON)) }
-            main.postDelayed({ Libraries.all.orEmpty().firstOrNull { it.platform.id == "snes" }?.let { Selection.current = Selected.System(it) } }, 1500)
+            main.postDelayed({ onTile("s:snes") }, 600)
         },
         "shop" to { ctx -> shop(ctx) },
         "welcome-home" to { _ -> welcome("home") },
         "welcome-art" to { _ -> welcome("art") },
     )
 
-    private val layouts = mapOf("system-bar" to "spotlight", "stage-find" to "stage")
+    private val layouts = mapOf("system-bar" to "spotlight", "stage-find" to "stage", "home-grid" to "grid", "home-one-row" to "grid", "home-coral" to "grid", "studio-number" to "grid")
+
+    /** The look a page has beside its layout. */
+    private val looks: Map<String, (Look) -> Look> = mapOf(
+        "home-one-row" to { it.copy(gridScroll = "horizontal", gridRows = 1, oneRow = io.github.zahakj.tandem.data.OneRow()) },
+        "home-coral" to { it.copy(theme = "coral") },
+    )
+
+    /** The highlight on the home's tile [key], as the D-pad would put it there: both screens follow. */
+    private fun onTile(key: String) { FocusMemory.remember(Route.Home.key, key); Nav.focusTick++ }
+
+    private fun system(id: String) = Libraries.all.orEmpty().firstOrNull { it.platform.id == id }
+    private fun game() = system("switch")?.games?.firstOrNull { it.title == "Coral Quest" }
 
     val names: Set<String> get() = pages.keys
 
@@ -254,6 +306,7 @@ internal object PictureStage {
         val go = pages[page] ?: error("no page called $page")
         if (here == null) here = Libraries.all
         clear(tag, layouts[page] ?: "carousel")
+        looks[page]?.let { change -> Store.updateSettings { it.copy(look = change(it.look)) } }
         watchRows(a)
         main.postDelayed({ go(a.applicationContext) }, 900)
     }
@@ -313,7 +366,17 @@ private class MadeUpPc(private val files: Map<String, Long>, private val newer: 
     }
 }
 
-/** `adb shell am broadcast` with `do`: "prepare", "show" (`page`, `lang`) or "check"; the answer is the broadcast's data. */
+/** Tandem started again by itself or by adb still has the made-up games only ([PictureStage.ownFolder]). */
+class StageFolder : android.content.ContentProvider() {
+    override fun onCreate(): Boolean { PictureStage.ownFolder(context!!); return true }
+    override fun query(u: android.net.Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): android.database.Cursor? = null
+    override fun getType(u: android.net.Uri): String? = null
+    override fun insert(u: android.net.Uri, v: android.content.ContentValues?): android.net.Uri? = null
+    override fun delete(u: android.net.Uri, s: String?, a: Array<String>?): Int = 0
+    override fun update(u: android.net.Uri, v: android.content.ContentValues?, s: String?, a: Array<String>?): Int = 0
+}
+
+/** `adb shell am broadcast` with `do`: "prepare", "show" (`page`, `lang`), "wear" (`set`) or "check"; the answer is the broadcast's data. */
 class StageReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val ctx = context.applicationContext
@@ -323,9 +386,11 @@ class StageReceiver : BroadcastReceiver() {
             out.finish()
         }
         when (intent.getStringExtra("do")) {
-            "prepare" -> thread { answer { PictureStage.prepare(ctx); "ok" } }
+            "prepare" -> thread { answer { PictureStage.prepare(ctx, intent.getIntExtra("more", 0)); "ok" } }
             "show" -> answer { PictureStage.show(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getStringExtra("page").orEmpty(), intent.getStringExtra("lang") ?: "en"); "ok" }
             "check" -> answer { PictureStage.wrong() ?: "ok" }
+            // Another art set on the page that shows, as someone browsing the sets puts one on after another.
+            "wear" -> answer { val set = intent.getStringExtra("set").orEmpty(); Store.updateSettings { it.copy(look = it.look.copy(artSet = set)) }; "ok" }
             else -> answer { "failed: do what?" }
         }
     }

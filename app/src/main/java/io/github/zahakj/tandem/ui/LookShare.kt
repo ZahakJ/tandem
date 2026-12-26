@@ -99,20 +99,27 @@ object LookShare {
         // Wallpapers: a picture goes in (re-encoded); a video stays home and its screen shows the theme's backdrop.
         val wallpaper = JSONObject()
         var topSource: File? = null
+        val frames = HashMap<ScreenSlot, io.github.zahakj.tandem.data.ArtFrame>()
         fun wall(slot: ScreenSlot): String {
             val key = wallpaperKey(slot, look, resolved)
             val name = if (slot == ScreenSlot.Top) "top" else "bottom"
             return when {
                 key.startsWith("file:") -> {
                     val src = File(key.removePrefix("file:"))
+                    // The part of it that shows goes along, in the picture's own proportions (docs/THEMES.md).
+                    fun framed() = ArtFrames.wall(slot, src, look, resolved)?.let { f ->
+                        frames[slot] = f
+                        wallpaper.put(name + "_frame", JSONObject().put("x", f.x.toDouble()).put("y", f.y.toDouble()).put("zoom", f.zoom.toDouble()))
+                    }
                     if (isVideoKey(key)) { video = true; return spec.backdrop.id }
                     if (slot == ScreenSlot.Bottom && src == topSource && files.containsKey("wallpapers/top.webp")) {
-                        wallpaper.put(name, "wallpapers/top.webp"); return "theme"
+                        wallpaper.put(name, "wallpapers/top.webp"); framed(); return "theme"
                     }
                     val out = File(work, "wallpapers/$name.webp")
                     if (!reencode(src, out, 1920, 1920, Bitmap.CompressFormat.WEBP_LOSSY, 85)) return spec.backdrop.id
                     files["wallpapers/$name.webp"] = out
                     wallpaper.put(name, "wallpapers/$name.webp")
+                    framed()
                     if (slot == ScreenSlot.Top) topSource = src
                     parts += LookPart.Wallpaper
                     "theme"
@@ -160,7 +167,7 @@ object LookShare {
         val name = draft.name.trim().ifEmpty { spec.name }.take(60)
         val theme = themeJson(spec, name, draft.author.trim(), draft.description.trim(), wallpaper)
         val preview = File(work, "preview.png")
-        if (drawPreview(resolved, files["wallpapers/top.webp"], preview)) files["preview.png"] = preview
+        if (drawPreview(resolved, files["wallpapers/top.webp"], preview, frames[ScreenSlot.Top])) files["preview.png"] = preview
 
         val manifest = LookManifest(
             name = name, author = draft.author.trim().take(40), description = draft.description.trim().take(300),
@@ -234,7 +241,7 @@ object LookShare {
     }
 
     /** A 640×360 picture of the look for galleries: its wallpaper or colours, three cards, the accent on the first. */
-    private fun drawPreview(t: ThemeSpec, wallpaper: File?, out: File): Boolean = runCatching {
+    private fun drawPreview(t: ThemeSpec, wallpaper: File?, out: File, frame: io.github.zahakj.tandem.data.ArtFrame? = null): Boolean = runCatching {
         val w = 640
         val h = 360
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -247,7 +254,8 @@ object LookShare {
             val scale = maxOf(w.toFloat() / wp.width, h.toFloat() / wp.height)
             val dw = wp.width * scale
             val dh = wp.height * scale
-            c.drawBitmap(wp, null, RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
+            val at = frame?.let { io.github.zahakj.tandem.data.Framing.place(it, wp.width.toFloat(), wp.height.toFloat(), w.toFloat(), h.toFloat()) }
+            c.drawBitmap(wp, null, if (at != null) RectF(at.left, at.top, at.left + at.width, at.top + at.height) else RectF((w - dw) / 2, (h - dh) / 2, (w + dw) / 2, (h + dh) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
             wp.recycle()
             c.drawColor(android.graphics.Color.argb(70, 0, 0, 0))
         }

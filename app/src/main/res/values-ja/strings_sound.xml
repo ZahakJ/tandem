@@ -59,6 +59,9 @@
     <string name="sound_pack_air">そよかぜ</string>
     <string name="sound_pack_air_blurb">やわらかな息づかいと、まるく澄んだ音色。おだやかで広がりのある音です。</string>
 
+    <string name="sound_mood_cloud">雲をながめる、やわらかな和音</string>
+    <string name="sound_mood_lamp">夜ふけのエレクトリックピアノ</string>
+    <string name="sound_mood_shore">夜の海辺、ガラスのような音</string>
     <string name="sound_mood_plaza">日なたのマリンバ</string>
     <string name="sound_mood_lagoon">夕暮れのカリンバ</string>
     <string name="sound_mood_terrace">朝の指弾きギター</string>

@@ -194,4 +194,34 @@ class CoverRuleTest {
             assertEquals("${s.name} in $v", top(fit.biasY), top(early), 1f)
         }
     }
+
+    @Test
+    fun aBoxIsWholeWhereACropWouldCutTooMuch() {
+        val wide = listOf(CoverCandidate(CoverSource.Box, 700, 500)); val tall = listOf(CoverCandidate(CoverSource.Box, 500, 700))
+        assertEquals(false, CoverRule.choose(wide, 156, 200)!!.whole)
+        assertEquals(true, CoverRule.choose(wide, 156, 200, least = 0.9f)!!.whole)
+        assertEquals(false, CoverRule.choose(tall, 156, 200, least = 0.9f)!!.whole)
+    }
+
+    /** The shape of cover the player chose: the cover that has it, a Switch game's too; as the box, nothing changes. */
+    @Test
+    fun aCoverInTheChosenShapeIsTheOne() {
+        val scan = CoverCandidate(CoverSource.Scan, 990, 1610); val icon = CoverCandidate(CoverSource.Box, 512, 512)
+        val big = CoverCandidate(CoverSource.Box, 1024, 1000); val shot = CoverCandidate(CoverSource.Key, 800, 800)
+        val all = listOf(scan, icon, big, shot)
+        assertEquals(null, CoverRule.chosenIndex(all, CoverShape.Box))
+        assertEquals("the biggest square, before a heavier tall scan", 2, CoverRule.chosenIndex(all, CoverShape.Square))
+        assertEquals(0, CoverRule.chosenIndex(all, CoverShape.Tall))
+        assertEquals("none has it", null, CoverRule.chosenIndex(listOf(scan), CoverShape.Square))
+        assertEquals("a square screenshot is no cover", null, CoverRule.chosenIndex(listOf(scan, shot), CoverShape.Square))
+        // The player's own pick for the game comes before the shape, and is it when it has it.
+        assertEquals(null, CoverRule.chosenIndex(all + CoverCandidate(CoverSource.Picked, 600, 900), CoverShape.Square))
+        assertEquals(4, CoverRule.chosenIndex(all + CoverCandidate(CoverSource.Picked, 300, 300), CoverShape.Square))
+    }
+
+    @Test
+    fun nearlyTheSameShapeIsDrawnAsOne() {
+        assertEquals(true, CoverRule.near(1f, 0.95f)); assertEquals(true, CoverRule.near(0.615f, 0.66f))
+        assertEquals(false, CoverRule.near(1f, 0.72f)); assertEquals(false, CoverRule.near(0f, 1f))
+    }
 }

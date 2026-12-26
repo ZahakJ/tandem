@@ -169,7 +169,7 @@ object ShopConnect {
     // --- The command --------------------------------------------------------------------------------------------------
 
     /** Easy to copy by eye: no letter that looks like another. 12 of 31 signs is 59 bits. */
-    private fun made(): String { val r = SecureRandom(); val a = "abcdefghjkmnpqrstuvwxyz23456789"; return (1..12).map { a[r.nextInt(a.length)] }.chunked(4).joinToString("-") { it.joinToString("") } }
+    internal fun made(): String { val r = SecureRandom(); val a = "abcdefghjkmnpqrstuvwxyz23456789"; return (1..12).map { a[r.nextInt(a.length)] }.chunked(4).joinToString("-") { it.joinToString("") } }
 
     /** The one command that shares a folder: what comes before the folder's place, and after. What the person typed is quoted, so a shell takes it as it is. */
     fun words(): Pair<String, String> = "rclone serve webdav" to "--read-only --dir-cache-time 10s --addr :$port --user ${quoted(user)} --pass ${quoted(password)}"

@@ -185,7 +185,7 @@ object Collections {
         if (g.platform.isApps) return null
         val all = players.getOrPut(g.platform.id) { g.platform.players }
         val ps = g.platform.playersFor(g, all)
-        val p = AppLibraries.playerFor(g, ps) ?: ps.firstOrNull { it.name == g.meta.emulator } ?: ps.firstOrNull() ?: return null
+        val p = AppLibraries.playerFor(g, ps) ?: EsDeEmulators.match(ps, g.meta.emulator) ?: ps.firstOrNull() ?: return null
         return p.packageName.takeIf { p.component != LaunchSpec.ANY_APP && it.isNotBlank() }
     }
 
@@ -194,6 +194,13 @@ object Collections {
 
     /** The games [rule] would give folder [id], worked out once per rule and library change. Call it off the main thread. */
     fun smart(id: String, rule: SmartRule): List<Game> = memo().smart(id, rule)
+
+    /** [games] in [sort] (one of SmartRule.SORTS), for a home row that has an order of its own. */
+    fun arranged(games: List<Game>, sort: String): List<Game> {
+        val tidied = HashMap<String, String>()
+        val articles = io.github.zahakj.tandem.data.SortKeys.current()
+        return SmartRule(sort = sort).apply(games, 0) { filterView(it, tidied).copy(sortName = Library.nameKey(it, articles)) }
+    }
 
     /** Every genre name in the library, single games included. */
     fun genreNames(): List<String> = memo().genreNames
@@ -237,6 +244,7 @@ object Collections {
             else Tx.s(R.string.home_collection_system_most, p?.shortName ?: ids.first())
             GameCollection(id, title, games, if (ids.size > 1) Palette.Lavender else io.github.zahakj.tandem.ui.SystemColors.of(ids.first()))
         }
+        id.startsWith(io.github.zahakj.tandem.data.HomeRows.PAGE) -> io.github.zahakj.tandem.ui.OwnRows.page(id)
         id.startsWith(SMART) -> IconGridStore.folder(id.removePrefix(SMART))?.takeIf { Privacy.canShowHomeFolder(it) }?.let { f ->
             GameCollection(id, f.name, smart(f), IconGridStore.config.styleOf("folder:${f.id}").color?.let { Color(it) } ?: folderColor(f.color))
         }

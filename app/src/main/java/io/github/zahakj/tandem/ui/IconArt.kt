@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,12 +40,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +58,9 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
+import io.github.zahakj.tandem.data.FolderStyle
+import io.github.zahakj.tandem.data.IconGridStore
+import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -71,8 +75,10 @@ sealed interface TileArt {
     data class Picture(val file: File) : TileArt
     /** Tandem's own system icon: the system's colour and its short name. */
     data class Monogram(val text: String, val color: Color) : TileArt
+    /** The system's drawing (its machine, or what [subject] says) on its colour, with its short name under it when [text] is given. */
+    data class Machine(val text: String?, val platformId: String, val color: Color, val subject: ArtSubject = ArtSubject.Machine) : TileArt
     /** A system drawn in the look's icon style (Icon art), when the look names one. */
-    data class Drawn(val label: String, val platformId: String) : TileArt
+    data class Drawn(val label: String, val platformId: String, val subject: ArtSubject = ArtSubject.Machine) : TileArt
     /** A drawn symbol on a colour tile, for collections, genres and the like. */
     data class Symbol(val glyph: Glyph, val color: Color) : TileArt
     data class App(val pkg: String) : TileArt
@@ -90,15 +96,26 @@ sealed interface TileArt {
 }
 
 /**
- * A system with no picture of its own, as the icon grid and the Spotlight draw it: in the look's icon style when the
- * look names one ([drawn]), else its monogram.
+ * A system with no picture of its own, as the icon grid and the Spotlight draw it: in the look's icon style ([drawn])
+ * when it names one, else its drawing or its letters on a tile of its colour ([tiles]). [style]: the tile's own; a
+ * system whose own style says what is drawn of it is never letters.
  */
-fun plainSystemArt(platformId: String, short: String, color: Color, drawn: String? = io.github.zahakj.tandem.data.Store.settings.look.iconStyle): TileArt =
-    if (IconStyle.of(drawn) != null) TileArt.Drawn(short, platformId) else TileArt.Monogram(short, color)
+fun plainSystemArt(
+    platformId: String, short: String, color: Color, drawn: String? = Store.settings.look.iconStyle, tiles: String? = Store.settings.look.tileArt,
+    subject: String? = Store.settings.look.artSubject, style: FolderStyle? = null,
+): TileArt {
+    val shown = ArtSubjects.of(platformId, style, subject)
+    val face = tiles ?: "named".takeIf { ArtSubject.of((style ?: IconGridStore.config.styles["s:$platformId"])?.subject) != null } // tx-ok: an option id
+    return when {
+        IconStyle.of(drawn) != null -> TileArt.Drawn(short, platformId, shown)
+        face != null && ConsoleArt.of(platformId) != null -> TileArt.Machine(short.takeIf { face == "named" }, platformId, color, shown)
+        else -> TileArt.Monogram(short, color)
+    }
+}
 
 /** A system's art on the icon grid and the Spotlight: its picture (ThemePacks.systemIcon), else [plainSystemArt]. */
-fun systemTileArt(platformId: String, short: String, color: Color, style: io.github.zahakj.tandem.data.FolderStyle? = null): TileArt =
-    ThemePacks.systemIcon(platformId, style)?.let { TileArt.Picture(it) } ?: plainSystemArt(platformId, short, color)
+fun systemTileArt(platformId: String, short: String, color: Color, style: FolderStyle? = null): TileArt =
+    ThemePacks.systemIcon(platformId, style)?.let { TileArt.Picture(it) } ?: plainSystemArt(platformId, short, color, style = style)
 
 /** The art without a count on it. */
 val TileArt.bare: TileArt get() = if (this is TileArt.Counted) base else this
@@ -195,6 +212,9 @@ object Images {
         android.os.Handler(android.os.Looper.getMainLooper()).post { stamps[file.path] = stampOf(file.path) + 1 }
     }
 
+    /** [forget] for a picture another app saved over, whichever game's it is. */
+    fun forget(file: File) = forget(file, CoverArts.gameOf(file.path).orEmpty())
+
     fun install(ctx: android.content.Context) {
         if (installed) return
         installed = true
@@ -204,6 +224,12 @@ object Images {
             coil.ImageLoader.Builder(app)
                 .memoryCache { coil.memory.MemoryCache.Builder(app).maxSizePercent(0.15).build() }
                 // Private mode: pictures from the web come from the disk cache only (Offline.kt).
+                .eventListener(object : coil.EventListener {
+                    override fun onSuccess(request: ImageRequest, result: coil.request.SuccessResult) {
+                        if (result.dataSource == coil.decode.DataSource.MEMORY_CACHE) return
+                        (result.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { io.github.zahakj.tandem.MemoryRest.picture(it.allocationByteCount.toLong()) }
+                    }
+                })
                 .components { add(OfflineImages); add(coil.decode.VideoFrameDecoder.Factory()) }
                 .build()
         }
@@ -246,8 +272,9 @@ fun TileArtView(art: TileArt, size: Dp, modifier: Modifier = Modifier, corner: F
             )
             is TileArt.Monogram -> Monogram(art.text, art.color, size)
             is TileArt.Drawn -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-                DrawnIcon(art.label, Devices.of(art.platformId), Palette.forName(art.platformId), minOf(maxWidth, maxHeight))
+                DrawnIcon(art.label, Devices.of(art.platformId), Palette.forName(art.platformId), minOf(maxWidth, maxHeight), system = art.platformId, subject = art.subject)
             }
+            is TileArt.Machine -> MachineTile(art.text, art.platformId, art.color, size, art.subject)
             is TileArt.Symbol -> SymbolTile(art.glyph, art.color, size)
             is TileArt.App -> AppTileIcon(art.pkg, size)
             is TileArt.GameBox -> GameBoxArt(art.game, size)
@@ -298,15 +325,55 @@ private fun Modifier.tileGradient(color: Color): Modifier = drawWithCache {
     }
 }
 
+/** What [subject] says of the system, in its own colours on the system's tile, [text] (its short name) under it. */
+@Composable
+fun MachineTile(text: String?, platformId: String, color: Color, size: Dp, subject: ArtSubject = ArtSubject.Machine) {
+    val art = remember(platformId, subject) { ConsoleArt.of(platformId, subject) }
+    val hold = remember { SketchHold() }
+    val device = Devices.of(platformId)
+    val fontSp = with(LocalDensity.current) { min(size.value * 0.2f, size.value * 0.86f / (0.62f * (text?.length ?: 1).coerceAtLeast(3))).dp.toSp() }
+    Box(
+        Modifier.fillMaxSize().tileGradient(color).drawBehind {
+            val w = this.size.width; val h = this.size.height
+            val top = if (text != null) h * 0.1f else h * 0.14f
+            val tall = if (text != null) h * 0.56f else h * 0.7f
+            if (art == null) { drawDeviceShape(device, (w - tall) / 2f, top, tall, tall, SolidColor(Color.White), lerp(color, Color.Black, 0.3f)); return@drawBehind }
+            drawKeptSketch(hold, art, w * 0.12f, top, w * 0.76f, tall, color) {
+                SketchLook.Real(shadow = lerp(color, Color.Black, 0.6f).copy(alpha = 0.4f), rim = rimFor(art.body, color), rimWidth = 2f, depth = lerp(art.body, Color.Black, 0.45f))
+            }
+        },
+    ) {
+        if (text != null) Text(
+            text, Modifier.align(Alignment.BottomCenter).padding(bottom = size * 0.07f),
+            style = MaterialTheme.typography.displaySmall.copy(
+                fontSize = fontSp, lineHeight = fontSp, fontWeight = FontWeight.Black, letterSpacing = (-0.3).sp,
+                shadow = Shadow(lerp(color, Color.Black, 0.6f).copy(alpha = 0.7f), Offset(0f, 2f), 5f),
+            ),
+            color = Color.White, maxLines = 1, softWrap = false,
+        )
+    }
+}
+
 /** Tandem's own system icon: the short name in big rounded letters on the system's colour. */
 @Composable
-fun Monogram(text: String, color: Color, size: Dp) {
+fun Monogram(text: String, color: Color, size: Dp) = androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    // The letters go by the room the tile really has: asked to be larger than its place, it kept the larger type and
+    // the name broke in the middle ("2600" as a "2" over a slice of the "6").
+    @Suppress("NAME_SHADOWING") val size = minOf(size, maxWidth, maxHeight)
     val words = text.trim().split(' ').filter { it.isNotEmpty() }
     // Long names with a space go on two lines, so they can stay big.
     val lines = if (text.length > 6 && words.size >= 2) listOf(words.dropLast(1).joinToString(" "), words.last()) else listOf(text)
     val longest = lines.maxOf { it.length }.coerceAtLeast(2)
     val density = LocalDensity.current
-    val fontDp = min(size.value * 0.36f, size.value * 0.84f / (0.64f * longest)) * if (lines.size > 1) 0.92f else 1f
+    val guess = min(size.value * 0.36f, size.value * 0.84f / (0.64f * longest)) * if (lines.size > 1) 0.92f else 1f
+    // Measured, so no name is wider than its tile at any size (wide letters, small tiles).
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val base = MaterialTheme.typography.displaySmall
+    val fontDp = androidx.compose.runtime.remember(text, size, density, base) {
+        val room = with(density) { (size * 0.86f).toPx() }
+        val wide = lines.maxOf { measurer.measure(it, base.copy(fontSize = with(density) { guess.dp.toSp() }, fontWeight = FontWeight.Black, letterSpacing = (-0.5).sp), maxLines = 1, softWrap = false).size.width }
+        if (wide > room && wide > 0) guess * room / wide else guess
+    }
     val fontSp = with(density) { fontDp.dp.toSp() }
     val ink = Color.White
     Box(Modifier.fillMaxSize().tileGradient(color), contentAlignment = Alignment.Center) {
@@ -317,12 +384,12 @@ fun Monogram(text: String, color: Color, size: Dp) {
             color = Color.White.copy(alpha = 0.10f), maxLines = 1,
         )
         Text(
-            lines.joinToString("\n"), Modifier.padding(horizontal = size * 0.06f),
+            lines.joinToString("\n"), Modifier.testTag("monogram").padding(horizontal = size * 0.06f),
             style = MaterialTheme.typography.displaySmall.copy(
                 fontSize = fontSp, lineHeight = fontSp * 1.02f, fontWeight = FontWeight.Black, letterSpacing = (-0.5).sp,
                 shadow = Shadow(lerp(color, Color.Black, 0.55f).copy(alpha = 0.55f), Offset(0f, fontDp * 0.12f * density.density), fontDp * 0.25f * density.density),
             ),
-            color = ink, textAlign = TextAlign.Center, maxLines = lines.size, overflow = TextOverflow.Clip,
+            color = ink, textAlign = TextAlign.Center, maxLines = lines.size, softWrap = false, overflow = TextOverflow.Clip,
         )
     }
 }
@@ -340,7 +407,7 @@ fun SymbolTile(glyph: Glyph, color: Color, size: Dp) {
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(size * 0.62f).clip(RoundedCornerShape(size * 0.18f)).background(Color.White.copy(alpha = 0.22f)),
+            Modifier.size(size * 0.62f).clip(rounded(size * 0.18f)).background(Color.White.copy(alpha = 0.22f)),
             contentAlignment = Alignment.Center,
         ) {
             GlyphIcon(glyph, Color.White, Modifier.padding(size * 0.1f))
@@ -351,15 +418,16 @@ fun SymbolTile(glyph: Glyph, color: Color, size: Dp) {
 /**
  * A game's cover filling its tile ([GameCover]: the best of its pictures for the tile's shape, cropped to it), or its
  * name on its system's colour. [scale] Fit shows the box art whole instead (Spotlight, until the cover's shape is known).
+ * [only]: the picture its place was shaped to.
  */
 @Composable
-fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop) {
+fun GameBoxArt(game: Game, size: Dp, scale: ContentScale = ContentScale.Crop, only: CoverArts.Art? = null) {
     if (scale != ContentScale.Fit) {
         // A game on the PC wears its mark (ShopMark.kt).
-        if (game.remote == null) GameCover(game, size) else Box(Modifier.fillMaxSize()) { GameCover(game, size); PcGameMark(game) }
+        if (game.remote == null && io.github.zahakj.tandem.remote.Archiving.jobOf(game) == null) GameCover(game, size, only = only) else Box(Modifier.fillMaxSize()) { GameCover(game, size, only = only); PcGameMark(game) }
         return
     }
-    val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
+    val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.box(game) }
     if (box != null) {
         AsyncImage(rememberSizedRequest(box, tilePx(size)), game.title, Modifier.fillMaxSize(), contentScale = scale)
     } else {
@@ -437,7 +505,7 @@ fun FolderArt(art: TileArt.Folder, size: Dp) {
                         val a = shown.getOrNull(row * 2 + col)
                         Box(
                             Modifier.size(cell).graphicsLayer {
-                                shape = RoundedCornerShape(cell * 0.26f); clip = true
+                                shape = rounded(cell * 0.26f); clip = true
                                 if (a != null && size >= 64.dp) shadowElevation = 3f * density
                             }.background(Color.White.copy(alpha = if (a != null) 0.2f else 0.13f)),
                         ) {

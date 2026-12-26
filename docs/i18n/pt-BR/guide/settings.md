@@ -34,6 +34,7 @@ A cara do Tandem, mudada na sua própria tela inicial. **Do seu jeito** é o blo
 - **Meus setups**: telas iniciais inteiras guardadas com um nome. Veja [Meus setups](themes.md#setups).
 - **Ajuste fino**: os ajustes pequenos, cada um à vista na parte que ele muda. **Compartilhar**: Compartilhar meu visual, Obter um visual, os pacotes de temas e Redefinir aparência.
 - <kbd>L1</kbd> / <kbd>R1</kbd> trocam de aba, <kbd>Select</kbd> mostra sua tela inicial como foi salva pela última vez, e <kbd>B</kbd> ou <kbd>Start</kbd> fecham. O que você ainda estava experimentando volta ao que era se você trocar de aba ou fechar.
+- **Com uma tela só**, sua tela inicial recua e as opções dividem a tela com ela. Em uma tela larga, elas ficam em um painel ao lado da sua tela inicial, que aparece inteira e nas proporções certas: à direita, ou à esquerda em árabe. <kbd>▲</kbd> / <kbd>▼</kbd> passam de linha em linha, e as outras opções ficam na página seguinte. Em uma tela mais quadrada ou em pé, as opções ficam embaixo da sua tela inicial.
 - **Suas alterações são um rascunho até você salvar.** <kbd>X</kbd> salva, <kbd>Y</kbd> desfaz a última alteração, e fechar com alterações não salvas pergunta antes.
 
 As tabelas abaixo listam cada configuração, pela parte que a guarda.
@@ -55,7 +56,10 @@ As tabelas abaixo listam cada configuração, pela parte que a guarda.
 | Layout | Configuração | Padrão | O que faz |
 | --- | --- | --- | --- |
 | Todos | Layout inicial | Prateleiras | Como o seu início é organizado: são nove opções. Veja [Layouts do início](themes.md#home-layouts). |
-| Grade de ícones | Tamanho dos ícones | 3 | O tamanho dos ícones, de 1 a 7; o 7 é o maior. <kbd>L1</kbd> / <kbd>R1</kbd> na grade também mudam. |
+| Grade de ícones | Tamanho dos ícones | 3 linhas | O tamanho dos ícones, a partir de 1 linha; com rolagem para cima e para baixo, por colunas. <kbd>L1</kbd> / <kbd>R1</kbd> na grade também mudam. |
+| Grade de ícones | Uma linha | Vitrine | O visual de uma única linha de ícones (Tamanho dos ícones em 1 linha). **Vitrine**: o ícone escolhido fica no meio, grande, com o nome e o que tem dentro embaixo, e um banner na outra tela. **Desfile**: ícones do mesmo tamanho, o escolhido no início. **Clássica**: a linha simples; é a que você mantém ao atualizar. |
+| Grade de ícones | Ícone escolhido, Tamanho do escolhido, Ícones ao lado, Espaço na linha | No meio, Médio, Menores e apagados, Normal | Onde o ícone escolhido fica, quanto ele cresce, como os outros recuam e o espaço entre eles. Com Vitrine ou Desfile. |
+| Grade de ícones | Nome na linha, Dados na linha, Sob a linha, Capas na linha, Arte atrás da linha, Cor na tela da grade, Cor na outra tela, Junto da linha | Grande, Ativado, O que tem dentro, Médio, Ativado, Vibrante, Suave, Banner e Continuar | O que fica embaixo da linha e atrás dela, e o que a outra tela mostra. Em um jogo, a arte dele preenche a tela, com as capturas embaixo; a outra tela mostra a história, o tempo jogado, as conquistas, o status e a sua nota. Em um sistema ou pasta, mostra um banner e o jogo para continuar. Com Vitrine ou Desfile. |
 | Grade de ícones | Arredondamento dos ícones, Espaço entre ícones | Arredondado (20%), 26% | Cantos de Anguloso a Círculo, cada passo com nome e mostrado em blocos ao vivo; o vão entre os ícones. Um bloco pode ter os seus próprios cantos (Y › Editar › Do seu jeito › Cantos). |
 | Grade de ícones | Número de jogos | Pastas inteligentes | Quantos jogos há, no canto do ícone: Desativado, só nas Pastas inteligentes ou em Todas as pastas (os sistemas também). Uma pasta vazia não mostra número. |
 | Grade de ícones | Rolagem | Para o lado | Para o lado, Páginas (uma página de cada vez, como no 3DS) ou Para cima e para baixo. |
@@ -65,12 +69,25 @@ As tabelas abaixo listam cada configuração, pela parte que a guarda.
 | Destaque | Trilho do Destaque | Esquerda | De que lado desce o trilho de capas; o layout inteiro se espelha. |
 | Palco | O que o Palco leva | Sistemas, coleções, apps | Por quais páginas L1 / R1 passam: as três, Sistemas e coleções, ou Só sistemas. Continuar sempre vem primeiro. |
 | Palco | Tamanho das capas <!-- row: Stage cover size --> | Médio | O tamanho das capas na parte de baixo: Pequeno, Médio ou Grande. |
-| Prateleiras, Carrossel, Biblioteca, Console | Linhas do início | Continuar · Sistemas · Coleções | Quais linhas a tela inicial mostra, e em que ordem. |
-| Prateleiras, Carrossel, Biblioteca, Console | Blocos de sistemas | Pastel | O visual dos blocos de sistemas: Pastel, Cor sólida, Vidro ou Minimalista. |
+| Prateleiras, Console | Linhas do início | Continuar · Sistemas · Coleções | Quais linhas a tela inicial mostra, e em que ordem. Você pode ocultar qualquer uma e adicionar as suas: veja [Suas próprias linhas](#your-own-rows). |
+| Prateleiras | Blocos de sistemas | Pastel | O visual dos blocos de sistemas: Pastel, Cor sólida, Vidro ou Minimalista. |
 | Todos os layouts, menos a grade de ícones e o Destaque | Abrir pastas | Página | Um sistema ou coleção abre como Página, como página em Tela cheia (a barra superior sai deslizando) ou como Popup. |
-| Todos | Arte dos ícones | Tema | De onde vêm o ícone, o banner e o logo de cada sistema: seu tema, fotos reais, logos ou fanart da internet, um dos quatro conjuntos do Tandem, um pacote de tema ou um dos estilos desenhados. A arte real é baixada quando você escolhe. |
+| Todos | Arte dos ícones | Tema | De onde vêm o ícone, o banner e o logo de cada sistema: seu tema, fotos reais, logos ou fanart da internet, um dos quatro conjuntos do Tandem, um pacote de tema ou um dos estilos desenhados. A arte real é baixada quando você escolhe. Carrossel, Biblioteca, Destaque e Palco mostram jogos, não sistemas: ali a opção aparece quando as pastas abrem em popup. |
+| Todos | Nos blocos | Letras; Desenho e nome em uma configuração nova | O que o bloco de um sistema mostra na grade de ícones quando nenhuma outra arte está em uso: letras, o desenho do Tandem ou o desenho com o nome curto. |
+| Todos | Nos desenhos | Console | O que o Tandem desenha para um sistema: o console, a mídia dos jogos, o controle ou uma forma simples. Cada sistema pode ter a própria escolha no estúdio de arte dele. |
 | Todos | Pacote de ícones | Os do Android | Um pacote de ícones do Android que você instalou (daqueles feitos para Nova, Lawnchair e outros launchers) para todos os ícones de apps: o dock, Todos os apps, a grade de ícones, Jogos Android e o Companheiro. Veja [Temas › Pacotes de ícones de apps](themes.md#app-icon-packs). |
 | Todos | Vestir os outros apps | Desligado | Os apps que o pacote não desenha ganham o fundo, a máscara e a moldura dele, e combinam com o resto. Aparece depois que você escolhe um pacote. |
+
+### Suas próprias linhas
+
+Em Prateleiras e Console, abra **Do seu jeito › Layout e ícones › Linhas do início**. Os nomes das linhas na tela inicial viram alças.
+
+- <kbd>◀</kbd> / <kbd>▶</kbd> ou <kbd>▲</kbd> / <kbd>▼</kbd> escolhem uma linha, <kbd>L1</kbd> / <kbd>R1</kbd> movem e <kbd>A</kbd> oculta ou mostra de novo. Sempre fica uma.
+- **+** adiciona uma linha: Fila, Jogando, Zerados, Adicionados recentemente, Nunca jogados, Favoritos, um sistema, uma coleção ou uma **regra própria** (gênero, ano, tempo de jogo e mais). A tela inicial mostra cada opção quando você para nela.
+- <kbd>Y</kbd> em uma linha sua muda o nome, as regras ou a ordem e quantos jogos ela mostra, ou remove a linha. Se houver mais jogos, **Ver tudo** fica no fim.
+- <kbd>B</kbd> conclui. Nada fica guardado até você **Salvar**.
+
+Você pode ter até 12 linhas, e um jogo pode estar em várias. Uma linha vazia não aparece até ter um jogo. Um visual compartilhado não leva suas pastas inteligentes, seus status próprios nem os nomes que você deu.
 
 **Do seu jeito › Jogos**
 
@@ -133,7 +150,7 @@ As tabelas abaixo listam cada configuração, pela parte que a guarda.
 
 | Layout | Configuração | Padrão | O que faz |
 | --- | --- | --- | --- |
-| Todos | Tela superior, Tela inferior | o do tema | O papel de parede de cada tela: os fundos animados do Tandem, **Arte do jogo (desfocada)**, ou a sua própria imagem, GIF ou vídeo (**Sua própria imagem ou vídeo…**, guardados em `ROMs/tandem/wallpapers/`). |
+| Todos | Tela superior, Tela inferior | o do tema | O papel de parede de cada tela: os fundos animados do Tandem, **Arte do jogo (desfocada)**, ou a sua própria imagem, GIF ou vídeo (**Sua própria imagem ou vídeo…**, guardados em `ROMs/tandem/wallpapers/`). <kbd>R2</kbd> em uma imagem ajusta que parte aparece. |
 | Todos | Escurecimento da imagem | 35% | Escurece papéis de parede de imagem e de vídeo para o texto sobre eles continuar legível. |
 | Destaque | Fundo do Destaque | Arte | Atrás do jogo: a Arte dele, a Capa desfocada, ou Escuro (a cor do tema). |
 | Palco | Fundo do Palco | Arte | Atrás do jogo: a Arte dele, a Capa desfocada, ou Escuro (a cor do tema). |
@@ -196,7 +213,7 @@ Qual tela mostra o quê, enquanto você navega e enquanto joga.
 
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
-| Botão do meio › <!-- row: Middle button settings --> | | Abre **Botão do meio** (em Controles): o que o botão faz e o que abre o Monitor. |
+| Painel do Monitor › <!-- row: Monitor panel settings --> | | Abre **Painel do Monitor** (em Jogando): qual painel abre, com qual botão e onde. |
 | Taxa de quadros <!-- row: Frame rate while playing --> | Desativado | A taxa de quadros como uma etiquetinha no companheiro do jogo na tela inferior, ao lado do tempo de jogo; toque nela para ver o monitor inteiro. |
 | Gráfico de tempos de quadro, Cartão da GPU, Cartão da CPU, Cartão de calor, Cartão de energia, Cartão de memória | Ativado | Quais partes do monitor aparecem. |
 
@@ -220,7 +237,7 @@ Cliques, sinos, a voz do Pip e a música enquanto você navega.
 | Sons | Sons personalizados | | Aparece com Personalizado se você tiver mais de um: qual pacote gravado toca (os do Cocoon em `ROMs/assets/sounds`, ou os de um pacote de tema). |
 | Sons | Volume dos sons | 50% | O volume dos sons da interface, em comparação com o volume do sistema. |
 | Sons | Voz do Pip | Ativado | O Pip cantarola algumas notas suaves quando tem algo a dizer. |
-| Música | Música | Minhas músicas | A música enquanto você navega, e de onde ela vem: **Desativado**, **Minhas músicas** (as suas canções de `ROMs/tandem/music`: MP3, OGG, Opus, FLAC, M4A, WAV) ou um groove embutido: **Plaza** (marimba e vassourinhas em uma praça ensolarada, o padrão), **Lagoon** (uma bossa de kalimba à beira d'água no entardecer) ou **Terrace** (violão dedilhado em uma manhã de sol). Uma pasta vazia toca a trilha embutida, Plaza a menos que você escolha outra (a que você escolheu continua sua). Ela some aos poucos enquanto um jogo roda e fica quieta enquanto outro app toca. |
+| Música | Música | Minhas músicas | A música enquanto você navega, e de onde ela vem: **Desativado**, **Minhas músicas** (as suas canções de `ROMs/tandem/music`: MP3, OGG, Opus, FLAC, M4A, WAV) ou uma trilha embutida: **Cloud** (acordes lentos e suaves, sem batida), **Lamp** (um piano elétrico suave no fim da noite), **Shore** (notas de cristal sobre um mar calmo à noite), **Lagoon** (uma bossa de kalimba à beira d'água no entardecer), **Plaza** (marimba e vassourinhas em uma praça ensolarada) ou **Terrace** (violão dedilhado em uma manhã de sol). Uma pasta vazia toca a trilha embutida: Cloud em um Tandem novo e Plaza, como antes, em um configurado antes da Cloud, a menos que você escolha outra (a que você escolheu continua sua). Ela some aos poucos enquanto um jogo roda e fica quieta enquanto outro app toca. |
 | Música | Volume da música | 40% | O volume em que a música toca. |
 | Música | Embaralhar minhas músicas | Ativado | Toca a sua pasta de músicas em ordem aleatória. |
 | Música | Próxima música | | Pula para outra música. |
@@ -242,26 +259,12 @@ Como os botões são desenhados e mapeados, e qual controle joga nos seus jogos.
 | Botões | Trocar A e B | Desativado | Confirme com <kbd>B</kbd> e volte com <kbd>A</kbd>, como em um console Nintendo. |
 | Botões | Trocar X e Y | Desativado | Busca com <kbd>Y</kbd>, opções com <kbd>X</kbd>. |
 | Botões | Botão X | Trocar na grade e na Órbita | O que o <kbd>X</kbd> faz: troca as telas nas telas iniciais de grade de ícones e Órbita (busca em todo o resto), Trocar em todo lugar, ou Buscar. Carrossel, Palco e Biblioteca guardam o <kbd>X</kbd> para a função própria deles (virar a caixa, Buscar), a menos que seja Trocar em todo lugar; a história do Destaque também, a menos que seja Trocar em todo lugar ou Buscar. |
-| Botões | Remapear botões | Padrões | Coloque qualquer comando do Tandem em outro botão, em uma combinação ou em um segurar. Veja [Remapear botões](controls.md#rebinding-buttons). |
+| Botões | Remapear botões | Padrões | Coloque qualquer comando do Tandem em outro botão, em uma combinação ou em um segurar. Veja [Remapear botões](controls.md#rebinding-buttons). Buscar começa no <kbd>L3</kbd>, o clique do analógico esquerdo. |
 | Botões | Dicas no canto | Desativado | Um pequeno lembrete dos botões no canto da tela superior. |
-| Botões | Botão do meio › | | Abre **Botão do meio** (abaixo): o que o botão faz e o que abre o Monitor. |
 | Controles | Controle nos jogos | Embutido | Qual controle joga como o embutido em todos os emuladores. Dá para escolher quando você conecta outro controle. Requer Shizuku ou root. Veja [Jogar com um controle](controls.md#play-with-a-controller-passthrough). |
 | Controles | Trocar automaticamente <!-- row: Always use a connected pad --> | Desativado | Um controle que se conecta joga como o embutido na hora, sem perguntar. |
 | Controles | Controles conectados › | | Abre **Controles conectados** (abaixo). |
 | Controles | Deck › | | Abre **Deck** (abaixo). |
-
-**Controles › Botão do meio**
-
-| Configuração | Padrão | O que faz |
-| --- | --- | --- |
-| Botão do Monitor <!-- row: Open the Monitor with --> | Botão do meio no Thor, Desativado nos outros | O que abre o monitor por cima de um jogo: o botão do meio do Thor, um botão que você escolhe (**Escolher um botão…**) ou Desativado. Veja [Abrir com qualquer botão](monitor.md#opening-it-with-any-button). |
-| Seu botão <!-- row: Monitor button --> | | Com um botão escolhido: qual é. A, e depois o botão novo, muda. Enquanto o serviço de acessibilidade do Tandem está desativado, a linha avisa em cor de pêssego, e o A abre as configurações de Acessibilidade do Android (o botão precisa dele para funcionar nos jogos). |
-| Gesto <!-- row: Monitor gesture --> | Dois toques | Com um botão escolhido: Um toque (o botão fica só para o Monitor), Dois toques (o primeiro toque ainda chega ao jogo) ou Segurar. |
-| O botão do meio abre <!-- row: Middle button --> | Painel do Tandem | Enquanto o botão do meio abre o monitor (no Thor): o que ele abre: o painel do Tandem, o painel da AYN, ou um toque para o do Tandem e segurar para o da AYN. Veja [O botão do meio](monitor.md#the-middle-button). |
-| Mostrar primeiro no jogo <!-- row: Middle button opens --> | Companheiro | Em um jogo, o que o botão do meio (ou o seu botão do Monitor) mostra na tela inferior: o **Companheiro**, com o Monitor um passo adentro, ou o próprio **Monitor**. Fora de um jogo é sempre o Monitor. Veja [O botão do meio](monitor.md#the-middle-button). |
-| Usar com outro app inicial <!-- row: Also when Tandem isn't Home --> | Desligado | Num AYN Thor: se o botão do meio continua do Tandem enquanto outro app é sua tela inicial. Desligado, quem responde é o painel da própria AYN, como se o Tandem não estivesse instalado; volta para o Tandem assim que ele for a tela inicial. |
-| Ocultar painel da AYN <!-- row: Switch off AYN's panel --> | Desligado | Num AYN Thor, com o Shizuku: enquanto o Tandem for a tela inicial e o painel dele estiver com o botão do meio, o painel da própria AYN fica desligado e nunca pisca junto com o do Tandem. Ele volta assim que você desliga isto, devolve o botão ou escolhe outra tela inicial. O Android guarda a mudança mesmo sem o Tandem: desligue antes de desinstalar o Tandem ou apagar os dados dele. Veja [O painel da AYN](monitor.md#ayns-panel). |
-| Restaurar o painel da AYN | (só quando precisa) | Aparece quando o painel da AYN está desligado quando não deveria (versões antigas do Tandem faziam isso para todo mundo): religa na hora. |
 
 **Controles › Controles conectados**
 
@@ -293,10 +296,13 @@ Onde estão os seus jogos, como são ordenados, e de onde vêm a arte e as conqu
 | Jogos e sistemas | Jogos do PC › | Não conectado | Abre **Jogos do PC** (abaixo): os jogos do seu PC. |
 | Jogos e sistemas | Ordem e discos › | | Abre **Ordem e discos** (abaixo). |
 | Jogos e sistemas | Sistemas e emuladores | | Cada sistema como um bloco com a sua imagem, em abas com busca: mostrado ou não, o emulador, a tela, as pastas. Veja [A tela Sistemas e emuladores](platforms.md#the-systems-and-emulators-screen). |
+| Jogos e sistemas | Baixar emuladores | | Um emulador para cada sistema que não tem nenhum, direto dos criadores. Veja [Baixar emuladores](platforms.md#get-emulators). |
 | Jogos e sistemas | Apps Android | | Todos os apps do dispositivo, com busca e abas Todos os apps / Jogos; marque quais são jogos (<kbd>Y</kbd> › **Tratar como jogo**) para o sistema Jogos Android. Veja [Apps Android](apps.md). |
 | Jogos e sistemas | DroidDeck ›, GameNative › | | Abrem **DroidDeck** e **GameNative** (abaixo). |
-| Arte e contas | Buscar arte e detalhes | | A tela de busca de arte: o que baixar (quais imagens, detalhes), para quais jogos, a região e o idioma, e as fontes. Veja [Arte e detalhes](scraping.md). |
+| Jogos e sistemas | ES-DE › | | Abre **ES-DE** (abaixo). |
+| Arte e contas | Buscar arte e detalhes | | A tela de busca de arte: o que baixar (quais imagens, detalhes), para quais jogos, a região e o idioma, o formato da capa e as fontes. Veja [Arte e detalhes](scraping.md). |
 | Arte e contas | Configurar fontes | | As fontes de arte como blocos, na ordem em que são consultadas (<kbd>L1</kbd> / <kbd>R1</kbd> mudam a ordem), cada uma com o seu cartão: **Obter chave** abre a página da chave no navegador, uma chave copiada entra com um aperto, e é testada na hora. Veja [Configurar fontes](scraping.md#setting-up-sources). |
+| Arte e contas | Imagens dos jogos | Ativado | Jogos sem arte mostram a imagem do próprio arquivo. Veja [Sua biblioteca](library.md#artwork). |
 | Arte e contas | Limpar mídia baixada | | Apaga o que a busca de arte baixou (nunca a sua própria arte), de um sistema ou de todos. Segure <kbd>A</kbd> para confirmar. |
 | Arte e contas | Contas › | | Abre **Contas** (abaixo). |
 
@@ -313,6 +319,7 @@ Veja [Seus jogos no seu PC](pc-games.md). A primeira linha aparece até conectar
 | Jogos do PC na biblioteca | Ativado | Desativado, os jogos que você não tem ficam só na Loja. |
 | Buscar capas | Desativado | Consulta suas fontes de imagens sobre os jogos sem imagem no PC. A Loja oferece isso uma vez. |
 | Salvar jogos em | Pasta ROMs do Tandem | A pasta de jogos para onde vão os novos. |
+| Saves no PC | Desativado | Guarda o save de cada jogo no seu PC, junto com os anteriores. Desativado até você ativar. |
 | Desconectar seu PC | | Esquece o PC, depois de perguntar. Os jogos do dispositivo ficam. |
 
 **Biblioteca e arte › Ordem e discos**
@@ -331,6 +338,13 @@ Veja [Seus jogos no seu PC](pc-games.md). A primeira linha aparece até conectar
 | Biblioteca do DroidDeck, Biblioteca do GameNative | | Quantos jogos o Tandem encontrou naquele app (contando todas as lojas), ou por que nenhum (“não está instalado”, **Requer root**). <kbd>A</kbd> procura de novo. Veja [Jogos instalados no DroidDeck e no GameNative](library.md#games-installed-in-droiddeck-and-gamenative). |
 | Mostrar jogos do DroidDeck, Mostrar jogos do GameNative | Ativado | Os jogos instalados naquele app se juntam aos seus jogos de PC e abrem direto nele. Desativado, eles ficam de fora; o tempo de jogo é mantido. |
 
+**Biblioteca e arte › ES-DE**
+
+| Configuração | Padrão | O que faz |
+| --- | --- | --- |
+| Emuladores do ES-DE | Ligado | Oferece também os emuladores instalados das listas do ES-DE. Veja [Emuladores do ES-DE](platforms.md#emulators-from-es-de). |
+| Ler o ES-DE de novo | | Lê essas listas de novo agora. |
+
 **Biblioteca e arte › Contas**
 
 | Grupo | Configuração | Padrão | O que faz |
@@ -348,23 +362,39 @@ O que acontece quando você inicia um jogo, e o que o Tandem faz entre um jogo e
 
 | Grupo | Configuração | Padrão | O que faz |
 | --- | --- | --- | --- |
-| Jogando | Retomar jogos em execução | | Mostra **Pronto** quando o Shizuku deixa o Tandem ver os jogos em execução; <kbd>A</kbd> pede ao Shizuku. Veja [Retomar e Shizuku](resume.md). |
+| Jogando | Acesso ao dispositivo | | Como o Tandem pode ver e fechar jogos em execução, tirar capturas e mudar as conexões: **Integrado** (AYN e Retroid), **Shizuku** ou desativado. Veja [Retomar e Shizuku](resume.md). |
 | Jogando | Fechar o jogo anterior | Ativado | Iniciar outro jogo fecha antes o que ainda está rodando. Requer Shizuku. |
 | Jogando | Perguntar antes de fechar <!-- row: Ask before closing a game --> | Ativado | Antes de isso fechar um jogo que o Tandem iniciou, ele pergunta: retomá-lo, ou fechá-lo e iniciar o novo. Requer Shizuku. |
 | Jogando | Modo imersão | Ativado | Não perturbe enquanto um jogo roda, voltando ao que era quando você retorna. Precisa do acesso ao Não perturbe; <kbd>A</kbd> o permite. |
 | Jogando | Animação de abertura | Ativado | A arte do jogo cresce na tela enquanto o emulador inicia. |
 | Jogando | Desempenho e suspensão › | | Abre **Desempenho e suspensão** (abaixo). |
+| Jogando | Painel do Monitor › | | Abre **Painel do Monitor** (abaixo): qual painel abre, com qual botão e onde. |
 | Entre um jogo e outro | Protetor de tela | Desativado | Depois de 2, 5, 10, 15 ou 30 minutos sem apertar um botão, as suas capas flutuam por um céu noturno enquanto o Pip cochila, para nada marcar a tela. Qualquer botão ou toque o acorda, e esse aperto não faz mais nada. **Protetor de tela** nas Configurações rápidas (segure <kbd>Start</kbd>) o inicia na hora. |
 | Entre um jogo e outro | Sugestões semanais | Ativado | A coleção **Esta semana**: jogos escolhidos para você a cada semana, cada um com o motivo (veja [Esta semana](library.md#this-week)). Calculada no próprio portátil. |
+| Entre um jogo e outro | Ideias por vez | Uma | Como o **Próximo jogo** (<kbd>Select</kbd>) mostra suas ideias: uma em tela cheia, ou três lado a lado. Também no <kbd>Y</kbd> da própria página. |
 | Entre um jogo e outro | Redefinir sugestões | | Esquece os jogos que você disse que não são para você, o que o quadro mostrou ultimamente e os novos sorteios desta semana. |
 | Entre um jogo e outro | Passar jogos recentes <!-- row: Flip through recent games --> | Ativado | L2 / R2 no cartão Continuar passam pelos seus últimos jogos. Desativado: o cartão mostra só o último, e L2 / R2 abrem a faixa Jogados recentemente e o painel lateral, como no resto do Início. |
+
+**Jogando › Painel do Monitor**
+
+| Configuração | Padrão | O que faz |
+| --- | --- | --- |
+| Painel do Monitor | O do Tandem no Thor, o da Retroid em um Retroid com painel próprio, Desativado nos outros | Qual painel abre: **Painel do Tandem**, o do fabricante (**AYN** ou **Retroid**), **Os dois**, ou **Desativado** onde não há outro. Sem um botão ainda, o Tandem pede para você apertar um. Veja [Qual painel abre](monitor.md#whose-panel-opens). |
+| Botão do Monitor <!-- row: Open the Monitor with --> | Botão do meio no Thor | O botão do próprio portátil (o do meio no Thor, ou o do monitor em um Retroid depois que você o apertar) ou um que você escolhe (**Escolher um botão…**). Veja [Abrir com qualquer botão](monitor.md#opening-it-with-any-button). |
+| Seu botão <!-- row: Monitor button --> | | Com um botão escolhido: qual é. A, e depois o botão novo, muda. Enquanto o serviço de acessibilidade do Tandem está desativado, a linha avisa em cor de pêssego, e o A abre as configurações de Acessibilidade do Android (o botão precisa dele para funcionar nos jogos). |
+| Gesto <!-- row: Monitor gesture --> | Dois toques | Com um botão escolhido: Um toque (o botão fica só para o Monitor), Dois toques (o primeiro toque ainda chega ao jogo) ou Segurar. |
+| Abre na <!-- row: Monitor screen --> | Tela inferior | A tela em que o painel do Tandem abre: a inferior, ou a superior por cima do jogo. |
+| Mostrar primeiro no jogo <!-- row: Middle button opens --> | Companheiro | Em um jogo, o que o botão do meio (ou o seu botão do Monitor) mostra na tela inferior: o **Companheiro**, com o Monitor um passo adentro, ou o próprio **Monitor**. Fora de um jogo é sempre o Monitor. Veja [O botão do meio](monitor.md#the-middle-button). |
+| Usar com outro app inicial <!-- row: Also when Tandem isn't Home --> | Desligado | Num AYN Thor: se o botão do meio continua do Tandem enquanto outro app é sua tela inicial. Desligado, quem responde é o painel da própria AYN, como se o Tandem não estivesse instalado; volta para o Tandem assim que ele for a tela inicial. |
+| Ocultar painel da AYN <!-- row: Switch off AYN's panel --> | Desligado | Num AYN Thor, com o Shizuku: enquanto o Tandem for a tela inicial e o painel dele estiver com o botão do meio, o painel da própria AYN fica desligado e nunca pisca junto com o do Tandem. Ele volta assim que você desliga isto, devolve o botão ou escolhe outra tela inicial. O Android guarda a mudança mesmo sem o Tandem: desligue antes de desinstalar o Tandem ou apagar os dados dele. Veja [O painel da AYN](monitor.md#ayns-panel). |
+| Restaurar o painel da AYN | (só quando precisa) | Aparece quando o painel da AYN está desligado quando não deveria (versões antigas do Tandem faziam isso para todo mundo): religa na hora. |
 
 **Jogando › Desempenho e suspensão**
 
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
 | Modo de desempenho, Modo da ventoinha, Taxa de atualização <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Não mudar | Portáteis da AYN: os modos enquanto qualquer jogo roda; Não mudar não mexe neles. Requer Shizuku. Nos outros, uma única linha **Perfis de desempenho** diz por que eles não aparecem. Veja [Perfis de desempenho](ayn-thor.md#performance-profiles). |
-| Pausar na suspensão <!-- row: Pause games in sleep --> | Ativado | Um minuto depois de a tela apagar, os jogos deixados abertos são pausados para o portátil dormir de verdade. Requer o Shizuku em execução como root. |
+| Pausar na suspensão <!-- row: Pause games in sleep --> | Ativado | Um minuto depois de a tela apagar, os jogos deixados abertos são pausados para o portátil dormir de verdade. Precisa do acesso do próprio portátil, ou do Shizuku como root, e do [Botão Home do controle](controls.md#the-controllers-home-guide-button) ativado. |
 | AynRamScript | — | Confira o último relatório e escolha os apps a vigiar. Selecione Salvar lista de vigia e depois inicie ou reinicie o script por conta própria. O relatório pode estar desatualizado. O Tandem edita apenas a lista APPS do dropcache.conf. Só aparece se a pasta AYNRAMSCRIPT estiver em Download, ou onde você a escolheu antes. |
 
 ## Tandem
@@ -423,7 +453,7 @@ O próprio Tandem: Esbarrão, privacidade, os seus dados, a tela inicial, atuali
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
 | Atualizações / Sobre o Tandem | | Esta versão, e em que pé está uma atualização: *Atualizado*, *0.6.1 disponível* (<kbd>A</kbd> abre a prévia e Atualizar), o progresso do download, ou o que deu errado. <kbd>A</kbd> consulta o GitHub na hora. Veja [Atualizações do app](getting-started.md#software-updates). As compilações sem o atualizador mostram **Sobre o Tandem** (a versão e a licença) no lugar. |
-| Novidades da 0.14 | | <kbd>A</kbd> abre o passeio pelo que esta versão trouxe, slide por slide (o painel lateral mostra as imagens). Veja [Novidades depois de uma atualização](getting-started.md#whats-new-after-an-update). |
+| Novidades da 0.16 | | <kbd>A</kbd> abre o passeio pelo que esta versão trouxe, slide por slide (o painel lateral mostra as imagens). Veja [Novidades depois de uma atualização](getting-started.md#whats-new-after-an-update). |
 | Mostrar as novidades | Ativado | Depois de atualizar para uma versão nova, o passeio abre uma vez sozinho. Desativado, nunca abre; **Novidades** ainda o mostra. |
 | Verificar automaticamente | Ativado | Procura um Tandem novo uma vez por dia enquanto ele está aberto, avisa uma vez e mostra no painel Start. Desativado, só o <kbd>A</kbd> em **Atualizações** procura. |
 

@@ -169,11 +169,7 @@
     <string name="apps_journal_yesterday">Yesterday</string>
     <!-- A date pattern (Android DateFormat letters): a weekday in the last week, "Saturday". -->
     <string name="apps_journal_date_weekday">EEEE</string>
-    <!-- A date pattern (as above): an older day, "Saturday 21 November 2026". -->
-    <string name="apps_journal_date_long">EEEE d MMMM yyyy</string>
-    <string name="apps_journal_timeline">Timeline</string>
     <string name="apps_journal_games">Games</string>
-    <string name="apps_journal_with_notes">With notes</string>
     <!-- The keyboard's title for a session's note: "A note for Celeste (1 h 5 min)". -->
     <string name="apps_journal_note_for">A note for %1$s (%2$s)</string>
     <string name="apps_journal_note_about">A note about %1$s</string>
@@ -186,8 +182,6 @@
     <string name="apps_journal_empty">Play something and each session shows up here, ready for a note</string>
     <!-- A day heading with that day's play: "Today · 1 h 5 min". -->
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <!-- Under a session with no note: length, start time and system: "1 h 5 min · 21:05 · SNES". -->
-    <string name="apps_journal_session">%1$s · %2$s · %3$s</string>
     <!-- Under a game with no note: "4 sessions · Super Nintendo". %2$s is the system. -->
     <plurals name="apps_journal_game_sessions">
         <item quantity="one">%1$d session · %2$s</item>

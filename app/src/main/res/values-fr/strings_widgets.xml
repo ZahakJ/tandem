@@ -138,9 +138,6 @@
     <string name="widgets_bottom_greeting">Salut de Pip</string>
     <string name="widgets_bottom_help">Choisis ce qu’affiche l’écran du bas au repos.</string>
 
-    <!-- Lengths of time in widgets: "45m", "2h 5m". -->
-    <string name="widgets_minutes">%1$d min</string>
-    <string name="widgets_hours_minutes">%1$d h %2$d</string>
     <string name="widgets_under_minute">moins d’1 min</string>
 
     <!-- The storage widget. -->
@@ -177,18 +174,16 @@
     <string name="widgets_battery_warm">%1$s · chaude</string>
 
     <!-- The clock widget. Date patterns use java.time DateTimeFormatter letters: reorder them as your language writes dates. -->
-    <string name="widgets_date_short">EEE d MMM</string>
-    <string name="widgets_date_day_month">d MMMM</string>
     <!-- %1$s is the style's name. -->
     <string name="widgets_clock_style">Style d’horloge : %1$s</string>
 
     <!-- The Now playing widget. -->
     <string name="widgets_np_start">Lance un jeu, il t’attendra ici</string>
-    <string name="widgets_np_shizuku">Autorise Tandem dans Shizuku pour voir les jeux lancés</string>
+    <string name="widgets_np_shizuku">Active l’accès à l’appareil pour voir les jeux lancés</string>
     <string name="widgets_np_nothing">Rien de lancé</string>
     <string name="widgets_np_cant_see">Je ne vois rien</string>
     <string name="widgets_np_wait">Les jeux laissés ouverts t’attendent ici</string>
-    <string name="widgets_np_needs">Requiert Shizuku</string>
+    <string name="widgets_np_needs">Accès à l’appareil requis</string>
     <string name="widgets_np_running">● Lancé</string>
     <!-- "SNES · 25m this time". -->
     <string name="widgets_np_this_time">%1$s · %2$s cette fois</string>
@@ -383,13 +378,13 @@
     <string name="widgets_volume_internal">Interne</string>
     <string name="widgets_volume_sd">Carte SD</string>
     <string name="widgets_row_to_grid">Mettre la rangée de widgets dans la grille</string>
-    <string name="widgets_row_to_grid_help">Transforme la rangée de widgets en tuiles sur la grille.</string>
+    <string name="widgets_row_to_grid_help">Transforme la rangée de widgets en vignettes sur la grille.</string>
     <plurals name="widgets_row_moved">
         <item quantity="one">%1$d widget est maintenant dans la grille</item>
         <item quantity="many">%1$d widgets sont maintenant dans la grille</item>
         <item quantity="other">%1$d widgets sont maintenant dans la grille</item>
     </plurals>
     <string name="widgets_row_to_grid_ask">Déplacer les widgets sur la grille ?</string>
-    <string name="widgets_row_to_grid_detail">La rangée de widgets devient des tuiles sur ta grille.</string>
+    <string name="widgets_row_to_grid_detail">La rangée de widgets devient des vignettes sur ta grille.</string>
     <string name="widgets_row_to_grid_yes">Déplacer</string>
 </resources>

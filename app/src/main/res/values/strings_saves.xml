@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Saves kept on the player's own PC (saves/, ui/SaveUi.kt). "Save" here is a game's save data, never the act of saving a file. Short, calm words: waiting for the PC is not an error. -->
+<resources>
+    <!-- The row on a game's menu and the sheet's title: the game's save data, kept on the player's own PC. -->
+    <string name="saves_title">Saves</string>
+    <string name="saves_help">Keep this game\'s save on your PC.</string>
+    <!-- States, in a word or two. -->
+    <string name="saves_off">Off</string>
+    <string name="saves_on">On</string>
+    <!-- %1$s the PC's name. -->
+    <string name="saves_on_at">On · %1$s</string>
+    <string name="saves_none">No save yet</string>
+    <string name="saves_fine">Up to date</string>
+    <string name="saves_sending">Sending…</string>
+    <!-- Calm: the PC is off or away, and it goes on by itself later. -->
+    <string name="saves_waiting">Waiting for your PC</string>
+    <string name="saves_choice">Needs your choice</string>
+    <string name="saves_here_only">Kept for this device only</string>
+    <string name="saves_not_covered">Can\'t be kept yet</string>
+    <!-- %1$s a day and time. -->
+    <string name="saves_last">Last sync: %1$s</string>
+    <string name="saves_never">Not synced yet</string>
+    <string name="saves_sync_now">Sync now</string>
+    <string name="saves_earlier">Earlier saves</string>
+    <string name="saves_earlier_none">No earlier saves yet.</string>
+    <string name="saves_choose">Choose a save</string>
+    <string name="saves_restore_ask">Restore this save?</string>
+    <string name="saves_restore_detail">Your current save is kept under Earlier saves.</string>
+    <string name="saves_restore">Restore</string>
+    <!-- The question when the save changed on two devices. Neither side is the right answer. -->
+    <string name="saves_q_title">Which save do you want to keep?</string>
+    <string name="saves_q_here">This device</string>
+    <string name="saves_q_other">Other device</string>
+    <string name="saves_keep_this">Keep this one</string>
+    <string name="saves_keep_other">Keep the other</string>
+    <string name="saves_q_kept">The other one is kept under Earlier saves.</string>
+    <string name="saves_later">Decide later</string>
+    <!-- The page that turns saves on. -->
+    <string name="saves_on_title">Keep saves on your PC</string>
+    <!-- %1$s the PC's name. -->
+    <string name="saves_on_where">Saves are kept on %1$s.</string>
+    <string name="saves_on_where_pc">Saves are kept on your own PC.</string>
+    <string name="saves_on_older">Earlier saves are kept too.</string>
+    <string name="saves_on_private">Nobody else gets them.</string>
+    <string name="saves_on_command">Run this on your PC first:</string>
+    <!-- Stands where the folder's path goes in the command. Keep the quotes. -->
+    <string name="saves_on_folder">\"a folder for saves\"</string>
+    <string name="saves_turn_on">Turn on</string>
+    <string name="saves_on_asking">Looking for your PC…</string>
+    <string name="saves_on_ready">Saves are on.</string>
+    <string name="saves_on_existing">There are saves on your PC already. Use them here too?</string>
+    <string name="saves_on_join">Use them</string>
+    <string name="saves_on_notempty">That folder has other files in it. Choose an empty one.</string>
+    <string name="saves_on_nopc">Your PC didn\'t answer. Run the command, then try again.</string>
+    <string name="saves_on_denied">Another password is in use there. Run the command again.</string>
+    <string name="saves_on_readonly">That folder can\'t be written to.</string>
+    <!-- Settings row under the PC connection. -->
+    <string name="saves_settings">Saves on your PC</string>
+    <string name="saves_settings_help">Choose whether game saves are kept on your PC.</string>
+    <!-- Shown when a save needs an answer but the two saves are not loaded yet. -->
+    <string name="saves_look_again">Look again</string>
+    <!-- Saves only work through the shared folder set up for PC games, not through other kinds of connection. -->
+    <string name="saves_on_need_folder">Saves need the shared folder on your PC.</string>
+    <string name="saves_close">Close</string>
+    <string name="saves_off_ask">Stop keeping saves on your PC?</string>
+    <string name="saves_off_detail">Saves already on your PC stay there.</string>
+    <string name="saves_turn_off">Turn off</string>
+    <!-- A game doesn’t start because its save was left half moved. Device access is the row in Settings; the last one is said before starting all the same. -->
+    <string name="saves_half_title">This save is only half moved</string>
+    <string name="saves_half">Turn Device access back on, and Tandem puts the save right.</string>
+    <string name="saves_half_stuck">Tandem couldn’t put the save right just now. Try again in a moment.</string>
+    <string name="saves_half_anyway">This save is incomplete. The whole one stays in Tandem’s backups.</string>
+    <string name="saves_why_other_app">Saved with another app here</string>
+    <string name="saves_why_account">This app has no player account yet</string>
+    <string name="saves_why_shape">This save can’t be shared between devices</string>
+    <string name="saves_not_emulator">This emulator isn’t covered yet</string>
+    <string name="saves_not_root">Needs root to reach this save</string>
+    <string name="saves_not_yet">Play it once here first</string>
+    <string name="saves_not_settings">Save here once first, or start Shizuku</string>
+    <string name="saves_not_app">Tandem can’t tell yet which app plays it</string>
+    <!-- On the save that was made last, of the two asked about. -->
+    <string name="saves_q_newer">Newer</string>
+    <!-- %1$s a length of time, as "2 minutes": how long after the other save this one was made. -->
+    <string name="saves_q_later">%1$s later</string>
+    <!-- Above a save this same device made earlier, beside its save of now. -->
+    <string name="saves_q_own">This device, earlier</string>
+    <!-- While a game starts: a newer save is still coming from the PC. The game starts by itself once it is here. -->
+    <string name="saves_wait">Getting your newer save…</string>
+    <string name="saves_wait_play">Play now</string>
+    <!-- Under Play now: what playing without waiting means. -->
+    <string name="saves_wait_play_help">It uses the save on this device.</string>
+    <!-- The PC went away before the newer save had come; the game started anyway. -->
+    <string name="saves_wait_without">Started with the save on this device.</string>
+</resources>

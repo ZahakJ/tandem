@@ -54,6 +54,8 @@ object PcGames {
     private const val AGAIN_MS = 15 * 60_000L
     private const val RETRY_MS = 60_000L
     private const val LANDING_MS = 20_000L
+    /** How long the whole list stays in memory after something asked for it. */
+    private const val HOLD_MS = 15_000L
     /** While the Shop is open and the PC or its games are away, the next look comes after this long, then twice that, up to [SLOW_MS]. */
     private const val SOON_MS = 5_000L
     private const val SLOW_MS = 5 * 60_000L
@@ -65,7 +67,18 @@ object PcGames {
     /** Files compared by hash are at most this big. */
     private const val HASH_MAX = 768L * 1024 * 1024
 
-    private val main by lazy { Handler(Looper.getMainLooper()) }
+    /** The main thread's queue: a seam, so the plain tests run without Android's. */
+    internal interface Loop { fun post(r: Runnable); fun postDelayed(r: Runnable, ms: Long); fun removeCallbacks(r: Runnable) }
+    private val looper by lazy {
+        val h = Handler(Looper.getMainLooper())
+        object : Loop {
+            override fun post(r: Runnable) { h.post(r) }
+            override fun postDelayed(r: Runnable, ms: Long) { h.postDelayed(r, ms) }
+            override fun removeCallbacks(r: Runnable) = h.removeCallbacks(r)
+        }
+    }
+    @Volatile internal var loop: Loop? = null
+    private val main: Loop get() = loop ?: looper
     /** Listing, one at a time. Made with the first connection. */
     private val worker by lazy { Executors.newSingleThreadExecutor { r -> Thread(r, "tandem-pc").apply { isDaemon = true; priority = Thread.MIN_PRIORITY + 1 } } }
     private val scope by lazy { MainScope() }
@@ -100,13 +113,53 @@ object PcGames {
     var tick by mutableLongStateOf(0L)
         private set
 
+    /**
+     * The whole list, while something uses it. A shared folder can hold a hundred thousand files of which a few hundred
+     * are games: the library needs only those ([games0]), so once they are found the list goes back to its file
+     * ([letGoSoon]) and [list] reads it again for a look, a download or a cover.
+     */
     @Volatile private var index: RemoteIndex? = null
+        set(i) { field = i; if (i != null) { version++; onDisk = false } }
     @Volatile private var indexLoaded = false
-    /** Everything on the PC, as far as it is known, for [PcCovers]. */
-    internal val list: RemoteIndex? get() = index
+    /** Which list this is: goes up with each new one, not when the same one is read again. */
+    @Volatile private var version = 0
+    /** The file holds the list as it is now. */
+    @Volatile private var onDisk = false
+    /** There is a list, in memory or in its file. */
+    private val listed: Boolean get() = index != null || onDisk
+    private val readAgain = Any()
+
+    /** Everything on the PC, as far as it is known, read from its file when it isn't in memory. Not for the main thread. */
+    internal val list: RemoteIndex? get() {
+        val now = index ?: synchronized(readAgain) {
+            index ?: if (!onDisk) null else {
+                val v = version
+                RemoteIndex.load(File(files(), LIST), PcStore.config.id)?.index?.also { i ->
+                    // The very same list as before, unless another came meanwhile.
+                    if (version == v && onDisk) { index = i; version = v; onDisk = true }
+                }
+            }
+        }
+        letGoSoon()
+        return now
+    }
+
+    private val toFile = Runnable {
+        // While it still comes, or isn't in its file, it stays. A look or a download under way holds it itself.
+        if (!onDisk || index?.listing?.partial == true || gamesFor?.first != version) return@Runnable
+        index = null
+        PcCovers.rest()
+        main.post { io.github.zahakj.tandem.MemoryRest.soon() }
+    }
+
+    /** Nothing has asked for the list for a while: it goes back to its file. */
+    private fun letGoSoon() { if (onDisk) { main.removeCallbacks(toFile); main.postDelayed(toFile, HOLD_MS) } }
+
+    private fun saved(i: RemoteIndex) { if (index === i) onDisk = File(files(), LIST).isFile; letGoSoon() }
     /** Games on this device that are a PC's game under another name: the PC's path to the key here. */
     @Volatile private var same: Map<String, String> = emptyMap()
-    private var gamesFor: Pair<RemoteIndex, List<Any>>? = null
+    /** The list ([version]) and the systems [games0] was found for. */
+    private var gamesFor: Pair<Int, List<Any>>? = null
 
     /** From MainActivity.onCreate: whether a PC is connected (is there a file), nothing else. */
     fun init(ctx: Context) {
@@ -130,8 +183,9 @@ object PcGames {
             main.post {
                 if (!on) return@post
                 start()
-                if (index != null) rescan()
+                if (listed) rescan()
                 look(force = false)
+                app?.let(Archiving::resume)
             }
         }
     }
@@ -171,7 +225,9 @@ object PcGames {
         // The same share at another address (the router gave the PC a new one) keeps its list and its downloads.
         val moved = samePc || was.kind == c.kind && was.user == c.user && was.password.isNotEmpty() && was.password == c.password
         if (was.on && was.id != c.id && !moved) forget()
-        PcStore.update { c.copy(saveTo = was.saveTo, shopOnly = was.shopOnly, lookUp = c.lookUp ?: was.lookUp) }
+        val new = c.copy(saveTo = was.saveTo, shopOnly = was.shopOnly, lookUp = c.lookUp ?: was.lookUp, lookUpLater = was.lookUpLater)
+        // Its saves stay turned on there; another PC never gets the password of this one's.
+        PcStore.update { if (!moved && was.id != c.id) new else new.copy(savesOn = was.savesOn, savesPort = was.savesPort, savesPassword = was.savesPassword, savesId = was.savesId, savesGreeting = was.savesGreeting, savesDevice = was.savesDevice) }
         elsewhere = emptyList()
         // What stopped because the PC refused goes on by itself.
         jobs.filter { it.stage == Stage.Failed && it.trouble == Trouble.Denied }.forEach { queue?.resume(it.id) }
@@ -191,7 +247,7 @@ object PcGames {
 
     private fun forget() {
         queue?.clear()
-        index = null; indexLoaded = true; gamesFor = null
+        onDisk = false; index = null; indexLoaded = true; gamesFor = null
         same = emptyMap()
         games = emptyMap(); syncedAt = 0; skipped = 0; reach = Reach.Unknown; problem = null; show = Show.All
         twins = emptyMap(); elsewhere = emptyList(); lost = 0; looked = false
@@ -250,7 +306,7 @@ object PcGames {
             var private = false
             try {
                 loadIndex()
-                val before = index?.takeIf { !it.listing.partial }
+                val before = list?.takeIf { !it.listing.partial }
                 val s = source(c)
                 val listing = try {
                     var said = 0L
@@ -271,7 +327,7 @@ object PcGames {
                     val fresh = RemoteIndex(taken(before, listing, at))
                     val changed = before == null || !fresh.listing.sameAs(before.listing)
                     if (changed) { index = fresh; match(fresh) }
-                    (if (changed) fresh else before).save(File(files(), LIST), c.id, at)
+                    (if (changed) fresh else before).let { it.save(File(files(), LIST), c.id, at); saved(it) }
                     main.post { syncedAt = at }
                     if (changed) rescan()
                 }
@@ -339,12 +395,13 @@ object PcGames {
     fun letGo() {
         val c = PcStore.config
         worker.execute {
-            val i = index?.takeIf { !it.listing.partial && it.listing.away.isNotEmpty() } ?: return@execute
+            val i = list?.takeIf { !it.listing.partial && it.listing.away.isNotEmpty() } ?: return@execute
             val l = i.listing
             val fresh = RemoteIndex(RemoteListing(l.files.filter { it.path !in l.away }, l.folders, l.playlists - l.away.keys, l.details, l.skipped, l.added - l.away.keys, gone = l.gone + l.away.keys.associateWith { l.added[it] ?: 0L }))
             if (PcStore.config.id != c.id) return@execute
             index = fresh
             fresh.save(File(files(), LIST), c.id, System.currentTimeMillis())
+            saved(fresh)
             rescan()
         }
     }
@@ -393,7 +450,7 @@ object PcGames {
     /** What a look found, with the games that are only out of reach and the day each was first seen here: the PC's own dates are often a dump's. */
     private fun taken(before: RemoteIndex?, now: RemoteListing, at: Long): RemoteListing {
         if (before == null) return now
-        val games = if (gamesFor?.first === before) games0.values.flatMapTo(HashSet()) { l -> l.map { it.remote!!.path } }
+        val games = if (gamesFor?.first == version) games0.values.flatMapTo(HashSet()) { l -> l.map { it.remote!!.path } }
         // Not read by the scanner yet: what lies in a system's folder is a game, near enough.
         else before.listing.files.mapTo(HashSet()) { it.path.split('/').take(2).joinToString("/") }
         return Losses.keep(before.listing, now, games, at)
@@ -403,7 +460,7 @@ object PcGames {
         if (indexLoaded) return
         indexLoaded = true
         val dir = files()
-        RemoteIndex.load(File(dir, LIST), PcStore.config.id)?.let { s -> index = s.index; main.post { syncedAt = s.at; skipped = s.index.listing.skipped } }
+        RemoteIndex.load(File(dir, LIST), PcStore.config.id)?.let { s -> index = s.index; onDisk = true; main.post { syncedAt = s.at; skipped = s.index.listing.skipped } }
         same = runCatching { Json.decodeFromString<Map<String, String>>(File(dir, SAME).readText()) }.getOrDefault(emptyMap())
     }
 
@@ -448,21 +505,26 @@ object PcGames {
         // The first library of a start holds the home's first frame back: the PC's games join it after [wake].
         if (!awake || app == null || !on) return libs
         loadIndex()
-        val i = index ?: return libs
-        val all = gamesOf(i, platforms)
+        if (!listed) return libs
+        val all = gamesOf(platforms) ?: return libs
         twins = Twins.of(libs, all)
-        return Blend.libraries(libs, platforms, all, twins + same, show) { p -> ArtIndex(p.artIds, quick, roots) }
+        return Blend.libraries(libs, platforms, all, twins + same, show) { p ->
+            ArtIndex(p.artIds, quick, roots, esde = { io.github.zahakj.tandem.data.EsDe.of(p, emptyList(), roots, quick) })
+        }
     }
 
     /** The list's games, found again only when the list or the systems changed. */
-    @Synchronized private fun gamesOf(i: RemoteIndex, platforms: List<Platform>): Map<String, List<Game>> {
-        val stamp: List<Any> = platforms.map { listOf(it.id, it.title, it.shortName, it.folders, it.extensions, it.skipDirs, it.aliases, it.artIds, it.allPlayers) }
-        gamesFor?.let { (was, s) -> if (was === i && s == stamp) return games0 }
-        games0 = i.games(platforms).mapValues { Twins.once(it.value) }
-        gamesFor = i to stamp
+    @Synchronized private fun gamesOf(platforms: List<Platform>): Map<String, List<Game>>? {
+        val stamp: List<Any> = platforms.map { listOf(it.id, it.title, it.shortName, it.folders, it.extensions, it.skipDirs, it.aliases, it.artIds, it.allPlayers) } + io.github.zahakj.tandem.data.ArcadeNames.stampNow()
+        gamesFor?.let { (was, s) -> if (was == version && s == stamp) return games0 }
+        val v = version
+        val i = list ?: return null
+        games0 = i.games(platforms).mapValues { io.github.zahakj.tandem.data.ArcadeNames.titled(Twins.once(it.value)) }
+        gamesFor = v to stamp
+        letGoSoon()
         val all = games0
         val out = if (i.listing.away.isEmpty()) 0 else all.values.sumOf { l -> l.count { it.remote!!.away } }
-        main.post { if (index === i) { games = all; skipped = i.listing.skipped; if (lost != out) { lost = out; askAgain(started = false) } } }
+        main.post { if (version == v && listed) { games = all; skipped = i.listing.skipped; if (lost != out) { lost = out; askAgain(started = false) } } }
         return all
     }
 
@@ -474,7 +536,7 @@ object PcGames {
     /** The game on this device that is [g] of the PC, or null. */
     fun here(g: Game): Game? {
         val r = g.remote ?: return g
-        (Libraries.byKey(g.key)?.takeIf { it.remote == null } ?: (same[r.path] ?: twins[r.path])?.let(Libraries::byKey))?.takeIf { it.remote == null }?.let { return it }
+        (Libraries.byKey(g.key)?.takeIf { it.remote == null } ?: io.github.zahakj.tandem.data.ArcadeNames.left[g.key] ?: (same[r.path] ?: twins[r.path])?.let(Libraries::byKey))?.takeIf { it.remote == null }?.let { return it }
         if (!r.unpack) return null
         return Libraries.byId(g.platform.id)?.games?.firstOrNull { it.remote == null && it.stem == g.stem }
     }
@@ -512,7 +574,7 @@ object PcGames {
 
     /** Whether other games near [f] are missing as well: then it wasn't deleted, its drive is away. One that is there settles it. */
     private fun alone(s: Source, f: RemoteFile): Boolean {
-        val l = index?.listing ?: return false
+        val l = list?.listing ?: return false
         val system = f.path.substringBefore('/') + "/"
         val own = f.path.substringBeforeLast('/', "")
         val near = l.files.filter { it.path.startsWith(system) && it.path != f.path && (own + "/" == system || it.path.substringBeforeLast('/') != own) }.ifEmpty { l.files.filter { !it.path.startsWith(system) } }
@@ -525,7 +587,7 @@ object PcGames {
         var file = g?.remote?.home
         if (j.unpack) {
             // The scanner takes whichever of them is the system's: a sheet before its tracks.
-            val p = Libraries.byId(j.system)?.platform ?: gamesFor?.first?.let { games0[j.system]?.firstOrNull()?.platform }
+            val p = Libraries.byId(j.system)?.platform ?: games0[j.system]?.firstOrNull()?.platform
             val best = names.filter { p?.matches(it.substringAfterLast('/')) == true }.minByOrNull { if (it.substringAfterLast('.').lowercase() in listOf("m3u", "cue", "gdi", "ccd")) 0 else 1 }
             file = best
             best?.let { remember(j.id, "${j.system}/${it.substringAfterLast('/')}") }
@@ -564,7 +626,7 @@ object PcGames {
         NetGate.check()
         // A game asked for while the list still comes: all of its files must be known first.
         while (index?.listing?.partial == true && asked.get()) { NetGate.check(); Thread.sleep(100) }
-        val i = index?.takeIf { !it.listing.partial } ?: throw SourceError(if (index == null) SourceError.Kind.Gone else SourceError.Kind.Unreachable)
+        val i = list?.takeIf { !it.listing.partial } ?: throw SourceError(if (!listed) SourceError.Kind.Gone else SourceError.Kind.Unreachable)
         val s = source()
         var lost = false
         val parts = try {
@@ -574,7 +636,7 @@ object PcGames {
             if (e.kind == SourceError.Kind.Gone && i.listing.files.firstOrNull { it.path == r.path || it.path.startsWith(r.path + "/") }?.let { alone(s, it) } == true) { looked = false; main.post { look(force = false, soon = true) } }
             throw e
         } finally { s.close() }
-        val (root, folder) = place(g.platform)
+        val (root, folder) = r.archived?.let(::place) ?: place(g.platform)
         return Offer(g, parts, parts.sumOf { it.size.coerceAtLeast(0) }, root, folder, root.usableSpace.takeIf { it > 0 } ?: root.parentFile?.usableSpace ?: 0, lost)
     }
 
@@ -607,6 +669,17 @@ object PcGames {
         val has = Libraries.byId(p.id)?.folders.orEmpty().firstOrNull { it.path.startsWith(root.path + "/") }
         return root to (has ?: File(root, p.folders.firstOrNull { !it.startsWith("/") } ?: p.id))
     }
+
+    /** An archived game goes back to where it was, while that folder is there. */
+    private fun place(a: io.github.zahakj.tandem.data.Archived): Pair<File, File>? {
+        if (!a.path.endsWith("/" + a.home)) return null
+        val folder = File(a.path.removeSuffix("/" + a.home))
+        val root = Library.roots().filter { folder == it || folder.path.startsWith(it.path + "/") }.maxByOrNull { it.path.length } ?: return null
+        return (root to folder).takeIf { root.isDirectory }
+    }
+
+    /** The PC's game of this key, whatever the library shows. */
+    fun there(key: String): Game? = if (on) byKey()[key] else null
 
     private fun platforms(): List<Platform> = (Libraries.all.orEmpty().map { it.platform } + games0.values.mapNotNull { it.firstOrNull()?.platform }).distinctBy { it.id }
 
@@ -665,12 +738,13 @@ object PcGames {
             val o = runCatching {
                 if (j.trouble != Trouble.NoFolder) {
                     val s = source(c)
-                    val fresh = RemoteIndex(index?.takeIf { !it.listing.partial }.let { was -> taken(was, try { whole(s, null, was, {}, {}) } finally { s.close() }, System.currentTimeMillis()) })
+                    val fresh = RemoteIndex(list?.takeIf { !it.listing.partial }.let { was -> taken(was, try { whole(s, null, was, {}, {}) } finally { s.close() }, System.currentTimeMillis()) })
                     index = fresh
                     fresh.save(File(files(), LIST), c.id, System.currentTimeMillis())
+                    saved(fresh)
                     rescan()
                 }
-                index?.games(platforms())?.get(j.system)?.firstOrNull { it.remote?.path == j.id }?.let(::offer)
+                list?.games(platforms())?.get(j.system)?.firstOrNull { it.remote?.path == j.id }?.let(::offer)
             }.getOrNull()
             // What came of the old file is no part of the new one.
             if (o != null) queue?.cancel(j.id)

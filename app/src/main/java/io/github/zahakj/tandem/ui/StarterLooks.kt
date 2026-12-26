@@ -159,7 +159,7 @@ fun StarterDetails(s: StarterLook) {
         Spacer(Modifier.height(8.dp))
         Text(s.blurb, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
         Spacer(Modifier.height(8.dp))
-        Text(Tx.s(R.string.discover_starter_try), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+        Text(Tx.s(ScreenRoles.words(R.string.discover_starter_try, R.string.discover_starter_try_one)), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
     }
 }
 

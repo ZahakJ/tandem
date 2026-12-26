@@ -102,7 +102,7 @@ adb logcat -s Tandem
 <details>
 <summary>ヘルパーのビルドと組みこみのしかた</summary>
 
-ヘルパーは小さなCプログラム、`app/src/padlink/padlink.c`です。ビルドはSDKの中のいちばん新しいNDKで64ビットARM向けにコンパイルし（タスク`buildPadLink`）、`lib/arm64-v8a/libpadlink.so`として組みこみます。ネイティブライブラリはインストール時に展開されるので（`useLegacyPackaging`）、TandemはShizukuや`su`を通して実行できます。端末で手動で試すなら、`adb shell <Tandem's lib folder>/libpadlink.so`で使い方が表示されます。
+ヘルパーは小さなCプログラム、`app/src/padlink/padlink.c`です。ビルドはSDKの中のいちばん新しいNDKで64ビットARM向けにコンパイルし（タスク`buildPadLink`と`buildAccess`）、`lib/arm64-v8a/libpadlink.so`として組みこみます。ネイティブライブラリはインストール時に展開されるので（`useLegacyPackaging`）、TandemはShizukuや`su`を通して実行できます。端末で手動で試すなら、`adb shell <Tandem's lib folder>/libpadlink.so`で使い方が表示されます。2つ目のプログラム`app/src/access/letgo.c`は、本体アクセスのヘルパーを起動します（[しくみ](../../../DEVICE-ACCESS.md)、英語）。
 
 </details>
 

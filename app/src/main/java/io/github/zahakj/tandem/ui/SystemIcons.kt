@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Platform
 import kotlin.math.PI
@@ -98,7 +100,7 @@ fun SystemIcon(platform: Platform, size: Dp, modifier: Modifier = Modifier, useP
     if (pack != null) {
         PackIcon(pack, size, modifier)
     } else {
-        DrawnIcon(platform.shortName.ifBlank { platform.name }, Devices.of(platform.id), Palette.forName(platform.id), size, modifier)
+        DrawnIcon(platform.shortName.ifBlank { platform.name }, Devices.of(platform.id), Palette.forName(platform.id), size, modifier, system = platform.id)
     }
 }
 
@@ -115,7 +117,7 @@ private fun PackIcon(file: java.io.File, size: Dp, modifier: Modifier) {
     // At most a fifth of the side: pack icons often draw their own frame close to their edges, and a rounder clip
     // cut that frame off at the corners.
     AsyncImage(
-        file, null, modifier.size(size).clip(RoundedCornerShape(size * (Themes.live.corner / 104f).coerceIn(0.04f, 0.2f))),
+        file, null, modifier.size(size).clip(rounded(size * (Themes.live.corner / 104f).coerceIn(0.04f, 0.2f))),
         contentScale = ContentScale.Crop,
     )
 }
@@ -134,17 +136,27 @@ fun DrawnIcon(
     style: IconStyle = Themes.live.iconStyle,
     theme: ThemeSpec = Themes.live,
     showLabel: Boolean = size >= 40.dp,
+    system: String? = null,
+    /** What is drawn of [system]; null as chosen for it ([ArtSubjects]). */
+    subject: ArtSubject? = null,
 ) {
+    val shown = subject ?: system?.let { ArtSubjects.of(it) }
+    val sketch = remember(system, shown) { if (system == null || shown == null) null else ConsoleArt.of(system, shown) }
+    val hold = remember { SketchHold() }
     val radius = size * (theme.corner / 104f).coerceIn(0.04f, 0.3f)
     val text = label.take(10)
-    Box(modifier.size(size).clip(RoundedCornerShape(radius))) {
-        val pixels = if (style == IconStyle.Pixel) rememberPixelDevice(device) else null
+    Box(modifier.size(size).clip(rounded(radius))) {
+        val pixels = if (style != IconStyle.Pixel) null else if (sketch != null) rememberPixelSketch(sketch) else rememberPixelDevice(device)
         Canvas(Modifier.fillMaxSize()) {
             val s = this.size
             drawTile(style, color, theme, s)
             val area = if (showLabel) Rect4(s.width * 0.18f, s.height * 0.1f, s.width * 0.64f, s.height * 0.5f)
             else Rect4(s.width * 0.14f, s.height * 0.14f, s.width * 0.72f, s.height * 0.72f)
-            if (pixels != null) {
+            if (sketch != null) {
+                // Wide machines use the tile's width: the box they are fitted in is wider than the old silhouettes'.
+                val box = if (showLabel) Rect4(s.width * 0.11f, s.height * 0.08f, s.width * 0.78f, s.height * 0.56f) else area
+                if (pixels != null) drawPixelSketch(pixels, box) else drawKeptSketch(hold, sketch, box.x, box.y, box.w, box.h, listOf(style, color, theme.text, theme.backgroundDeep)) { lookOf(style, sketch, color, theme) }
+            } else if (pixels != null) {
                 drawPixelDevice(pixels, area, lerp(color, Color.White, 0.25f), theme)
             } else {
                 drawDeviceStyled(style, device, area, color, theme)
@@ -159,7 +171,7 @@ fun DrawnIcon(
             }).sp
             Text(
                 text,
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 4.dp, vertical = size * 0.07f),
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 4.dp, vertical = (size * 0.07f).coerceAtLeast(0.dp)),
                 style = labelStyle(style, color, theme).copy(fontSize = fontSize),
                 textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
             )
@@ -173,18 +185,31 @@ private fun labelStyle(style: IconStyle, color: Color, theme: ThemeSpec): TextSt
     val base = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
     return when (style) {
         IconStyle.Bubble -> base.copy(color = Color.White, shadow = Shadow(lerp(color, Color.Black, 0.55f).copy(alpha = 0.7f), Offset(0f, 3f), 6f))
-        IconStyle.Neon -> base.copy(color = lerp(color, Color.White, 0.55f), shadow = Shadow(color, Offset.Zero, 18f), fontWeight = FontWeight.ExtraBold)
-        IconStyle.Pixel -> base.copy(fontFamily = FontFamily.Monospace, color = lerp(color, Color.White, 0.3f), shadow = Shadow(Color.Black, Offset(3f, 3f), 0f), letterSpacing = 0.sp)
+        IconStyle.Neon -> base.copy(color = lerp(lit(color, theme), Color.White, 0.55f), shadow = Shadow(lit(color, theme), Offset.Zero, 18f), fontWeight = FontWeight.ExtraBold)
+        IconStyle.Pixel -> if (theme.lightTiles()) base.copy(fontFamily = FontFamily.Monospace, color = lerp(color, Color.Black, 0.3f), letterSpacing = 0.sp)
+        else base.copy(fontFamily = FontFamily.Monospace, color = lerp(color, Color.White, 0.3f), shadow = Shadow(Color.Black, Offset(3f, 3f), 0f), letterSpacing = 0.sp)
         IconStyle.Flat -> base.copy(color = readableOn(color))
         IconStyle.Plastic -> base.copy(color = Color.White, shadow = Shadow(lerp(color, Color.Black, 0.5f), Offset(0f, 2f), 4f))
         IconStyle.Chrome -> base.copy(
-            brush = Brush.verticalGradient(listOf(Color.White, Color(0xFFB8C0CC), Color(0xFF6B7380), Color(0xFFE8ECF2))),
-            shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 3f), 4f), fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            // Steel, dark enough for a pale tile on a light theme.
+            brush = Brush.verticalGradient(if (theme.lightTiles()) listOf(Color(0xFF69727F), Color(0xFF3F4754), Color(0xFF232935), Color(0xFF566070)) else listOf(Color.White, Color(0xFFB8C0CC), Color(0xFF6B7380), Color(0xFFE8ECF2))),
+            shadow = if (theme.lightTiles()) Shadow(Color.White.copy(alpha = 0.7f), Offset(0f, 2f), 2f) else Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 3f), 4f), fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
         )
         IconStyle.Lcd -> base.copy(fontFamily = FontFamily.Monospace, color = lcdInk(theme), letterSpacing = 0.sp)
         IconStyle.Sticker -> base.copy(color = Color.White, shadow = Shadow(lerp(color, Color.Black, 0.35f), Offset(2f, 2f), 1f))
         IconStyle.Rune -> base.copy(fontFamily = FontFamily.Serif, color = Color(0xFFF3C969), shadow = Shadow(Color(0xFFFF8A3D), Offset.Zero, 12f), letterSpacing = 1.5.sp)
     }
+}
+
+private fun ThemeSpec.lightTiles() = backgroundDeep.luminance() > 0.4f
+
+/** Light needs the dark: on a light theme the neon tile is a sheet of dark glass, and its colour is made bright. */
+private fun neonGlass(theme: ThemeSpec) = if (theme.lightTiles()) Color(0xFF15111F) else theme.backgroundDeep
+private fun lit(color: Color, theme: ThemeSpec): Color {
+    if (!theme.lightTiles()) return color
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(color.toArgb(), hsv)
+    return Color.hsv(hsv[0], minOf(hsv[1], 0.6f), 1f)
 }
 
 /** Black or white, whichever reads better on [bg]. */
@@ -209,11 +234,12 @@ private fun DrawScope.drawTile(style: IconStyle, color: Color, theme: ThemeSpec,
             drawOval(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.42f), Color.White.copy(alpha = 0.04f)), 0f, h * 0.45f), Offset(w * 0.08f, h * 0.03f), Size(w * 0.84f, h * 0.42f))
         }
         IconStyle.Neon -> {
-            drawRect(Brush.verticalGradient(listOf(lerp(theme.backgroundDeep, color, 0.12f), theme.backgroundDeep)))
+            val glass = neonGlass(theme); val glow = lit(color, theme)
+            drawRect(Brush.verticalGradient(listOf(lerp(glass, glow, 0.12f), glass)))
             // Faint scanlines.
             var y = 0f
-            while (y < h) { drawRect(color, Offset(0f, y), Size(w, 1f), alpha = 0.06f); y += 4f }
-            drawRect(color, Offset(0f, 0f), s, style = Stroke(w * 0.05f), alpha = 0.25f)
+            while (y < h) { drawRect(glow, Offset(0f, y), Size(w, 1f), alpha = 0.06f); y += 4f }
+            drawRect(glow, Offset(0f, 0f), s, style = Stroke(w * 0.05f), alpha = 0.25f)
         }
         IconStyle.Pixel -> {
             drawRect(lerp(theme.backgroundDeep, color, 0.22f))
@@ -465,6 +491,7 @@ private fun DrawScope.drawDeviceStyled(style: IconStyle, device: Device, area: R
             Pen(this, area, SolidColor(Color.White.copy(alpha = 0.95f)), lerp(color, Color.Black, 0.25f), Fill).device(device)
         }
         IconStyle.Neon -> {
+            val color = lit(color, theme)
             val bright = lerp(color, Color.White, 0.35f)
             for ((wid, al) in listOf(0.09f to 0.12f, 0.05f to 0.25f)) {
                 val st = Stroke(m * wid, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -513,6 +540,53 @@ private fun Rect4.shift(by: Float) = copy(x = x + by * 0.3f, y = y + by)
  */
 internal fun DrawScope.drawDeviceShape(device: Device, x: Float, y: Float, w: Float, h: Float, body: Brush, detail: Color, style: DrawStyle = Fill, detailStyle: DrawStyle = style) =
     Pen(this, Rect4(x, y, w, h), body, detail, style, detailStyle).device(device)
+
+/** How [style] paints a machine on a tile of [color]. */
+private fun lookOf(style: IconStyle, s: Sketch, color: Color, theme: ThemeSpec): SketchLook = when (style) {
+    IconStyle.Bubble -> SketchLook.Real(lerp(color, Color.Black, 0.6f).copy(alpha = 0.4f), rimFor(s.body, color), 2f, depth = lerp(s.body, Color.Black, 0.45f))
+    IconStyle.Neon -> SketchLook.Tubes { p -> neonOf(p, lit(color, theme)) }
+    IconStyle.Flat -> SketchLook.Flat(rimFor(s.body, color), 2f)
+    IconStyle.Plastic -> SketchLook.Clear(color)
+    IconStyle.Chrome -> SketchLook.Metal(color)
+    IconStyle.Lcd -> { val ink = lcdInk(theme); val glass = lcdGlass(color); SketchLook.Tones({ p -> lerp(ink, glass, when (p) { Stuff.Body -> 0.42f; Stuff.Second -> 0.2f; Stuff.Dark -> 0f; Stuff.Screen -> 0.72f; Stuff.Light -> 0.86f }) }, ink.copy(alpha = 0.22f), ink) }
+    IconStyle.Sticker -> SketchLook.Real(Color.Black.copy(alpha = 0.3f), Color.White, 4.5f, gloss = 0f, hard = true)
+    IconStyle.Rune -> SketchLook.Tones({ p -> when (p) { Stuff.Body -> Color(0xFF8A7564); Stuff.Second -> Color(0xFF5F5044); Stuff.Dark -> Color(0xFF15100E); Stuff.Screen -> Color(0xFFFF9A45); Stuff.Light -> Color(0xFFF3C969) } }, Color(0xFF0D0908), Color(0xFF241D1A), Offset(0f, 3.5f))
+    IconStyle.Pixel -> SketchLook.Flat(null)
+}
+
+/** A part's light: its own hue made bright; greys, which have none, take the system's colour. */
+internal fun neonOf(p: Piece, color: Color): Color {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(android.graphics.Color.rgb((p.color.red * 255).toInt(), (p.color.green * 255).toInt(), (p.color.blue * 255).toInt()), hsv)
+    return if (hsv[1] > 0.35f) Color.hsv(hsv[0], minOf(hsv[1], 0.75f), 1f)
+    else when (p.part) { Stuff.Light, Stuff.Screen -> lerp(color, Color.White, 0.55f); else -> lerp(color, Color.White, 0.15f) }
+}
+
+private const val SPRITE = 40
+
+/** The machine as a sprite [SPRITE] dots wide, in its own colours with a dark edge. */
+@Composable
+private fun rememberPixelSketch(s: Sketch): ImageBitmap = remember(s) {
+    val k = SPRITE / maxOf(s.bounds.width, s.bounds.height)
+    val w = (s.bounds.width * k).toInt().coerceAtLeast(1) + 2
+    val h = (s.bounds.height * k).toInt().coerceAtLeast(1) + 2
+    val big = ImageBitmap(w, h)
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(big), Size(w.toFloat(), h.toFloat())) {
+        drawSketch(s, 1f, 1f, w - 2f, h - 2f, SketchLook.Flat(if (s.body.luminance() < 0.12f) Color(0xFFE8E8F0) else Color(0xFF14121C), 1.1f / k))
+    }
+    // Whole dots only: a soft edge would show as a blur once it is made large.
+    val dots = big.asAndroidBitmap().copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+    for (y in 0 until h) for (x in 0 until w) { val p = dots.getPixel(x, y); dots.setPixel(x, y, if ((p ushr 24) < 120) 0 else p or (0xFF shl 24)) }
+    dots.asImageBitmap()
+}
+
+private fun DrawScope.drawPixelSketch(bmp: ImageBitmap, box: Rect4) {
+    val k = minOf(box.w / bmp.width, box.h / bmp.height)
+    val dst = IntSize((bmp.width * k).toInt(), (bmp.height * k).toInt())
+    val off = androidx.compose.ui.unit.IntOffset((box.x + (box.w - dst.width) / 2).toInt(), (box.y + (box.h - dst.height) / 2).toInt())
+    drawImage(bmp, dstOffset = off + androidx.compose.ui.unit.IntOffset(0, (k * 1.5f).toInt()), dstSize = dst, filterQuality = FilterQuality.None, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color.Black.copy(alpha = 0.4f)))
+    drawImage(bmp, dstOffset = off, dstSize = dst, filterQuality = FilterQuality.None)
+}
 
 // ---- Pixel style: the silhouette drawn small, then scaled up without smoothing ----
 

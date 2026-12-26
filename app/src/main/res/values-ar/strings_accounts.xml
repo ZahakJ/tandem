@@ -143,35 +143,15 @@
         <item quantity="many">%1$d نقطة · hardcore · %2$s</item>
         <item quantity="other">%1$d نقطة · hardcore · %2$s</item>
     </plurals>
-    <string name="accounts_achievements_bring">أحضر إنجازاتك</string>
-    <string name="accounts_achievements_bring_text">سجّل الدخول إلى RetroAchievements باسم المستخدم ومفتاح Web API، أو اربط Steam بمفتاح Web API وحسابك.\nلا يتواصل Tandem معهما إلا حين يكون هذا مفعّلًا، ولا يذكر الألعاب المخفية أبدًا.</string>
     <string name="accounts_ra_turn_on">فعّل RetroAchievements</string>
     <string name="accounts_ra_unreachable">تعذّر الوصول إلى RetroAchievements. A يحاول مجددًا</string>
     <string name="accounts_ra_loading">أحمّل ملفك الشخصي…</string>
     <string name="accounts_ra_member_since">عضو منذ %1$s</string>
-    <plurals name="accounts_ra_points">
-        <item quantity="zero">🏆 %1$d نقطة</item>
-        <item quantity="one">🏆 نقطة واحدة</item>
-        <item quantity="two">🏆 نقطتان</item>
-        <item quantity="few">🏆 %1$d نقاط</item>
-        <item quantity="many">🏆 %1$d نقطة</item>
-        <item quantity="other">🏆 %1$d نقطة</item>
-    </plurals>
-    <plurals name="accounts_ra_softcore">
-        <item quantity="zero">%1$d softcore</item>
-        <item quantity="one">%1$d softcore</item>
-        <item quantity="two">%1$d softcore</item>
-        <item quantity="few">%1$d softcore</item>
-        <item quantity="many">%1$d softcore</item>
-        <item quantity="other">%1$d softcore</item>
-    </plurals>
     <string name="accounts_achievements_recent">حُصدت في آخر 30 يومًا</string>
     <string name="accounts_achievements_failed">تعذّر جلب جوائزك</string>
-    <string name="accounts_achievements_failed_text">تحقّق من الاتصال، ثم اضغط A على ملفك الشخصي للمحاولة مجددًا.</string>
     <string name="accounts_achievements_loading">أجلب جوائزك…</string>
     <string name="accounts_achievements_loading_text">لحظة واحدة.</string>
     <string name="accounts_achievements_none">لا جديد هذا الشهر</string>
-    <string name="accounts_achievements_none_text">إنجازك القادم سيلمع هنا.</string>
     <string name="accounts_steam_games">ألعاب Steam</string>
     <string name="accounts_achievements_mastered">أتقنتها ✨</string>
     <string name="accounts_steam_key">مفتاح Steam API</string>
@@ -255,26 +235,6 @@
     <string name="accounts_steam_looking_games">أبحث عن ألعابك…</string>
     <string name="accounts_steam_no_achievements">لا ألعاب Steam فيها إنجازات بعد. A يبحث عنها</string>
     <string name="accounts_steam_across">الإنجازات: %1$d من %2$d في %3$s. A يبحث مجددًا</string>
-    <string name="accounts_steam_across_perfect">الإنجازات: %1$d من %2$d في %3$s · %4$s بنسبة 100%%. A يبحث مجددًا</string>
-    <plurals name="accounts_steam_unlocked_pill">
-        <item quantity="zero">🏆 لا شيء مفتوح</item>
-        <item quantity="one">🏆 واحد مفتوح</item>
-        <item quantity="two">🏆 اثنان مفتوحان</item>
-        <item quantity="few">🏆 %1$d مفتوحة</item>
-        <item quantity="many">🏆 %1$d مفتوحًا</item>
-        <item quantity="other">🏆 %1$d مفتوح</item>
-    </plurals>
-    <plurals name="accounts_steam_perfect_pill">
-        <item quantity="zero">%1$d بنسبة 100%%</item>
-        <item quantity="one">%1$d بنسبة 100%%</item>
-        <item quantity="two">%1$d بنسبة 100%%</item>
-        <item quantity="few">%1$d بنسبة 100%%</item>
-        <item quantity="many">%1$d بنسبة 100%%</item>
-        <item quantity="other">%1$d بنسبة 100%%</item>
-    </plurals>
-    <string name="accounts_steam_not_in_library">هذه اللعبة لم تعد في مكتبتك</string>
-    <string name="accounts_steam_card_progress">%1$d من %2$d · %3$d%%</string>
-    <string name="accounts_steam_card_done">%1$d من %2$d · اكتملت كلها ✨</string>
     <string name="accounts_steam_connect">اربط Steam</string>
     <string name="accounts_steam_under_1">أقل من 1%</string>
     <string name="accounts_steam_percent">%1$s%%</string>

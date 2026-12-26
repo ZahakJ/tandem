@@ -59,6 +59,7 @@
     <string name="menus_emu_does_port">ネイティブで動作、先に移植版の画面が開く</string>
     <string name="menus_emu_src_builtin">内蔵</string>
     <string name="menus_emu_src_cocoon">Cocoonから</string>
+    <string name="menus_emu_src_esde">ES-DEから</string>
     <string name="menus_emu_src_yours">自分のplatforms.json</string>
     <string name="menus_emu_default">標準</string>
     <string name="menus_emu_chosen">このゲーム用</string>
@@ -67,7 +68,7 @@
     <string name="menus_emu_peanuts_custom">Peanuts Native（カスタム版）</string>
     <string name="menus_emu_now">%1$sは%2$sで起動します</string>
     <string name="menus_emu_other">ほかのアプリ…</string>
-    <string name="menus_emu_other_does">移植版や、ここにないエミュレーター</string>
+    <string name="menus_emu_other_does">入っているアプリから選ぶ</string>
     <string name="menus_emu_other_title">ほかのアプリで遊ぶ</string>
     <string name="menus_emu_other_note">ファイルを開けるアプリならゲームを渡し、そうでなければアプリだけ開きます</string>
     <string name="menus_emu_src_other">自分のアプリ</string>
@@ -173,6 +174,9 @@
     </plurals>
     <plurals name="menus_time_short_hours">
         <item quantity="other">%1$d時間%2$d分</item>
+    </plurals>
+    <plurals name="menus_time_short_whole_hours">
+        <item quantity="other">%1$d時間</item>
     </plurals>
     <string name="menus_time_long_under">1分未満</string>
     <plurals name="menus_time_long_minutes">

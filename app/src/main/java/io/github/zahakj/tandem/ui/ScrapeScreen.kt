@@ -82,6 +82,7 @@ import io.github.zahakj.tandem.data.Media
 import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.Region
 import io.github.zahakj.tandem.data.RunState
+import io.github.zahakj.tandem.data.CoverShape
 import io.github.zahakj.tandem.data.ScrapeConfig
 import io.github.zahakj.tandem.data.ScrapeMode
 import io.github.zahakj.tandem.data.ScrapeRun
@@ -232,11 +233,12 @@ private var focusedKind by mutableStateOf<MediaKind?>(null)
 private fun kindWhere(k: MediaKind): String = Tx.s(
     when (k) {
         MediaKind.Box -> R.string.scrape_where_box
-        MediaKind.Hero -> R.string.scrape_where_hero
-        MediaKind.Logo -> R.string.scrape_where_logo
-        MediaKind.Title -> R.string.scrape_where_title
-        MediaKind.Gameplay -> R.string.scrape_where_gameplay
-        MediaKind.Video -> if (Store.settings.look.videoSnaps) R.string.scrape_where_video else R.string.scrape_where_video_off
+        MediaKind.Hero -> ScreenRoles.words(R.string.scrape_where_hero, R.string.scrape_where_hero_one)
+        MediaKind.Logo -> ScreenRoles.words(R.string.scrape_where_logo, R.string.scrape_where_logo_one)
+        MediaKind.Title -> ScreenRoles.words(R.string.scrape_where_title, R.string.scrape_where_title_one)
+        MediaKind.Gameplay -> ScreenRoles.words(R.string.scrape_where_gameplay, R.string.scrape_where_gameplay_one)
+        MediaKind.Video -> if (Store.settings.look.videoSnaps) ScreenRoles.words(R.string.scrape_where_video, R.string.scrape_where_video_one)
+            else ScreenRoles.words(R.string.scrape_where_video_off, R.string.scrape_where_video_off_one)
         MediaKind.Front, MediaKind.Spine -> R.string.scrape_where_physical
     },
 )
@@ -244,7 +246,7 @@ private fun kindWhere(k: MediaKind): String = Tx.s(
 private fun kindDetail(k: MediaKind): String = Tx.s(
     when (k) {
         MediaKind.Box -> R.string.scrape_tile_box_detail
-        MediaKind.Hero -> R.string.scrape_tile_hero_detail
+        MediaKind.Hero -> ScreenRoles.words(R.string.scrape_tile_hero_detail, R.string.scrape_tile_hero_detail_one)
         MediaKind.Logo -> R.string.scrape_tile_logo_detail
         MediaKind.Title -> R.string.scrape_tile_title_detail
         MediaKind.Gameplay -> R.string.scrape_tile_gameplay_detail
@@ -372,6 +374,16 @@ private fun ScrapeSetup() {
     val systemId = (scope as? ScrapeScope.System)?.platformId ?: (scope as? ScrapeScope.Folder)?.platformId
     val groups = systemId?.let { Libraries.byId(it)?.groups }.orEmpty()
     val withGames = libs.filter { it.games.isNotEmpty() }
+    // The covers Redo covers would replace, where a shape is chosen for any of the games.
+    val shapes = CoverShape.ofSystems()
+    val shaped = if (systemId != null) CoverShape.forSystem(systemId) != CoverShape.Box else cfg.coverShape != CoverShape.Box || shapes.values.any { it != CoverShape.Box }
+    val toReshape by produceState<Int?>(null, scope, cfg.coverShape, shapes, Store.meta.size, Scraper.run?.state) {
+        value = null
+        if (shaped) value = withContext(Dispatchers.IO) {
+            val o = ScrapeOptions.reshape(cfg)
+            Scraper.gamesIn(scope).count { Scraper.needsOf(it, o).first.isNotEmpty() }
+        }
+    }
 
     Row(Modifier.fillMaxSize().padding(start = 8.dp, end = 22.dp)) {
         BoxWithConstraints(Modifier.weight(1.25f).fillMaxHeight()) {
@@ -438,6 +450,32 @@ private fun ScrapeSetup() {
                         }
                         // Keeps the last line's tiles the same width as the others.
                         repeat((4 - shown.size % 4) % 4) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                item("shape") {
+                    // One item with its heading, which comes into view with the cards.
+                    Column(Modifier.showsFromTop()) {
+                        SectionTitle(Tx.s(R.string.scrape_shape_title), Palette.Mint, Modifier.padding(top = 6.dp, bottom = 9.dp))
+                        CoverShapeCards(systemId) { key -> Modifier.remembersFocus(route, key, false) }
+                        Text(
+                            listOfNotNull(systemId?.let { Tx.s(R.string.scrape_shape_only, Libraries.byId(it)?.platform?.shortName ?: it) }, Tx.s(R.string.scrape_shape_note)).joinParts(),
+                            Modifier.padding(start = 4.dp, top = 11.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted,
+                        )
+                    }
+                }
+                if (shaped) item("reshape") {
+                    val n = toReshape
+                    PickRow(
+                        Tx.s(R.string.scrape_shape_redo), Tx.s(R.string.scrape_shape_redo_detail),
+                        when (n) { null -> "…"; 0 -> Tx.s(R.string.scrape_shape_redo_none); else -> Tx.p(R.plurals.scrape_shape_redo_count, n) }, Palette.Mint,
+                        Modifier.remembersFocus(route, "reshape", false), glyph = Glyph.Download, acts = true,
+                    ) {
+                        when {
+                            n == null -> Unit
+                            n == 0 -> Toasts.show(Tx.s(R.string.scrape_shape_redo_none))
+                            cfg.active.isEmpty() -> Toasts.show(Tx.s(R.string.scrape_setup_want_source))
+                            else -> ScrapeUi.start(scope, ScrapeOptions.reshape(cfg)) { ScrapeUi.toBackground() }
+                        }
                     }
                 }
                 item("h:details") { SectionTitle(Tx.s(R.string.scrape_setup_details), Palette.Sky, Modifier.padding(top = 6.dp)) }
@@ -706,7 +744,7 @@ private fun ScrapeProgress(run: ScrapeRun) {
                 SectionTitle(Tx.s(R.string.scrape_run_missed_title), Palette.Peach, Modifier.padding(top = 6.dp))
                 MissedList(run)
             } else {
-                SectionTitle(Tx.s(if (run.finished) R.string.scrape_run_new_artwork else R.string.scrape_run_just_found), Palette.Mint, Modifier.padding(top = 6.dp))
+                SectionTitle(Tx.s(if (run.finished) R.string.scrape_run_new_artwork else R.string.scrape_run_just_found), Palette.Mint, Modifier.padding(top = 6.dp), maxLines = 2)
                 if (run.recent.isEmpty()) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(
@@ -939,7 +977,7 @@ private fun ScrapeCardBody(run: ScrapeRun, modifier: Modifier = Modifier) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(runTitle(run), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${run.done} / ${run.total}", style = MaterialTheme.typography.titleSmall, color = Palette.Muted)
+                    Text(ltr("${run.done} / ${run.total}"), style = MaterialTheme.typography.titleSmall, color = Palette.Muted)
                 }
                 val prep = run.prep
                 Text(
@@ -1086,6 +1124,13 @@ fun scrapingSettings(): SettingSection {
                 opens = true, keywords = "wizard onboarding accounts keys tokens api order priority launchbox igdb twitch steamgriddb screenscraper howlongtobeat",
                 en = "Set up sources",
             ) { ArtSetup.openWizard() },
+            toggle(
+                Tx.s(R.string.scrape_settings_from_games), Glyph.Image, Palette.Butter, Tx.s(R.string.scrape_settings_from_games_help),
+                Store.settings.gamePictures, en = "Pictures from games",
+            ) { on ->
+                Store.updateSettings { it.copy(gamePictures = on) }
+                io.github.zahakj.tandem.inside.GamePictures.switched()
+            }.copy(keywords = "icon banner covers without internet offline rom built in embedded unscraped"),
             SettingRow(
                 Tx.s(R.string.scrape_settings_clear),
                 size?.let { (n, b) -> if (n == 0) Tx.s(R.string.scrape_settings_clear_none) else Tx.p(R.plurals.scrape_settings_clear_files, n, n, formatBytes(b)) } ?: "…",

@@ -12,6 +12,8 @@
     <string name="look_theme_mist_tagline">ひんやり澄んだ、朝の光</string>
     <string name="look_theme_hearth">だんろ</string>
     <string name="look_theme_hearth_tagline">あたたかな残り火に、琥珀のあかり</string>
+    <string name="look_theme_coral">コーラル</string>
+    <string name="look_theme_coral_tagline">夕日がしずんだあとの湖</string>
     <string name="look_theme_built_in">内蔵</string>
 
     <string name="look_pack_format_tandem">Tandemパック</string>
@@ -140,6 +142,7 @@
     <string name="look_wall_hero">ゲームのアート（ぼかし）</string>
     <string name="look_wall_top">上画面</string>
     <string name="look_wall_top_help">上画面の背景、画像、動画を選びます。</string>
+    <string name="look_wall_one_help">背景、画像、動画を選びます。</string>
     <string name="look_wall_bottom">下画面</string>
     <string name="look_wall_bottom_help">下画面の背景、画像、動画を選びます。</string>
     <string name="look_wall_dim">画像を暗く</string>
@@ -162,8 +165,22 @@
     <string name="look_home_system_tiles_help">ホーム画面の機種タイルの見た目です。</string>
     <string name="look_home_rows">ホームの列</string>
     <string name="look_home_rows_help">ホーム画面に出す列と、その順番です。</string>
+    <string name="look_homerow_own">マイ列</string>
+    <string name="look_homerow_system">機種…</string>
+    <string name="look_homerow_collection">コレクション…</string>
+    <string name="look_homerow_rule">自分のルール…</string>
+    <string name="look_homerow_rules">ルール</string>
+    <string name="look_homerow_sort">並び順</string>
+    <string name="look_homerow_sort_own">そのまま</string>
+    <string name="look_homerow_most">表示数</string>
+    <string name="look_homerow_name">名前</string>
+    <string name="look_homerow_remove">列を外す</string>
+    <string name="look_homerow_full">列は12個までです。</string>
+    <string name="look_homerow_add">列を追加</string>
+    <string name="look_homerow_rule_note">自分のルール：ジャンル、発売年、プレイ時間などで選べます。</string>
+    <string name="look_homerow_change">変更</string>
     <string name="look_home_open_folders">フォルダの開き方</string>
-    <string name="look_home_open_folders_help">フォルダーの開き方を選びます。</string>
+    <string name="look_home_open_folders_help">フォルダの開き方を選びます。</string>
     <string name="look_home_open_folders_page">ページ</string>
     <string name="look_home_open_folders_fullscreen">全画面</string>
     <string name="look_home_open_folders_popup">ポップアップ</string>
@@ -234,6 +251,7 @@
     <string name="look_screens_swap_help">ライブラリを下画面に移します。</string>
     <string name="look_screens_rotation">自動回転</string>
     <string name="look_screens_rotation_help">オフにすると、画面が回転しなくなります。</string>
+    <string name="look_screens_rotation_help_one">オフにすると、画面が回転しなくなります。</string>
     <string name="look_screens_rotation_words">自動回転オフ</string>
 
     <string name="look_reset">見た目をリセット</string>
@@ -246,7 +264,6 @@
     <string name="look_grid_icon_size">アイコンの大きさ</string>
     <string name="look_grid_icon_size_help">アイコンの大きさを決めます。</string>
     <string name="look_grid_icon_size_words">アイコンの段数</string>
-    <string name="look_grid_icon_size_option">%1$s · 横%2$d個</string>
     <plurals name="look_grid_rows_n">
         <item quantity="other">%1$d段</item>
     </plurals>
@@ -267,7 +284,7 @@
     <string name="look_grid_other_screen_spotlight">スポットライト</string>
     <string name="look_grid_other_screen_classic">クラシック</string>
     <string name="look_grid_folders">フォルダの開き方</string>
-    <string name="look_grid_folders_help">フォルダーの開き方を選びます。</string>
+    <string name="look_grid_folders_help">フォルダの開き方を選びます。</string>
     <string name="look_grid_folders_popup">グリッドの上</string>
     <string name="look_grid_folders_page">ページ全体</string>
     <string name="look_grid_x_button">Xボタン</string>
@@ -409,10 +426,11 @@
 
     <string name="look_welcome_skip_all">全部スキップ</string>
     <string name="look_welcome_next">次へ</string>
-    <string name="look_welcome_skip_now">今はスキップ</string>
+    <string name="look_welcome_skip_now">あとで</string>
     <string name="look_welcome_not_now">あとで</string>
     <string name="look_welcome_language">どの言語にしますか？</string>
     <string name="look_welcome_language_detail">Tandemは両方の画面でこの言語を話します。設定 › Tandem › 言語 でいつでも変えられます。</string>
+    <string name="look_welcome_language_detail_one">設定 › Tandem › 言語 でいつでも変えられます。</string>
     <string name="look_welcome_home">こんにちは！しっくりくるホームはどれですか？</string>
     <string name="look_welcome_home_cocoon">この端末でCocoonのファイルを見つけたので、アイコングリッドを先頭にしました。あとで設定からいつでも変えられます。</string>
     <string name="look_welcome_home_detail">まずは一つ選んでください。「じぶん好みに」には、ほかにもいろいろあります。</string>
@@ -567,6 +585,75 @@
     <string name="look_icon_art_set">Tandemオリジナルです。</string>
     <string name="look_icon_art_pack">テーマパックのアートです。</string>
     <string name="look_icon_art_drawn">本体で描画します。</string>
+    <string name="look_tiles">タイルの表示</string>
+    <string name="look_tiles_help">機種のタイルに表示するものを選びます。</string>
+    <string name="look_tiles_letters">文字</string>
+    <string name="look_tiles_picture">イラスト</string>
+    <string name="look_tiles_named">イラストと名前</string>
+    <string name="look_drawings">イラストの内容</string>
+    <string name="look_drawings_help">Tandemが描くものを選びます。</string>
+    <string name="look_drawings_machine">ゲーム機</string>
+    <string name="look_drawings_games">ソフト</string>
+    <string name="look_drawings_controller">コントローラー</string>
+    <string name="look_drawings_simple">シンプルな形</string>
     <string name="look_app_icon_pack_none_detail">アイコンパックのアプリを入れるとここに出ます。</string>
     <string name="look_controls_hints_help">よく使うヒントをアイコンか文字で表示します。</string>
+
+    <!-- The icon grid with one row of icons (Icon size at its biggest). -->
+    <string name="look_row">1段表示</string>
+    <string name="look_row_help">アイコンが1段のときの見せ方を選びます。</string>
+    <string name="look_row_showcase">ショーケース</string>
+    <string name="look_row_lineup">ラインナップ</string>
+    <string name="look_row_classic">クラシック</string>
+    <string name="look_row_own">じぶん流</string>
+    <string name="look_row_place">選んだアイコン</string>
+    <string name="look_row_place_help">列が流れるあいだ、とどまる場所です。</string>
+    <string name="look_row_place_middle">まんなか</string>
+    <string name="look_row_place_start">先頭</string>
+    <string name="look_row_size">選んだアイコンの大きさ</string>
+    <string name="look_row_size_help">選んだアイコンがどこまで大きくなるか。</string>
+    <string name="look_row_beside">となりのアイコン</string>
+    <string name="look_row_beside_help">ほかのアイコンの控えめ具合です。</string>
+    <string name="look_row_beside_same">同じ大きさ</string>
+    <string name="look_row_beside_smaller">小さく</string>
+    <string name="look_row_beside_dimmed">小さく暗く</string>
+    <string name="look_row_gap">列の間隔</string>
+    <string name="look_row_gap_help">列のアイコン同士のすき間です。</string>
+    <string name="look_row_gap_close">せまい</string>
+    <string name="look_row_gap_normal">ふつう</string>
+    <string name="look_row_gap_wide">広い</string>
+    <string name="look_row_name">列の名前</string>
+    <string name="look_row_name_help">選んだアイコンの名前を列の下に。</string>
+    <string name="look_row_name_large">大きく</string>
+    <string name="look_row_name_small">小さく</string>
+    <string name="look_row_name_logo">ロゴ</string>
+    <string name="look_row_none">なし</string>
+    <string name="look_row_facts">ひとこと情報</string>
+    <string name="look_row_facts_help">ゲーム数、プレイ時間、前回のプレイを表示します。</string>
+    <string name="look_row_under">列の下</string>
+    <string name="look_row_under_help">名前の下に表示する内容を選びます。</string>
+    <string name="look_row_under_inside">中身</string>
+    <string name="look_row_under_facts">大きな情報</string>
+    <string name="look_row_covers">カバーの大きさ</string>
+    <string name="look_row_covers_help">列の下に並ぶカバーの大きさです。</string>
+    <string name="look_row_art">列のうしろのアート</string>
+    <string name="look_row_art_help">ゲームのアートが画面いっぱいに広がります。</string>
+    <string name="look_row_glow_here">グリッド画面の色</string>
+    <string name="look_row_glow_here_help">選んだアイコンの色が壁紙を照らします。</string>
+    <string name="look_row_glow_other">もう一方の画面の色</string>
+    <string name="look_row_glow_other_help">バナーの後ろにも同じ色を。</string>
+    <string name="look_row_glow_soft">やわらか</string>
+    <string name="look_row_glow_full">あざやか</string>
+    <string name="look_row_other">1段のときの別画面</string>
+    <string name="look_row_other_help">1段のとき、もう一方の画面に表示する内容を選びます。</string>
+    <string name="look_row_other_continue">バナーとつづきから</string>
+    <string name="look_row_other_banner">バナー</string>
+    <string name="look_row_other_details">くわしい情報</string>
+    <string name="look_row_offer_title">1段表示が新しくなりました</string>
+    <string name="look_row_offer_text">「ショーケース」で選んだものが主役に。</string>
+    <string name="look_row_offer_try">ショーケースを試す</string>
+    <string name="look_row_offer_keep">今のまま</string>
+    <string name="look_welcome_panel">パネルを選ぼう</string>
+    <string name="look_welcome_panel_detail">プレイ中に速度や温度をチェックしたり、すばやく操作したりできます。設定からいつでも変更できます。</string>
+    <string name="look_welcome_use_shizuku">Shizukuを使う</string>
 </resources>

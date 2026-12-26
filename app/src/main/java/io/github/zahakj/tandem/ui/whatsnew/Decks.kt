@@ -38,7 +38,7 @@ class Deck(val version: String, @StringRes val tagline: Int, val slides: List<Sl
 
 object Decks {
     /** Every deck, oldest first. A new minor version adds its own at the end. */
-    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150) }
+    val all: List<Deck> by lazy { listOf(deck090, deck0100, deck0110, deck0120, deck0130, deck0140, deck0150, deck0160) }
 
     val versions: List<String> get() = all.map { it.version }
 
@@ -160,5 +160,21 @@ private val deck0150 = Deck(
         Slide("status", R.string.whatsnew_0150_status_title, R.string.whatsnew_0150_status_body, R.string.whatsnew_0150_status_short, Glyph.Star, Tint.Butter, 1) { StatusVisual() },
         Slide("case", R.string.whatsnew_0150_case_title, R.string.whatsnew_0150_case_body, R.string.whatsnew_0150_case_short, Glyph.Cartridge, Tint.Peach, 1) { CartridgesVisual() },
         Slide("colour", R.string.whatsnew_0150_colour_title, R.string.whatsnew_0150_colour_body, R.string.whatsnew_0150_colour_short, Glyph.Keyboard, Tint.Mint, 0) { ColourKeysVisual() },
+    ),
+)
+
+/**
+ * 0.16: Make it yours beside your home, art for every console, Get your emulators, archiving and saves on your own
+ * PC, the four redesigned places, and quiet in sleep with the new songs. Pictures in Visuals016.kt.
+ */
+private val deck0160 = Deck(
+    "0.16.0", R.string.whatsnew_0160_tagline,
+    listOf(
+        Slide("beside", R.string.whatsnew_0160_beside_title, R.string.whatsnew_0160_beside_body, R.string.whatsnew_0160_beside_short, Glyph.Theme, Tint.Peach, 1) { BesideVisual() },
+        Slide("art", R.string.whatsnew_0160_art_title, R.string.whatsnew_0160_art_body, R.string.whatsnew_0160_art_short, Glyph.Gamepad, Tint.Lavender, 1) { ConsoleArtVisual() },
+        Slide("emu", R.string.whatsnew_0160_emu_title, R.string.whatsnew_0160_emu_body, R.string.whatsnew_0160_emu_short, Glyph.Download, Tint.Mint, 0) { EmulatorsVisual() },
+        Slide("keep", R.string.whatsnew_0160_keep_title, R.string.whatsnew_0160_keep_body, R.string.whatsnew_0160_keep_short, Glyph.Box, Tint.Butter, 0) { ArchiveSavesVisual() },
+        Slide("places", R.string.whatsnew_0160_places_title, R.string.whatsnew_0160_places_body, R.string.whatsnew_0160_places_short, Glyph.Trophy, Tint.Sky, 1) { PlacesVisual() },
+        Slide("quiet", R.string.whatsnew_0160_quiet_title, R.string.whatsnew_0160_quiet_body, R.string.whatsnew_0160_quiet_short, Glyph.Moon, Tint.Lavender, 0) { QuietVisual() },
     ),
 )

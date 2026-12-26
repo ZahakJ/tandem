@@ -34,9 +34,10 @@ object LaunchGuard {
     /** [flags] with only the activity flags left. */
     fun activityFlags(flags: Int): Int = flags and ACTIVITY_FLAGS
 
-    /** A player from a file in ROMs/, or a game's own launch line (CustomLaunch.kt), rather than one Tandem ships. */
+    /** A player from a file in ROMs/, one from ES-DE's lists (EsDeEmulators.kt), or a game's own launch line (CustomLaunch.kt), rather than one Tandem ships. */
     fun fromFile(spec: LaunchSpec): Boolean =
-        spec.origin == CocoonPlatforms.ORIGIN || spec.origin == PlayerChoices.YOURS || spec.origin == CustomLaunch.ORIGIN
+        spec.origin == CocoonPlatforms.ORIGIN || spec.origin == PlayerChoices.YOURS || spec.origin == CustomLaunch.ORIGIN ||
+            spec.origin == EsDeEmulators.ORIGIN
 
     /**
      * Why [target] (a package, null when Android picks the app) may not be started with links [uris] (the data, the

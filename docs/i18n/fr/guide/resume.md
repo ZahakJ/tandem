@@ -1,6 +1,6 @@
 # Reprendre et Shizuku
 
-Tandem peut ramener un jeu en cours au lieu de le relancer de zéro. Il faut pour ça Shizuku ; sans lui, les jeux repartent du début, comme dans la plupart des frontends.
+Tandem peut ramener un jeu en cours au lieu de le relancer de zéro. Il faut pour ça [l’accès propre à la console](#the-handhelds-own-device-access) ou Shizuku ; sans l’un ni l’autre, les jeux repartent du début, comme dans la plupart des frontends.
 
 ## Ce que fait la reprise
 
@@ -12,7 +12,7 @@ Appuie sur <kbd>Home</kbd> en pleine partie, fais un tour, puis choisis de nouve
 - Une reprise est rapide : un petit zoom au lieu de toute l’animation de lancement, et pas de question « fermer le jeu en cours ? », puisque rien n’est fermé.
 - Une reprise compte dans le temps de jeu, mais pas comme une nouvelle partie.
 
-## Pourquoi il faut Shizuku
+## Pourquoi il faut un accès
 
 Android ne laisse pas les applis voir quelles autres applis tournent. [Shizuku](https://shizuku.rikka.app/) permet à une appli que tu autorises de lancer quelques commandes avec les droits d’`adb`.
 
@@ -31,9 +31,26 @@ Un jeu ne compte comme lancé que si son émulateur a une fenêtre ouverte, au p
 - Pour les émulateurs qui ont un écran de jeu à part (Eden, Azahar, Dolphin, Cemu, DuckStation, AetherSX2, melonDS, Winlator), cet écran de jeu doit être ouvert ; leur menu seul ne compte pas.
 - Un processus qu’Android garde en vie après la fermeture d’un jeu n’est jamais montré comme lancé, et Tandem ne pose jamais de question à son sujet.
 
+## L’accès propre à la console
+
+Certaines consoles ont un accès prévu par leur fabricant ; celles d’AYN et de Retroid en ont un. Là, tout ce qui est sur cette page marche sans Shizuku : il n’y a rien à installer.
+
+Il est désactivé tant que tu ne l’actives pas, pendant la configuration ou dans **Paramètres › En jeu › En jeu › Accès à l’appareil** :
+
+| Choix | Ce que ça veut dire |
+| --- | --- |
+| **Intégré** | Affiché seulement si la console en a un. Tandem dit d’abord ce qu’il permet, puis demande. |
+| **Shizuku** | L’appli décrite plus bas. Si tu l’utilises déjà, rien ne change tant que tu n’as pas choisi. |
+| **Désactivé** | Les jeux repartent de zéro, et les fonctions ci-dessous sont indisponibles. |
+
+Tandem lance un petit assistant à lui, qui ne fait qu’une liste fixe de choses et ne répond à aucune autre appli. Choisis **Désactivé** et il s’arrête aussitôt.
+
+- **Redémarre la console** : le service du fabricant n’a pas répondu. Redémarre pour réessayer ; en attendant, Shizuku fonctionne.
+- **Indisponible** : le système de la console ne le permet pas, par exemple après une mise à jour. Utilise Shizuku.
+
 ## À quoi sert Shizuku
 
-La reprise est la raison principale, mais une fois Shizuku lancé et Tandem autorisé, d’autres fonctions s’en servent aussi. Sans lui, chacune est simplement indisponible (son paramètre indique **Requiert Shizuku**), et tout le reste marche.
+La reprise est la raison principale, mais une fois Shizuku lancé ou l’accès propre à la console activé, d’autres fonctions s’en servent aussi. Sans lui, chacune est simplement indisponible (son paramètre indique **Accès à l’appareil requis**), et tout le reste marche.
 
 | Fonction | Sans Shizuku |
 | --- | --- |
@@ -41,8 +58,8 @@ La reprise est la raison principale, mais une fois Shizuku lancé et Tandem auto
 | **Fermer le jeu précédent**, **Demander avant de fermer**, **Fermer le jeu** sur l’acolyte | Tandem ne ferme jamais les jeux |
 | **Capture** sur l’acolyte, et **+ Capture** dans [Notes](notes.md) | Pas de captures depuis l’écran du bas |
 | **Clip** sur l’acolyte, qui démarre sans demande d’autorisation | Android demande l’accès au micro et à la capture d’écran |
-| Le clavier et le pavé tactile du [Deck](ayn-thor.md#while-you-play) | Le Deck indique **Shizuku requis** |
-| Les [profils de performance](ayn-thor.md#performance-profiles) sur les consoles AYN | Les lignes indiquent **Shizuku requis** |
+| Le clavier et le pavé tactile du [Deck](ayn-thor.md#while-you-play) | Le Deck indique **Accès à l’appareil requis** |
+| Les [profils de performance](ayn-thor.md#performance-profiles) sur les consoles AYN | Les lignes indiquent **Accès à l’appareil requis** |
 | [Déplacer des applis](apps.md#moving-an-open-app) d’un écran à l’autre en maintenant Retour | Indisponible |
 | [Jouer avec une manette](controls.md#play-with-a-controller-passthrough) (ou le root) | Une nouvelle manette doit être configurée dans chaque émulateur |
 | Wi-Fi, Bluetooth et Mode Avion qui s’activent sur place dans les réglages rapides | Les raccourcis ouvrent la page des paramètres d’Android |
@@ -52,17 +69,17 @@ La reprise est la raison principale, mais une fois Shizuku lancé et Tandem auto
 | [Peanuts Native](switch.md#peanuts-native) : les jeux Switch natifs et **Créer la version native** | Les jeux Switch tournent dans Eden Duo ou Eden |
 | **La fermer avec le jeu**, pour l’appli acolyte d’un jeu | L’appli reste ouverte |
 | **Jeux masqués hors ligne** ([mode privé](privacy.md#private-mode)) | Indisponible |
-| **Pause en veille** (il faut Shizuku lancé **en root**) | Les jeux continuent de tourner écran éteint |
-| La [synchro des sauvegardes Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (il faut le root) | Chaque appli garde sa propre sauvegarde |
+| **Pause en veille** (il faut l’accès propre à la console, ou Shizuku lancé **en root**, et [Bouton Home des manettes](controls.md#the-controllers-home-guide-button) activé) | Les jeux continuent de tourner écran éteint |
+| La [synchro des sauvegardes Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (il faut l’accès propre à la console ou le root) | Chaque appli garde sa propre sauvegarde |
 
-## La mise en place
+## Installer Shizuku
 
-À faire une seule fois, plus un petit redémarrage de Shizuku après chaque redémarrage de la console.
+Inutile si la console a son propre accès. À faire une seule fois, plus un petit redémarrage de Shizuku après chaque redémarrage de la console.
 
 1. Installe Shizuku et ouvre-le.
 2. Démarre-le. Sans root, passe par **Démarrer via le débogage sans fil** et suis ses étapes d’association (il faut le Wi-Fi pour le démarrer, pas pour qu’il continue de tourner).
 3. Autorise Tandem : sur l’écran de configuration de Tandem (étape **Reprendre les jeux**) si Shizuku tourne déjà, ou plus tard dans la liste des applis autorisées de Shizuku.
-4. **Paramètres › En jeu › En jeu › Reprendre les jeux lancés** affiche **Prêt** une fois que tout marche.
+4. **Paramètres › En jeu › En jeu › Accès à l’appareil** affiche **Shizuku** une fois que tout marche.
 
 > [!IMPORTANT]
 > Sur la plupart des appareils, Shizuku ne survit pas à un redémarrage : relance-le après chaque redémarrage.
@@ -75,7 +92,7 @@ Un émulateur ne garde qu’un jeu à la fois, quel que soit le système : Retr
 
 Quand tu appuies sur <kbd>A</kbd> sur un jeu, Tandem :
 
-1. Demande à Shizuku si l’émulateur du jeu tourne.
+1. Vérifie si l’émulateur du jeu tourne.
 2. Si oui, et que le dernier jeu que Tandem y a lancé est celui-ci, le ramène au premier plan. C’est une reprise.
 3. S’il fait tourner un **autre** jeu, ferme d’abord l’émulateur, puis lance le nouveau jeu. Certains émulateurs ignorent un nouveau jeu tant qu’un autre est ouvert : c’est donc la seule façon fiable de changer.
 4. Avec **Fermer le jeu précédent** activé, ferme aussi tous les autres émulateurs en cours.
@@ -115,7 +132,7 @@ Tandem ne pose la question que pour les jeux qu’il a lancés lui-même, puisqu
 
 ## Dépannage
 
-**Le badge n’apparaît jamais.** Si **Reprendre les jeux lancés** indique **Autoriser dans Shizuku**, c’est que Shizuku ne tourne pas ou que Tandem n’y est pas autorisé.
+**Le badge n’apparaît jamais.** Regarde **Paramètres › En jeu › En jeu › Accès à l’appareil**. S’il indique **Désactivé** alors que tu utilises Shizuku, c’est que Shizuku ne tourne pas ou que Tandem n’y est pas autorisé.
 
 **Le jeu a quand même redémarré.** Android a peut-être fermé l’émulateur en arrière-plan pour libérer de la mémoire, ou l’émulateur se ferme quand tu le quittes ; cherche dans ses réglages une option du genre « pause en arrière-plan ».
 

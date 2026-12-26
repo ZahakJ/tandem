@@ -102,7 +102,7 @@ Controller passthrough ([Controls](controls.md#play-with-a-controller-passthroug
 <details>
 <summary>How the helper is built and packed</summary>
 
-The helper is a small C program, `app/src/padlink/padlink.c`. The build compiles it for 64-bit ARM with the newest NDK in the SDK (task `buildPadLink`) and packs it as `lib/arm64-v8a/libpadlink.so`; native libraries are unpacked on install (`useLegacyPackaging`), so Tandem can run it through Shizuku or `su`. To try it by hand on a device: `adb shell <Tandem's lib folder>/libpadlink.so` prints its usage.
+The helper is a small C program, `app/src/padlink/padlink.c`. The build compiles it for 64-bit ARM with the newest NDK in the SDK (tasks `buildPadLink` and `buildAccess`) and packs it as `lib/arm64-v8a/libpadlink.so`; native libraries are unpacked on install (`useLegacyPackaging`), so Tandem can run it through Shizuku or `su`. To try it by hand on a device: `adb shell <Tandem's lib folder>/libpadlink.so` prints its usage. The second program, `app/src/access/letgo.c`, starts the helper behind Device access ([how it works](../DEVICE-ACCESS.md)).
 
 </details>
 

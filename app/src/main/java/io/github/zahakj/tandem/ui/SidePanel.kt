@@ -106,7 +106,8 @@ fun SidePanelHost() {
         LaunchedEffect(allowed) { if (allowed && !Notes.connected) runCatching { NotificationListenerService.requestRebind(Notes.component(ctx)) } }
         // The clock in the header, to the minute.
         var now by remember { mutableStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(Unit) { while (true) { delay(15_000); now = System.currentTimeMillis() } }
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        LaunchedEffect(owner) { owner.everyWhileShown({ 15_000L }, now = true) { now = System.currentTimeMillis() } }
         // Notifications to read and clear; the ones that can't be cleared (USB, a running service) are status, shown apart.
         val notes = Notes.list.filter { it.clearable }
         val status = Notes.list.filter { !it.clearable }
@@ -138,7 +139,7 @@ fun SidePanelHost() {
                                 if (date2 != null) Text(date2, style = MaterialTheme.typography.labelSmall, color = Palette.Muted.copy(alpha = 0.8f), maxLines = 1)
                             }
                             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Pill(batteryText(battery, charging), if (battery <= 20 && !charging) Palette.Peach else Palette.Mint)
+                                if (battery in 0..100) Pill(batteryText(battery, charging), if (battery <= 20 && !charging) Palette.Peach else Palette.Mint)
                                 if (total > 0) Pill(freeText(free), Palette.Sky)
                             }
                         }
@@ -202,6 +203,10 @@ fun SidePanelHost() {
                     // What Android keeps up while something is on (USB, a running service): small chips, not cards to clear.
                     if (allowed && status.isNotEmpty()) item("status") { StatusChips(status, private) { n -> focusedNote = n } }
                 }
+            }
+            if (ScreenRoles.alone) Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
             }
         }
     }

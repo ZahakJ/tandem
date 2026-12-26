@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_view_days">الأيام</string>
+    <string name="journal_view_notes">الملاحظات</string>
+    <string name="journal_day_none">لم تلعب في هذا اليوم.</string>
+    <string name="journal_day_longest">أطول يوم لك هذا الأسبوع.</string>
+    <string name="journal_none_notes">لا ملاحظات بعد.</string>
+    <string name="journal_game_total">%1$s إجمالًا.</string>
+    <string name="journal_picture">صورة</string>
+    <string name="journal_trail_more">+%1$d</string>
+    <string name="journal_hint_day">تغيير اليوم</string>
+    <string name="journal_hint_open">فتح</string>
+    <string name="journal_more_edit">تعديل هذه الجلسة</string>
+    <string name="journal_more_help">الجلسة ولعبتها وسجلّك كله.</string>
+    <plurals name="journal_day_line">
+        <item quantity="zero">%1$s، %2$d لعبة.</item>
+        <item quantity="one">%1$s، لعبة واحدة.</item>
+        <item quantity="two">%1$s، لعبتان.</item>
+        <item quantity="few">%1$s، %2$d ألعاب.</item>
+        <item quantity="many">%1$s، %2$d لعبة.</item>
+        <item quantity="other">%1$s، %2$d لعبة.</item>
+    </plurals>
+    <string name="journal_logged_of">%1$s في الجلسات · %2$s إجمالًا</string>
+</resources>

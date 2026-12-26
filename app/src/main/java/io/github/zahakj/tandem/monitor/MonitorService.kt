@@ -194,13 +194,49 @@ class MonitorService : Service(), HubHost {
             val action = MiddleExtras.action(map)
             // Sent ordered: every press Tandem answers (Home read fresh) is kept from AYN's receiver, which comes after
             // this one, and AYN's panel is left alone. Sent to all at once (as seen so far), AYN hears it too.
-            val kept = isOrderedBroadcast && !cantShow &&
+            val kept = kind == DeviceKind.Thor && isOrderedBroadcast && !cantShow &&
                 Shortcuts.middle(settings.copy(home = MonitorPrefs.isHome(this@MonitorService)), kind) == MiddleMode.Monitor
             if (kept) abortBroadcast()
             // A release reached AYN's panel too: it toggled.
             if (action == MiddleExtras.UP && !kept) broadcastAt = now
+            // The bottom screen off as the button goes down: Retroid's press only brings it back.
+            if (action == MiddleExtras.DOWN) offAtDown = screens() == 1
             val p = press.event(action, now) ?: return
-            pressed(p, PressSource.Broadcast, now, null)
+            if (kind == DeviceKind.Retroid) retroidPressed(p, now) else pressed(p, PressSource.Broadcast, now, null)
+        }
+    }
+
+    private var offAtDown = false
+    private val double = DoubleTap()
+
+    private fun screens(): Int = runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
+
+    /**
+     * One press of a Retroid's own monitor button, given to Tandem (RetroidPanel.kt). Retroid's panel hears it too: a hold is its
+     * alone (the bottom screen off), as is a press that wakes that screen or comes at the lock screen. A short one is
+     * Tandem's, or two are ([MiddleMode.Split]), and Retroid's panel is closed again where it opened with them.
+     */
+    private fun retroidPressed(p: Press, at: Long) {
+        settings = MonitorPrefs.load(this)
+        val mode = middle()
+        if (mode == MiddleMode.Ayn || p == Press.Hold || offAtDown) return
+        if (getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true) return
+        // Without a shell Retroid's panel couldn't be closed again, and it lies over Tandem's: the press is its alone.
+        if (!io.github.zahakj.tandem.Shell.ready()) return
+        // A press alone is Retroid's: whatever it did stays.
+        if (mode == MiddleMode.Split && !double.tap(at)) return
+        openHere {
+            // Retroid's panel closed again; then Tandem's takes the controller.
+            worker.execute { RetroidPanel.close(); Thread.sleep(150); main.post { overlay?.takeKeys() } }
+        }
+    }
+
+    /** Tandem's panel opened or closed by a button: on the top screen when the player put it there, else through the companion. */
+    private fun openHere(pkg: String? = null, then: (held: Boolean) -> Unit) {
+        if (settings.onTop && LaunchDisplay.secondary(this) != null) { toggle(Display.DEFAULT_DISPLAY, pkg, controller = true); then(false); return }
+        viaCompanion { held ->
+            if (!held) toggle(-1, pkg, controller = true)
+            then(held)
         }
     }
 
@@ -226,10 +262,7 @@ class MonitorService : Service(), HubHost {
                 if (overlay != null) hide()
                 worker.execute { if (!DeviceLink.setScreens(this, 1)) main.post { coverOnly = true; applyScreens() } }
             }
-            else -> viaCompanion { held ->
-                if (!held) toggle(-1, pkg, controller = true)
-                settle(at)
-            }
+            else -> openHere(pkg) { settle(at) }
         }
     }
 
@@ -243,9 +276,8 @@ class MonitorService : Service(), HubHost {
         val screens = if (kind == DeviceKind.Thor) runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0) else 0
         if (coverOnly) { coverOnly = false; applyScreens(); return }
         if (screens == 1) { worker.execute { DeviceLink.setScreens(this, 0) }; return }
-        viaCompanion { held ->
-            if (held) return@viaCompanion
-            toggle(-1, pkg, controller = true)
+        openHere(pkg) { held ->
+            if (held) return@openHere
             // No AYN broadcast goes with this key, so nothing to close: the panel takes the controller once it is up.
             worker.execute { Thread.sleep(150); main.post { overlay?.takeKeys() } }
         }
@@ -585,7 +617,8 @@ class MonitorService : Service(), HubHost {
      * on restarted AYN's assistant, which flickered the screen and could bring the keyboard up.
      */
     private fun applyScreens() {
-        val mode = if (coverOnly) 1 else runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
+        // Retroid's panel covers a screen it turned off by itself.
+        val mode = if (kind == DeviceKind.Retroid) 0 else if (coverOnly) 1 else runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
         val bottom = displayFor(-1)?.displayId?.takeIf { it != Display.DEFAULT_DISPLAY }
         val want = when (mode) { 1 -> bottom; 2 -> Display.DEFAULT_DISPLAY; else -> null }
         for (id in covers.keys.toList()) if (id != want) {

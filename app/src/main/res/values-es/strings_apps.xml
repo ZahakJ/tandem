@@ -142,10 +142,7 @@
     <string name="apps_journal_today">Hoy</string>
     <string name="apps_journal_yesterday">Ayer</string>
     <string name="apps_journal_date_weekday">EEEE</string>
-    <string name="apps_journal_date_long">EEEE d \'de\' MMMM \'de\' yyyy</string>
-    <string name="apps_journal_timeline">Línea de tiempo</string>
     <string name="apps_journal_games">Juegos</string>
-    <string name="apps_journal_with_notes">Con notas</string>
     <string name="apps_journal_note_for">Una nota para %1$s (%2$s)</string>
     <string name="apps_journal_note_about">Una nota sobre %1$s</string>
     <string name="apps_journal_logged">%1$s registrados</string>
@@ -154,7 +151,6 @@
     <string name="apps_journal_game_note">Nota del juego</string>
     <string name="apps_journal_empty">Juega algo y cada sesión aparecerá aquí, lista para una nota</string>
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <string name="apps_journal_session">%1$s · %2$s · %3$s</string>
     <plurals name="apps_journal_game_sessions">
         <item quantity="one">%1$d sesión · %2$s</item>
         <item quantity="other">%1$d sesiones · %2$s</item>

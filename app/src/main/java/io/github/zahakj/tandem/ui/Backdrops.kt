@@ -3,7 +3,6 @@ package io.github.zahakj.tandem.ui
 import androidx.compose.animation.Crossfade
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.flow.first
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.LinearEasing
@@ -108,7 +107,7 @@ fun Wallpaper(slot: ScreenSlot, tint: Color, modifier: Modifier = Modifier) {
                 when {
                     // One that could not be read: the theme's drawn backdrop in its place.
                     k.startsWith("file:") && k != hold.failed ->
-                        MediaWallpaper(File(k.removePrefix("file:")), if (k == key) dim else if (k == hold.live) hold.dim else hold.oldDim, if (k == key) ground else if (k == hold.live) hold.ground else hold.oldGround, calm, (shared && k == key) || (under && old != null && k == live), slot, shown = { hold.shown(k) }, broke = { hold.broke(k) })
+                        MediaWallpaper(File(k.removePrefix("file:")), if (k == key) dim else if (k == hold.live) hold.dim else hold.oldDim, if (k == key) ground else if (k == hold.live) hold.ground else hold.oldGround, calm, (shared && k == key) || (under && old != null && k == live), slot, k == key, shown = { hold.shown(k) }, broke = { hold.broke(k) })
                     k == "hero" -> { HeroWallpaper(tint, theme.backdrop, calm); CalmVeil(calm); androidx.compose.runtime.LaunchedEffect(Unit) { hold.shown(k) } }
                     else -> {
                         // Under a popup that previews on the other screen (the folder designer), this screen's backdrop rests.
@@ -303,8 +302,13 @@ private fun CalmVeil(calm: Boolean) {
  * the other screen already plays.
  */
 @Composable
-private fun MediaWallpaper(file: File, dim: Color, ground: Color, calm: Boolean, shared: Boolean, slot: ScreenSlot, shown: () -> Unit = {}, broke: () -> Unit = {}) {
+private fun MediaWallpaper(file: File, dim: Color, ground: Color, calm: Boolean, shared: Boolean, slot: ScreenSlot, chosen: Boolean = true, shown: () -> Unit = {}, broke: () -> Unit = {}) {
     val video = file.extension.lowercase() in ThemePacks.videoExtensions
+    // The part of it that shows (ArtFrame.kt). One on its way out keeps the frame it had, whatever its theme's was.
+    val now = if (video) null else rememberWallFrame(file, slot)
+    val kept = remember(file) { arrayOf(now) }
+    if (chosen) kept[0] = now
+    val frame = kept[0]
     // A video is measured from a frame of it (ArtLights), so words straight on it are read against it as on a picture.
     Box(Modifier.fillMaxSize().background(ground).then(if (video) rememberArtReport(file, floor = true) else Modifier)) {
         val held = calm || wallpaperCovered(slot)
@@ -335,7 +339,13 @@ private fun MediaWallpaper(file: File, dim: Color, ground: Color, calm: Boolean,
             // Counted while it is read (ArtLoads), so a fade to a new wallpaper waits for its picture.
             else -> {
                 val picture = @Composable {
-                    AsyncImage(
+                    if (frame != null) {
+                        val (w, h) = screenPx(slot)
+                        FramedPicture(
+                            file, frame, w, h, Modifier.fillMaxSize().then(rememberArtReport(file, remember(frame) { FrameAlign(frame) }, floor = true)),
+                            onLoading = { ArtLoads.begin() }, onShown = { ArtLoads.end(); shown() }, onError = { ArtLoads.end(); broke() },
+                        )
+                    } else AsyncImage(
                         file, null, Modifier.fillMaxSize().then(rememberArtReport(file, floor = true)), contentScale = ContentScale.Crop,
                         onLoading = { ArtLoads.begin() }, onSuccess = { ArtLoads.end(); shown() }, onError = { ArtLoads.end(); broke() },
                     )
@@ -343,14 +353,14 @@ private fun MediaWallpaper(file: File, dim: Color, ground: Color, calm: Boolean,
                 // A GIF moves, by the rules a video goes by: still while covered, inside Settings, resting, or with
                 // Reduce motion. Its first frame stays under it: up until it moves, and what gets measured.
                 picture()
-                if (remember(file) { OwnWallpaper.moves(file) }) MovingPicture(file, paused = held, Modifier.fillMaxSize())
+                if (remember(file) { OwnWallpaper.moves(file) }) MovingPicture(file, paused = held, Modifier.fillMaxSize(), frame)
             }
         }
         Box(Modifier.fillMaxSize().background(dim))
         // Made ahead (a few seconds after the wallpaper shows), so opening Settings never waits for it.
         val a = animateFloatAsState(if (calm) 1f else 0f, Motion.fade(260), label = "calm-still")
         val ink = Palette.Night
-        WallpaperStill(file, soft = true, alpha = { a.value }, delayMs = 3000)
+        WallpaperStill(file, soft = true, alpha = { a.value }, delayMs = 3000, frame = frame)
         Spacer(Modifier.fillMaxSize().drawBehind { val v = a.value; if (v > 0.001f) drawRect(ink, alpha = 0.5f * v) })
     }
 }
@@ -401,7 +411,7 @@ fun Backdrop(style: BackdropStyle, tint: Color, modifier: Modifier = Modifier, t
     // screen is hidden or covered.
     val live = rememberAmbient(!(Themes.still || !moving))
     val clock: () -> Float = if (live) AmbientLoop else StillClock
-    val tintState = animateColorAsState(tint, Motion.fade(900), label = "tint")
+    val tintState = animateAmbientColor(tint, Motion.fade(900))
     val sceneCache = remember(style, theme) { arrayOfNulls<Scene>(1) }
     Spacer(
         modifier.fillMaxSize().graphicsLayer().drawWithCache {

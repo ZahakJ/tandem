@@ -62,7 +62,7 @@ Tandem gives itself Eden Duo's control permission through Shizuku the first time
 Peanuts Native builds a Switch game from your own copy of it, once, on the handheld (5 to 40 minutes on the Thor), and then plays it natively. Set it up in its own app first; Tandem only asks it what it has.
 
 > [!IMPORTANT]
-> **It needs [Shizuku](resume.md).** Tandem reads Peanuts' library and starts builds through Peanuts' control command, which only the shell may use. Without Shizuku, Tandem knows nothing about Peanuts and every Switch game plays in Eden Duo or Eden as before.
+> **It needs [device access](resume.md).** Tandem reads Peanuts' library and starts builds through Peanuts' control command, which only the shell may use. Without it, Tandem knows nothing about Peanuts and every Switch game plays in Eden Duo or Eden as before.
 
 | What you see | Where | What it means |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ When it copies, Pip says **Carried on from your Eden Duo save** or **Carried on 
 ### What it needs
 
 - **Eden Duo** (not plain Eden) and the Peanuts app that has built the game, both installed.
-- **Shizuku, on a rooted handheld.** Without root, Pip says "Couldn't bring the save across: root isn't available. Both saves are as they were".
+- **The handheld's own [device access](resume.md), or Shizuku on a rooted handheld.** Without root, Pip says "Couldn't bring the save across: root isn't available. Both saves are as they were".
 - **The game started from Tandem.** A game started from Eden Duo's or Peanuts' own menu is not synced; the next start from Tandem catches up.
 
 > [!NOTE]

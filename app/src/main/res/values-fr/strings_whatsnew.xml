@@ -235,4 +235,25 @@
     <string name="whatsnew_0150_colour_title">Couleurs et clavier</string>
     <string name="whatsnew_0150_colour_body">Choisis n’importe quelle couleur sur la roue ou saisis son code. Les lettres du clavier sont maintenant à leur place habituelle.</string>
     <string name="whatsnew_0150_colour_short">Couleurs et clavier</string>
+
+    <!-- 0.16 -->
+    <string name="whatsnew_0160_tagline">Plus à toi, et plus calme</string>
+    <string name="whatsnew_0160_beside_title">À ta façon, côte à côte</string>
+    <string name="whatsnew_0160_beside_body">Sur un seul écran aussi : ton accueil à côté des choix, ton choix en grand. Essaie Corail, un nouveau thème.</string>
+    <string name="whatsnew_0160_beside_short">À ta façon</string>
+    <string name="whatsnew_0160_art_title">À chaque console son visuel</string>
+    <string name="whatsnew_0160_art_body">Les dessins de Tandem montrent la console, les jeux ou la manette de chaque système.</string>
+    <string name="whatsnew_0160_art_short">Visuels des consoles</string>
+    <string name="whatsnew_0160_emu_title">Tes émulateurs</string>
+    <string name="whatsnew_0160_emu_body">Tandem suggère un émulateur pour chaque système. C\'est dans Paramètres › Bibliothèque et visuels.</string>
+    <string name="whatsnew_0160_emu_short">Émulateurs</string>
+    <string name="whatsnew_0160_keep_title">Archives et sauvegardes</string>
+    <string name="whatsnew_0160_keep_body">Archive un jeu pour libérer sa place ; sa tuile reste. Tes sauvegardes peuvent aller dans un dossier de ton PC.</string>
+    <string name="whatsnew_0160_keep_short">Archives et sauvegardes</string>
+    <string name="whatsnew_0160_places_title">Quatre lieux refaits</string>
+    <string name="whatsnew_0160_places_body">Trophées, Journal, Stats et À jouer sont refaits. Stats dessine tes semaines en collines.</string>
+    <string name="whatsnew_0160_places_short">Trophées et plus</string>
+    <string name="whatsnew_0160_quiet_title">Le calme pendant la veille</string>
+    <string name="whatsnew_0160_quiet_body">La musique, les horloges et les vidéos s\'arrêtent en veille. Nouveaux morceaux : Cloud, Lamp et Shore.</string>
+    <string name="whatsnew_0160_quiet_short">Veille et musique</string>
 </resources>

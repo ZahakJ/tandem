@@ -258,11 +258,6 @@
         <item quantity="other">图标：%1$d 行</item>
     </plurals>
     <string name="grid_zoom_icons">图标：%1$s</string>
-    <string name="grid_size_large">大</string>
-    <string name="grid_size_largeish">较大</string>
-    <string name="grid_size_medium">中</string>
-    <string name="grid_size_smallish">较小</string>
-    <string name="grid_size_small">小</string>
 
     <string name="grid_blurb_fav">你点过爱心的游戏。在任意游戏上按 Y › 收藏</string>
     <string name="grid_blurb_most">按游玩时长排列，你最常玩的游戏</string>
@@ -281,6 +276,8 @@
     <string name="grid_folder_empty_blurb">一个空文件夹。在任意图块上按 Y › 移到文件夹</string>
     <string name="grid_played_time">已玩 %1$s</string>
     <string name="grid_played_for">玩了 %1$s</string>
+    <!-- Under the chosen icon with one row: %1$s is "yesterday", "3 days ago" or a date. -->
+    <string name="grid_row_last_played">上次玩：%1$s</string>
 
     <string name="grid_empty_title">主页网格空空如也</string>
     <string name="grid_empty_help">按 Y 选择“添加到主页”，或在设置里打开“显示隐藏的游戏”。</string>
@@ -473,12 +470,13 @@
     <string name="grid_edit_section_organize">整理</string>
     <string name="grid_edit_section_organize_blurb">放在哪里，隐藏或拿掉</string>
     <string name="grid_edit_tip_look">改动立刻生效：这里、网格上和另一屏都看得到。</string>
+    <string name="grid_edit_tip_look_one">改动立刻生效，这里和网格上都看得到。</string>
     <string name="grid_edit_tip_options">值两边有 ◂ ▸ 时，按左右键就能直接更改。</string>
     <string name="grid_edit_tip_organize">隐藏的内容都在 Start › 已隐藏 里，随时可以恢复。</string>
     <string name="grid_edit_heading">编辑 · %1$s</string>
     <string name="grid_edit_done">完成</string>
     <string name="grid_edit_artwork">图片</string>
-    <string name="grid_edit_artwork_sub">图标、图形、封面，或你自己的图片</string>
+    <string name="grid_edit_artwork_sub">图标、封面或你自己的图片</string>
     <string name="grid_edit_hero_sub">另一块屏幕上的大图</string>
     <string name="grid_edit_logo">标志</string>
     <string name="grid_edit_logo_sub">主视觉上的标题</string>
@@ -505,6 +503,7 @@
     <string name="grid_design_group_emoji">表情符号</string>
     <string name="grid_design_group_yours">你的图片</string>
     <string name="grid_design_group_sets">Tandem 美术套组</string>
+    <string name="grid_design_group_drawings">Tandem 的图画</string>
     <string name="grid_design_set_none">图标包的图片</string>
     <string name="grid_design_group_web">来自网络</string>
     <string name="grid_design_web_fetch">从网络刮削</string>

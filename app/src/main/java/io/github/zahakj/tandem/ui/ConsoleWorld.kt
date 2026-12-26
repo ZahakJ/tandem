@@ -256,7 +256,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
                     Selection.follow { Selection.current = e.selected }
                 }
             }
-            Row(Modifier.padding(start = 30.dp, bottom = 14.dp, top = 2.dp).awayWhileTrying(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = 30.dp, bottom = 14.dp, top = 2.dp).awayWhileTrying().awayUnderPopup(), verticalAlignment = Alignment.CenterVertically) {
                 // L1 and R1 are on the tabs already.
                 ButtonHint("B", Tx.s(R.string.look_home_rows_systems), Palette.Lavender)
             }

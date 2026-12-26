@@ -77,7 +77,7 @@ Here is every widget Tandem has, and what <kbd>A</kbd> does on each.
 | Continue playing, Favorites, Recently added | Your games in a strip; <kbd>◀</kbd> / <kbd>▶</kbd> pick one | Plays it |
 | Surprise me | A random game (never played, everything or favorites) | Plays it; the 🎲 picks another |
 | Play stats | Today, the last 7 days, your streak and a little chart | Opens play stats |
-| Achievements | Your latest RetroAchievements and Steam unlocks (only when signed in; Steam's from what Tandem last looked up) | Opens the achievements tab |
+| Achievements | Your latest RetroAchievements and Steam unlocks (only when signed in; Steam's from what Tandem last looked up) | Opens Trophies |
 | Pip | Pip, reacting to the time of day and your streak | Pip says something else |
 | Up next | Your list of games to play next | Plays the game (or edits a note) |
 | System monitor | Free memory, CPU temperature when Android shares it, uptime | Opens [System](system.md) on Memory |

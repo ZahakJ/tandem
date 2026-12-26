@@ -15,12 +15,13 @@ Funcionan en casi todas las pantallas.
 | <kbd>B</kbd> | Vuelve atrás o cierra un menú. En el inicio, <kbd>B</kbd> nunca sale de Tandem: vuelve al primer ícono. |
 | <kbd>X</kbd> | Busca en todos los juegos. Algunos inicios lo usan para lo suyo: la cuadrícula de íconos y Órbita intercambian las dos pantallas, Spotlight abre la historia, Carrusel le da la vuelta a la caja, Escenario y Biblioteca buscan un juego ahí mismo (mira [Diseños del inicio](themes.md#home-layouts)) |
 | <kbd>Y</kbd> | Opciones de lo que está resaltado (mira [Menús Y](#y-menus)) |
+| <kbd>L3</kbd> (presiona el stick izquierdo) | Busca entre todos los juegos, en cada inicio y en cada lista de juegos, también donde <kbd>X</kbd> hace otra cosa. Espera mientras mueves un ícono, marcas íconos o tienes una carpeta abierta. Otro botón para **Buscar**: [Reasignar botones](#rebinding-buttons) |
 | <kbd>R3</kbd> (presiona el stick derecho) | Lee la historia completa del juego resaltado, donde solo se ve una parte (mira [Historias largas](#long-stories)). ¿Tu consola no tiene R3? Toca la historia o dale otro botón a **Leer la historia** en [Reasignar botones](#rebinding-buttons) |
 | <kbd>Start</kbd> (pulsar) | El panel Start (mira [El panel Start](#the-start-panel)); en Ajustes, cierra Ajustes |
 | <kbd>Start</kbd> (mantener) | Ajustes rápidos: brillo, volumen, Wi-Fi, Ahorro de batería y compañía |
-| <kbd>Select</kbd> (pulsar) | Sorpréndeme: un carrete de portadas gira un segundo y se detiene en un juego del tablero de [Esta semana](library.md#this-week), y si no, en uno que nunca jugaste, que luego te muestra la lista. Cualquier botón detiene el carrete; con **Reducir movimiento** salta directo ahí |
+| <kbd>Select</kbd> (pulsar) | [Siguiente partida](library.md#play-next): una idea de a qué jugar ahora, con su motivo. Púlsalo otra vez allí para Sorpréndeme: un rodillo de carátulas gira un segundo y se detiene en otra idea. Con **Reducir movimiento** salta directamente |
 | <kbd>Select</kbd> (mantener), o <kbd>Select</kbd> + <kbd>Start</kbd> | [Selector de juegos](#the-game-switcher): todos los juegos abiertos, para continuarlos o cerrarlos |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | El siguiente salto más grande que el de la cruceta. En Inicio, las páginas, pestañas o secciones de cada diseño (mira [L1 y R1 en Inicio](#l1-and-r1-on-home)); dentro de un sistema, colección o género, tarjetas más grandes o más pequeñas en la cuadrícula y un salto largo en sus otras vistas (mira [L1 y R1 en carpetas](#l1-and-r1-in-folders)); en Ajustes, la página anterior o siguiente; en Estadísticas, las pestañas. En la cuadrícula de íconos: íconos más grandes o más pequeños. Si lo mantienes un momento sin otro botón, sigue avanzando, cuatro pasos por segundo |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | El siguiente salto más grande que el de la cruceta. En Inicio, las páginas, pestañas o secciones de cada diseño (mira [L1 y R1 en Inicio](#l1-and-r1-on-home)); dentro de un sistema, colección o género, tarjetas más grandes o más pequeñas en la cuadrícula y un salto largo en sus otras vistas (mira [L1 y R1 en carpetas](#l1-and-r1-in-folders)); en Ajustes, la página anterior o siguiente. En la cuadrícula de íconos: íconos más grandes o más pequeños. Si lo mantienes un momento sin otro botón, sigue avanzando, cuatro pasos por segundo |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | En una lista de juegos, la letra anterior o siguiente (o el año, la valoración); en otras listas y cuadrículas largas, una página arriba o abajo (en el inicio, <kbd>R2</kbd> abre el panel lateral; en la cuadrícula de íconos <kbd>L2</kbd> muestra la franja Jugados recientemente, y en su tarjeta Continuar los dos recorren tus últimos juegos; en el anillo de Órbita, la fila de Escenario y la lista de Biblioteca dan el salto más grande, mira [L1 y R1 en Inicio](#l1-and-r1-on-home)) |
 | <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> | Con el modo privado desactivado: lo activa al instante. Con el modo privado activado: muestra los juegos ocultos (tras tu PIN) o los vuelve a guardar. Mira [Modo privado](privacy.md#private-mode) |
 
@@ -91,11 +92,11 @@ En Spotlight, <kbd>X</kbd> sigue abriendo la historia ahí mismo, como antes.
 
 Pon cualquier comando de Tandem en el botón que quieras, en una combinación de botones o en mantener uno.
 
-**Ajustes › Controles › Botones › Reasignar botones** lista cada comando que Tandem tiene en un botón, con dónde está ahora: Abrir / Seleccionar, Atrás, Opciones del juego, Intercambiar pantallas / Buscar, Menú Start, Ajustes rápidos, Juegos abiertos (mantenido, y en combinación), Sorpréndeme, Juegos ocultos, Pestaña o página anterior y siguiente, Página arriba y Página abajo, Panel lateral, Favorito, Captura, Clip, Leer la historia y Home del mando.
+**Ajustes › Controles › Botones › Reasignar botones** lista cada comando que Tandem tiene en un botón, con dónde está ahora: Abrir / Seleccionar, Atrás, Opciones del juego, Intercambiar pantallas / Buscar, Menú Start, Ajustes rápidos, Juegos abiertos (mantenido, y en combinación), Sorpréndeme, Juegos ocultos, Pestaña o página anterior y siguiente, Página arriba y Página abajo, Panel lateral, Favorito, Captura, Clip, Leer la historia, Buscar y Home del mando. Un botón que tú le diste a algo siempre va primero: si el clic del stick izquierdo ya era tuyo, se queda así, y Buscar no tiene botón hasta que le des uno. En una consola de una sola pantalla no hay nada que intercambiar, y esa fila se llama Buscar / Borrar letra.
 
 Favorito, Captura y Clip no tienen botón hasta que les des uno. Captura y Clip graban el juego de la otra pantalla, igual que los chips del compañero, mientras Tandem está al frente.
 
-Levantar un ícono en la cuadrícula de íconos no tiene fila propia: es mantener el botón donde esté **Opciones del juego** (<kbd>Y</kbd> si no lo moviste, <kbd>X</kbd> con Intercambiar X e Y). Solo en la cuadrícula, y solo mientras hay un ícono resaltado, ese botón espera a que lo sueltes; en todos lados actúa en cuanto lo presionas, como antes. Si Opciones del juego es una combinación o un mantener, mantenerlo no levanta nada.
+Levantar un ícono en la cuadrícula de íconos no tiene fila propia: es mantener el botón donde esté **Opciones del juego** (<kbd>Y</kbd> si no lo moviste, <kbd>X</kbd> con Intercambiar X e Y). Su menú se abre en cuanto presionas; si sigues manteniendo, le deja paso al ícono. En un sistema, una lista o una carpeta, la página Editar se abre al soltar. Si Opciones del juego es una combinación o un mantener, mantenerlo no levanta nada.
 
 | Botón | Qué hace |
 | --- | --- |
@@ -117,7 +118,7 @@ Algunas asignaciones no pueden funcionar y se rechazan con el motivo:
 
 **Intercambiar A y B** e **Intercambiar X e Y** son lo mismo que asignaciones: intercambian Abrir con Atrás y Opciones del juego con Intercambiar pantallas / Buscar (los intercambios de una configuración anterior se vuelven asignaciones al primer arranque). Las indicaciones usan + y − para Start y Select en el estilo Nintendo.
 
-Un botón que usa un mantener o una combinación espera a que lo sueltes antes de hacer su pulsación: con los valores predeterminados son <kbd>Select</kbd>, <kbd>Start</kbd> (mantener), <kbd>L1</kbd> y <kbd>R1</kbd> (parte de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), así que <kbd>L1</kbd> y <kbd>R1</kbd> pasan páginas al soltarlos. Si mantienes uno sin otro botón medio segundo, empieza a pasarlas, cuatro por segundo, hasta que lo sueltes o presiones otro botón (la combinación del modo privado sigue funcionando, y una vez que se activa ya no pasa ninguna página más). El zoom de la cuadrícula de íconos avanza un paso por pulsación.
+Un botón que usa un mantener o una combinación espera a que lo sueltes antes de hacer su pulsación: con los valores predeterminados son <kbd>Select</kbd>, <kbd>Start</kbd> (mantener), <kbd>L1</kbd> y <kbd>R1</kbd> (parte de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), así que <kbd>L1</kbd> y <kbd>R1</kbd> pasan páginas al soltarlos. Si mantienes uno sin otro botón medio segundo, empieza a pasarlas, cuatro por segundo, hasta que lo sueltes o presiones otro botón (la combinación del modo privado sigue funcionando, y una vez que se activa ya no pasa ninguna página más). El zoom de la cuadrícula de íconos sigue paso a paso del mismo modo, hasta los íconos más grandes o más pequeños.
 
 El interruptor de **etiquetas de botones de Nintendo** del propio mando se aplica primero; las asignaciones nombran los botones como vienen impresos en el mando. Las asignaciones funcionan mientras Tandem está al frente; fuera de él, el servicio **Botón Home del mando** sigue usando el botón guía, esté donde esté Home del mando.
 
@@ -206,7 +207,7 @@ Una barra arriba de cada pantalla, salvo el inicio en cuadrícula de íconos (y 
 | **✦ Escrapeando 12/40** | Mientras corre un escrapeo (**⏸ Escrapeo en pausa** mientras espera) | Nada; el progreso está en la otra pantalla |
 | **● 2 abiertos** | Mientras hay juegos abiertos | [El selector de juegos](#the-game-switcher) |
 | **▦ Cuadrícula** (la vista de juegos) | Dentro de un sistema o colección | La vista siguiente: Cuadrícula, Lista, Carrusel, Estante, Estuche (y Mundo del sistema en Consola) |
-| **★ Estadísticas** | Solo con **Botones Estadísticas y Rápido** activado, en todos lados menos en Estadísticas | La pantalla de Estadísticas |
+| **★ Estadísticas** | Solo con **Botones Estadísticas y Rápido** activado | Estadísticas |
 | **◐ Rápido** | Solo con **Botones Estadísticas y Rápido** activado | Ajustes rápidos |
 | Batería, reloj | Según **Ajustes › Hazlo tuyo › Barra superior › Reloj** y **Batería** | |
 
@@ -265,7 +266,7 @@ Los íconos te dicen cómo estás de un vistazo: teñidos de color con una palom
 
 ![La lista de Bluetooth: el número de dispositivos conectados, vinculados y cercanos junto a la lista, un campo de búsqueda y el botón de orden encima; un mando conectado (batería 80%) y audífonos (55%), luego un mando vinculado.](../../site/assets/screenshots/guide/bluetooth-list.webp "Mantén A en Bluetooth (una ilustración: los dispositivos son inventados)")
 
-> La lista de Wi-Fi requiere **Shizuku**: Android no deja que una app común busque redes ni se conecte a ellas (no sin acceso a la ubicación, que Tandem nunca pide). Sin Shizuku, la lista muestra la red en la que estás y abre el panel de Wi-Fi de Android para elegir otra. Bluetooth funciona sin Shizuku, pero en la mayoría de las consolas Android se reserva conectar, desconectar y olvidar un dispositivo vinculado: cuando pasa, Tandem abre los ajustes de Bluetooth de Android para ese dispositivo.
+> La lista de Wi-Fi requiere [acceso al dispositivo](resume.md): Android no deja que una app común busque redes ni se conecte a ellas (no sin acceso a la ubicación, que Tandem nunca pide). Sin él, la lista muestra la red en la que estás y abre el panel de Wi-Fi de Android para elegir otra. Bluetooth funciona sin Shizuku, pero en la mayoría de las consolas Android se reserva conectar, desconectar y olvidar un dispositivo vinculado: cuando pasa, Tandem abre los ajustes de Bluetooth de Android para ese dispositivo.
 
 ### Wi-Fi y Bluetooth en las píldoras de estado
 
@@ -291,6 +292,8 @@ Lo que hace <kbd>Home</kbd> cuando Tandem es tu app de inicio de Android (**Ajus
 - **Desde un juego u otra app**, <kbd>Home</kbd> te trae al inicio de Tandem con todas las ventanas cerradas y la pantalla de abajo restaurada. Si un juego sigue abierto, llegas a él: a su **página Continuar** en la cuadrícula de íconos, a su tarjeta en Consola (primera en Continuar, o en Recientes en el mundo de su sistema), donde <kbd>A</kbd> lo continúa y <kbd>Y</kbd> dos veces lo cierra (**Ajustes › Hazlo tuyo › Seguir jugando › Página Continuar**: Abrir primero).
 - **Con un juego abierto y otra app encima** (Discord en la pantalla de abajo sobre el compañero, o un navegador en la de arriba sobre el juego), el primer <kbd>Home</kbd> trae de vuelta el juego con su compañero en la pantalla de abajo, y el juego se queda con el mando. Otro <kbd>Home</kbd> en pocos segundos va a Tandem como siempre.
 - **Si ya estás en el inicio**, <kbd>Home</kbd> vuelve al principio: la página Continuar o el primer ícono.
+
+**El botón Atrás de la propia consola** (el de una Retroid, o el de Android) hace lo mismo que <kbd>B</kbd> en todo Tandem, en cualquiera de las pantallas. En la primera página del inicio no hay nada más atrás, así que el inicio da un pequeño salto. Mantenerlo en una app sigue moviendo la app a la otra pantalla.
 
 Tocar el ícono de Tandem mientras está abierto hace lo mismo que <kbd>Home</kbd>. Tandem solo se abre una vez (una tarea), así que en Recientes aparece una vez y <kbd>Home</kbd> nunca apila una segunda copia.
 
@@ -321,14 +324,14 @@ En el Monitor (en el compañero, o en su propia ventana fuera de un juego):
 | <kbd>L1</kbd> / <kbd>R1</kbd> | La página del monitor o Controles |
 | <kbd>Y</kbd> | Le devuelve el mando al juego, con el panel todavía visible |
 
-La barra del Monitor: **Compañero** (en un juego), **Pantallas** (cada pulsación alterna entre ambas, solo abajo y solo arriba) y **Controles**. **Ajustes › Controles › Botón central › Mostrar primero al jugar** hace que caiga en el Monitor en vez del compañero; **Ajustes › Controles › Botón central › El botón central abre** le devuelve el botón al panel de AYN.
+La barra del Monitor: **Compañero** (en un juego), **Pantallas** (cada pulsación alterna entre ambas, solo abajo y solo arriba) y **Controles**. **Ajustes › Al jugar › Panel del Monitor › Mostrar primero al jugar** hace que caiga en el Monitor en vez del compañero; **Ajustes › Al jugar › Panel del Monitor** le devuelve el botón al panel de AYN.
 
 **Botones de volumen.** Suben o bajan las dos pantallas a la vez: el juego de arriba y todo lo que suena en la pantalla de abajo, el compañero y el Monitor incluidos. Si quieres una pantalla más fuerte que la otra, ajusta los dos controles de volumen en **Controles** del Monitor; los botones mantienen esa diferencia. La pantalla de abajo los sigue gracias a [Shizuku](resume.md) y, durante un juego, al servicio de accesibilidad de Tandem.
 
 ## Un botón para el Monitor
 
 Las consolas sin botón central (una Retroid Pocket, por ejemplo) pueden abrir el mismo panel con cualquier botón (con dos pantallas, el compañero, como arriba):
-**Ajustes › Controles › Botón central › Botón del Monitor › Elegir un botón…**, y luego presiónalo. Elige cómo
+**Ajustes › Al jugar › Panel del Monitor › Panel de Tandem**, y luego presiónalo. Elige cómo
 abre el panel: con **Pulsar** (el botón pasa a ser del Monitor), con **Doble pulsación** (la opción predeterminada: la primera pulsación
 igual llega al juego al instante, y la segunda, rápida, abre el panel) o con **Mantener** (la pulsación llega al juego,
 y mantenerlo abre el panel). Funciona durante los juegos gracias al servicio de accesibilidad de Tandem (la fila **Botón** lo abre mientras está desactivado). Mira
@@ -396,7 +399,7 @@ Los emuladores asignan el jugador 1 a los controles integrados (Eden por el GUID
 - Los controles integrados siguen funcionando a la vez: los dos manejan al jugador 1.
 
 > [!IMPORTANT]
-> Passthrough requiere **Shizuku** (o root): un juego solo lee el mando integrado, y solo ellos pueden alimentarlo. Sin ninguno de los dos, el ajuste lo indica y el ícono de Ajustes rápidos queda oculto. Con root y sin Shizuku, la app de root pregunta una vez.
+> Passthrough requiere [acceso al dispositivo](resume.md) (o root): un juego solo lee el mando integrado, y solo ellos pueden alimentarlo. Sin ninguno de los dos, el ajuste lo indica y el ícono de Ajustes rápidos queda oculto. Con root y sin Shizuku, la app de root pregunta una vez.
 
 **Dos jugadores.** Deja **Cambiar automáticamente** desactivado y responde **Ahora no** (o deja pasar la oferta): el mando queda como un mando aparte, y el emulador necesita tenerlo asignado como **Jugador 2** en sus ajustes de mando.
 
@@ -417,11 +420,11 @@ La vibración se queda en la consola. Mientras un mando juega como el integrado,
 
 ## Menús Y
 
-<kbd>Y</kbd> sobre cualquier cosa la levanta de la pantalla, un poco más grande, sobre un fondo desenfocado (también en Buscar, Todas las apps y las carpetas), con una lista corta de acciones al lado. Las primeras son las que más usas; en un sistema o una app, el resto está bajo **Más…**. <kbd>B</kbd> vuelve desde Más, y cierra el menú desde la primera página; el elemento regresa a su lugar. En la cuadrícula de íconos <kbd>Y</kbd> es todavía más corto: mira [el levantamiento](#y-on-the-icon-grid-the-lift).
+<kbd>Y</kbd> sobre cualquier cosa la levanta de la pantalla, un poco más grande, sobre un fondo desenfocado (también en Buscar, Todas las apps y las carpetas), con una lista corta de acciones al lado. Las primeras son las que más usas; en un sistema o una app, el resto está bajo **Más…**. <kbd>B</kbd> vuelve desde Más, y cierra el menú desde la primera página; el elemento regresa a su lugar. En la cuadrícula de íconos <kbd>Y</kbd> es todavía más corto: mira [el levantamiento](#y-on-the-icon-grid-the-lift). La lista da la vuelta: <kbd>▲</kbd> en la primera fila lleva a la última y <kbd>▼</kbd> en la última a la primera, así que **Editar juego** queda a <kbd>Y</kbd>, <kbd>▲</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> (<kbd>Y</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> en la cuadrícula de íconos), y se abre en el arte del juego. Con la cruceta mantenida, el resaltado se detiene en los extremos.
 
 **Sobre un juego:** lo que haces con él, y **Editar juego** para todo lo que cambias de él. Sin página Más.
 
-- Jugar (o Continuar), Cerrar juego (mientras está abierto), Favorito, Estado (Pendientes, Jugando, Terminados, Completados, Archivados, Sin fin, uno tuyo o ninguno; mira [Estado del juego](library.md#game-status)), Tu valoración, Agregar a A continuación.
+- Jugar (o Continuar), Cerrar juego (mientras está abierto), Favorito, Estado (Pendientes, Jugando, Terminados, Completados, Apartados, Sin fin, uno tuyo o ninguno; mira [Estado del juego](library.md#game-status)), Tu valoración, Agregar a A continuación.
 - En un juego del tablero de [Esta semana](library.md#this-week): Otras opciones para esta fila y No sugerir este (lo quita de Esta semana para siempre; **Ajustes › Al jugar › Restablecer sugerencias** lo trae de vuelta). ¿Lo jugaste en otro lado? Pon su **Estado** en **Terminado**: no se inventa tiempo de juego y Esta semana sigue adelante.
 - Notas, Manual (solo cuando el juego tiene uno; mira [Manuales y guías](library.md#manuals-and-guides)), Logros (juegos de Steam y RetroAchievements, una vez que inicias sesión; mira [RetroAchievements](library.md#retroachievements)).
 - **Editar juego**: la pantalla de edición del juego, en cinco secciones: **Arte** (Buscar arte y cada imagen), **Detalles**, **Jugar** (emulador, pantallas, app complementaria, rendimiento), **Organizar** (favorito, estado, carpetas, fijar, ocultar, sesiones) y **Restablecer y borrar**. Dice **Sin arte** en un juego que todavía no tiene, y en ese caso abre en **Buscar arte**. Mira [Editar un juego](library.md#editing-a-game). Lo que muestra cada pantalla también está en **Arte** (mira [Las imágenes en las pantallas](library.md#the-pictures-on-the-screens)).
@@ -479,14 +482,17 @@ El inicio estilo 3DS: una cuadrícula de íconos, carpetas y widgets que organiz
 | Cruceta | Te mueve entre íconos y lugares vacíos, de uno en uno; <kbd>◀</kbd> / <kbd>▶</kbd> mantienen la fila, <kbd>▲</kbd> / <kbd>▼</kbd> la columna, pasando por encima de huecos y widgets. <kbd>◀</kbd> desde la primera columna llega a la página Continuar cuando hay un juego abierto |
 | <kbd>A</kbd> | Abre el ícono (una carpeta aparece sobre la cuadrícula). En un lugar vacío: su tarjeta (Nuevo, Ordenar…). Mantén <kbd>A</kbd> para marcar el ícono |
 | <kbd>Y</kbd> (pulsar) | El levantamiento: Abrir y Editar junto al ícono; en un lugar vacío, su tarjeta (mira [el levantamiento](#y-on-the-icon-grid-the-lift)) |
-| <kbd>Y</kbd> (mantener) | Levanta el ícono para moverlo (más abajo). Un anillo rodea el ícono mientras lo mantienes; al completarse (0,4 s) el ícono se despega con una vibración. Si lo sueltas antes, cuenta como pulsación |
+| <kbd>Y</kbd> (mantener) | Levanta el ícono para moverlo (más abajo). Un anillo rodea el ícono mientras lo mantienes; al completarse (0,4 s) el ícono se despega con una vibración. Si lo sueltas antes, te quedas en su menú |
 | <kbd>X</kbd> | Intercambia las pantallas. Dentro de una carpeta: la vista siguiente (Cuadrícula, Estante, Estuche, Carrusel; mira [Carpetas del inicio](library.md#home-folders)) |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Íconos más grandes o más pequeños. Con filas fijas, <kbd>L1</kbd> es menos filas y <kbd>R1</kbd> más, de 1 a 5 (de 1 a 3 en la pantalla de abajo); <kbd>L1</kbd> en el tamaño automático más grande pasa a filas fijas; al elegir un **Tamaño de íconos** vuelve al automático. Los íconos cambian de tamaño suavemente y el resaltado se queda donde está. |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Íconos más grandes o más pequeños: <kbd>L1</kbd> es una fila menos y <kbd>R1</kbd> una más, hasta íconos que aún se tocan con facilidad (de 4 a 6 filas en la mayoría de las pantallas). Si la cuadrícula sube y baja, son columnas. Al llegar a un extremo la cuadrícula cede un poco y se detiene. **Tamaño de íconos** sigue los mismos pasos. Los íconos cambian de tamaño suavemente y el resaltado se queda donde está. |
 | <kbd>L2</kbd> | Muestra u oculta la franja Jugados recientemente (o la deja siempre visible). En la tarjeta Continuar: el juego anterior (salvo que **Pasar juegos recientes** esté desactivado) |
 | <kbd>R2</kbd> | El panel lateral (mira [El panel lateral](#the-side-panel)). En la tarjeta Continuar: el juego siguiente (salvo que **Pasar juegos recientes** esté desactivado) |
 | <kbd>B</kbd> | Vuelve al primer ícono |
 
-Con **1 fila**, la cuadrícula se ve como el menú HOME de la 3DS con todo el zoom: una sola fila de íconos grandes en el centro de la pantalla y, encima, el tipo, nombre, cantidad o tiempo de juego del elemento resaltado y una franja con su arte.
+Con **1 fila**, el ícono resaltado se queda grande en el centro de la pantalla y la fila se desliza por debajo; abajo salen su nombre, sus datos y lo que hay dentro, y en un juego su arte llena la pantalla. En **Una fila**, dentro de Diseño e íconos, hay otros estilos, también la fila sencilla de antes (**Clásica**). Si ya usabas una fila, Tandem te lo ofrece una sola vez y deja la tuya como estaba.
+
+<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
+<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
 
 **En la página Continuar:** <kbd>A</kbd> continúa el juego, <kbd>Y</kbd> lo cierra (presiona dos veces: cerrar pierde el progreso sin guardar), <kbd>X</kbd> abre el selector de juegos cuando hay más de un juego abierto. El primer <kbd>Y</kbd> cambia su Cerrar a **Otra vez para cerrar** durante cuatro segundos; el segundo lo cierra. Mantener presionado ahí abre las opciones del juego, nunca Cerrar.
 
@@ -591,14 +597,14 @@ Las apps propias de Tandem se abren desde la barra del sistema (Plaza, Estadíst
 | App | Botones |
 | --- | --- |
 | Galería | La pantalla de arriba muestra en grande la captura o el clip elegido; la otra es el explorador, una línea de tiempo agrupada por día y por juego. La cruceta se mueve, <kbd>L1</kbd> / <kbd>R1</kbd> saltan entre grupos y <kbd>L2</kbd> / <kbd>R2</kbd> entre días (o arrastra la barra de fechas). <kbd>A</kbd> amplía (la cruceta recorre la imagen) o reproduce un clip con sonido. <kbd>X</kbd> abre los álbumes: Todo, Tal día como hoy, Favoritos, Capturas, Clips, uno por juego y uno por sistema. <kbd>Y</kbd> tiene Añadir a favoritos, Compartir, Presentación, Poner de fondo, Usar como arte del juego, Elegir varias y Borrar. <kbd>Select</kbd> (o mantener <kbd>A</kbd>) permite elegir varias: <kbd>A</kbd> elige una, <kbd>X</kbd> todo el grupo, <kbd>Y</kbd> las comparte, las marca como favoritas o las borra, <kbd>B</kbd> termina |
-| Diario | <kbd>A</kbd> escribe una nota para una sesión, <kbd>Y</kbd> una nota para el juego, <kbd>X</kbd> lo valora; los chips cambian entre Línea de tiempo, Juegos y Con notas. La otra pantalla muestra la resaltada entera: cuándo, cuánto duró y tus notas |
+| Diario | Cada día es una página: su fecha, cuánto jugaste, tu nota y lo que pasó en orden (sesiones, imágenes que tomaste, trofeos que ganaste). La otra pantalla tiene el mes como calendario, y cada día jugado lleva su juego: <kbd>◀</kbd> <kbd>▶</kbd> cambian de día y <kbd>A</kbd> entra en él, donde <kbd>A</kbd> escribe la nota de una sesión. **Juegos** lista tus juegos por tiempo jugado (<kbd>A</kbd> escribe la nota del juego) y **Notas**, las sesiones con nota. <kbd>Y</kbd> (**Más**) tiene **Editar esta sesión** (su duración, su día y hora, unirla, borrarla), **Nota del juego**, **Valorar**, **Exportar estadísticas de juego** (dos archivos CSV en ROMs/tandem) y **Borrar todas las sesiones**. <kbd>L1</kbd> y <kbd>R1</kbd> pasan a Siguiente partida y Trofeos |
 | Notas | <kbd>A</kbd> abre un cuaderno, una nota o la parte resaltada de una nota, <kbd>X</kbd> agrega, <kbd>Y</kbd> tiene las opciones, <kbd>Select</kbd> busca; dibujar tiene sus propios botones (mira [Notas](notes.md)) |
 | A continuación | <kbd>A</kbd> juega (o edita una nota), <kbd>X</kbd> agrega un juego o una nota, <kbd>Y</kbd> quita, <kbd>Select</kbd> borra los juegos ya jugados |
 | Archivos | <kbd>A</kbd> abre una carpeta, <kbd>Y</kbd> borra el archivo o la carpeta tras confirmar, <kbd>B</kbd> sube una carpeta |
 | Sistema | <kbd>L1</kbd> / <kbd>R1</kbd> Memoria o Almacenamiento. Memoria: <kbd>A</kbd> trae de vuelta una app, <kbd>Y</kbd> la cierra (dos veces), <kbd>X</kbd> cierra las apps en segundo plano. Almacenamiento: <kbd>A</kbd> abre, <kbd>X</kbd> ordena, <kbd>Y</kbd> tiene Borrar, <kbd>Select</kbd> vuelve a medir (mira [Sistema](system.md)) |
 | Prueba del mando | Cada botón y stick se ilumina al presionarlo; mantén <kbd>B</kbd> para salir |
 | Plaza | Todas las personas con que te cruzaste: <kbd>L1</kbd> / <kbd>R1</kbd> Nuevos o Todos, <kbd>A</kbd> o <kbd>Y</kbd> sobre alguien para Devolver el saludo, Ocultar y Bloquear, <kbd>X</kbd> edita Yo (mira [Bump y la Plaza](plaza.md)) |
-| Temas, Estadísticas, Trofeos | Abren sus pantallas (Trofeos abre Estadísticas en su pestaña Trofeos; ahí <kbd>L1</kbd> y <kbd>R1</kbd> cambian de pestaña) |
+| Temas, Estadísticas, Trofeos | Abren sus pantallas (Trofeos abre su propia página: un trofeo cada vez, y la lista en la otra pantalla) |
 
 ## Leer un manual
 
@@ -626,7 +632,7 @@ Dentro de un sistema, los botones superiores y los gatillos te llevan rápido po
 
 ## Buscar
 
-Encuentra cualquier juego escribiendo unas pocas letras. <kbd>X</kbd> abre la búsqueda desde casi cualquier lado; en los inicios de cuadrícula de íconos y Órbita <kbd>X</kbd> intercambia las pantallas, en Spotlight abre la historia del juego resaltado y en Carrusel le da la vuelta a la caja, así que ahí usa <kbd>Start</kbd> › **Buscar** (o <kbd>Y</kbd> › **Buscar** en la cuadrícula). En Escenario y Biblioteca <kbd>X</kbd> es **Buscar** solo entre los juegos de esa página o lista, donde <kbd>A</kbd> sobre un resultado te lleva a él en vez de jugarlo.
+Encuentra cualquier juego escribiendo unas pocas letras. <kbd>X</kbd> abre la búsqueda desde casi cualquier lado; en los inicios de cuadrícula de íconos y Órbita <kbd>X</kbd> intercambia las pantallas, en Spotlight abre la historia del juego resaltado y en Carrusel le da la vuelta a la caja, así que ahí usa <kbd>Start</kbd> › **Buscar** (o <kbd>Y</kbd> › **Buscar** en la cuadrícula). En Escenario y Biblioteca <kbd>X</kbd> es **Buscar** solo entre los juegos de esa página o lista, donde <kbd>A</kbd> sobre un resultado te lleva a él en vez de jugarlo. O presiona el stick izquierdo: <kbd>L3</kbd> abre la búsqueda en cada inicio, haga lo que haga <kbd>X</kbd> ahí.
 
 | Botón | Qué hace |
 | --- | --- |
@@ -687,6 +693,15 @@ El Estudio viste tu propio inicio (mira [Todos los ajustes](settings.md#make-it-
 
 ![Hazlo tuyo: el inicio en la pantalla superior y, debajo, una barra con sus partes y la del diseño y los íconos elegida.](../../../../site/assets/screenshots/guide/studio.webp "Hazlo tuyo")
 ![La pantalla inferior de Hazlo tuyo: cinco pestañas arriba y los ajustes de la parte elegida en tarjetas.](../../../../site/assets/screenshots/guide/studio-bottom.webp "Las opciones, en la otra pantalla")
+![Hazlo tuyo en la pantalla de arriba: tu propio inicio, aquí el carrusel con Coral Quest al frente, tal como va a quedar.](../../../../site/assets/screenshots/guide/studio-discover.webp "Hazlo tuyo: tu inicio sigue en la pantalla de arriba")
+![Descubrir en la pantalla de abajo: las pestañas Descubrir, Partes, Configuraciones, Ajuste fino y Compartir, luego Temas con Coral en grande en el escenario y su descripción, y debajo una tira de temas con Coral resaltado.](../../../../site/assets/screenshots/guide/studio-discover-bottom.webp "Descubrir, en la pantalla de abajo")
+![Partes, en diseño e íconos: Diseño del inicio en el escenario con un pequeño dibujo del carrusel, y debajo Diseño del inicio, Abrir carpetas y Paquete de íconos, cada uno con su valor.](../../../../site/assets/screenshots/guide/studio-part-bottom.webp "Partes")
+![Configuraciones: Guardar esta configuración en el escenario, que guarda tu inicio tal como está con un nombre, y debajo las configuraciones ya hechas.](../../../../site/assets/screenshots/guide/studio-setups-bottom.webp "Configuraciones")
+![Ajuste fino: Grosor del resaltado en el escenario con tres íconos, el del medio con el marco, y debajo seis ajustes, cada uno con su valor.](../../../../site/assets/screenshots/guide/studio-tune-bottom.webp "Ajuste fino")
+![Compartir: Compartir mi look en el escenario, que guarda tu look en un solo archivo, nunca tus juegos ni tus cuentas, y debajo Compartir mi look, Conseguir un look, Paquetes de tema y Restablecer aspecto.](../../../../site/assets/screenshots/guide/studio-share-bottom.webp "Compartir")
+![La pantalla de arriba mientras se ajusta Redondez de íconos: el inicio en cuadrícula con sus íconos a la redondez que se está probando.](../../../../site/assets/screenshots/guide/studio-number.webp "Un ajuste con número, probado en el inicio")
+![Redondez de íconos en la pantalla de abajo: tres íconos del propio inicio en grande con esta redondez, una escala fina debajo y el valor, 20 %, con su descripción: de esquinas cuadradas a círculos.](../../../../site/assets/screenshots/guide/studio-number-bottom.webp "Redondez de íconos")
+![Hazlo tuyo en una consola de una sola pantalla: el inicio a la izquierda con Coral puesto y el aviso de que lo estás probando, y el panel a la derecha con las pestañas, Temas y Coral resaltado.](../../../../site/assets/screenshots/guide/studio-one-screen.webp "Hazlo tuyo en una sola pantalla (ilustración a 1280×720)")
 
 | Botón | Qué hace |
 | --- | --- |
@@ -694,7 +709,7 @@ El Estudio viste tu propio inicio (mira [Todos los ajustes](settings.md#make-it-
 | <kbd>A</kbd> | Abre una parte; toma un ajuste (un interruptor cambia al instante); conserva lo que probaste |
 | <kbd>◀</kbd> / <kbd>▶</kbd> con un ajuste tomado | Prueban cada opción en tu inicio |
 | <kbd>B</kbd> | Deja lo que tenías, luego vuelve a las partes, luego cierra |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Cambian de pestaña: Descubrir, Partes, Mis configuraciones, Ajuste fino, Compartir |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Cambian de pestaña: Descubrir, Partes, Configuraciones, Ajuste fino, Compartir |
 | <kbd>Select</kbd> | Tu inicio como lo guardaste por última vez; cualquier botón vuelve al ahora |
 | <kbd>X</kbd> | Guardar |
 | <kbd>Y</kbd> | Deshacer el último cambio; otra vez para rehacerlo |

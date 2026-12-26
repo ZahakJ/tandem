@@ -7,6 +7,8 @@
     <string name="discover_starter_kind">By Tandem · try it on</string>
     <string name="discover_starter_worn">Wearing it · A again takes it off</string>
     <string name="discover_starter_try">A puts it on at once, both screens. Press A on it again to go back to how things were; anything else you pick keeps it.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="discover_starter_try_one">A puts it on at once. Press A on it again to go back to how things were; anything else you pick keeps it.</string>
 
     <string name="discover_starter_candy">Candy Night</string>
     <string name="discover_starter_candy_blurb">Pastel Night with its soft blobs and Tandem\'s pastel art for every system. Sweet, calm, very Tandem.</string>

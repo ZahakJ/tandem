@@ -18,13 +18,21 @@
 | 来源 | 位置 |
 | --- | --- |
 | 游戏旁边的 gamelist | `ROMs/<system folder>/gamelist.xml` |
-| ES-DE | 内部存储里的 `ES-DE/gamelists/<system>/gamelist.xml` |
+| ES-DE | 内部存储或 SD 卡里的 `ES-DE/gamelists/<system>/gamelist.xml` |
 | Cocoon | 最新的 `ROMs/backups/cocoon_backup_*` 文件夹里的 `categories/metadata/<system>/gamelist.xml` |
 
 `<system>` 是 [`platforms.json`](platforms.md) 里该平台的 `id`，或它的某个 `art` 名称，所以对 3DS 来说，`n3ds` 和 `3ds` 都行。
 
 > [!TIP]
 > 要从 Cocoon 导入，请先在 Cocoon 里做一份备份，并确认它保存在 `ROMs/backups/` 下。
+
+## ES-DE 的图片留在原处
+
+ES-DE 刮削的图片、视频和说明书，Tandem 直接从 ES-DE 自己的文件夹里读取。什么都不复制，也从不在那里写入、改名或删除任何东西。
+
+- **位置：** 内部存储或 SD 卡根目录下的 `ES-DE/downloaded_media`，或 ES-DE 里 **Game media directory** 指定的文件夹。
+- **之后在 ES-DE 里新刮削的内容**，下次扫描后就会出现，不用再导入。
+- **你自己的优先：** 先用你在 Tandem 里选的图片，再用游戏文件夹和 `ROMs/downloaded_media` 里的，最后用 ES-DE 的。
 
 ## 会搬过来什么
 

@@ -28,7 +28,7 @@ import kotlin.math.abs
  */
 object Chords {
     private val handler = Handler(Looper.getMainLooper())
-    private val engine = ChordEngine({ Bindings.withGrab(ControllerStore.bindings, GrabCharge.armed()) })
+    private val engine = ChordEngine({ Bindings.withGrab(ControllerStore.bindings, GrabCharge.armed()) }, early = { GrabCharge.menuFirst() })
     /** Keys whose remaining events are swallowed (the press that woke the screensaver). */
     private val swallow = HashSet<Int>()
     private val tick = Runnable {
@@ -131,7 +131,7 @@ object Chords {
      */
     fun wakeScreensaver(e: KeyEvent): Boolean {
         val code = if (e.keyCode == KeyEvent.KEYCODE_MENU) KeyEvent.KEYCODE_BUTTON_START else e.keyCode
-        Idle.poke()
+        Idle.poke(press = e.action == KeyEvent.ACTION_DOWN)
         if (e.action == KeyEvent.ACTION_DOWN && Screensaver.active) {
             Screensaver.wake()
             swallow += code
@@ -162,6 +162,8 @@ object Chords {
  */
 object GrabCharge {
     @Volatile var armed: () -> Boolean = { false }
+    /** Whether that tile's menu opens on the way down, to turn into the pick-up when the button stays down. */
+    @Volatile var menuFirst: () -> Boolean = { false }
 
     var span by mutableStateOf<LongRange?>(null)
         private set
@@ -179,8 +181,11 @@ object Idle {
         private set
     private var swallowTouch = false
 
-    fun poke() {
+    /** [press]: false for a button let go, which is still the press that closed a popup ([io.github.zahakj.tandem.ui.Layers.handedBack]). */
+    fun poke(press: Boolean = true) {
         last = SystemClock.elapsedRealtime()
+        if (press) io.github.zahakj.tandem.ui.Layers.handedBack = false
+        MemoryRest.touched()
         // Motion that stopped for good after a long idle (Ambient.resting) comes back at once.
         io.github.zahakj.tandem.ui.Ambient.onInput()
     }

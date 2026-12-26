@@ -74,6 +74,46 @@ class GrabHoldTest {
         assertNull(e.charging())
     }
 
+    /** The grid says a card can open on the way down; it is no longer armed once that is open, as on the device. */
+    private fun early(map: Map<Command, Binding?> = defaults): ChordEngine {
+        var open = false
+        return ChordEngine({ Bindings.withGrab(map, armed = !open) }, early = { open = true; true })
+    }
+
+    @Test fun theMenuOpensOnTheWayDownAndTheReleaseAddsNothing() {
+        val e = early()
+        assertEquals(listOf(fire(Command.Options)), e.down(Pad.Y, 0))
+        assertEquals(emptyList<Out>(), e.up(Pad.Y, 90))
+        assertNull(e.deadline)
+        assertEquals(emptyList<Out>(), e.tick(5000))
+    }
+
+    @Test fun theOpenMenuTurnsIntoThePickUpWhenTheButtonStaysDown() {
+        val e = early()
+        e.down(Pad.Y, 0)
+        assertEquals(Command.Grab, e.charging()!!.first)
+        assertEquals(listOf(fire(Command.Grab)), e.tick(Bindings.GRAB_MS))
+        assertEquals(emptyList<Out>(), e.up(Pad.Y, 900))
+        // And the next press is an ordinary one again.
+        assertEquals(1, e.down(Pad.Y, 1000).size)
+    }
+
+    @Test fun anotherButtonInTheMenuEndsTheHold() {
+        val e = early()
+        e.down(Pad.Y, 0)
+        e.down(Pad.A, 100)
+        assertNull(e.deadline)
+        e.up(Pad.A, 150)
+        assertEquals(emptyList<Out>(), e.up(Pad.Y, 200))
+    }
+
+    @Test fun aButtonThatIsPartOfAChordStillWaits() {
+        val chord = defaults + (Command.Favourite to Binding.of(Pad.L1, Pad.Y))
+        val e = early(chord)
+        assertEquals(emptyList<Out>(), e.down(Pad.Y, 0))
+        assertEquals(listOf(fire(Command.Options)), e.up(Pad.Y, 90))
+    }
+
     @Test fun otherHoldsKeepTheirOwnTime() {
         val e = engine(armed = true)
         e.down(Pad.Select, 0)

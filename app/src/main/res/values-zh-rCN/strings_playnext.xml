@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playnext_title">接下来玩</string>
+    <string name="playnext_kind_carry">接着玩</string>
+    <string name="playnext_kind_fresh">来点新的</string>
+    <string name="playnext_kind_quick">很快通关</string>
+    <string name="playnext_ask_kind">想玩哪种？</string>
+    <string name="playnext_ask_time">你有多少时间？</string>
+    <string name="playnext_list">你的清单</string>
+    <string name="playnext_time_short">20 分钟</string>
+    <string name="playnext_time_hours">1 到 2 小时</string>
+    <string name="playnext_time_evening">整个晚上</string>
+    <string name="playnext_pip_fits">这个正合适。</string>
+    <string name="playnext_pip_idea">给你个主意。</string>
+    <string name="playnext_say_last_today">今天玩过。</string>
+    <string name="playnext_say_last_yesterday">昨天玩过。</string>
+    <string name="playnext_say_begun">你已经开始玩了。</string>
+    <string name="playnext_say_left">大约还剩 %1$s。</string>
+    <string name="playnext_say_sittings">每次大约玩 %1$s。</string>
+    <string name="playnext_say_queued">在你的清单里。</string>
+    <string name="playnext_say_unstarted">还没开始。</string>
+    <string name="playnext_say_series">和你通关的%1$s同系列。</string>
+    <string name="playnext_say_maker">和你通关的%1$s同一开发商。</string>
+    <string name="playnext_say_added_today">今天添加。</string>
+    <string name="playnext_say_waiting">%1$s起就在你的游戏库里。</string>
+    <string name="playnext_say_whole">全程大约 %1$s。</string>
+    <string name="playnext_bar_played">已玩 %1$s</string>
+    <string name="playnext_bar_whole">大约 %1$s</string>
+    <string name="playnext_note_none">这里还没有游戏。</string>
+    <string name="playnext_note_start">还没玩过游戏。从这里开始吧。</string>
+    <string name="playnext_note_nothing">没有合适的。换个选择试试。</string>
+    <string name="playnext_note_aside">目前就这些主意了。</string>
+    <string name="playnext_hint_next">换一个</string>
+    <string name="playnext_hint_not_now">先不玩</string>
+    <string name="playnext_hint_clear">清除</string>
+    <string name="playnext_view">同时显示</string>
+    <string name="playnext_view_one">一个</string>
+    <string name="playnext_view_three">三个</string>
+    <string name="playnext_view_help">大图显示一个主意，或并排显示三个。</string>
+    <string name="playnext_your_trophies_of">%1$d / %2$d</string>
+    <plurals name="playnext_say_last_days">
+        <item quantity="other">%1$d 天前玩过。</item>
+    </plurals>
+    <plurals name="playnext_say_last_weeks">
+        <item quantity="other">%1$d 周前玩过。</item>
+    </plurals>
+    <plurals name="playnext_say_trophies">
+        <item quantity="other">还差 %1$d 个奖杯。</item>
+    </plurals>
+    <plurals name="playnext_say_added">
+        <item quantity="other">%1$d 天前添加。</item>
+    </plurals>
+    <string name="playnext_your_time">共 %1$s</string>
+</resources>

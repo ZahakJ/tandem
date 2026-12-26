@@ -10,10 +10,14 @@ import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.Media
 import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.Packaging
+import io.github.zahakj.tandem.data.EsDe
+import io.github.zahakj.tandem.data.EsDeArt
+import io.github.zahakj.tandem.data.EsDeKind
 import io.github.zahakj.tandem.data.ScanCache
 import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.SystemPrefs
+import io.github.zahakj.tandem.inside.GamePictures
 import java.io.File
 
 /**
@@ -72,29 +76,42 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
      * The game's cover. For a system whose covers are tall retail cases (Switch and Switch 2,
      * [io.github.zahakj.tandem.data.Packaging.casesFirst]) a scan of the real box front comes before a square icon,
      * whether the icon was found in the art folders or picked as the box in its details (Cocoon's edits are icons);
-     * a box picked from any other folder still wins.
+     * a box picked from any other folder still wins. Not where the player asked for square covers.
      */
-    fun box(game: Game): File? {
+    fun box(game: Game): File? = ownBox(game) ?: if (ownWide(game) == null) GamePictures.cover(game) else null
+
+    /** [box] without the picture out of the game's own file: what the player or a download gave it. */
+    fun ownBox(game: Game): File? {
         val picked = FileChecks.file(game.meta.box)
         // A box the player chose in Edit game (the field locked) is theirs wherever it was saved, the icon folder included.
         val chosen = picked != null && io.github.zahakj.tandem.data.MediaKind.Box.field in game.meta.lockedFields
-        if (!chosen && io.github.zahakj.tandem.data.Packaging.casesFirst(platform.id) && io.github.zahakj.tandem.data.Packaging.frontBeats(picked?.path)) {
+        if (!chosen && io.github.zahakj.tandem.data.CoverShape.forSystem(platform.id) != io.github.zahakj.tandem.data.CoverShape.Square && io.github.zahakj.tandem.data.Packaging.casesFirst(platform.id) && io.github.zahakj.tandem.data.Packaging.frontBeats(picked?.path)) {
             art.find(ArtIndex.Kind.Front, game)?.let { return it }
         }
         return picked ?: FileChecks.shown(game.meta.box) ?: art.find(ArtIndex.Kind.Box, game, game.meta.box) ?: platform.fallbackArt?.invoke(game) ?: game.remote?.let { io.github.zahakj.tandem.remote.PcCovers.of(it) }
             // The same game is on this device under another name: its cover is the one.
-            ?: twin(game)?.let(::box)
+            ?: twin(game)?.let(::ownBox)
+            ?: art.standIn(game)
     }
     /** The game on this device that [game], one on the PC, is a copy of. */
     private fun twin(game: Game): Game? = if (game.remote == null) null else io.github.zahakj.tandem.remote.PcGames.here(game)?.takeIf { it.key != game.key }
 
-    fun hero(game: Game): File? = FileChecks.shown(game.meta.hero) ?: art.find(ArtIndex.Kind.Hero, game, game.meta.hero) ?: game.remote?.let { io.github.zahakj.tandem.remote.PcCovers.of(it, MediaKind.Hero) } ?: twin(game)?.let(::hero)
+    /** The game's wide key art; the background in its own file only when it has neither that nor a screenshot. */
+    fun hero(game: Game): File? = ownHero(game) ?: if (screenshot(game) == null) GamePictures.wide(game) else null
+
+    /** [hero] without the picture out of the game's own file. */
+    fun ownHero(game: Game): File? = FileChecks.shown(game.meta.hero) ?: art.find(ArtIndex.Kind.Hero, game, game.meta.hero) ?: game.remote?.let { io.github.zahakj.tandem.remote.PcCovers.of(it, MediaKind.Hero) } ?: twin(game)?.let(::ownHero)
     /**
      * The game's logo, only if it can float over art: scrapers sometimes save a title card (an opaque picture) as the
      * "logo", which would cover the hero and look doubled. Those are skipped and the title is shown as text instead.
      */
     fun logo(game: Game): File? = (FileChecks.shown(game.meta.logo) ?: art.find(ArtIndex.Kind.Logo, game, game.meta.logo))?.takeIf { FileChecks.isCutout(it) }
     fun screenshot(game: Game): File? = FileChecks.shown(game.meta.screenshot)
+
+    private fun ownWide(game: Game): File? = ownHero(game) ?: screenshot(game)
+
+    /** Whether the player or a download gave the game a picture to be shown by: its own file isn't looked into then. */
+    fun hasOwnArt(game: Game): Boolean = ownBox(game) != null || ownWide(game) != null
     /** A scan of the game's real box front, and of its spine, when there is one (only the Shelf view uses them). */
     fun boxFront(game: Game): File? = art.find(ArtIndex.Kind.Front, game)
     fun boxSpine(game: Game): File? = art.find(ArtIndex.Kind.Spine, game)
@@ -112,8 +129,11 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         add(FileChecks.shown(m.screenshot), Backdrop.Kind.Play)
         // One of those gone: another app changed the folder, maybe since the last scan.
         val changed = listOf(m.hero, m.titleScreen, m.screenshot).any { it != null && FileChecks.file(it) == null }
-        for (f in art.wides(game)) if (!changed || FileChecks.file(f.path) != null) add(f, Backdrop.Kind.of(f.parentFile?.name.orEmpty()))
-        add(box(game), Backdrop.Kind.Box)
+        for (f in art.wides(game)) if (!changed || FileChecks.file(f.path) != null) add(f, Backdrop.Kind.of(EsDe.artFolder(f)))
+        add(ownBox(game), Backdrop.Kind.Box)
+        // The background in the game's own file, or the tile made from its icon, which a screen shows whole.
+        if (out.none { it.kind != Backdrop.Kind.Box }) add(GamePictures.wide(game), Backdrop.Kind.Key)
+        if (out.isEmpty()) add(GamePictures.cover(game), Backdrop.Kind.Box)
         return out
     }
 
@@ -146,15 +166,22 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         // A box Cocoon or a scrape filed among the icons is box art like any other; one picked from anywhere else is the player's.
         // A box chosen in Edit game (its field locked) is the player's too, though the picker saves it among the icons.
         FileChecks.file(m.box)?.let { f -> add(f, if (Packaging.frontBeats(f.path) && MediaKind.Box.field !in m.lockedFields) CoverSource.Box else CoverSource.Picked) }
-        art.every(game).groupBy { it.parentFile?.path }.values.forEach { inFolder ->
+        art.own(game).groupBy { it.parentFile?.path }.values.forEach { inFolder ->
             val shown = art.shown(game, inFolder.sortedByDescending { it.lastModified() }) ?: return@forEach
             add(shown, CoverSource.ofFolder(shown.parentFile?.name.orEmpty()))
         }
         Media.saved(game, MediaKind.Front)?.let { add(it, CoverSource.Scan) }
         for (p in listOf(m.hero, m.titleScreen, m.screenshot)) add(FileChecks.shown(p), CoverSource.Key)
+        // ES-DE's fill in what is missing, and never compete with what is there.
+        if (out.values.none { it.boxLike }) add(art.esde(EsDeKind.Cover, game), CoverSource.Box)
+        if (CoverSource.Key !in out.values) for (f in art.wides(game)) add(f, CoverSource.Key)
         add(platform.fallbackArt?.invoke(game), CoverSource.Box)
         game.remote?.let { add(io.github.zahakj.tandem.remote.PcCovers.of(it), CoverSource.Box) }
+        // A picture with the box in it, for want of the box itself.
+        if (out.values.none { it.boxLike }) art.standIn(game)?.let { add(it, CoverSource.Box) }
         if (out.isEmpty()) twin(game)?.let { return coverPictures(it) }
+        // Nothing of its own: the picture in the game's file, set in a tile, or else the background there.
+        if (out.isEmpty()) GamePictures.cover(game)?.let { add(it, CoverSource.Box) } ?: add(GamePictures.wide(game), CoverSource.Key)
         return out.toList()
     }
 
@@ -165,6 +192,7 @@ class PlatformLibrary(val platform: Platform, val games: List<Game>, val art: Ar
         listOf(m.hero, m.titleScreen, m.screenshot, m.box, m.logo, m.topArt, m.bottomArt).forEach { p -> FileChecks.file(p)?.let(out::add) }
         out += art.every(game)
         platform.fallbackArt?.invoke(game)?.let(out::add)
+        listOfNotNull(GamePictures.wide(game), GamePictures.cover(game)).forEach(out::add)
         return out.toList()
     }
 }
@@ -323,13 +351,18 @@ object Library {
     fun scan(platforms: List<Platform>, quick: Boolean = false): List<PlatformLibrary> {
         if (!quick) found = 0
         val roots = roots()
+        EsDe.find(quick)
+        EsDeEmulators.follow(platforms)
+        if (!quick) io.github.zahakj.tandem.remote.Archiving.tidy()
         val all = find(platforms, quick, roots) { n -> if (!quick) found += n }
         shadowed = all.shadowed
-        val libs = platforms.mapNotNull { platform ->
+        val libs = io.github.zahakj.tandem.data.ArcadeNames.library(platforms.mapNotNull { platform ->
             val games = all.games[platform.id].orEmpty()
             if (games.isEmpty()) null
-            else PlatformLibrary(platform, games, ArtIndex(platform.artIds, quick, roots), all.folders[platform.id].orEmpty())
-        }
+            else all.folders[platform.id].orEmpty().let { folders ->
+                PlatformLibrary(platform, games, ArtIndex(platform.artIds, quick, roots, esde = { EsDe.of(platform, folders, roots, quick) }), folders)
+            }
+        }, quick)
         // The games' manuals (ROMs/manuals) are matched by name like their art, so they are looked for with the games.
         Manuals.index(libs, quick)
         ScanCache.save()
@@ -350,7 +383,11 @@ object Library {
                 .associate { g -> g.key to { m: GameMeta -> m.copy(firstSeen = g.file.lastModified().takeIf { it > 0 } ?: now) } },
         )
         // The games on the PC, when one is connected; the very same list when none is (remote/).
-        return io.github.zahakj.tandem.remote.PcGames.blend(libs, platforms, quick, roots)
+        val all0 = io.github.zahakj.tandem.remote.PcGames.blend(libs, platforms, quick, roots)
+        // The archived ones keep their places.
+        val whole = io.github.zahakj.tandem.remote.Archiving.blend(all0, platforms, quick, roots)
+        // Theirs beside this device's: two sets of one arcade game are told apart wherever they are.
+        return if (whole === libs) whole else io.github.zahakj.tandem.data.ArcadeNames.library(whole, quick, again = true)
     }
 
     /**
@@ -456,11 +493,13 @@ class ArtIndex(
     artIds: List<String>, quick: Boolean = false, roots: List<File> = listOf(Library.romsDir),
     /** The ROMs folder, where scrapes save (the tests' own folder). */
     mainRoot: File = Library.romsDir,
+    /** ES-DE's own folders, looked in after every root's; asked for once those are read. */
+    esde: () -> EsDeArt? = { null },
 ) {
-    enum class Kind(val dirs: List<String>) {
-        Box(listOf("icon", "covers", "box2dfront", "boxart")),
-        Hero(listOf("hero", "fanart", "screenshot_title", "titlescreens", "screenshot_gameplay", "screenshots")),
-        Logo(listOf("logo", "marquees", "wheel")),
+    enum class Kind(val dirs: List<String>, val esde: List<EsDeKind> = emptyList()) {
+        Box(listOf("icon", "covers", "box2dfront", "boxart"), listOf(EsDeKind.Cover)),
+        Hero(listOf("hero", "fanart", "screenshot_title", "titlescreens", "screenshot_gameplay", "screenshots"), listOf(EsDeKind.Fanart, EsDeKind.Title, EsDeKind.Shot)),
+        Logo(listOf("logo", "marquees", "wheel"), listOf(EsDeKind.Logo)),
         /** Scans of the real retail box's front and spine, for the Shelf view (MediaKind.Front and .Spine). */
         Front(listOf("box2dfront")),
         Spine(listOf("box2dside")),
@@ -474,6 +513,7 @@ class ArtIndex(
 
     private val main = mainRoot.path
     private val perRoot: Map<String, Found> = roots.associate { it.path to read(it, artIds, quick) }
+    private val esde: EsDeArt? = esde()
 
     private fun read(root: File, artIds: List<String>, quick: Boolean): Found {
         // Every wide picture of a game, folder by folder, in [Kind.Hero]'s order of preference.
@@ -513,8 +553,24 @@ class ArtIndex(
             .firstOrNull { !ArtNames.isOwn(it.name) || FileChecks.file(it.path) != null }
     }
 
-    /** Every picture of [game] in the art folders of every root it draws art from (its own root's first). */
+    /** Every picture of [game] in the art folders of every root it draws art from (its own root's first), then ES-DE's. */
     fun every(game: Game): List<File> {
+        val own = own(game)
+        val theirs = esde?.pictures(game, stems(game)).orEmpty()
+        return if (theirs.isEmpty()) own else (own + theirs).distinct()
+    }
+
+    /** ES-DE's file of [kind] for [game], if any. */
+    fun esde(kind: EsDeKind, game: Game): File? = esde?.find(kind, game, stems(game))
+
+    /** How many of [kind] ES-DE has for the system. */
+    fun esdeCount(kind: EsDeKind): Int = esde?.count(kind) ?: 0
+
+    /** A picture that has the game's box in it among others: a cover only when there is no real one anywhere. */
+    fun standIn(game: Game): File? = esde(EsDeKind.Box3d, game) ?: esde(EsDeKind.Mix, game)
+
+    /** [every] without ES-DE's. */
+    fun own(game: Game): List<File> {
         val order = LibraryRoots.artOrder(game.root?.path, main)
         val out = LinkedHashSet<File>()
         for (key in artKeys(game)) for (root in order) perRoot[root]?.every?.get(key)?.let(out::addAll)
@@ -523,19 +579,27 @@ class ArtIndex(
 
     /** [stored]: the picture the game's details point at. When that is gone the last scan may be out of date, so files are checked. */
     fun find(kind: Kind, game: Game, stored: String? = null): File? {
-        if (stored != null && FileChecks.file(stored) == null) return there(kind, game)
+        if (stored != null && FileChecks.file(stored) == null) return there(kind, game) ?: theirs(kind, game)
         val order = LibraryRoots.artOrder(game.root?.path, main)
         for (key in artKeys(game)) for (root in order) {
             val files = perRoot[root]?.byKind?.get(kind)?.get(key) ?: continue
-            return shown(game, files) ?: there(kind, game)
+            return shown(game, files) ?: there(kind, game) ?: theirs(kind, game)
         }
-        return null
+        return theirs(kind, game)
     }
 
+    private fun theirs(kind: Kind, game: Game): File? = if (esde == null) null else kind.esde.firstNotNullOfOrNull { esde(it, game) }
+
     /** [find] among the files that are really there. */
-    private fun there(kind: Kind, game: Game): File? = every(game).filter { FileChecks.file(it.path) != null && it.parentFile?.name in kind.dirs }
+    private fun there(kind: Kind, game: Game): File? = own(game).filter { FileChecks.file(it.path) != null && it.parentFile?.name in kind.dirs }
         .groupBy { it.parentFile }.entries.sortedBy { kind.dirs.indexOf(it.key?.name) }
         .firstNotNullOfOrNull { (_, files) -> shown(game, files.sortedByDescending { it.lastModified() }) }
+
+    /** [artKeys] as they are written: ES-DE's files have the game's exact name. */
+    private fun stems(game: Game): List<String> {
+        val disc = game.discs.firstOrNull()?.nameWithoutExtension
+        return if (disc == null || disc == game.stem) listOf(game.stem) else listOf(game.stem, disc)
+    }
 
     /** The names a game's art is under: its file's, then a multi-disc game's first disc's (art scraped before the discs were one game). */
     private fun artKeys(game: Game): List<String> {
@@ -556,9 +620,14 @@ class ArtIndex(
 
     /**
      * The game's wide pictures (key art, title screens, screenshots), best kind first: its own root's, then those of
-     * kinds its root has none of from the ROMs folder.
+     * kinds its root has none of from the ROMs folder; ES-DE's when there are none at all.
      */
     fun wides(game: Game): List<File> {
+        val own = ownWides(game)
+        return if (own.isNotEmpty() || esde == null) own else Kind.Hero.esde.mapNotNull { esde(it, game) }
+    }
+
+    private fun ownWides(game: Game): List<File> {
         val keys = artKeys(game)
         val key = keys.firstOrNull { k -> perRoot.values.any { it.wides.containsKey(k) } } ?: keys.first()
         val order = LibraryRoots.artOrder(game.root?.path, main)

@@ -104,7 +104,7 @@
     <!-- The tile that opens Android's own Settings app. -->
     <string name="panels_quick_android">Android</string>
     <string name="panels_quick_android_settings">Paramètres</string>
-    <string name="panels_quick_shizuku_note">Avec Shizuku, Wi-Fi, Bluetooth et Mode Avion se règlent directement ici.</string>
+    <string name="panels_quick_shizuku_note">Avec l’accès à l’appareil, Wi-Fi, Bluetooth et Mode Avion se règlent directement ici.</string>
     <string name="panels_quick_allow_write">Autorise Tandem à modifier les paramètres système, puis reviens</string>
     <string name="panels_quick_saver_on">Économiseur de batterie activé : écrans figés, pas de musique</string>
     <string name="panels_quick_saver_off">Économiseur de batterie désactivé</string>

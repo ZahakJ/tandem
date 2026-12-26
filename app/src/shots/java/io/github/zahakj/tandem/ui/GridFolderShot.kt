@@ -90,6 +90,7 @@ class GridFolderShot {
         IconGridStore.update(grid)
         StartMenu.close(); FolderPopup.close(); GameEditor.close(); SettingsSearch.close(); IconGrid.openFolder = null; TextEntry.request = null
         while (Nav.back()) Unit
+        Nav.menuFor = null
         Nav.route = Route.Home
         rule.mainClock.autoAdvance = false
         rule.setContent {
@@ -110,6 +111,40 @@ class GridFolderShot {
         if (opened) IconGrid.openFolder = id
         settle(2500)
     }
+
+    /** Y on a game in a folder: every row of the card is whole, and the hint under them is clear of the last. */
+    private fun menu(lang: String) {
+        open(lang)
+        val first = "game:" + Libraries.all.orEmpty().flatMap { it.games }.first().key
+        rule.runOnUiThread { FocusMemory.remember(IconGrid.folderRoute(id), first); Nav.focusTick++ }
+        settle(800)
+        rule.runOnUiThread { IconGrid.openMenu(first, id) }
+        settle(2000)
+        picture("menu-$lang")
+        rule.runOnUiThread { IconGrid.closeMenu() }
+        settle(800)
+        rule.runOnUiThread { startMove(first, id, folder().items, announce = false) }
+        assertTrue("picked up", IconGrid.moving != null)
+        settle(800)
+        picture("lifted-$lang")
+        rule.runOnUiThread { cancelMoveNow() }; settle(600)
+    }
+    @Test fun menuInAFolder() = menu("en")
+    @Test fun menuInAFolderArabic() = menu("ar")
+
+    /** A tile lifted on the home grid: the corner buttons and the pill over the grid say the same. */
+    private fun liftedHome(lang: String) {
+        open(lang, opened = false)
+        rule.runOnUiThread { val keys = IconGrid.home!!.slots.toList(); startMove(keys.first { it.startsWith("s:") }, null, keys, announce = false) }
+        assertTrue("picked up", IconGrid.moving != null)
+        settle(800)
+        picture("lifted-home-$lang")
+        rule.runOnUiThread { cancelMoveNow() }
+        settle(800)
+        picture("rest-home-$lang")
+    }
+    @Test fun liftedOnTheHome() = liftedHome("en")
+    @Test fun liftedOnTheHomeArabic() = liftedHome("ar")
 
     /**
      * Make it yours, Games view on the icon grid: the folder that goes by the setting stands on the top screen, each

@@ -9,7 +9,7 @@ Tandemは最初から104機種に対応していて、それぞれに合うエ�
 | 機種 | フォルダ名 | おもなファイル形式 | エミュレーター |
 | --- | --- | --- | --- |
 | Nintendo 3DS | `n3ds`、`3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar、RetroArch（Citra） |
-| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual、melonDS、DraStic、RetroArch |
+| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | WatermelonDS、melonDS、DraStic、RetroArch |
 | Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`、隣にダンプがないPeanutsの`.nup`パッケージ | Eden Duo、Eden、Peanuts Native（Peanuts Nativeでビルドしたゲーム）、Asterwake（[Switchのゲーム](switch.md)を参照） |
 | Nintendo Switch 2 | `switch2` | Banana Nativeの`.nup`パッケージと展開済みのダンプ | Banana Native、Asterwake（[Switchのゲーム](switch.md)を参照） |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
@@ -27,6 +27,8 @@ Tandemは最初から104機種に対応していて、それぞれに合うエ�
 | Arcade、Neo Geo | `arcade`、`mame`、`fbneo`、`neogeo` | `.zip` `.7z` `.chd` | RetroArch（FinalBurn Neo、MAME）、MAME4droid |
 | Windows | `windows`、`pc`、`steam` | `.steam` `.epic` `.pcgame` `.desktop`などのショートカット。[ストリーミングするゲーム](streaming.md)には`.moonlight`。DroidDeckやGameNativeにインストールしたゲームは自動で加わります（[やり方](library.md#games-installed-in-droiddeck-and-gamenative)） | GameNative、DroidDeck、Winlator、Moonlight（ストリーミングするゲームのみ） |
 | DOS、ScummVM | `dos`、`scummvm` | `.zip` `.dosz` `.exe` `.scummvm` | DOSBox Pure、ScummVM |
+
+アーケードとNeo Geoのファイルには、短いセット名（`mslug.zip`）が付いています。エミュレーターに必要な名前なので、そのままにしておいてください。Tandemはオフラインでも、ゲームを本来のタイトル（Metal Slug）で表示・並べ替え・検索し、アートもそのタイトルで探します。MAME 2003用など、古いセットの昔の名前もわかります。NAOMIとAtomiswave、そして一部の珍しいゲームのタイトルは、LaunchBoxのデータベース（**設定 › ライブラリとアート › 取得元の設定**）と一緒に入ります。同じゲームのセットが2つあるときはバージョンも表示され、自分で付けたタイトルはいつもそのまま残ります。`neogeo.zip`のような基板側のプログラムはゲームとして並びません。フォルダに置いたままにしてください。
 
 機種が表示されるのは、そのフォルダにゲームが1本以上あるときだけです。すべての機種、フォルダ名、ファイル形式は、内蔵の[`platforms.json`](../../../../app/src/main/assets/platforms.json)に載っています。PCのゲームはショートカットファイルです。くわしくは[WindowsとSteamのゲーム](library.md#windows-and-steam-games)で説明しています。
 
@@ -50,7 +52,7 @@ PS4のゲームは、それを動かすアプリにインストールしたま�
 - **並び順。** ゲームの多い機種が先に並びます。本数が同じならメーカー順なので、同じメーカーの機種がまとまります。
 - **検索。** <kbd>X</kbd>（または検索欄）で、名前、略称、メーカーで探せます。「sega」「gba」「Sony」など。
 
-![機種とエミュレーター：検索欄と、数のついた「ライブラリにある機種」「オフにした機種」「ほかの機種」のタブ。その下に機種のタイル（3DS、DS、Switch、PC、Wii U、続いてGame Boy、GBA、GBC、Vita）がグリッドで並び、それぞれに画像、名前、ゲームの本数、エミュレーターのアイコンがあります。](../../site/assets/screenshots/guide/systems-emulators.webp "機種とエミュレーター")
+![機種とエミュレーター：検索欄と、数のついた「ライブラリにある機種」「オフにした機種」「ほかの機種」のタブ。その下に機種のタイル（Super Nintendo、Nintendo Switch、Game Boy Advance、PlayStation 2）が並び、それぞれに画像、名前、ゲームの本数、そしてエミュレーターのアイコンか「エミュなし」のしるしがあります。](../../site/assets/screenshots/guide/systems-emulators.webp "機種とエミュレーター")
 
 機種で<kbd>A</kbd>を押すと、その機種のページが開きます。キービジュアルの上に機種の画像が重なります。
 
@@ -67,7 +69,41 @@ PS4のゲームは、それを動かすアプリにインストールしたま�
 
 ゲームごとに、機種の設定とは別のエミュレーターを使うこともできます。そのゲームで<kbd>Y</kbd> › **ゲームを編集** › **プレイ** › **エミュレーター**を選びます。
 
-![Nintendo DSのページ：機種の画像、メーカー、ゲームの本数と「ライブラリに表示」のスイッチ。その下にエミュレーターがアプリアイコンつきで1列に4つずつ並び、melonDS Dualにデフォルトのチェック、ほかは「インストール済み」、melonDSとDraSticには「入手する」。](../../site/assets/screenshots/guide/system-page.webp "機種のページ")
+![Nintendo DSのページ：機種の画像、メーカー、ゲームの本数と「ライブラリに表示」のスイッチ。その下にエミュレーターが1列に4つずつ並び、先頭のWatermelonDSにデフォルトのチェック、RetroArchのコア2つは「インストール済み」、melonDSとDraSticには「入手する」。](../../site/assets/screenshots/guide/system-page.webp "機種のページ")
+
+## エミュレーターを入れる
+
+**設定 › ライブラリとアート › エミュレーターを入れる**では、遊べるアプリがない機種ごとにエミュレーターをおすすめします。最初の設定でも同じことを聞きます。動かせるアプリがないゲームからは、その機種の画面に直接進めます。
+
+![「エミュレーターを入れる」。機種ごとのカードにおすすめのエミュレーターとチェックが付き、下に入れるボタンがあります。](../../../../site/assets/screenshots/guide/get-emulators.webp "エミュレーターを入れる")
+
+1. **選ぶ。** カード1枚が、エミュレーター一つと対応する機種です。<kbd>A</kbd>を押すと、ほかの候補が特長と一緒に出ます。**入れない**も選べます。この本体には重いかもしれないものは、そう表示され、チェックは付きません。
+2. **一覧を見る。** **入れる**を押すと、それぞれの公式の最新版を調べ、サイズと入手先と一緒に表示します。まだ何もダウンロードしません。カードの上で<kbd>A</kbd>を押すと外せます。
+3. **ダウンロード。** 一つずつ順番に進みます。**一時停止**と**再開**ができ、その間にほかのこともできます。一つが失敗しても、ほかは続きます。
+4. **インストール。** 一つずつAndroidが確認します。最初だけ、Tandemにアプリのインストールを許可するかも聞かれます。
+
+終わると、その機種は新しいエミュレーターで遊べます。自分で選んだものがあれば、そのままです。
+
+- **入手先。** 作者の公式の場所だけです。GitHubのリリース、RetroArchのサーバー、Play ストアです。Play ストアで開くものがあるときは、ボタンの横に数が出ます。Obtainiumがあれば、**Obtainiumを使う**でGitHubのものを任せられ、更新もしてくれます。
+- **確認すること。** ファイルが完全で、作者の署名があることを確かめます。違うものは削除し、理由を表示します。
+- **モバイルデータ。** **モバイルデータを使う**を選ばないかぎり、Wi-Fiを待ちます。プライベートモードでは何もダウンロードしません。
+- **今あるものはそのまま。** インストール済みのエミュレーターを置き換えることはありません。インストール後、ファイルは残りません。
+- **RetroArch**のコアは、RetroArchが自分でダウンロードします。**Main Menu › Online Updater › Core Downloader**を開いてください。必要なコアの名前はTandemが教えます。
+
+お持ちの本体のファイルが必要なエミュレーターもあります。Tandemからは提供しません。
+
+## ES-DEのエミュレーター
+
+ES-DEに自分のリストを置いている場合や、だれかが更新しているリストを使っている場合、Tandemはそれをその場所のまま使います。取り込みは不要です。ファイルを入れ替えれば、次のスキャンか、Tandemに戻ったときに反映されます。
+
+- **場所：**内部ストレージかSDカードの`ES-DE`フォルダにある`custom_systems/es_systems.xml`と`custom_systems/es_find_rules.xml`。Tandemは読むだけです。
+- **エミュレーター**は、インストールされていればTandemのものと並んで**ES-DEから**と表示されます。並びは最後なので、自分で選ぶまで今のエミュレーターは変わりません。両方に同じものがあるときはTandemのものが残ります。
+- **新しい機種**は、フォルダとファイルの種類ごと**ほかの機種**に出ます。
+- **使えないもの：**Tandemに分からないコマンドのエミュレーターは出ません。どれがなぜ使えないかは機種のページに出ます。
+- **選んだエミュレーターがリストから消えたとき**は、デフォルトで遊べて、Tandemがお知らせします。戻ってくれば、また選んだものになります。
+- **設定 › ライブラリとアート › ES-DE › ES-DEのエミュレーター**でオフにでき、**ES-DEを読み直す**ですぐに確認できます。
+
+リストのエミュレーターで初めてゲームを始めるとき、Tandemが一度だけ確認します。
 
 ## 自分のplatforms.jsonを使う
 
@@ -151,7 +187,7 @@ PS4のゲームは、それを動かすアプリにインストールしたま�
 | `data`、`type` | いいえ | インテントのデータとMIMEタイプのテンプレート。ゲームファイル以外のもの（たとえば`gamenative://run?appid={file.id}`）を求めるプレイヤー用です。 |
 | `categories` | いいえ | 追加するインテントのカテゴリ。 |
 | `byExtension` | いいえ | ファイルの種類ごとの変更。拡張子ごと（フォルダ形式のゲームなら`dir`）のオブジェクトに、それぞれの`action`、`game`、`data`、`extras`を書きます。GameNativeは、拡張子に応じて`game_source`を送るのに使っています。 |
-| `store` | いいえ | エミュレーターの入手先。GitHubのリリースページは、Obtainiumがインストールされていればそちらで開き、なければPlayストアを開きます。 |
+| `store` | いいえ | エミュレーターの入手先。GitHubのリリースページは、Obtainiumがインストールされていればそちらで開き、なければPlayストアを開きます。案内できる場所がないときは`none`。 |
 | `note` | いいえ | ファイルを編集する人へのメモ。Tandemは無視します。 |
 
 > [!TIP]

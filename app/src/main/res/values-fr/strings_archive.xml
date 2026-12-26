@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_menu">Archiver…</string>
+    <string name="archive_menu_sub">Supprime ses fichiers, garde sa place</string>
+    <string name="archive_stop">Arrêter l’archivage</string>
+    <string name="archive_ask">Archiver %1$s ?</string>
+    <string name="archive_frees">Libère</string>
+    <string name="archive_files">Fichiers</string>
+    <string name="archive_folder">Dossier</string>
+    <string name="archive_stay">Ses fichiers sont supprimés de cette console. Sa vignette, son temps de jeu et ses sauvegardes restent.</string>
+    <string name="archive_pc_note">La copie de ton PC sera d’abord lue et comparée. Le jeu ne part que si les deux sont identiques.</string>
+    <string name="archive_own_note">Tandem n’a trouvé aucune copie sur un PC. Si tu n’en as pas une à toi, le jeu est perdu pour de bon.</string>
+    <string name="archive_own_copy">J’ai ma propre copie</string>
+    <string name="archive_yes">Archiver</string>
+    <string name="archive_hold">l’archiver</string>
+    <string name="archive_refused">Impossible de l’archiver : %1$s</string>
+    <string name="archive_started">Comparaison de %1$s avec la copie de ton PC</string>
+    <string name="archive_note">Comparaison avec la copie de ton PC</string>
+    <string name="archive_done">%1$s est archivé. %2$s libérés.</string>
+    <string name="archive_stays_away">%1$s reste : ton PC est injoignable.</string>
+    <string name="archive_stays_private">%1$s reste : le mode privé est activé.</string>
+    <string name="archive_stays_denied">%1$s reste : ton PC n’a pas permis de le lire.</string>
+    <string name="archive_stays_missing">%1$s reste : ton PC ne l’a pas en entier.</string>
+    <string name="archive_stays_different">%1$s reste : la copie de ton PC est différente.</string>
+    <string name="archive_stays_changed">%1$s reste : ses fichiers ont changé entre-temps.</string>
+    <string name="archive_stays_open">%1$s reste : il est ouvert.</string>
+    <string name="archive_stays_same">%1$s reste : cette copie est aussi sur cette console.</string>
+    <string name="archive_stays_stuck">%1$s reste : Android refuse d’effacer ses fichiers.</string>
+    <string name="archive_stays_unsaved">%1$s reste : pas de place pour le noter.</string>
+    <string name="archive_state">Archivé</string>
+    <string name="archive_back">Récupérer</string>
+    <string name="archive_back_ask">Récupérer %1$s ?</string>
+    <string name="archive_back_copy">Recopie ton fichier dans son dossier.</string>
+    <string name="archive_back_pc">Connecte le PC qui l’a, ou recopie le fichier dans son dossier.</string>
+    <string name="archive_back_look">Chercher encore</string>
+    <string name="archive_back_missing">Pas encore là.</string>
+    <string name="archive_back_found">Un fichier sous un autre nom est peut-être ce jeu.</string>
+    <string name="archive_back_rename">Il reprend son ancien nom.</string>
+    <string name="archive_back_use">C’est lui</string>
+    <string name="archive_back_done">%1$s est de retour</string>
+    <string name="archive_forget">Retirer de Tandem…</string>
+    <string name="archive_forget_ask">Retirer %1$s ?</string>
+    <string name="archive_forget_detail">Sa vignette, son statut, sa note et son temps de jeu partent. Les sauvegardes et les autres copies restent.</string>
+    <string name="archive_forget_yes">Retirer</string>
+</resources>

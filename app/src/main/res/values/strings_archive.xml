@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Archiving a game: its files go, its place in Tandem stays (ui/ArchiveGame.kt). The game stays "it"; never say that a copy was checked before it was. Keys start with archive_. See docs/TRANSLATING.md. -->
+<resources>
+
+    <!-- In the game’s menu. … because a popup follows. -->
+    <string name="archive_menu">Archive…</string>
+    <string name="archive_menu_sub">Deletes its files, keeps its place</string>
+    <string name="archive_stop">Stop archiving</string>
+
+    <!-- The popup. archive_frees, archive_files and archive_folder are short labels before a value. -->
+    <string name="archive_ask">Archive %1$s?</string>
+    <string name="archive_frees">Frees</string>
+    <string name="archive_files">Files</string>
+    <string name="archive_folder">Folder</string>
+    <string name="archive_stay">Its files are deleted from this device. Its tile, play time and saves stay.</string>
+
+    <!-- Said before anything was compared: never "checked" or "safe". -->
+    <string name="archive_pc_note">Your PC’s copy will be read and compared first. The game goes only if both are the same.</string>
+    <string name="archive_own_note">Tandem found no copy on a PC. Without a copy of your own, the game is lost for good.</string>
+    <string name="archive_own_copy">I have my own copy</string>
+    <string name="archive_yes">Archive</string>
+
+    <!-- After "Hold A, or press and hold, to" (menus_hold_hint). -->
+    <string name="archive_hold">archive it</string>
+
+    <!-- %1$s is why (library_delete_…). -->
+    <string name="archive_refused">Can’t be archived: %1$s</string>
+
+    <!-- While and after. %1$s is the game; archive_note is the title of Android’s notification. -->
+    <string name="archive_started">Comparing %1$s with your PC’s copy</string>
+    <string name="archive_note">Comparing with your PC’s copy</string>
+    <string name="archive_done">%1$s is archived. %2$s freed.</string>
+
+    <!-- Why a game stays on this device. Nothing was deleted; say the reason and no more. %1$s is the game. -->
+    <string name="archive_stays_away">%1$s stays: your PC can’t be reached.</string>
+    <string name="archive_stays_private">%1$s stays: private mode is on.</string>
+    <string name="archive_stays_denied">%1$s stays: your PC didn’t allow it to be read.</string>
+    <string name="archive_stays_missing">%1$s stays: your PC doesn’t have all of it.</string>
+    <string name="archive_stays_different">%1$s stays: your PC’s copy is different.</string>
+    <string name="archive_stays_changed">%1$s stays: its files changed meanwhile.</string>
+    <string name="archive_stays_open">%1$s stays: it’s open.</string>
+    <string name="archive_stays_same">%1$s stays: that copy is on this device too.</string>
+    <string name="archive_stays_stuck">%1$s stays: Android won’t let its files go.</string>
+    <string name="archive_stays_unsaved">%1$s stays: there’s no room to note it down.</string>
+
+    <!-- An archived game: its state, the word on A, and the popup that gets it back without a PC. -->
+    <string name="archive_state">Archived</string>
+    <string name="archive_back">Get back</string>
+    <string name="archive_back_ask">Get %1$s back?</string>
+    <string name="archive_back_copy">Copy your file back to its folder.</string>
+    <string name="archive_back_pc">Connect the PC that has it, or copy the file back to its folder.</string>
+    <string name="archive_back_look">Look again</string>
+    <string name="archive_back_missing">Not there yet.</string>
+    <string name="archive_back_found">A file with another name may be this game.</string>
+    <string name="archive_back_rename">It gets its old name back.</string>
+    <string name="archive_back_use">That’s it</string>
+    <string name="archive_back_done">%1$s is back</string>
+
+    <!-- Removing an archived game from Tandem for good. -->
+    <string name="archive_forget">Remove from Tandem…</string>
+    <string name="archive_forget_ask">Remove %1$s?</string>
+    <string name="archive_forget_detail">Its tile, status, rating and play time go. Saves and copies elsewhere stay.</string>
+    <string name="archive_forget_yes">Remove</string>
+</resources>

@@ -4,6 +4,7 @@
     <string name="settings_page_look">見た目と雰囲気</string>
     <string name="settings_page_home">ホームとレイアウト</string>
     <string name="settings_page_screens">2画面</string>
+    <string name="settings_page_screens_one">画面</string>
     <string name="settings_page_sound">サウンドとBGM</string>
     <string name="settings_page_controls">操作</string>
     <string name="settings_page_library">ライブラリとアート</string>
@@ -12,6 +13,7 @@
     <string name="settings_page_look_blurb">テーマとテーマパック、色、壁紙、機種アイコン、動き、そして言語。</string>
     <string name="settings_page_home_blurb">ホームのレイアウトと画面、機種の中でのゲームの並び方、ドックとウィジェット、時計、スクリーンセーバー。</string>
     <string name="settings_page_screens_blurb">それぞれの画面に表示するものを選びます。</string>
+    <string name="settings_page_screens_one_blurb">画面の回転とアートを選びます。</string>
     <string name="settings_page_sound_blurb">操作音、BGM、音量を変更します。</string>
     <string name="settings_page_controls_blurb">ボタンとコントローラーを設定します。</string>
     <string name="settings_page_library_blurb">ゲーム、機種、アートワークを管理します。</string>
@@ -41,7 +43,7 @@
         <item quantity="other">%1$d機種</item>
     </plurals>
     <string name="settings_page_play_resume_ready">再開OK</string>
-    <string name="settings_page_play_resume_shizuku">再開にはShizukuが必要</string>
+    <string name="settings_page_play_resume_shizuku">再開には本体アクセスが必要</string>
 
     <string name="settings_sub_wallpaper">壁紙</string>
     <string name="settings_sub_wallpaper_help">それぞれの画面の壁紙と、画像や動画をどれだけ暗くするか。</string>
@@ -181,10 +183,6 @@
     <string name="settings_job_unknown">原因不明の問題</string>
 
     <string name="settings_about">情報</string>
-    <string name="settings_about_resume">起動中のゲームを再開</string>
-    <string name="settings_about_resume_ready">準備OK</string>
-    <string name="settings_about_resume_allow">Shizukuで許可</string>
-    <string name="settings_about_resume_help">起動中のゲームに、そのまま戻ります。</string>
     <string name="settings_shizuku_on">再開オン：ゲームはやめたところからそのまま始まります</string>
     <string name="settings_shizuku_start">先にShizukuアプリを起動して、ここに戻ってきてください</string>
     <string name="settings_about_tandem">Tandemについて</string>
@@ -200,9 +198,6 @@
     <string name="settings_picker_now">現在：%1$s</string>
 
     <string name="settings_showcase_in_use">使用中</string>
-    <string name="settings_showcase_continue">つづきから</string>
-    <string name="settings_showcase_systems">機種</string>
-    <string name="settings_showcase_collections">コレクション</string>
     <string name="settings_showcase_home">ホーム</string>
 
     <string name="settings_home_search">設定を検索</string>
@@ -247,6 +242,8 @@
     <string name="settings_updates_auto_help">1日1回、新しいバージョンをGitHubで確認します。</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">DroidDeckのゲームをTandemから遊べます。</string>
+    <string name="settings_sub_esde">ES-DE</string>
+    <string name="settings_sub_esde_help">ES-DEのリストにあるエミュレーターを使えます。</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">GameNativeのゲームをTandemから遊べます。</string>
     <string name="settings_continue_card">「つづきから」カード</string>
@@ -286,4 +283,31 @@
     <string name="settings_words_wifi">ワイファイ 無線 ネットワーク インターネット</string>
     <string name="settings_words_loading">ロード 読み込み</string>
     <string name="settings_words_screen_off">画面を消す 黒い画面</string>
+    <string name="settings_access">本体アクセス</string>
+    <string name="settings_access_help">起動中のゲームへの復帰、スクリーンショット、Wi-Fiの切り替えに使います。</string>
+    <string name="settings_access_handheld">本体内蔵</string>
+    <string name="settings_access_handheld_detail">インストール不要です。</string>
+    <string name="settings_access_shizuku_detail">自分でインストールして起動するアプリです。</string>
+    <string name="settings_access_off_detail">ゲームは最初から始まります。</string>
+    <string name="settings_access_ask">Tandemにこの本体へのアクセスを許可しますか？</string>
+    <string name="settings_access_shizuku_ask">TandemにShizukuの使用を許可しますか？</string>
+    <string name="settings_access_ask_off">設定でいつでもオフにできます。</string>
+    <string name="settings_access_apps">ゲームとアプリ</string>
+    <string name="settings_access_apps_detail">確認・終了・移動・一時停止</string>
+    <string name="settings_access_screen">画面とボタン</string>
+    <string name="settings_access_screen_detail">スクリーンショットとクリップの撮影、ボタン操作とタッチの送信</string>
+    <string name="settings_access_wireless">ワイヤレス</string>
+    <string name="settings_access_wireless_detail">Wi-Fi・Bluetooth・機内モードの切り替え、ネットワークへの接続と削除</string>
+    <string name="settings_access_saves">セーブデータとストレージ</string>
+    <string name="settings_access_saves_detail">一部だけがrootで動き、エミュレーターやゲームアプリのフォルダ内のセーブデータとゲーム一覧を読み取り・変更します。キャッシュの削除も行います</string>
+    <string name="settings_access_system">システム</string>
+    <string name="settings_access_system_detail">画面・速度・ファンの設定変更、本体のパネルを隠す操作、Tandemへの権限の付与、Tandemのユーザー補助サービスの有効化、アップデート</string>
+    <string name="settings_access_turn_on">許可</string>
+    <string name="settings_access_on">本体アクセスがオンになりました</string>
+    <string name="settings_access_starting">起動中…</string>
+    <string name="settings_access_silent">本体を再起動してください</string>
+    <string name="settings_access_silent_said">応答がありません。本体を再起動して、もう一度お試しください。</string>
+    <string name="settings_access_refused">使えません</string>
+    <string name="settings_access_refused_said">この本体のソフトウェアでは許可されませんでした。代わりにShizukuが使えます。</string>
+    <string name="settings_words_access">再開 続き 起動中 ゲーム shizuku root 権限</string>
 </resources>

@@ -25,12 +25,13 @@ internal object CoverFinder {
 
     /** [game]'s picture as a source sent it, or null when none has one. Blocking. */
     fun find(ctx: Context, game: Game, kind: MediaKind): ByteArray? {
-        if (Privacy.isHidden(game) || ScrapeMarks.missed(game.key, kind)) return null
+        if (Privacy.isHidden(game) || ScrapeMarks.missed(ScrapeMarks.key(game), kind)) return null
         val s = current(ctx)
         // A Switch game is known by its case, as elsewhere in the library.
         val kinds = if (kind == MediaKind.Box && Packaging.casesFirst(game.platform.id)) listOf(MediaKind.Front, MediaKind.Box) else listOf(kind)
         var data: ByteArray? = null
         var offered = false
+        var unsure = false
         runBlocking {
             if (ScrapeSource.LaunchBox in s.sources.order && game.key !in s.found) runCatching { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game)))?.let(s.found::putAll) }
             val hits = HashMap<ScrapeSource, Hit?>()
@@ -43,10 +44,11 @@ internal object CoverFinder {
                 )
                 val got = search.run()
                 offered = offered || search.offered
+                unsure = unsure || s.sources.unsure(search.asked, game, k)
                 if (got != null) break
             }
         }
-        if (data == null && !offered && LaunchBoxDb.online(ctx)) ScrapeMarks.miss(game.key, kind)
+        if (data == null && !offered && !unsure && LaunchBoxDb.online(ctx)) ScrapeMarks.miss(ScrapeMarks.key(game), kind)
         return data
     }
 

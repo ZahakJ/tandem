@@ -8,7 +8,7 @@ may look cut off. The helpers live in `ui/Edges.kt`. Home layouts also follow [L
 
 A highlighted `FocusCard` reaches past its bounds: it grows by up to `MaxFocusGrowth` (14 dp of width), lifts 4 dp
 (7 dp with Lift) and casts a 10 dp glow (14 dp with Lift). Buttons (`PillButton`, `FocusCard(lifts = false)`) grow
-around their centre without lifting, so a row of them stays in line. So:
+around their center without lifting, so a row of them stays in line. So:
 
 - Leave `FocusRoom` (20 dp) above and below cards, and `FocusRoomSide` (16 dp) beside them wherever the container
   clips sideways (horizontal rows, popups, anything with `fadingEdges`).
@@ -53,7 +53,7 @@ around their centre without lifting, so a row of them stays in line. So:
 - Long help and details ellipsize or scroll; they never push button hints off a panel.
 - Pills hold one line. Text that can wrap goes in a rounded rectangle.
 - Rows of buttons that can grow use `FlowRow`. A fixed set of buttons across a popup shares its width equally
-  (`PillButton(fill = true)` with `Modifier.weight(1f)`), 10 dp apart; keys and logins are labelled fields above
+  (`PillButton(fill = true)` with `Modifier.weight(1f)`), 10 dp apart; keys and logins are labeled fields above
   them, not loose pills (see the source cards in ui/ArtSetup.kt). The one button that does the obvious next thing
   may be `filled`; the others stay soft.
 - A place whose size changes (widgets, icon grid cells) picks its layout from the room it really gets
@@ -64,10 +64,10 @@ around their centre without lifting, so a row of them stays in line. So:
 
 ## No dark scrim bands
 
-Never lay a grey or black gradient band over art or behind text. Instead:
+Never lay a gray or black gradient band over art or behind text. Instead:
 
 1. Fade the art into what is behind it: `fadeMask(...)`, `fadeMaskHorizontal(...)`, `heroFade()`.
-2. Use the tile's own colour, deepened: `lerp(color, Palette.Night, 0.6f)`.
+2. Use the tile's own color, deepened: `lerp(color, Palette.Night, 0.6f)`.
 3. Give text on art a soft shadow: `MaterialTheme.typography.x.onArt()`.
 4. Show unavailable things faded (`graphicsLayer { alpha = 0.35f }`), not covered.
 
@@ -79,14 +79,14 @@ Screens draw straight over the wallpaper, and a theme pack's can be bright and b
 (ui/Legible.kt):
 
 - Words that explain, help, or say a page is empty go on a `LegibleSurface`: a rounded card of the theme's own card
-  colour, made just opaque enough that the theme's text reaches WCAG's 4.5:1 over any backdrop from black to white.
-  Inside, use its `text` and `muted` colours, and `accent(color)` for a coloured word (`Contrast.LARGE` for big type
+  color, made just opaque enough that the theme's text reaches WCAG's 4.5:1 over any backdrop from black to white.
+  Inside, use its `text` and `muted` colors, and `accent(color)` for a colored word (`Contrast.LARGE` for big type
   and icons). A surface inside another draws no second card.
 - Empty pages and prompts (sign in, nothing here yet, loading) use `PromptCard` (`EmptyNote` and `PipNote` are built
   on it): an icon or Pip, one line, at most one short detail, and the buttons that do the obvious thing.
 - Help is one line (`HelpLine`), or it goes in the guide. Never a stack of explanations on a screen.
 - The L1 / R1 legend beside a tab strip is `TabSwitchHint`.
-- `Contrast` (ContrastTest) is the only place contrast is worked out: measured from the colours, never guessed from
+- `Contrast` (ContrastTest) is the only place contrast is worked out: measured from the colors, never guessed from
   `luminance() > 0.5`.
 
 ## Panels, empty pages, settings rows
@@ -143,7 +143,7 @@ One pattern everywhere (ui/HoldConfirm.kt):
   `Confirm.hold(...)` for a small popup that opens on the held button.
 - **Needs a choice** (delete a folder: keep its contents or delete it all): a popup or menu page with the choices;
   the destructive choice is the hold control.
-- **Can be undone** (hide, unhide, favourite, take off Up next, grid changes): no question. Do it, then say so with
+- **Can be undone** (hide, unhide, favorite, take off Up next, grid changes): no question. Do it, then say so with
   `Undo.offer(label) { revert }` (or `GridUndoUi.run` on the grid): a toast with Undo on Select or a tap, for 6 s.
 - Plain questions that aren't about losing anything (download a database, close a running game first) stay
   `Confirm.ask`. Closing a running game keeps its press-twice prompt (X or Y twice). Where a `CloseHint` (ui/LiveGame.kt) shows the game, the hint itself asks (Again to close, with the time left running out under it) and no toast does.
@@ -158,8 +158,8 @@ Each interaction makes one cue from `Sounds` (ui/Sound.kt), never two:
 | A on a control | `select` | `FocusCard`, `ActionRow` (dropped when a richer cue just played) |
 | B | `back` | `MainActivity` |
 | A popup, menu or panel opens / closes | `menuOpen` / `menuClose` | `SoundCues`, from `Nav.overlayOpen` and `Layers.count`; never call them by hand |
-| On / off, hide / unhide, unfavourite | `toggle(on)` | the action |
-| Favourite | `favorite` | the action |
+| On / off, hide / unhide, unfavorite | `toggle(on)` | the action |
+| Favorite | `favorite` | the action |
 | Hold to confirm | `holdRise`, then `confirm` and `Feel.confirm` | `HoldState` |
 | Close a running game (the confirming press) | `closeCue` (`confirm` + `Feel.confirm`) on the press, the done toast `quiet` | `closeRunning` |
 | Something saved or finished | `confirm` | the action |
@@ -174,7 +174,7 @@ frame overlay): each play logs whether its sample was ready and its latency.
 ## Focus after a change
 
 - After a popup closes, a toast action, a delete or a hide, focus returns to the item it came from, or its nearest
-  neighbour in the list as it was (`FocusMemory.resolve`), never the first item. Give lists stable keys (not
+  neighbor in the list as it was (`FocusMemory.resolve`), never the first item. Give lists stable keys (not
   indexes), and bump `Nav.focusTick` after the change.
 - The system bar's buttons count too: a popup opened over one (its Y menu, Start) or an app opened from it hands the
   highlight back to that button (`TopBarFocus.returnTo`), not to the page below. While a button is highlighted, what

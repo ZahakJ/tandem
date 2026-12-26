@@ -149,7 +149,7 @@ fun SystemsScreen() {
             }
         }
     }
-    var open by remember { mutableStateOf<String?>(null) }
+    var open by remember { mutableStateOf(SystemsReturn.take()) }
     var pickFor by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     val changed: () -> Unit = { version++; scope.launch { reloadLibrary(ctx) } }
@@ -347,7 +347,7 @@ private fun SystemTile(e: SystemEntry, art: Dp, modifier: Modifier, onFocus: () 
                 }
             }
             Spacer(Modifier.height(7.dp))
-            Text(p.name, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            OneLine(p.name, MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
             // The count in a readable tone with the system's colour as a dot (some system colours are too dark to
             // read as text), and the emulator's icon beside it rather than over the logo.
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -392,10 +392,10 @@ internal fun SystemArt(e: SystemEntry, size: Dp, modifier: Modifier = Modifier) 
     if (icon != null) {
         AsyncImage(
             rememberSizedRequest(icon, tilePx(size)), e.platform.name,
-            modifier.size(size).clip(RoundedCornerShape(size * 0.16f)), contentScale = ContentScale.Crop,
+            modifier.size(size).clip(rounded(size * 0.16f)), contentScale = ContentScale.Crop,
         )
     } else {
-        DrawnIcon(e.platform.shortName.ifBlank { e.platform.name }, Devices.of(e.id), e.color, size, modifier)
+        DrawnIcon(e.platform.shortName.ifBlank { e.platform.name }, Devices.of(e.id), e.color, size, modifier, system = e.id)
     }
 }
 
@@ -411,7 +411,8 @@ fun treePath(uri: Uri): String? =
 fun systemsSettings(): SettingSection {
     val ctx = LocalContext.current
     val prefs = SystemPrefs.data
-    val hasSecond = Facts.run { ensure(ctx); hasSecondScreen }
+    Facts.ensure(ctx)
+    val hasSecond = ScreenRoles.gamesHaveSecond
     val cocoonFiles = Facts.cocoonPlatformFiles
     return SettingSection(en = "Systems & launching",
         title = Tx.s(R.string.library_settings_systems_title),
@@ -422,6 +423,25 @@ fun systemsSettings(): SettingSection {
                 Tx.s(R.string.library_settings_systems_help),
                 opens = true, keywords = "platforms consoles emulator core default player folders", en = "Systems and emulators",
             ) { Nav.go(Route.Systems) },
+            SettingRow(
+                Tx.s(R.string.getemu_row), emulatorsNeeded()?.let { if (it == 0) Tx.s(R.string.getemu_row_ready) else Tx.p(R.plurals.getemu_row_value, it) }.orEmpty(),
+                Palette.Mint, Glyph.Plus,
+                Tx.s(R.string.getemu_row_help),
+                opens = true, keywords = "download install emulators apk obtainium play store retroarch", en = "Get emulators",
+            ) { EmulatorsUi.open() },
+            SettingRow(
+                Tx.s(R.string.library_settings_esde), if (prefs.esDeEmulators) EsDeText.state() else Tx.s(R.string.common_off), Palette.Sky, Glyph.Gamepad,
+                Tx.s(R.string.library_settings_esde_help),
+                toggle = prefs.esDeEmulators, keywords = "es-de emulationstation custom systems find rules xml import", en = "Emulators from ES-DE",
+            ) {
+                SystemPrefs.update { it.copy(esDeEmulators = !it.esDeEmulators) }
+                EsDeText.look(ctx, say = false)
+            },
+            SettingRow(
+                Tx.s(R.string.library_settings_esde_again), "", Palette.Sky, Glyph.Refresh,
+                Tx.s(R.string.library_settings_esde_again_help),
+                keywords = "es-de reload refresh update custom systems xml", en = "Read ES-DE again",
+            ) { if (SystemPrefs.data.esDeEmulators) EsDeText.look(ctx, say = true) else Toasts.show(Tx.s(R.string.library_settings_esde_off)) },
             SettingRow(
                 Tx.s(R.string.library_settings_apps), Tx.s(R.string.library_settings_apps_value), Palette.Sky, Glyph.Grid,
                 Tx.s(R.string.library_settings_apps_help),
@@ -514,7 +534,7 @@ fun systemsSettings(): SettingSection {
 @Composable
 fun LaunchScreenRow(game: Game, routeKey: String) {
     val ctx = LocalContext.current
-    val hasSecond = Facts.run { ensure(ctx); hasSecondScreen }
+    val hasSecond = ScreenRoles.gamesHaveSecond
     if (!hasSecond || SystemPrefs.data.singleScreen) return
     val bottom = LaunchDisplay.wantsBottom(game)
     val systemBottom = SystemPrefs.config(game.platform.id).bottomScreen
@@ -536,3 +556,9 @@ fun ShortcutCard(title: String, subtitle: String, color: Color, modifier: Modifi
     }
 }
 
+
+/** The system whose page is up again when the screen it led to is left. */
+internal object SystemsReturn {
+    var open: String? = null
+    fun take(): String? = open.also { open = null }
+}

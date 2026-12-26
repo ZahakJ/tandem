@@ -63,8 +63,8 @@
     <string name="radios_wifi_open_panel">افتح لوحة Wi-Fi</string>
     <string name="radios_wifi_none_title">لم يُعثر على شبكات</string>
     <string name="radios_wifi_none_text">لا شيء في النطاق بعد. اقترب من الراوتر، أو ابحث مجددًا.</string>
-    <string name="radios_wifi_shizuku_title">اتصل بالشبكات عبر Shizuku</string>
-    <string name="radios_wifi_shizuku_text">حين يعمل Shizuku، يعرض Tandem الشبكات هنا ويتصل بها. ومن دونه، تتولّى ذلك لوحة Wi-Fi في Android.</string>
+    <string name="radios_wifi_shizuku_title">اتصل بالشبكات من هنا</string>
+    <string name="radios_wifi_shizuku_text">مع «صلاحيات الجهاز»، يعرض Tandem الشبكات هنا ويتصل بها. ومن دونها، تتولّى ذلك لوحة Wi-Fi في Android.</string>
 
     <string name="radios_wifi_bottom_title">اختر شبكة</string>
     <string name="radios_wifi_bottom_text">تظهر هنا إشارتها ونطاقها وأمانها.</string>

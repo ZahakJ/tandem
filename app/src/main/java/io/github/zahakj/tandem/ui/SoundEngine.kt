@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Process
 import android.util.Log
+import io.github.zahakj.tandem.audio.Fade
 import io.github.zahakj.tandem.audio.Player
 import io.github.zahakj.tandem.audio.Song
 
@@ -86,7 +87,7 @@ internal object SynthEngine {
             return
         }
         val buf = FloatArray(FRAMES * 2)
-        var gain = 0f
+        val fade = Fade()
         var lastLoop = 0
         var faded = false
         // Frames played since a one-shot song ended; its notes ring on a little before it counts as over.
@@ -95,7 +96,7 @@ internal object SynthEngine {
             track.play()
             while (true) {
                 val next = pending
-                if (next != null && (player == null || gain <= 0f)) {
+                if (next != null && (player == null || fade.gain <= 0f)) {
                     pending = null
                     player = Player(next, rate, seed = (System.nanoTime() and 0xFFFF).toInt())
                     lastLoop = 0
@@ -103,18 +104,12 @@ internal object SynthEngine {
                 }
                 val p = player ?: break
                 val want = if (stopping || pending != null) 0f else volume
-                val step = 1f / ((if (stopping) fadeOut else switchSeconds) * rate)
                 p.render(buf, FRAMES)
-                var i = 0
-                while (i < buf.size) {
-                    if (gain < want) gain = minOf(want, gain + step) else if (gain > want) gain = maxOf(want, gain - step)
-                    buf[i] *= gain; buf[i + 1] *= gain
-                    i += 2
-                }
+                fade.apply(buf, FRAMES, want, if (stopping) fadeOut else switchSeconds, rate)
                 track.write(buf, 0, buf.size, AudioTrack.WRITE_BLOCKING)
                 if (p.loops != lastLoop) { lastLoop = p.loops; onLooped?.invoke() }
                 if (p.finished && after >= 0) { after += FRAMES; if (after >= rate) { after = -1; onFinished?.invoke() } }
-                if (stopping && gain <= 0f) { faded = true; break }
+                if (stopping && fade.gain <= 0f) { faded = true; break }
             }
             if (faded) {
                 // The end of the fade is still in the track's buffer: push silence through so it plays out, rather

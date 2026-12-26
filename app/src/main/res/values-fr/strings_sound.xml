@@ -79,6 +79,9 @@
     <string name="sound_pack_air_blurb">Souffles légers et notes pures et rondes. Calme et aérien.</string>
 
     <!-- The mood of each built-in groove (Plaza, Lagoon, Terrace), then Passby's: -->
+    <string name="sound_mood_cloud">Accords doux au fil des nuages</string>
+    <string name="sound_mood_lamp">Piano électrique en fin de soirée</string>
+    <string name="sound_mood_shore">Notes de verre au bord de la mer, la nuit</string>
     <string name="sound_mood_plaza">Marimba au soleil</string>
     <string name="sound_mood_lagoon">Kalimba au crépuscule</string>
     <string name="sound_mood_terrace">Guitare du matin</string>

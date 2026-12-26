@@ -226,7 +226,8 @@ private fun Rate(r: Readout, refreshHz: Float) {
         Text(
             when {
                 r.stale -> Tx.s(R.string.monitor_hub_stale)
-                gen != null -> Tx.s(R.string.monitor_fg_generated, gen.roundToInt().toString())
+                // Beside the FG chip the number says it; the whole sentence pushed the fan off the row.
+                gen != null -> "\u2068+${gen.roundToInt()}\u2069"
                 // The game capped itself under the screen's rate (a cutscene at 30): "of 30", the game's own cap.
                 r.cap -> Tx.s(R.string.monitor_game_cap)
                 else -> Tx.s(if (r.game) R.string.monitor_game_fps else R.string.monitor_display_fps)
@@ -461,7 +462,9 @@ private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
 
 @Composable
 private fun StatCard(s: Stat, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)) {
+    // With large text the card keeps its height, so its two lines take the air around them.
+    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(horizontal = 12.dp, vertical = if (large) 4.dp else 8.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text("⁨${s.value ?: "–"}⁩", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"), color = s.color ?: Palette.Text, maxLines = 1)
             s.extra?.let {
@@ -473,9 +476,9 @@ private fun StatCard(s: Stat, modifier: Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(13.dp)) { GlyphIcon(s.glyph, Palette.Muted) }
             Spacer(Modifier.width(6.dp))
-            Text(s.label, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FitText(s.label, MaterialTheme.typography.labelSmall, color = Palette.Muted)
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(if (large) 2.dp else 5.dp))
         Box(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(Palette.Text.copy(alpha = if (s.fill != null) 0.08f else 0f))) {
             s.fill?.let { Box(Modifier.fillMaxWidth(it.coerceIn(0f, 1f)).fillMaxHeight().clip(CircleShape).background(s.color ?: Palette.Accent)) }
         }

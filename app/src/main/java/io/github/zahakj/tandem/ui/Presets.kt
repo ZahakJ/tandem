@@ -40,7 +40,15 @@ class LookPreset(
     val blurb: String get() = Tx.s(blurbRes)
 
     /** What it changes, a line each. */
-    val changes: List<String> get() = changeRes.map { Tx.s(it) }
+    val changes: List<String> get() = changeRes.filter { !ScreenRoles.oneScreen || it !in otherScreen }.map { Tx.s(it) }
+
+    private companion object {
+        /** The lines about the other screen, left out where there is none. */
+        val otherScreen = setOf(
+            R.string.look_preset_cozy_3, R.string.look_preset_cozy_5, R.string.look_preset_grid_2, R.string.look_preset_grid_3,
+            R.string.look_preset_orbit_4, R.string.look_preset_orbit_5,
+        )
+    }
 }
 
 object Presets {
@@ -120,7 +128,7 @@ object Presets {
         look {
             it.copy(
                 homeLayout = "shelves", gameViews = mapOf("shelves" to "grid"), folderPopup = false, fullscreenFolders = false, swapScreens = false,
-                dockStyle = "bar", nowPlaying = true, homeSections = Look().homeSections,
+                dockStyle = "bar", nowPlaying = true, homeSections = Look().homeSections, homeRows = emptyList(),
             )
         }
         Store.updateSettings { it.copy(bottomMode = "details") }

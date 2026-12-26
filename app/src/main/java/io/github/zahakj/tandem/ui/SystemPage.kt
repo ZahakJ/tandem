@@ -2,10 +2,8 @@ package io.github.zahakj.tandem.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.border
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,9 +30,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.focus.onFocusChanged
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -47,13 +42,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.DeckGames
 import io.github.zahakj.tandem.Emulators
+import io.github.zahakj.tandem.EsDeEmulators
 import io.github.zahakj.tandem.GameCompanion
 import io.github.zahakj.tandem.LaunchSpec
 import io.github.zahakj.tandem.Library
@@ -73,6 +71,12 @@ import kotlinx.coroutines.withContext
  */
 
 private val Gap = 10.dp
+/** How far the cards fade out under the header and at the page's foot. */
+private val PageFade = 36.dp
+/** The cards' room reaches over the panel's padding, to its edge. */
+private val PageBleed = 18.dp
+/** An emulator's card: a name of two lines, that it is suggested (a star alone once it is the default), and what A does. */
+private val EmuCard = 84.dp
 
 @Composable
 internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: () -> Unit, onAddFolder: () -> Unit) {
@@ -81,13 +85,16 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
     val color = e.color
     val config = SystemPrefs.config(p.id)
     val route = "system:${p.id}"
-    // Installed first (in platforms.json order otherwise); the default stays where it is and is marked, so making
-    // another one the default never moves the card under the highlight.
+    // The one Tandem suggests first, then the installed ones (in platforms.json order otherwise); the default stays where
+    // it is and is marked, so making another one the default never moves the card under the highlight.
     // A native port of one game (VitaPorts) is never a whole system's emulator: the picker offers it for its games.
     val players = p.players.filter { !io.github.zahakj.tandem.VitaPorts.isPort(it.packageName) }
     val default = if (p.isApps) null else players.firstOrNull()
-    val emus = if (p.isApps) emptyList() else io.github.zahakj.tandem.PlayerChoices.oneEdenDuo(p.listed.filter { !io.github.zahakj.tandem.VitaPorts.isPort(it.packageName) && (!io.github.zahakj.tandem.BananaNative.isVariant(it.packageName) || it in players) }).withIndex().sortedBy { if (it.value in players) 0 else 1 }
-    val hasSecond = Facts.run { ensure(ctx); hasSecondScreen }
+    val shown = if (p.isApps) emptyList() else PlayerChoices.oneEdenDuo(p.listed.filter { !io.github.zahakj.tandem.VitaPorts.isPort(it.packageName) && (!io.github.zahakj.tandem.BananaNative.isVariant(it.packageName) || it in players) })
+    val suggested = if (p.isApps) null else EmulatorsUi.suggested(ctx, p, shown)
+    // Each keeps its number in the list, so its card is the same one wherever it stands.
+    val emus = PlayerChoices.onPage(shown, suggested) { it in players }.map { IndexedValue(shown.indexOf(it), it) }
+    val hasSecond = ScreenRoles.gamesHaveSecond
     val mode = GameCompanion.systemMode(p)
     val modes = GameCompanion.choices(DeckGames.suits(p.id, default?.packageName))
     // Which folders are there, looked up off the main thread (each is a file check).
@@ -106,11 +113,13 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
             add("screen:top"); add("screen:bottom")
             modes.forEach { add("mode:${it.first}") }
         }
+        if (!p.isApps) coverShapeChoices(p.id).forEach { add(coverShapeKey(it)) }
         present.forEach { add("f:$it") }
         if (absent.isNotEmpty()) add("absent")
         if (!p.isApps) add("add")
     }
-    // Opens on the emulator in use (the first card), or Show in library for Android games.
+    // Opens on the emulator in use, else on the suggested one (the first card), or Show in library for Android games.
+    remember(route) { shown.indexOf(default).takeIf { it >= 0 && FocusMemory.get(route) == null }?.let { FocusMemory.remember(route, "emu:$it") } }
     val target = rememberFocusTarget(route, keys)
     @Composable fun Modifier.focusAs(k: String) = takesFocus(route, k, target == k)
 
@@ -131,8 +140,10 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
         }
         Spacer(Modifier.height(8.dp))
         val scroll = rememberScrollState()
-        Column(
-            Modifier.weight(1f, fill = false).fadingEdges(scroll, length = 36.dp).verticalScroll(scroll).padding(horizontal = FocusRoomSide, vertical = 14.dp),
+        // Into the panel's padding on both sides, or the glow of a highlighted card at a row's end is cut there.
+        // Room above and below as long as the fade, so a card and its heading come in clear of it.
+        PaddedScrolling(PageFade) { Column(
+            Modifier.weight(1f, fill = false).bleed(PageBleed).fadingEdges(scroll, length = PageFade).verticalScroll(scroll).padding(start = FocusRoomSide + PageBleed, end = FocusRoomSide + PageBleed, top = 14.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (!p.isApps) {
@@ -142,12 +153,12 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                         emus.isEmpty() -> Tx.s(R.string.library_system_emulators_none)
                         default == null -> Tx.s(R.string.library_system_emulators_none_installed)
                         else -> Tx.s(R.string.library_system_emulators_default)
-                    },
+                    }, scroll,
                 ) {
                     CardGrid(columns) { cell ->
                         emus.forEach { (i, spec) ->
                             key(i) {
-                                EmulatorCard(spec, installed = spec in players, coreMissing = RetroArchCores.needsDownload(spec), isDefault = spec == default, Modifier.width(cell).focusAs("emu:$i")) {
+                                EmulatorCard(spec, installed = spec in players, coreMissing = RetroArchCores.needsDownload(spec), isDefault = spec == default, suggested = spec === suggested, Modifier.width(cell).focusAs("emu:$i")) {
                                     when {
                                         spec == default -> Toasts.show(Tx.s(R.string.library_system_already_plays, PlayerChoices.label(spec), p.shortName))
                                         spec in players -> {
@@ -157,7 +168,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                                         }
                                         RetroArchCores.needsDownload(spec) ->
                                             if (!Emulators.openApp(ctx, spec.packageName)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
-                                        else -> if (!Emulators.openStore(ctx, spec)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
+                                        else -> if (!EmulatorsUi.get(ctx, spec.packageName, p.id) && !Emulators.openStore(ctx, spec)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
                                     }
                                 }
                             }
@@ -165,11 +176,12 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                         // Any app of the user's as the system's default: a port, or an emulator not listed (OtherAppPicker.kt).
                         OtherAppCard(Modifier.width(cell).focusAs(OTHER_APP)) { Sounds.toggle(); OtherAppPicker.open(p) }
                     }
+                    EsDeNotes(players, config.player, default, EsDeEmulators.report.left[p.id].orEmpty())
                 }
             }
             if (hasSecond) {
                 val single = SystemPrefs.data.singleScreen
-                Section(Tx.s(R.string.library_system_start_on), Palette.Sky, Tx.s(if (single) R.string.library_system_start_single else R.string.library_system_start_note)) {
+                Section(Tx.s(R.string.library_system_start_on), Palette.Sky, Tx.s(if (single) R.string.library_system_start_single else R.string.library_system_start_note), scroll) {
                     Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                         for (bottom in listOf(false, true)) {
                             ScreenCard(bottom, chosen = config.bottomScreen == bottom, Modifier.weight(1f).focusAs(if (bottom) "screen:bottom" else "screen:top")) {
@@ -181,7 +193,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                         }
                     }
                 }
-                Section(Tx.s(R.string.library_system_bottom), Palette.Lavender, Tx.s(R.string.library_system_bottom_note)) {
+                Section(Tx.s(R.string.library_system_bottom), Palette.Lavender, Tx.s(R.string.library_system_bottom_note), scroll) {
                     Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(Gap)) {
                         modes.forEach { (m, label) ->
                             ModeCard(m, label, chosen = m == mode, Modifier.weight(1f).focusAs("mode:$m")) {
@@ -195,7 +207,10 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                 }
             }
             if (!p.isApps) {
-                Section(Tx.s(R.string.library_system_folders), Palette.Mint, Tx.s(R.string.library_system_folders_note, p.shortName)) {
+                Section(Tx.s(R.string.scrape_shape_title), Palette.Mint, Tx.s(R.string.scrape_shape_note), scroll) {
+                    CoverShapeCards(p.id) { key -> Modifier.focusAs(key) }
+                }
+                Section(Tx.s(R.string.library_system_folders), Palette.Mint, Tx.s(R.string.library_system_folders_note, p.shortName), scroll) {
                     CardGrid(columns) { cell ->
                         present.forEach { folder ->
                             key(folder) {
@@ -233,26 +248,24 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                     }
                 }
             }
-        }
+        } }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 /** A titled group of cards, with a short note on what A does there. */
 @Composable
-private fun Section(title: String, color: Color, note: String?, content: @Composable ColumnScope.() -> Unit) {
-    // A card taking the highlight brings its whole section into view, title and all, so you always see which
+private fun Section(title: String, color: Color, note: String?, scroll: ScrollState, content: @Composable ColumnScope.() -> Unit) {
+    // A card taking the highlight brings its section's title in with it, in one scroll, so you always see which
     // section you're in (on its own a card scrolled in with its title left under the header).
-    val whole = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
-    Column(Modifier.bringIntoViewRequester(whole).onFocusChanged { if (it.hasFocus) scope.launch { whole.bringIntoView() } }) {
+    val clear = with(LocalDensity.current) { 48.dp.roundToPx() } // most of the fades at both ends
+    Column(Modifier.showsFromTop(room = { scroll.viewportSize - clear })) {
         Row(Modifier.padding(start = 2.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).background(color, CircleShape))
             Spacer(Modifier.width(8.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1)
             if (note != null) {
                 Spacer(Modifier.width(10.dp))
-                Text(note, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                FitText(note, MaterialTheme.typography.labelMedium, color = Palette.Muted)
             }
         }
         content()
@@ -294,10 +307,10 @@ private fun Hero(e: SystemEntry, modifier: Modifier, end: @Composable () -> Unit
 /** Show in library as a switch: its state in words and a knob that slides. */
 @Composable
 private fun ShowSwitch(on: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    FocusCard(modifier.width(210.dp).height(58.dp), glow = Palette.Mint, shape = RoundedCornerShape(18.dp), lifts = false, onClick = onClick) {
+    FocusCard(modifier.width(210.dp).height(58.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)), glow = Palette.Mint, shape = RoundedCornerShape(18.dp), lifts = false, onClick = onClick) {
         Row(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.55f)).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(Tx.s(R.string.library_system_show), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                ShrinkText(Tx.s(R.string.library_system_show), MaterialTheme.typography.titleSmall)
                 Text(if (on) Tx.s(R.string.common_on) else Tx.s(R.string.library_system_show_off), style = MaterialTheme.typography.labelMedium, color = if (on) Palette.Mint else Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(8.dp))
@@ -388,13 +401,13 @@ private fun ModeCard(mode: String, label: String, chosen: Boolean, modifier: Mod
 
 /** An emulator: its app icon when installed, its name, and what A does (Default, Make default, Get it). */
 @Composable
-private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, coreMissing: Boolean, isDefault: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, coreMissing: Boolean, isDefault: Boolean, suggested: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val color = when {
         isDefault -> Palette.Mint
         installed -> Palette.Butter
         else -> Palette.Peach
     }
-    ChoiceCard(color, isDefault, modifier.height(84.dp), onClick) { focused ->
+    ChoiceCard(color, isDefault, modifier.height(EmuCard), onClick) { focused ->
         Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             if (installed && spec.component != LaunchSpec.ANY_APP) {
                 AppIcon(spec.packageName, Modifier.size(44.dp))
@@ -403,12 +416,13 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, coreMissing: Bool
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f).padding(end = if (isDefault) 18.dp else 0.dp)) {
-                Text(PlayerChoices.label(spec), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                NameText(PlayerChoices.label(spec), MaterialTheme.typography.titleSmall)
+                if (suggested && !isDefault) FitText("★ " + Tx.s(R.string.getemu_suggested), MaterialTheme.typography.labelMedium, color = Palette.Butter, minScale = 0.7f)
                 Text(
                     when {
-                        isDefault -> Tx.s(R.string.library_system_emu_default)
+                        isDefault -> (if (suggested) "★ " else "") + Tx.s(R.string.library_system_emu_default)
                         // Quiet until highlighted: a loud "Make default" on every card drowned out the one in use.
-                        installed -> Tx.s(if (focused) R.string.library_system_emu_make_default else R.string.library_system_emu_installed)
+                        installed -> Tx.s(if (focused) R.string.library_system_emu_make_default else if (EsDeEmulators.isFrom(spec)) R.string.menus_emu_src_esde else R.string.library_system_emu_installed)
                         coreMissing -> Tx.s(R.string.library_system_emu_get_core)
                         else -> spec.origin?.takeIf { it == io.github.zahakj.tandem.CocoonPlatforms.ORIGIN }?.let { Tx.s(R.string.library_system_emu_get_from, it) } ?: Tx.s(R.string.library_system_emu_get)
                     },
@@ -425,13 +439,13 @@ private const val OTHER_APP = "emu:other"
 /** The card after the emulators: picks any app of the user's to play the system's games in. */
 @Composable
 private fun OtherAppCard(modifier: Modifier, onClick: () -> Unit) {
-    ChoiceCard(Palette.Sky, false, modifier.height(84.dp), onClick) { _ ->
+    ChoiceCard(Palette.Sky, false, modifier.height(EmuCard), onClick) { _ ->
         Row(Modifier.fillMaxSize().padding(start = rowIconInset, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphChip(Glyph.Plus, Palette.Sky, size = 44.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(Tx.s(R.string.menus_emu_other), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(Tx.s(R.string.menus_emu_other_does), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(Tx.s(R.string.menus_emu_other_does), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

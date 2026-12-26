@@ -199,10 +199,10 @@ fun PromptCard(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (glyph != null) GlyphChip(glyph, l.accent(color, Contrast.LARGE), 44.dp, round = true) else Pip(64.dp, mood = mood)
                 Spacer(Modifier.height(10.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium, color = l.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium, color = l.text, textAlign = TextAlign.Center, maxLines = linesOf(2), overflow = TextOverflow.Ellipsis)
                 if (!detail.isNullOrBlank()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(detail, style = MaterialTheme.typography.bodyMedium, color = l.muted, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(detail, style = MaterialTheme.typography.bodyMedium, color = l.muted, textAlign = TextAlign.Center, maxLines = linesOf(3), overflow = TextOverflow.Ellipsis)
                 }
                 if (actions != null) {
                     Spacer(Modifier.height(14.dp))
@@ -362,8 +362,11 @@ object ArtLights {
                 val w = bmp.width; val h = bmp.height
                 if (w <= 0 || h <= 0) return@run null
                 val cw: Int; val ch: Int
-                if (w.toFloat() / h > aspect) { ch = h; cw = (h * aspect).toInt().coerceIn(1, w) } else { cw = w; ch = (w / aspect).toInt().coerceIn(1, h) }
-                val at = align.align(androidx.compose.ui.unit.IntSize(cw, ch), androidx.compose.ui.unit.IntSize(w, h),
+                // A framed picture (ArtFrame.kt) says itself which part shows.
+                val part = (align as? FrameAlign)?.let { io.github.zahakj.tandem.data.Framing.window(it.frame, w.toFloat(), h.toFloat(), aspect) }
+                if (part != null) { cw = ((part[2] - part[0]) * w).toInt().coerceIn(1, w); ch = ((part[3] - part[1]) * h).toInt().coerceIn(1, h) }
+                else if (w.toFloat() / h > aspect) { ch = h; cw = (h * aspect).toInt().coerceIn(1, w) } else { cw = w; ch = (w / aspect).toInt().coerceIn(1, h) }
+                val at = if (part != null) androidx.compose.ui.unit.IntOffset((part[0] * w).toInt(), (part[1] * h).toInt()) else align.align(androidx.compose.ui.unit.IntSize(cw, ch), androidx.compose.ui.unit.IntSize(w, h),
                     if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr)
                 val px = IntArray(cw * ch)
                 bmp.getPixels(px, 0, cw, at.x.coerceIn(0, w - cw), at.y.coerceIn(0, h - ch), cw, ch)

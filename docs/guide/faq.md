@@ -6,7 +6,7 @@ Answers to common questions, and what to check when something doesn't work. If y
 
 ### Does Tandem come with games, BIOS files or emulators?
 
-No. Tandem shows the games you already have and starts them in emulators you install yourself. It never downloads games or system files; the only things it fetches are artwork and details when you scrape, and your RetroAchievements progress if you sign in.
+No. Tandem shows the games you already have and starts them in emulators on your handheld. It never downloads games or system files; the only things it fetches are an emulator when you ask for one, artwork and details when you scrape, and your RetroAchievements progress if you sign in.
 
 ### Which devices does it work on?
 
@@ -26,7 +26,7 @@ Yes. **Settings › Tandem › Home screen app** asks Android to make Tandem you
 
 ### Can I keep using ES-DE or Cocoon?
 
-Yes. Tandem doesn't change their files, and it reads the same folders and artwork. You can switch between them freely. See [Importing](importing.md) for bringing their data over.
+Yes. Tandem doesn't change their files, and it reads the same folders and artwork, ES-DE's own media folder included, without making copies. It also offers [the emulators in your ES-DE lists](platforms.md#emulators-from-es-de). You can switch between them freely. See [Importing](importing.md) for bringing their data over.
 
 ### Does Tandem support Android apps and PC games?
 
@@ -53,7 +53,7 @@ Those services hand keys to a person or a project, under terms that don't allow 
 
 ### I'm coming from Cocoon. Do I lose my art?
 
-No. Tandem reads the same `ROMs/downloaded_media` art, and the first scan brings over what your newest Cocoon backup's gamelists point to: titles, descriptions, favourites, play time and artwork. **Settings › Tandem › Your data › Import Cocoon setup** also brings your home grid, folders and theme. See [Importing](importing.md). For the games Cocoon had no art for, LaunchBox (above) is the closest thing to Cocoon's no-setup scraper.
+No. Tandem reads the same `ROMs/downloaded_media` art, and the first scan brings over what your newest Cocoon backup's gamelists point to: titles, descriptions, favorites, play time and artwork. **Settings › Tandem › Your data › Import Cocoon setup** also brings your home grid, folders and theme. See [Importing](importing.md). For the games Cocoon had no art for, LaunchBox (above) is the closest thing to Cocoon's no-setup scraper.
 
 ### Where is a setting?
 
@@ -61,7 +61,7 @@ No. Tandem reads the same `ROMs/downloaded_media` art, and the first scan brings
 
 ### Do I need Shizuku?
 
-No. Without it Tandem works fully as a frontend; games start fresh each time. Shizuku adds resume, closing games, screenshots from the bottom screen, the Deck, performance profiles, Peanuts Native and more: the full list is in [What Shizuku is used for](resume.md#what-shizuku-is-used-for).
+No. Without it Tandem works fully as a frontend; games start fresh each time. Shizuku adds resume, closing games, screenshots from the bottom screen, the Deck, performance profiles, Peanuts Native and more: the full list is in [What Shizuku is used for](resume.md#what-shizuku-is-used-for). On AYN and Retroid handhelds you don't need it for those either: turn on **Settings › Playing › Playing › Device access** and choose **Built in**.
 
 ### How do I update Tandem, or turn off update notifications?
 
@@ -124,7 +124,7 @@ Go through these in order; the first few catch most cases.
 
 ### Games always start from the beginning
 
-That is the normal behaviour without [Shizuku](resume.md). If Shizuku is set up, see [resume troubleshooting](resume.md#troubleshooting).
+That is the normal behavior without [Shizuku](resume.md). If Shizuku is set up, see [resume troubleshooting](resume.md#troubleshooting).
 
 ### No artwork shows
 

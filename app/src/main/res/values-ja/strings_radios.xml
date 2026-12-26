@@ -58,8 +58,8 @@
     <string name="radios_wifi_open_panel">Wi-Fiパネルを開く</string>
     <string name="radios_wifi_none_title">ネットワークが見つかりません</string>
     <string name="radios_wifi_none_text">まだ電波が届いていません。ルーターに近づくか、もう一度検索してください。</string>
-    <string name="radios_wifi_shizuku_title">Shizukuでネットワークに接続</string>
-    <string name="radios_wifi_shizuku_text">Shizukuが動いていれば、Tandemがここでネットワークを一覧にして接続します。ない場合はAndroidのWi-Fiパネルを使います。</string>
+    <string name="radios_wifi_shizuku_title">ここでネットワークに接続</string>
+    <string name="radios_wifi_shizuku_text">「本体アクセス」があれば、Tandemがここでネットワークを一覧にして接続します。ない場合はAndroidのWi-Fiパネルを使います。</string>
 
     <string name="radios_wifi_bottom_title">ネットワークを選択</string>
     <string name="radios_wifi_bottom_text">電波の強さ、周波数帯、セキュリティがここに表示されます。</string>

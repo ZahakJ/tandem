@@ -18,6 +18,7 @@ import io.github.zahakj.tandem.data.HomeSettings
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.IconGridConfig
 import io.github.zahakj.tandem.data.IconGridStore
+import io.github.zahakj.tandem.data.PlayNextStore
 import io.github.zahakj.tandem.data.WidgetConfig
 import io.github.zahakj.tandem.data.WidgetStore
 import io.github.zahakj.tandem.data.SetupStore
@@ -137,10 +138,10 @@ object Studio {
     private var bDown = false
 
     /** Everything a draft holds, as it is at one moment. */
-    internal class Snap(val settings: Settings, val home: HomeSettings, val extras: ExtrasSettings, val grid: IconGridConfig, val widgets: WidgetConfig) {
-        fun differs(o: Snap) = settings != o.settings || home != o.home || extras != o.extras || grid != o.grid || widgets != o.widgets
+    internal class Snap(val settings: Settings, val home: HomeSettings, val extras: ExtrasSettings, val grid: IconGridConfig, val widgets: WidgetConfig, val ideas: String) {
+        fun differs(o: Snap) = settings != o.settings || home != o.home || extras != o.extras || grid != o.grid || widgets != o.widgets || ideas != o.ideas
 
-        fun with(s: Settings) = Snap(s, home, extras, grid, widgets)
+        fun with(s: Settings) = Snap(s, home, extras, grid, widgets, ideas)
 
         /** Puts it on: into the draft while one is open, saved otherwise (Undo once the Studio has closed). */
         fun put() {
@@ -149,10 +150,12 @@ object Studio {
             if (ExtrasStore.settings != extras) ExtrasStore.update { extras }
             if (IconGridStore.config != grid) IconGridStore.put(grid)
             if (WidgetStore.config != widgets) WidgetStore.update { widgets }
+            // Play next's Ideas at once, alone: what it keeps beside it is no part of a look.
+            if (PlayNextStore.state.view != ideas) PlayNextStore.update { it.copy(view = ideas) }
         }
 
         companion object {
-            fun take() = Snap(Store.allSettings, HomeStore.settings, ExtrasStore.settings, IconGridStore.config, WidgetStore.config)
+            fun take() = Snap(Store.allSettings, HomeStore.settings, ExtrasStore.settings, IconGridStore.config, WidgetStore.config, PlayNextStore.state.view)
         }
     }
 
@@ -185,8 +188,8 @@ object Studio {
     val savedLook: io.github.zahakj.tandem.data.Look? get() = start?.settings?.look
 
     /**
-     * The draft without what is only in the air (a look tried, a knob held, the comparison). Choose dock apps and
-     * Bar icons held are not in the air: each one put on or taken off is in the draft at once.
+     * The draft without what is only in the air (a look tried, a knob held, the comparison). Choose dock apps, Bar
+     * icons and Home rows held are not in the air: each press there is in the draft at once.
      */
     private fun settled(): Snap = after ?: back ?: entry?.takeIf { !holdsStrip } ?: Snap.take().let { s -> tryBase?.let { s.with(it) } ?: s }
 
@@ -363,8 +366,11 @@ object Studio {
             pictureIs = ScreenSlot.entries.any { wallpaperKey(it, look.wallTop, look.wallBottom, theme).startsWith("file:") }
         }
         return StudioPlan.State(
-            look.homeLayout, systemBar = look.systemBar, dock = HomeStore.settings.showDock, dockMinimal = look.dockStyle == "minimal",
+            look.homeLayout, systemBar = look.systemBar, barEmpty = SystemBar.shownIds().isEmpty(), dock = HomeStore.settings.showDock, dockMinimal = look.dockStyle == "minimal",
             picture = pictureIs, gridSpotlight = look.gridDetails == "spotlight", still = Store.settings.reduceMotion, gridReadout = StudioPlan.GRID_READOUT, view = look.openView, gifTiles = AnimatedArt.anyTile(),
+            oneRow = look.gridRows == 1 && look.gridScroll != "vertical", rowView = oneRowOf(look) != null,
+            setWorn = look.artSet != null, tilesDrawn = look.tileArt != null || look.iconStyle != null, oneScreen = ScreenRoles.oneScreen,
+            folderPanel = FolderOpen.style() == FolderOpen.POPUP, packFrames = ThemePacks.framesOn,
         )
     }
 
@@ -448,8 +454,15 @@ object Studio {
     /** Icon names is the option in focus: the grid's highlight is on a tile, whose name it is about. */
     val namesHeld: Boolean get() = showing && !comparing && onBoard && (tab == Tab.Parts || tab == Tab.Tune) && row()?.en == "Icon names"
 
-    /** Home rows is held: a home that shows one row at a time shows the first of the order tried. */
-    val rowsHeld: Boolean get() = showing && !comparing && level == Level.Adjust && row()?.en == "Home rows"
+    /** An option of the systems' tiles is in focus: Shelves goes to its row of systems. */
+    val tilesHeld: Boolean get() = showing && !comparing && onBoard && (tab == Tab.Parts || tab == Tab.Tune) && row()?.en.let { it == "System tiles" || it in SYSTEM_ART }
+    private val SYSTEM_ART = setOf("Icon art", "Drawings show")
+
+    /** Ideas at once is the option in focus: Play next's page stands over the home, where the option acts (PlayNextPreview). */
+    val ideasHeld: Boolean get() = showing && !comparing && onBoard && (tab == Tab.Parts || tab == Tab.Tune) && row()?.en == "Ideas at once"
+
+    /** Home rows is held: the home's own row names are what is worked on (RowPicker), and it shows the one under the highlight. */
+    val rowsHeld: Boolean get() = showing && !comparing && holdsRows
 
     /** A part is being picked: the rail is up and the home has stepped back for it (StudioSpots.kt). */
     val picking: Boolean get() = showing && tab == Tab.Parts && level == Level.Spots && !comparing
@@ -458,7 +471,13 @@ object Studio {
      * The home leaves room for the tab that names what is tried all the while the Studio is over it: made only when a
      * look went on, the size changed in the middle of the look's crossfade and everything showed twice.
      */
-    val wordRoom: Boolean get() = showing && !io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen
+    val wordRoom: Boolean get() = showing
+
+    /** The home stands back: for the strip of parts while one is picked, with one screen to itself for the deck all the while. */
+    /** The options stand in a panel beside the home (one wide screen): its lists run down, and the D-pad with them. */
+    var side by mutableStateOf(false)
+
+    val stepsBack: Boolean get() = picking || showing && ScreenRoles.alone
 
     /**
      * The home shows [layout] (StudioHost says so whenever it changes). One put on while the Studio is open, whether
@@ -590,7 +609,7 @@ object Studio {
     internal fun leave() {
         if (!open) return
         putBack()
-        if (level == Level.Adjust) { level = Level.Board; entry = null }
+        if (level == Level.Adjust) { RowPicker.stop(); level = Level.Board; entry = null }
         settle()
         if (away == null) away = Snap.take()
     }
@@ -624,7 +643,8 @@ object Studio {
         val dy = when (code) { KeyEvent.KEYCODE_DPAD_UP -> -1; KeyEvent.KEYCODE_DPAD_DOWN -> 1; else -> 0 }
         if (dx != 0 || dy != 0) {
             padHeld = down
-            if (down) { if (leaving) leaveMove(along(dx)) else if (comparing) endCompare() else pad(dx, dy) }
+            // In a panel the answers stand one under the other: Up and Down walk them too.
+            if (down) { if (leaving) leaveMove(if (side && dy != 0) dy else along(dx)) else if (comparing) endCompare() else pad(dx, dy) }
             return true
         }
         val role = TryOnKeys.of(code) ?: return false
@@ -650,7 +670,11 @@ object Studio {
         if (comparing) { endCompare(); return true }
         when (b) {
             // Choose dock apps held: the app under the highlight moves along the dock.
-            Button.L1, Button.R1 -> if (holdsDock) {
+            Button.L1, Button.R1 -> if (holdsRows) {
+                // Console's rows go across, the way the language reads; Shelves' go down.
+                val by = if (b == Button.L1) -1 else 1
+                RowPicker.move(if (io.github.zahakj.tandem.data.Store.settings.look.homeLayout == "console") along(by) else by)
+            } else if (holdsDock) {
                 val by = along(if (b == Button.L1) -1 else 1)
                 if (ctx?.let { DockPicker.move(it, by) } == true) { Sounds.move(); noteRows() } else Sounds.error()
             } else stepTab(if (b == Button.L1) -1 else 1)
@@ -658,7 +682,7 @@ object Studio {
             Button.Select -> if (Toasts.message != null && Toasts.action != null) Toasts.act() else compare()
             Button.Start -> close()
             Button.X -> save()
-            Button.Y, Button.Grab -> undoLast()
+            Button.Y, Button.Grab -> if (holdsRows) RowPicker.change() else undoLast()
             else -> Unit
         }
         return true
@@ -669,10 +693,10 @@ object Studio {
 
     private fun pad(dx: Int, dy: Int) {
         when (tab) {
-            Tab.Discover -> moveCard(along(dx), dy)
+            Tab.Discover -> if (side) moveCardDown(along(dx), dy) else moveCard(along(dx), dy)
             Tab.Setups -> {
                 val n = StudioLooks.setups().size
-                val next = StudioPlan.moveKnob(setupAt.coerceIn(0, (n - 1).coerceAtLeast(0)), n, along(dx), dy)
+                val next = StudioPlan.moveKnob(setupAt.coerceIn(0, (n - 1).coerceAtLeast(0)), n, along(dx), dy, if (side) SIDE_COLUMNS else StudioPlan.COLUMNS)
                 if (next != setupAt) { setupAt = next; Sounds.move() }
             }
             else -> when {
@@ -682,10 +706,12 @@ object Studio {
                     knobKey = null
                     Sounds.move()
                 }
-                level == Level.Adjust -> if (dx != 0) stepOption(along(dx))
+                holdsRows -> RowPicker.pad(along(dx), dy)
+                // In a panel the options stand two to a line: Up and Down go a line.
+                level == Level.Adjust -> if (dx != 0) stepOption(along(dx)) else if (side && dy != 0 && (sideGrid(row()) || holdsDock || holdsBar)) stepOption(dy * SIDE_COLUMNS)
                 else -> {
                     val rows = rows()
-                    val next = StudioPlan.moveKnob(knob, rows.size, along(dx), dy)
+                    val next = StudioPlan.moveKnob(knob, rows.size, along(dx), dy, if (side) 1 else StudioPlan.COLUMNS)
                     if (next != knob) { knobKey = rows.getOrNull(next)?.en; Sounds.move() }
                 }
             }
@@ -712,6 +738,7 @@ object Studio {
     private fun b() {
         when {
             tab == Tab.Discover && tryBase != null -> { dropTry(); Sounds.back() }
+            holdsRows && RowPicker.back() -> Unit
             level == Level.Adjust -> putKnobBack(fade = true)
             tab == Tab.Parts && level == Level.Board -> { level = Level.Spots; Sounds.back() }
             else -> close()
@@ -742,6 +769,12 @@ object Studio {
                 val c = ctx ?: return
                 entry = Snap.take()
                 DockPicker.start(c)
+                level = Level.Adjust
+                Sounds.select()
+            }
+            row.en == RowPicker.ROW -> {
+                entry = Snap.take()
+                RowPicker.start()
                 level = Level.Adjust
                 Sounds.select()
             }
@@ -802,6 +835,7 @@ object Studio {
         fresh = null
         // Choose dock apps: A puts the app on the dock or takes it off, and the strip stays up (B is done).
         if (row?.en == DockPicker.ROW) { ctx?.let { DockPicker.toggle(it) }; Sounds.toggle(ctx?.let { DockPicker.onDock(it) } == true); noteRows(); return }
+        if (row?.en == RowPicker.ROW) { RowPicker.a(); return }
         if (row?.en == BarPicker.ROW) { BarPicker.toggle(); Sounds.toggle(BarPicker.shown()); noteRows(); return }
         // The extra card (Custom colour…, a picture of your own) opens what it opens; the knob stays held.
         if (row?.options != null && option >= row.options.size) { row.pickerExtra?.second?.invoke(); Sounds.select(); return }
@@ -816,6 +850,9 @@ object Studio {
         noteRows()
     }
 
+    /** The picture of the option held was adjusted (ArtFraming.kt), which chose it too: the knob is kept, as one step Y takes back. */
+    internal fun adjusted() { if (level == Level.Adjust && !holdsDock) keepKnob() }
+
     /** Whether the option the D-pad rests on is another than the one on (StudioHost: only then is there a change to fade). */
     internal fun pendingChanges(): Boolean {
         if (level != Level.Adjust) return false
@@ -827,6 +864,7 @@ object Studio {
     private fun putKnobBack(fade: Boolean = false) {
         if (holdsStrip) {
             // Done: the dock or the bar stays as it was made, as one step Y takes back.
+            RowPicker.stop()
             val before = entry
             entry = null
             level = Level.Board
@@ -845,8 +883,17 @@ object Studio {
     /** Bar icons is the knob held. */
     val holdsBar: Boolean get() = level == Level.Adjust && tab != Tab.Discover && tab != Tab.Setups && row()?.en == BarPicker.ROW
 
-    /** One of the two is held: every press is a change of its own, and B is done. */
-    private val holdsStrip: Boolean get() = holdsDock || holdsBar
+    /** Home rows is the knob held. */
+    val holdsRows: Boolean get() = level == Level.Adjust && tab != Tab.Discover && tab != Tab.Setups && row()?.en == RowPicker.ROW
+
+    /** One of the three is held: every press is a change of its own, and B is done. */
+    private val holdsStrip: Boolean get() = holdsDock || holdsBar || holdsRows
+
+    /** A tap on a tile of Home rows' other pages. */
+    fun tapRowPick(i: Int) { if (holdsRows) { row()?.let { touched += it.en }; fresh = null; RowPicker.tapPick(i) } }
+
+    /** A tap on a row's name, on the home or in the deck. */
+    fun tapHomeRow(id: String) { if (holdsRows) { row()?.let { touched += it.en }; fresh = null; RowPicker.tapRow(id) } }
 
     /** A tap on a button in Bar icons' strip: the highlight goes there and it is put away or brought back. */
     fun tapBarIcon(id: String) {
@@ -921,6 +968,33 @@ object Studio {
     fun focusedCard(): StudioLooks.Card? {
         val r = StudioLooks.rails().getOrNull(rail) ?: return null
         return r.cards.getOrNull(cardAt[r.id] ?: 0)
+    }
+
+    /** How many cards or options stand on a line of the panel. */
+    const val SIDE_COLUMNS = 2
+
+    /** A knob whose options the panel shows as a grid of pictures (the pickers with a form of their own keep theirs). */
+    internal fun sideGrid(row: SettingRow?): Boolean = row?.options != null && row.en != DockPicker.ROW && row.en != BarPicker.ROW && row.en != RowPicker.ROW
+
+    /** In a panel a rail's cards stand two to a line: along the line, down the lines, and past the last line the next rail. */
+    private fun moveCardDown(dx: Int, dy: Int) {
+        val rails = StudioLooks.rails()
+        if (rails.isEmpty()) return
+        val from = rail.coerceIn(0, rails.size - 1)
+        val last = (rails[from].cards.size - 1).coerceAtLeast(0)
+        val was = (cardAt[rails[from].id] ?: 0).coerceIn(0, last)
+        var at = (was + dx).coerceIn(0, last)
+        var to = from
+        if (dy != 0) {
+            val next = at + dy * SIDE_COLUMNS
+            when {
+                next in 0..last -> at = next
+                dy > 0 && at / SIDE_COLUMNS < last / SIDE_COLUMNS -> at = last
+                else -> to = (from + dy).coerceIn(0, rails.size - 1)
+            }
+        }
+        if (to != from) rail = to else cardAt[rails[from].id] = at
+        if (to != from || at != was) { tryTick++; Sounds.move() }
     }
 
     private fun moveCard(dx: Int, dy: Int) {

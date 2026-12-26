@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trophies_near">就差一点</string>
+    <string name="trophies_locked">尚未获得</string>
+    <string name="trophies_earned">已获得</string>
+    <string name="trophies_earned_on">%1$s 获得</string>
+    <string name="trophies_view_closest">最接近</string>
+    <string name="trophies_view_all">全部</string>
+    <string name="trophies_view_locked">未解锁</string>
+    <string name="trophies_view_missable">可能错过</string>
+    <string name="trophies_from_everywhere">全部来源</string>
+    <string name="trophies_to_go">还差 %1$s</string>
+    <string name="trophies_best">最佳：%1$s</string>
+    <string name="trophies_so_far">目前 %1$s</string>
+    <string name="trophies_have_it">%1$d%% 的人有</string>
+    <string name="trophies_have_it_under">不到 1%% 的人有</string>
+    <string name="trophies_players_have">%1$d%% 的玩家拥有</string>
+    <string name="trophies_players_under">不到 1%% 的玩家拥有</string>
+    <string name="trophies_hint_next">下一个</string>
+    <string name="trophies_more">更多</string>
+    <string name="trophies_view_finished">已通关</string>
+    <string name="trophies_none_finished">还没有通关的游戏。</string>
+    <string name="trophies_shelf_first">你的第一枚奖牌放这里。</string>
+    <string name="trophies_softcore">软核 %1$d 分</string>
+    <string name="trophies_none">这里没有。</string>
+    <string name="trophies_none_missable">这里没有会错过的。</string>
+    <string name="trophies_none_locked">全部拿到了，漂亮！</string>
+    <plurals name="trophies_points">
+        <item quantity="other">%1$d 分</item>
+    </plurals>
+    <plurals name="trophies_left">
+        <item quantity="other">还剩 %1$d 个</item>
+    </plurals>
+    <plurals name="trophies_left_in">
+        <item quantity="other">%2$s 还剩 %1$d 个</item>
+    </plurals>
+    <plurals name="trophies_count_to_go">
+        <item quantity="other">还差 %1$d</item>
+    </plurals>
+</resources>

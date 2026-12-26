@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,9 +105,9 @@ enum class Glyph {
 @Composable
 fun GlyphChip(glyph: Glyph, color: Color, size: Dp = 30.dp, modifier: Modifier = Modifier, round: Boolean = false) {
     Box(
-        modifier.size(size).clip(RoundedCornerShape(if (round) size / 2 else size * 0.32f)).background(color.copy(alpha = 0.18f)),
+        modifier.size(size).clip(rounded(if (round) size / 2 else size * 0.32f)).background(color.copy(alpha = 0.18f)),
         contentAlignment = Alignment.Center,
-    ) { GlyphIcon(glyph, color, Modifier.padding(size * 0.2f)) }
+    ) { GlyphIcon(glyph, color, Modifier.padding((size * 0.2f).coerceAtLeast(0.dp))) }
 }
 
 @Composable

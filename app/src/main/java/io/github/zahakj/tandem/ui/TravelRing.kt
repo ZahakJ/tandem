@@ -66,6 +66,10 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     private val shown = Animatable(0f)
     /** The overlay itself: the tiles' places are asked in its coordinates, where the ring is drawn. */
     internal var overlay: LayoutCoordinates? = null
+    /** In the one-row view the ring keeps to the row (RowGlide.ring) and never travels: its box, in the overlay's coordinates. */
+    internal var rail: (() -> Rect?)? = null
+    /** What moves the tiles in their layers alone (the grid's zoom), read as the ring is drawn so that it goes along. */
+    internal var along: () -> Unit = {}
 
     /**
      * Where [c] is in the overlay, raised by [hop] (the lift of the tile the ring is on). Asked of the overlay, not
@@ -75,7 +79,9 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     private fun boxOf(c: LayoutCoordinates): Rect {
         val o = overlay?.takeIf { it.isAttached } ?: return c.boxInRoot().translate(0f, -hop)
         val p = o.localPositionOf(c, Offset.Zero)
-        return Rect(p.x, p.y - hop, p.x + c.size.width, p.y - hop + c.size.height)
+        // Both corners: while the tiles change size (the grid's zoom) it is drawn larger or smaller than it is laid out.
+        val q = o.localPositionOf(c, Offset(c.size.width.toFloat(), c.size.height.toFloat()))
+        return Rect(p.x, p.y - hop, q.x, q.y - hop)
     }
 
     /**
@@ -97,7 +103,7 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         this.key = key
         // From where the ring is drawn now, unless it was gone (the highlight came from the dock, say): then it
         // appears on the tile, never flying in from somewhere far.
-        val from = was?.takeIf { shown.value > 0.05f }?.let { w -> val l = offset(); Rect(w.left + l.left, w.top + l.top, w.right + l.right, w.bottom + l.bottom) }
+        val from = was?.takeIf { shown.value > 0.05f && rail == null }?.let { w -> val l = offset(); Rect(w.left + l.left, w.top + l.top, w.right + l.right, w.bottom + l.bottom) }
         val velocity = lag.velocity
         val start = if (from == null) Rect.Zero else Rect(from.left - to.left, from.top - to.top, from.right - to.right, from.bottom - to.bottom)
         // Drawn from where it is at once; the spring takes over when its coroutine runs (a frame drawn in between
@@ -106,7 +112,7 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         scope.launch {
             lag.snapTo(start)
             if (pending === start) pending = null
-            if (from != null) lag.animateTo(Rect.Zero, spring(0.7f, 600f), initialVelocity = velocity)
+            if (from != null) lag.animateTo(Rect.Zero, spring(0.75f, 900f), initialVelocity = velocity)
         }
         scope.launch { shown.animateTo(1f, Motion.timed(90)) }
     }
@@ -126,10 +132,12 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     /** Draws the ring, grown by [grow] about its middle as the tile is; nothing while [hidden] (a swap arriving). */
     internal fun DrawScope.drawRing(grow: Float, gap: Float, hidden: Boolean) {
         moved
+        along()
         val a = shown.value
         if (a < 0.01f || hidden) return
-        val t = place?.takeIf { it.isAttached }?.let { boxOf(it).also { b -> target = b } } ?: target ?: return
-        val l = offset()
+        val rail = rail?.invoke()?.translate(0f, -hop)
+        val t = rail ?: place?.takeIf { it.isAttached }?.let { boxOf(it).also { b -> target = b } } ?: target ?: return
+        val l = if (rail != null) Rect.Zero else offset()
         val r = Rect(t.left + l.left, t.top + l.top, t.right + l.right, t.bottom + l.bottom)
         val c = r.center
         val inflate = gap + stroke / 2f

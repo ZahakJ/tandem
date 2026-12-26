@@ -116,8 +116,6 @@
     <string name="widgets_bottom">Pantalla en reposo</string>
     <string name="widgets_bottom_greeting">Saludo</string>
     <string name="widgets_bottom_help">Elige qué muestra la pantalla inferior en reposo.</string>
-    <string name="widgets_minutes">%1$dm</string>
-    <string name="widgets_hours_minutes">%1$dh %2$dm</string>
     <string name="widgets_under_minute">menos de 1m</string>
     <string name="widgets_storage_checking">Revisando el almacenamiento…</string>
     <string name="widgets_free">%1$s libres</string>
@@ -141,15 +139,13 @@
     <string name="widgets_battery_full_in">Llena en %1$s</string>
     <string name="widgets_battery_left">Quedan unas %1$s</string>
     <string name="widgets_battery_warm">%1$s · tibia</string>
-    <string name="widgets_date_short">EEE d MMM</string>
-    <string name="widgets_date_day_month">d \'de\' MMMM</string>
     <string name="widgets_clock_style">Estilo de reloj: %1$s</string>
     <string name="widgets_np_start">Inicia un juego y esperará aquí</string>
-    <string name="widgets_np_shizuku">Permite a Tandem en Shizuku para ver los juegos abiertos</string>
+    <string name="widgets_np_shizuku">Activa el acceso al dispositivo para ver los juegos abiertos</string>
     <string name="widgets_np_nothing">Nada abierto</string>
     <string name="widgets_np_cant_see">No se ven los juegos</string>
     <string name="widgets_np_wait">Los juegos que dejas abiertos esperan aquí</string>
-    <string name="widgets_np_needs">Requiere Shizuku</string>
+    <string name="widgets_np_needs">Requiere acceso al dispositivo</string>
     <string name="widgets_np_running">● Abierto</string>
     <string name="widgets_np_this_time">%1$s · %2$s esta vez</string>
     <string name="widgets_np_in_app">%1$s · %2$s</string>

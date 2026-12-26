@@ -195,7 +195,7 @@ class FolderSource(private val wire: Wire) : Source {
         private const val MOST_FILES = 250_000
         private const val MOST_FOLDERS = 40_000
         private const val PLAYLIST = 64 * 1024L
-        private const val ASK = """<?xml version="1.0" encoding="utf-8"?><propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/><getlastmodified/></prop></propfind>"""
+        internal const val ASK = """<?xml version="1.0" encoding="utf-8"?><propfind xmlns="DAV:"><prop><resourcetype/><getcontentlength/><getlastmodified/></prop></propfind>"""
 
         private fun join(dir: String, name: String) = if (dir.isEmpty()) name else "$dir/$name"
 

@@ -452,11 +452,11 @@ object UpNext {
 @Composable
 fun rememberNow(periodMs: Long): Long {
     val owner = LocalLifecycleOwner.current
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var now by remember { mutableLongStateOf(WallClock.now()) }
     LaunchedEffect(owner, periodMs) {
         owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
-                now = System.currentTimeMillis()
+                now = WallClock.now()
                 delay(periodMs - now % periodMs + 5)
             }
         }
@@ -754,7 +754,7 @@ fun WidgetHost() {
             when {
                 b == Button.Y && WidgetUi.moving == null && (Nav.route == Route.Home || onWidgets) ->
                     WidgetUi.focused?.let { WidgetUi.openMenu(it, WidgetUi.focusedArea, WidgetUi.focusedInEditor) }
-                onWidgets && (b == Button.L1 || b == Button.R1) && !io.github.zahakj.tandem.Buttons.repeat -> { WidgetUi.moving = null; WidgetUi.editorTab = 1 - WidgetUi.editorTab }
+                onWidgets && !ScreenRoles.oneScreen && (b == Button.L1 || b == Button.R1) && !io.github.zahakj.tandem.Buttons.repeat -> { WidgetUi.moving = null; WidgetUi.editorTab = 1 - WidgetUi.editorTab }
             }
         }
     }

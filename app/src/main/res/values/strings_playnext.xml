@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Play next: one idea at a time for what to play now, each with a reason Tandem can prove. -->
+    <string name="playnext_title">Play next</string>
+    <string name="playnext_kind_carry">Carry on</string>
+    <string name="playnext_kind_fresh">Something new</string>
+    <string name="playnext_kind_quick">Quick to finish</string>
+    <string name="playnext_ask_kind">What kind?</string>
+    <string name="playnext_ask_time">How long do you have?</string>
+    <string name="playnext_list">Your list</string>
+    <string name="playnext_time_short">20 min</string>
+    <string name="playnext_time_hours">1 to 2 h</string>
+    <string name="playnext_time_evening">All evening</string>
+    <string name="playnext_pip_fits">This one fits.</string>
+    <string name="playnext_pip_idea">Here\'s an idea.</string>
+    <string name="playnext_say_last_today">Last played today.</string>
+    <string name="playnext_say_last_yesterday">Last played yesterday.</string>
+    <string name="playnext_say_begun">You\'ve started this.</string>
+    <string name="playnext_say_left">About %1$s left.</string>
+    <string name="playnext_say_sittings">Sessions run about %1$s.</string>
+    <string name="playnext_say_queued">On your list.</string>
+    <string name="playnext_say_unstarted">Never started.</string>
+    <string name="playnext_say_series">Same series as %1$s, which you finished.</string>
+    <string name="playnext_say_maker">Same maker as %1$s, which you finished.</string>
+    <string name="playnext_say_added_today">Added today.</string>
+    <string name="playnext_say_waiting">In your library since %1$s.</string>
+    <string name="playnext_say_whole">About %1$s in all.</string>
+    <string name="playnext_bar_played">%1$s played</string>
+    <string name="playnext_bar_whole">About %1$s</string>
+    <string name="playnext_note_none">No games here yet.</string>
+    <string name="playnext_note_start">Nothing played yet. Here\'s a place to start.</string>
+    <string name="playnext_note_nothing">Nothing fits that. Try another.</string>
+    <string name="playnext_note_aside">That\'s every idea for now.</string>
+    <string name="playnext_hint_next">Next idea</string>
+    <string name="playnext_hint_not_now">Not now</string>
+    <string name="playnext_hint_clear">Clear</string>
+    <string name="playnext_view">Ideas at once</string>
+    <string name="playnext_view_one">One</string>
+    <string name="playnext_view_three">Three</string>
+    <string name="playnext_view_help">One idea in full art, or three side by side.</string>
+    <string name="playnext_your_trophies_of">%1$d of %2$d</string>
+    <plurals name="playnext_say_last_days">
+        <item quantity="one">Last played %1$d day ago.</item>
+        <item quantity="other">Last played %1$d days ago.</item>
+    </plurals>
+    <plurals name="playnext_say_last_weeks">
+        <item quantity="one">Last played %1$d week ago.</item>
+        <item quantity="other">Last played %1$d weeks ago.</item>
+    </plurals>
+    <plurals name="playnext_say_trophies">
+        <item quantity="one">%1$d trophy left.</item>
+        <item quantity="other">%1$d trophies left.</item>
+    </plurals>
+    <plurals name="playnext_say_added">
+        <item quantity="one">Added %1$d day ago.</item>
+        <item quantity="other">Added %1$d days ago.</item>
+    </plurals>
+    <string name="playnext_your_time">%1$s in all</string>
+</resources>

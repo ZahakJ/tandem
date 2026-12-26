@@ -32,6 +32,29 @@
         <item quantity="other">%1$d 个平台</item>
     </plurals>
     <string name="library_settings_systems_help">开启或关闭平台，并选择模拟器。</string>
+    <string name="library_settings_esde">ES-DE 里的模拟器</string>
+    <string name="library_settings_esde_help">也列出 ES-DE 清单里已安装的模拟器。</string>
+    <string name="library_settings_esde_again">重新读取 ES-DE</string>
+    <string name="library_settings_esde_again_help">现在重新读取 ES-DE 的清单。</string>
+    <string name="library_settings_esde_off">请先打开“ES-DE 里的模拟器”</string>
+    <string name="library_settings_esde_none">没找到清单</string>
+    <string name="library_settings_esde_broken">%1$s 没能读完整</string>
+    <string name="library_esde_left">ES-DE 里没能用上的</string>
+    <string name="library_esde_left_line">%1$s：%2$s</string>
+    <string name="library_esde_no_rule">清单没说明是哪个应用</string>
+    <string name="library_esde_unknown">不支持 %1$s</string>
+    <string name="library_esde_no_screen">已安装的版本不能这样启动</string>
+    <string name="library_esde_closed">其他应用打不开它</string>
+    <string name="library_esde_android">它打开的是 Android 应用，不是游戏文件</string>
+    <string name="library_esde_unclear">读不懂它的命令</string>
+    <string name="library_esde_gone">%1$s 已经用不了了。</string>
+    <string name="library_esde_gone_instead">%1$s 已经用不了了，改用 %2$s。</string>
+    <plurals name="library_settings_esde_found">
+        <item quantity="other">%1$d 个模拟器</item>
+    </plurals>
+    <plurals name="library_esde_left_more">
+        <item quantity="other">还有 %1$d 个</item>
+    </plurals>
     <string name="library_settings_apps">Android 应用</string>
     <string name="library_settings_apps_value">游戏和应用</string>
     <string name="library_settings_apps_help">选择哪些应用算作游戏。</string>
@@ -46,9 +69,9 @@
     <string name="library_settings_apps_open_one">上屏 · 单屏</string>
     <string name="library_settings_apps_open_only_one">只找到一块屏幕，应用总会在它上面打开</string>
     <string name="library_settings_move">长按返回键移动</string>
-    <string name="library_settings_move_needs_shizuku">需要 Shizuku</string>
+    <string name="library_settings_move_needs_shizuku">需要设备权限</string>
     <string name="library_settings_move_needs_home">需要 Home 键服务</string>
-    <string name="library_settings_move_shizuku_toast">这需要 Shizuku</string>
+    <string name="library_settings_move_shizuku_toast">请先在设置里打开“设备权限”</string>
     <string name="library_settings_move_home_toast">这需要 Home 键服务</string>
     <string name="library_settings_move_off">关</string>
     <string name="library_settings_move_apps">应用</string>
@@ -548,11 +571,13 @@
     <string name="library_art_kind_front">实体包装</string>
     <string name="library_art_kind_spine">包装侧脊</string>
     <string name="library_art_kind_logo">标志</string>
+    <string name="library_art_kind_icon">图标</string>
     <string name="library_art_kind_yours">你的图片</string>
     <string name="library_art_kind_other">图片</string>
     <string name="library_art_origin_yours">你的文件</string>
     <string name="library_art_origin_download">已下载</string>
     <string name="library_art_origin_folder">图片文件夹</string>
+    <string name="library_art_origin_game">来自游戏</string>
     <string name="library_screenart_preview">预览</string>
     <string name="library_screenart_top">上屏</string>
     <string name="library_screenart_bottom">下屏</string>
@@ -569,6 +594,7 @@
     <string name="library_screenart_file_sub">掌机里的一张图片，显示在这块屏上</string>
     <string name="library_screenart_small">太小，铺不满下屏：会完整地缩小显示，垫在它自己的模糊图上</string>
     <string name="library_gedit_on_screens">屏幕上显示</string>
+    <string name="library_gedit_on_screen">屏幕上显示</string>
     <string name="library_gedit_its_pictures">它的图片</string>
     <string name="library_gedit_on_top">正显示在上屏</string>
     <string name="library_gedit_on_bottom">正显示在下屏</string>

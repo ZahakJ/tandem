@@ -159,20 +159,6 @@ class ShortcutTest {
         assertEquals(DeviceKind.Other, DeviceKind.of(null, null, aynAssistant = false))
     }
 
-    @Test fun theRetroidSuggestionWaitsForItsKey() {
-        // Not known yet: nothing to suggest.
-        assertNull(ShortcutPresets.suggestion(DeviceKind.Retroid, retroidKey = 0))
-        val p = ShortcutPresets.suggestion(DeviceKind.Retroid, retroidKey = 300)!!
-        assertEquals(300, p.key)
-        assertEquals(Gesture.Double, p.gesture)
-        assertNull(ShortcutPresets.suggestion(DeviceKind.Thor, retroidKey = 300))
-        assertNull(ShortcutPresets.suggestion(DeviceKind.Other, retroidKey = 300))
-        // Already in use: the suggestion goes away.
-        val used = Shortcuts.resolve(MonitorSettings(shortcut = "key", shortcutKey = 300, shortcutGesture = "double"), DeviceKind.Retroid)
-        assertTrue(ShortcutPresets.inUse(used, p))
-        assertFalse(ShortcutPresets.inUse(used.copy(gesture = Gesture.Hold), p))
-    }
-
     // ---- picking a button ----
 
     @Test fun pickingTakesTheNextKeyAndItsRelease() {

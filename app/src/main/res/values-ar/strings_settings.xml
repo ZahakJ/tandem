@@ -5,6 +5,7 @@
     <string name="settings_page_look">المظهر والأجواء</string>
     <string name="settings_page_home">الرئيسية والتخطيط</string>
     <string name="settings_page_screens">الشاشتان</string>
+    <string name="settings_page_screens_one">الشاشة</string>
     <string name="settings_page_sound">الصوت والموسيقى</string>
     <string name="settings_page_controls">التحكّم</string>
     <string name="settings_page_library">المكتبة والصور</string>
@@ -13,6 +14,7 @@
     <string name="settings_page_look_blurb">السمات وحزم السمات، والألوان والخلفيات، وأيقونات المنصّات، والحركة، واللغة.</string>
     <string name="settings_page_home_blurb">تخطيط الرئيسية وشاشتها، وطريقة عرض الألعاب داخل كل منصّة، وشريط التطبيقات والأدوات، والساعة وشاشة التوقف.</string>
     <string name="settings_page_screens_blurb">اختر ما تعرضه كل شاشة.</string>
+    <string name="settings_page_screens_one_blurb">اختر كيف تدور الشاشة وما يظهر فيها من صور.</string>
     <string name="settings_page_sound_blurb">غيّر الأصوات والموسيقى ومستواها.</string>
     <string name="settings_page_controls_blurb">اضبط الأزرار وأذرع التحكّم.</string>
     <string name="settings_page_library_blurb">أدر ألعابك ومنصّاتك وصورها.</string>
@@ -57,7 +59,7 @@
         <item quantity="other">%1$d منصّة</item>
     </plurals>
     <string name="settings_page_play_resume_ready">الاستئناف جاهز</string>
-    <string name="settings_page_play_resume_shizuku">الاستئناف يحتاج Shizuku</string>
+    <string name="settings_page_play_resume_shizuku">الاستئناف يحتاج صلاحيات الجهاز</string>
 
     <string name="settings_sub_wallpaper">الخلفية</string>
     <string name="settings_sub_wallpaper_help">خلفية كل شاشة، ومقدار تعتيم الصور والفيديوهات.</string>
@@ -222,10 +224,6 @@
     <string name="settings_job_unknown">مشكلة غير معروفة</string>
 
     <string name="settings_about">حول</string>
-    <string name="settings_about_resume">استئناف الألعاب الجارية</string>
-    <string name="settings_about_resume_ready">جاهز</string>
-    <string name="settings_about_resume_allow">اسمح في Shizuku</string>
-    <string name="settings_about_resume_help">عُد إلى لعبة تعمل دون إعادة تشغيلها.</string>
     <string name="settings_shizuku_on">الاستئناف مفعّل: تكمل ألعابك من حيث توقفت تمامًا</string>
     <string name="settings_shizuku_start">شغّل تطبيق Shizuku أولًا، ثم عُد إلى هنا</string>
     <string name="settings_about_tandem">حول Tandem</string>
@@ -241,9 +239,6 @@
     <string name="settings_picker_now">الحالي: %1$s</string>
 
     <string name="settings_showcase_in_use">قيد الاستخدام</string>
-    <string name="settings_showcase_continue">تابِع اللعب</string>
-    <string name="settings_showcase_systems">المنصّات</string>
-    <string name="settings_showcase_collections">المجموعات</string>
     <string name="settings_showcase_home">الرئيسية</string>
 
     <string name="settings_home_search">البحث في الإعدادات</string>
@@ -303,6 +298,8 @@
     <string name="settings_updates_auto_help">اسأل GitHub عن إصدار جديد مرة في اليوم.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">العب ألعاب DroidDeck من Tandem.</string>
+    <string name="settings_sub_esde">ES-DE</string>
+    <string name="settings_sub_esde_help">استخدم المحاكيات المذكورة في قوائم ES-DE لديك.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">العب ألعاب GameNative من Tandem.</string>
     <string name="settings_continue_card">بطاقة «تابِع»</string>
@@ -342,4 +339,31 @@
     <string name="settings_words_wifi">واي فاي لاسلكي شبكة إنترنت</string>
     <string name="settings_words_loading">تحميل</string>
     <string name="settings_words_screen_off">إطفاء الشاشة سوداء</string>
+    <string name="settings_access">صلاحيات الجهاز</string>
+    <string name="settings_access_help">تتيح لـ Tandem إعادة الألعاب الجارية وأخذ لقطات الشاشة والتحكّم في Wi-Fi.</string>
+    <string name="settings_access_handheld">مدمجة في الجهاز</string>
+    <string name="settings_access_handheld_detail">لا شيء لتثبيته.</string>
+    <string name="settings_access_shizuku_detail">تطبيق تثبّته وتشغّله بنفسك.</string>
+    <string name="settings_access_off_detail">تبدأ الألعاب من جديد.</string>
+    <string name="settings_access_ask">أتسمح لـ Tandem باستخدام صلاحيات هذا الجهاز؟</string>
+    <string name="settings_access_shizuku_ask">أتسمح لـ Tandem باستخدام Shizuku؟</string>
+    <string name="settings_access_ask_off">يمكنك تعطيل ذلك متى شئت من الإعدادات.</string>
+    <string name="settings_access_apps">الألعاب والتطبيقات</string>
+    <string name="settings_access_apps_detail">رؤيتها وإغلاقها ونقلها وإيقافها مؤقتًا</string>
+    <string name="settings_access_screen">الشاشة والأزرار</string>
+    <string name="settings_access_screen_detail">أخذ لقطات الشاشة والمقاطع، وإرسال الضغطات واللمسات</string>
+    <string name="settings_access_wireless">الاتصال اللاسلكي</string>
+    <string name="settings_access_wireless_detail">التحكّم في Wi-Fi والبلوتوث ووضع الطيران، والاتصال بالشبكات ونسيانها</string>
+    <string name="settings_access_saves">ملفات الحفظ والتخزين</string>
+    <string name="settings_access_saves_detail">جزء صغير يعمل بصلاحيات الجذر (root): يقرأ ملفات الحفظ وقوائم الألعاب ويغيّرها داخل مجلدات المحاكيات وتطبيقات الألعاب. ويمكن أيضًا مسح ذاكرتها المؤقتة</string>
+    <string name="settings_access_system">النظام</string>
+    <string name="settings_access_system_detail">تغيير إعدادات الشاشة والسرعة والمروحة، وإخفاء لوحة الجهاز نفسه، ومنح Tandem الأذونات، وتفعيل خدمة تسهيل الاستخدام الخاصة به، وتثبيت تحديثاته</string>
+    <string name="settings_access_turn_on">السماح</string>
+    <string name="settings_access_on">صلاحيات الجهاز مفعّلة</string>
+    <string name="settings_access_starting">جارٍ التشغيل…</string>
+    <string name="settings_access_silent">أعد تشغيل الجهاز</string>
+    <string name="settings_access_silent_said">لا ردّ. أعد تشغيل الجهاز للمحاولة من جديد.</string>
+    <string name="settings_access_refused">غير متاح</string>
+    <string name="settings_access_refused_said">لم يسمح نظام هذا الجهاز بذلك. يمكنك استخدام Shizuku بدلًا من ذلك.</string>
+    <string name="settings_words_access">استئناف متابعة ألعاب جارية shizuku روت صلاحية إذن</string>
 </resources>

@@ -29,7 +29,7 @@ class ContentRate(private val app: Context) {
     @Synchronized
     fun want(on: Boolean, physicalId: Long?) {
         if (!on || physicalId == null) { stop(); return }
-        if (proc?.isAlive == true && display == physicalId) return
+        if (proc?.let(Shell::alive) == true && display == physicalId) return
         stop()
         val apk = runCatching { app.applicationInfo.sourceDir }.getOrNull() ?: return
         // exec: the counter is the shell's own process, so nothing is left behind when it goes.

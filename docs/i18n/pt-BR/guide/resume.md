@@ -1,6 +1,6 @@
 # Retomar e Shizuku
 
-O Tandem pode trazer de volta um jogo aberto em vez de começar de novo. Isso precisa do Shizuku; sem ele, os jogos começam do zero, como na maioria dos frontends.
+O Tandem pode trazer de volta um jogo aberto em vez de começar de novo. Isso precisa do [acesso do próprio portátil](#the-handhelds-own-device-access) ou do Shizuku; sem nenhum dos dois, os jogos começam do zero, como na maioria dos frontends.
 
 ## O que o Retomar faz
 
@@ -12,7 +12,7 @@ Aperte <kbd>Home</kbd> no meio do jogo, dê uma olhada e escolha o mesmo jogo: s
 - Retomar é rápido: um zoom curto em vez da animação inteira de início, e sem a pergunta de fechar o jogo, já que nada é fechado.
 - Retomar conta no tempo de jogo, mas não como uma nova partida.
 
-## Por que precisa do Shizuku
+## Por que precisa de acesso
 
 O Android não deixa um app ver quais outros estão rodando. O [Shizuku](https://shizuku.rikka.app/) permite que um app autorizado por você rode alguns comandos com direitos de nível `adb`.
 
@@ -31,9 +31,26 @@ Um jogo conta como rodando só enquanto o emulador tem uma janela aberta, na fre
 - Nos emuladores com tela de jogo separada (Eden, Azahar, Dolphin, Cemu, DuckStation, AetherSX2, melonDS, Winlator), essa tela precisa estar aberta; só o menu não conta.
 - Um processo que o Android mantém depois que você fecha um jogo nunca aparece como rodando nem gera pergunta.
 
+## O acesso do próprio portátil
+
+Alguns portáteis têm um acesso criado pelo fabricante; os da AYN e da Retroid têm. Neles, tudo nesta página funciona sem o Shizuku: não há nada para instalar.
+
+Ele fica desativado até você ativar, na configuração inicial ou em **Configurações › Jogando › Jogando › Acesso ao dispositivo**:
+
+| Opção | O que significa |
+| --- | --- |
+| **Integrado** | Só aparece se o portátil tiver. O Tandem primeiro diz o que ele permite e depois pergunta. |
+| **Shizuku** | O app explicado abaixo. Se você já usa, nada muda até você escolher. |
+| **Desativado** | Os jogos começam do zero, e os recursos abaixo ficam indisponíveis. |
+
+O Tandem inicia um pequeno ajudante próprio, que só faz uma lista fixa de coisas e não responde a nenhum outro app. Escolha **Desativado** e ele para na hora.
+
+- **Reinicie o portátil**: o serviço do fabricante não respondeu. Reinicie para tentar de novo; enquanto isso, o Shizuku funciona.
+- **Indisponível**: o sistema do portátil não permite, por exemplo depois de uma atualização. Use o Shizuku.
+
 ## Para que o Shizuku é usado
 
-O Retomar é o principal motivo, mas, com o Shizuku rodando e o Tandem autorizado, outros recursos também o usam. Sem ele, cada um simplesmente fica indisponível (a configuração diz **Requer Shizuku**), e o resto funciona.
+O Retomar é o principal motivo, mas, com o Shizuku rodando ou o acesso do próprio portátil ativado, outros recursos também o usam. Sem ele, cada um simplesmente fica indisponível (a configuração diz **Requer acesso ao dispositivo**), e o resto funciona.
 
 | Recurso | Sem o Shizuku |
 | --- | --- |
@@ -41,8 +58,8 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando e o Tandem autorizad
 | **Fechar o jogo anterior**, **Perguntar antes de fechar**, **Fechar jogo** no companheiro | O Tandem nunca fecha jogos |
 | A **captura** do companheiro e a **+ Captura** nas [Notas](notes.md) | Sem capturas pela tela inferior |
 | O **clipe** do companheiro começar sem pedir permissão | O Android pede o microfone e a captura de tela |
-| O teclado e o trackpad do [Deck](ayn-thor.md#while-you-play) | O Deck diz **Requer Shizuku** |
-| [Perfis de desempenho](ayn-thor.md#performance-profiles) nos portáteis AYN | As linhas dizem **Requer Shizuku** |
+| O teclado e o trackpad do [Deck](ayn-thor.md#while-you-play) | O Deck diz **Requer acesso ao dispositivo** |
+| [Perfis de desempenho](ayn-thor.md#performance-profiles) nos portáteis AYN | As linhas dizem **Requer acesso ao dispositivo** |
 | [Mover apps](apps.md#moving-an-open-app) entre telas segurando Voltar | Indisponível |
 | [Jogar com um controle](controls.md#play-with-a-controller-passthrough) (ou root) | Um controle novo precisa ser mapeado em cada emulador |
 | Blocos de Wi-Fi, Bluetooth e modo avião alternados na hora nas configurações rápidas | Os blocos abrem a tela do Android |
@@ -52,17 +69,17 @@ O Retomar é o principal motivo, mas, com o Shizuku rodando e o Tandem autorizad
 | [Peanuts Native](switch.md#peanuts-native): jogos de Switch nativos e **Compilar versão nativa** | Os jogos de Switch rodam no Eden Duo ou no Eden |
 | O **Fechar junto com o jogo** de um app companheiro | O app continua aberto |
 | **Jogos ocultos offline** ([modo privado](privacy.md#private-mode)) | Indisponível |
-| **Pausar na suspensão** (precisa do Shizuku **como root**) | Os jogos continuam rodando com a tela apagada |
-| A [sincronização de saves do Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (precisa de root) | Cada app guarda o próprio save |
+| **Pausar na suspensão** (precisa do acesso do próprio portátil, ou do Shizuku **como root**, e do [Botão Home do controle](controls.md#the-controllers-home-guide-button) ativado) | Os jogos continuam rodando com a tela apagada |
+| A [sincronização de saves do Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (precisa do acesso do próprio portátil ou de root) | Cada app guarda o próprio save |
 
-## Como configurar
+## Como configurar o Shizuku
 
-Uma configuração única, mais um reinício rápido do Shizuku depois de cada vez que o aparelho reinicia.
+Não é preciso se o portátil tem o próprio acesso. Uma configuração única, mais um reinício rápido do Shizuku depois de cada vez que o aparelho reinicia.
 
 1. Instale o Shizuku e abra-o.
 2. Inicie-o. Sem root, use a opção de início por depuração sem fio e siga o pareamento (o Wi-Fi é preciso para iniciar, não para continuar rodando).
 3. Autorize o Tandem: na tela de configuração do Tandem (passo **Retomar jogos**), se o Shizuku já estiver rodando, ou depois, na lista de apps autorizados do Shizuku.
-4. **Configurações › Jogando › Jogando › Retomar jogos em execução** mostra **Pronto** quando funcionar.
+4. **Configurações › Jogando › Jogando › Acesso ao dispositivo** mostra **Shizuku** quando funcionar.
 
 > [!IMPORTANT]
 > Na maioria dos aparelhos o Shizuku não sobrevive a um reinício: inicie-o de novo depois de reiniciar.
@@ -75,7 +92,7 @@ Um emulador segura um jogo por vez, qualquer que seja o sistema: o RetroArch rod
 
 Quando você aperta <kbd>A</kbd> em um jogo, o Tandem:
 
-1. Pergunta ao Shizuku se o emulador do jogo está rodando.
+1. Verifica se o emulador do jogo está rodando.
 2. Se estiver, e o último jogo que o Tandem abriu nele for este, traz para a frente. Isso é retomar.
 3. Se estiver rodando um jogo **diferente**, fecha o emulador primeiro e depois inicia o novo. Alguns emuladores ignoram um jogo novo com outro aberto, então é o único jeito confiável de trocar.
 4. Com **Fechar o jogo anterior** ativado, fecha também todos os outros emuladores abertos.
@@ -115,7 +132,7 @@ O Tandem só pergunta sobre jogos que ele mesmo abriu, pois só esses podem ter 
 
 ## Solução de problemas
 
-**O selo nunca aparece.** Se **Retomar jogos em execução** disser **Permitir no Shizuku**, o Shizuku não está rodando ou o Tandem não está autorizado nele.
+**O selo nunca aparece.** Veja **Configurações › Jogando › Jogando › Acesso ao dispositivo**. Se disser **Desativado** e você usa o Shizuku, o Shizuku não está rodando ou o Tandem não está autorizado nele.
 
 **O jogo reiniciou mesmo assim.** O Android pode ter fechado o emulador em segundo plano para liberar memória, ou o emulador encerra quando você sai; procure nas configurações dele uma opção de pausar em segundo plano.
 

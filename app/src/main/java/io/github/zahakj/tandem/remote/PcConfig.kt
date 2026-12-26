@@ -34,13 +34,29 @@ data class PcConfig(
     val greeting: String = "",
     /** Whether the player's artwork sources are asked for covers of games the PC has no picture of: null until they said. */
     val lookUp: Boolean? = null,
+    /** The day (since 1970) they put that question off; null while they haven't. */
+    val lookUpLater: Long? = null,
     /** RomM's own id for this device, for its saves. */
     val device: String = "",
+    /** Saves are kept there too ([io.github.zahakj.tandem.saves.SaveLink]): a folder shared for writing, on its own port with its own password. */
+    val savesOn: Boolean = false,
+    val savesPort: Int = 0,
+    val savesPassword: String = "",
+    /** The id in the saves folder's marker. */
+    val savesId: String = "",
+    val savesGreeting: String = "",
+    /** This device among those that keep saves there. */
+    val savesDevice: String = "",
 ) {
     val on: Boolean get() = kind.isNotEmpty() && address.isNotEmpty()
     val romm: Boolean get() = kind == ROMM
     /** Tells one PC's list from another's, without anything secret. */
     val id: String get() = "$kind|$address|$user"
+
+    /** Whether to ask about [lookUp] on [today]: until there is an answer, and not again on the day it was put off. */
+    fun asksLookUp(today: Long): Boolean = lookUp == null && lookUpLater != today
+    /** "Not now" on [today]: it is asked once more another day, and a second one is a no. */
+    fun putOff(today: Long): PcConfig = if (lookUpLater == null) copy(lookUpLater = today) else copy(lookUp = false)
 
     companion object { const val FOLDER = "folder"; const val ROMM = "romm" }
 }
@@ -53,7 +69,7 @@ object PcStore {
     const val FILE = "pc-games.json"
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "tandem-pc-store").apply { isDaemon = true } }
-    private val seal = SealedFields(FILE, setOf("password", "token"))
+    private val seal = SealedFields(FILE, setOf("password", "token", "savesPassword"))
     private var dir: File? = null
 
     /** What was connected or changed since the start; null while [kept] still says it all. */
@@ -64,6 +80,8 @@ object PcStore {
 
     val config: PcConfig get() = changed ?: kept ?: read()
     val on: Boolean get() = (changed ?: kept)?.on ?: there
+    /** [config] if something has read it already: never reads the file or asks the keystore, so it may be asked while drawing. */
+    val known: PcConfig? get() = changed ?: kept
 
     fun init(ctx: Context) { if (dir == null) initIn(ctx.applicationContext.noBackupFilesDir) }
 
@@ -103,9 +121,10 @@ object PcStore {
         val a = runCatching { Address.parse(c.address) }.getOrNull()
         return listOfNotNull(
             // The name Tandem suggests is no secret, and its own name is all over a log.
-            c.password, c.token, c.user.takeIf { !it.equals("tandem", true) }, c.address, a?.host, c.pin, c.name.takeIf { it.isNotEmpty() && !it.equals("RomM", true) }, c.device,
+            c.password, c.token, c.savesPassword, c.savesId, c.savesDevice, c.user.takeIf { !it.equals("tandem", true) }, c.address, a?.host, c.pin, c.name.takeIf { it.isNotEmpty() && !it.equals("RomM", true) }, c.device,
             // As the header carries them.
             if (c.password.isEmpty()) null else Wire.basic(c.user, c.password).removePrefix("Basic "),
+            if (c.savesPassword.isEmpty()) null else Wire.basic(io.github.zahakj.tandem.saves.SaveLink.USER, c.savesPassword).removePrefix("Basic "),
         ).filter { it.isNotEmpty() }
     }
 }

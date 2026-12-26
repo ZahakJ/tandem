@@ -34,7 +34,6 @@
     <string name="home_hero_gradient_none">بلا تأثير</string>
     <string name="home_hero_running">● تعمل</string>
     <string name="home_clock_all_apps">كل التطبيقات</string>
-    <string name="home_clock_date">EEEE، d MMMM</string>
 
     <string name="home_resume_continue">تابِع</string>
     <string name="home_resume_session">%1$s في هذه الجلسة</string>
@@ -290,7 +289,7 @@
     <string name="home_running_played">%1$s · لعبت %2$s هذه المرة</string>
     <string name="home_running_app">%1$s · %2$s</string>
     <string name="home_running_closed">أُغلقت %1$s</string>
-    <string name="home_running_close_failed">تعذّر إغلاقها. هل Shizuku يعمل؟</string>
+    <string name="home_running_close_failed">تعذّر إغلاقها. هل «صلاحيات الجهاز» مفعّلة؟</string>
     <plurals name="home_running_closed_all">
         <item quantity="zero">لا شيء لإغلاقه. كل شيء مرتّب!</item>
         <item quantity="one">أُغلقت لعبة واحدة. كل شيء مرتّب!</item>
@@ -299,7 +298,7 @@
         <item quantity="many">أُغلقت %1$d لعبة. كل شيء مرتّب!</item>
         <item quantity="other">أُغلقت %1$d لعبة. كل شيء مرتّب!</item>
     </plurals>
-    <string name="home_running_close_all_failed">تعذّر إغلاقها. هل Shizuku يعمل؟</string>
+    <string name="home_running_close_all_failed">تعذّر إغلاقها. هل «صلاحيات الجهاز» مفعّلة؟</string>
     <string name="home_running_title">تعمل الآن</string>
     <plurals name="home_running_open">
         <item quantity="zero">لا شيء مفتوح</item>
@@ -310,7 +309,7 @@
         <item quantity="other">%1$d مفتوحة</item>
     </plurals>
     <string name="home_running_no_access">لا أرى التطبيقات الأخرى بعد</string>
-    <string name="home_running_no_access_detail">شغّل Shizuku واسمح لـ Tandem فيه، وسأعرض لك هنا كل لعبة تعمل.</string>
+    <string name="home_running_no_access_detail">فعّل «صلاحيات الجهاز»، وسأعرض لك هنا كل لعبة تعمل.</string>
     <string name="home_running_nothing">لا شيء يعمل</string>
     <string name="home_running_nothing_detail">ابدأ لعبة وستنتظرك هنا.</string>
     <string name="home_running_close_all_armed">مرّة ثانية ونُغلقها كلّها</string>
@@ -373,7 +372,6 @@
     <string name="home_crumb_library">المكتبة والصور</string>
     <string name="home_crumb_game_folders">مجلدات الألعاب</string>
     <string name="home_crumb_scrape">الصور والتفاصيل</string>
-    <string name="home_crumb_stats">إحصاءات اللعب</string>
     <string name="home_crumb_widgets">الأدوات</string>
     <string name="home_crumb_controls">التحكّم</string>
     <string name="home_crumb_rebind">إعادة تعيين الأزرار</string>
@@ -429,8 +427,8 @@
     <string name="home_play_title">الرئيسية واللعب</string>
     <string name="home_play_use_home">تطبيق الشاشة الرئيسية</string>
     <string name="home_play_use_home_help">افتح Tandem بزر Home.</string>
-    <string name="home_play_needs_shizuku">يحتاج Shizuku</string>
-    <string name="home_play_needs_shizuku_toast">يحتاج هذا إلى تشغيل Shizuku والسماح فيه لـ Tandem</string>
+    <string name="home_play_needs_shizuku">يحتاج صلاحيات الجهاز</string>
+    <string name="home_play_needs_shizuku_toast">فعّل «صلاحيات الجهاز» من الإعدادات أولًا</string>
     <string name="home_play_close_previous">أغلق اللعبة السابقة</string>
     <string name="home_play_close_previous_help">أغلق اللعبة الجارية عند بدء لعبة أخرى.</string>
     <string name="home_play_ask_closing">السؤال قبل الإغلاق</string>
@@ -463,7 +461,7 @@
     </plurals>
     <string name="home_play_freeze">إيقاف مؤقت أثناء السكون</string>
     <string name="home_play_needs_root">يحتاج Shizuku بصلاحيات الجذر</string>
-    <string name="home_play_freeze_help">أوقف الألعاب المفتوحة مؤقتًا ما دامت الشاشة مطفأة.</string>
+    <string name="home_play_freeze_help">أوقف الألعاب المفتوحة مؤقتًا ما دامت الشاشة مطفأة. يلزم تفعيل «زر Home في ذراع التحكّم».</string>
     <string name="home_play_needs_root_toast">يحتاج هذا إلى تشغيل Shizuku بصلاحيات الجذر</string>
     <string name="home_play_private">الوضع الخاص</string>
     <string name="home_play_private_help">أقفل الألعاب المخفية وأبقِ Tandem بلا إنترنت.</string>

@@ -13,7 +13,7 @@ import java.util.Locale
 /**
  * Imports game details from gamelist.xml files, the format ES-DE uses and Cocoon exports. Looks in:
  * - ROMs/<system>/gamelist.xml
- * - ES-DE/gamelists/<system>/gamelist.xml
+ * - ES-DE/gamelists/<system>/gamelist.xml, on internal storage and on cards
  * - the newest Cocoon backup in ROMs/backups
  *
  * Existing Tandem data wins for text fields the user may have edited; play counts and times take the larger value.
@@ -41,7 +41,7 @@ object Importer {
                 // Next to the games, in the ROMs folder and every other game folder tree (LibraryRoots).
                 for (root in Library.roots()) lib.platform.folders.forEach { add(File(Library.folder(it, root), "gamelist.xml")) }
                 lib.folders.forEach { add(File(it, "gamelist.xml")) }
-                ids.forEach { add(File(storage, "ES-DE/gamelists/$it/gamelist.xml")) }
+                for (home in EsDe.homes()) ids.forEach { add(File(home, "gamelists/$it/gamelist.xml")) }
                 if (cocoonBackup != null) ids.forEach { add(File(cocoonBackup, "categories/metadata/$it/gamelist.xml")) }
             }.distinct().filter { it.isFile }
             for (list in lists) {

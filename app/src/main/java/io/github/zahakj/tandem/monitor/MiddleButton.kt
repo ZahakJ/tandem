@@ -17,7 +17,10 @@ package io.github.zahakj.tandem.monitor
  * (AynPanel.kt). Either way the first press already works, learned or not.
  */
 
-/** What the middle button does: Tandem's panel, AYN's panel (untouched), or a press for Tandem and a hold for AYN. */
+/**
+ * What the middle button does: Tandem's panel, AYN's panel (untouched), or a press for Tandem and a hold for AYN. On a
+ * Retroid, whose panel hears every press: Tandem's, Retroid's, or a press for Retroid's and a double press for Tandem's.
+ */
 enum class MiddleMode(val id: String) {
     Monitor("monitor"), Ayn("ayn"), Split("split");
 

@@ -14,6 +14,21 @@ class PlayHistoryTest {
     /** A session of [key] starting [at] minutes after t0, [minutes] long. */
     private fun s(key: String, at: Long, minutes: Long) = PlaySession(key, t0 + at * min, minutes * 60)
 
+    // --- last played ---
+
+    /** One rule for every page: the moment the game was last started. */
+    @Test fun lastPlayedIsWhenItWasLastStarted() {
+        val a = s("snes/a", 0, 90)
+        val end = a.s + 90 * min
+        val late = 6 * 60 * min + 5 * min
+        assertEquals("no session: what the game says itself", 5L, PlayHistory.lastStarted(5L, null))
+        assertEquals("never played", 0L, PlayHistory.lastStarted(0L, null))
+        assertEquals("set when the session ended: the session's start", a.s, PlayHistory.lastStarted(end, a))
+        assertEquals("a session with no time of its own on the game", a.s, PlayHistory.lastStarted(0L, a))
+        assertEquals("still that session's, at the edge", a.s, PlayHistory.lastStarted(end + late, a))
+        assertEquals("a later start too short to count", end + late + 1, PlayHistory.lastStarted(end + late + 1, a))
+    }
+
     // --- merge ---
 
     @Test fun mergesWithNextOfSameGameWithinTenMinutes() {

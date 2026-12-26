@@ -600,14 +600,13 @@ private fun BtWatch() {
     val ctx = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     // Cheap checks (a permission, the adapter's state), so a grant or Bluetooth coming on shows at once.
-    LaunchedEffect(Unit) {
-        while (true) {
+    LaunchedEffect(lifecycle) {
+        lifecycle.everyWhileShown({ 1_500L }, now = true) {
             val was = BtPanel.granted
             BtPanel.granted = BtRadio.supported() && BtRadio.granted(ctx)
             // Just allowed: the status icons start hearing Bluetooth's connections too.
             if (BtPanel.granted && !was) RadioLinks.watchBt()
             BtPanel.enabled = BtRadio.enabled(ctx)
-            delay(1_500)
         }
     }
     val run = BtPanel.granted && BtPanel.enabled && BtRadio.supported()
@@ -722,7 +721,7 @@ private fun RadioFrame(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(line, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(line, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = linesOf(1), overflow = TextOverflow.Ellipsis)
                         // What the radio is doing, or how fresh the list is: a dot in its colour and a short line.
                         if (status != null) Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(7.dp).background(statusColor, CircleShape))
@@ -799,10 +798,9 @@ private fun wifiHasMenu(key: String) = key == WifiPanel.CURRENT || key == WifiPa
 private fun scannedLine(heardAt: Long): String? {
     if (heardAt <= 0L) return null
     // Only while Tandem is in front: behind a game the line stands still.
-    val resumed = rememberResumed()
-    val now by produceState(SystemClock.elapsedRealtime(), heardAt, resumed) {
-        value = SystemClock.elapsedRealtime()
-        while (resumed) { delay(1_000); value = SystemClock.elapsedRealtime() }
+    val owner = LocalLifecycleOwner.current
+    val now by produceState(SystemClock.elapsedRealtime(), heardAt, owner) {
+        owner.everyWhileShown({ 1_000L }, now = true) { value = SystemClock.elapsedRealtime() }
     }
     val s = ((now - heardAt) / 1000).coerceAtLeast(0).toInt()
     return when {
@@ -918,6 +916,7 @@ private fun WifiPopup(ctx: Context) {
                     ButtonHint("Y", Tx.s(R.string.radios_sort_filter), Palette.Butter)
                 }
                 f == WifiPanel.SORT -> ButtonHint("A", Tx.s(R.string.radios_sort_filter), Palette.Mint)
+                ScreenRoles.alone -> ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
             }
             if (nets.size > 5) PageHints()
             if (tools && f != WifiPanel.SEARCH) ButtonHint("Select", Tx.s(R.string.radios_search), Palette.Sky)
@@ -1388,16 +1387,19 @@ private fun BigNote(
 ) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.verticalGradient(listOf(color.copy(alpha = 0.16f), color.copy(alpha = 0.05f))))
-            .border(1.dp, color.copy(alpha = 0.25f), RoundedCornerShape(24.dp)).padding(horizontal = 22.dp, vertical = 20.dp),
+            .border(1.dp, color.copy(alpha = 0.25f), RoundedCornerShape(24.dp)).padding(horizontal = if (oneNarrow) 14.dp else 22.dp, vertical = if (oneNarrow) 12.dp else 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(64.dp).clip(CircleShape).background(color.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(34.dp)) { GlyphIcon(glyph, color) }
+        // A small screen keeps the room for the words; the page's own head has the same glyph.
+        if (!oneNarrow) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(color.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(34.dp)) { GlyphIcon(glyph, color) }
+            }
+            Spacer(Modifier.height(12.dp))
         }
-        Spacer(Modifier.height(12.dp))
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = if (oneNarrow) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(4.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = linesOf(3), overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(16.dp))
         PillButton(action, color, Modifier.fillMaxWidth(0.7f).then(focus).onFocusChanged { if (it.isFocused) onFocus() }, fill = true, filled = true, onClick = onAction)
     }
@@ -1538,6 +1540,7 @@ private fun BtPopup(ctx: Context) {
                     ButtonHint("Y", Tx.s(R.string.radios_sort_filter), Palette.Butter)
                 }
                 BtPanel.SORT -> ButtonHint("A", Tx.s(R.string.radios_sort_filter), Palette.Mint)
+                else -> if (f == null && ScreenRoles.alone) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
             }
             if (rows.size > 5) PageHints()
             if (tools && BtPanel.focused != BtPanel.SEARCH) ButtonHint("Select", Tx.s(R.string.radios_search), Palette.Lavender)

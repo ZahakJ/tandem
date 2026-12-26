@@ -9,7 +9,7 @@ Tandem conoce 104 sistemas de entrada, y te ofrece cada emulador instalado que l
 | Sistema | Nombres de carpeta | Tipos de archivo principales | Emuladores |
 | --- | --- | --- | --- |
 | Nintendo 3DS | `n3ds`, `3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar, RetroArch (Citra) |
-| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual, melonDS, DraStic, RetroArch |
+| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | WatermelonDS, melonDS, DraStic, RetroArch |
 | Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, y paquetes `.nup` de Peanuts sin un volcado al lado | Eden Duo, Eden, Peanuts Native (los juegos que ha compilado), Asterwake (mira [Juegos de Switch](switch.md)) |
 | Nintendo Switch 2 | `switch2` | Paquetes `.nup` de Banana Native y volcados desempaquetados | Banana Native, Asterwake (mira [Juegos de Switch](switch.md)) |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
@@ -27,6 +27,8 @@ Tandem conoce 104 sistemas de entrada, y te ofrece cada emulador instalado que l
 | Arcade, Neo Geo | `arcade`, `mame`, `fbneo`, `neogeo` | `.zip` `.7z` `.chd` | RetroArch (FinalBurn Neo, MAME), MAME4droid |
 | Windows | `windows`, `pc`, `steam` | `.steam` `.epic` `.pcgame` `.desktop` y otros accesos directos; `.moonlight` para [juegos transmitidos](streaming.md); los juegos instalados en DroidDeck o GameNative se suman solos ([cómo](library.md#games-installed-in-droiddeck-and-gamenative)) | GameNative, DroidDeck, Winlator, Moonlight (solo juegos transmitidos) |
 | DOS, ScummVM | `dos`, `scummvm` | `.zip` `.dosz` `.exe` `.scummvm` | DOSBox Pure, ScummVM |
+
+Los archivos de Arcade y Neo Geo llevan nombres cortos de set (`mslug.zip`). Déjalos así: el emulador los necesita, y Tandem muestra, ordena y busca el juego por su título real (Metal Slug), también sin conexión, y con él encuentra su arte. También conoce los nombres antiguos de los sets más viejos, como los de MAME 2003. Los títulos de NAOMI y Atomiswave, y los de algunos juegos menos comunes, llegan con la base de datos de LaunchBox (**Ajustes › Biblioteca y arte › Configurar fuentes**). Dos sets del mismo juego muestran su versión, y el título que tú le pongas a un juego siempre se queda. Los programas de la máquina, como `neogeo.zip`, no aparecen como juegos; déjalos en la carpeta.
 
 Un sistema solo aparece cuando su carpeta tiene al menos un juego. El [`platforms.json`](../../../../app/src/main/assets/platforms.json) incluido lista todos los sistemas, nombres de carpeta y tipos de archivo. Los juegos de PC son archivos de acceso directo; [Juegos de Windows y Steam](library.md#windows-and-steam-games) los explica.
 
@@ -50,7 +52,7 @@ Aquí eliges el emulador de cada sistema, activas o desactivas sistemas y agrega
 - **Orden.** Primero van los sistemas con más juegos; los empatados van por fabricante, así que los sistemas de un mismo fabricante quedan juntos.
 - **Buscar.** <kbd>X</kbd> (o el campo de búsqueda) busca por nombre, nombre corto o fabricante: “sega”, “gba”, “Sony”.
 
-![Sistemas y emuladores: un campo de búsqueda y las pestañas En tu biblioteca, Desactivados y Más sistemas con sus números, sobre una cuadrícula de íconos de sistemas (3DS, DS, Switch, PC, Wii U, luego Game Boy, GBA, GBC y Vita), cada uno con su imagen, nombre, número de juegos e ícono del emulador.](../../site/assets/screenshots/guide/systems-emulators.webp "Sistemas y emuladores")
+![Sistemas y emuladores: un campo de búsqueda y las pestañas En tu biblioteca, Desactivados y Más sistemas con sus números, sobre los íconos de sistemas (Super Nintendo, Nintendo Switch, Game Boy Advance y PlayStation 2), cada uno con su imagen, nombre y número de juegos, y luego el ícono de su emulador o la marca Sin emulador.](../../site/assets/screenshots/guide/systems-emulators.webp "Sistemas y emuladores")
 
 <kbd>A</kbd> sobre un sistema abre su página, con su imagen encima de su imagen destacada:
 
@@ -67,7 +69,41 @@ Aquí eliges el emulador de cada sistema, activas o desactivas sistemas y agrega
 
 Un juego igual puede usar un emulador distinto al de su sistema: <kbd>Y</kbd> sobre él › **Editar juego** › **Juego** › **Emulador**.
 
-![La página de Nintendo DS: la imagen del sistema, el fabricante y el número de juegos con el interruptor Mostrar en la biblioteca, luego los emuladores de cuatro en cuatro con sus íconos: melonDS Dual marcado como predeterminado, otros marcados como Instalado, y melonDS y DraStic con Conseguirlo.](../../site/assets/screenshots/guide/system-page.webp "La página de un sistema")
+![La página de Nintendo DS: la imagen del sistema, el fabricante y el número de juegos con el interruptor Mostrar en la biblioteca, luego los emuladores de cuatro en cuatro: WatermelonDS primero, marcado como predeterminado, dos núcleos de RetroArch marcados como Instalado, y melonDS y DraStic con Conseguirlo.](../../site/assets/screenshots/guide/system-page.webp "La página de un sistema")
+
+## Obtener emuladores
+
+**Ajustes › Biblioteca y arte › Obtener emuladores** sugiere un emulador para cada sistema que no tiene ninguno, y la primera configuración pregunta lo mismo. Un juego que nada puede correr te lleva directo a su sistema aquí.
+
+![Obtener emuladores: una tarjeta por sistema, con el emulador sugerido y una marca, sobre el botón Obtener.](../../../../site/assets/screenshots/guide/get-emulators.webp "Obtener emuladores")
+
+1. **Elige.** Cada tarjeta es un emulador y los sistemas que corre. <kbd>A</kbd> muestra los demás, cada uno con una línea sobre para qué es bueno, o **No obtener**. Si uno puede ser muy pesado para tu consola, lo dice y no viene marcado.
+2. **Mira la lista.** **Obtener** pregunta a cada creador por su versión terminada más nueva y la muestra con su tamaño y su origen. Todavía no se descarga nada. <kbd>A</kbd> sobre una tarjeta la deja fuera.
+3. **Descarga.** Llegan uno tras otro, con **Pausar** y **Reanudar**, y mientras tanto puedes seguir. Si uno falla, los demás continúan.
+4. **Instala.** Android te pregunta por cada uno. La primera vez también pregunta si Tandem puede instalar apps.
+
+Después, el sistema se juega en su nuevo emulador, salvo que ya hubieras elegido uno.
+
+- **De dónde vienen.** Solo de sus creadores: sus versiones en GitHub, el servidor de RetroArch o la Play Store. Algunos se abren en Play Store, y el botón dice cuántos. Con Obtainium instalado, **Usar Obtainium** le pasa los de GitHub y los mantiene al día.
+- **Qué se comprueba.** Cada archivo debe estar completo y firmado por sus creadores. Si no, se borra y Tandem dice por qué.
+- **Datos móviles.** Las descargas esperan el Wi-Fi, salvo que elijas **Usar datos móviles**. En modo privado no se descarga nada.
+- **Lo que tienes se queda.** Un emulador instalado nunca se reemplaza, y Tandem no guarda ningún archivo después de instalar.
+- **RetroArch** descarga sus núcleos por su cuenta: abre **Main Menu › Online Updater › Core Downloader**. Tandem te dice cuáles necesitan tus sistemas.
+
+Los emuladores pueden pedir archivos de tu propia consola. Tandem no los proporciona.
+
+## Emuladores de ES-DE
+
+Si tienes tus propias listas en ES-DE, o usas unas que otra persona mantiene al día, Tandem las usa donde están. No hay nada que importar: cambia los archivos y los verá en el próximo escaneo o al volver a Tandem.
+
+- **Dónde:** `custom_systems/es_systems.xml` y `custom_systems/es_find_rules.xml` en la carpeta `ES-DE`, en el almacenamiento interno o una tarjeta SD. Tandem solo los lee.
+- **Los emuladores** de las listas salen junto a los de Tandem, con la marca **De ES-DE**, mientras estén instalados. Van al final, así que juegas en el mismo emulador hasta que elijas otro. Si los dos tienen el mismo, se queda el de Tandem.
+- **Los sistemas nuevos** de las listas salen en **Más sistemas**, con su carpeta y sus tipos de archivo.
+- **Omitidos:** un comando que Tandem no entiende no da ningún emulador. La página del sistema dice cuál y por qué.
+- **Si el emulador que elegiste desaparece** de las listas, se usa el predeterminado y Tandem te avisa. Vuelve a ser el tuyo cuando regrese.
+- **Ajustes › Biblioteca y arte › ES-DE › Emuladores de ES-DE** lo desactiva, y **Volver a leer ES-DE** mira al momento.
+
+La primera vez que un emulador de las listas inicia un juego, Tandem te pregunta una sola vez si quieres.
 
 ## Usar tu propio platforms.json
 
@@ -151,7 +187,7 @@ Cada entrada de `players` describe cómo iniciar un emulador.
 | `data`, `type` | No | Plantillas para los datos y el tipo MIME del intent, para los emuladores que quieren algo distinto al archivo del juego (`gamenative://run?appid={file.id}`, por ejemplo). |
 | `categories` | No | Categorías de intent que se agregan. |
 | `byExtension` | No | Cambios para un tipo de archivo: un objeto por extensión (o `dir` para juegos que son carpetas) con su propio `action`, `game`, `data` o `extras`. GameNative lo usa para mandar `game_source` según la extensión. |
-| `store` | No | Dónde conseguir el emulador. Una página de versiones de GitHub se abre en Obtainium si está instalado; si no, la Play Store. |
+| `store` | No | Dónde conseguir el emulador. Una página de versiones de GitHub se abre en Obtainium si está instalado; si no, la Play Store. `none` si no hay adónde enviarte. |
 | `note` | No | Un comentario para quien edite el archivo; Tandem lo ignora. |
 
 > [!TIP]

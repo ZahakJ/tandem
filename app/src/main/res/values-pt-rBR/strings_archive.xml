@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_menu">Arquivar…</string>
+    <string name="archive_menu_sub">Exclui os arquivos e mantém o lugar</string>
+    <string name="archive_stop">Parar de arquivar</string>
+    <string name="archive_ask">Arquivar %1$s?</string>
+    <string name="archive_frees">Libera</string>
+    <string name="archive_files">Arquivos</string>
+    <string name="archive_folder">Pasta</string>
+    <string name="archive_stay">Os arquivos são excluídos deste dispositivo. O bloco, o tempo de jogo e os saves ficam.</string>
+    <string name="archive_pc_note">Primeiro, a cópia do seu PC será lida e comparada. O jogo só sai se as duas forem iguais.</string>
+    <string name="archive_own_note">O Tandem não achou nenhuma cópia em um PC. Se você não tiver a sua, o jogo se perde para sempre.</string>
+    <string name="archive_own_copy">Tenho minha própria cópia</string>
+    <string name="archive_yes">Arquivar</string>
+    <string name="archive_hold">arquivá-lo</string>
+    <string name="archive_refused">Não dá para arquivar: %1$s</string>
+    <string name="archive_started">Comparando %1$s com a cópia do seu PC</string>
+    <string name="archive_note">Comparando com a cópia do seu PC</string>
+    <string name="archive_done">%1$s foi arquivado. %2$s liberados.</string>
+    <string name="archive_stays_away">%1$s fica: seu PC não responde.</string>
+    <string name="archive_stays_private">%1$s fica: o modo privado está ativado.</string>
+    <string name="archive_stays_denied">%1$s fica: seu PC não permitiu a leitura.</string>
+    <string name="archive_stays_missing">%1$s fica: seu PC não tem o jogo completo.</string>
+    <string name="archive_stays_different">%1$s fica: a cópia do seu PC é diferente.</string>
+    <string name="archive_stays_changed">%1$s fica: os arquivos mudaram nesse meio-tempo.</string>
+    <string name="archive_stays_open">%1$s fica: está aberto.</string>
+    <string name="archive_stays_same">%1$s fica: essa cópia também está neste dispositivo.</string>
+    <string name="archive_stays_stuck">%1$s fica: o Android não deixa apagar os arquivos.</string>
+    <string name="archive_stays_unsaved">%1$s fica: não há espaço para anotar isso.</string>
+    <string name="archive_state">Arquivado</string>
+    <string name="archive_back">Trazer de volta</string>
+    <string name="archive_back_ask">Trazer %1$s de volta?</string>
+    <string name="archive_back_copy">Copie seu arquivo de volta para a pasta dele.</string>
+    <string name="archive_back_pc">Conecte o PC que tem o jogo ou copie o arquivo de volta para a pasta.</string>
+    <string name="archive_back_look">Procurar de novo</string>
+    <string name="archive_back_missing">Ainda não está lá.</string>
+    <string name="archive_back_found">Um arquivo com outro nome pode ser este jogo.</string>
+    <string name="archive_back_rename">Ele volta ao nome antigo.</string>
+    <string name="archive_back_use">É esse</string>
+    <string name="archive_back_done">%1$s está de volta</string>
+    <string name="archive_forget">Remover do Tandem…</string>
+    <string name="archive_forget_ask">Remover %1$s?</string>
+    <string name="archive_forget_detail">Saem o bloco, o status, a nota e o tempo de jogo. Os saves e outras cópias ficam.</string>
+    <string name="archive_forget_yes">Remover</string>
+</resources>

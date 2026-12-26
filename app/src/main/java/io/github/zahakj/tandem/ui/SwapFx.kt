@@ -343,9 +343,13 @@ fun Modifier.swapSweep(slot: ScreenSlot): Modifier = graphicsLayer {
     alpha = (t / 180f).coerceIn(0f, 1f)
 }
 
-/** The tint the wallpaper takes from what is highlighted on the page (a system bar button over it leaves it be). */
+/**
+ * The tint the wallpaper takes from what is highlighted on the page (a system bar button over it leaves it be). On the
+ * details screen it changes with the details ([skimSettled]): by itself it had that screen drawn in the frame the
+ * highlight's own screen needs, which then waited for it.
+ */
 @Composable
-fun selectionTint(): Color = when (val s = Selection.page) {
+private fun selectionTint(slot: ScreenSlot): Color = when (val s = if (slot == StartFlow.librarySlot()) Selection.page else skimSettled { Selection.page }) {
     is Selected.GameItem -> Palette.forName(s.game.platform.id)
     is Selected.System -> Palette.forName(s.library.platform.id)
     is Selected.Group -> s.color
@@ -375,7 +379,7 @@ fun SwapStage(slot: ScreenSlot, content: @Composable () -> Unit) {
     val density = LocalDensity.current.density
     CompositionLocalProvider(LocalScreenSlot provides slot) {
         Box(Modifier.fillMaxSize()) {
-            TandemTheme { Wallpaper(slot, selectionTint(), Modifier.recordWallpaper(slot)) }
+            TandemTheme { Wallpaper(slot, selectionTint(slot), Modifier.recordWallpaper(slot)); OneRowGlow(slot) }
             androidx.compose.runtime.CompositionLocalProvider(LocalOnStage provides true) { Box(
                 Modifier.fillMaxSize()
                     // Content without its own choreography arrives whole, the way the chosen style moves (Look.swapStyle).
@@ -413,6 +417,8 @@ fun SwapStage(slot: ScreenSlot, content: @Composable () -> Unit) {
                         drawLayer(layer)
                     },
             ) { content() } }
+            // Adjusting a screen's picture takes both screens whole (ArtFraming.kt).
+            ArtFramingStage(slot)
             // Above the arriving layer, so the splash fades on its own while the content comes in under it.
             StartSplash(slot)
             SwapOverlay(slot)

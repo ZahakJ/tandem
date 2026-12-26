@@ -39,7 +39,7 @@ Translated and maintained by **littlewild** ([@littlewild47](https://github.com/
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, game
-titles, song titles and soundtrack names (Plaza, Lagoon, Terrace), Tandem Monitor, Bump, Spotlight, Deck, the
+titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), Tandem Monitor, Bump, Spotlight, Deck, the
 dock, look/looks, file paths and formats (ROMs/…, gamelist.xml, PNG, CSV), button letters (A, B, X, Y, L1, R1, L2,
 R2, Start, Select, Home), Wi-Fi, Bluetooth, USB, PIN, root, hardcore. System names come from `platforms.json` and stay
 as they are there.
@@ -98,11 +98,12 @@ as they are there.
 | Your data | Tus datos | |
 | Start panel / Side panel | Panel Start / Panel lateral | Named after its button |
 | Theme / Theme pack | Tema / Paquete de tema | |
-| Accent colour | Color de acento | |
+| Accent color | Color de acento | |
 | Highlight style | Estilo de resaltado | |
 | Surface | Superficie | |
 | Reduce motion / Motion | Reducir movimiento / Movimiento | |
 | Tile | Ícono | What a launcher calls it in Spanish |
+| Tiles show / Drawings show (Icon art rows) | En los íconos / En los dibujos | Never “Tema de…”: Tema is the theme |
 | Icon grid / System icons | Cuadrícula de íconos / Íconos de sistemas | |
 | Pin / Unpin (home, dock) | Fijar / Dejar de fijar | |
 | Folder / Smart folder | Carpeta / Carpeta inteligente | |
@@ -144,7 +145,7 @@ as they are there.
 | Bronze / Silver / Gold / Platinum | Bronce / Plata / Oro / Platino | |
 | Stats & trophies / Play stats / Play time | Estadísticas y trofeos / Estadísticas de juego / Tiempo de juego | |
 | Status / No status | Estado / Sin estado | |
-| Backlog / Playing / Finished / Completed / Shelved / Endless | Pendientes / Jugando / Terminados / Completados / Archivados / Sin fin | |
+| Backlog / Playing / Finished / Completed / Shelved / Endless | Pendientes / Jugando / Terminados / Completados / Apartados / Sin fin | Never Archivado for Shelved: that is an archived game (Archivar), whose files are deleted |
 | New status | Nuevo estado | |
 | Your rating | Tu valoración | The stars a player gives; not the score found online |
 | Not rated | Sin valorar | |
@@ -158,6 +159,11 @@ as they are there.
 | UI sounds / Music / My music / Soundtrack | Sonidos de interfaz / Música / Mi música / Banda sonora | |
 | Pip's voice | Voz de Pip | |
 | Notes / Journal / Gallery / Files | Notas / Diario / Galería / Archivos | |
+| Device access / Needs device access | Acceso al dispositivo / Requiere acceso al dispositivo | In a sentence with its article, small letters: “activa el acceso al dispositivo” |
+| PC (the player’s own) | la PC, tu PC | Feminine, always |
+| Save, saves (a game’s data) | Partida guardada, partidas | |
+| Archive / Archived / Get back (a game) | Archivar / Archivado / Recuperar | |
+| Look again | Buscar de nuevo | |
 | Needs Shizuku / Needs root | Requiere Shizuku / Requiere root | |
 | Not set | Sin configurar | |
 | Reset | Restablecer | |

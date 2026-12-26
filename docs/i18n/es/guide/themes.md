@@ -4,13 +4,17 @@ Cómo cambiar el aspecto de Tandem: temas, diseños del inicio, la cuadrícula d
 
 ## Temas incluidos
 
-Tandem trae cinco temas propios; todo lo demás llega con los [paquetes de tema](#theme-packs).
+Tandem trae seis temas propios; todo lo demás llega con los [paquetes de tema](#theme-packs).
 
 - **Noche Pastel**, el predeterminado
+- **Coral**, un lago tras la puesta de sol que ocupa las dos pantallas
 - **Papel**, un tema claro y cálido
 - **Bruma**, un tema claro y fresco
 - **Negro OLED**
 - **Lumbre**, un tema oscuro y cálido
+
+![El inicio en cuadrícula de íconos con Coral: un lago de montaña tras la puesta de sol detrás de la tarjeta de Última vez jugado y los íconos de sistemas.](../../../../site/assets/screenshots/guide/coral.webp "Coral, en la cuadrícula de íconos")
+![La pantalla de abajo con Coral: el reloj, la fecha y el último juego en una tarjeta sobre el mismo lago.](../../../../site/assets/screenshots/guide/coral-bottom.webp "El lago en la pantalla de abajo")
 
 Cualquier tema puede lucir los extras de Tandem: sus fondos animados (píxeles, una pantalla LCD, cubos, una marquesina, una carretera hacia el sol, una granja, antorchas y más) están todos como fondos, y sus estilos de íconos de sistema dibujados (píxel, neón, LCD, cromo, plástico, sticker, runa…) están en **Arte de íconos**. Con un tema incluido, los íconos de sistema muestran los dibujos de Tandem, a menos que elijas otra cosa en **Ajustes › Hazlo tuyo › Diseño e íconos › Arte de íconos**: arte real, un [set de arte](#art-sets), el arte de un paquete o un estilo dibujado.
 
@@ -40,14 +44,15 @@ No hace falta ningún paquete para tener sistemas bonitos: Tandem dibuja un **í
 
 | Set | Cómo se ve |
 | --- | --- |
-| **Pop Pastel** | Un bloque de color suave con confeti y el aparato como sticker blanco; el nombre, como un sticker gordito con contorno. Más suave en un tema claro, más intenso en uno oscuro |
-| **Arcade Neón** | Una noche de arcade: líneas de escaneo, un atardecer a rayas sobre un piso de cuadrícula brillante, el aparato en tubos de luz y el nombre en neón |
-| **Cartucho de Papel** | Un cartucho con etiqueta de papel en los colores del sistema; la imagen destacada es una caja impresa con rayas, semitonos y un sello de tinta, y el nombre va en una placa de papel |
+| **Pop Pastel** | Un bloque de color suave con confeti y la consola como sticker; el nombre, como un sticker gordito con contorno. Más suave en un tema claro, más intenso en uno oscuro |
+| **Arcade Neón** | Una noche de arcade: líneas de escaneo, estrellas, la consola y su lugar en tubos de luz, y el nombre en neón |
+| **Cartucho de Papel** | Un cartucho con etiqueta de papel en los colores del sistema; la imagen destacada es una impresión a pocas tintas con semitonos y un marco, y el nombre va en una placa de papel |
 | **Mono Mínimo** | Un contorno fino del aparato en tu color de acento sobre el fondo del tema, con el nombre en mayúsculas espaciadas. Sigue al tema y al acento |
 
-Cada imagen es un dibujo de Tandem: la silueta del *tipo* de aparato (una consola de tapa, una de sobremesa, un disco, un mueble arcade…), colores de la familia del sistema y su nombre tal cual. No se copia ningún logo, portada ni foto de consola, así que los sets se pueden mostrar sin problema en las capturas que compartas.
+Cada imagen es un dibujo de Tandem: la consola de cada sistema, simplificada y con los colores del aparato, y su nombre tal cual; detrás, en la imagen destacada, un lugar de su época (una sala con paneles de madera, un arcade, la ventana de un tren, un escritorio con casetes) y el formato de sus juegos. No se copia ningún logo, portada ni foto de consola, así que los sets se pueden mostrar sin problema en las capturas que compartas.
 
 - **Un sistema, otro set.** <kbd>Y</kbd> sobre un sistema › **Editar** › **Hazlo tuyo** › **Arte**: el estudio muestra los **Sets de Tandem** de ese sistema en sus páginas Ícono, Imagen destacada y Título. El set propio de un sistema le gana al de todos los sistemas, y **Arte del paquete** conserva el arte del paquete (o el ícono dibujado de Tandem) solo para ese sistema. **Tema** vuelve a seguir el set de todos los sistemas.
+- **Consola, juegos o mando.** **En los dibujos**, debajo de **Arte de íconos**, elige qué muestran los dibujos de todos los sistemas; **Dibujos de Tandem**, en la página Ícono de un sistema, lo elige solo para ese. Un sistema sin un mando famoso muestra su consola. El arte de un paquete se queda como está.
 - **Tus imágenes van primero.** Una imagen que subas como ícono, imagen destacada o logo de un sistema se muestra en lugar de cualquier set, solo en esa parte.
 - **En todos lados.** La cuadrícula, Spotlight, la pantalla de abajo, la página Sistemas, la búsqueda y los demás menús muestran el set.
 - **O arte real.** Si prefieres fotos de consolas, logos y fondos reales en vez de dibujos, elige **Fotos de consolas**, **Logos** o **Fondos de fanart** en **Arte de íconos** (o una imagen por sistema en **De la web**, en su estudio). El arte real va antes que el set de todos los sistemas cuando un sistema tiene una imagen adecuada; el set propio de un sistema sigue ganando. Se queda en la consola y nunca viaja en un look compartido. Mira [Arte de sistemas](scraping.md#system-art).
@@ -202,7 +207,7 @@ Escenario es horizontal en los dos sentidos: cada grupo es una página propia, y
 | <kbd>A</kbd> | Juega (o continúa), abre **Ver todo** o la app |
 | <kbd>Y</kbd> | El menú del juego; en un juego abierto, presiónalo dos veces para cerrarlo |
 | <kbd>B</kbd> | Vuelve a la primera portada; desde ahí, a Continuar |
-| <kbd>Select</kbd> | Sorpréndeme: se desliza a la página del juego y cae en él |
+| <kbd>Select</kbd> | Siguiente partida: una idea de a qué jugar ahora |
 | <kbd>X</kbd> | **Buscar** en esta página: el teclado de búsqueda y los filtros, solo con los juegos de esta página; <kbd>A</kbd> en un resultado te lleva a él aquí en vez de iniciarlo (con **Ajustes › Controles › Botón X** en **Intercambiar en todos lados**, intercambia las pantallas) |
 
 **Ajustes de Escenario.** Tres filas en **Ajustes › Hazlo tuyo** le dan forma mientras usas Escenario: **El escenario contiene** (sistemas, colecciones y apps; sistemas y colecciones; o solo sistemas), **Tamaño de portadas** (pequeñas, medianas, grandes; <kbd>L2</kbd> / <kbd>R2</kbd> mientras pruebas diseños desde <kbd>Start</kbd>) y **Fondo del escenario** (el arte, la portada desenfocada o el color del tema). Con el táctil, arrastra hacia los lados para pasar de página, toca una portada para resaltarla y otra vez para jugar, y toca un nombre en la franja para ir ahí. Con **Reducir movimiento**, las páginas se funden en vez de deslizarse.
@@ -316,9 +321,9 @@ Tandem también se pone paquetes de íconos de Android: los gratis y los de pago
 - **Los de Android** devuelve a cada app su ícono. Una app nueva, o una actualización del paquete, aparece sola.
 - El paquete es un ajuste de esta consola: nunca va en un look que compartes.
 
-## Mis configuraciones
+## Configuraciones
 
-Una configuración es tu inicio completo guardado con un nombre, para volver a él con un botón. La pestaña **Mis configuraciones** de **Ajustes › Hazlo tuyo** tiene tres tipos de tarjeta, cada una una miniatura viva del inicio que trae, con su tema:
+Una configuración es tu inicio completo guardado con un nombre, para volver a él con un botón. La pestaña **Configuraciones** de **Ajustes › Hazlo tuyo** tiene tres tipos de tarjeta, cada una una miniatura viva del inicio que trae, con su tema:
 
 - **Guardar esta configuración** guarda el inicio tal como está: el diseño, el tema y todos los ajustes de aspecto, los fondos, los íconos (el arte de los sistemas y el paquete de íconos de apps), el estilo de la otra pantalla, el dock (sus apps y si se muestra) y los widgets. Ponle nombre o deja el que sugiere.
 - **Tus configuraciones.** <kbd>A</kbd> pregunta y te la pone; <kbd>X</kbd> guarda, <kbd>Y</kbd> deshace. **Gestionar**, en esa pregunta, guarda encima o la elimina. Un punto marca la que estás usando.
@@ -365,6 +370,8 @@ Cada pantalla puede tener un fondo tuyo: una imagen, un GIF o un video. En **Aju
 
 Lo que copies tú mismo a `ROMs/tandem/wallpapers/` aparece en la misma lista, junto a los fondos animados y **Arte del juego (desenfocado)**.
 
+<kbd>R2</kbd> sobre una imagen o un GIF de esa lista es **Ajustar**: elige qué parte se ve, igual que con [las imágenes de un juego](library.md#the-pictures-on-the-screens). Los videos siempre llenan la pantalla desde el centro.
+
 Los videos y los GIF se reproducen sin sonido y en bucle. Se quedan quietos bajo un menú, en Ajustes y con **Reducir movimiento**, y se detienen cuando Tandem no está en pantalla, así que nunca corren mientras juegas.
 
 ## Sonidos y música
@@ -374,11 +381,14 @@ Los videos y los GIF se reproducen sin sonido y en bucle. Se quedan quietos bajo
 - **Paquete de tema:** cuando tu paquete de tema trae música o sonidos grabados propios (los temas de Cocoon enlazan los suyos desde `ROMs/assets/music` y `ROMs/assets/sounds`), **Música del paquete de tema** y **Sonidos del paquete de tema** los activan o desactivan. Los mismos interruptores están en el paquete, en **Administrar paquetes**. Mientras están activados, suenan en lugar de las opciones de abajo.
 - **Sonidos:** **Sonidos de interfaz** puede estar en Desactivado, en uno de los nueve paquetes de Tandem (Moderno, Alegre, Chiptune, Burbujas, Mínimo, Estudio, Cristal, Aire y **Thock**: thocks de teclado graves y apagados, con un golpe sordo bajo cada sonido) o en **Personalizado**, que elige entre todos los paquetes grabados que tengas (los de Cocoon en `ROMs/assets/sounds`, o los propios de un paquete de tema). Los sonidos que no tenga un paquete grabado salen del paquete de Tandem. Con **Voz de Pip** activada (y los sonidos de interfaz también), Pip tararea unas notas suaves cuando tiene algo que contarte.
 - **Música:** **Música** puede estar en Desactivado, en **Mi música** (tus propios archivos MP3, OGG, Opus, FLAC, M4A o WAV de `ROMs/tandem/music/`) o en una de las bandas sonoras de Tandem:
-  - **Plaza** (la predeterminada): acordes suaves de marimba sobre una figura de dos compases con swing que hace “tuc tuc”, un bajo pulsado y escobillas, en si bemol a 104 BPM.
+  - **Cloud** (con la que empieza un Tandem nuevo): colchones suaves que se funden unos en otros, un bajo profundo y alguna nota de cristal de vez en cuando, en re, un acorde cada ocho segundos y sin ritmo alguno.
+  - **Lamp**: un piano eléctrico suave, un acorde grave que se deja sonar y dos notas que le responden, sobre un bajo redondo, en la bemol a 63 BPM.
+  - **Shore**: notas largas de cristal que crecen y se apagan como una respiración, un colchón grave y una ola lejana que llega por un lado y luego por el otro, en mi, en compás de tres a 66 BPM.
   - **Lagoon**: una kalimba que puntea los acordes sobre una figura de bossa lenta y soñadora, un bajo pulsado, un aro que marca la clave y un shaker, en mi bemol a 96 BPM.
+  - **Plaza**: acordes suaves de marimba sobre una figura de dos compases con swing que hace “tuc tuc”, un bajo pulsado y escobillas, en si bemol a 104 BPM.
   - **Terrace**: una guitarra de nylon tocada con los dedos que deja sonar cada acorde, un bajo redondo, un shaker y un aro suave, en sol a 100 BPM.
 
-  Las tres son bases rítmicas, como la música de espera del menú de una consola: el mismo ritmito en cada compás sobre unos pocos acordes que cambian despacio, sin melodía, sin adornos y sin redobles, en un bucle sin costuras. La que elijas suena en todos lados: en la pantalla de inicio, en Ajustes y bajo el salvapantallas (más bajito ahí). **Passby**, un jingle corto, entra para las buenas noticias (juegos nuevos encontrados, un trofeo o logro nuevo) como mucho una vez por minuto, elijas la que elijas.
+  Cloud, Lamp y Shore son tranquilas y espaciosas: acordes lentos y amplios en una sala grande, casi sin ritmo y sin melodía. Lagoon, Plaza y Terrace son bases rítmicas, como la música de espera del menú de una consola: el mismo ritmito en cada compás sobre unos pocos acordes que cambian despacio, sin melodía, sin adornos y sin redobles. Las seis suenan en un bucle sin costuras. Un Tandem configurado antes de Cloud sigue con Plaza hasta que elijas otra. La que elijas suena en todos lados: en la pantalla de inicio, en Ajustes y bajo el salvapantallas (más bajito ahí). **Passby**, un jingle corto, entra para las buenas noticias (juegos nuevos encontrados, un trofeo o logro nuevo) como mucho una vez por minuto, elijas la que elijas.
 
   **Volumen de música** y **Siguiente canción** están debajo. **Siguiente canción** pasa a la siguiente base por un rato; elegir de nuevo una banda sonora vuelve a ella. **Mi música en aleatorio** mezcla la tuya. La música se desvanece cuando empieza un juego y vuelve cuando regresas.
 

@@ -245,7 +245,7 @@ object PadLink {
 
         fun awaitReady(seconds: Long): Boolean = ready.await(seconds, TimeUnit.SECONDS) && !failed
 
-        fun alive(): Boolean = runCatching { process.exitValue(); false }.getOrDefault(true)
+        fun alive(): Boolean = Shell.alive(process)
 
         fun send(c: Char) {
             runCatching { input.write(c.code); input.flush() }
@@ -254,11 +254,7 @@ object PadLink {
         /** Asks it to let go (it puts every button and stick back first), then makes sure it is gone. */
         fun stop() {
             stopping = true
-            send('q')
-            runCatching { input.close() }
-            val done = runCatching { process.waitFor(800, TimeUnit.MILLISECONDS) }.getOrDefault(false)
-            if (!done) process.destroy()
-            Shell.release(process)
+            if (!letGoOfPad(process)) Log.w(TAG, "The helper didn't end by itself")
         }
 
         private fun read() {
@@ -287,6 +283,13 @@ object PadLink {
             }
         }
     }
+}
+
+/** Asks a helper to let go, gives it the time to put every button and stick back, and only then ends it. False when it had to be ended. */
+internal fun letGoOfPad(p: Process, ms: Long = 800): Boolean {
+    runCatching { p.outputStream.apply { write('q'.code); flush() } }
+    runCatching { p.outputStream.close() }
+    return Shell.ends(p, ms).also { Shell.release(p) }
 }
 
 /** Root through `su` (Magisk and the like), for when Shizuku isn't running. Asks the root app the first time (RootShell). */

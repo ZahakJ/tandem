@@ -63,7 +63,7 @@
     <!-- The folder names stay as they are. The invisible character after ROMs/ only keeps the path from breaking at the slash; keep it. -->
     <string name="apps_gallery_looking_where">Je regarde dans ROMs/⁠screenshots, RetroArch, Pictures et DCIM.</string>
     <string name="apps_gallery_empty">Pas encore de captures : prends-en une dans ton émulateur, ou mets des images dans ROMs/⁠screenshots</string>
-    <string name="apps_gallery_look_again">Chercher à nouveau</string>
+    <string name="apps_gallery_look_again">Chercher encore</string>
     <string name="apps_gallery_share_failed">Impossible de la partager</string>
     <!-- The title of Android's share sheet: "Share Celeste", or just "Share". -->
     <string name="apps_gallery_share_game">Partager %1$s</string>
@@ -167,11 +167,7 @@
     <string name="apps_journal_yesterday">Hier</string>
     <!-- A date pattern (Android DateFormat letters): a weekday in the last week, "Saturday". -->
     <string name="apps_journal_date_weekday">EEEE</string>
-    <!-- A date pattern (as above): an older day, "Saturday 21 November 2026". -->
-    <string name="apps_journal_date_long">EEEE d MMMM yyyy</string>
-    <string name="apps_journal_timeline">Chronologie</string>
     <string name="apps_journal_games">Jeux</string>
-    <string name="apps_journal_with_notes">Avec notes</string>
     <!-- The keyboard's title for a session's note: "A note for Celeste (1 h 5 min)". -->
     <string name="apps_journal_note_for">Une note pour %1$s (%2$s)</string>
     <string name="apps_journal_note_about">Une note sur %1$s</string>
@@ -184,8 +180,6 @@
     <string name="apps_journal_empty">Joue un peu et chaque session s’affiche ici, prête pour une note</string>
     <!-- A day heading with that day's play: "Today · 1 h 5 min". -->
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <!-- Under a session with no note: length, start time and system: "1 h 5 min · 21:05 · SNES". -->
-    <string name="apps_journal_session">%1$s · %2$s · %3$s</string>
     <!-- Under a game with no note: "4 sessions · Super Nintendo". %2$s is the system. -->
     <plurals name="apps_journal_game_sessions">
         <item quantity="one">%1$d session · %2$s</item>

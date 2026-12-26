@@ -124,7 +124,7 @@ PC games (GameNative, Winlator) and [streamed games](streaming.md) get a fifth s
 The Deck never dims or goes dark while it is up, whatever **Off after** says, so no key is lost to waking it.
 
 > [!NOTE]
-> The Deck needs [Shizuku](resume.md): without it the chip at the top says **Needs Shizuku**.
+> The Deck needs [device access](resume.md): without it the chip at the top says **Needs device access**.
 
 <details>
 <summary>Direct or Shell, and games that ignore the Deck</summary>
@@ -140,7 +140,7 @@ Either way the controller stays with the game. A game that reads the keyboard an
 
 #### Sleep and notifications
 
-- **Pause in sleep** (**Settings › Playing › Performance & sleep**, on by default, needs Shizuku running as root): a minute after the screen goes off, games left open are paused, so an emulator's audio can't keep the handheld awake. They carry on where they were when you wake it.
+- **Pause in sleep** (**Settings › Playing › Performance & sleep**, on by default, needs the handheld's own device access, or Shizuku running as root, and [Controller Home button](controls.md#the-controllers-home-guide-button) switched on): a minute after the screen goes off, games left open are paused, so an emulator's audio can't keep the handheld awake. They carry on where they were when you wake it.
 - **Immersion mode** (**Settings › Playing**, on by default): while a game plays, Do Not Disturb is on with Tandem's own rules, so nothing from Android cuts in: no notification pop-ups, sounds, lights or vibrations, only alarms and the game's own sound. Notifications still land in the shade for later. Coming back to Tandem puts Do Not Disturb back as it was, and one you turned on yourself is never touched.
 
 <details>
@@ -180,24 +180,24 @@ If the bottom screen stays black or shows something else while Tandem is open, c
 
 ## Performance profiles
 
-Run a demanding game fast and loud, and everything else cool and quiet, without touching the control centre.
+Run a demanding game fast and loud, and everything else cool and quiet, without touching the control center.
 
-The Thor's control centre has a performance mode (Standard, Performance, High performance), a fan mode (Off, Quiet, Smart, Sport, or a custom speed) and a refresh rate for the top screen (60 or 120 Hz). Tandem can set them for the time a game plays, and put them back when you come back:
+The Thor's control center has a performance mode (Standard, Performance, High performance), a fan mode (Off, Quiet, Smart, Sport, or a custom speed) and a refresh rate for the top screen (60 or 120 Hz). Tandem can set them for the time a game plays, and put them back when you come back:
 
-- **For every game:** **Settings › Playing › Performance & sleep**, the rows **Performance mode**, **Fan mode** and **Refresh rate**. Each starts at **Don't change**, which leaves that one as you set it in the control centre.
+- **For every game:** **Settings › Playing › Performance & sleep**, the rows **Performance mode**, **Fan mode** and **Refresh rate**. Each starts at **Don't change**, which leaves that one as you set it in the control center.
 - **For one game:** <kbd>Y</kbd> on the game › **Edit game** › **Play**, the same three rows; <kbd>A</kbd> on one lists its options. **Default** follows the settings above, **Don't change** leaves that one alone whatever the default says, and a value is this game's own.
 
 A demanding Switch game can have High performance, Sport and 120 Hz while Game Boy games keep the quiet Standard mode and 60 Hz. The game's profile shows as a line on the bottom screen while it plays ("High performance · Sport · 120 Hz").
 
 > [!NOTE]
-> This needs **Shizuku** running with Tandem allowed: Android lets only the shell write AYN's keys, whatever permissions an app holds. The Playing group says so until it is.
+> This needs [device access](resume.md): Android lets only the shell write AYN's keys, whatever permissions an app holds. The Playing group says so until it is.
 
 <details>
 <summary>What gets put back, and on other handhelds</summary>
 
-When the session ends, Tandem puts back exactly what it changed, and nothing else: a mode you change yourself in the control centre mid-game stays as you set it, and a mode that was already as the profile wanted is never touched. A custom fan speed is AYN's own and is left as it is. If Tandem is closed or restarts while a game plays, the modes come back once the game's session is over.
+When the session ends, Tandem puts back exactly what it changed, and nothing else: a mode you change yourself in the control center mid-game stays as you set it, and a mode that was already as the profile wanted is never touched. A custom fan speed is AYN's own and is left as it is. If Tandem is closed or restarts while a game plays, the modes come back once the game's session is over.
 
-Tandem changes the modes the way the control centre does. On a handheld without AYN's modes the rows give way to a note, and nothing is ever written.
+Tandem changes the modes the way the control center does. On a handheld without AYN's modes the rows give way to a note, and nothing is ever written.
 
 </details>
 
@@ -207,11 +207,13 @@ The numbers AYN's panel shows come from the emulator, which can count frames it 
 
 ## Resume with Shizuku
 
-[Resume](resume.md) brings a game back mid-level instead of restarting it. It needs Shizuku:
+[Resume](resume.md) brings a game back mid-level instead of restarting it. It needs device access, and the Thor has its own: turn it on in setup, or choose **Built in** in **Settings › Playing › Playing › Device access**. There is nothing to install ([more](resume.md#the-handhelds-own-device-access)).
+
+Prefer Shizuku? Then:
 
 1. Install [Shizuku](https://shizuku.rikka.app/) and start it with **wireless debugging** (needs Wi-Fi to start, not to keep running).
 2. Allow Tandem, on its setup screen or later in Shizuku's list of authorized apps.
-3. **Settings › Playing › Playing › Resume running games** shows **Ready** when it works.
+3. **Settings › Playing › Playing › Device access** shows **Shizuku** when it works.
 
 > [!IMPORTANT]
 > Shizuku stops when the Thor restarts; start it again after a reboot. Until then, games simply start fresh.
@@ -230,7 +232,7 @@ The essentials; the full table is in the [controller reference](controls.md).
 | <kbd>X</kbd> | Search (a few home layouts use it for their own thing) |
 | <kbd>Y</kbd> | Options |
 | <kbd>Start</kbd> | The Start panel (Settings is in it) |
-| <kbd>Select</kbd> | Surprise me: a game from This week, or one you have never played. Hold it for the game switcher |
+| <kbd>Select</kbd> | [Play next](library.md#play-next): an idea for what to play now. Hold it for the game switcher |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | On Home, the layout's pages, tabs or sections; inside a system, bigger or smaller cards |
 
 Tandem follows whatever Android reports as A and B; if they feel swapped, check the device's controller layout option.
@@ -239,4 +241,4 @@ Tandem follows whatever Android reports as A and B; if they feel swapped, check 
 
 - **Keep Tandem's data with your games.** **Settings › Tandem › Your data › Back up** saves favorites, play time, the look, the home layout and emulator choices to `ROMs/tandem/backup/`; **Restore** puts them back on a new device.
 - **Hide what you don't play:** <kbd>Y</kbd> on a game › **Edit game** › **Organize** › **Hide this game**.
-- **Already scraped with ES-DE?** Leave `ROMs/downloaded_media` where it is; Tandem uses the same artwork.
+- **Already scraped with ES-DE?** Leave the art where it is, in `ES-DE/downloaded_media` or `ROMs/downloaded_media`; Tandem uses it from there.

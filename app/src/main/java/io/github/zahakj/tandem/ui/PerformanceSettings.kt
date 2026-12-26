@@ -64,7 +64,7 @@ fun performanceSettings(): SettingSection {
                 en = "Fan mode",
             ) { v -> set { it.copy(fan = v.toIntOrNull()) } }.copy(keywords = PERF_KEYWORDS),
             choice(
-                Tx.s(R.string.play_perf_refresh), Glyph.Screens, Palette.Peach, Tx.s(R.string.play_perf_refresh_help),
+                Tx.s(R.string.play_perf_refresh), Glyph.Screens, Palette.Peach, Tx.s(ScreenRoles.words(R.string.play_perf_refresh_help, R.string.play_perf_refresh_help_one)),
                 keepThen(hz, PerformancePlan::hzName), shown(p.hz),
                 en = "Refresh rate",
                 // A screen with one rate has none to choose.

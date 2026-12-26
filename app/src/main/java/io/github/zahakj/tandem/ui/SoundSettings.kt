@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Screensaver
 import io.github.zahakj.tandem.Tx
-import io.github.zahakj.tandem.audio.Plaza
 import io.github.zahakj.tandem.audio.SoundPack
 import io.github.zahakj.tandem.audio.Tracks
 import io.github.zahakj.tandem.data.ScrapeConfig
@@ -115,7 +114,7 @@ fun soundSettings(trackCount: Int): SettingSection {
     // Music and where it comes from are one choice too: Off, your folder, or one of Tandem's soundtracks. An empty folder
     // plays the soundtrack, so that is what it says.
     val musicNow = when { !look.music -> "off"; look.myMusic && trackCount > 0 -> "folder"; else -> look.soundtrackId }
-    // The soundtracks' names (Plaza, Lagoon, Terrace) are names, the same in every language; the line on each card says
+    // The soundtracks' names (Cloud, Lamp, Shore…) are names, the same in every language; the line on each card says
     // what it is like.
     val musicOptions = listOf("off" to Tx.s(R.string.common_off), "folder" to Tx.s(R.string.sound_music_folder)) + Tracks.soundtracks
     fun setMusic(v: String) {
@@ -172,13 +171,13 @@ fun soundSettings(trackCount: Int): SettingSection {
                 musicOptions, musicNow,
                 preview = nowCard,
                 look = { v -> MusicChoiceArt(v) },
-                details = Plaza.all.associate { it.id to it.mood } +
+                details = Tracks.songs.associate { it.id to it.mood } +
                     if (trackCount == 0) mapOf("folder" to Tx.s(R.string.sound_music_folder_add)) else emptyMap(),
                 en = "Music",
             ) { v -> setMusic(v) }.copy(
                 // Off, there is no song to show: the options instead.
                 preview = nowCard.takeIf { look.music }, onLeft = { stepMusic(-1) }, onRight = { stepMusic(1) },
-                keywords = "music from soundtrack bgm background folder songs built-in plaza lagoon terrace grooves mute quiet"),
+                keywords = "music from soundtrack bgm background folder songs built-in cloud lamp shore lagoon plaza terrace calm ambient grooves mute quiet"),
         ) + listOfNotNull(
             number(
                 Tx.s(R.string.sound_music_volume), Glyph.Volume, Palette.Peach, Tx.s(R.string.sound_music_volume_help),
@@ -462,7 +461,7 @@ private fun Visualizer(modifier: Modifier) {
     }
 }
 
-/** A little animated picture for each groove's mood, drawn in code. */
+/** A little animated picture for each soundtrack's mood, drawn in code. */
 @Composable
 fun MoodArt(id: String, modifier: Modifier = Modifier) {
     val still = Themes.still
@@ -471,6 +470,9 @@ fun MoodArt(id: String, modifier: Modifier = Modifier) {
     Canvas(modifier) {
         val time = if (still) 0f else t
         when (id) {
+            "cloud" -> drawCloud(time)
+            "lamp" -> drawLamp(time)
+            "shore" -> drawShore(time)
             "plaza" -> drawPlaza(time)
             "lagoon" -> drawLagoon(time)
             "terrace" -> drawTerrace(time)
@@ -491,6 +493,74 @@ private fun MusicChoiceArt(id: String) {
         }
         "folder" -> MoodArt("file", Modifier.fillMaxSize())
         else -> MoodArt(id, Modifier.fillMaxSize())
+    }
+}
+
+/** Looking straight up: a soft blue sky and a few wide, pale clouds going over, so slowly they hardly seem to. */
+private fun DrawScope.drawCloud(t: Float) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(c(0x9CC4EE), c(0xDCEBFA))))
+    for (i in 0 until 5) {
+        // Each crosses once in the loop's twelve seconds, starting somewhere of its own, and comes back in from the left.
+        val x = ((hash(i, 31) + t) % 1f) * (w * 1.6f) - w * 0.3f
+        val y = h * (0.2f + 0.6f * hash(i, 32))
+        val r = h * (0.13f + 0.09f * hash(i, 33))
+        val cloud = Color.White.copy(alpha = 0.5f + 0.3f * hash(i, 34))
+        drawCircle(cloud, r, Offset(x, y)); drawCircle(cloud, r * 1.35f, Offset(x + r * 1.3f, y - r * 0.25f))
+        drawCircle(cloud, r * 1.1f, Offset(x + r * 2.7f, y + r * 0.05f)); drawCircle(cloud, r * 0.8f, Offset(x + r * 3.8f, y + r * 0.2f))
+    }
+}
+
+/** A room late in the evening: a lamp on a small table, its light breathing a little on the wall behind. */
+private fun DrawScope.drawLamp(t: Float) {
+    val w = size.width; val h = size.height
+    drawRect(Brush.verticalGradient(listOf(c(0x2A1F3D), c(0x3B2A45))))
+    val lamp = Offset(w * 0.34f, h * 0.44f)
+    val breath = 0.94f + 0.06f * sin(t * 4 * PI).toFloat()
+    val glow = h * 0.95f * breath
+    drawCircle(Brush.radialGradient(listOf(c(0xFFC98A).copy(alpha = 0.55f), c(0xFFB070).copy(alpha = 0f)), lamp, glow), glow, lamp)
+    // The window: a darker blue with two stars, far from the lamp.
+    drawRoundRect(c(0x1B2140), Offset(w * 0.66f, h * 0.16f), Size(w * 0.22f, h * 0.4f), CornerRadius(h * 0.03f))
+    drawLine(c(0x3B2A45), Offset(w * 0.77f, h * 0.16f), Offset(w * 0.77f, h * 0.56f), strokeWidth = 3f)
+    drawCircle(Color.White.copy(alpha = 0.5f + 0.4f * sin(t * 6 * PI).toFloat().coerceAtLeast(0f)), 1.8f, Offset(w * 0.71f, h * 0.27f))
+    drawCircle(Color.White.copy(alpha = 0.7f), 1.5f, Offset(w * 0.83f, h * 0.4f))
+    // The table, the lamp's foot and its shade.
+    drawRect(c(0x1E1529), Offset(0f, h * 0.8f), Size(w, h * 0.2f))
+    drawRoundRect(c(0x5A3F4A), Offset(w * 0.2f, h * 0.76f), Size(w * 0.28f, h * 0.05f), CornerRadius(h * 0.02f))
+    drawLine(c(0x6B4A4F), Offset(lamp.x, h * 0.5f), Offset(lamp.x, h * 0.76f), strokeWidth = 4f, cap = StrokeCap.Round)
+    val shade = Path().apply {
+        moveTo(lamp.x - w * 0.045f, h * 0.32f); lineTo(lamp.x + w * 0.045f, h * 0.32f)
+        lineTo(lamp.x + w * 0.085f, h * 0.52f); lineTo(lamp.x - w * 0.085f, h * 0.52f); close()
+    }
+    drawPath(shade, Brush.verticalGradient(listOf(c(0xFFD9A0), c(0xFFB870)), h * 0.32f, h * 0.52f))
+}
+
+/** A quiet sea at night: the moon low over the water, and long waves that come up the sand and draw back. */
+private fun DrawScope.drawShore(t: Float) {
+    val w = size.width; val h = size.height
+    val horizon = h * 0.46f
+    drawRect(Brush.verticalGradient(listOf(c(0x0F1730), c(0x27345E)), 0f, horizon), size = Size(w, horizon))
+    drawRect(Brush.verticalGradient(listOf(c(0x1D2B52), c(0x101A36)), horizon, h), Offset(0f, horizon), Size(w, h - horizon))
+    val moon = Offset(w * 0.7f, h * 0.2f)
+    drawCircle(Brush.radialGradient(listOf(c(0xDDE6FF).copy(alpha = 0.35f), c(0xDDE6FF).copy(alpha = 0f)), moon, h * 0.3f), h * 0.3f, moon)
+    drawCircle(c(0xEEF2FF), h * 0.075f, moon)
+    for (i in 0 until 9) drawCircle(Color.White.copy(alpha = 0.35f + 0.4f * hash(i, 41)), 1.4f, Offset(hash(i, 42) * w, hash(i, 43) * horizon * 0.85f))
+    // The moon on the water.
+    for (k in 0 until 6) {
+        val y = horizon + h * (0.035f + 0.05f * k)
+        val half = w * (0.03f + 0.012f * k) * (0.8f + 0.2f * sin((t * 3 + k * 0.3f) * 2 * PI).toFloat())
+        drawLine(c(0xDDE6FF).copy(alpha = 0.55f - 0.07f * k), Offset(moon.x - half, y), Offset(moon.x + half, y), strokeWidth = 2.2f, cap = StrokeCap.Round)
+    }
+    // Two waves, half a breath apart: each a pale line that climbs the sand and fades as it goes back.
+    for (k in 0 until 2) {
+        val phase = (t * 2 + k * 0.5f) % 1f
+        val up = sin(phase * PI).toFloat()
+        val y = h * (0.97f - 0.17f * up)
+        val wave = Path().apply {
+            moveTo(0f, y)
+            for (s in 0..8) { val x = w * s / 8f; lineTo(x, y + sin((s * 0.9f + k * 1.7f).toDouble()).toFloat() * h * 0.012f) }
+        }
+        drawPath(wave, Color.White.copy(alpha = 0.5f * up), style = Stroke(2.5f, cap = StrokeCap.Round))
     }
 }
 

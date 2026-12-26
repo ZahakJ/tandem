@@ -45,7 +45,9 @@
     <string name="controls_command_options">游戏选项</string>
     <string name="controls_command_options_help">打开选中项目的选项。</string>
     <string name="controls_command_action">交换屏幕 / 搜索</string>
+    <string name="controls_command_action_one">搜索 / 删除一个字</string>
     <string name="controls_command_action_help">搜索，或在图标网格上交换两块屏幕。在键盘上删除一个字。</string>
+    <string name="controls_command_action_help_one">搜索。在键盘上删除一个字。</string>
     <string name="controls_command_start">Start 菜单</string>
     <string name="controls_command_start_help">打开 Start 面板；在设置里是关闭设置，在表单里是确认。</string>
     <string name="controls_command_quick">快速设置</string>
@@ -55,7 +57,7 @@
     <string name="controls_command_switcher_chord">运行中的游戏（组合键）</string>
     <string name="controls_command_switcher_chord_help">同时按两个键，打开游戏切换器。</string>
     <string name="controls_command_surprise">随机来一款</string>
-    <string name="controls_command_surprise_help">跳到一款你还没玩过的随机游戏。在消息上是“撤销”。</string>
+    <string name="controls_command_surprise_help">打开“接下来玩”。在那里再按一次，随机换个主意。在消息上是“撤销”。</string>
     <string name="controls_command_hidden">隐藏的游戏</string>
     <string name="controls_command_hidden_help">开启隐私模式，之后显示或藏起隐藏的游戏。</string>
     <string name="controls_command_previous">上一个标签或页面</string>
@@ -76,6 +78,8 @@
     <string name="controls_command_clip_help">录下另一块屏幕上游戏的 15 秒片段。再按一次停止。</string>
     <string name="controls_command_story">阅读简介</string>
     <string name="controls_command_story_help">打开选中游戏的完整简介。</string>
+    <string name="controls_command_search">搜索</string>
+    <string name="controls_command_search_help">在主页和任何游戏列表里搜索你的游戏。</string>
     <string name="controls_command_home">手柄 Home</string>
     <string name="controls_command_home_help">短按回主页，长按的作用由“长按 Home 键”决定。</string>
 
@@ -127,12 +131,12 @@
     <string name="controls_deck_layout_game">游戏键位</string>
     <string name="controls_deck_direct">直连</string>
     <string name="controls_deck_shell">Shell</string>
-    <string name="controls_deck_no_shizuku">需要 Shizuku</string>
+    <string name="controls_deck_no_shizuku">需要设备权限</string>
     <string name="controls_deck_connecting">正在连接…</string>
     <string name="controls_deck_direct_said">按键和指针直接送进 Android 的输入服务，只需几毫秒</string>
     <string name="controls_deck_shell_said">Android 不让 Tandem 使用输入服务，所以每个按键都要执行一条 input 命令：会慢一点，点击会落在触控板光标指向的位置</string>
-    <string name="controls_deck_no_shizuku_said">启动 Shizuku 并授权 Tandem，然后重新打开 Deck</string>
-    <string name="controls_deck_connecting_said">正在询问 Shizuku…</string>
+    <string name="controls_deck_no_shizuku_said">打开“设备权限”，然后重新打开 Deck</string>
+    <string name="controls_deck_connecting_said">稍等…</string>
     <string name="controls_deck_trackpad_hint">拖动移动指针 · 点按单击 · 双指右键或滚动</string>
     <string name="controls_deck_sensitivity">触控板灵敏度</string>
     <string name="controls_deck_sensitivity_help">调整指针的移动速度。</string>
@@ -151,7 +155,7 @@
     <string name="controls_padlink_no_pads">请先连接手柄</string>
     <string name="controls_padlink_no_helper">这个版本的 Tandem 没有手柄助手。</string>
     <string name="controls_padlink_no_builtin">这台设备没有可替代的内置手柄。</string>
-    <string name="controls_padlink_needs_shizuku">启动 Shizuku 才能在游戏中使用其他手柄。</string>
+    <string name="controls_padlink_needs_shizuku">打开“设备权限”才能在游戏中使用其他手柄。</string>
     <string name="controls_padlink_builtin">已切回内置按键</string>
     <string name="controls_padlink_playing">正在用 %1$s 玩</string>
     <string name="controls_padlink_failed">没能接管 %1$s</string>

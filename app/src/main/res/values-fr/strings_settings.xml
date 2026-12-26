@@ -8,6 +8,7 @@
     <string name="settings_page_look">Apparence</string>
     <string name="settings_page_home">Accueil et disposition</string>
     <string name="settings_page_screens">Deux écrans</string>
+    <string name="settings_page_screens_one">Écran</string>
     <string name="settings_page_sound">Son et musique</string>
     <string name="settings_page_controls">Commandes</string>
     <string name="settings_page_library">Bibliothèque et visuels</string>
@@ -17,6 +18,7 @@
     <string name="settings_page_look_blurb">Thèmes et packs de thèmes, couleurs, fonds d’écran, icônes des systèmes, animations et langue.</string>
     <string name="settings_page_home_blurb">La disposition de ton accueil et son écran, l’affichage des jeux dans un système, le dock et les widgets, l’horloge et l’économiseur d’écran.</string>
     <string name="settings_page_screens_blurb">Choisis ce que chaque écran affiche.</string>
+    <string name="settings_page_screens_one_blurb">Choisis la rotation de l’écran et ses visuels.</string>
     <string name="settings_page_sound_blurb">Change les sons, la musique et le volume.</string>
     <string name="settings_page_controls_blurb">Configure les boutons et les manettes.</string>
     <string name="settings_page_library_blurb">Gère tes jeux, tes systèmes et leurs visuels.</string>
@@ -60,9 +62,9 @@
         <item quantity="other">%1$d systèmes</item>
     </plurals>
     <!-- How many artwork sources are switched on. -->
-    <!-- Resume: picking a running game brings it back (it needs the Shizuku app). -->
+    <!-- Resume: picking a running game brings it back (it needs device access). -->
     <string name="settings_page_play_resume_ready">Reprise prête</string>
-    <string name="settings_page_play_resume_shizuku">Reprise : il faut Shizuku</string>
+    <string name="settings_page_play_resume_shizuku">Reprise : accès à l’appareil requis</string>
     <!-- Whether Tandem is Android's Home screen. -->
 
     <!-- Subpages: short pages of rarer settings, each opened from one row on its page. The name is both the row's
@@ -234,11 +236,6 @@
 
     <!-- Play & system: resuming games, About and updates. -->
     <string name="settings_about">À propos</string>
-    <string name="settings_about_resume">Reprendre les jeux lancés</string>
-    <string name="settings_about_resume_ready">Prêt</string>
-    <!-- Shizuku is an app's name. -->
-    <string name="settings_about_resume_allow">Autoriser dans Shizuku</string>
-    <string name="settings_about_resume_help">Retourne à un jeu lancé sans le redémarrer.</string>
     <string name="settings_shizuku_on">Reprise activée : tes jeux repartent pile là où tu les as laissés</string>
     <string name="settings_shizuku_start">Lance d’abord l’appli Shizuku, puis reviens ici</string>
     <string name="settings_about_tandem">À propos de Tandem</string>
@@ -261,10 +258,6 @@
     <!-- The side panel's showcases: miniatures of what a setting does. -->
     <!-- Beside the caption of the look that is the setting now. Short. -->
     <string name="settings_showcase_in_use">Actuel</string>
-    <!-- The shelves home miniature's rows. Short. -->
-    <string name="settings_showcase_continue">Continuer</string>
-    <string name="settings_showcase_systems">Systèmes</string>
-    <string name="settings_showcase_collections">Collections</string>
     <!-- The top bar miniature's title. Short. -->
     <string name="settings_showcase_home">Accueil</string>
 
@@ -326,6 +319,8 @@
     <string name="settings_updates_auto_help">Demande à GitHub une fois par jour s’il y a une nouvelle version.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Lance tes jeux DroidDeck depuis Tandem.</string>
+    <string name="settings_sub_esde">ES-DE</string>
+    <string name="settings_sub_esde_help">Utilise les émulateurs de tes listes ES-DE.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">Lance tes jeux GameNative depuis Tandem.</string>
     <string name="settings_continue_card">Carte Continuer</string>
@@ -365,4 +360,31 @@
     <string name="settings_words_wifi">réseau sans fil internet connexion</string>
     <string name="settings_words_loading">chargement</string>
     <string name="settings_words_screen_off">éteindre écran noir</string>
+    <string name="settings_access">Accès à l’appareil</string>
+    <string name="settings_access_help">Permet à Tandem de ramener les jeux lancés, faire des captures et régler le Wi-Fi.</string>
+    <string name="settings_access_handheld">Intégré</string>
+    <string name="settings_access_handheld_detail">Rien à installer.</string>
+    <string name="settings_access_shizuku_detail">Une appli que tu installes et lances toi-même.</string>
+    <string name="settings_access_off_detail">Les jeux repartent de zéro.</string>
+    <string name="settings_access_ask">Laisser Tandem utiliser l’accès de cette console ?</string>
+    <string name="settings_access_shizuku_ask">Laisser Tandem utiliser Shizuku ?</string>
+    <string name="settings_access_ask_off">Désactive-le à tout moment dans les Paramètres.</string>
+    <string name="settings_access_apps">Jeux et applis</string>
+    <string name="settings_access_apps_detail">Les voir, fermer, déplacer et mettre en pause</string>
+    <string name="settings_access_screen">Écran et boutons</string>
+    <string name="settings_access_screen_detail">Faire des captures et des clips, simuler les boutons et le tactile</string>
+    <string name="settings_access_wireless">Sans fil</string>
+    <string name="settings_access_wireless_detail">Régler Wi-Fi, Bluetooth et mode Avion, rejoindre et oublier des réseaux</string>
+    <string name="settings_access_saves">Sauvegardes et stockage</string>
+    <string name="settings_access_saves_detail">Une petite partie fonctionne en root : elle lit et modifie sauvegardes et listes de jeux dans les dossiers des émulateurs et applis de jeux. Vide aussi leurs caches</string>
+    <string name="settings_access_system">Système</string>
+    <string name="settings_access_system_detail">Régler écran, vitesse et ventilateur, masquer le panneau de la console, donner des autorisations à Tandem, activer son service d’accessibilité, installer ses mises à jour</string>
+    <string name="settings_access_turn_on">Autoriser</string>
+    <string name="settings_access_on">Accès à l’appareil activé</string>
+    <string name="settings_access_starting">Démarrage…</string>
+    <string name="settings_access_silent">Redémarre la console</string>
+    <string name="settings_access_silent_said">Pas de réponse. Redémarre la console pour réessayer.</string>
+    <string name="settings_access_refused">Indisponible</string>
+    <string name="settings_access_refused_said">Le système de cette console ne l’a pas permis. Shizuku peut le remplacer.</string>
+    <string name="settings_words_access">reprendre reprise jeux lancés shizuku root autorisation</string>
 </resources>

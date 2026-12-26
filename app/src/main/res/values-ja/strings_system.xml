@@ -64,8 +64,8 @@
         <item quantity="other">%1$d個のアプリを終了、%2$s空きました</item>
     </plurals>
     <string name="system_mem_bulk_failed">終了できませんでした</string>
-    <string name="system_mem_shizuku_button">Shizukuを設定</string>
-    <string name="system_mem_only_tandem">Shizuku がないと、Tandem は自分しか見えません。設定すると、Tandem の外で開いたものも含めてすべてのアプリが見えて、終了できます。</string>
+    <string name="system_mem_shizuku_button">アクセスをオン</string>
+    <string name="system_mem_only_tandem">「本体アクセス」がないと、Tandem は自分しか見えません。オンにすると、Tandem の外で開いたものも含めてすべてのアプリが見えて、終了できます。</string>
     <string name="system_mem_breakdown">メモリの使い道</string>
     <string name="system_mem_part_apps">アプリ</string>
     <string name="system_mem_part_android">Android</string>
@@ -86,7 +86,7 @@
     <string name="system_disk_measuring">ストレージの中身を測定中…</string>
     <string name="system_disk_measuring_update">測り直し中…</string>
     <string name="system_disk_measured">%1$sに測定。Selectで測り直し。</string>
-    <string name="system_disk_without_shizuku">アプリとエミュレーターのデータを測るには Shizuku が必要です。今は「その他」に含まれます。</string>
+    <string name="system_disk_without_shizuku">アプリとエミュレーターのデータを測るには「本体アクセス」が必要です。今は「その他」に含まれます。</string>
     <string name="system_disk_measuring_again">測り直します</string>
     <string name="system_disk_kind_games">ゲーム</string>
     <string name="system_disk_kind_pc">PCゲーム</string>
@@ -97,8 +97,8 @@
     <string name="system_disk_kind_other">その他</string>
     <string name="system_disk_free_part">空き</string>
     <string name="system_disk_free_short">空き</string>
-    <string name="system_disk_needs_shizuku_short">Shizuku</string>
-    <string name="system_disk_needs_shizuku">Shizukuが必要</string>
+    <string name="system_disk_needs_shizuku_short">アクセスなし</string>
+    <string name="system_disk_needs_shizuku">本体アクセスが必要</string>
     <string name="system_disk_places">場所</string>
     <string name="system_disk_internal">内部ストレージ</string>
     <string name="system_disk_place_storage">すべてのフォルダ、大きい順</string>
@@ -126,7 +126,7 @@
     <string name="system_disk_cache_changed">%1$sに変更</string>
     <string name="system_disk_caches_note">エミュレーターは遊ぶうちにこのキャッシュを作り、必要なら作り直します。消した直後は少しカクつくことがあります。</string>
     <string name="system_disk_caches_none">消せるエミュレーターのキャッシュはありません。</string>
-    <string name="system_disk_caches_need_shizuku">エミュレーターはキャッシュを自分のフォルダに置いています。見るには Shizuku が必要です。</string>
+    <string name="system_disk_caches_need_shizuku">エミュレーターはキャッシュを自分のフォルダに置いています。見るには「本体アクセス」が必要です。</string>
     <string name="system_disk_largest_none">大きいものはまだ見つかっていません。</string>
     <string name="system_disk_folder_empty">このフォルダは空です。</string>
     <string name="system_disk_go_back">戻る</string>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playnext_title">次に遊ぶ</string>
+    <string name="playnext_kind_carry">つづきから</string>
+    <string name="playnext_kind_fresh">新しいもの</string>
+    <string name="playnext_kind_quick">すぐ終わる</string>
+    <string name="playnext_ask_kind">どんな気分？</string>
+    <string name="playnext_ask_time">時間はどのくらい？</string>
+    <string name="playnext_list">あなたのリスト</string>
+    <string name="playnext_time_short">20分</string>
+    <string name="playnext_time_hours">1〜2時間</string>
+    <string name="playnext_time_evening">今夜ずっと</string>
+    <string name="playnext_pip_fits">これならぴったり。</string>
+    <string name="playnext_pip_idea">こんなのはどう？</string>
+    <string name="playnext_say_last_today">今日遊びました。</string>
+    <string name="playnext_say_last_yesterday">昨日遊びました。</string>
+    <string name="playnext_say_begun">遊びかけです。</string>
+    <string name="playnext_say_left">残りおよそ%1$s。</string>
+    <string name="playnext_say_sittings">1回およそ%1$s。</string>
+    <string name="playnext_say_queued">リストに入っています。</string>
+    <string name="playnext_say_unstarted">まだ遊んでいません。</string>
+    <string name="playnext_say_series">クリアした%1$sと同じシリーズ。</string>
+    <string name="playnext_say_maker">クリアした%1$sと同じ開発元。</string>
+    <string name="playnext_say_added_today">今日追加。</string>
+    <string name="playnext_say_waiting">%1$sからライブラリにあります。</string>
+    <string name="playnext_say_whole">全部でおよそ%1$s。</string>
+    <string name="playnext_bar_played">プレイ%1$s</string>
+    <string name="playnext_bar_whole">およそ%1$s</string>
+    <string name="playnext_note_none">まだゲームがありません。</string>
+    <string name="playnext_note_start">まだ何も遊んでいません。ここから始めよう。</string>
+    <string name="playnext_note_nothing">合うものがありません。ほかを選んでみて。</string>
+    <string name="playnext_note_aside">いまはこれで全部です。</string>
+    <string name="playnext_hint_next">次のアイデア</string>
+    <string name="playnext_hint_not_now">あとで</string>
+    <string name="playnext_hint_clear">リセット</string>
+    <string name="playnext_view">一度に見る数</string>
+    <string name="playnext_view_one">1つ</string>
+    <string name="playnext_view_three">3つ</string>
+    <string name="playnext_view_help">アイデアを1つ大きく、または3つ並べて表示します。</string>
+    <string name="playnext_your_trophies_of">%1$d／%2$d</string>
+    <plurals name="playnext_say_last_days">
+        <item quantity="other">%1$d日前に遊びました。</item>
+    </plurals>
+    <plurals name="playnext_say_last_weeks">
+        <item quantity="other">%1$d週間前に遊びました。</item>
+    </plurals>
+    <plurals name="playnext_say_trophies">
+        <item quantity="other">トロフィーあと%1$d個。</item>
+    </plurals>
+    <plurals name="playnext_say_added">
+        <item quantity="other">%1$d日前に追加。</item>
+    </plurals>
+    <string name="playnext_your_time">合計%1$s</string>
+</resources>

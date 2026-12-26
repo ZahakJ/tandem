@@ -140,9 +140,10 @@ private fun Chip(g: StripGroup, on: Boolean, onPick: ((String) -> Unit)?) {
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            g.label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold),
-            color = if (on) badgeInk(g.color, Themes.live) else Palette.Text.copy(alpha = if (Themes.live.dark) 0.8f else 1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+        // A long name is set a little smaller before it is ever cut (Adicionados recentemente).
+        FitText(
+            g.label, MaterialTheme.typography.labelMedium.copy(fontWeight = if (on) FontWeight.ExtraBold else FontWeight.SemiBold),
+            color = if (on) badgeInk(g.color, Themes.live) else Palette.Text.copy(alpha = if (Themes.live.dark) 0.8f else 1f), minScale = 0.7f,
         )
     }
 }

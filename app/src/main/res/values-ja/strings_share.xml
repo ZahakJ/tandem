@@ -21,6 +21,7 @@
     <string name="share_save">マイスタイルに保存</string>
     <string name="share_save_as">ほかの場所に保存…</string>
     <string name="share_qr_show">もう一方の画面にQRを表示</string>
+    <string name="share_qr_show_one">QRを表示</string>
     <string name="share_qr_hide">QRを隠す</string>
     <string name="share_gallery">ギャラリーにシェア</string>
     <string name="share_making">スタイルを詰めています…</string>
@@ -29,6 +30,7 @@
     <string name="share_video_left_out">保存しました。動画の壁紙はこの本体に残るので、その画面はテーマの背景になります。</string>
     <string name="share_heroes_left_out">保存しました。ヒーロー画像はファイルが大きくなりすぎるので入れていません。</string>
     <string name="share_qr_help">もう一方の画面にQRコードを表示します。スマホのカメラで読み取ると、スタイルが開きます。</string>
+    <string name="share_qr_help_one">QRコードを表示します。スマホのカメラで読み取ると、スタイルが開きます。</string>
     <string name="share_gallery_help">GitHubのシェア用フォームをブラウザで開きます。スタイルの名前は入力済みです。ファイルはそこで添付してください。GitHubアカウントが必要なのはシェアするときだけです。</string>
     <string name="share_privacy">入るのはTandemの見た目だけ。ゲーム、プレイ時間、セーブデータ、非表示のゲーム、PIN、アカウント、キー、フォルダは入りません。</string>
     <string name="share_goes_in">入るもの</string>
@@ -49,6 +51,7 @@
     <string name="share_gallery_go">フォームを開く</string>
     <string name="share_form_attach">%1$sをフォームに添付してください</string>
     <string name="share_no_browser">ブラウザがありません。もう一方の画面のコードを読み取ってフォームを開いてください</string>
+    <string name="share_no_browser_one">ブラウザがありません。コードを読み取ってフォームを開いてください</string>
     <string name="share_error_cant_save">スタイルを保存できませんでした</string>
 
     <string name="share_from_file">ファイルから</string>

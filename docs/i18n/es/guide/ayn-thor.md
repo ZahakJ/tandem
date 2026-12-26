@@ -125,7 +125,7 @@ Los juegos de PC (GameNative, Winlator) y los [juegos por streaming](streaming.m
 El Deck nunca se atenúa ni se oscurece mientras está a la vista, diga lo que diga **Apagar después de**, así que no pierdes ninguna tecla por despertarlo.
 
 > [!NOTE]
-> El Deck requiere [Shizuku](resume.md): sin él, el chip de arriba dice **Requiere Shizuku**.
+> El Deck requiere [acceso al dispositivo](resume.md): sin él, el chip de arriba dice **Requiere acceso al dispositivo**.
 
 <details>
 <summary>Directo o Shell, y juegos que ignoran el Deck</summary>
@@ -141,7 +141,7 @@ En ambos casos el mando se queda con el juego. Un juego que lee el teclado y el 
 
 #### Suspensión y notificaciones
 
-- **Pausar en suspensión** (**Ajustes › Al jugar › Rendimiento y suspensión**, activado de forma predeterminada, requiere Shizuku corriendo como root): un minuto después de que se apaga la pantalla, los juegos que quedaron abiertos se pausan, para que el audio de un emulador no mantenga despierta la consola. Siguen donde estaban cuando la despiertas.
+- **Pausar en suspensión** (**Ajustes › Al jugar › Rendimiento y suspensión**, activado de forma predeterminada, requiere el acceso propio de la consola, o Shizuku con root, y tener activado [Botón Home del mando](controls.md#the-controllers-home-guide-button)): un minuto después de que se apaga la pantalla, los juegos que quedaron abiertos se pausan, para que el audio de un emulador no mantenga despierta la consola. Siguen donde estaban cuando la despiertas.
 - **Modo inmersión** (**Ajustes › Al jugar**, activado de forma predeterminada): mientras juegas, No interrumpir se activa con las reglas propias de Tandem, así que nada de Android se mete: ni notificaciones emergentes, ni sonidos, ni luces, ni vibraciones; solo las alarmas y el sonido del propio juego. Las notificaciones igual llegan a la barra para después. Al volver a Tandem, No interrumpir queda como estaba, y si lo activaste tú, nunca se toca.
 
 <details>
@@ -191,7 +191,7 @@ El centro de control de la Thor tiene un modo de rendimiento (Estándar, Rendimi
 Un juego de Switch exigente puede tener Alto rendimiento, Deportivo y 120 Hz mientras los de Game Boy se quedan en el tranquilo modo Estándar y a 60 Hz. El perfil del juego aparece como una línea en la pantalla de abajo mientras juegas (“Alto rendimiento · Deportivo · 120 Hz”).
 
 > [!NOTE]
-> Esto requiere **Shizuku** en marcha con Tandem permitido: Android solo deja que el shell escriba las claves de AYN, tenga los permisos que tenga una app. El grupo Al jugar te lo dice hasta que esté listo.
+> Esto requiere [acceso al dispositivo](resume.md): Android solo deja que el shell escriba las claves de AYN, tenga los permisos que tenga una app. El grupo Al jugar te lo dice hasta que esté listo.
 
 <details>
 <summary>Qué se restablece, y en otras consolas</summary>
@@ -208,11 +208,13 @@ Los números que muestra el panel de AYN vienen del emulador, que puede contar f
 
 ## Continuar con Shizuku
 
-[Continuar](resume.md) retoma un juego a mitad del nivel en vez de reiniciarlo. Requiere Shizuku:
+[Continuar](resume.md) retoma un juego a mitad del nivel en vez de reiniciarlo. Requiere acceso al dispositivo, y la Thor tiene el suyo: actívalo en la configuración inicial o elige **Integrado** en **Ajustes › Al jugar › Al jugar › Acceso al dispositivo**. No hay nada que instalar ([más](resume.md#the-handhelds-own-device-access)).
+
+¿Prefieres Shizuku? Entonces:
 
 1. Instala [Shizuku](https://shizuku.rikka.app/) e inícialo con **depuración inalámbrica** (necesita Wi-Fi para iniciar, no para seguir corriendo).
 2. Permite a Tandem, en su pantalla de configuración o después en la lista de apps autorizadas de Shizuku.
-3. **Ajustes › Al jugar › Al jugar › Continuar juegos abiertos** muestra **Listo** cuando funciona.
+3. **Ajustes › Al jugar › Al jugar › Acceso al dispositivo** muestra **Shizuku** cuando funciona.
 
 > [!IMPORTANT]
 > Shizuku se detiene cuando la Thor se reinicia; vuelve a iniciarlo después de reiniciar. Hasta entonces, los juegos simplemente empiezan de cero.
@@ -231,7 +233,7 @@ Lo esencial; la tabla completa está en la [referencia de controles](controls.md
 | <kbd>X</kbd> | Buscar (algunos diseños del inicio lo usan para lo suyo) |
 | <kbd>Y</kbd> | Opciones |
 | <kbd>Start</kbd> | El panel Start (ahí están los Ajustes) |
-| <kbd>Select</kbd> | Sorpréndeme: un juego de Esta semana, o uno que nunca has jugado. Mantenlo presionado para el selector de juegos |
+| <kbd>Select</kbd> | [Siguiente partida](library.md#play-next): una idea de a qué jugar ahora. Mantenlo pulsado para el selector de juegos |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | En el inicio, las páginas, pestañas o secciones del diseño; dentro de un sistema, tarjetas más grandes o más pequeñas |
 
 Tandem sigue lo que Android reporte como A y B; si los sientes invertidos, revisa la opción de distribución del mando del dispositivo.
@@ -240,4 +242,4 @@ Tandem sigue lo que Android reporte como A y B; si los sientes invertidos, revis
 
 - **Guarda los datos de Tandem junto a tus juegos.** **Ajustes › Tandem › Tus datos › Respaldar** guarda favoritos, tiempo de juego, el look, el diseño del inicio y las elecciones de emulador en `ROMs/tandem/backup/`; **Restaurar** los devuelve en un dispositivo nuevo.
 - **Oculta lo que no juegas:** <kbd>Y</kbd> sobre un juego › **Editar juego** › **Organizar** › **Ocultar este juego**.
-- **¿Ya escrapeaste con ES-DE?** Deja `ROMs/downloaded_media` donde está; Tandem usa el mismo arte.
+- **¿Ya escrapeaste con ES-DE?** Deja el arte donde está, en `ES-DE/downloaded_media` o en `ROMs/downloaded_media`; Tandem lo usa desde ahí.

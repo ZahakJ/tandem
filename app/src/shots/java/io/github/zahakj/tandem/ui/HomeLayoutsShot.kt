@@ -25,8 +25,10 @@ import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.Platforms
+import io.github.zahakj.tandem.data.CoverShape
 import io.github.zahakj.tandem.data.GameMeta
 import io.github.zahakj.tandem.data.Look
+import io.github.zahakj.tandem.data.ScrapeConfig
 import io.github.zahakj.tandem.data.Store
 import org.junit.Rule
 import org.junit.Test
@@ -58,7 +60,7 @@ class HomeLayoutsShot {
     }
 
     /** A drawn picture: a gradient, soft shapes and (for covers) the title, at [alpha] (255 opaque). */
-    private fun picture(name: String, w: Int, h: Int, a: Int, b: Int, title: String?, alpha: Int = 255): String {
+    internal fun picture(name: String, w: Int, h: Int, a: Int, b: Int, title: String?, alpha: Int = 255): String {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), a, b, Shader.TileMode.CLAMP); this.alpha = alpha })
@@ -91,13 +93,14 @@ class HomeLayoutsShot {
     }
 
     /** A logo cut out on a transparent ground, as scrapers give them. */
-    private fun logo(name: String, title: String, color: Int, tall: Boolean = false): String {
+    internal fun logo(name: String, title: String, color: Int, tall: Boolean = false): String {
         if (tall) return tallLogo(name, title)
         val bmp = Bitmap.createBitmap(800, 160, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         // A logo: bold letters with a dark outline and a gold fill, as scraped wheel art looks.
         val t = Paint().apply { textSize = 118f; isAntiAlias = true; isFakeBoldText = true; textSkewX = -0.15f }
-        val w = t.measureText(title).coerceAtMost(780f)
+        // A long title in smaller letters, whole on the picture.
+        t.textSize *= (770f / t.measureText(title)).coerceAtMost(1f)
         t.style = Paint.Style.STROKE; t.strokeWidth = 14f; t.color = android.graphics.Color.rgb(30, 18, 40)
         c.drawText(title, 10f, 128f, t)
         t.style = Paint.Style.FILL
@@ -256,11 +259,14 @@ class HomeLayoutsShot {
         return g
     }
 
-    private fun shoot(tag: String, name: String, wallpaper: Boolean = true, setup: () -> Unit = {}, after: (() -> Unit)? = null, change: (Look) -> Look) {
+    private fun shoot(tag: String, name: String, wallpaper: Boolean = true, setup: () -> Unit = {}, after: (() -> Unit)? = null, content: @androidx.compose.runtime.Composable (List<PlatformLibrary>) -> Unit = { HomeScreen(it) }, change: (Look) -> Look) {
         library()
         loader()
         Lang.choose(tag)
-        Store.updateSettings { s -> s.copy(look = change(s.look.copy(wallTop = if (wallpaper) "file:$wall" else "theme"))) }
+        // Rows, their view and a tile still picked up are the test before's: each starts with none of them.
+        IconGrid.moving = null
+        val fresh = Look()
+        Store.updateSettings { s -> s.copy(look = change(s.look.copy(wallTop = if (wallpaper) "file:$wall" else "theme", gridRows = fresh.gridRows, gridScroll = fresh.gridScroll, oneRow = fresh.oneRow))) }
         Nav.route = Route.Home
         Panels.switcher = false; ConsoleWorld.reset(); FocusMemory.forget(Route.Home.key); RunningClose.cancel(); StoryReader.close()
         setup()
@@ -273,7 +279,7 @@ class HomeLayoutsShot {
                         Wallpaper(ScreenSlot.Top, Palette.Night)
                         val libs = Libraries.all.orEmpty()
                         val grid = Store.settings.look.homeLayout == "grid"
-                        Box(Modifier.fillMaxSize().padding(top = if (grid) androidx.compose.ui.unit.Dp(0f) else TopBarHeight)) { HomeScreen(libs) }
+                        Box(Modifier.fillMaxSize().padding(top = if (grid) androidx.compose.ui.unit.Dp(0f) else TopBarHeight)) { content(libs) }
                         if (!grid) TopBar()
                         if (Panels.switcher) GameSwitcher()
                         StoryReaderHost()
@@ -294,6 +300,51 @@ class HomeLayoutsShot {
         Canvas(bmp).drawBitmap(layer, 0f, 0f, null)
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    /**
+     * A home with a shape of cover chosen: every game has its box front, and all but each fourth a square cover too, filed as
+     * a scrape files them.
+     */
+    private fun chosen(layout: String, shape: CoverShape, name: String = layout, tag: String = "en", content: @androidx.compose.runtime.Composable (List<PlatformLibrary>) -> Unit = { HomeScreen(it) }, change: (Look) -> Look = { it }) {
+        try {
+            shoot(tag, "chosen-$name-${shape.name.lowercase()}-$tag", content = content, setup = {
+                val roms = File(dir, "art/chosen").apply { mkdirs() }
+                fun file(s: Spec, kind: String, from: String) =
+                    File(from).copyTo(File(roms, "downloaded_media/${s.sys}/$kind/${s.title}.png"), overwrite = true)
+                val updates = HashMap<String, (GameMeta) -> GameMeta>()
+                specs.forEachIndexed { i, s ->
+                    val wide = s.sys == "snes"
+                    file(s, "box2dfront", if (wide) picture("front-$i", 840, 600, s.a, s.b, s.title) else picture("front-$i", 396, 644, s.a, s.b, s.title))
+                    if (i % 4 != 3) file(s, "icon", picture("icon-$i", 512, 512, s.a, s.b, s.title))
+                    updates[Libraries.games.first { it.title == s.title }.key] = { m: GameMeta -> m.copy(box = null, lastPlayed = if (s.sys == "switch" || i % 4 == 0) System.currentTimeMillis() - i * 3_600_000L else 0) }
+                }
+                Store.updateAll(updates)
+                Libraries.all = Libraries.all!!.map { PlatformLibrary(it.platform, it.games, ArtIndex(listOf(it.platform.id), false, listOf(roms), roms)) }
+                ScrapeConfig.update { it.copy(coverShape = shape) }
+            }) { change(it.copy(homeLayout = layout)) }
+        } finally { ScrapeConfig.update { it.copy(coverShape = CoverShape.Box) } }
+    }
+    @androidx.compose.runtime.Composable private fun switchShelf(libs: List<PlatformLibrary>) {
+        // Coral Quest, which has a square cover, is the one pulled out.
+        androidx.compose.runtime.remember { FocusMemory.remember("shot-shelf", libs.flatMap { it.games }.first { it.title == "Coral Quest" }.key) }
+        GameShelfView("shot-shelf", emptyList(), libs.first { it.platform.id == "switch" }.games, false)
+    }
+    @Test fun chosenCarouselBox() = chosen("carousel", CoverShape.Box)
+    @Test fun chosenCarouselSquare() = chosen("carousel", CoverShape.Square)
+    @Test fun chosenCarouselSquareArabic() = chosen("carousel", CoverShape.Square, tag = "ar")
+    @Test fun chosenCarouselTall() = chosen("carousel", CoverShape.Tall)
+    @Test fun chosenSpotlightBox() = chosen("spotlight", CoverShape.Box)
+    @Test fun chosenSpotlightSquare() = chosen("spotlight", CoverShape.Square)
+    @Test fun chosenStageBox() = chosen("stage", CoverShape.Box)
+    @Test fun chosenStageSquare() = chosen("stage", CoverShape.Square)
+    @Test fun chosenStageTall() = chosen("stage", CoverShape.Tall)
+    @Test fun chosenOrbitBox() = chosen("orbit", CoverShape.Box)
+    @Test fun chosenOrbitSquare() = chosen("orbit", CoverShape.Square)
+    @Test fun chosenShelvesBox() = chosen("shelves", CoverShape.Box)
+    @Test fun chosenShelvesSquare() = chosen("shelves", CoverShape.Square)
+    @Test fun chosenShelvesTall() = chosen("shelves", CoverShape.Tall)
+    @Test fun chosenShelfBox() = chosen("shelves", CoverShape.Box, "shelf", content = { switchShelf(it) })
+    @Test fun chosenShelfSquare() = chosen("shelves", CoverShape.Square, "shelf", content = { switchShelf(it) })
 
     private fun both(layout: String, extra: (Look) -> Look = { it }) {
         shoot("en", "home-$layout-en") { extra(it.copy(homeLayout = layout)) }
@@ -372,18 +423,23 @@ class HomeLayoutsShot {
         for ((i, ms) in listOf(48L, 96L, 160L).withIndex()) { rule.mainClock.advanceTimeBy(ms); snap("${i + 1}") }
     }) { it.copy(homeLayout = "carousel") }
 
-    /** A tile picked up on the one-row grid: its glow is whole, and no other tile moves up or down for it. */
-    @Test fun gridLifted() = shoot("en", "grid-lifted-en", after = {
-        fun tops() = SwapFx.tiles.filterValues { it.isAttached }.mapValues { it.value.positionInRoot().y }
-        File(dir, "grid-lifted-en-before.png").outputStream().use { SettingsClarityShot.picture(rule.activity).compress(Bitmap.CompressFormat.PNG, 100, it) }
-        val before = tops()
+    /** A tile picked up on one row: its glow is whole, and no other tile moves up or down for it. */
+    private fun gridLift(name: String, view: io.github.zahakj.tandem.data.OneRow?) = shoot("en", name, after = {
+        // Each tile's middle: in a row of its own way all tiles take one size while one is moved, the chosen one too.
+        fun middles() = SwapFx.tiles.filterValues { it.isAttached }.mapValues { (_, c) -> c.localToRoot(androidx.compose.ui.geometry.Offset(c.size.width / 2f, c.size.height / 2f)).y }
+        File(dir, "$name-before.png").outputStream().use { SettingsClarityShot.picture(rule.activity).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val before = middles()
         val keys = IconGrid.home!!.slots.toList()
         val key = keys[1]
         rule.runOnIdle { startMove(key, null, keys, announce = false) }
         rule.mainClock.advanceTimeBy(900)
         org.junit.Assert.assertEquals(key, IconGrid.moving?.key)
-        for ((k, y) in tops()) if (k != key) before[k]?.let { org.junit.Assert.assertEquals("$k moved up or down", it, y, 1f) }
-    }) { it.copy(homeLayout = "grid", gridScroll = "horizontal", gridRows = 1) }
+        val beside = middles().filter { (k, _) -> k != key && k in before }
+        org.junit.Assert.assertTrue("no tile beside it", beside.isNotEmpty())
+        for ((k, y) in beside) org.junit.Assert.assertEquals("$k moved up or down", before.getValue(k), y, 1f)
+    }) { it.copy(homeLayout = "grid", gridScroll = "horizontal", gridRows = 1, oneRow = view) }
+    @Test fun gridLifted() = gridLift("grid-lifted-en", null)
+    @Test fun gridLiftedShowcase() = gridLift("grid-lifted-showcase-en", io.github.zahakj.tandem.data.OneRow.SHOWCASE)
     @Test fun gridClosingArabic() = gridClosing("ar")
     /** The guide's picture: the default theme. */
     @Test fun docsConsoleRunning() = shoot("en", "docs-console-running-en", wallpaper = false, setup = { FocusMemory.remember(Route.Home.key, "c:" + runCoral().key) }) { it.copy(homeLayout = "console") }

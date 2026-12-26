@@ -55,7 +55,7 @@ O Android traz um app já aberto de volta na tela em que ele está, então movê
 Mover é uma **troca**. Um app levado para cima põe na tela inferior o que estava em cima: outro app desce, e a biblioteca do Tandem aparece lá embaixo, pronta para uso. Levado para baixo, o app traz a biblioteca de volta para cima.
 
 > [!IMPORTANT]
-> Mover precisa do Shizuku (veja [Retomar e Shizuku](resume.md)), e segurar Voltar precisa do serviço do botão Home do controle (**Configurações › Controles › Controles conectados**).
+> Mover precisa de [acesso ao dispositivo](resume.md), e segurar Voltar precisa do serviço do botão Home do controle (**Configurações › Controles › Controles conectados**).
 
 Jogos nunca são movidos ao segurar Voltar, a não ser que **Configurações › Duas telas › Segurar Voltar para mover** esteja em **Apps + jogos**; **Desativado** desliga o atalho.
 

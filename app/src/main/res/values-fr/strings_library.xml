@@ -43,6 +43,33 @@
         <item quantity="other">%1$d systèmes</item>
     </plurals>
     <string name="library_settings_systems_help">Active ou désactive les systèmes et choisis leurs émulateurs.</string>
+    <string name="library_settings_esde">Émulateurs d’ES-DE</string>
+    <string name="library_settings_esde_help">Propose aussi les émulateurs installés des listes d’ES-DE.</string>
+    <string name="library_settings_esde_again">Relire ES-DE</string>
+    <string name="library_settings_esde_again_help">Relit maintenant les listes d’ES-DE.</string>
+    <string name="library_settings_esde_off">Active d’abord Émulateurs d’ES-DE</string>
+    <string name="library_settings_esde_none">Aucune liste trouvée</string>
+    <string name="library_settings_esde_broken">Impossible de lire tout %1$s</string>
+    <string name="library_esde_left">Non repris d’ES-DE</string>
+    <string name="library_esde_left_line">%1$s : %2$s</string>
+    <string name="library_esde_no_rule">les listes ne disent pas quelle appli c’est</string>
+    <string name="library_esde_unknown">%1$s n’est pas pris en charge</string>
+    <string name="library_esde_no_screen">la version installée ne se lance pas ainsi</string>
+    <string name="library_esde_closed">les autres applis ne peuvent pas l’ouvrir</string>
+    <string name="library_esde_android">ouvre des applis Android, pas des fichiers de jeu</string>
+    <string name="library_esde_unclear">sa commande est illisible</string>
+    <string name="library_esde_gone">%1$s n’est plus disponible.</string>
+    <string name="library_esde_gone_instead">%1$s n’est plus disponible. %2$s prend le relais.</string>
+    <plurals name="library_settings_esde_found">
+        <item quantity="one">%1$d émulateur</item>
+        <item quantity="many">%1$d émulateurs</item>
+        <item quantity="other">%1$d émulateurs</item>
+    </plurals>
+    <plurals name="library_esde_left_more">
+        <item quantity="one">%1$d de plus</item>
+        <item quantity="many">%1$d de plus</item>
+        <item quantity="other">%1$d de plus</item>
+    </plurals>
     <string name="library_settings_apps">Applis Android</string>
     <string name="library_settings_apps_value">Jeux et applis</string>
     <string name="library_settings_apps_help">Choisis les applis à traiter comme des jeux.</string>
@@ -57,10 +84,10 @@
     <string name="library_settings_apps_open_one">Haut · un écran</string>
     <string name="library_settings_apps_open_only_one">Un seul écran trouvé, les applis s’ouvrent donc dessus</string>
     <string name="library_settings_move">Maintenir Retour pour déplacer</string>
-    <string name="library_settings_move_needs_shizuku">Shizuku requis</string>
+    <string name="library_settings_move_needs_shizuku">Accès à l’appareil requis</string>
     <string name="library_settings_move_needs_home">Service du bouton Home requis</string>
     <!-- Toasts when the row is pressed without what it needs. -->
-    <string name="library_settings_move_shizuku_toast">Il faut Shizuku pour ça</string>
+    <string name="library_settings_move_shizuku_toast">Active d’abord l’accès à l’appareil dans les Paramètres</string>
     <string name="library_settings_move_home_toast">Il faut le service du bouton Home pour ça</string>
     <string name="library_settings_move_off">Non</string>
     <string name="library_settings_move_apps">Applis</string>
@@ -80,7 +107,7 @@
     <string name="library_system_back">%1$s est de retour dans ta bibliothèque</string>
     <string name="library_system_emulators">Émulateurs</string>
     <string name="library_system_emulators_none">Aucun prévu pour ce système</string>
-    <string name="library_system_emulators_none_installed">Aucun installé pour l’instant : A sur l’un d’eux pour l’obtenir</string>
+    <string name="library_system_emulators_none_installed">Aucun installé : appuie sur A pour l’obtenir</string>
     <string name="library_system_emulators_default">A en fait l’émulateur par défaut</string>
     <!-- %1$s is an emulator, %2$s a system's short name. -->
     <string name="library_system_already_plays">%1$s lance déjà les jeux %2$s</string>
@@ -666,11 +693,13 @@
     <string name="library_art_kind_front">Boîte réelle</string>
     <string name="library_art_kind_spine">Tranche</string>
     <string name="library_art_kind_logo">Logo</string>
+    <string name="library_art_kind_icon">Icône</string>
     <string name="library_art_kind_yours">Ton image</string>
     <string name="library_art_kind_other">Image</string>
     <string name="library_art_origin_yours">Ton fichier</string>
     <string name="library_art_origin_download">Téléchargée</string>
     <string name="library_art_origin_folder">Dossier d’images</string>
+    <string name="library_art_origin_game">Du jeu</string>
     <string name="library_screenart_preview">Aperçu</string>
     <string name="library_screenart_top">Écran du haut</string>
     <string name="library_screenart_bottom">Écran du bas</string>
@@ -687,6 +716,7 @@
     <string name="library_screenart_file_sub">Une image de la console, affichée sur cet écran</string>
     <string name="library_screenart_small">Trop petite pour remplir l’écran du bas : elle s’affiche entière et plus petite, sur un flou d’elle-même</string>
     <string name="library_gedit_on_screens">Sur les écrans</string>
+    <string name="library_gedit_on_screen">Sur l’écran</string>
     <string name="library_gedit_its_pictures">Ses visuels</string>
     <string name="library_gedit_on_top">À l’écran du haut en ce moment</string>
     <string name="library_gedit_on_bottom">À l’écran du bas en ce moment</string>

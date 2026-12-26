@@ -100,7 +100,7 @@ Always judge smoothness on the release build; a debug build of Compose is severa
   at once. The first opening's worst frame went from 73 to 101 ms to 53 to 65 ms; with the cache filled it is about 35.
   To measure it, reinstall: only then is the cache empty (`dumpsys gfxinfo` after the first opening).
 - **A theme change is one crossfade** (`ThemeFade` in ui/SwapFx.kt): both screens' pictures are taken, the new theme
-  goes on in one frame under them and they fade out. Blending the colours instead recomposed everything that reads
+  goes on in one frame under them and they fade out. Blending the colors instead recomposed everything that reads
   the theme on every frame (about 20 ms per screen per frame: 20 to 30 fps for half a second). The blend is still
   used when a picture can't be taken.
 - **Settings are read field by field** (`Store.settings`, data/LiveSettings.kt): each field of `Settings` and `Look` is
@@ -132,12 +132,12 @@ Always judge smoothness on the release build; a debug build of Compose is severa
 
 ## Cold start
 
-The sequence lives in `ui/StartFlow.kt`; the starting window's colour in `StartLook.kt`.
+The sequence lives in `ui/StartFlow.kt`; the starting window's color in `StartLook.kt`.
 
-- **Starting window.** `MainActivity` uses `@style/Tandem.Start`: the theme's backdrop colour, full screen, no
-  bars, and on Android 12+ a blank splash icon with no animation. There are ten colour variants
+- **Starting window.** `MainActivity` uses `@style/Tandem.Start`: the theme's backdrop color, full screen, no
+  bars, and on Android 12+ a blank splash icon with no animation. There are ten color variants
   (`Tandem.Start.*`). On Android 13+ the one closest to the theme in use is chosen for the next start
-  (`setSplashScreenTheme`, called from `onStop` only when it changes). The exact colour is kept in a small
+  (`setSplashScreenTheme`, called from `onStop` only when it changes). The exact color is kept in a small
   preference (`start_look`), and `MainActivity`, the bottom-screen home and the bottom screen paint their windows
   with it before anything else loads.
 - **Library first.** `LibraryScan.startEarly` starts the scan at the end of `onCreate`, so the cached library
@@ -174,7 +174,7 @@ The top screen shows its last picture first; everything else is staggered with `
 | after 3 frames + 650 ms | `resumeCount` (permission, Home role and display checks), `Facts` refresh |
 | after about 1.4 s | Library rescan (changed folders only) |
 
-Pending work is cancelled, or run at once for play time and `guestBack`, if Tandem leaves again. Video wallpapers
+Pending work is canceled, or run at once for play time and `guestBack`, if Tandem leaves again. Video wallpapers
 keep their player for 8 seconds in the background (`VideoKeeper` in ui/Video.kt), so a quick return needs no new
 decoder.
 

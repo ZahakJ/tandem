@@ -63,14 +63,12 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
 /*
- * Editing play sessions from Stats › Sessions: Y (or a long press) on a session opens its menu (edit length, change
+ * Editing play sessions from the Journal: Y on a session opens its menu (edit length, change
  * date and time, merge with the next one, delete), and each game's Y menu has "Play sessions…" for that game alone.
  * Every change goes through HomeStore.editSessions, which works the game's totals out again. Journal notes follow
  * their session: moved with it, joined when two merge, dropped when it goes.
  */
 object PlaySessions {
-    /** Only this game's sessions show (opened from its Y menu); null for all. */
-    var only by mutableStateOf<String?>(null)
     var menuFor by mutableStateOf<PlaySession?>(null)
     var lengthFor by mutableStateOf<PlaySession?>(null)
     var dateFor by mutableStateOf<PlaySession?>(null)
@@ -80,13 +78,10 @@ object PlaySessions {
 
     val open: Boolean get() = menuFor != null || lengthFor != null || dateFor != null
 
-    /** From a game's Y menu: Stats › Sessions with only [g]'s sessions. */
+    /** From a game's Y menu: the Journal on [g], with its sessions. */
     fun openFor(g: Game) {
         Nav.closeOverlays()
-        only = g.key
-        StatsTabs.tab = StatsTabs.SESSIONS
-        FocusMemory.forget(ROUTE)
-        if (Nav.route != Route.Stats) Nav.go(Route.Stats) else Nav.focusTick++
+        JournalUi.showGame(g.key)
     }
 
     fun openMenu(s: PlaySession) {
@@ -175,7 +170,7 @@ private fun at(ms: Long): ZonedDateTime = Instant.ofEpochMilli(ms).atZone(zone)
 // Made when used, in the language of the moment.
 private val timeFormat get() = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Lang.locale)
 
-/** The session popups, drawn over the Stats screen. */
+/** The session popups, drawn over the Journal. */
 @Composable
 fun PlaySessionPopups() {
     SessionMenu()
@@ -212,9 +207,8 @@ private fun SessionMenu() {
         val game = remember(cur.k, Libraries.all) { sessionGame(cur.k) }
         val next = PlayHistory.next(HomeStore.sessions, cur)
         val merge = next?.takeIf { PlayHistory.canMerge(cur, it) }
-        val keys = listOfNotNull("length", "date", "merge".takeIf { merge != null }, "only".takeIf { PlaySessions.only == null }, "delete")
+        val keys = listOfNotNull("length", "date", "merge".takeIf { merge != null }, "delete")
         val target = rememberFocusTarget(PlaySessions.MENU, keys)
-        val color = game?.let { SystemColors.of(it.platform.id) } ?: Palette.Lavender
         val r = PlaySessions.MENU
         PanelSurface(Modifier.width(470.dp)) {
             SessionHeader(cur, game)
@@ -223,7 +217,7 @@ private fun SessionMenu() {
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(7.dp),
             ) {
-                MenuRow(Tx.s(R.string.stats_session_edit_length), formatPlayLong(cur.d), "length", r, target, color) {
+                MenuRow(Tx.s(R.string.stats_session_edit_length), formatPlayLong(cur.d), "length", r, target, Palette.Mint) {
                     PlaySessions.menuFor = null; FocusMemory.forget(LENGTH); PlaySessions.lengthFor = cur
                 }
                 MenuRow(Tx.s(R.string.stats_session_change_date), Tx.s(R.string.stats_session_when, Dates.main(cur.s, DateKind.DayMonth), at(cur.s).format(timeFormat)), "date", r, target, Palette.Sky) {
@@ -232,11 +226,6 @@ private fun SessionMenu() {
                 if (merge != null) MenuRow(Tx.s(R.string.stats_session_merge), Tx.s(R.string.stats_session_merge_adds, formatPlayLong(merge.d)), "merge", r, target, Palette.Butter) {
                     PlaySessions.mergeNext(cur)
                     Toasts.show(Tx.s(R.string.stats_session_merged, formatPlayLong(cur.d + merge.d)))
-                    PlaySessions.close()
-                }
-                if (PlaySessions.only == null) MenuRow(Tx.s(R.string.stats_session_only_game), null, "only", r, target, Palette.Lavender) {
-                    PlaySessions.only = cur.k
-                    FocusMemory.remember(PlaySessions.ROUTE, PlaySessions.rowKey(cur))
                     PlaySessions.close()
                 }
                 HoldMenuRow(Tx.s(R.string.stats_session_delete), "delete", r, target, Palette.Peach) {

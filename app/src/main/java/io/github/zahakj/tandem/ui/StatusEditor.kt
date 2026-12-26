@@ -176,12 +176,11 @@ fun StatusEditorOverlay() {
     // Which of the two it is, kept while the popup closes.
     val editing = rememberLatest(if (open) d != null else null) ?: false
     OverlayPanel(open, onClose = { StatusEditor.back() }) {
-        if (editing) shown?.let { Editor(it) } else StatusList()
-        if (open && !asking) KeyHints.Show(Modifier.padding(horizontal = 8.dp)) {
+        PopupWithHints(open && !asking, hints = {
             ButtonHint("A", Tx.s(R.string.screens_status_own_choose), Palette.Mint)
             if (d != null) ButtonHint("Start", Tx.s(R.string.screens_status_own_save), Palette.Butter)
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = { StatusEditor.back() })
-        }
+        }) { if (editing) shown?.let { Editor(it) } else StatusList() }
     }
 }
 
@@ -218,10 +217,12 @@ private fun Editor(d: OwnStatus) {
     val target = rememberFocusTarget(route, keys)
     PanelSurface(Modifier.width(660.dp)) {
         Text(
-            Tx.s(if (isNew) R.string.screens_status_new else R.string.screens_status_edit_one), Modifier.padding(start = 6.dp, bottom = 10.dp),
+            Tx.s(if (isNew) R.string.screens_status_new else R.string.screens_status_edit_one), Modifier.padding(start = 6.dp, bottom = 2.dp),
             style = MaterialTheme.typography.titleLarge, maxLines = 1,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // On a short screen the choices scroll; Save stays.
+        val scroll = rememberScrollState()
+        Row(Modifier.weight(1f, fill = false).fadingEdges(scroll).verticalScroll(scroll).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             // How it will look, as large as it gets.
             Column(Modifier.width(168.dp).padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(104.dp).clip(CircleShape)) { StatusMarkArt(d, big = true) }
@@ -265,7 +266,7 @@ private fun Editor(d: OwnStatus) {
                 }
             }
         }
-        Row(Modifier.align(Alignment.End).padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(Modifier.align(Alignment.End).padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             if (!isNew) PillButton(Tx.s(R.string.screens_status_own_delete), Palette.Peach, Modifier.takesFocus(route, "delete", target == "delete")) { StatusEditor.askDelete() }
             PillButton(Tx.s(R.string.screens_status_own_save), Palette.Mint, Modifier.takesFocus(route, "save", target == "save"), filled = true) { StatusEditor.save() }
         }

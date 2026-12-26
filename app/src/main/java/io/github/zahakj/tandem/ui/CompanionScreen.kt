@@ -355,16 +355,12 @@ private suspend fun driftTo(shift: androidx.compose.runtime.MutableState<Offset>
 
 /** Now, ticking once a second while bright and every 30 seconds while dimmed; still while the screen is off. */
 @Composable
-private fun rememberTick(dim: Boolean, resumed: Boolean): State<Long> =
-    produceState(System.currentTimeMillis(), dim, resumed) {
-        value = System.currentTimeMillis()
-        if (!resumed) return@produceState
-        while (true) {
-            val now = System.currentTimeMillis()
-            delay(if (dim) 30_000L else 1_000L - now % 1_000L)
-            value = System.currentTimeMillis()
-        }
+private fun rememberTick(dim: Boolean): State<Long> {
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    return produceState(System.currentTimeMillis(), dim, owner) {
+        owner.everyWhileShown({ if (dim) 30_000L else 1_000L - System.currentTimeMillis() % 1_000L }, now = true) { value = System.currentTimeMillis() }
     }
+}
 
 /** "0:12:34" while bright; "12 min" while dimmed, when it only changes once a minute. */
 private fun sessionText(ms: Long, seconds: Boolean): String {
@@ -427,14 +423,19 @@ private fun ArtFace(
         }
         // What the art fades into: the system's colour, deepened.
         Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(tint, Palette.Night, 0.84f)))
-        if (choice != null && choice.soft(wPx, hPx)) {
+        val frame = rememberArtFrame(choice?.file, io.github.zahakj.tandem.data.ArtScreen.Bottom)
+        if (choice != null && frame != null && frame.zoom < 1f) {
+            Box(Modifier.fillMaxSize().companionFade(wide).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
+                FramedWhole(choice.file, frame, tint, wPx, hPx, Modifier.fillMaxSize(), onShown = { artReady = true }, onError = { artReady = true })
+            }
+        } else if (choice != null && frame == null && choice.soft(wPx, hPx)) {
             // Whole and still (the pan and zoom would blow it up again), fading in like any other.
             Box(Modifier.fillMaxSize().companionFade(wide).graphicsLayer { alpha = stage(intro.value, 0f, 0.45f) }) {
                 ContainedArt(choice, wPx, hPx, tint, moving = false, place = Alignment.TopCenter, onShown = { artReady = true })
             }
         } else if (choice != null) {
             AsyncImage(
-                rememberSizedRequest(choice.file, maxOf(wPx, hPx)), null,
+                if (frame != null) rememberFramedRequest(choice.file, wPx, hPx, frame) else rememberSizedRequest(choice.file, maxOf(wPx, hPx)), null,
                 Modifier.fillMaxSize().companionFade(wide).graphicsLayer {
                     alpha = stage(intro.value, 0f, 0.45f)
                     // Settles from a slight zoom as it fades in, then the slow pan and zoom. The pan never goes further
@@ -445,7 +446,7 @@ private fun ArtFace(
                     translationX = room * size.width * steady.wave(50_000, turn + 0.3f) * dirX
                     translationY = room * size.height * steady.wave(37_000, turn + 0.6f) * dirY * 0.5f
                 },
-                alignment = choice.align, contentScale = ContentScale.Crop,
+                alignment = frame?.let { FrameAlign(it) } ?: choice.align, contentScale = frame?.let { FrameScale(it) } ?: ContentScale.Crop,
                 onSuccess = { artReady = true }, onError = { artReady = true },
             )
         } else if (cands.isNotEmpty()) {
@@ -473,7 +474,7 @@ private fun ArtFace(
                 },
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                val now by rememberTick(dim, resumed)
+                val now by rememberTick(dim)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (info.system.isNotEmpty()) Pill(info.system, Contrast.readable(androidx.compose.ui.graphics.lerp(tint, Color.White, 0.35f), Palette.Chip, Palette.OnChip, Contrast.LARGE), Modifier.darkChip())
                     Pill(Tx.s(R.string.screens_comp_playing, sessionText(now - info.start + info.earlier, seconds = !dim)), Palette.Mint, Modifier.darkChip())
@@ -607,7 +608,7 @@ private fun CompanionFace(
     wake: () -> Unit, fps: io.github.zahakj.tandem.monitor.Readout? = null, openMonitor: () -> Unit = {},
     mood: io.github.zahakj.tandem.monitor.PipFace? = null,
 ) {
-    val now by rememberTick(dim, resumed)
+    val now by rememberTick(dim)
     val minutes = (now - info.start + info.earlier) / 60_000
     // Pip lives on the steady clock (a bob, a breath, a blink now and then) and cheers (with a hop and sparkles) at
     // each milestone, waking the screen for it.
@@ -743,7 +744,7 @@ private fun CompanionFace(
                 }
                 cell
             } + listOf<@Composable (Modifier) -> Unit>(
-                { m -> Tile(Tx.s(R.string.home_dock_all_apps), Palette.Sky, Glyph.Grid, lit = lit(CompanionItem.AllApps), modifier = m) { tap(CompanionItem.AllApps) } },
+                { m -> Tile(Tx.s(R.string.home_apps_title), Palette.Sky, Glyph.Grid, lit = lit(CompanionItem.AllApps), modifier = m) { tap(CompanionItem.AllApps) } },
                 { m -> Tile(Tx.s(R.string.screens_comp_choose), Palette.Muted, Glyph.Pencil, lit = lit(CompanionItem.EditApps), quiet = true, modifier = m) { tap(CompanionItem.EditApps) } },
             ),
         )

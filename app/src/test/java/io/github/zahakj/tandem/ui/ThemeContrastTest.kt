@@ -35,7 +35,7 @@ class ThemeContrastTest {
     }
 
     @Test fun everyBuiltInThemeIsReadable() {
-        assertTrue("expected 5 built-in themes, found ${BuiltInThemes.list.size}", BuiltInThemes.list.size == 5)
+        assertTrue("expected 6 built-in themes, found ${BuiltInThemes.list.size}", BuiltInThemes.list.size == 6)
         val bad = BuiltInThemes.list.mapNotNull { t -> failures(t).takeIf { it.isNotEmpty() }?.let { "${t.id}: ${it.joinToString()}" } }
         assertTrue("Contrast below WCAG AA:\n" + bad.joinToString("\n"), bad.isEmpty())
     }

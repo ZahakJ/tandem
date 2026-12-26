@@ -120,10 +120,10 @@ class LookFileTest {
         val fields = (0 until d.elementsCount).map { d.getElementName(it) }.toSet()
         val expected = setOf(
             "accent", "highlightColor", "highlight", "highlightThickness", "focusScale", "corner", "material", "iconStyle",
-            "artSet", "systemArtSets", "motion", "swapStyle", "floating", "intensity", "wallTop", "wallBottom", "wallDim",
-            "homeLayout", "homeSections", "systemTiles", "spotlightRail", "spotlightBackdrop", "spotlightMotion", "orbitGroups",
+            "artSet", "tileArt", "artSubject", "systemArtSets", "motion", "swapStyle", "floating", "intensity", "wallTop", "wallBottom", "wallDim",
+            "homeLayout", "homeSections", "homeRows", "systemTiles", "spotlightRail", "spotlightBackdrop", "spotlightMotion", "orbitGroups",
             "orbitContinue", "stageGroups", "stageCovers", "stageBackdrop", "gameView", "folderPopup", "fullscreenFolders", "cardShape", "shelfLook", "gridSize", "gridHeroSplit",
-            "gridAcross", "gridRows", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
+            "gridAcross", "gridRows", "oneRow", "gridScroll", "gridRoundness", "gridGap", "gridLabels", "gridDetails", "gridFolders",
             "dockStyle", "dockTop", "dockAutoHide", "dockBackground", "dockCount", "dockIconShape",
             "barHidden", "zoomHint", "cornerButtons", "gameCounts",
             "bottomMode", "heroSplit", "heroLogoScale", "heroFolderLogoScale", "heroGradient", "kenBurns", "soundPack", "soundtrack",
@@ -370,6 +370,20 @@ class LookFileTest {
         assertEquals("hero", l.wallTop)
     }
 
+    /** The rows a home shows travel; what only this handheld can fill, and the names given to rows, never do. */
+    @Test fun homeRowsTravelWithoutThePlayersOwn() {
+        val rows = HomeRows.BUILT_IN.map { RowSpec(it) } + RowSpec("row-1", of = "backlog", name = "Secret name") + RowSpec("row-2", of = "smart:private-folder")
+        val s = privateSettings().let { it.copy(look = HomeRows.put(it.look, rows)) }
+        val shared = SharedLook.of(s.look, s, ExtrasSettings(), "theme", "theme")
+        val text = LookFile.encode(LookManifest(name = "x", look = shared))
+        for (word in listOf("Secret name", "private-folder")) assertFalse("$word leaked", text.contains(word))
+        val put = shared.sanitized().applyTo(Look())
+        assertEquals(HomeRows.BUILT_IN + "row-1", HomeRows.shown(put).map { it.id })
+        // A look from before there were rows of one's own shows its rows alone, not this home's among them.
+        val before = SharedLook(homeSections = listOf("systems")).sanitized().applyTo(s.look)
+        assertEquals(listOf("systems"), HomeRows.shown(before).map { it.id })
+    }
+
     @Test fun checksums() {
         val f = File(tmp.root, "a.tandem").apply { writeBytes(export()) }
         val sum = LookFile.sha256(f)
@@ -398,6 +412,7 @@ class LookFileTest {
         assertEquals(SurfaceMaterial.entries.map { it.id }, Ids.material.toList())
         assertEquals(AnimationStyle.entries.map { it.id }, Ids.motion.toList())
         assertEquals(IconStyle.entries.map { it.id }, Ids.iconStyle.toList())
+        assertEquals(io.github.zahakj.tandem.ui.ArtSubject.entries.map { it.id }, Ids.artSubject.toList())
         assertEquals(BackdropStyle.entries.map { it.id }, Ids.backdrop.toList())
         assertEquals(SoundPack.entries.map { it.id }, Ids.soundPack.toList())
         assertEquals(io.github.zahakj.tandem.ui.SystemBar.ids, Ids.bar.toList())

@@ -44,7 +44,7 @@ import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.monitor.Gesture
-import io.github.zahakj.tandem.monitor.MiddleMode
+import io.github.zahakj.tandem.monitor.PanelChoice
 import io.github.zahakj.tandem.monitor.ShortcutSource
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -69,11 +69,15 @@ private val ChoiceScenes: Map<String, @Composable (String) -> Unit> = mapOf(
     "Fan mode" to { v -> LevelScene(Glyph.Fan, when (v) { "0" -> 0; "1" -> 1; "4" -> 2; "5" -> 3; else -> null }, 3) },
     "Refresh rate" to { v -> RefreshScene(v.toIntOrNull()) },
     "Offline for hidden games" to { v -> OfflineScene(playing = v != "off", behind = v == "closes") },
+    "Monitor panel" to { v -> PanelScene(PanelChoice.of(v) ?: PanelChoice.Tandem) },
+    "Monitor screen" to { v -> MiniScreen(mirror = false) { t, _ ->
+        val top = v == io.github.zahakj.tandem.monitor.MonitorSettings.SCREEN_TOP
+        device(t, if (top) Shows.Companion else Shows.Art, if (top) Shows.Off else Shows.Companion, 1f)
+    } },
     "Open the Monitor with" to { v ->
         ButtonScene(when (v) { ShortcutSource.Device.id -> Pressed.Middle; ShortcutSource.Off.id -> Pressed.None; ShortcutSource.Key.id -> Pressed.Face; else -> Pressed.Corner })
     },
     "Monitor gesture" to { v -> GestureScene(Gesture.of(v)) },
-    "Middle button" to { v -> MiddleScene(MiddleMode.entries.firstOrNull { it.id == v } ?: MiddleMode.Monitor) },
     "Middle button opens" to { v -> if (v == io.github.zahakj.tandem.monitor.MonitorSettings.OPENS_MONITOR) MonitorFaceScene() else CompanionScene(false) },
     "Hold the Home button" to { v -> HoldHomeScene(tandem = v != "recents") },
 )
@@ -128,7 +132,7 @@ private fun DrawScope.glass(t: ThemeSpec, at: Offset, sz: Size, u: Float, fill: 
 @Composable
 private fun FaceButton(button: String, style: String, tint: Color, size: Dp) {
     val p = Prompts.physical(button, style)
-    Box(Modifier.size(size).clip(if (p.square) RoundedCornerShape(size / 4) else CircleShape).background(p.color ?: tint), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(if (p.square) rounded(size / 4) else CircleShape).background(p.color ?: tint), contentAlignment = Alignment.Center) {
         val letter = with(LocalDensity.current) { (size * 0.56f).toSp() }
         Text(p.glyph, style = MaterialTheme.typography.titleSmall.copy(fontSize = letter, lineHeight = letter), color = p.onColor ?: Palette.OnAccent, maxLines = 1)
     }
@@ -477,18 +481,32 @@ private fun GestureScene(g: Gesture) = MiniScreen { t, u ->
         miniBar(x + w * at, y, w * long, 10 * u, if (g == Gesture.Hold) t.butter else t.sky)
 }
 
-/** What a press and a hold of the middle button open: Tandem's panel or AYN's. */
+/**
+ * Whose panel opens: Tandem's with Pip and its reading, the maker's with its name, or both beside each other. None: an empty screen.
+ */
 @Composable
-private fun MiddleScene(mode: MiddleMode) = Column(
-    Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+internal fun PanelScene(choice: PanelChoice, maker: String = panelMaker()) = Row(
+    Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))).padding(10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
 ) {
-    for ((gesture, tandem) in listOf(Gesture.Press to (mode != MiddleMode.Ayn), Gesture.Hold to (mode == MiddleMode.Monitor))) Row(
-        Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)).background(if (tandem) Palette.Sky.copy(alpha = 0.26f) else Palette.Card).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+    if (choice == PanelChoice.Tandem || choice == PanelChoice.Both) PanelCard(true, "Tandem") // tx-ok: a name
+    if (choice == PanelChoice.Maker || choice == PanelChoice.Both) PanelCard(false, maker)
+    if (choice == PanelChoice.Off) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { GlyphIcon(Glyph.EyeOff, Palette.Muted, Modifier.size(36.dp)) }
+}
+
+@Composable
+private fun panelMaker(): String = (MonitorKeyPick.maker ?: io.github.zahakj.tandem.monitor.MonitorDevice.known?.let { k ->
+    if (k == io.github.zahakj.tandem.monitor.DeviceKind.Retroid) io.github.zahakj.tandem.monitor.Maker.Retroid else null
+} ?: io.github.zahakj.tandem.monitor.Maker.Ayn).label
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.PanelCard(tandem: Boolean, name: String) {
+    val color = if (tandem) Palette.Sky else Palette.Butter
+    Column(
+        Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = 0.22f)).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly,
     ) {
-        Box(Modifier.weight(1f)) { ShrinkText(gestureLabel(gesture), MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1) }
-        if (tandem) GlyphIcon(Glyph.Pip, Palette.Sky, Modifier.size(24.dp))
-        Text(if (tandem) "Tandem" else "AYN", style = MaterialTheme.typography.titleSmall, color = if (tandem) Palette.Sky else Palette.Text, maxLines = 1) // tx-ok: names
+        GlyphIcon(if (tandem) Glyph.Pip else Glyph.Gauge, color, Modifier.size(30.dp))
+        ShrinkText(name, MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1)
     }
 }
 

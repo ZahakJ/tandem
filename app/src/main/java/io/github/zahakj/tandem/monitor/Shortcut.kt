@@ -20,7 +20,7 @@ package io.github.zahakj.tandem.monitor
 
 /** Where the shortcut comes from. Null in the settings: the device's default ([Shortcuts.default]). */
 enum class ShortcutSource(val id: String) {
-    /** The handheld's own button: the Thor's middle button. */
+    /** The handheld's own button: the Thor's middle button, a Retroid's monitor button. */
     Device("device"),
     /** A button the player picked, with a [Gesture]. */
     Key("key"),
@@ -44,7 +44,7 @@ enum class Gesture(val id: String) {
 enum class DeviceKind {
     /** An AYN handheld with the middle button (AYN's dual-screen assistant is there to answer it). */
     Thor,
-    /** A Retroid Pocket (the Duo, the 5, the Mini…): no middle button. */
+    /** A Retroid Pocket (the Duo, the 5, the Mini…): the Duo's monitor button works as the Thor's does (RetroidPanel.kt). */
     Retroid,
     Other;
 
@@ -72,45 +72,27 @@ object Shortcuts {
     /** The Thor keeps its middle button; anything else has no shortcut until the player picks one. */
     fun default(kind: DeviceKind): ShortcutSource = if (kind == DeviceKind.Thor) ShortcutSource.Device else ShortcutSource.Off
 
+    /** Whether [kind] has a button of its own that Tandem can answer: the Thor's, or a Retroid's once it was seen to arrive. */
+    fun ownButton(s: MonitorSettings, kind: DeviceKind): Boolean = kind == DeviceKind.Thor || kind == DeviceKind.Retroid && s.ownButton
+
     /** What [s] says on [kind]: the device's button where there is none is no shortcut. */
     fun resolve(s: MonitorSettings, kind: DeviceKind): Shortcut {
         val chosen = ShortcutSource.of(s.shortcut) ?: default(kind)
-        val source = if (chosen == ShortcutSource.Device && kind != DeviceKind.Thor) ShortcutSource.Off else chosen
+        val source = if (chosen == ShortcutSource.Device && !ownButton(s, kind)) ShortcutSource.Off else chosen
         return Shortcut(source, s.shortcutKey?.takeIf { it > 0 }, Gesture.of(s.shortcutGesture))
     }
 
     /**
      * What the middle button does: its own setting while it is the shortcut and Tandem is Home (or the player keeps the
-     * button for Tandem away from Home); AYN's panel otherwise (and off a Thor).
+     * button for Tandem away from Home); AYN's panel otherwise. A Retroid's own button is Tandem's only when the player
+     * said so, so there it doesn't matter which app is Home; its panel is what [MiddleMode.Ayn] stands for.
      */
     fun middle(s: MonitorSettings, kind: DeviceKind): MiddleMode =
-        if (resolve(s, kind).source == ShortcutSource.Device && (s.home || s.middleAway)) s.middleMode else MiddleMode.Ayn
+        if (resolve(s, kind).source == ShortcutSource.Device && (s.home || s.middleAway || kind == DeviceKind.Retroid)) s.middleMode else MiddleMode.Ayn
 
     /** Whether the monitor's process must be up, waiting for a press. */
     fun needsService(s: MonitorSettings, kind: DeviceKind): Boolean =
         middle(s, kind) != MiddleMode.Ayn || resolve(s, kind).keyActive
-}
-
-/**
- * A one-tap suggestion for a handheld whose maker already has a monitor button: the Retroid Pocket's own overlay opens
- * on a double press of its bottom-left button.
- */
-object ShortcutPresets {
-    /**
-     * FILL IN: the key code (KeyEvent.getKeyCode) the Retroid Pocket Duo's bottom-left button sends. 0 until it is
-     * known; while it is 0 the suggestion doesn't show. Find it with `adb shell getevent -l` / `adb logcat` on the Duo
-     * (or Settings › Tandem Monitor › Pick a button… and read the name it shows).
-     */
-    const val RETROID_BOTTOM_LEFT_KEY: Int = 0
-
-    data class Preset(val key: Int, val gesture: Gesture)
-
-    /** The suggestion for [kind], or null. [retroidKey] is [RETROID_BOTTOM_LEFT_KEY] (a parameter for the tests). */
-    fun suggestion(kind: DeviceKind, retroidKey: Int = RETROID_BOTTOM_LEFT_KEY): Preset? =
-        if (kind == DeviceKind.Retroid && retroidKey > 0) Preset(retroidKey, Gesture.Double) else null
-
-    /** Whether [s] already is [p]. */
-    fun inUse(s: Shortcut, p: Preset): Boolean = s.keyActive && s.key == p.key && s.gesture == p.gesture
 }
 
 /** What happens to one event of the shortcut's key: kept from the app in front or not, and whether the Monitor opens. */

@@ -38,64 +38,78 @@ object ShellTool {
      * died). One at a time: a second waits for the first to go, which its lease makes quick.
      */
     private fun content(physicalId: Long, seconds: Int) {
-        val one = oneAtATime() ?: return
-        try {
-            val lease = java.util.concurrent.atomic.AtomicLong(android.os.SystemClock.uptimeMillis())
-            val closed = java.util.concurrent.atomic.AtomicBoolean(false)
-            Thread({
-                runCatching { val r = System.`in`.bufferedReader(); while (r.readLine() != null) lease.set(android.os.SystemClock.uptimeMillis()) }
-                closed.set(true)
-            }, "lease").apply { isDaemon = true; start() }
-            val sc = Class.forName("android.view.SurfaceControl")
-            val token = sc.getMethod("getPhysicalDisplayToken", Long::class.javaPrimitiveType).invoke(null, physicalId) as IBinder
-            val builder = Class.forName("android.view.SurfaceControl\$DisplayCaptureArgs\$Builder").getConstructor(IBinder::class.java).newInstance(token)
-            builder.javaClass.methods.first { it.name == "setSize" && it.parameterTypes.size == 2 }.invoke(builder, W, H)
-            val args = builder.javaClass.getMethod("build").invoke(builder)
-            val capture = sc.methods.first { it.name == "captureDisplay" && it.parameterTypes.size == 1 }
-            val px = IntArray(W * H)
-            val end = android.os.SystemClock.uptimeMillis() + seconds.coerceAtMost(MAX_S) * 1000L
-            fun held(): Boolean { val now = android.os.SystemClock.uptimeMillis(); return !closed.get() && now - lease.get() < LEASE_MS && now < end }
-            while (held()) {
-                val start = android.os.SystemClock.uptimeMillis()
-                var last = 0; var fresh = 0; var taken = 0; var first = 0L; var at = 0L
-                while (android.os.SystemClock.uptimeMillis() - start < BURST_MS) {
-                    val t0 = android.os.SystemClock.uptimeMillis()
-                    val shot = capture.invoke(null, args)
-                    if (shot != null) {
-                        val hb = shot.javaClass.getMethod("getHardwareBuffer").invoke(shot) as android.hardware.HardwareBuffer
-                        val bmp = android.graphics.Bitmap.wrapHardwareBuffer(hb, null)?.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
-                        hb.close()
-                        if (bmp != null) {
-                            bmp.getPixels(px, 0, W, 0, 0, W, H)
-                            bmp.recycle()
-                            val h = px.contentHashCode()
-                            if (taken == 0) first = t0 else if (h != last) fresh++
-                            last = h; at = t0; taken++
-                        }
+        if (!alone()) return
+        val lease = java.util.concurrent.atomic.AtomicLong(android.os.SystemClock.uptimeMillis())
+        val closed = java.util.concurrent.atomic.AtomicBoolean(false)
+        Thread({
+            runCatching { val r = System.`in`.bufferedReader(); while (r.readLine() != null) lease.set(android.os.SystemClock.uptimeMillis()) }
+            closed.set(true)
+        }, "lease").apply { isDaemon = true; start() }
+        val sc = Class.forName("android.view.SurfaceControl")
+        val token = sc.getMethod("getPhysicalDisplayToken", Long::class.javaPrimitiveType).invoke(null, physicalId) as IBinder
+        val builder = Class.forName("android.view.SurfaceControl\$DisplayCaptureArgs\$Builder").getConstructor(IBinder::class.java).newInstance(token)
+        builder.javaClass.methods.first { it.name == "setSize" && it.parameterTypes.size == 2 }.invoke(builder, W, H)
+        val args = builder.javaClass.getMethod("build").invoke(builder)
+        val capture = sc.methods.first { it.name == "captureDisplay" && it.parameterTypes.size == 1 }
+        val px = IntArray(W * H)
+        val end = android.os.SystemClock.uptimeMillis() + seconds.coerceAtMost(MAX_S) * 1000L
+        fun held(): Boolean { val now = android.os.SystemClock.uptimeMillis(); return !closed.get() && now - lease.get() < LEASE_MS && now < end }
+        while (held()) {
+            val start = android.os.SystemClock.uptimeMillis()
+            var last = 0; var fresh = 0; var taken = 0; var first = 0L; var at = 0L
+            while (android.os.SystemClock.uptimeMillis() - start < BURST_MS) {
+                val t0 = android.os.SystemClock.uptimeMillis()
+                val shot = capture.invoke(null, args)
+                if (shot != null) {
+                    val hb = shot.javaClass.getMethod("getHardwareBuffer").invoke(shot) as android.hardware.HardwareBuffer
+                    val bmp = android.graphics.Bitmap.wrapHardwareBuffer(hb, null)?.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                    hb.close()
+                    if (bmp != null) {
+                        bmp.getPixels(px, 0, W, 0, 0, W, H)
+                        bmp.recycle()
+                        val h = px.contentHashCode()
+                        if (taken == 0) first = t0 else if (h != last) fresh++
+                        last = h; at = t0; taken++
                     }
-                    val wait = 8 - (android.os.SystemClock.uptimeMillis() - t0)
-                    if (wait > 0) Thread.sleep(wait)
                 }
-                // The changes seen, over how long (from the first capture to the last), and how many captures.
-                println("burst $fresh ${at - first} $taken")
-                System.out.flush()
-                val rest = EVERY_MS - (android.os.SystemClock.uptimeMillis() - start)
-                if (rest > 0) Thread.sleep(rest)
+                val wait = 8 - (android.os.SystemClock.uptimeMillis() - t0)
+                if (wait > 0) Thread.sleep(wait)
             }
-        } finally {
-            runCatching { one.close() }
+            // The changes seen, over how long (from the first capture to the last), and how many captures.
+            println("burst $fresh ${at - first} $taken")
+            System.out.flush()
+            val rest = EVERY_MS - (android.os.SystemClock.uptimeMillis() - start)
+            if (rest > 0) Thread.sleep(rest)
         }
     }
 
-    /** The one counter running: a socket name only one process can hold. Waits for an older one to go, else null. */
-    private fun oneAtATime(): android.net.LocalServerSocket? {
+    /**
+     * Waits for an older counter to go, which its lease makes quick; false when one stays. They are found among the
+     * shell's (and root's) own processes: nothing any app can hold, or pretend to be, to keep this one from starting.
+     */
+    private fun alone(): Boolean {
         val until = android.os.SystemClock.uptimeMillis() + LEASE_MS + 2_000
+        val me = started(android.os.Process.myPid()) ?: return false
         while (true) {
-            runCatching { return android.net.LocalServerSocket("tandem-content") }
-            if (android.os.SystemClock.uptimeMillis() > until) return null
+            val older = java.io.File("/proc").list().orEmpty().mapNotNull { it.toIntOrNull() }.filter { counts(it) }.mapNotNull(::started)
+            if (older.none { it.first < me.first || it.first == me.first && it.second < me.second }) return true
+            if (android.os.SystemClock.uptimeMillis() > until) return false
             Thread.sleep(200)
         }
     }
+
+    /** [pid] is a counter the shell or root runs. */
+    private fun counts(pid: Int): Boolean = runCatching {
+        android.system.Os.stat("/proc/$pid").st_uid.let { it == 0 || it == 2000 } && isCounter(java.io.File("/proc/$pid/cmdline").readText())
+    }.getOrDefault(false)
+
+    /** A process's words ([cmdline], as Android keeps them) are a counter's: not those of the shell that starts one. Plain, for tests. */
+    internal fun isCounter(cmdline: String): Boolean = cmdline.split('\u0000').windowed(2).any { it == listOf(ShellTool::class.java.name, "content") }
+
+    /** When [pid] started (since the handheld did), and itself, to order those started together; null when it is gone. */
+    private fun started(pid: Int): Pair<Long, Int>? = runCatching {
+        java.io.File("/proc/$pid/stat").readText().substringAfterLast(')').trim().split(' ')[19].toLong() to pid
+    }.getOrNull()
 
     private const val BURST_MS = 250L
     private const val EVERY_MS = 1_000L

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Get your emulators": a step of the first setup, and a page in Settings. -->
+    <string name="getemu_title">准备好模拟器</string>
+    <string name="getemu_detail">你的游戏需要这些应用，都来自各自的官方渠道。</string>
+    <!-- No games yet. -->
+    <string name="getemu_title_pick">想玩什么？</string>
+    <string name="getemu_detail_pick">选好平台，Tandem 为每个平台装上模拟器。</string>
+    <string name="getemu_title_ready">模拟器已就绪</string>
+    <string name="getemu_detail_ready">没有需要获取的了。</string>
+    <!-- The button. %1$d emulators, %2$s their size: "433 MB". -->
+    <plurals name="getemu_get">
+        <item quantity="other">获取 %1$d 个模拟器 · %2$s</item>
+    </plurals>
+    <!-- The same when they all come from the Play Store. -->
+    <plurals name="getemu_get_store">
+        <item quantity="other">获取 %1$d 个模拟器</item>
+    </plurals>
+    <!-- Before the small icons of the systems that can play already. -->
+    <string name="getemu_ready">可以玩了</string>
+    <!-- Before the small icons of systems without a good emulator for Android. -->
+    <string name="getemu_none">还没有好用的模拟器</string>
+    <string name="getemu_files">有些模拟器需要你自己主机里的文件。</string>
+    <string name="getemu_heavy">可能带不动</string>
+    <!-- %1$d GB of memory. -->
+    <string name="getemu_slow">建议 %1$d GB 内存</string>
+    <string name="getemu_skip_one">不装</string>
+    <!-- The title over the choices for one system: "Nintendo DS". -->
+    <string name="getemu_choose">%1$s 的模拟器</string>
+    <string name="getemu_suggested">推荐</string>
+    <!-- Over small system icons, each opens its own choices. -->
+    <string name="getemu_other_for">换一个</string>
+    <!-- One line on what an emulator is good for. -->
+    <string name="getemu_why_most">大多数游戏都很流畅</string>
+    <string name="getemu_why_one_app">一个应用支持多个平台</string>
+    <string name="getemu_why_two_screens">专为双屏打造</string>
+    <string name="getemu_why_steady">简单稳定</string>
+    <string name="getemu_why_early">仍在早期，部分游戏无法运行</string>
+    <string name="getemu_why_native">把每个游戏变成独立应用</string>
+    <string name="getemu_why_pc_stores">你的 Steam、Epic 和 GOG 游戏</string>
+    <string name="getemu_why_pc_files">运行你复制来的 Windows 游戏</string>
+    <string name="getemu_looking">正在查找最新版本…</string>
+    <string name="getemu_list">要获取这些吗？</string>
+    <string name="getemu_list_detail">安装每个应用前，Android 都会先问你。</string>
+    <string name="getemu_download">下载 · %1$s</string>
+    <string name="getemu_go">继续</string>
+    <string name="getemu_play">Play 商店</string>
+    <string name="getemu_page">官方网站</string>
+    <string name="getemu_use_obtainium">用 Obtainium</string>
+    <string name="getemu_use_here">在这里下载</string>
+    <string name="getemu_room">请先腾出 %1$s 空间</string>
+    <string name="getemu_offline">没有网络</string>
+    <string name="getemu_private">隐私模式已开启</string>
+    <string name="getemu_mobile">没有连接 Wi-Fi</string>
+    <string name="getemu_mobile_yes">使用移动数据</string>
+    <string name="getemu_wait_wifi">等 Wi-Fi</string>
+    <string name="getemu_waits_wifi">正在等待 Wi-Fi</string>
+    <string name="getemu_waits_net">正在等待网络</string>
+    <string name="getemu_coming">模拟器正在路上</string>
+    <string name="getemu_coming_detail">可以先继续下一步。</string>
+    <string name="getemu_over">全部完成</string>
+    <string name="getemu_over_some">有些没有装好</string>
+    <string name="getemu_over_some_detail">选择一个即可重试。</string>
+    <string name="getemu_st_waiting">等待中</string>
+    <string name="getemu_st_paused">已暂停</string>
+    <string name="getemu_st_checking">正在检查</string>
+    <string name="getemu_st_ready">可以安装</string>
+    <string name="getemu_st_asking">Android 正在询问</string>
+    <string name="getemu_st_done">已安装</string>
+    <string name="getemu_no_away">服务器没有回应</string>
+    <string name="getemu_no_gone">文件已不存在</string>
+    <string name="getemu_no_room">空间不足</string>
+    <string name="getemu_no_damaged">文件已损坏</string>
+    <string name="getemu_no_key">不是开发者的签名</string>
+    <string name="getemu_no_other">这是另一个应用</string>
+    <string name="getemu_no_android">需要更新的 Android</string>
+    <string name="getemu_no_declined">未安装</string>
+    <string name="getemu_no_refused">Android 没能安装</string>
+    <string name="getemu_allow">Android 需要你允许 Tandem 安装应用</string>
+    <string name="getemu_allow_yes">允许</string>
+    <string name="getemu_open_play">打开 Play 商店</string>
+    <string name="getemu_open_page">打开官网</string>
+    <string name="getemu_open_obtainium">打开 Obtainium</string>
+    <string name="getemu_cores">在 RetroArch 里下载这些核心：%1$s</string>
+    <string name="getemu_note">正在下载模拟器</string>
+    <string name="getemu_all_here">模拟器可以安装了</string>
+    <string name="getemu_row">获取模拟器</string>
+    <string name="getemu_row_help">为每个平台找到合适的应用。</string>
+    <string name="getemu_row_ready">全部就绪</string>
+    <string name="getemu_problem">获取模拟器</string>
+    <string name="getemu_problem_text">先装一个，然后在 %1$s 上再按一次 A。</string>
+    <plurals name="getemu_in_play">
+        <item quantity="other">%1$d 个在 Play 商店打开</item>
+    </plurals>
+    <plurals name="getemu_on_page">
+        <item quantity="other">%1$d 个在官网打开</item>
+    </plurals>
+    <plurals name="getemu_row_value">
+        <item quantity="other">%1$d 个平台还缺</item>
+    </plurals>
+</resources>

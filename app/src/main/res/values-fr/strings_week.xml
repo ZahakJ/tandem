@@ -33,7 +33,7 @@
     <string name="week_slot_gem">Pépites cachées</string>
     <string name="week_slot_shelf">Sortis du placard</string>
     <string name="week_slot_new">Nouveaux dans ta bibliothèque</string>
-    <string name="week_slot_genre">Encore plus de %1$s</string>
+    <string name="week_slot_genre">Plus de jeux %1$s</string>
     <string name="week_slot_explore">Pour changer : %1$s</string>
 
     <string name="week_why_taste">Tu as passé %1$s dans le genre %2$s. Voici le mieux noté que tu n’as pas encore commencé.</string>

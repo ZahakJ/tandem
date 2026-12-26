@@ -86,7 +86,8 @@ object VolumeKeys {
         // As far as Android's own volume moved: a press that only showed AYN's panel moves nothing.
         val n = DualVolume.steps(presses, mediaFrom, mediaNow)
         var at = from
-        if (from != null && n != 0) at = follow(app, from, n)
+        val silent = DualVolume.silenced(presses, n, mediaNow)
+        if (from != null && (n != 0 || silent)) at = follow(app, from, n, silent)
         synchronized(lock) {
             val holding = held.isNotEmpty() && android.os.SystemClock.uptimeMillis() - lastDown < HOLD_MAX_MS
             if (n == 0 && !holding) still++ else still = 0
@@ -98,8 +99,8 @@ object VolumeKeys {
         schedule(app)
     }
 
-    /** Moves the bottom level [n] steps from [from] unless someone else moved it; the level it is at afterwards. */
-    private fun follow(app: Context, from: Int, n: Int): Int? {
+    /** Moves the bottom level [n] steps from [from] (to zero when [silent]) unless someone else moved it; the level it is at afterwards. */
+    private fun follow(app: Context, from: Int, n: Int, silent: Boolean): Int? {
         val now = bottom(app) ?: return null
         // Only the write just before can have landed after this run began.
         val mine = wrote
@@ -109,7 +110,7 @@ object VolumeKeys {
             return now
         }
         val topMax = runCatching { app.getSystemService(AudioManager::class.java).getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0)
-        val to = follower.next(now, n, topMax)
+        val to = follower.next(now, n, topMax).let { if (silent) 0 else it }
         if (to == now || !Shell.ready()) return now
         if (DeviceLink.put(listOf(AynKeys.BOTTOM_VOLUME to to.toString()))) { wrote = to; return to }
         return now

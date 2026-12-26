@@ -1,5 +1,7 @@
 package io.github.zahakj.tandem.monitor
 
+import io.github.zahakj.tandem.data.eachIn
+
 /*
  * The handheld's own switches on Tandem's panel: the same ones AYN's panel has, set the way AYN's panel sets them.
  * Pure (tested in DeviceControlsTest); DeviceLink.kt reads and writes them on the device.
@@ -198,6 +200,10 @@ object KnownPlayers {
     private val pkg = Regex(""""package"\s*:\s*"([A-Za-z0-9_.]+)"""")
     val RETROARCH = setOf("com.retroarch", "com.retroarch.aarch64", "com.retroarch.ra32")
 
-    fun packages(platformsJson: String): Set<String> =
-        (component.findAll(platformsJson).map { it.groupValues[1] } + pkg.findAll(platformsJson).map { it.groupValues[1] }).toSet() + RETROARCH
+    fun packages(platformsJson: String): Set<String> {
+        val out = LinkedHashSet<String>()
+        component.eachIn(platformsJson) { out += it.group(1)!! }
+        pkg.eachIn(platformsJson) { out += it.group(1)!! }
+        return out + RETROARCH
+    }
 }

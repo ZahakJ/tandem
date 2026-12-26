@@ -48,7 +48,8 @@ class LibretroListing(val host: LibretroHost, val names: List<String>) {
             return LibretroListing(host ?: LibretroHost.Server, body.filter { it.isNotBlank() })
         }
 
-        private const val REGULAR_FILE = "100644"
+        /** An ordinary file, and one marked as a program, as most of MAME's pictures are. */
+        private val FILES = setOf("100644", "100755")
 
         /**
          * The names of [folder]'s pictures in GitHub's tree answer for a repository, e.g. `"path":"Named_Boxarts/Alien (USA).png",
@@ -56,8 +57,45 @@ class LibretroListing(val host: LibretroHost, val names: List<String>) {
          * (mode 120000), many of the repositories' files: the raw address of a link answers with the name of its target
          * as text, not a picture, and the target itself stays listed.
          */
-        fun fromGitHubTree(json: String, folder: String): List<String> =
-            Regex(""""path":"${Regex.escape(folder)}/([^"/]+)\.png","mode":"(\d+)"""").findAll(json)
-                .filter { it.groupValues[2] == REGULAR_FILE }.map { it.groupValues[1] }.toList()
+        fun fromGitHubTree(json: String, folder: String): List<String> = fromGitHubTree(json, listOf(folder)).getValue(folder)
+
+        /** The same for several [folders] in one pass: the answer for a system can be over 10 MB. */
+        fun fromGitHubTree(json: String, folders: Collection<String>): Map<String, List<String>> {
+            val out = folders.associateWith { ArrayList<String>() }
+            var at = json.indexOf(PATH)
+            while (at >= 0) {
+                val start = valueAt(json, at + PATH.length)
+                val end = if (start < 0) -1 else json.indexOf('"', start)
+                if (end < 0) break
+                val slash = json.indexOf('/', start)
+                val names = if (slash in start until end) out.entries.firstOrNull { (f, _) -> f.length == slash - start && json.startsWith(f, start) }?.value else null
+                if (names != null && json.startsWith(PICTURE, end - PICTURE.length) && json.indexOf('/', slash + 1).let { it < 0 || it > end } && end - PICTURE.length > slash + 1) {
+                    // The mode is the next field.
+                    val mode = json.indexOf(MODE, end).takeIf { it in end..end + 24 }?.let { valueAt(json, it + MODE.length) } ?: -1
+                    if (mode >= 0 && FILES.any { json.startsWith(it, mode) }) names += json.substring(slash + 1, end - PICTURE.length)
+                }
+                at = json.indexOf(PATH, end)
+            }
+            return out
+        }
+
+        private const val PATH = "\"path\""
+        private const val MODE = "\"mode\""
+
+        /** Where the text value after a field's name starts, inside its quotes; -1 when none follows. */
+        private fun valueAt(json: String, from: Int): Int {
+            var i = from
+            while (i < json.length && (json[i] == ':' || json[i].isWhitespace())) i++
+            return if (i < json.length && json[i] == '"') i + 1 else -1
+        }
+
+        private val LINK = Regex("""href="([^"?/]+)\.png"""")
+
+        /** The names in the server's own page of a folder. */
+        fun fromServerPage(html: String): List<String> {
+            val out = ArrayList<String>()
+            LINK.eachIn(html) { m -> out += java.net.URLDecoder.decode(m.group(1)!!.replace("+", "%2B"), "UTF-8") }
+            return out
+        }
     }
 }

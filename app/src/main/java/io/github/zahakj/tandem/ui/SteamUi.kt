@@ -233,7 +233,7 @@ internal fun steamTrophies(game: Game): TrophyCount? {
 private fun SteamIcon(a: SteamAchievement, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
     AsyncImage(
         a.shownIcon, a.name,
-        modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(Palette.CardHigh).alpha(if (a.unlocked) 1f else 0.5f),
+        modifier.size(size).clip(rounded(size * 0.22f)).background(Palette.CardHigh).alpha(if (a.unlocked) 1f else 0.5f),
         colorFilter = if (a.unlocked) null else greyscale,
     )
 }
@@ -397,88 +397,4 @@ fun steamRecentUnlocks(entries: List<SteamGameEntry>, days: Int = 30, now: Long 
             )
         }
     }.sortedByDescending { it.at }
-}
-
-/** The Steam account on the achievements tab: picture, name, totals. A looks every game up again. */
-@Composable
-fun SteamProfileCard(entries: List<SteamGameEntry>, modifier: Modifier, onFocus: () -> Unit) {
-    val acc = SteamStore.account
-    val unlocked = entries.sumOf { it.record.unlocked }
-    val total = entries.sumOf { it.record.total }
-    val perfect = entries.count { it.record.total > 0 && it.record.unlocked == it.record.total }
-    FocusCard(modifier.fillMaxWidth().height(96.dp), glow = SteamColor, onFocus = onFocus, onClick = { steamLookUp() }) {
-        Row(Modifier.fillMaxSize().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(70.dp).clip(CircleShape).background(Palette.CardHigh)) {
-                if (acc.avatar.isNotBlank()) AsyncImage(acc.avatar, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            }
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(acc.name.ifBlank { acc.id }, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.width(10.dp))
-                    Pill("Steam", SteamColor) // tx-ok: a name
-                }
-                Text(
-                    when {
-                        SteamAchievements.refreshing -> Tx.s(R.string.accounts_steam_looking_games)
-                        SteamAchievements.problem != null -> SteamAchievements.problem!!
-                        entries.isEmpty() -> Tx.s(R.string.accounts_steam_no_achievements)
-                        perfect > 0 -> Tx.s(
-                            R.string.accounts_steam_across_perfect, unlocked, total,
-                            Tx.p(R.plurals.accounts_steam_games_count, entries.size), Tx.p(R.plurals.accounts_steam_games_count, perfect),
-                        )
-                        else -> Tx.s(R.string.accounts_steam_across, unlocked, total, Tx.p(R.plurals.accounts_steam_games_count, entries.size))
-                    },
-                    style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Pill(Tx.p(R.plurals.accounts_steam_unlocked_pill, unlocked), SteamColor)
-                if (perfect > 0) {
-                    Spacer(Modifier.height(4.dp))
-                    Pill(Tx.p(R.plurals.accounts_steam_perfect_pill, perfect), Palette.Butter)
-                }
-            }
-        }
-    }
-}
-
-/** One Steam game in Stats: title, the count and a bar. A opens its achievements. */
-@Composable
-fun SteamGameCard(e: SteamGameEntry, modifier: Modifier, onFocus: () -> Unit) {
-    val p = e.record
-    FocusCard(
-        modifier.fillMaxWidth().height(76.dp), glow = SteamColor, shape = RoundedCornerShape(16.dp), onFocus = onFocus,
-        onClick = { e.game?.let { SteamUi.openFor(it) } ?: Toasts.show(Tx.s(R.string.accounts_steam_not_in_library)) },
-    ) {
-        Row(Modifier.fillMaxSize().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            val latest = remember(p) { p.achievements.filter { it.unlocked }.maxByOrNull { it.unlockedAt } ?: p.achievements.firstOrNull() }
-            if (latest != null) SteamIcon(latest, 52.dp)
-            Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    if (p.unlocked == p.total) Tx.s(R.string.accounts_steam_card_done, p.unlocked, p.total)
-                    else Tx.s(R.string.accounts_steam_card_progress, p.unlocked, p.total, (p.fraction * 100).toInt()),
-                    style = MaterialTheme.typography.labelMedium, color = SteamColor, maxLines = 1,
-                )
-                Spacer(Modifier.height(5.dp))
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(Palette.NightDeep)) {
-                    Box(Modifier.fillMaxWidth(p.fraction).fillMaxHeight().clip(RoundedCornerShape(50)).background(SteamColor))
-                }
-            }
-        }
-    }
-}
-
-/** The note on an empty achievements tab, for the Steam half: sign in, or (signed in) look games up. */
-@Composable
-fun SteamSignInButton(modifier: Modifier) {
-    FocusCard(
-        modifier.width(220.dp).height(44.dp), glow = SteamColor,
-        onFocus = { Selection.current = Selected.Home },
-        onClick = { steamSignIn() },
-    ) {
-        Box(Modifier.fillMaxSize().background(SteamColor.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-            Text(Tx.s(R.string.accounts_steam_connect), style = MaterialTheme.typography.titleSmall, color = legible().accent(SteamColor), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        }
-    }
 }

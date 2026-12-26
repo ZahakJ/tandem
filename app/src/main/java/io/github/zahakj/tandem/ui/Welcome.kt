@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -33,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +59,10 @@ import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import io.github.zahakj.tandem.monitor.DeviceKind
+import io.github.zahakj.tandem.monitor.MonitorLink
+import io.github.zahakj.tandem.monitor.PanelChoice
+import io.github.zahakj.tandem.monitor.PanelChoices
 
 /*
  * The first-run welcome: once the games are found, Pip asks a few quick questions instead of leaving a new user
@@ -110,12 +114,16 @@ fun WelcomeOverlay() {
         value = CocoonThings(ThemePacks.packs.filter { it.format == PackFormat.Cocoon }, ThemePacks.assetPacks.size, files, backup)
     }
     val found = cocoon?.any == true
+    // A Retroid with a panel of its own: whose opens is asked once, here, rather than left as it came (MonitorSettingsRows.kt).
+    val retroid = (MonitorKeyPick.maker ?: remember { io.github.zahakj.tandem.monitor.MonitorDevice.maker(ctx) }) == io.github.zahakj.tandem.monitor.Maker.Retroid
     val steps = buildList {
         add("language")
         add("home")
         if (found) add("cocoon")
         add("art")
+        add("emulators")
         add("resume")
+        if (retroid) add("panel")
         add("homescreen")
         add("done")
     }
@@ -131,13 +139,15 @@ fun WelcomeOverlay() {
         next()
     }
 
-    OverlayPanel(visible, onClose = { back() }) {
+    OverlayPanel(visible, onClose = { if (steps[step] != "emulators" || !emulatorsBack()) back() }) {
         val rtl = isRtl
         Column(
             Modifier.fillMaxWidth().background(Palette.Card, RoundedCornerShape(28.dp)).padding(horizontal = 22.dp, vertical = 18.dp),
         ) {
             AnimatedContent(
                 steps[step],
+                // The dots and buttons below keep their line however tall the step (large text, a low screen).
+                Modifier.weight(1f, fill = false),
                 // The next step comes in from the end side (the left in right to left).
                 transitionSpec = { Motion.turn(if (rtl) -1 else 1) },
                 label = "welcome",
@@ -148,7 +158,9 @@ fun WelcomeOverlay() {
                         "home" -> HomeStep(found) { p -> Presets.applyQuietly(ctx, p); next() }
                         "cocoon" -> cocoon?.let { CocoonStep(it, ::next) }
                         "art" -> ArtStep(::next)
+                        "emulators" -> EmulatorsStep({ t, d -> StepTitle(t, d) }, next = ::next)
                         "resume" -> ResumeStep(::next)
+                        "panel" -> PanelStep(::next)
                         "homescreen" -> HomeScreenStep(remember(homeTick) { HomeMode.isDefault(ctx) }, ::next) {
                             val roles = ctx.getSystemService(RoleManager::class.java)
                             val intent = roles?.takeIf { it.isRoleAvailable(RoleManager.ROLE_HOME) }?.createRequestRoleIntent(RoleManager.ROLE_HOME)
@@ -173,16 +185,16 @@ fun WelcomeOverlay() {
 }
 
 @Composable
-private fun StepTitle(title: String, detail: String, mood: Int = 1) {
+internal fun StepTitle(title: String, detail: String, mood: Int = 1, small: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Pip(56.dp, mood = mood)
+        Pip(if (small) 36.dp else 56.dp, mood = mood)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(detail, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
-    Spacer(Modifier.height(14.dp))
+    Spacer(Modifier.height(if (small) 8.dp else 14.dp))
 }
 
 /**
@@ -197,12 +209,14 @@ private fun LanguageStep(pick: (String) -> Unit) {
     // English starts highlighted, unless a language was already picked (Android's own per-app setting, say).
     remember { if (FocusMemory.get(route) == null && options.any { it.tag == Lang.chosen }) FocusMemory.remember(route, Lang.chosen) }
     val target = rememberFocusTarget(route, options.map { it.tag })
-    StepTitle(Tx.s(R.string.look_welcome_language), Tx.s(R.string.look_welcome_language_detail))
-    Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        options.forEach { o ->
+    StepTitle(Tx.s(R.string.look_welcome_language), Tx.s(ScreenRoles.words(R.string.look_welcome_language_detail, R.string.look_welcome_language_detail_one)))
+    val narrow = oneNarrow
+    // Seven beside each other, or in two lines where their names would be cut.
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { options.chunked(if (narrow) 4 else options.size.coerceAtLeast(1)).forEach { line -> Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        line.forEach { o ->
             val inUse = o.tag == Lang.chosen
             FocusCard(
-                Modifier.weight(1f).height(168.dp).takesFocus(route, o.tag, target == o.tag),
+                Modifier.weight(1f).height(if (narrow) 100.dp else 168.dp).takesFocus(route, o.tag, target == o.tag),
                 glow = Palette.Sky, shape = RoundedCornerShape(20.dp), onClick = { pick(o.tag) },
             ) {
                 Column(Modifier.fillMaxSize()) {
@@ -212,16 +226,17 @@ private fun LanguageStep(pick: (String) -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         // Each name in its own language and script, never translated, so anyone finds theirs.
-                        Text(
-                            o.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(localeList = androidx.compose.ui.text.intl.LocaleList(o.tag)),
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
+                        val name = MaterialTheme.typography.titleMedium.copy(localeList = androidx.compose.ui.text.intl.LocaleList(o.tag))
+                        // The country goes where the cards are small.
+                        OneLine(if (ScreenRoles.oneScreen) o.name.substringBefore(" (") else o.name, name, Modifier.weight(1f))
                         if (inUse) Box(Modifier.size(9.dp).clip(CircleShape).background(Palette.Sky))
                     }
                 }
             }
         }
-    }
+        // A short last line keeps the cards' width.
+        if (narrow) repeat(4 - line.size) { Spacer(Modifier.weight(1f)) }
+    } } }
 }
 
 /** Step 2: four homes side by side, drawn live in the current theme. */
@@ -245,20 +260,15 @@ private fun HomeStep(cocoonFound: Boolean, pick: (LookPreset) -> Unit) {
             FocusCard(
                 Modifier.weight(1f).height(196.dp).takesFocus(route, p.id, target == p.id),
                 glow = p.color, shape = RoundedCornerShape(20.dp), onClick = { pick(p) },
-            ) { focused ->
+            ) {
                 Column(Modifier.fillMaxSize()) {
                     val footer = lerp(p.color, Palette.Night, 0.8f)
                     // A sketch rather than the live grid settings, so it reads at a glance like the other three.
                     LayoutPreview(p.layout, Modifier.fillMaxWidth().weight(1f), rounded = false, sketch = true)
                     Column(Modifier.fillMaxWidth().background(footer).padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(p.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        // What it changes scrolls by on the highlighted card when it is longer than the card.
-                        Text(
-                            p.changes.first(),
-                            if (focused) Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 900, velocity = 40.dp) else Modifier,
-                            style = MaterialTheme.typography.labelLarge, color = p.color, maxLines = 1,
-                            overflow = if (focused) TextOverflow.Clip else TextOverflow.Ellipsis,
-                        )
+                        if (oneNarrow) FitText(p.title, MaterialTheme.typography.titleMedium)
+                        else Text(p.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        ShrinkText(p.changes.first(), MaterialTheme.typography.labelLarge, maxLines = if (ScreenRoles.oneScreen) 3 else 2, minScale = 0.7f, color = p.color)
                     }
                 }
             }
@@ -333,7 +343,7 @@ private fun ArtStep(next: () -> Unit) {
     // each gives, so the step fits under its title.
     BoxWithConstraints {
         val columns = if (maxWidth >= 600.dp) 4 else 3
-        Box(Modifier.heightIn(max = 212.dp).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
+        Box(Modifier.heightIn(max = if (oneNarrow) 142.dp else 212.dp).verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
             SourceGrid(tiles, columns = columns, tileHeight = 92.dp, route = route, target = target, compact = true)
         }
     }
@@ -348,32 +358,103 @@ private fun ArtStep(next: () -> Unit) {
     }
 }
 
-/** Step 3: resume running games through Shizuku. */
+/** Step 3: resume running games: the handheld's own device access where its maker built one in, else Shizuku. */
 @Composable
 private fun ResumeStep(next: () -> Unit) {
     val route = "welcome:resume"
+    val ctx = LocalContext.current
+    LaunchedEffect(Unit) { io.github.zahakj.tandem.access.Handheld.look() }
     val ready = remember(ShizukuWatch.version) { Shell.ready() }
     val alive = remember(ShizukuWatch.version) { runCatching { rikka.shizuku.Shizuku.pingBinder() }.getOrDefault(false) }
-    val keys = if (ready) listOf("next") else listOf("allow", "next")
+    val state = remember(ShizukuWatch.version) { io.github.zahakj.tandem.access.Handheld.state }
+    // One that hung or was refused isn't offered again here: Shizuku is.
+    val own = remember(ShizukuWatch.version) { io.github.zahakj.tandem.access.Handheld.offered == true } &&
+        state != io.github.zahakj.tandem.access.Handheld.State.Silent && state != io.github.zahakj.tandem.access.Handheld.State.Refused
+    val starting = state == io.github.zahakj.tandem.access.Handheld.State.Starting
+    val keys = when {
+        ready -> listOf("next")
+        own && alive -> listOf("own", "allow", "next")
+        own -> listOf("own", "next")
+        else -> listOf("allow", "next")
+    }
     val target = rememberFocusTarget(route, keys)
+    // All of the list and its buttons are to be seen at once.
+    val low = own && !ready
     StepTitle(
         Tx.s(if (ready) R.string.look_welcome_resume_ready else R.string.look_welcome_resume),
         Tx.s(
             when {
                 ready -> R.string.look_welcome_resume_ready_detail
+                own -> R.string.settings_access_ask
                 alive -> R.string.look_welcome_resume_allow_detail
                 else -> R.string.look_welcome_resume_start_detail
             },
         ),
-        mood = if (ready) 1 else 0,
+        mood = if (ready) 1 else 0, small = low,
     )
-    Row(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (!ready) {
-            PillButton(Tx.s(if (alive) R.string.look_welcome_resume_allow else R.string.look_welcome_resume_how), Palette.Mint, Modifier.takesFocus(route, "allow", target == "allow")) {
+    if (own && !ready) {
+        AccessAllows(gap = if (ScreenRoles.alone) 1.dp else 2.dp)
+        Spacer(Modifier.height(8.dp))
+    }
+    Row(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if ("own" in keys) {
+            PillButton(Tx.s(if (starting) R.string.settings_access_starting else R.string.settings_access_turn_on), Palette.Mint, Modifier.takesFocus(route, "own", target == "own")) {
+                if (!starting) turnOnHandheld(ctx)
+            }
+        }
+        if ("allow" in keys) {
+            PillButton(
+                Tx.s(if (own) R.string.look_welcome_use_shizuku else if (alive) R.string.look_welcome_resume_allow else R.string.look_welcome_resume_how),
+                if (own) Palette.Sky else Palette.Mint, Modifier.takesFocus(route, "allow", target == "allow"),
+            ) {
+                if (io.github.zahakj.tandem.access.Access.way(ctx) != null) io.github.zahakj.tandem.access.Access.choose(ctx, io.github.zahakj.tandem.access.Access.Way.Shizuku)
                 askShizuku()
             }
         }
-        PillButton(Tx.s(if (ready) R.string.look_welcome_next else R.string.look_welcome_skip_now), Palette.Lavender, Modifier.takesFocus(route, "next", target == "next")) { next() }
+        PillButton(Tx.s(if (ready) R.string.look_welcome_next else if (own) R.string.look_welcome_not_now else R.string.look_welcome_skip_now), Palette.Lavender, Modifier.takesFocus(route, "next", target == "next")) { next() }
+        if (low) Text(Tx.s(R.string.settings_access_ask_off), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+    }
+}
+
+/**
+ * A Retroid's own panel or Tandem's (monitor/PanelChoice.kt). Retroid's, first and highlighted, changes nothing; for the others
+ * the next button pressed is the one that opens it, the handheld's monitor button among them.
+ */
+@Composable
+private fun PanelStep(next: () -> Unit) {
+    val route = "welcome:panel"
+    val ctx = LocalContext.current
+    val maker = io.github.zahakj.tandem.monitor.Maker.Retroid
+    // The handheld's own button can be Tandem's, or both panels', only with Shizuku's shell (RetroidPanel.kt).
+    val shell = MonitorKeyPick.access != null || remember { io.github.zahakj.tandem.Shell.ready() }
+    val options = listOf(PanelChoice.Maker) + PanelChoices.offered(maker, own = shell).filter { it != PanelChoice.Maker }
+    val target = rememberFocusTarget(route, options.map { it.id })
+    StepTitle(Tx.s(R.string.look_welcome_panel), Tx.s(R.string.look_welcome_panel_detail))
+    Row(Modifier.fillMaxWidth().focusRow(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        options.forEach { c ->
+            FocusCard(
+                Modifier.weight(1f).height(if (oneNarrow) 130.dp else 176.dp).takesFocus(route, c.id, target == c.id),
+                glow = Palette.Sky, shape = RoundedCornerShape(20.dp),
+                onClick = {
+                    if (c == PanelChoice.Maker) {
+                        MonitorLink.update(ctx) { PanelChoices.choose(it, c, DeviceKind.Retroid) ?: it }
+                        next()
+                    } else MonitorKeyPick.open { key ->
+                        MonitorLink.update(ctx) { PanelChoices.picked(it, c, key) }
+                        next()
+                        // A picked button needs Tandem's accessibility service to work in games; the handheld's own doesn't.
+                        if (key != null && !io.github.zahakj.tandem.ControllerHomeService.enabled(ctx)) openAccessibility(ctx)
+                    }
+                },
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxWidth().weight(1f)) { PanelScene(c, maker = maker.label) }
+                    Box(Modifier.fillMaxWidth().background(lerp(Palette.Sky, Palette.Night, 0.8f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        ShrinkText(panelName(c, maker), MaterialTheme.typography.titleMedium, maxLines = 1)
+                    }
+                }
+            }
+        }
     }
 }
 

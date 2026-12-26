@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playnext_title">لعبتك التالية</string>
+    <string name="playnext_kind_carry">أكمل ما بدأت</string>
+    <string name="playnext_kind_fresh">شيء جديد</string>
+    <string name="playnext_kind_quick">تُنهيها بسرعة</string>
+    <string name="playnext_ask_kind">ما مزاجك؟</string>
+    <string name="playnext_ask_time">كم لديك من الوقت؟</string>
+    <string name="playnext_list">قائمتك</string>
+    <string name="playnext_time_short">20 دقيقة</string>
+    <string name="playnext_time_hours">ساعة إلى ساعتين</string>
+    <string name="playnext_time_evening">السهرة كلها</string>
+    <string name="playnext_pip_fits">هذه على مقاسك.</string>
+    <string name="playnext_pip_idea">إليك فكرة.</string>
+    <string name="playnext_say_last_today">لعبتها اليوم.</string>
+    <string name="playnext_say_last_yesterday">لعبتها أمس.</string>
+    <string name="playnext_say_begun">بدأتها من قبل.</string>
+    <string name="playnext_say_left">المتبقي: %1$s تقريبًا.</string>
+    <string name="playnext_say_sittings">جلستك فيها: %1$s تقريبًا.</string>
+    <string name="playnext_say_queued">في قائمتك.</string>
+    <string name="playnext_say_unstarted">لم تبدأها بعد.</string>
+    <string name="playnext_say_series">من سلسلة %1$s التي أنهيتها.</string>
+    <string name="playnext_say_maker">من مطوّر %1$s التي أنهيتها.</string>
+    <string name="playnext_say_added_today">أُضيفت اليوم.</string>
+    <string name="playnext_say_waiting">في مكتبتك منذ %1$s.</string>
+    <string name="playnext_say_whole">مدتها: %1$s تقريبًا.</string>
+    <string name="playnext_bar_played">اللعب: %1$s</string>
+    <string name="playnext_bar_whole">المدة: %1$s تقريبًا</string>
+    <string name="playnext_note_none">لا ألعاب هنا بعد.</string>
+    <string name="playnext_note_start">لم تلعب شيئًا بعد. ابدأ من هنا.</string>
+    <string name="playnext_note_nothing">لم أجد ما يناسب. جرّب غيره.</string>
+    <string name="playnext_note_aside">هذا كل ما عندي الآن.</string>
+    <string name="playnext_hint_next">فكرة أخرى</string>
+    <string name="playnext_hint_not_now">ليس الآن</string>
+    <string name="playnext_hint_clear">مسح</string>
+    <string name="playnext_view">عدد الأفكار</string>
+    <string name="playnext_view_one">واحدة</string>
+    <string name="playnext_view_three">ثلاث</string>
+    <string name="playnext_view_help">فكرة واحدة بصورة كاملة، أو ثلاث جنبًا إلى جنب.</string>
+    <string name="playnext_your_trophies_of">%1$d من %2$d</string>
+    <plurals name="playnext_say_last_days">
+        <item quantity="zero">لعبتها اليوم.</item>
+        <item quantity="one">لعبتها أمس.</item>
+        <item quantity="two">آخر مرة قبل يومين.</item>
+        <item quantity="few">آخر مرة قبل %1$d أيام.</item>
+        <item quantity="many">آخر مرة قبل %1$d يومًا.</item>
+        <item quantity="other">آخر مرة قبل %1$d يوم.</item>
+    </plurals>
+    <plurals name="playnext_say_last_weeks">
+        <item quantity="zero">لعبتها هذا الأسبوع.</item>
+        <item quantity="one">آخر مرة قبل أسبوع.</item>
+        <item quantity="two">آخر مرة قبل أسبوعين.</item>
+        <item quantity="few">آخر مرة قبل %1$d أسابيع.</item>
+        <item quantity="many">آخر مرة قبل %1$d أسبوعًا.</item>
+        <item quantity="other">آخر مرة قبل %1$d أسبوع.</item>
+    </plurals>
+    <plurals name="playnext_say_trophies">
+        <item quantity="zero">لا إنجازات باقية.</item>
+        <item quantity="one">بقي إنجاز واحد.</item>
+        <item quantity="two">بقي إنجازان.</item>
+        <item quantity="few">بقيت %1$d إنجازات.</item>
+        <item quantity="many">بقي %1$d إنجازًا.</item>
+        <item quantity="other">بقي %1$d إنجاز.</item>
+    </plurals>
+    <plurals name="playnext_say_added">
+        <item quantity="zero">أُضيفت اليوم.</item>
+        <item quantity="one">أُضيفت أمس.</item>
+        <item quantity="two">أُضيفت قبل يومين.</item>
+        <item quantity="few">أُضيفت قبل %1$d أيام.</item>
+        <item quantity="many">أُضيفت قبل %1$d يومًا.</item>
+        <item quantity="other">أُضيفت قبل %1$d يوم.</item>
+    </plurals>
+    <string name="playnext_your_time">%1$s إجمالًا</string>
+</resources>

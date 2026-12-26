@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -53,6 +52,8 @@ fun CoverWall(games: List<Game>, color: Color, modifier: Modifier = Modifier, mo
         if (covers.isNotEmpty()) {
             // Tilted, the wall needs to reach past the corners.
             val cell = maxHeight * 1.3f / Rows - 12.dp
+            // Next to no room, as while a panel opens: no wall, not thousands of covers a hair wide.
+            if (cell < 4.dp) return@BoxWithConstraints
             val gap = 12.dp
             val perRow = maxOf(((maxWidth * 1.7f) / (cell + gap)).toInt() + 1, (covers.size + Rows - 1) / Rows)
             val px = with(androidx.compose.ui.platform.LocalDensity.current) { (cell + gap).toPx() }
@@ -75,7 +76,7 @@ fun CoverWall(games: List<Game>, color: Color, modifier: Modifier = Modifier, mo
                         for (f in row + row) {
                             AsyncImage(
                                 rememberSizedRequest(f, req), null,
-                                Modifier.size(cell).clip(RoundedCornerShape(cell * 0.08f)), contentScale = ContentScale.Crop,
+                                Modifier.size(cell).clip(rounded(cell * 0.08f)), contentScale = ContentScale.Crop,
                             )
                         }
                     }

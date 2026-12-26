@@ -67,6 +67,33 @@ chooses between names that are otherwise equal. When thumbnails.libretro.com ans
 files are read from the system's repository on GitHub (`LibretroHost`), and the cached listing remembers which host
 it came from. GitHub answers 60 listings an hour to one address; once it refuses, it is not asked again for an hour.
 
+## Cover shape
+
+`ScrapeSettings.coverShape` (a system's own is `SystemConfig.coverShape`) is **As the box**, **Square** or **Tall**.
+As the box follows the rules above. With a shape, a cover is looked for in two rounds:
+
+1. `ShapeSearch` asks the sources in the player's order for covers of that shape, and the first one wins whatever its
+   region. Inside a source its own order stands (region, language). SteamGridDB is asked with the shape's
+   `dimensions`; the others' pictures are opened to read their size, at most four of each. Width over height is
+   0.93 to 1.075 for Square and 0.5 to 0.8 for Tall.
+2. When no source has one, the rules above choose, and the picture is kept in its own shape.
+
+Redo covers (`ScrapeOptions.reshape`) is the first round alone, for covers Tandem downloaded that have another shape
+(`Media.otherShape`). The chooser puts the pictures of the shape first, then those of unknown shape, then the rest.
+
+## The same picture every time
+
+- **Ties** never depend on the order an answer came in: SteamGridDB's grids go by size, votes and then number;
+  libretro's close names by score and then name.
+- **A source that couldn't be asked** (no connection, a busy server, a used-up quota: `passing`) is told apart from
+  one that has nothing. It gets a second try; a rate limit is waited out where the wait is short. If it still doesn't
+  answer, the picture found without it is saved and marked (`ScrapeMarks.doubt`), and Fill in what's missing looks for
+  it again, up to three times. Such a picture is only replaced once every source asked has answered. A kind nobody had
+  is not remembered as missing after such a run.
+- **What still differs between devices** is what the player can see: the region and language (from each device until
+  chosen), the sources and their order, and whether LaunchBox is downloaded. SteamGridDB's votes and LaunchBox's
+  monthly index also change with time.
+
 ## Texts
 
 Only ScreenScraper has descriptions in several languages: it takes the first language of the chain that has a

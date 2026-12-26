@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -368,19 +369,8 @@ fun StageHome(libs: List<PlatformLibrary>) {
             }
             // Y and its friends act on the game, never on the group card still showing after a flip.
             Button.Y, Button.Grab -> { if (st.focused) st.entry?.let { st.select(it) }; false }
-            // Select: Surprise me slides to the game's page and lands on it.
-            Button.Select -> {
-                // This week's board first, then a game never played (WeekPicks.kt).
-                val pick = io.github.zahakj.tandem.ThisWeek.surprise() ?: return@InterceptButtons false
-                val pool = Collections.visibleGames()
-                val p = st.pages.indexOfFirst { it.key == "s:${pick.platform.id}" }
-                if (p < 0) return@InterceptButtons false
-                st.show(p, 1)
-                st.goTo(st.entries.indexOfFirst { it.key == pick.key })
-                if (!st.focused) focusStage()
-                SlotSpin.roll(pick, pool)
-                true
-            }
+            // Select: Play next, as everywhere (PlayNextUi.kt).
+            Button.Select -> { PlayNextUi.show(); true }
             else -> false
         }
     }
@@ -390,7 +380,7 @@ fun StageHome(libs: List<PlatformLibrary>) {
         when (StageLayout.back(st.index, st.page, 0)) {
             StageLayout.Back.Top -> st.goTo(0)
             StageLayout.Back.Home -> st.show(0, -1)
-            StageLayout.Back.Nothing -> if (!st.focused) focusStage()
+            StageLayout.Back.Nothing -> if (!st.focused) focusStage() else HomeBump.bump()
         }
     }
 
@@ -507,14 +497,14 @@ private fun StageBackdrop(game: Game?, mode: String) {
     // new screen-sized offscreen layer on the GPU (and freed the last one), which was what made browsing stutter.
     if (mode == "blur") {
         Box(under.fadeMask(0f to 0.3f, 0.2f to 1f, 0.7f to 0.5f, 1f to 0f)) {
-            AnimatedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
-                val cover = remember(g?.key, Store.meta) { g?.let { Libraries.of(it)?.box(it) } }
+            KeyedContent(game, Modifier.fillMaxSize(), contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { g ->
+                val cover = remember(g?.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { g?.let { Libraries.of(it)?.box(it) } }
                 if (cover != null) AsyncImage(cover, null, Modifier.fillMaxSize().blur(34.dp).graphicsLayer { alpha = 0.55f }, contentScale = ContentScale.Crop)
             }
         }
         return
     }
-    val art = remember(game?.key, Store.meta) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g) ?: it.box(g) } } }
+    val art = remember(game?.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { g -> Libraries.of(g)?.let { it.keyArt(g) ?: it.ownBox(g) } } }
     // On the theme's night, opaque: the key art never mixes with the wallpaper, it fades into its own ground.
     // (The ground itself eases out just above the dock, so the page never ends on an edge.) It is a gradient of the
     // night, with no layer, and it only comes and goes with art, not with each game.
@@ -522,8 +512,8 @@ private fun StageBackdrop(game: Game?, mode: String) {
         Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f).let { n -> Brush.verticalGradient(0f to n, 0.86f to n, 1f to n.copy(alpha = 0f)) }))
     }
     Box(under.fadeMask(listOf(0f to 0.6f, 0.2f to 1f, 0.55f to 0.7f, 0.88f to 0.2f, 1f to 0f), if (rtl) listOf(0f to 1f, 0.5f to 1f, 1f to 0.4f) else listOf(0f to 0.4f, 0.5f to 1f))) {
-        AnimatedContent(art, Modifier.fillMaxSize(), contentKey = { it?.path }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { a ->
-            if (a != null) KenBurns(a, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
+        KeyedContent(art, Modifier.fillMaxSize(), contentKey = { it?.path }, transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "stage-art") { a ->
+            if (a != null) KenBurns(a, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns, screen = LocalScreenSlot.current.art)
         }
     }
 }
@@ -547,7 +537,7 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
         val below = storyBelow
         val storyLines = if (wide || below) 0 else ((room.value - 54f - 34f) / 21f).toInt().coerceIn(0, 2)
         val logoMax = (room.value - 54f - storyLines * 21f).toInt().coerceIn(26, 72)
-        AnimatedContent(e, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "stage-words") { entry ->
+        KeyedContent(e, contentKey = { it?.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "stage-words") { entry ->
             val g = entry?.game
             val story = if (below) null else g?.let { storyLine(it.meta.description) }
             Row(verticalAlignment = Alignment.Bottom) {
@@ -638,11 +628,15 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                 val grow by animateFloatAsState(if (on) 1f else 1f / big, Motion.focus(), label = "stage-cover")
                 val push by animateFloatAsState(side * pushPx, Motion.focus(), label = "stage-push")
                 val ring by animateFloatAsState(if (on && st.focused && !st.onStrip) 1f else 0f, Motion.soft(), label = "stage-ring")
+                // A cover in the shape the player chose (CoverShape) stands in it, on the row's floor in the middle of its place.
+                val own = if (Grid.fixedShape) null else e.game?.let { CoverArts.chosen(ctx, it) }
+                val stand = own?.within(bigW, bigH) ?: DpSize(bigW, bigH)
+                val inPx = with(density) { (bigW - stand.width).toPx() / 2f }
                 Box(
                     Modifier.align(Alignment.BottomStart).padding(bottom = 12.dp)
                         .zIndex(if (on) 1f else 0f)
-                        .offset { IntOffset((marginPx - growPx + (i - StageLayout.scroll(glide(), slot)) * pitchPx + push).roundToInt(), 0) }
-                        .size(bigW, bigH)
+                        .offset { IntOffset((marginPx - growPx + inPx + (i - StageLayout.scroll(glide(), slot)) * pitchPx + push).roundToInt(), 0) }
+                        .size(stand)
                         .graphicsLayer {
                             transformOrigin = TransformOrigin(0.5f, 1f)
                             scaleX = grow; scaleY = grow
@@ -671,7 +665,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                             ambientShadowColor = ringColor; spotShadowColor = Color.Black
                         },
                     ) {
-                        StageCover(e, page, bigW)
+                        StageCover(e, page, bigW, own)
                         // The covers beside the highlight step back under a veil of the theme's night, never by turning
                         // see-through: the wallpaper never shows through a cover.
                         val veil by animateFloatAsState(if (on || !st.focused) 0f else 0.22f, Motion.soft(), label = "stage-veil")
@@ -687,10 +681,10 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
 }
 
 @Composable
-private fun StageCover(e: StageEntry, page: StagePage, coverW: Dp) {
+private fun StageCover(e: StageEntry, page: StagePage, coverW: Dp, own: CoverArts.Art?) {
     val g = e.game
     when {
-        g != null -> GameArt(g)
+        g != null -> GameArt(g, only = own)
         e.all != null -> Box(Modifier.fillMaxSize().background(lerp(page.color, Palette.Night, 0.45f)), contentAlignment = Alignment.Center) {
             val ink = inkOn(lerp(page.color, Palette.Night, 0.45f), Color.White, Themes.live)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -716,7 +710,7 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
         val g = e?.game
         val runs = g != null && RunningGames.list.any { it.game?.key == g.key }
         // Trying layouts A keeps the layout instead (the try-on pill says so).
-        HintPill(Modifier.awayWhileTrying()) {
+        HintPill(Modifier.awayWhileTrying().awayUnderPopup()) {
             ButtonHint(
                 "A", ShopWords.press(g) ?: Tx.s(if (g == null) R.string.screens_hint_open else if (runs) R.string.home_resume_hint_resume else R.string.screens_hint_play),
                 Palette.Mint,

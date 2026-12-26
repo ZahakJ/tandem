@@ -1,0 +1,33 @@
+arcade-names.tsv: the set names, titles, versions and parent sets of arcade games, taken from the source files of
+MAME 0.289 (https://www.mamedev.org) that are marked BSD-3-Clause. MAME is a registered trademark of Gregory Ember.
+Tandem is not affiliated with MAME.
+
+Copyright (c) 1997-2026 the copyright holders those files name:
+Aaron Giles, Acho A. Tang, AJR, Al Kossow, Alberto Salso, Alex Marshall, Alex Pasadyn, Alex W. Jackson, Allard van der Bas, Andrea Mazzoleni, Andreas Naive, Andrew Gardner, Andrew Prime, Angelo Salese, Barry Rodewald, Bernd Wiebelt, Brad Oliver, Brian Troha, Bryan McPhail, BUT, Carl, Carlos A. Lozano, Charles MacDonald, Chris Hardy, Chris Moore, Couriersud, Curt Coder, Dan Boris, Darren Olafson, Dave Widel, David Graves, David Haywood, David Shah, Derrick Renaud, Dirk Best, ElSemi, Enzo Lombardi, Ernesto Corvi, Eugene Sandulenko, Fabio Priuli, Fabrice Frances, Farfetch'd, Felipe Sanches, Frank Palazzolo, gregf, Grull Osgo, Grull Osgo., Guru, hap, Hau, Hedley Rainnie, Howie Cohen, James Wallace, Jarek Parchanski, Jason Eckhardt, Jonathan Gevaryahu, Joseba Epalza, Juergen Buchmueller, K.Wilkins, Leandro Dardini, Lee Taylor, Luca Elia, Lysiwyg, Manuel Abadia, Mariusz Wojcieszek, Mark McDougall, Martin Buchholz, Mathis Rosenhauer, Matthew Daniels, MetalliC, Miguel Angel Horna, Mike Appolo, Mike Balfour, Mike Coates, Mike Green, Miodrag Milanovic, Mirko Buffoni, Morten Shearman Kirkegaard, Naibo, Naibo Zhang, Nathan Woods, Nicola Salmoria, Olivier Galibert, Palindrome, Patrick Lawrence, Paul Arnold, Paul Forgey, Paul Hampson, Paul Leaman, Paul Priest, Paul Swan, Peter Ferrie, Peter Wilhelmsen, Phil Bennett, Phil Stroffolino, Philip Bennett, Pierpaolo Prazzoli, Quench, R. Belmont, Richard Davies, Rob Rosenbrock, Robbbert, Roberto Fresca, Roberto Fresca., Roberto Ventura, Roberto Zandona', Ryan Holtz, Sal and John Bugliarisi, Samuel Neves, Samuele Zannoli, Sandro Ronco, Scott Stone, Sebastien Monassa, Sebastien Volpe, Sergey Svishchev, Shiz, smf, Stefan Jokisch, Stephane Humbert, Steve Baines, Steve Ellenoff, Stiletto, stonedDiscord, Sylvain Glaize, Takahiro Nogi, Takahiro Nogi. Bryan McPhail, Tatsuyuki Satoh, Ted Green, Tim Lindquist, Tim Schuerewegen, Tomasz Slanina, Tormod Tjaberg, Uki, Valerio Verrando, Vas Crabb, Victor Trucco, Ville Laitinen, Ville Linde, Wilbert Pol, windyfairy, Xing Xing, XingXing, Yochizo, Yves, Zsolt Vasvari
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+PARTICULAR PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

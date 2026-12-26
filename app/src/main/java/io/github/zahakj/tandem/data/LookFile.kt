@@ -49,6 +49,9 @@ data class SharedLook(
     val corner: Float? = null,
     val material: String? = null,
     val iconStyle: String? = null,
+    /** Look.tileArt, or "letters". */
+    val tileArt: String? = null,
+    val artSubject: String? = null,
     /** Tandem's art set for every system ([ArtSets]), or [ArtSets.OFF] for none. */
     val artSet: String? = null,
     /** Systems with a set of their own (system id to set id or [ArtSets.PACK]). Never pictures: those stay home. */
@@ -65,6 +68,8 @@ data class SharedLook(
     // Home and layout.
     val homeLayout: String? = null,
     val homeSections: List<String>? = null,
+    /** The rows with own ones among them ([HomeRows.shared]); a file without them has [homeSections] alone. */
+    val homeRows: List<RowSpec>? = null,
     val systemTiles: String? = null,
     val spotlightRail: String? = null,
     val spotlightBackdrop: String? = null,
@@ -83,6 +88,8 @@ data class SharedLook(
     val gridHeroSplit: Float? = null,
     val gridAcross: Int? = null,
     val gridRows: Int? = null,
+    /** The one-row view, Classic included ([OneRow.classic]); a file from before it that has [gridRows] means Classic. */
+    val oneRow: OneRow? = null,
     val gridScroll: String? = null,
     val gridRoundness: Float? = null,
     val gridGap: Float? = null,
@@ -123,6 +130,8 @@ data class SharedLook(
         corner = corner ?: look.corner,
         material = material ?: look.material,
         iconStyle = iconStyle ?: look.iconStyle,
+        tileArt = if (tileArt != null) tileArt.takeIf { it != Ids.LETTERS } else look.tileArt,
+        artSubject = artSubject ?: look.artSubject,
         artSet = if (artSet != null) artSet.takeIf { it != ArtSets.OFF } else look.artSet,
         motion = motion ?: look.motion,
         swapStyle = swapStyle ?: look.swapStyle,
@@ -131,6 +140,7 @@ data class SharedLook(
         wallDim = wallDim ?: look.wallDim,
         homeLayout = homeLayout ?: look.homeLayout,
         homeSections = homeSections ?: look.homeSections,
+        homeRows = homeRows ?: if (homeSections != null) emptyList() else look.homeRows,
         systemTiles = systemTiles ?: look.systemTiles,
         spotlightRail = spotlightRail ?: look.spotlightRail,
         spotlightBackdrop = spotlightBackdrop ?: look.spotlightBackdrop,
@@ -148,6 +158,7 @@ data class SharedLook(
         gridHeroSplit = gridHeroSplit ?: look.gridHeroSplit,
         gridAcross = gridAcross ?: look.gridAcross,
         gridRows = gridRows ?: look.gridRows,
+        oneRow = when { oneRow != null -> oneRow.takeIf { !it.classic }; gridRows != null -> null; else -> look.oneRow },
         gridScroll = gridScroll ?: look.gridScroll,
         gridRoundness = gridRoundness ?: look.gridRoundness,
         gridGap = gridGap ?: look.gridGap,
@@ -190,6 +201,8 @@ data class SharedLook(
         corner = corner.within(0f, 60f),
         material = material.oneOf(*Ids.material),
         iconStyle = iconStyle.oneOf(*Ids.iconStyle),
+        tileArt = tileArt.oneOf(Ids.LETTERS, *Ids.tileArt),
+        artSubject = artSubject.oneOf(*Ids.artSubject),
         artSet = artSet?.takeIf { it == ArtSets.OFF || ArtSets.isSet(it) },
         systemArtSets = ArtSets.sanitize(systemArtSets),
         motion = motion.oneOf(*Ids.motion),
@@ -201,6 +214,7 @@ data class SharedLook(
         wallDim = wallDim.within(0f, 0.9f),
         homeLayout = homeLayout.oneOf("shelves", "grid", "carousel", "list", "console", "orbit", "spotlight", "stage", "prism"),
         homeSections = homeSections?.takeIf { s -> s.isNotEmpty() && s.size <= 3 && s.distinct().size == s.size && s.all { it in HOME_SECTIONS } },
+        homeRows = homeRows?.let(HomeRows::sanitized),
         systemTiles = systemTiles.oneOf("pastel", "solid", "glass", "mono"),
         spotlightRail = spotlightRail.oneOf("left", "right"),
         spotlightBackdrop = spotlightBackdrop.oneOf("art", "blur", "dim"),
@@ -218,7 +232,8 @@ data class SharedLook(
         gridSize = gridSize?.takeIf { it in setOf("small", "medium", "large", "huge") || COLS.matches(it) },
         gridHeroSplit = gridHeroSplit.within(0f, 0.7f),
         gridAcross = gridAcross.within(3, 12),
-        gridRows = gridRows.within(0, 5),
+        gridRows = gridRows.within(0, 8),
+        oneRow = oneRow?.known(),
         gridScroll = gridScroll.oneOf("horizontal", "paged", "vertical"),
         gridRoundness = gridRoundness.within(0f, 0.5f),
         gridGap = gridGap.within(0f, 1f),
@@ -268,6 +283,8 @@ data class SharedLook(
             corner = look.corner,
             material = look.material,
             iconStyle = look.iconStyle,
+            tileArt = look.tileArt ?: Ids.LETTERS,
+            artSubject = look.artSubject ?: Ids.artSubject.first(),
             artSet = look.artSet ?: ArtSets.OFF,
             systemArtSets = systemSets.takeIf { it.isNotEmpty() },
             motion = look.motion,
@@ -279,6 +296,7 @@ data class SharedLook(
             wallDim = look.wallDim,
             homeLayout = look.homeLayout,
             homeSections = look.homeSections,
+            homeRows = look.homeRows.takeIf { it.isNotEmpty() }?.let(HomeRows::shared),
             systemTiles = look.systemTiles,
             spotlightRail = look.spotlightRail,
             spotlightBackdrop = look.spotlightBackdrop,
@@ -297,6 +315,7 @@ data class SharedLook(
             gridHeroSplit = look.gridHeroSplit,
             gridAcross = look.gridAcross,
             gridRows = look.gridRows,
+            oneRow = look.oneRow ?: OneRow.CLASSIC,
             gridScroll = look.gridScroll,
             gridRoundness = look.gridRoundness,
             gridGap = look.gridGap,
@@ -334,6 +353,10 @@ object Ids {
     val material = arrayOf("solid", "frosted", "outlined")
     val motion = arrayOf("bouncy", "smooth", "minimal", "off")
     val iconStyle = arrayOf("bubble", "neon", "pixel", "flat", "plastic", "chrome", "lcd", "sticker", "rune")
+    /** Letters on a system tile (Look.tileArt is null then), as a look file says it. */
+    const val LETTERS = "letters"
+    val tileArt = arrayOf("machine", "named")
+    val artSubject = arrayOf("machine", "games", "controller", "simple")
     val backdrop = arrayOf(
         "blobs", "starfield", "waves", "synthwave", "bubbles", "petals", "fireflies", "pixels", "lcd", "cubes", "towers",
         "marquee", "shell", "disc", "visor", "road", "shooter", "farm", "meadow", "torch", "rainbow", "plain",
@@ -428,7 +451,7 @@ object LookFile {
      */
     fun localOnly(source: String): Boolean {
         val p = "/" + source.replace('\\', '/').trimStart('/')
-        return "/${SystemArt.ROOT}/" in p || "/downloaded_media/" in p
+        return "/${SystemArt.ROOT}/" in p || "/downloaded_media/" in p || EsDe.holds(p)
     }
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }

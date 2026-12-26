@@ -1,6 +1,6 @@
 # Continuar y Shizuku
 
-Tandem puede traer de vuelta un juego abierto en lugar de empezarlo desde cero. Esto requiere Shizuku; sin él, los juegos arrancan de nuevo, como en la mayoría de los frontends.
+Tandem puede traer de vuelta un juego abierto en lugar de empezarlo desde cero. Esto requiere [el acceso propio de la consola](#the-handhelds-own-device-access) o Shizuku; sin ninguno de los dos, los juegos arrancan de nuevo, como en la mayoría de los frontends.
 
 ## Qué hace Continuar
 
@@ -12,7 +12,7 @@ Presiona <kbd>Home</kbd> en plena partida, échale un vistazo a lo que quieras y
 - Continuar es rápido: un zoom corto en vez de toda la animación de inicio, y sin la pregunta de “¿cerrar el juego abierto?”, porque no se cierra nada.
 - Continuar suma tiempo de juego, pero no cuenta como una partida nueva.
 
-## Por qué requiere Shizuku
+## Por qué requiere acceso
 
 Android no deja que las apps vean qué otras apps están abiertas. [Shizuku](https://shizuku.rikka.app/) permite que una app a la que tú le das permiso ejecute algunos comandos con permisos de nivel `adb`.
 
@@ -31,9 +31,26 @@ Un juego cuenta como abierto solo mientras su emulador tiene una ventana abierta
 - En los emuladores con una pantalla de juego aparte (Eden, Azahar, Dolphin, Cemu, DuckStation, AetherSX2, melonDS, Winlator), esa pantalla de juego tiene que estar abierta; su menú solo no cuenta.
 - Un proceso que Android mantiene después de que cierras un juego nunca aparece como abierto ni genera preguntas.
 
+## El acceso propio de la consola
+
+Algunas consolas traen un acceso hecho por su fabricante; las de AYN y Retroid lo tienen. En ellas, todo lo de esta página funciona sin Shizuku: no hay nada que instalar.
+
+Está desactivado hasta que lo actives, en la configuración inicial o en **Ajustes › Al jugar › Al jugar › Acceso al dispositivo**:
+
+| Opción | Qué significa |
+| --- | --- |
+| **Integrado** | Solo aparece si la consola lo tiene. Tandem primero dice qué permite y luego pregunta. |
+| **Shizuku** | La app que se explica abajo. Si ya la usas, nada cambia hasta que elijas. |
+| **Desactivado** | Los juegos empiezan de cero y las funciones de abajo no están disponibles. |
+
+Tandem inicia un pequeño ayudante propio que solo hace una lista fija de cosas y no responde a ninguna otra app. Elige **Desactivado** y se detiene al momento.
+
+- **Reinicia la consola**: el servicio del fabricante no respondió. Reinicia para intentarlo de nuevo; mientras tanto puedes usar Shizuku.
+- **No disponible**: el sistema de la consola no lo permite, por ejemplo tras una actualización. Usa Shizuku.
+
 ## Para qué se usa Shizuku
 
-Continuar es el motivo principal, pero una vez que Shizuku está en marcha y Tandem tiene permiso, otras funciones también lo usan. Sin él, cada una simplemente no está disponible (su ajuste dice **Requiere Shizuku**), y todo lo demás funciona.
+Continuar es el motivo principal, pero una vez que está en marcha Shizuku o el acceso propio de la consola, otras funciones también lo usan. Sin él, cada una simplemente no está disponible (su ajuste dice **Requiere acceso al dispositivo**), y todo lo demás funciona.
 
 | Función | Sin Shizuku |
 | --- | --- |
@@ -41,8 +58,8 @@ Continuar es el motivo principal, pero una vez que Shizuku está en marcha y Tan
 | **Cerrar el juego anterior**, **Preguntar antes de cerrar**, **Cerrar juego** en el compañero | Tandem nunca cierra juegos |
 | La **Captura** del compañero, y **+ Captura** en [Notas](notes.md) | No hay capturas desde la pantalla de abajo |
 | El **Clip** del compañero empieza sin pedir permiso | Android pide el micrófono y la captura de pantalla |
-| El teclado y el trackpad del [Deck](ayn-thor.md#while-you-play) | El Deck dice **Requiere Shizuku** |
-| Los [perfiles de rendimiento](ayn-thor.md#performance-profiles) en las consolas AYN | Las filas dicen **Requiere Shizuku** |
+| El teclado y el trackpad del [Deck](ayn-thor.md#while-you-play) | El Deck dice **Requiere acceso al dispositivo** |
+| Los [perfiles de rendimiento](ayn-thor.md#performance-profiles) en las consolas AYN | Las filas dicen **Requiere acceso al dispositivo** |
 | [Mover apps](apps.md#moving-an-open-app) entre pantallas manteniendo Atrás | No disponible |
 | [Jugar con un mando](controls.md#play-with-a-controller-passthrough) (o root) | Un mando nuevo hay que asignarlo en cada emulador |
 | Los íconos de Wi-Fi, Bluetooth y Modo avión se cambian ahí mismo en Ajustes rápidos | Los íconos abren la página de ajustes de Android |
@@ -52,17 +69,17 @@ Continuar es el motivo principal, pero una vez que Shizuku está en marcha y Tan
 | [Peanuts Native](switch.md#peanuts-native): juegos de Switch nativos y **Compilar versión nativa** | Los juegos de Switch se juegan en Eden Duo o Eden |
 | **Cerrarla con el juego**, en la app complementaria de un juego | La app se queda abierta |
 | **Juegos ocultos sin conexión** ([modo privado](privacy.md#private-mode)) | No disponible |
-| **Pausar en suspensión** (requiere Shizuku corriendo **como root**) | Los juegos siguen corriendo con la pantalla apagada |
-| La [sincronización de partidas de Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (requiere root) | Cada app conserva su propia partida |
+| **Pausar en suspensión** (requiere el acceso propio de la consola, o Shizuku **con root**, y tener activado [Botón Home del mando](controls.md#the-controllers-home-guide-button)) | Los juegos siguen corriendo con la pantalla apagada |
+| La [sincronización de partidas de Switch](switch.md#one-save-across-eden-duo-and-peanuts-native) (requiere el acceso propio de la consola o root) | Cada app conserva su propia partida |
 
-## Configurarlo
+## Configurar Shizuku
 
-Se configura una sola vez, y después de cada reinicio hay que volver a iniciar Shizuku, que es rapidito.
+No hace falta si la consola tiene su propio acceso. Se configura una sola vez, y después de cada reinicio hay que volver a iniciar Shizuku, que es rapidito.
 
 1. Instala Shizuku y ábrelo.
 2. Inícialo. Sin root, usa **Start via wireless debugging** y sigue sus pasos de vinculación (el Wi-Fi hace falta para iniciarlo, no para que siga corriendo).
 3. Dale permiso a Tandem: en la pantalla de configuración de Tandem (paso **Continuar juegos**) si Shizuku ya está en marcha, o después en la lista de apps autorizadas de Shizuku.
-4. **Ajustes › Al jugar › Al jugar › Continuar juegos abiertos** muestra **Listo** cuando ya funciona.
+4. **Ajustes › Al jugar › Al jugar › Acceso al dispositivo** muestra **Shizuku** cuando ya funciona.
 
 > [!IMPORTANT]
 > En la mayoría de los dispositivos Shizuku no sobrevive a un reinicio: vuelve a iniciarlo después de reiniciar.
@@ -75,7 +92,7 @@ Un emulador tiene un solo juego a la vez, sea cual sea el sistema: RetroArch cor
 
 Cuando presionas <kbd>A</kbd> en un juego, Tandem:
 
-1. Le pregunta a Shizuku si el emulador del juego está abierto.
+1. Comprueba si el emulador del juego está abierto.
 2. Si lo está, y el último juego que Tandem inició ahí es este, lo trae al frente. Eso es continuar.
 3. Si tiene abierto un juego **distinto**, primero cierra el emulador y luego inicia el juego nuevo. Algunos emuladores ignoran un juego nuevo mientras hay otro abierto, así que esta es la única forma confiable de cambiar.
 4. Con **Cerrar el juego anterior** activado, también cierra todos los demás emuladores abiertos.
@@ -115,7 +132,7 @@ Tandem solo pregunta por los juegos que inició él mismo, porque solo esos pued
 
 ## Solución de problemas
 
-**La insignia nunca aparece.** Si **Continuar juegos abiertos** dice **Permitir en Shizuku**, Shizuku no está en marcha o Tandem no tiene permiso en él.
+**La insignia nunca aparece.** Mira **Ajustes › Al jugar › Al jugar › Acceso al dispositivo**. Si dice **Desactivado** y usas Shizuku, Shizuku no está en marcha o Tandem no tiene permiso en él.
 
 **El juego se reinició de todos modos.** Puede que Android haya cerrado el emulador en segundo plano para liberar memoria, o que el emulador se cierre cuando sales de él; busca en sus ajustes una opción de “pausar en segundo plano”.
 

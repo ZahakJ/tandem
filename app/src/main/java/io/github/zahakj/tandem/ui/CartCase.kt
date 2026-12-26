@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -287,7 +288,7 @@ private fun Slot(route: String, item: GridItem, region: Region, wanted: Boolean,
 @Composable
 private fun Cart(game: Game, look: CartLook, glint: () -> Float, lift: () -> Float) {
     val ctx = LocalContext.current
-    val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
+    val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.box(game) }
     val tint = CoverColors.of(ctx, game)
     val status = game.meta.shownStatus
     val kind = look.kind
@@ -298,6 +299,7 @@ private fun Cart(game: Game, look: CartLook, glint: () -> Float, lift: () -> Flo
         Box(Modifier.fillMaxSize().insetBy(l[0], l[1], l[2], l[3]).clip(LabelShapes.of(kind)).background(if (kind.head > 0f) Color(kind.strip) else tint ?: Palette.CardHigh)) {
             Box(Modifier.fillMaxSize().insetBy(0f, kind.head, 0f, 0f).background(tint ?: Palette.CardHigh)) {
                 if (box != null) Box(Modifier.wideCrop(wideCover(game, kind))) { GameCover(game, 60.dp) }
+                else LabelName(game, tint ?: Palette.CardHigh)
             }
             Canvas(Modifier.fillMaxSize()) {
                 val g = glint()
@@ -315,6 +317,16 @@ private fun Cart(game: Game, look: CartLook, glint: () -> Float, lift: () -> Flo
                 contentAlignment = Alignment.Center,
             ) { Text(status.mark, style = MaterialTheme.typography.labelSmall, color = Palette.NightDeep, maxLines = 1) }
         }
+    }
+}
+
+/** A game with no picture has its name on the label, clear of the marks in the corners; none on a label too small for words. */
+@Composable
+private fun LabelName(game: Game, ground: Color) = androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    if (maxWidth < 44.dp || maxHeight < 30.dp) return@BoxWithConstraints
+    val lines = if (maxHeight * 0.7f > 25.dp) 2 else 1
+    Box(Modifier.fillMaxWidth().fillMaxHeight(0.7f).padding(horizontal = 6.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
+        ShrinkText(game.title, MaterialTheme.typography.labelMedium.forNames(), maxLines = lines, minScale = 0.64f, color = readableOn(ground), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

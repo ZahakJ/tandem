@@ -4,6 +4,7 @@
     <string name="settings_page_look">Aspecto</string>
     <string name="settings_page_home">Inicio y diseño</string>
     <string name="settings_page_screens">Dos pantallas</string>
+    <string name="settings_page_screens_one">Pantalla</string>
     <string name="settings_page_sound">Sonido y música</string>
     <string name="settings_page_controls">Controles</string>
     <string name="settings_page_library">Biblioteca y arte</string>
@@ -11,6 +12,7 @@
     <string name="settings_page_look_blurb">Temas y paquetes de tema, colores, fondos, íconos de sistemas, movimiento y el idioma.</string>
     <string name="settings_page_home_blurb">El diseño de tu inicio y su pantalla, cómo se ven los juegos dentro de un sistema, el dock y los widgets, el reloj y el salvapantallas.</string>
     <string name="settings_page_screens_blurb">Elige qué muestra cada pantalla.</string>
+    <string name="settings_page_screens_one_blurb">Elige cómo gira la pantalla y su arte.</string>
     <string name="settings_page_sound_blurb">Cambia los sonidos, la música y el volumen.</string>
     <string name="settings_page_controls_blurb">Configura los botones y los mandos.</string>
     <string name="settings_page_library_blurb">Administra tus juegos, sistemas y arte.</string>
@@ -42,7 +44,7 @@
         <item quantity="other">%1$d sistemas</item>
     </plurals>
     <string name="settings_page_play_resume_ready">Continuar listo</string>
-    <string name="settings_page_play_resume_shizuku">Continuar requiere Shizuku</string>
+    <string name="settings_page_play_resume_shizuku">Continuar requiere acceso al dispositivo</string>
     <string name="settings_sub_wallpaper">Fondo</string>
     <string name="settings_sub_wallpaper_help">El fondo de cada pantalla, y cuánto se atenúan las imágenes y videos.</string>
     <string name="settings_sub_motion">Movimiento</string>
@@ -179,10 +181,6 @@
     <string name="settings_job_failed">Eso no funcionó: %1$s</string>
     <string name="settings_job_unknown">problema desconocido</string>
     <string name="settings_about">Acerca de</string>
-    <string name="settings_about_resume">Continuar juegos abiertos</string>
-    <string name="settings_about_resume_ready">Listo</string>
-    <string name="settings_about_resume_allow">Permitir en Shizuku</string>
-    <string name="settings_about_resume_help">Vuelve a un juego abierto sin reiniciarlo.</string>
     <string name="settings_shizuku_on">Continuar está activado: los juegos siguen justo donde los dejaste</string>
     <string name="settings_shizuku_start">Primero inicia la app Shizuku y luego vuelve aquí</string>
     <string name="settings_about_tandem">Acerca de Tandem</string>
@@ -197,9 +195,6 @@
     <string name="settings_slider_theme">Tema</string>
     <string name="settings_picker_now">Ahora: %1$s</string>
     <string name="settings_showcase_in_use">En uso</string>
-    <string name="settings_showcase_continue">Continuar</string>
-    <string name="settings_showcase_systems">Sistemas</string>
-    <string name="settings_showcase_collections">Colecciones</string>
     <string name="settings_showcase_home">Inicio</string>
     <string name="settings_home_search">Buscar ajustes</string>
     <string name="settings_home_search_help">Encuentra cualquier ajuste por su nombre.</string>
@@ -245,6 +240,8 @@
     <string name="settings_updates_auto_help">Consulta en GitHub una vez al día si hay una versión nueva.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Juega tus juegos de DroidDeck desde Tandem.</string>
+    <string name="settings_sub_esde">ES-DE</string>
+    <string name="settings_sub_esde_help">Usa los emuladores de tus listas de ES-DE.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">Juega tus juegos de GameNative desde Tandem.</string>
     <string name="settings_continue_card">Tarjeta Continuar</string>
@@ -284,4 +281,31 @@
     <string name="settings_words_wifi">red inalámbrica internet conexión</string>
     <string name="settings_words_loading">carga cargando</string>
     <string name="settings_words_screen_off">apagar pantalla negra</string>
+    <string name="settings_access">Acceso al dispositivo</string>
+    <string name="settings_access_help">Permite a Tandem recuperar juegos abiertos, hacer capturas y cambiar el Wi-Fi.</string>
+    <string name="settings_access_handheld">Integrado</string>
+    <string name="settings_access_handheld_detail">Nada que instalar.</string>
+    <string name="settings_access_shizuku_detail">Una app que instalas e inicias tú.</string>
+    <string name="settings_access_off_detail">Los juegos empiezan de cero.</string>
+    <string name="settings_access_ask">¿Dejas que Tandem use el acceso de esta consola?</string>
+    <string name="settings_access_shizuku_ask">¿Dejas que Tandem use Shizuku?</string>
+    <string name="settings_access_ask_off">Desactívalo cuando quieras en Ajustes.</string>
+    <string name="settings_access_apps">Juegos y apps</string>
+    <string name="settings_access_apps_detail">Verlos, cerrarlos, moverlos y pausarlos</string>
+    <string name="settings_access_screen">Pantalla y botones</string>
+    <string name="settings_access_screen_detail">Hacer capturas y clips, enviar pulsaciones y toques</string>
+    <string name="settings_access_wireless">Conexiones</string>
+    <string name="settings_access_wireless_detail">Cambiar Wi-Fi, Bluetooth y modo avión, conectarse a redes y olvidarlas</string>
+    <string name="settings_access_saves">Partidas y espacio</string>
+    <string name="settings_access_saves_detail">Una pequeña parte funciona como root: lee y cambia partidas y listas de juegos en las carpetas de emuladores y apps de juegos. También borra sus cachés</string>
+    <string name="settings_access_system">Sistema</string>
+    <string name="settings_access_system_detail">Cambiar pantalla, velocidad y ventilador, ocultar el panel propio de la consola, dar permisos a Tandem, activar su servicio de accesibilidad, instalar sus actualizaciones</string>
+    <string name="settings_access_turn_on">Permitir</string>
+    <string name="settings_access_on">Acceso al dispositivo activado</string>
+    <string name="settings_access_starting">Iniciando…</string>
+    <string name="settings_access_silent">Reinicia la consola</string>
+    <string name="settings_access_silent_said">No responde. Reinicia la consola para intentarlo de nuevo.</string>
+    <string name="settings_access_refused">No disponible</string>
+    <string name="settings_access_refused_said">El sistema de esta consola no lo permitió. Puedes usar Shizuku.</string>
+    <string name="settings_words_access">continuar reanudar juegos abiertos shizuku root permiso</string>
 </resources>

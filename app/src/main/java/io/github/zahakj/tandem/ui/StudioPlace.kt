@@ -5,7 +5,6 @@ import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.data.IconGridStore
 import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.SystemPrefs
 
 /**
  * An option that changes nothing on the home (Games view, Grid size, Card shape: they act inside a system) is shown
@@ -23,7 +22,7 @@ internal object StudioPlace {
 
     /** The row highlighted or held shows inside a system, not on this home. */
     fun onPages(): Boolean {
-        if (!Studio.showing || !Studio.onBoard || SystemPrefs.data.singleScreen) return false
+        if (!Studio.showing || !Studio.onBoard) return false
         if (Studio.tab != Studio.Tab.Parts && Studio.tab != Studio.Tab.Tune) return false
         val en = Studio.row()?.en ?: return false
         return StudioPlan.place(en, Studio.state()) == StudioPlan.Place.Pages
@@ -58,7 +57,7 @@ internal object StudioPlace {
      * shapes fill more than a row where they can. On the icon grid a system opens as a folder of icons, which these
      * options leave alone, so it is a system kept as a plain list, else the fullest collection (both open in the folder
      * panel, where the options act). Games view is the one that folders of icons go by too: it is shown in a game
-     * system ([gridSystem]).
+     * system ([gridSystem]). When that one opens in the folder panel, the others are shown in it as well.
      */
     private fun target(): At? {
         val look = Store.settings.look
@@ -66,10 +65,11 @@ internal object StudioPlace {
         val world = look.homeLayout == "console" && look.openView == "world" && Studio.row()?.en in inWorld
         // The library, its details and the plain systems by identity (they are replaced, never changed), the rest by value.
         val folder = look.homeLayout == "grid" && Studio.row()?.en == "Games view"
-        val now = listOf(Libraries.all, Store.meta, IconGridStore.config.plainSystems, if (folder) IconGridStore.config.folders else null, Privacy.view, look.homeLayout, world, folder, FolderOpen.style())
+        val iconArt = Studio.row()?.en == "Icon art"
+        val now = listOf(Libraries.all, Store.meta, IconGridStore.config.plainSystems, if (look.homeLayout == "grid") IconGridStore.config.folders else null, Privacy.view, look.homeLayout, world, folder, FolderOpen.style(), iconArt)
         if (now.size == keys.size && now.indices.all { i -> if (i < 4) now[i] === keys[i] else now[i] == keys[i] }) return kept
         keys = now
-        kept = if (folder) gridSystem() else find(look.homeLayout, world)
+        kept = if (folder) gridSystem() else find(look.homeLayout, world, iconArt)
         return kept
     }
 
@@ -103,10 +103,12 @@ internal object StudioPlace {
         return null
     }
 
-    private fun find(layout: String, world: Boolean): At? {
+    private fun find(layout: String, world: Boolean, iconArt: Boolean): At? {
         val systems = Libraries.all.orEmpty().map { it.platform.id to Collections.visible(it.gamesIn(null)).size }.filter { it.second > 0 }
         fun fullest(of: List<Pair<String, Int>>) = of.maxByOrNull { it.second }?.first?.let { Route.System(it, null) }
         if (layout == "grid") {
+            // Games view stands in the folder panel already: the same one, so going along the options changes nothing.
+            gridSystem()?.takeIf { it.how == How.Popup }?.let { return it }
             val plain = IconGridStore.config.plainSystems
             val route = fullest(systems.filter { it.first in plain })
                 ?: Collections.home().filter { it.games.isNotEmpty() }.maxByOrNull { it.games.size }?.let { Route.Collection(it.id) }
@@ -116,8 +118,8 @@ internal object StudioPlace {
         val system = fullest(systems) ?: return null
         return when {
             world -> At(system, How.World)
-            // Orbit opens its systems as folders do (openFolder); the other homes open the page.
-            layout == "orbit" && FolderOpen.style() == FolderOpen.POPUP -> At(system, How.Popup)
+            // Orbit opens its systems as folders do (openFolder); the other homes open the page. A system's icon is on the panel alone.
+            (layout == "orbit" || iconArt) && FolderOpen.style() == FolderOpen.POPUP -> At(system, How.Popup)
             else -> At(system, How.Page)
         }
     }

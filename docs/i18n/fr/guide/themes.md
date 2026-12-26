@@ -4,13 +4,17 @@ Comment changer l’allure de Tandem : thèmes, dispositions de l’accueil, gr
 
 ## Thèmes intégrés
 
-Tandem a cinq thèmes bien à lui ; tout le reste vient des [packs de thèmes](#theme-packs).
+Tandem a six thèmes bien à lui ; tout le reste vient des [packs de thèmes](#theme-packs).
 
 - **Nuit pastel**, le thème par défaut
+- **Corail**, un lac après le coucher du soleil, sur les deux écrans
 - **Papier**, un thème clair et chaleureux
 - **Brume**, un thème clair et frais
 - **Noir OLED**
 - **Coin du feu**, un thème sombre et chaleureux
+
+![L’accueil en grille d’icônes avec Corail : un lac de montagne après le coucher du soleil derrière la carte Dernière partie et les vignettes de systèmes.](../../../../site/assets/screenshots/guide/coral.webp "Corail, sur la grille d’icônes")
+![L’écran du bas avec Corail : l’heure, la date et le dernier jeu joué sur une carte posée sur le même lac.](../../../../site/assets/screenshots/guide/coral-bottom.webp "Le lac sur l’écran du bas")
 
 N’importe quel thème peut profiter des bonus de Tandem : ses fonds animés (des pixels, un écran LCD, des cubes, un chapiteau lumineux, une route vers le soleil, une ferme, des torches et plus encore) sont tous disponibles comme fonds d’écran, et ses styles d’icônes de systèmes dessinées (pixel, néon, LCD, chrome, plastique, autocollant, gravé…) t’attendent dans **Illustrations des icônes**. Avec un thème intégré, les vignettes des systèmes montrent les icônes dessinées par Tandem, sauf si tu choisis autre chose dans **Paramètres › À ta façon › Disposition et icônes › Illustrations des icônes** : de vrais visuels, une [collection de visuels](#art-sets), les visuels d’un pack ou un style dessiné.
 
@@ -40,14 +44,15 @@ Pas besoin de pack pour avoir de beaux systèmes : Tandem dessine une **icône*
 
 | Collection | À quoi ça ressemble |
 | --- | --- |
-| **Pastel bonbon** | Un aplat de couleur douce avec des confettis et la console en autocollant blanc ; le nom en gros autocollant détouré. Plus doux sur un thème clair, plus profond sur un sombre |
-| **Néon d’arcade** | Une nuit à la salle d’arcade : lignes de balayage, coucher de soleil rayé sur un sol quadrillé lumineux, la console en tubes de lumière et le nom en néon |
-| **Cartouche en papier** | Une cartouche avec une étiquette en papier aux couleurs du système ; la bannière est une boîte imprimée avec des rayures, une trame et un coup de tampon, le nom sur une plaque de papier |
+| **Pastel bonbon** | Un aplat de couleur douce avec des confettis et la console en autocollant ; le nom en gros autocollant détouré. Plus doux sur un thème clair, plus profond sur un sombre |
+| **Néon d’arcade** | Une nuit à la salle d’arcade : lignes de balayage, étoiles, la console et son décor en tubes de lumière, et le nom en néon |
+| **Cartouche en papier** | Une cartouche avec une étiquette en papier aux couleurs du système ; la bannière est imprimée en quelques encres, avec une trame et un cadre, le nom sur une plaque de papier |
 | **Mono tout en finesse** | Le contour fin de la console dans ta couleur d’accent, sur le fond du thème, le nom en capitales espacées. Suit le thème et l’accent |
 
-Chaque image est dessinée par Tandem : la silhouette du *genre* d’appareil (une console à clapet, une console de salon, un disque, une borne…), les couleurs de la famille du système et son nom tout simple. Aucun logo, aucune jaquette, aucune photo de console n’est copié : tu peux partager tes captures d’écran sans crainte.
+Chaque image est dessinée par Tandem : la machine de chaque système, simplifiée, aux couleurs du matériel, et son nom tout simple ; derrière elle, sur la bannière, un lieu de son époque (un salon aux murs de bois, une salle d’arcade, la fenêtre d’un train, un bureau et ses cassettes) et le support de ses jeux. Aucun logo, aucune jaquette, aucune photo de console n’est copié : tu peux partager tes captures d’écran sans crainte.
 
 - **Un système, une autre collection.** <kbd>Y</kbd> sur un système › **Modifier** › **Allure** › **Visuels** : le studio propose les **Collections Tandem** pour ce système dans ses pages Icône, Bannière et Titre. La collection d’un système passe avant celle de tous les systèmes, et **Visuels du pack** garde les visuels du pack (ou l’icône dessinée par Tandem) pour ce système seulement. **Thème** le remet sur la collection de tous les systèmes.
+- **Console, jeux ou manette.** **Sujet des dessins**, sous **Illustrations des icônes**, choisit ce que montrent les dessins de tous les systèmes ; **Dessins de Tandem**, dans la page Icône d’un système, le choisit pour lui seul. Un système sans manette célèbre montre sa machine. Les visuels d’un pack restent tels quels.
 - **Tes images d’abord.** Une image que tu importes comme icône, bannière ou logo d’un système s’affiche à la place de n’importe quelle collection, pour cette partie seulement.
 - **Partout.** La grille, Vedette, l’écran du bas, la page Systèmes, la recherche et les autres menus affichent tous la collection.
 - **Ou de vrais visuels.** Pour de vraies photos de consoles, des logos et des fonds plutôt que des dessins, choisis **Photos de consoles**, **Logos** ou **Fonds en fanart** dans **Illustrations des icônes** (ou une image par système sous **Depuis le web** dans son studio). Les vrais visuels passent avant la collection de tous les systèmes dès qu’un système a une image qui convient ; la collection propre à un système garde toujours le dernier mot. Ils restent sur la console et ne partent jamais dans un look partagé. Voir [Visuels des systèmes](scraping.md#system-art).
@@ -202,7 +207,7 @@ Scène est horizontale dans les deux sens : chaque groupe est une page à part,
 | <kbd>A</kbd> | Joue (ou reprend), ouvre **Tout voir** ou l’appli |
 | <kbd>Y</kbd> | Le menu du jeu ; sur un jeu lancé, appuie deux fois pour le fermer |
 | <kbd>B</kbd> | Retour à la première jaquette ; de là, à Continuer |
-| <kbd>Select</kbd> | Surprends-moi : glisse jusqu’à la page du jeu et atterrit dessus |
+| <kbd>Select</kbd> | À jouer : une idée de jeu pour maintenant |
 | <kbd>X</kbd> | **Trouver** sur cette page : le clavier de recherche et les filtres, sur les jeux de cette page seulement ; <kbd>A</kbd> sur un résultat t’y emmène ici au lieu de le lancer (avec **Paramètres › Commandes › Bouton X** sur **Inverser partout**, il inverse les écrans) |
 
 **Réglages de Scène.** Trois lignes de **Paramètres › À ta façon** la façonnent quand Scène est active : **Pages de la Scène** (systèmes, collections et applis ; systèmes et collections ; ou systèmes seulement), **Taille des jaquettes** (petite, moyenne, grande ; <kbd>L2</kbd> / <kbd>R2</kbd> quand tu essaies les dispositions depuis <kbd>Start</kbd>) et **Fond de la Scène** (le visuel, la jaquette floutée, ou la couleur du thème). Au doigt, glisse sur le côté pour tourner la page, touche une jaquette pour la sélectionner et encore pour jouer, touche un nom dans le bandeau pour y aller. Avec **Réduire les animations**, les pages passent en fondu au lieu de glisser.
@@ -365,6 +370,8 @@ Chaque écran peut avoir ton propre fond : une image, un GIF ou une vidéo. Dans
 
 Ce que tu copies toi-même dans `ROMs/tandem/wallpapers/` apparaît dans la même liste, à côté des fonds animés et de **Visuel du jeu (flouté)**.
 
+<kbd>R2</kbd> sur une image ou un GIF de cette liste, c’est **Ajuster** : choisis la partie qui se voit, comme pour [les images d’un jeu](library.md#the-pictures-on-the-screens). Les vidéos remplissent toujours l’écran depuis leur milieu.
+
 Les vidéos et les GIF tournent en boucle, sans le son. Ils restent immobiles sous un menu, dans les Paramètres et avec **Réduire les animations**, et s’arrêtent dès que Tandem n’est plus à l’écran : ils ne tournent donc jamais pendant que tu joues.
 
 ## Sons et musique
@@ -374,11 +381,14 @@ Les vidéos et les GIF tournent en boucle, sans le son. Ils restent immobiles so
 - **Pack de thème :** quand ton pack de thème apporte sa propre musique ou ses propres sons enregistrés (les thèmes Cocoon renvoient aux leurs dans `ROMs/assets/music` et `ROMs/assets/sounds`), **Musique du pack de thème** et **Sons du pack de thème** les activent ou les coupent. Les mêmes interrupteurs se trouvent sur le pack dans **Gérer les packs**. Tant qu’ils sont activés, ils jouent à la place des choix ci-dessous.
 - **Sons :** **Sons de l’interface** vaut Désactivé, l’un des neuf packs de Tandem (Moderne, Ludique, Chiptune, Pétillant, Minimal, Studio, Cristal, Brise, et **Thock** : des « thock » de clavier graves et feutrés, avec un petit choc sourd sous chaque son), ou **Perso**, qui pioche parmi tous les packs enregistrés que tu as (ceux de Cocoon dans `ROMs/assets/sounds`, ou ceux d’un pack de thème). Les sons qui manquent à un pack enregistré viennent du pack de Tandem. Avec **Voix de Pip** activée (et les sons de l’interface aussi), Pip fredonne quelques notes douces quand il a quelque chose à te dire.
 - **Musique :** **Musique** vaut Désactivé, **Ma musique** (tes propres fichiers MP3, OGG, Opus, FLAC, M4A ou WAV depuis `ROMs/tandem/music/`), ou l’une des bandes-son de Tandem :
-  - **Plaza** (par défaut) : de doux accords de marimba sur un motif chaloupé de deux mesures qui fait « tok tok », une basse pincée et des balais, en si bémol à 104 BPM.
+  - **Cloud** (celle d’un Tandem tout neuf) : des nappes douces qui se fondent l’une dans l’autre, une basse profonde et une note de verre de temps en temps, en ré, un accord toutes les huit secondes et aucun rythme.
+  - **Lamp** : un piano électrique tout doux, un accord grave qu’on laisse sonner et deux notes qui lui répondent, sur une basse ronde, en la bémol à 63 BPM.
+  - **Shore** : de longues notes de verre qui enflent et s’éteignent comme un souffle, une nappe grave et une vague lointaine qui arrive d’un côté puis de l’autre, en mi, à trois temps, à 66 BPM.
   - **Lagoon** : un kalimba qui égrène les accords sur un rythme de bossa lent et rêveur, une basse pincée, un rim qui claque une clave et un shaker, en mi bémol à 96 BPM.
+  - **Plaza** : de doux accords de marimba sur un motif chaloupé de deux mesures qui fait « tok tok », une basse pincée et des balais, en si bémol à 104 BPM.
   - **Terrace** : une guitare classique jouée aux doigts qui laisse sonner chaque accord, une basse ronde, un shaker et un rim tout doux, en sol à 100 BPM.
 
-  Toutes trois sont des nappes rythmiques, comme la musique d’attente d’un menu de console : le même petit rythme à chaque mesure sur quelques accords qui changent lentement, sans mélodie, sans ornements ni breaks, en boucle sans raccord. Celle que tu choisis joue partout : sur l’accueil, dans les Paramètres et sous l’économiseur d’écran (en plus discret). **Passby**, un petit jingle, s’invite pour les bonnes nouvelles (nouveaux jeux trouvés, nouveau trophée ou succès) au plus une fois par minute, quelle que soit ta bande-son.
+  Cloud, Lamp et Shore sont calmes et aériennes : des accords lents et larges dans une grande salle, presque sans rythme et sans mélodie. Lagoon, Plaza et Terrace sont des nappes rythmiques, comme la musique d’attente d’un menu de console : le même petit rythme à chaque mesure sur quelques accords qui changent lentement, sans mélodie, sans ornements ni breaks. Les six tournent en boucle sans raccord. Un Tandem configuré avant Cloud garde Plaza tant que tu n’en choisis pas une autre. Celle que tu choisis joue partout : sur l’accueil, dans les Paramètres et sous l’économiseur d’écran (en plus discret). **Passby**, un petit jingle, s’invite pour les bonnes nouvelles (nouveaux jeux trouvés, nouveau trophée ou succès) au plus une fois par minute, quelle que soit ta bande-son.
 
   **Volume de la musique** et **Morceau suivant** sont juste en dessous. **Morceau suivant** passe un moment au groove suivant ; choisir de nouveau une bande-son y revient. **Ma musique en aléatoire** mélange ta propre musique. La musique s’efface quand un jeu démarre et revient avec toi.
 

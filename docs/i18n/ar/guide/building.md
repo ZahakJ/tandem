@@ -102,7 +102,7 @@ adb logcat -s Tandem
 <details>
 <summary>كيف تُبنى الأداة المساعدة وتُحزم</summary>
 
-الأداة المساعدة برنامج C صغير، `app/src/padlink/padlink.c`. يصرّفها البناء لمعمارية ARM بـ 64 بت بأحدث NDK في الـSDK (المهمة `buildPadLink`) ويحزمها باسم `lib/arm64-v8a/libpadlink.so`؛ والمكتبات الأصلية تُفكّ عند التثبيت (`useLegacyPackaging`)، فيستطيع Tandem تشغيلها عبر Shizuku أو `su`. ولتجربتها يدويًا على جهاز: `adb shell <Tandem's lib folder>/libpadlink.so` يطبع طريقة استخدامها.
+الأداة المساعدة برنامج C صغير، `app/src/padlink/padlink.c`. يصرّفها البناء لمعمارية ARM بـ 64 بت بأحدث NDK في الـSDK (المهمتان `buildPadLink` و`buildAccess`) ويحزمها باسم `lib/arm64-v8a/libpadlink.so`؛ والمكتبات الأصلية تُفكّ عند التثبيت (`useLegacyPackaging`)، فيستطيع Tandem تشغيلها عبر Shizuku أو `su`. ولتجربتها يدويًا على جهاز: `adb shell <Tandem's lib folder>/libpadlink.so` يطبع طريقة استخدامها. أما البرنامج الثاني، `app/src/access/letgo.c`، فيشغّل الأداة التي تقف وراء صلاحيات الجهاز ([كيف تعمل](../../../DEVICE-ACCESS.md)، بالإنجليزية).
 
 </details>
 

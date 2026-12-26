@@ -118,9 +118,12 @@ object LaunchBoxDb {
             val counted = Counting(c.inputStream)
             val zip = ZipInputStream(counted.buffered(256 * 1024))
             var stats: LbBuildStats? = null
+            var arcade = false
             while (true) {
                 val e = zip.nextEntry ?: break
-                if (e.name.substringAfterLast('/') != "Metadata.xml") continue
+                val name = e.name.substringAfterLast('/')
+                if (name == "Mame.xml") { arcade = arcadeNames(zip, tmp); if (stats != null) break; continue }
+                if (name != "Metadata.xml") continue
                 val parser = Xml.newPullParser()
                 parser.setInput(zip, "UTF-8")
                 var shown = 0
@@ -131,7 +134,8 @@ object LaunchBoxDb {
                     val pct = (f * 100).toInt()
                     if (pct != shown) { shown = pct; progress = f; onProgress(f) }
                 }
-                break
+                // The arcade sets' titles come right after it.
+                if (arcade || !wantsArcade(keep)) break
             }
             val s = stats ?: throw IOException("LaunchBox's file didn't have the games list")
             if (s.games == 0) throw IOException("LaunchBox's games list was empty")
@@ -140,12 +144,18 @@ object LaunchBoxDb {
                 setProperty("platforms", keep.joinToString("|"))
                 setProperty("games", s.games.toString())
             }.let { p -> File(tmp, "info.properties").outputStream().use { p.store(it, "Tandem's LaunchBox index") } }
+            // Without a new list of the arcade sets, the one from before stays; else an empty one says it was looked for,
+            // so DetailsFill doesn't fetch the whole database again for it at every start.
+            if (!arcade) File(root, ARCADE).let { was ->
+                if (was.isFile) was.copyTo(File(tmp, ARCADE), overwrite = true) else if (wantsArcade(keep)) File(tmp, ARCADE).createNewFile()
+            }
             // Swap the new index in.
             val old = File(root.parentFile, "launchbox.old").apply { deleteRecursively() }
             if (root.exists() && !root.renameTo(old)) root.deleteRecursively()
             if (!tmp.renameTo(root)) throw IOException("Couldn't save the LaunchBox index")
             old.deleteRecursively()
             info = readInfo()
+            ArcadeNames.renewed()
             // Games still without a description may be in it now.
             DetailsFill.request()
             onProgress(1f)
@@ -157,10 +167,29 @@ object LaunchBoxDb {
         }
     } }
 
+    private const val ARCADE = "arcade.tsv"
+
+    /** Whether an index for [platforms] is for arcade games too: all others have no use for their sets' titles. */
+    private fun wantsArcade(platforms: Set<String>): Boolean = platforms.any { it in ScrapeSystems.arcadeLaunchBox }
+
+    /** The arcade sets' titles out of the same download. True when they are in; the games' index is worth having without them. */
+    private fun arcadeNames(zip: InputStream, out: File): Boolean = try {
+        val parser = Xml.newPullParser()
+        parser.setInput(zip, "UTF-8")
+        ArcadeNames.build(parser, out) { if (Thread.currentThread().isInterrupted) throw InterruptedIOException("cancelled") } > 0
+    } catch (e: InterruptedIOException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.w("Tandem", "LaunchBox's arcade names could not be read", e)
+        File(out, ARCADE).delete()
+        false
+    }
+
     /** Frees the space; scraping then skips LaunchBox until it's downloaded again. */
     fun delete() {
         dir?.deleteRecursively()
         info = null
+        ArcadeNames.renewed()
     }
 
     /** Size of the index on disk. Reads the disk: call off the main thread. */

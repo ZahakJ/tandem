@@ -86,6 +86,7 @@
     <string name="menus_emu_src_builtin">Built in</string>
     <string name="menus_emu_src_cocoon">From Cocoon</string>
     <!-- The user's own ROMs/tandem/platforms.json. Keep the file name as it is. -->
+    <string name="menus_emu_src_esde">From ES-DE</string>
     <string name="menus_emu_src_yours">Your platforms.json</string>
     <!-- Chips: the player the game uses when nobody chose, and the one picked for this game. -->
     <string name="menus_emu_default">Default</string>
@@ -98,7 +99,7 @@
     <!-- %1$s is a game, %2$s an emulator. -->
     <string name="menus_emu_now">%1$s will start in %2$s</string>
     <string name="menus_emu_other">Other app…</string>
-    <string name="menus_emu_other_does">A port, or an emulator not on this list</string>
+    <string name="menus_emu_other_does">Any app you have</string>
     <string name="menus_emu_other_title">Play in another app</string>
     <string name="menus_emu_other_note">It gets the game if it opens files; if not, it just opens</string>
     <string name="menus_emu_src_other">Other app</string>
@@ -238,6 +239,11 @@
     <plurals name="menus_time_short_hours">
         <item quantity="one">%1$dh %2$dm</item>
         <item quantity="other">%1$dh %2$dm</item>
+    </plurals>
+    <!-- A whole number of hours, no minutes left over: "2h". -->
+    <plurals name="menus_time_short_whole_hours">
+        <item quantity="one">%1$dh</item>
+        <item quantity="other">%1$dh</item>
     </plurals>
     <!-- Play time in words: "45 min", "2 h", "2 h 5 min". -->
     <string name="menus_time_long_under">under a minute</string>

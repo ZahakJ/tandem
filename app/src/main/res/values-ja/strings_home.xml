@@ -28,7 +28,6 @@
     <string name="home_hero_gradient_none">なし</string>
     <string name="home_hero_running">● 起動中</string>
     <string name="home_clock_all_apps">すべてのアプリ</string>
-    <string name="home_clock_date">M月d日（EEE）</string>
 
     <string name="home_resume_continue">つづきから</string>
     <string name="home_resume_session">今回%1$sプレイ</string>
@@ -234,17 +233,17 @@
     <string name="home_running_played">%1$s · 今回%2$sプレイ</string>
     <string name="home_running_app">%1$s · %2$s</string>
     <string name="home_running_closed">「%1$s」を終了しました</string>
-    <string name="home_running_close_failed">終了できませんでした。Shizukuは動いていますか？</string>
+    <string name="home_running_close_failed">終了できませんでした。「本体アクセス」はオンですか？</string>
     <plurals name="home_running_closed_all">
         <item quantity="other">%1$d本のゲームを終了しました。すっきり！</item>
     </plurals>
-    <string name="home_running_close_all_failed">終了できませんでした。Shizukuは動いていますか？</string>
+    <string name="home_running_close_all_failed">終了できませんでした。「本体アクセス」はオンですか？</string>
     <string name="home_running_title">起動中のゲーム</string>
     <plurals name="home_running_open">
         <item quantity="other">%1$d本起動中</item>
     </plurals>
     <string name="home_running_no_access">まだほかのアプリが見えません</string>
-    <string name="home_running_no_access_detail">Shizukuを起動してTandemを許可してくれたら、起動中のゲームを全部ここに出しますね。</string>
+    <string name="home_running_no_access_detail">「本体アクセス」をオンにしてくれたら、起動中のゲームを全部ここに出しますね。</string>
     <string name="home_running_nothing">起動中のゲームはありません</string>
     <string name="home_running_nothing_detail">ゲームを始めると、ここで待っていてくれます。</string>
     <string name="home_running_close_all_armed">もう一度で全部おしまい</string>
@@ -292,7 +291,6 @@
     <string name="home_crumb_library">ライブラリとアート</string>
     <string name="home_crumb_game_folders">ゲームフォルダ</string>
     <string name="home_crumb_scrape">アートワークと情報</string>
-    <string name="home_crumb_stats">プレイ記録</string>
     <string name="home_crumb_widgets">ウィジェット</string>
     <string name="home_crumb_controls">操作</string>
     <string name="home_crumb_rebind">ボタン割り当て</string>
@@ -348,8 +346,8 @@
     <string name="home_play_title">ホームとプレイ</string>
     <string name="home_play_use_home">ホームアプリ</string>
     <string name="home_play_use_home_help">HOMEボタンでTandemを開きます。</string>
-    <string name="home_play_needs_shizuku">Shizukuが必要</string>
-    <string name="home_play_needs_shizuku_toast">Shizukuを起動して、Tandemを許可する必要があります</string>
+    <string name="home_play_needs_shizuku">本体アクセスが必要</string>
+    <string name="home_play_needs_shizuku_toast">先に設定で「本体アクセス」をオンにしてください</string>
     <string name="home_play_close_previous">前のゲームを終了</string>
     <string name="home_play_close_previous_help">別のゲームを始めると、起動中のゲームを終了します。</string>
     <string name="home_play_ask_closing">終了前に確認</string>
@@ -372,7 +370,7 @@
     </plurals>
     <string name="home_play_freeze">スリープ中は一時停止</string>
     <string name="home_play_needs_root">root版Shizukuが必要</string>
-    <string name="home_play_freeze_help">画面オフの間、開いているゲームを一時停止します。</string>
+    <string name="home_play_freeze_help">画面オフの間、開いているゲームを一時停止します。「コントローラーのHOMEボタン」をオンにする必要があります。</string>
     <string name="home_play_needs_root_toast">rootで動くShizukuが必要です</string>
     <string name="home_play_private">プライベートモード</string>
     <string name="home_play_private_help">非表示のゲームをロックし、Tandemをオフラインにします。</string>

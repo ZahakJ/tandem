@@ -133,6 +133,41 @@ class PolishShot {
         Nav.search = true; settle(); save("chips-search", cut(top)); Nav.search = false
     }
 
+    /** The Coral theme over both screens, in the layouts and in Settings, its pictures up. */
+    @Test fun coral() {
+        BuiltInWallpapers.init(ApplicationProvider.getApplicationContext())
+        assertTrue("no pictures", BuiltInThemes.Coral.wallpaperTop?.isFile == true && BuiltInThemes.Coral.wallpaperBottom?.isFile == true)
+        open("grid"); applyTheme("coral"); settle(5000)
+        assertTrue("wallpapers not on", Store.settings.look.wallTop == "theme" && Store.settings.look.wallBottom == "theme")
+        fun both(name: String) { save("coral-$name", cut(Rect(0, 0, 3160, 1080))) }
+        both("grid")
+        for (l in listOf("spotlight", "carousel", "console", "list")) { Store.updateSettings { it.copy(look = it.look.copy(homeLayout = l)) }; settle(4000); both(l) }
+        Nav.route = Route.Settings; settle(3000); both("settings")
+    }
+
+    /** The marks on the bar's buttons (a count, two digits, a dot), at rest and with each button highlighted. */
+    @Test fun barMarks() {
+        barSample = mapOf(PlazaUi.ID to BarLive(badge = 3), "achievements" to BarLive(badge = 1), "gallery" to BarLive(badge = 12), ShopUi.ID to BarLive(dot = true), "settings" to BarLive(dot = true))
+        try {
+            for (layout in listOf("grid", "spotlight")) {
+                if (layout == "grid") open(layout) else { Store.updateSettings { it.copy(look = it.look.copy(homeLayout = layout)) }; settle(4000) }
+                for (tag in listOf("en", "ar")) {
+                    Lang.choose(tag); settle(1200)
+                    val seen = ArrayList<Bitmap>()
+                    val strip = Rect(560, 0, 1360, 110)
+                    seen += cut(strip)
+                    for (id in listOf(PlazaUi.ID, "achievements", "gallery", "settings")) {
+                        TopBarFocus.returnTo = id; Nav.focusTick++; settle(1500)
+                        assertTrue("$id not highlighted in $layout", (Selection.current as? Selected.Bar)?.id == id)
+                        seen += cut(strip)
+                    }
+                    stack("bar-marks-$layout-$tag", seen)
+                }
+                Lang.choose("en")
+            }
+        } finally { barSample = null }
+    }
+
     @Test fun barLabel() {
         for (layout in listOf("grid", "spotlight")) {
             if (layout == "grid") open(layout) else { Store.updateSettings { it.copy(look = it.look.copy(homeLayout = layout)) }; settle(4000) }

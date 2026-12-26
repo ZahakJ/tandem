@@ -29,7 +29,7 @@ object RetroArchCores {
     fun needsDownload(spec: LaunchSpec): Boolean = Emulators.isInstalled(spec.packageName) && missing(spec)
 
     /** The core's own name in a player called "RetroArch · Genesis Plus GX": what follows the dot. */
-    fun coreName(spec: LaunchSpec): String = spec.name.substringAfter("· ", spec.name).trim()
+    fun coreName(spec: LaunchSpec): String = (spec.title ?: spec.name).let { it.substringAfter("· ", it) }.trim()
 
     // The last time Tandem went to the background and the last listing (elapsedRealtime, 0 = never), and RetroArch's
     // lastUpdateTime per package at that listing: an update can move or clear its cores.
@@ -67,7 +67,7 @@ object RetroArchCores {
             listed = emptyMap()
             return
         }
-        listed = dirs.mapNotNull { dir -> files(Shell.run("ls", dir))?.let { dir to it } }.toMap()
+        listed = dirs.mapNotNull { dir -> files(Shell.asRoot("ls", dir))?.let { dir to it } }.toMap()
     }
 
     /** The file names in `ls` [output], or null when it printed nothing (no folder, no permission): then nothing is known. */

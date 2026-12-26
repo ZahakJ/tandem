@@ -248,9 +248,9 @@ private fun play(ctx: Context, g: Game) = Launcher.launch(Host.activity ?: ctx, 
 @Suppress("UNUSED_PARAMETER")
 private fun bytes(ctx: Context, b: Long): String = Tx.size(b)
 
-/** Minutes as "45m" or "2h 5m". */
-private fun hm(minutes: Long): String =
-    if (minutes < 60) Tx.s(R.string.widgets_minutes, minutes) else Tx.s(R.string.widgets_hours_minutes, minutes / 60, minutes % 60)
+/** Minutes as "0m", "45m", "2h" or "2h 5m". */
+internal fun hm(minutes: Long): String =
+    if (minutes < 1) Tx.p(R.plurals.menus_time_short_minutes, 0) else formatPlayTime(minutes * 60)
 
 /** Play time for widgets: "0m", "under 1m", "45m", "2h 5m". */
 private fun shortPlay(seconds: Long): String = when {
@@ -1232,7 +1232,7 @@ private fun StatsWidget(s: WidgetScope, m: Modifier) {
     val streakColor = if (st.streak > 0) Palette.Peach else Palette.Muted
     val week = Tx.s(R.string.widgets_stats_week, shortPlay(st.week))
     val lh = lineHeights()
-    WidgetCard(s, m, onClick = { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }) { _, _ ->
+    WidgetCard(s, m, onClick = { StatsUi.show() }) { _, _ ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val pad = widgetPad(maxWidth, maxHeight)
             val w = maxWidth - pad * 2
@@ -1354,7 +1354,7 @@ private fun AchievementsWidget(s: WidgetScope, m: Modifier) {
         raList?.let { r -> mergedRecent(r, steamRecentUnlocks(steamGameEntries())) }
     }
     val lh = lineHeights()
-    WidgetCard(s, m, onClick = { StatsTabs.tab = StatsTabs.ACHIEVEMENTS; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }) { _, _ ->
+    WidgetCard(s, m, onClick = { TrophiesUi.show() }) { _, _ ->
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val pad = widgetPad(maxWidth, maxHeight)
             val w = maxWidth - pad * 2

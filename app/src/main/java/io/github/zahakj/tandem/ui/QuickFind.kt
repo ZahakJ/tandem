@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -78,7 +79,7 @@ fun rememberQuickFinds(q: String): List<QuickFind> {
     }
     // Settings found by their names and synonyms only, not by a word in their help.
     val settings = matchHits(rememberSettingsHits(), q, 3, help = false).map { h ->
-        QuickFind("qf:set:${h.key}|${h.where}", h.title, h.where.substringBefore(" › More"), h.color, { if (h.icon != null) GlyphChip(h.icon, h.color) else GlyphChip(Glyph.Info, h.color) }) {
+        QuickFind("qf:set:${h.key}|${h.where}", h.title, h.where.substringBefore(" › More").removeSuffix(" › ${h.title}"), h.color, { if (h.icon != null) GlyphChip(h.icon, h.color) else GlyphChip(Glyph.Info, h.color) }) {
             Nav.closeOverlays(); h.go()
         }
     }
@@ -95,12 +96,12 @@ fun QuickFindRow(finds: List<QuickFind>, routeKey: String, active: Boolean, targ
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             finds.forEach { f ->
                 FocusCard(
-                    Modifier.height(48.dp).widthIn(max = 260.dp).takesFocus(routeKey, f.key, active && target == f.key),
+                    Modifier.height(48.dp * textRoom).widthIn(max = 260.dp).takesFocus(routeKey, f.key, active && target == f.key),
                     glow = f.color, shape = RoundedCornerShape(16.dp),
                     onFocus = { Selection.current = Selected.Setting(f.title, f.kind, null, f.color, Tx.s(R.string.home_find_open)) },
                     onClick = f.go,
                 ) {
-                    Row(Modifier.padding(horizontal = 10.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal = 10.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { f.icon() }
                         Spacer(Modifier.width(10.dp))
                         Column {

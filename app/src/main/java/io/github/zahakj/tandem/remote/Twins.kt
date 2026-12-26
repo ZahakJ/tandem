@@ -20,10 +20,11 @@ object Twins {
     private val APART = Regex("""\b(disc|disk|cd|side|part|demo|kiosk|beta|proto(type)?|sample|preview|hack|translat\w*|unl|pirate|aftermarket)\b.*""")
 
     /** What a game answers to. */
-    private class Name(g: Game) {
-        val id: String? = (g.titleId?.takeIf { it.isNotBlank() } ?: NupFiles.idInName(g.file.name))?.uppercase()
-        val key: String = fold(GameFinder.cleanTitle(g.stem))
-        private val tags = TAG.findAll(g.stem).flatMap { it.groupValues[1].lowercase().split(',') }.map { it.trim() }.toList()
+    private class Name(stem: String, titleId: String?) {
+        constructor(g: Game) : this(g.stem, g.titleId?.takeIf { it.isNotBlank() } ?: NupFiles.idInName(g.file.name))
+        val id: String? = titleId?.uppercase()
+        val key: String = fold(GameFinder.cleanTitle(stem))
+        private val tags = TAG.findAll(stem).flatMap { it.groupValues[1].lowercase().split(',') }.map { it.trim() }.toList()
         private val regions = tags.filterTo(HashSet()) { it in REGIONS }
         private val apart = tags.mapNotNullTo(HashSet()) { APART.find(it)?.value }
 
@@ -32,6 +33,9 @@ object Twins {
             return key.isNotEmpty() && key == o.key && apart == o.apart && (regions.isEmpty() || o.regions.isEmpty() || "world" in regions || "world" in o.regions || regions.any { it in o.regions })
         }
     }
+
+    /** Whether two file names without their endings name the same game. */
+    fun alike(a: String, b: String): Boolean = Name(a, null).same(Name(b, null))
 
     private fun fold(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFD).replace(MARKS, "").lowercase().replace(NOT_WORDS, " ").trim()
 

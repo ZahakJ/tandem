@@ -60,6 +60,9 @@
     <string name="sound_pack_air">نسيم</string>
     <string name="sound_pack_air_blurb">أنفاس ناعمة ونغمات نقية مستديرة. هادئة ورحبة.</string>
 
+    <string name="sound_mood_cloud">نغمات ناعمة تمرّ كالغيوم</string>
+    <string name="sound_mood_lamp">بيانو كهربائي في آخر المساء</string>
+    <string name="sound_mood_shore">نغمات بلّورية على شاطئ البحر ليلًا</string>
     <string name="sound_mood_plaza">ماريمبا تحت الشمس</string>
     <string name="sound_mood_lagoon">كاليمبا عند الغروب</string>
     <string name="sound_mood_terrace">غيتار في الصباح</string>

@@ -76,11 +76,9 @@ fun rememberRunClock(r: RunningGame): String? {
     if (r.since <= 0) return null
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val settled = Ambient.settled
-    LaunchedEffect(r.pkg, r.since, settled) {
-        while (true) {
-            now = System.currentTimeMillis()
-            delay(if (settled) 60_000L - now % 60_000L else 1_000L - now % 1_000L)
-        }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(r.pkg, r.since, settled, owner) {
+        owner.everyWhileShown({ if (settled) 60_000L - now % 60_000L else 1_000L - now % 1_000L }, now = true) { now = System.currentTimeMillis() }
     }
     val ms = (now - r.since).coerceAtLeast(0)
     return if (settled) formatPlayTime(ms / 1000) else io.github.zahakj.tandem.monitor.NowPlaying.clock(ms)

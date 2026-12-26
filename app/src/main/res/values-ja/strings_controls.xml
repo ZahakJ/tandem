@@ -46,7 +46,9 @@
     <string name="controls_command_options">ゲームのオプション</string>
     <string name="controls_command_options_help">選択中の項目のオプションを開きます。</string>
     <string name="controls_command_action">画面入れ替え／検索</string>
+    <string name="controls_command_action_one">検索／1文字削除</string>
     <string name="controls_command_action_help">検索するか、アイコングリッドで画面を入れ替えます。キーボードでは1文字削除します。</string>
+    <string name="controls_command_action_help_one">検索します。キーボードでは1文字削除します。</string>
     <string name="controls_command_start">Startメニュー</string>
     <string name="controls_command_start_help">Startパネル。設定の中では設定を閉じ、入力フォームでは決定します。</string>
     <string name="controls_command_quick">クイック設定</string>
@@ -56,7 +58,7 @@
     <string name="controls_command_switcher_chord">起動中のゲーム（同時押し）</string>
     <string name="controls_command_switcher_chord_help">2つのボタンの同時押しで、ゲーム切り替えを開きます。</string>
     <string name="controls_command_surprise">おまかせ</string>
-    <string name="controls_command_surprise_help">まだ遊んでいないゲームにランダムでジャンプします。メッセージでは「元に戻す」になります。</string>
+    <string name="controls_command_surprise_help">「次に遊ぶ」を開きます。そこでもう一度押すとランダムなアイデアに。メッセージでは「元に戻す」になります。</string>
     <string name="controls_command_hidden">非表示のゲーム</string>
     <string name="controls_command_hidden_help">プライベートモードをオンにします。そのあとは非表示のゲームを出したり、しまったりします。</string>
     <string name="controls_command_previous">前のタブ／ページ</string>
@@ -77,6 +79,8 @@
     <string name="controls_command_clip_help">もう一方の画面のゲームを15秒録画します。もう一度押すと止まります。</string>
     <string name="controls_command_story">紹介文を読む</string>
     <string name="controls_command_story_help">選択中のゲームの紹介文を、まるごと開きます。</string>
+    <string name="controls_command_search">検索</string>
+    <string name="controls_command_search_help">ホームやゲームの一覧から、ゲームを検索します。</string>
     <string name="controls_command_home">コントローラーのHOME</string>
     <string name="controls_command_home_help">押すとホーム、長押しは「HOMEボタン長押し」の設定どおりです。</string>
 
@@ -129,12 +133,12 @@
     <string name="controls_deck_layout_game">ゲーム用キー</string>
     <string name="controls_deck_direct">ダイレクト</string>
     <string name="controls_deck_shell">シェル</string>
-    <string name="controls_deck_no_shizuku">Shizukuが必要</string>
+    <string name="controls_deck_no_shizuku">本体アクセスが必要</string>
     <string name="controls_deck_connecting">接続中…</string>
     <string name="controls_deck_direct_said">キーとポインターは、Androidの入力サービスへ数ミリ秒で直接届きます</string>
     <string name="controls_deck_shell_said">AndroidがTandemに入力サービスを使わせてくれなかったので、キーごとに入力コマンドを実行しています。少し時間がかかり、クリックはトラックパッドのカーソルの位置に届きます</string>
-    <string name="controls_deck_no_shizuku_said">Shizukuを起動してTandemを許可してから、もう一度デッキを開いてください</string>
-    <string name="controls_deck_connecting_said">Shizukuに確認しています…</string>
+    <string name="controls_deck_no_shizuku_said">「本体アクセス」をオンにしてから、もう一度デッキを開いてください</string>
+    <string name="controls_deck_connecting_said">少々お待ちください…</string>
     <string name="controls_deck_trackpad_hint">ドラッグで移動 · タップでクリック · 2本指で右クリックやスクロール</string>
     <string name="controls_deck_sensitivity">トラックパッドの感度</string>
     <string name="controls_deck_sensitivity_help">ポインターの速さを調整します。</string>
@@ -153,7 +157,7 @@
     <string name="controls_padlink_no_pads">先にコントローラーをつないでください</string>
     <string name="controls_padlink_no_helper">このTandemのビルドにはコントローラーのヘルパーが入っていません。</string>
     <string name="controls_padlink_no_builtin">この端末には、代わりをする本体のコントローラーがありません。</string>
-    <string name="controls_padlink_needs_shizuku">ほかのコントローラーを使うには、Shizukuを起動してください。</string>
+    <string name="controls_padlink_needs_shizuku">ほかのコントローラーを使うには、「本体アクセス」をオンにしてください。</string>
     <string name="controls_padlink_builtin">本体の操作に戻しました</string>
     <string name="controls_padlink_playing">%1$sで遊んでいます</string>
     <string name="controls_padlink_failed">%1$sを使えませんでした</string>

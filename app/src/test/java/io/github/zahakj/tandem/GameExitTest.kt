@@ -115,4 +115,17 @@ class GameExitTest {
         assertEquals(1, GameExit.step(false, peanuts, menu, peanuts, own, true, had = true).menu)
         assertEquals(true, GameExit.step(false, peanuts, menu, peanuts, own, true, had = true, menu = 1).close)
     }
+
+    /** With a watch over the game nobody looks while nothing happens; without one, as ever. */
+    @Test fun looksOnlyWhenSomethingHappened() {
+        val p = GameExit.Pace(); val plays = GameExit.Step(seen = true, back = false, had = true) to "game"
+        assertEquals(GameExit.INTERVAL_MS, p.next(plays, true)); assertEquals("two found the same", GameExit.SAFETY_MS, p.next(plays, true)); assertEquals("nor after the safety look", GameExit.SAFETY_MS, p.next(plays, true))
+        // Something happened: two looks again, and more while they differ (only the menu is left, say).
+        p.changed()
+        assertEquals(GameExit.INTERVAL_MS, p.next(plays, true)); assertEquals(GameExit.SAFETY_MS, p.next(plays, true))
+        assertEquals(GameExit.INTERVAL_MS, p.next(plays.copy(first = GameExit.Step(false, false, had = true, menu = 1)), true))
+        // It couldn't tell: that is never the same as before.
+        assertEquals(GameExit.INTERVAL_MS, p.next(null, true)); assertEquals(GameExit.INTERVAL_MS, p.next(null, true))
+        repeat(4) { assertEquals(GameExit.INTERVAL_MS, p.next(plays, false)) }
+    }
 }

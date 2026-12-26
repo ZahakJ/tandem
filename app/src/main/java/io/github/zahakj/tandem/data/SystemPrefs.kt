@@ -22,6 +22,8 @@ data class SystemConfig(
     val companion: String? = null,
     /** Extra game folders, as absolute paths. */
     val folders: List<String> = emptyList(),
+    /** The shape of cover to look for first ([CoverShape] by name); null follows the choice for every system. */
+    val coverShape: String? = null,
 )
 
 @Serializable
@@ -50,6 +52,8 @@ data class SystemsData(
     val droidDeck: Boolean = true,
     /** Games installed in GameNative join the Windows system on their own (AppLibraries.kt). */
     val gameNative: Boolean = true,
+    /** The emulators and systems in the person's own ES-DE lists are offered too (EsDeEmulators.kt). */
+    val esDeEmulators: Boolean = true,
 )
 
 /** Systems, emulators and launch choices, kept in systems.json next to Tandem's other data. */

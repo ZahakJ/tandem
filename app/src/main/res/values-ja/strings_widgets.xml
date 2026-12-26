@@ -120,8 +120,6 @@
     <string name="widgets_bottom_greeting">あいさつ</string>
     <string name="widgets_bottom_help">何も選んでいないときの下画面の表示を選びます。</string>
 
-    <string name="widgets_minutes">%1$d分</string>
-    <string name="widgets_hours_minutes">%1$d時間%2$d分</string>
     <string name="widgets_under_minute">1分未満</string>
 
     <string name="widgets_storage_checking">ストレージを確認中…</string>
@@ -148,16 +146,14 @@
     <string name="widgets_battery_left">残り約%1$s</string>
     <string name="widgets_battery_warm">%1$s · 高め</string>
 
-    <string name="widgets_date_short">M/d（EEE）</string>
-    <string name="widgets_date_day_month">M月d日</string>
     <string name="widgets_clock_style">時計のスタイル：%1$s</string>
 
     <string name="widgets_np_start">ゲームを始めると、ここで待っています</string>
-    <string name="widgets_np_shizuku">起動中のゲームを見るには、ShizukuでTandemを許可してください</string>
+    <string name="widgets_np_shizuku">起動中のゲームを見るには、「本体アクセス」をオンにしてください</string>
     <string name="widgets_np_nothing">起動中のゲームなし</string>
     <string name="widgets_np_cant_see">ゲームが見えません</string>
     <string name="widgets_np_wait">開いたままのゲームがここで待ちます</string>
-    <string name="widgets_np_needs">Shizukuが必要</string>
+    <string name="widgets_np_needs">本体アクセスが必要</string>
     <string name="widgets_np_running">● 起動中</string>
     <string name="widgets_np_this_time">%1$s · 今回%2$s</string>
     <string name="widgets_np_in_app">%1$s · %2$s</string>

@@ -34,7 +34,7 @@
     <string name="aynram_stop">スクリプトを停止</string>
     <string name="aynram_handoff">Advanced → Run script as Root を開き、このファイルを選んでください。\n\n%1$s</string>
     <string name="aynram_open_settings">本体の設定アプリを開く</string>
-    <string name="aynram_missing_script">スクリプトのフォルダーに %1$s がありません。</string>
+    <string name="aynram_missing_script">スクリプトのフォルダに %1$s がありません。</string>
     <string name="aynram_manual">本体の設定アプリを開いて、%1$s を root で実行してください。</string>
     <string name="aynram_save_first">先にリストを保存してください。</string>
     <string name="aynram_done">AynRamScript が変更を確認しました。</string>

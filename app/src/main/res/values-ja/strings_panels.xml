@@ -82,7 +82,7 @@
     <string name="panels_quick_screensaver_start">今すぐ開始</string>
     <string name="panels_quick_android">Android</string>
     <string name="panels_quick_android_settings">設定</string>
-    <string name="panels_quick_shizuku_note">Shizukuがあれば、Wi-Fi・Bluetooth・機内モードをここで直接切り替えられます。</string>
+    <string name="panels_quick_shizuku_note">「本体アクセス」があれば、Wi-Fi・Bluetooth・機内モードをここで直接切り替えられます。</string>
     <string name="panels_quick_allow_write">Tandemにシステム設定の変更を許可して、戻ってきてください</string>
     <string name="panels_quick_saver_on">バッテリーセーバー：オン（動きとBGMを止めます）</string>
     <string name="panels_quick_saver_off">バッテリーセーバー：オフ</string>

@@ -94,4 +94,33 @@ class SwitchCoverTest {
         // The same game whose cover is now another picture is measured again.
         assertTrue(CoverShapeCache.read(lines) { if (it == "gb/Moss Valley.gb") other else null }.isEmpty())
     }
+
+    /** Redo covers saves another picture in the same place: its shape is measured again, and nobody else's. */
+    @Test fun aCoverSavedOverIsMeasuredAgain() {
+        val roms = tmp.newFolder("ROMs")
+        // A picture here is its size in words: only the reading of a real one's header is Android's.
+        fun draw(f: File, w: Int, h: Int, at: Long) = f.apply { writeText("$w x $h"); setLastModified(at) }
+        val redone = draw(art(roms, "covers", "Moss Valley"), 60, 90, 1_700_000_000_000)
+        val same = draw(art(roms, "covers", "Lantern Road"), 60, 90, 1_700_000_000_000)
+        val gone = draw(art(roms, "covers", "Star Kite"), 60, 90, 1_700_000_000_000)
+        val broken = draw(art(roms, "covers", "Owl Night"), 60, 90, 1_700_000_000_000)
+        val known = listOf(redone, same, gone, broken).associate { it.name to ("gb/${it.name}" to CoverShapeCache.Stamp.of(it)) }
+        val asked = ArrayList<File>()
+        fun measure(f: File): Float? { asked += f; return Regex("(\\d+) x (\\d+)").matchEntire(f.readText())?.destructured?.let { (w, h) -> w.toFloat() / h.toFloat() } }
+        assertTrue("nothing was saved", CoverShapeCache.replaced(known, ::measure).isEmpty() && asked.isEmpty())
+
+        draw(redone, 80, 80, 1_700_000_100_000)
+        gone.delete()
+        broken.writeText("half a picture")
+        val news = CoverShapeCache.replaced(known, ::measure)
+        assertEquals(setOf(redone.name), news.keys)
+        assertEquals(1f, news.getValue(redone.name).first, 0.001f)
+        assertEquals(listOf(redone, broken), asked)
+        // Known as it is now, it isn't measured a third time, and it is what the next start reads.
+        val now = known + (redone.name to ("gb/x" to news.getValue(redone.name).second))
+        asked.clear()
+        CoverShapeCache.replaced(now - broken.name, ::measure)
+        assertTrue(asked.isEmpty())
+        assertTrue(news.getValue(redone.name).second.matches(redone))
+    }
 }

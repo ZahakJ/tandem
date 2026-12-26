@@ -115,27 +115,15 @@
         <item quantity="one">%1$d pts · hardcore · %2$s</item>
         <item quantity="other">%1$d pts · hardcore · %2$s</item>
     </plurals>
-    <string name="accounts_achievements_bring">Trae tus logros</string>
-    <string name="accounts_achievements_bring_text">Inicia sesión en RetroAchievements con tu usuario y clave Web API, o conecta Steam con tu propia clave Web API y tu cuenta.\nTandem solo se comunica con ellos si esto está activado, y nunca sobre juegos ocultos.</string>
     <string name="accounts_ra_turn_on">Activar RetroAchievements</string>
     <string name="accounts_ra_unreachable">No se pudo conectar con RetroAchievements. A lo reintenta</string>
     <string name="accounts_ra_loading">Cargando tu perfil…</string>
     <string name="accounts_ra_member_since">Miembro desde %1$s</string>
-    <plurals name="accounts_ra_points">
-        <item quantity="one">🏆 %1$d punto</item>
-        <item quantity="other">🏆 %1$d puntos</item>
-    </plurals>
-    <plurals name="accounts_ra_softcore">
-        <item quantity="one">%1$d softcore</item>
-        <item quantity="other">%1$d softcore</item>
-    </plurals>
     <string name="accounts_achievements_recent">Conseguidos en los últimos 30 días</string>
     <string name="accounts_achievements_failed">No se pudieron traer tus trofeos</string>
-    <string name="accounts_achievements_failed_text">Revisa la conexión y presiona A sobre tu perfil para reintentar.</string>
     <string name="accounts_achievements_loading">Trayendo tus trofeos…</string>
     <string name="accounts_achievements_loading_text">Un momento.</string>
     <string name="accounts_achievements_none">Nada nuevo este mes</string>
-    <string name="accounts_achievements_none_text">Tu próximo logro brillará justo aquí.</string>
     <string name="accounts_steam_games">Juegos de Steam</string>
     <string name="accounts_achievements_mastered">Dominado ✨</string>
     <string name="accounts_steam_key">Clave API de Steam</string>
@@ -203,18 +191,6 @@
     <string name="accounts_steam_looking_games">Buscando tus juegos…</string>
     <string name="accounts_steam_no_achievements">Todavía no hay juegos de Steam con logros. A los busca</string>
     <string name="accounts_steam_across">%1$d de %2$d logros en %3$s. A vuelve a buscar</string>
-    <string name="accounts_steam_across_perfect">%1$d de %2$d logros en %3$s · %4$s al 100%%. A vuelve a buscar</string>
-    <plurals name="accounts_steam_unlocked_pill">
-        <item quantity="one">🏆 %1$d desbloqueado</item>
-        <item quantity="other">🏆 %1$d desbloqueados</item>
-    </plurals>
-    <plurals name="accounts_steam_perfect_pill">
-        <item quantity="one">%1$d al 100%%</item>
-        <item quantity="other">%1$d al 100%%</item>
-    </plurals>
-    <string name="accounts_steam_not_in_library">Ese juego ya no está en tu biblioteca</string>
-    <string name="accounts_steam_card_progress">%1$d de %2$d · %3$d%%</string>
-    <string name="accounts_steam_card_done">%1$d de %2$d · Todo hecho ✨</string>
     <string name="accounts_steam_connect">Conectar Steam</string>
     <string name="accounts_steam_under_1">menos de 1%</string>
     <string name="accounts_steam_percent">%1$s %%</string>

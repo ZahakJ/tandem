@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Get your emulators": a step of the first setup, and a page in Settings. -->
+    <string name="getemu_title">محاكيات لألعابك</string>
+    <string name="getemu_detail">تحتاج ألعابك إلى هذه التطبيقات. كلٌّ منها من صانعه مباشرة.</string>
+    <!-- No games yet. -->
+    <string name="getemu_title_pick">ماذا تريد أن تلعب؟</string>
+    <string name="getemu_detail_pick">اختر منصّاتك، ويجد Tandem محاكيًا لكل منها.</string>
+    <string name="getemu_title_ready">محاكياتك جاهزة</string>
+    <string name="getemu_detail_ready">لا شيء لتنزيله.</string>
+    <!-- The button. %1$d emulators, %2$s their size: "433 MB". -->
+    <plurals name="getemu_get">
+        <item quantity="zero">لا محاكيات</item>
+        <item quantity="one">نزّل المحاكي · %2$s</item>
+        <item quantity="two">نزّل محاكيَين · %2$s</item>
+        <item quantity="few">نزّل %1$d محاكيات · %2$s</item>
+        <item quantity="many">نزّل %1$d محاكيًا · %2$s</item>
+        <item quantity="other">نزّل %1$d محاكٍ · %2$s</item>
+    </plurals>
+    <!-- The same when they all come from the Play Store. -->
+    <plurals name="getemu_get_store">
+        <item quantity="zero">لا محاكيات</item>
+        <item quantity="one">نزّل المحاكي</item>
+        <item quantity="two">نزّل محاكيَين</item>
+        <item quantity="few">نزّل %1$d محاكيات</item>
+        <item quantity="many">نزّل %1$d محاكيًا</item>
+        <item quantity="other">نزّل %1$d محاكٍ</item>
+    </plurals>
+    <!-- Before the small icons of the systems that can play already. -->
+    <string name="getemu_ready">جاهزة للعب</string>
+    <!-- Before the small icons of systems without a good emulator for Android. -->
+    <string name="getemu_none">لا يوجد محاكٍ جيد بعد</string>
+    <string name="getemu_files">قد تطلب المحاكيات ملفات من الكونسول الذي تملكه.</string>
+    <string name="getemu_heavy">قد يكون ثقيلًا</string>
+    <!-- %1$d GB of memory. -->
+    <string name="getemu_slow">الأفضل مع ذاكرة \u2068%1$d GB\u2069</string>
+    <string name="getemu_skip_one">لا أريده</string>
+    <!-- The title over the choices for one system: "Nintendo DS". -->
+    <string name="getemu_choose">محاكي %1$s</string>
+    <string name="getemu_suggested">مقترح</string>
+    <!-- Over small system icons, each opens its own choices. -->
+    <string name="getemu_other_for">محاكٍ آخر لـ</string>
+    <!-- One line on what an emulator is good for. -->
+    <string name="getemu_why_most">يشغّل معظم الألعاب جيدًا</string>
+    <string name="getemu_why_one_app">تطبيق واحد لمنصّات كثيرة</string>
+    <string name="getemu_why_two_screens">مصمَّم لشاشتين</string>
+    <string name="getemu_why_steady">بسيط ومستقر</string>
+    <string name="getemu_why_early">ما زال في بدايته: بعض الألعاب لا تعمل</string>
+    <string name="getemu_why_native">يحوّل كل لعبة إلى تطبيق مستقل</string>
+    <string name="getemu_why_pc_stores">ألعابك من Steam وEpic وGOG</string>
+    <string name="getemu_why_pc_files">يشغّل ألعاب Windows التي نسختها</string>
+    <string name="getemu_looking">جارٍ البحث عن أحدث الإصدارات…</string>
+    <string name="getemu_list">تنزيل هذه المحاكيات؟</string>
+    <string name="getemu_list_detail">يسألك Android قبل تثبيت كل واحد.</string>
+    <string name="getemu_download">تنزيل · %1$s</string>
+    <string name="getemu_go">متابعة</string>
+    <string name="getemu_play">Play Store</string>
+    <string name="getemu_page">موقعه الرسمي</string>
+    <string name="getemu_use_obtainium">استخدم Obtainium</string>
+    <string name="getemu_use_here">نزّل من هنا</string>
+    <string name="getemu_room">وفّر %1$s من المساحة أولًا</string>
+    <string name="getemu_offline">لا يوجد إنترنت</string>
+    <string name="getemu_private">الوضع الخاص مفعّل</string>
+    <string name="getemu_mobile">لست على شبكة Wi-Fi</string>
+    <string name="getemu_mobile_yes">استخدم بيانات الجوّال</string>
+    <string name="getemu_wait_wifi">انتظر شبكة Wi-Fi</string>
+    <string name="getemu_waits_wifi">بانتظار شبكة Wi-Fi</string>
+    <string name="getemu_waits_net">بانتظار الإنترنت</string>
+    <string name="getemu_coming">محاكياتك في الطريق</string>
+    <string name="getemu_coming_detail">يمكنك المتابعة في هذه الأثناء.</string>
+    <string name="getemu_over">اكتملت كلها</string>
+    <string name="getemu_over_some">بعضها لم يصل</string>
+    <string name="getemu_over_some_detail">اختر أيًّا منها لإعادة المحاولة.</string>
+    <string name="getemu_st_waiting">في الانتظار</string>
+    <string name="getemu_st_paused">متوقف مؤقتًا</string>
+    <string name="getemu_st_checking">جارٍ التحقق</string>
+    <string name="getemu_st_ready">جاهز للتثبيت</string>
+    <string name="getemu_st_asking">Android يسألك</string>
+    <string name="getemu_st_done">مثبّت</string>
+    <string name="getemu_no_away">خادمه لا يستجيب</string>
+    <string name="getemu_no_gone">لم يعد الملف موجودًا</string>
+    <string name="getemu_no_room">لا توجد مساحة كافية</string>
+    <string name="getemu_no_damaged">وصل الملف تالفًا</string>
+    <string name="getemu_no_key">ليس موقَّعًا من صانعه</string>
+    <string name="getemu_no_other">هذا تطبيق آخر</string>
+    <string name="getemu_no_android">يحتاج إلى Android أحدث</string>
+    <string name="getemu_no_declined">لم يُثبَّت</string>
+    <string name="getemu_no_refused">لم يثبّته Android</string>
+    <string name="getemu_allow">يريد Android أن يعرف إن كان Tandem مسموحًا له بتثبيت التطبيقات</string>
+    <string name="getemu_allow_yes">السماح</string>
+    <string name="getemu_open_play">افتح Play Store</string>
+    <string name="getemu_open_page">افتح موقعه</string>
+    <string name="getemu_open_obtainium">افتح Obtainium</string>
+    <string name="getemu_cores">في RetroArch، نزّل هذه الأنوية: %1$s</string>
+    <string name="getemu_note">جارٍ تنزيل محاكٍ</string>
+    <string name="getemu_all_here">محاكياتك جاهزة للتثبيت</string>
+    <string name="getemu_row">محاكيات لمنصّاتك</string>
+    <string name="getemu_row_help">التطبيق المناسب لكل منصّة لديك.</string>
+    <string name="getemu_row_ready">كل شيء جاهز</string>
+    <string name="getemu_problem">نزّل محاكيًا</string>
+    <string name="getemu_problem_text">نزّل واحدًا، ثم اضغط A على %1$s مجددًا.</string>
+    <plurals name="getemu_in_play">
+        <item quantity="zero">لا شيء في Play Store</item>
+        <item quantity="one">محاكٍ واحد يفتح في Play Store</item>
+        <item quantity="two">محاكيان يفتحان في Play Store</item>
+        <item quantity="few">%1$d محاكيات تفتح في Play Store</item>
+        <item quantity="many">%1$d محاكيًا تفتح في Play Store</item>
+        <item quantity="other">%1$d محاكٍ تفتح في Play Store</item>
+    </plurals>
+    <plurals name="getemu_on_page">
+        <item quantity="zero">لا شيء على مواقع الويب</item>
+        <item quantity="one">محاكٍ واحد يفتح في موقعه</item>
+        <item quantity="two">محاكيان يفتحان في موقعيهما</item>
+        <item quantity="few">%1$d محاكيات تفتح في مواقعها</item>
+        <item quantity="many">%1$d محاكيًا تفتح في مواقعها</item>
+        <item quantity="other">%1$d محاكٍ تفتح في مواقعها</item>
+    </plurals>
+    <plurals name="getemu_row_value">
+        <item quantity="zero">لا منصّات تحتاج إلى محاكٍ</item>
+        <item quantity="one">منصّة واحدة تحتاج إلى محاكٍ</item>
+        <item quantity="two">منصّتان تحتاجان إلى محاكٍ</item>
+        <item quantity="few">%1$d منصّات تحتاج إلى محاكٍ</item>
+        <item quantity="many">%1$d منصّة تحتاج إلى محاكٍ</item>
+        <item quantity="other">%1$d منصّة تحتاج إلى محاكٍ</item>
+    </plurals>
+</resources>

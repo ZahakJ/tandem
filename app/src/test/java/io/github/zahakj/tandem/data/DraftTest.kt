@@ -60,9 +60,14 @@ class DraftTest {
         ExtrasStore.update { it.copy(animatedArt = "never-" + it.animatedArt) }
         HomeStore.updateSettings { it.copy(dock = listOf("one.app")) }
         WidgetStore.update { it.copy(homeEnabled = !it.homeEnabled) }
+        val ideas = PlayNextStore.state
+        PlayNextStore.update { it.copy(view = PlayNextState.THREE, notNow = mapOf("a/b" to 5L)) }
         assertTrue(Draft.dirty)
+        assertEquals("its file keeps the saved one", ideas.view, Draft.savedIdeas)
         Draft.discard()
         assertFalse(Draft.dirty)
+        assertEquals("a game set aside is no part of the look", ideas.copy(notNow = mapOf("a/b" to 5L)), PlayNextStore.state)
+        PlayNextStore.update { ideas }
         assertEquals(grid, IconGridStore.config)
         assertEquals(settings, Store.allSettings)
         assertEquals(extras, ExtrasStore.settings)

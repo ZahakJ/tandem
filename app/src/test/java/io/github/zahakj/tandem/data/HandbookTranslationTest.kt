@@ -153,7 +153,7 @@ class HandbookTranslationTest {
     }
 
     @Test fun anEnglishIdLandsOnTheSameHeadingOrRowOfATranslation() {
-        val en = HandbookMd.parse("# T\n\nLede.\n\n## One\n\n| Setting | Default |\n| --- | --- |\n| Accent colour | On |\n\n## Two\n\n### One\n", "t")
+        val en = HandbookMd.parse("# T\n\nLede.\n\n## One\n\n| Setting | Default |\n| --- | --- |\n| Accent color | On |\n\n## Two\n\n### One\n", "t")
         val tr = HandbookMd.parse("# T\n\n前書き。\n\n## ひとつ\n\n| 設定 | 初期値 |\n| --- | --- |\n| アクセントカラー | オン |\n\n## ふたつ\n\n### ひとつ\n", "t", "ja")
         assertEquals("ひとつ", tr.localAnchor("one", en))
         assertEquals("ふたつ", tr.localAnchor("two", en))
@@ -162,7 +162,7 @@ class HandbookTranslationTest {
         assertEquals("ふたつ", tr.localAnchor("ふたつ", en))
         assertTrue(tr.localAnchor("three", en) !in tr.ids)
         // A row of Every setting, found on the English page, is the same row here.
-        val row = en.settingAnchor("Accent colour", "One")!!
+        val row = en.settingAnchor("Accent color", "One")!!
         assertEquals(en.rowOf(row), tr.rowOf(tr.localAnchor(row, en)))
     }
 }

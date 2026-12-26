@@ -105,6 +105,7 @@ import io.github.zahakj.tandem.data.GalleryTimeline
 import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.ShotPicks
 import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -788,6 +789,11 @@ fun GalleryScreen() {
         AnimatedContent(GalleryUi.albumsOpen, Modifier.fillMaxSize(), transitionSpec = { dive(toShelf = targetState) }, label = "gallery-top") { shelf ->
             Box(Modifier.fillMaxSize()) {
                 when {
+                    // The shelf itself where no other screen has it: the D-pad walks it.
+                    shelf && ScreenRoles.alone -> {
+                        Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.92f))) { AuraGround(0.42f, Modifier.fillMaxSize()) }
+                        AlbumWall(app.color)
+                    }
                     shelf -> AlbumReel(GalleryUi.albums.first.getOrNull(GalleryUi.albumIndex()), rtl)
                     current == null -> EmptyAlbum(Modifier.align(Alignment.Center))
                     else -> Stage(current, at, view.shots.size, app.color, rtl) { lift }
@@ -836,7 +842,7 @@ private fun Stage(s: Shot, at: Int, total: Int, color: Color, rtl: Boolean, lift
     val follow = GalleryUi.touching || Motion.style == AnimationStyle.Off
     val zoom = animateFloatAsState(GalleryUi.zoom, if (follow) androidx.compose.animation.core.snap() else Motion.move(), label = "zoom")
     val pan = androidx.compose.animation.core.animateOffsetAsState(GalleryUi.pan, if (follow) androidx.compose.animation.core.snap() else Motion.move(), label = "pan")
-    AnimatedContent(
+    KeyedContent(
         s, Modifier.pointerInput(rtl) { stageGestures(this, rtl) }, contentKey = { it.file.path }, label = "gallery-stage",
         transitionSpec = {
             when {
@@ -1012,8 +1018,9 @@ private fun AlbumReel(a: GalleryAlbum?, rtl: Boolean) {
         delay(260)
         for (s in a.reel) if (GalleryAura.cached(s.file.path) == null) GalleryAura.make(ctx, s.file)
     }
-    LaunchedEffect(a.id, frames.size) {
-        if (frames.size > 1) while (true) { delay(REEL_MS); n = (n + 1) % frames.size }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(a.id, frames.size, owner) {
+        if (frames.size > 1) owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { while (true) { delay(REEL_MS); n = (n + 1) % frames.size } }
     }
     val shade = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 2f), 10f)
     Box(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Palette.NightDeep)) {
@@ -1180,10 +1187,13 @@ private fun BrowserHeader(color: Color) {
 
 /** The bottom screen's button hints for what the Gallery is doing. */
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.GalleryHints() {
+internal fun androidx.compose.foundation.layout.RowScope.GalleryHints() {
     val s = GalleryUi.current()
     when {
-        GalleryUi.shots.isNullOrEmpty() -> ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+        GalleryUi.shots.isNullOrEmpty() -> {
+            if (ScreenRoles.alone) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+            ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+        }
         GalleryUi.slideshow -> ButtonHint("B", Tx.s(R.string.apps_gallery_slideshow_stop), Palette.Peach)
         GalleryUi.albumsOpen -> {
             ButtonHint("A", Tx.s(R.string.apps_gallery_open), Palette.Mint)
@@ -1319,7 +1329,7 @@ private fun GroupCard(first: Shot, s: GalleryTimeline.Section, wide: Boolean, ne
 
 @Composable
 private fun CardArt(g: Game?, first: Shot, size: androidx.compose.ui.unit.Dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(size / 4)).background(Palette.Card), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(rounded(size / 4)).background(Palette.Card), contentAlignment = Alignment.Center) {
         if (g != null) GameCover(g, size = size, fill = true) else GlyphIcon(if (first.video) Glyph.Film else Glyph.Image, Palette.Muted, Modifier.size(size * 0.55f))
     }
 }
@@ -1542,7 +1552,10 @@ fun GalleryMenu() {
             if (GalleryUi.view.shots.count { !it.video } > 1) add(MenuAction("slides", Tx.s(R.string.apps_gallery_slideshow), Glyph.Play, Palette.Lavender) {
                 close(); GalleryUi.startSlideshow()
             })
-            if (!s.video) add(MenuAction(
+            if (!s.video && ScreenRoles.oneScreen) add(MenuAction("wall", Tx.s(R.string.apps_gallery_wallpaper), Glyph.Backdrop, Palette.Mint) {
+                close(); setWallpaper(ctx, s, top = true, bottom = false)
+            })
+            else if (!s.video) add(MenuAction(
                 "wall", Tx.s(R.string.apps_gallery_wallpaper), Glyph.Backdrop, Palette.Mint,
                 choices = listOf(
                     MenuChoice(Tx.s(R.string.look_wall_top), false, glyph = Glyph.TopScreen) { close(); setWallpaper(ctx, s, top = true, bottom = false) },

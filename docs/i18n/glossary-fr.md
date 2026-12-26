@@ -38,7 +38,7 @@ The words Tandem uses in French, chosen once and used everywhere. Read this befo
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, game
-titles, song titles and soundtrack names (Plaza, Lagoon, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG,
+titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG,
 CSV), button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), « USB », « Wi-Fi », « Bluetooth »,
 « GPL-3.0 », « PIN » (« code PIN »). System names come from `platforms.json` and stay as they are there,
 except Tandem's own Android Games system, which is « Jeux Android » (`library_android_games`; « les Jeux Android » in a sentence). Steam's
@@ -66,7 +66,7 @@ website menus are quoted the way Steam France writes them.
 | Auto-rotate | Rotation automatique | |
 | Refresh rate | Fréquence d’actualisation | Android FR |
 | Do Not Disturb | Ne pas déranger | |
-| All apps | Toutes les applis | Google FR says « appli » |
+| All apps | Toutes les applis | Google FR says « appli ». Under its tile in the dock: « Applis », the whole name is cut there |
 | App / apps | Appli / applis | Short, Google FR style |
 | App info | Infos sur l’appli | Android FR |
 | Uninstall | Désinstaller | |
@@ -106,7 +106,7 @@ website menus are quoted the way Steam France writes them.
 | Start panel | Panneau Start | Named after its button |
 | Side panel | Panneau latéral | |
 | Theme / Theme pack | Thème / Pack de thème (pl. packs de thèmes) | |
-| Accent colour | Couleur d’accent | |
+| Accent color | Couleur d’accent | |
 | Highlight / highlighted | Curseur / sélectionné | French menus call the highlight the cursor too |
 | Highlight style | Style du curseur | |
 | Surface | Matière | What cards are "made of" |
@@ -127,6 +127,7 @@ website menus are quoted the way Steam France writes them.
 | Collection | Collection | |
 | Genre | Genre | |
 | Tile | Vignette | Windows FR; « tuile » sounds like roofing |
+| Tiles show / Drawings show (Icon art rows) | Sur les vignettes / Sujet des dessins | |
 | Empty spot | Case vide | |
 | Shelves (home layout, rows you scroll) | Rayons | Rows like a shop's aisles; keeps « étagère » free |
 | Shelf (games view, spines on a bookcase) / bookcase | Étagère | |
@@ -332,12 +333,17 @@ Rainbow road is Route arc-en-ciel, Mario Kart's French name; Tall grass is Haute
 | Not set | Non renseigné | |
 | Internal storage / SD card | Stockage interne / Carte SD | |
 | Cocoon setup | Config Cocoon | |
-| Glyph / Colour sweep | Pictogramme / Dégradé | |
+| Glyph / Color sweep | Pictogramme / Dégradé | |
 | Cover fan / Cover wall | Éventail de jaquettes / Mur de jaquettes | |
 | Mark (multi-select) | Cocher | |
 | Unplayed / Times played / Last played | Jamais lancés / Parties / Dernière partie | |
 | Design (folder page title) | Relooking | Goes with « Relooker le dossier » |
 | Spotlight rail | Bandeau de jaquettes | |
+| Device access / Needs device access | Accès à l’appareil / Accès à l’appareil requis | In a sentence with its article, small letters: « active l’accès à l’appareil » |
+| Look again | Chercher encore | |
+| Save, saves (a game’s data) | Sauvegarde, sauvegardes | |
+| Archive / Archived / Get back (a game) | Archiver / Archivé / Récupérer | |
+| Skip for now | Plus tard | Short: it stands beside a longer button |
 | Needs Shizuku | Requiert Shizuku | |
 | Reset play history | Effacer l’historique de jeu | |
 | Hero fade (vignette) | Vignettage | The photo word |

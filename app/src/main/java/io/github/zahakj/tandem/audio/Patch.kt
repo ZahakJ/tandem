@@ -58,6 +58,8 @@ enum class Osc {
     MusicBox,
     /** Kalimba: a thumb-plucked steel tine on a small wooden box, rounder and shorter than a music box. */
     Kalimba,
+    /** Warm pad: a few slightly detuned players of one very soft, dark tone, with no bow, breath or edge to it. */
+    Warm,
 }
 
 /**

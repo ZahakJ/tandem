@@ -79,6 +79,15 @@ object PlayHistory {
     }
 
     /**
+     * When a game was last played, for every page that says so: the moment it was last started. That is the start of
+     * its [latest] session when [lastPlayed] belongs to that session (a session's day is the day it began, also
+     * when it ran past midnight), and [lastPlayed] itself otherwise: a start too short to count as a session, or a
+     * time brought from another frontend.
+     */
+    fun lastStarted(lastPlayed: Long, latest: PlaySession?): Long =
+        if (latest != null && lastPlayed <= latest.end + LATE_MS) latest.s else lastPlayed
+
+    /**
      * [meta]'s play time, play count and last played, worked out again after its sessions went from [before] to
      * [after] (both only this game's). Whatever the old totals held beyond the old sessions stays.
      */

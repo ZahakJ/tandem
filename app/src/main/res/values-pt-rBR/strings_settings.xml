@@ -4,6 +4,7 @@
     <string name="settings_page_look">Aparência</string>
     <string name="settings_page_home">Início e layout</string>
     <string name="settings_page_screens">Duas telas</string>
+    <string name="settings_page_screens_one">Tela</string>
     <string name="settings_page_sound">Som e música</string>
     <string name="settings_page_controls">Controles</string>
     <string name="settings_page_library">Biblioteca e arte</string>
@@ -11,6 +12,7 @@
     <string name="settings_page_look_blurb">Temas e pacotes de tema, cores, papéis de parede, ícones de sistemas, animações e o idioma.</string>
     <string name="settings_page_home_blurb">O seu layout inicial e a tela dele, como os jogos aparecem dentro de um sistema, o dock e os widgets, o relógio e o protetor de tela.</string>
     <string name="settings_page_screens_blurb">Escolha o que cada tela mostra.</string>
+    <string name="settings_page_screens_one_blurb">Escolha como a tela gira e a arte dela.</string>
     <string name="settings_page_sound_blurb">Mude os sons, a música e o volume.</string>
     <string name="settings_page_controls_blurb">Configure os botões e os controles.</string>
     <string name="settings_page_library_blurb">Gerencie os seus jogos, sistemas e arte.</string>
@@ -42,7 +44,7 @@
         <item quantity="other">%1$d sistemas</item>
     </plurals>
     <string name="settings_page_play_resume_ready">Retomada pronta</string>
-    <string name="settings_page_play_resume_shizuku">Retomar requer Shizuku</string>
+    <string name="settings_page_play_resume_shizuku">Retomar requer acesso ao dispositivo</string>
     <string name="settings_sub_wallpaper">Papel de parede</string>
     <string name="settings_sub_wallpaper_help">O papel de parede de cada tela, e o quanto imagens e vídeos são escurecidos.</string>
     <string name="settings_sub_motion">Animações</string>
@@ -179,10 +181,6 @@
     <string name="settings_job_failed">Não deu certo: %1$s</string>
     <string name="settings_job_unknown">problema desconhecido</string>
     <string name="settings_about">Sobre</string>
-    <string name="settings_about_resume">Retomar jogos em execução</string>
-    <string name="settings_about_resume_ready">Pronto</string>
-    <string name="settings_about_resume_allow">Permitir no Shizuku</string>
-    <string name="settings_about_resume_help">Volte a um jogo em execução sem reiniciá-lo.</string>
     <string name="settings_shizuku_on">Retomar está ativado: os jogos continuam exatamente de onde você os deixou</string>
     <string name="settings_shizuku_start">Inicie o app Shizuku primeiro e depois volte aqui</string>
     <string name="settings_about_tandem">Sobre o Tandem</string>
@@ -197,9 +195,6 @@
     <string name="settings_slider_theme">Tema</string>
     <string name="settings_picker_now">Agora: %1$s</string>
     <string name="settings_showcase_in_use">Em uso</string>
-    <string name="settings_showcase_continue">Continuar</string>
-    <string name="settings_showcase_systems">Sistemas</string>
-    <string name="settings_showcase_collections">Coleções</string>
     <string name="settings_showcase_home">Início</string>
     <string name="settings_home_search">Buscar configurações</string>
     <string name="settings_home_search_help">Encontre qualquer configuração pelo nome.</string>
@@ -245,6 +240,8 @@
     <string name="settings_updates_auto_help">Consulta o GitHub uma vez por dia para ver se há versão nova.</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Jogue os seus jogos do DroidDeck pelo Tandem.</string>
+    <string name="settings_sub_esde">ES-DE</string>
+    <string name="settings_sub_esde_help">Use os emuladores das suas listas do ES-DE.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">Jogue os seus jogos do GameNative pelo Tandem.</string>
     <string name="settings_continue_card">Cartão Continuar</string>
@@ -284,4 +281,31 @@
     <string name="settings_words_wifi">rede sem fio internet conexão</string>
     <string name="settings_words_loading">carregando carregamento</string>
     <string name="settings_words_screen_off">desligar apagar tela preta</string>
+    <string name="settings_access">Acesso ao dispositivo</string>
+    <string name="settings_access_help">Permite ao Tandem retomar jogos abertos, tirar capturas e mudar o Wi-Fi.</string>
+    <string name="settings_access_handheld">Integrado</string>
+    <string name="settings_access_handheld_detail">Nada para instalar.</string>
+    <string name="settings_access_shizuku_detail">Um app que você instala e inicia.</string>
+    <string name="settings_access_off_detail">Os jogos começam do zero.</string>
+    <string name="settings_access_ask">Deixar o Tandem usar o acesso deste portátil?</string>
+    <string name="settings_access_shizuku_ask">Deixar o Tandem usar o Shizuku?</string>
+    <string name="settings_access_ask_off">Desative quando quiser nas Configurações.</string>
+    <string name="settings_access_apps">Jogos e apps</string>
+    <string name="settings_access_apps_detail">Ver, fechar, mover e pausar</string>
+    <string name="settings_access_screen">Tela e botões</string>
+    <string name="settings_access_screen_detail">Tirar capturas e gravar clipes, enviar toques nos botões e na tela</string>
+    <string name="settings_access_wireless">Sem fio</string>
+    <string name="settings_access_wireless_detail">Mudar Wi-Fi, Bluetooth e modo avião, conectar a redes e esquecê-las</string>
+    <string name="settings_access_saves">Saves e espaço</string>
+    <string name="settings_access_saves_detail">Uma pequena parte roda como root: lê e altera saves e listas de jogos nas pastas de emuladores e apps de jogos. Também limpa os caches deles</string>
+    <string name="settings_access_system">Sistema</string>
+    <string name="settings_access_system_detail">Mudar tela, velocidade e ventoinha, ocultar o painel do próprio portátil, dar permissões ao Tandem, ativar o serviço de acessibilidade dele, instalar as atualizações dele</string>
+    <string name="settings_access_turn_on">Permitir</string>
+    <string name="settings_access_on">Acesso ao dispositivo ativado</string>
+    <string name="settings_access_starting">Iniciando…</string>
+    <string name="settings_access_silent">Reinicie o portátil</string>
+    <string name="settings_access_silent_said">Sem resposta. Reinicie o portátil para tentar de novo.</string>
+    <string name="settings_access_refused">Indisponível</string>
+    <string name="settings_access_refused_said">O sistema deste portátil não permitiu. O Shizuku funciona no lugar.</string>
+    <string name="settings_words_access">retomar continuar jogos abertos shizuku root permissão</string>
 </resources>

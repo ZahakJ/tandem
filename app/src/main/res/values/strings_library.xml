@@ -43,6 +43,31 @@
         <item quantity="other">%1$d systems</item>
     </plurals>
     <string name="library_settings_systems_help">Turn systems on or off and choose their emulators.</string>
+    <string name="library_settings_esde">Emulators from ES-DE</string>
+    <string name="library_settings_esde_help">Also offer the installed emulators in ES-DE’s own lists.</string>
+    <string name="library_settings_esde_again">Read ES-DE again</string>
+    <string name="library_settings_esde_again_help">Reads ES-DE’s lists again now.</string>
+    <string name="library_settings_esde_off">Turn on Emulators from ES-DE first</string>
+    <string name="library_settings_esde_none">No lists found</string>
+    <string name="library_settings_esde_broken">Can’t read all of %1$s</string>
+    <string name="library_esde_left">Left out from ES-DE</string>
+    <string name="library_esde_left_line">%1$s: %2$s</string>
+    <string name="library_esde_no_rule">the lists don’t say which app it is</string>
+    <string name="library_esde_unknown">%1$s isn’t supported</string>
+    <string name="library_esde_no_screen">the installed version can’t be started this way</string>
+    <string name="library_esde_closed">the app can’t be opened by others</string>
+    <string name="library_esde_android">it opens Android apps, not game files</string>
+    <string name="library_esde_unclear">its command can’t be read</string>
+    <string name="library_esde_gone">%1$s is no longer available.</string>
+    <string name="library_esde_gone_instead">%1$s is no longer available. %2$s plays instead.</string>
+    <plurals name="library_settings_esde_found">
+        <item quantity="one">%1$d emulator</item>
+        <item quantity="other">%1$d emulators</item>
+    </plurals>
+    <plurals name="library_esde_left_more">
+        <item quantity="one">%1$d more</item>
+        <item quantity="other">%1$d more</item>
+    </plurals>
     <string name="library_settings_apps">Android apps</string>
     <string name="library_settings_apps_value">Games &amp; apps</string>
     <string name="library_settings_apps_help">Choose which apps count as games.</string>
@@ -57,10 +82,10 @@
     <string name="library_settings_apps_open_one">Top · one screen</string>
     <string name="library_settings_apps_open_only_one">Only one screen found, so apps open on it</string>
     <string name="library_settings_move">Hold Back to move</string>
-    <string name="library_settings_move_needs_shizuku">Needs Shizuku</string>
+    <string name="library_settings_move_needs_shizuku">Needs device access</string>
     <string name="library_settings_move_needs_home">Needs the Home button service</string>
     <!-- Toasts when the row is pressed without what it needs. -->
-    <string name="library_settings_move_shizuku_toast">This needs Shizuku</string>
+    <string name="library_settings_move_shizuku_toast">Turn on Device access in Settings first</string>
     <string name="library_settings_move_home_toast">This needs the Home button service</string>
     <string name="library_settings_move_off">Off</string>
     <string name="library_settings_move_apps">Apps</string>
@@ -394,7 +419,7 @@
     <string name="library_delete_ask">Delete %1$s?</string>
     <!-- A size: "1.2 GB freed". -->
     <string name="library_delete_freed">%1$s freed</string>
-    <string name="library_delete_app_note">Android removes the app and everything it keeps, saves included, after asking you once more. Tandem then forgets it: favourite, Up next, home grid and hidden lists.</string>
+    <string name="library_delete_app_note">Android removes the app and everything it keeps, saves included, after asking you once more. Tandem then forgets it: favorite, Up next, home grid and hidden lists.</string>
     <string name="library_delete_looking">Looking at its files…</string>
     <!-- %1$s is why it can't be deleted. -->
     <string name="library_delete_refused">%1$s. Nothing will be deleted.</string>
@@ -415,7 +440,7 @@
     <string name="library_delete_art_shared">Downloaded art stays: another game of the same name uses it.</string>
     <string name="library_delete_no_art">No downloaded art.</string>
     <string name="library_delete_saves">Saves stay in the emulator: Tandem doesn\'t know where each one keeps them.</string>
-    <string name="library_delete_forgets">Tandem forgets the game: favourite, Up next, home grid, collections and hidden lists.</string>
+    <string name="library_delete_forgets">Tandem forgets the game: favorite, Up next, home grid, collections and hidden lists.</string>
     <string name="library_delete_keep_stats">Keep stats, status and rating</string>
     <string name="library_delete_keep_stats_off">Off: play time, Journal notes, status and your rating are lost.</string>
     <string name="library_delete_android_asks">Android asks before it uninstalls.</string>
@@ -437,7 +462,7 @@
     <string name="library_app_kind_game">Android game</string>
     <string name="library_app_kind_system">System app</string>
     <string name="library_app_kind_app">Android app</string>
-    <string name="library_app_drawer_blurb">Every app on this device. Pin your favourites to the dock with Y.</string>
+    <string name="library_app_drawer_blurb">Every app on this device. Pin your favorites to the dock with Y.</string>
     <!-- %1$s is a version, like "2.4.1". -->
     <string name="library_app_version">Version %1$s</string>
     <!-- %1$s is when, like "3 days ago". -->
@@ -718,11 +743,13 @@
     <string name="library_art_kind_front">Box scan</string>
     <string name="library_art_kind_spine">Spine</string>
     <string name="library_art_kind_logo">Logo</string>
+    <string name="library_art_kind_icon">Icon</string>
     <string name="library_art_kind_yours">Your picture</string>
     <string name="library_art_kind_other">Picture</string>
     <string name="library_art_origin_yours">Your file</string>
     <string name="library_art_origin_download">Downloaded</string>
     <string name="library_art_origin_folder">Art folder</string>
+    <string name="library_art_origin_game">From the game</string>
     <!-- A chip: the screen shows the highlighted picture, not chosen yet. -->
     <string name="library_screenart_preview">Preview</string>
     <string name="library_screenart_top">Top screen</string>
@@ -744,6 +771,8 @@
     <string name="library_screenart_small">Too small to fill the bottom screen: it shows whole and smaller, over a blur of itself</string>
     <!-- The Art section's headings: the two screens with the picture each shows, then the game's pictures. -->
     <string name="library_gedit_on_screens">On the screens</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="library_gedit_on_screen">On the screen</string>
     <string name="library_gedit_its_pictures">Its art</string>
     <!-- On a picture's page: the screen it shows on now. -->
     <string name="library_gedit_on_top">On the top screen now</string>

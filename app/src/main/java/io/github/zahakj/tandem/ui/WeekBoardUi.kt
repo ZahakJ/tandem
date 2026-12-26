@@ -447,7 +447,7 @@ private fun rememberBoardFit(width: Dp, height: Dp, popup: Boolean): BoardFit {
 @Composable
 private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val lib = Libraries.of(g)
-    val art = remember(g.key, g.meta.hero, g.meta.screenshot) { lib?.let { it.hero(g) ?: it.screenshot(g) } }
+    val art = remember(g.key, g.meta.hero, g.meta.screenshot, io.github.zahakj.tandem.inside.GamePictures.revision) { lib?.let { it.hero(g) ?: it.screenshot(g) } }
     val rtl = isRtl
     FocusCard(modifier, glow = WeekText.color(WeekSlot.Pick), entry = true, onFocus = onFocus, onClick = onClick) {
         Box(Modifier.fillMaxSize().background(lerpColor(WeekText.color(WeekSlot.Pick), Palette.Night, 0.82f))) {
@@ -548,9 +548,20 @@ fun weekMenuActions(g: Game, close: () -> Unit): List<MenuAction> {
 // ---------------------------------------------------------------------------------------------------- Settings
 
 /** Focus key of the Weekly picks row (its group and label), for the empty board's button. */
-internal val WeekOnKey get() = rowKey("This week", "Weekly picks")
+internal val WeekOnKey get() = rowKey("Between games", "Weekly picks")
 
-/** Home & layout › How games show › This week: the switch and Reset suggestions. */
+/** Play next's "Ideas at once": One or Three, each with a small picture of the page it gives. Also the page's own Y menu. */
+fun playViewRow(): SettingRow {
+    val now = io.github.zahakj.tandem.data.PlayNextStore.state.view
+    return choice(
+        Tx.s(R.string.playnext_view), Glyph.Covers, Palette.Mint, Tx.s(R.string.playnext_view_help),
+        listOf(io.github.zahakj.tandem.data.PlayNextState.ONE to Tx.s(R.string.playnext_view_one), io.github.zahakj.tandem.data.PlayNextState.THREE to Tx.s(R.string.playnext_view_three)), now,
+        look = { id -> PlayViewLook(id) }, en = "Ideas at once",
+    ) { id -> io.github.zahakj.tandem.data.PlayNextStore.update { it.copy(view = id) } }
+        .copy(keywords = "play next ideas at once one three posters what to play suggestions surprise")
+}
+
+/** Home & layout › How games show › This week: the switch, Play next's ideas at once and Reset suggestions. */
 @Composable
 fun weekSettings(): SettingSection {
     val s = WeekStore.state
@@ -559,6 +570,7 @@ fun weekSettings(): SettingSection {
             toggle(Tx.s(R.string.week_settings_on), Glyph.Star, Palette.Butter, Tx.s(R.string.week_settings_on_help), s.on, en = "Weekly picks") { on ->
                 ThisWeek.setOn(on)
             }.copy(keywords = "this week weekly picks recommendations suggestions discover discovery pick of the week board what to play next"),
+            playViewRow(),
             SettingRow(
                 Tx.s(R.string.week_settings_reset),
                 if (s.notForMe.isEmpty()) "" else Tx.p(R.plurals.week_settings_reset_value, s.notForMe.size, s.notForMe.size),

@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,12 +63,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
-import io.github.zahakj.tandem.data.SystemPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -219,6 +222,8 @@ internal object StudioStep {
         /** The home's scale and how far down it stands, read while drawing. */
         var scale by mutableStateOf<() -> Float>({ 1f })
         var shift by mutableStateOf<() -> Float>({ 0f })
+        /** Where across its width the home is held as it steps back: the middle, or near the edge it keeps to beside a panel. */
+        var pivot by mutableStateOf<() -> Float>({ 0.5f })
         var width by androidx.compose.runtime.mutableFloatStateOf(0f)
         var height by androidx.compose.runtime.mutableFloatStateOf(0f)
         /** The home's box, inside its scale. */
@@ -267,7 +272,7 @@ fun Modifier.studioStill(): Modifier {
         val k = 1f - 1f / v
         scaleX = 1f / v; scaleY = 1f / v
         transformOrigin = TransformOrigin(0f, 0f)
-        translationX = (now.width / 2f - p.x) * k
+        translationX = (now.width * now.pivot() - p.x) * k
         translationY = -p.y * k - now.shift() / v
     }
 }
@@ -307,11 +312,12 @@ fun Modifier.studioShrink(): Modifier {
     val now = StudioStep.of[slot.ordinal]
     if (!Studio.open && !now.moving) return this
     val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
+    val single = ScreenRoles.alone
     val goal = remember { FloatArray(2) }
     // With movement off, a closing home stays as it is until the screen's picture is taken; then it is at its own size
     // at once, under that picture as it fades.
     if (Studio.open || !still || now.faded) {
-        goal[0] = if (Studio.picking && !SystemPrefs.data.singleScreen) 1f else 0f
+        goal[0] = if (Studio.stepsBack) 1f else 0f
         goal[1] = if (Studio.wordRoom) 1f else 0f
     }
     // Opened with its goal already set (from Settings the home is the page before the Studio counts as open): it
@@ -323,12 +329,33 @@ fun Modifier.studioShrink(): Modifier {
     val tab = with(LocalDensity.current) { WordTab.toPx() }
     val gap = with(LocalDensity.current) { PickGap.toPx() }
     val own = rememberGraphicsLayer()
-    DisposableEffect(now, pick, word, tab, gap) {
-        now.scale = { homeScale(1f - (1f - SHRINK) * pick.value, word.value, tab, now.height) }
-        now.shift = { gap * pick.value }
+    val density = LocalDensity.current
+    // On one screen the whole home stands over the deck, however small that makes it.
+    val rtl = isRtl
+    // A wide screen: the options stand beside the home, which keeps to the other side at the size that leaves them room.
+    fun panel(w: Float, h: Float): Float? = if (single && w > 0f && h > 0f) with(density) { StudioFit.side(w.toDp(), h.toDp(), fontScale)?.toPx() } else null
+    fun back(w: Float, h: Float): Float {
+        val p = panel(w, h)
+        return when {
+            p != null -> ((w - p - gap * 2f) / w).coerceIn(0.2f, 1f)
+            single && h > 0f -> ((h - with(density) { StudioFit.deck(h.toDp(), fontScale).toPx() } - gap - tab) / h).coerceIn(0.2f, 1f)
+            else -> SHRINK
+        }
+    }
+    // Held so that, stepped back all the way, a gap is left at its own edge.
+    fun pivot(w: Float, h: Float): Float {
+        if (panel(w, h) == null) return 0.5f
+        val f = (gap / (w * (1f - back(w, h))).coerceAtLeast(1f)).coerceIn(0f, 1f)
+        return if (rtl) 1f - f else f
+    }
+    // Beside a panel the home stands in the middle of the height; over a deck, a gap under the top edge.
+    fun down(w: Float, h: Float, v: Float, p: Float): Float = if (panel(w, h) != null) (1f - v) * h / 2f else gap * p
+    DisposableEffect(now, pick, word, tab, gap, single, density, rtl) {
+        now.scale = { homeScale(1f - (1f - back(now.width, now.height)) * pick.value, word.value, tab, now.height) }
+        now.shift = { down(now.width, now.height, now.scale(), pick.value) }
+        now.pivot = { pivot(now.width, now.height) }
         now.pick = { pick.value }
-        now.restShift = gap
-        onDispose { now.scale = { 1f }; now.shift = { 0f }; now.pick = { 0f }; now.root = null }
+        onDispose { now.scale = { 1f }; now.shift = { 0f }; now.pivot = { 0.5f }; now.pick = { 0f }; now.root = null }
     }
     // Open: the home may move. Closed: it comes forward, and only then is all of this taken away.
     LaunchedEffect(Studio.open) {
@@ -348,11 +375,11 @@ fun Modifier.studioShrink(): Modifier {
         StudioShots.slot = slot
         onDispose { if (StudioShots.take === take) StudioShots.take = null }
     }
-    return onSizeChanged { now.width = it.width.toFloat(); now.height = it.height.toFloat(); now.restScale = homeScale(SHRINK, 1f, tab, it.height.toFloat()) }.graphicsLayer {
-        val v = homeScale(1f - (1f - SHRINK) * pick.value, word.value, tab, size.height)
+    return onSizeChanged { now.width = it.width.toFloat(); now.height = it.height.toFloat(); now.restScale = homeScale(back(it.width.toFloat(), it.height.toFloat()), 1f, tab, it.height.toFloat()); now.restShift = down(it.width.toFloat(), it.height.toFloat(), now.restScale, 1f) }.graphicsLayer {
+        val v = homeScale(1f - (1f - back(size.width, size.height)) * pick.value, word.value, tab, size.height)
         scaleX = v; scaleY = v
-        translationY = gap * pick.value
-        transformOrigin = TransformOrigin(0.5f, 0f)
+        translationY = down(size.width, size.height, v, pick.value)
+        transformOrigin = TransformOrigin(pivot(size.width, size.height), 0f)
         // Never cut to its own shape: what lies behind the home's parts stays the whole screen ([studioStill]).
     }.drawWithContent {
         own.record { this@drawWithContent.drawContent() }
@@ -525,7 +552,7 @@ fun StudioHost() {
     val step = StudioStep.of[LocalScreenSlot.current.ordinal]
     val out by remember(step) { androidx.compose.runtime.derivedStateOf { step.pick() > 0.001f } }
     if (open || out) {
-        val single = SystemPrefs.data.singleScreen
+        val single = ScreenRoles.alone
         val picking = Studio.picking
         val own = remember { arrayOfNulls<LayoutCoordinates>(1) }
         // Where the parts are now (a tap finds its part there), and where they are at rest: the light falls only
@@ -566,6 +593,7 @@ fun StudioHost() {
             // The strip stands under the stepped-back home. A dock that reaches down into it has the strip move to
             // the top instead: the dock is shown whole while it is the part chosen.
             var room by remember { mutableStateOf(0) }
+            var span by remember { mutableStateOf(0) }
             var strip by remember { mutableStateOf(0) }
             val gap = with(LocalDensity.current) { RailGap.toPx() }
             // Decided only from a dock at rest: one gliding past (a list scrolling to it, the dock growing) moves nothing.
@@ -573,12 +601,12 @@ fun StudioHost() {
             val side = remember { booleanArrayOf(false) }
             if (picking) side[0] = Studio.spot == "dock" && StudioLight.covered(steadyDock, room.toFloat(), strip + gap)
             val up = side[0]
-            Box(Modifier.fillMaxWidth().fillMaxHeight(if (single) 0.5f else 1f).onSizeChanged { room = it.height }.onPlaced { own[0] = it }) {
+            Box(Modifier.fillMaxSize().onSizeChanged { room = it.height; span = it.width }.onPlaced { own[0] = it }) {
                 StudioLightLayer(rested, picking, still, step, Studio.open)
                 // The strip goes by the home's own step: it fades with it and keeps under the home's lower edge as that
                 // comes down (or leaves upwards, when it stands at the top), so the two never meet.
                 val there by remember(step) { androidx.compose.runtime.derivedStateOf { step.pick() > 0.001f } }
-                if (picking || there) Box(
+                if (!single && (picking || there)) Box(
                     Modifier.align(if (up) Alignment.TopCenter else Alignment.BottomCenter).padding(vertical = RailGap).onSizeChanged { strip = it.height }
                         .graphicsLayer {
                             val p = step.pick()
@@ -586,10 +614,22 @@ fun StudioHost() {
                             translationY = if (up) -(1f - p) * (size.height + gap) else (step.bottom() - step.restBottom()).coerceAtLeast(0f)
                         }.testTag(StudioStep.BESIDE),
                 ) { StudioRail() }
-                if (open) StudioWord()
+                if (open && !single) StudioWord()
             }
-            AnimatedVisibility(open && single, Modifier.align(Alignment.BottomCenter), enter = fadeIn(tween(if (still) 0 else 180)), exit = fadeOut(tween(if (still) 0 else 140))) {
-                StudioDeck(Modifier.fillMaxWidth().fillMaxHeight(0.5f))
+            // On a wide screen the options stand in a panel at the end side, as tall as the screen; the home keeps the rest.
+            val panel = with(LocalDensity.current) { if (single && span > 0) StudioFit.side(span.toDp(), room.toDp(), fontScale) else null }
+            androidx.compose.runtime.SideEffect { Studio.side = panel != null }
+            androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Studio.side = false } }
+            // What the home is showing stands right under it, not at the foot of the screen.
+            if (open && single && panel != null) Box(Modifier.align(Alignment.TopStart).width(with(LocalDensity.current) { span.toDp() } - panel).offset { androidx.compose.ui.unit.IntOffset(0, step.bottom().toInt() + 8.dp.roundToPx()) }.height(WordTab)) { StudioWord(round = true) }
+            AnimatedVisibility(open && single && panel != null, Modifier.align(Alignment.CenterEnd), enter = fadeIn(tween(if (still) 0 else 180)), exit = fadeOut(tween(if (still) 0 else 140))) {
+                StudioDeck(Modifier.width(panel ?: 0.dp).fillMaxHeight().testTag("studio-panel"), slim = true, side = true)
+            }
+            AnimatedVisibility(open && single && panel == null && span > 0, Modifier.align(Alignment.BottomCenter), enter = fadeIn(tween(if (still) 0 else 180)), exit = fadeOut(tween(if (still) 0 else 140))) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.height(WordTab)) { StudioWord() }
+                    StudioDeck(Modifier.fillMaxWidth().height(with(LocalDensity.current) { StudioFit.deck(step.height.toDp(), fontScale) }), slim = true)
+                }
             }
         }
     }
@@ -600,12 +640,13 @@ fun StudioHost() {
  * the bottom edge, under every layout's dock and clear of every bar.
  */
 @Composable
-private fun BoxScope.StudioWord() {
+private fun BoxScope.StudioWord(round: Boolean = false) {
     val word = when {
         Studio.comparing -> Tx.s(R.string.studio_compare_before)
         else -> Studio.tryingName?.let { Tx.s(R.string.studio_trying_name, it) }
     } ?: return
-    val shape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
+    // A tab that rises from the screen's lower edge; under a home that stands free, a label of its own.
+    val shape = if (round) RoundedCornerShape(50) else RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
     Text(
         word,
         Modifier.align(Alignment.BottomCenter).height(WordTab).testTag(StudioStep.BESIDE)
@@ -656,8 +697,8 @@ private fun StudioLightLayer(areas: Map<String, StudioArea>, picking: Boolean, s
         val a = minOf(shown.value, step.pick())
         if (a < 0.01f) return@Canvas
         val v = step.scale(); val ty = step.shift()
-        val x0 = StudioStep.lightX(l.value, size.width / 2f, v, step.restScale); val y0 = StudioStep.lightY(t.value, v, ty, step.restScale, step.restShift)
-        val x1 = StudioStep.lightX(r.value, size.width / 2f, v, step.restScale); val y1 = StudioStep.lightY(b.value, v, ty, step.restScale, step.restShift)
+        val x0 = StudioStep.lightX(l.value, size.width * step.pivot(), v, step.restScale); val y0 = StudioStep.lightY(t.value, v, ty, step.restScale, step.restShift)
+        val x1 = StudioStep.lightX(r.value, size.width * step.pivot(), v, step.restScale); val y1 = StudioStep.lightY(b.value, v, ty, step.restScale, step.restShift)
         if (x1 <= x0 || y1 <= y0) return@Canvas
         val canvas = drawContext.canvas.nativeCanvas
         val inner = corner.toInt()
@@ -704,12 +745,12 @@ private fun lightEdge(corner: Int, feather: Int): android.graphics.Bitmap {
 
 /**
  * A home that keeps its dock at the end of a list: while the Studio is on the dock's part ([Studio.dockPart]) the list is at
- * the item [index] (the last one for -1), and back where it was after.
+ * the item [index] (the last one for -1), and back where it was after. The same for another part of the list with its
+ * own [lit].
  */
 @Composable
-internal fun StudioDockInView(state: androidx.compose.foundation.lazy.LazyListState, index: Int = -1) {
+internal fun StudioDockInView(state: androidx.compose.foundation.lazy.LazyListState, index: Int = -1, lit: Boolean = Studio.dockPart) {
     // For the whole of the dock's part, so its switch and its options are seen without the list going back and forth.
-    val lit = Studio.dockPart
     val was = remember { IntArray(3) { -1 } }
     // Again when the dock's row comes or goes (its switch pressed): the list is at the row's new place.
     LaunchedEffect(state, lit, index) {
@@ -751,6 +792,40 @@ internal fun BoxScope.StudioDockAhead(state: androidx.compose.foundation.lazy.La
     }
 }
 
+/** The deck on a screen it shares with the home. */
+internal object StudioFit {
+    /** What the deck needs for one line of a board with everything round it, at the usual text size. */
+    private const val LEAST = 232f
+
+    /**
+     * How tall the deck is on a screen [tall] high at the text size [font]: what it needs, a little more on a tall screen
+     * (its tiles grow), and never so much that the home is less than a quarter of it.
+     */
+    fun deck(tall: Dp, font: Float): Dp = maxOf(LEAST + 60f * (font - 1f).coerceAtLeast(0f), tall.value * 0.46f).coerceAtMost(tall.value * 0.74f).dp
+
+    /** The deck stays under the home on every screen: for pictures of the two forms side by side. */
+    internal var under by mutableStateOf(false)
+
+    /** A screen is wide from here on (3:2 and wider; 4:3 and squarer keep the deck under the home). */
+    const val WIDE = 1.45f
+
+    /** The least a panel beside the home needs, at the usual text size. */
+    private const val PANEL = 280f
+
+    /**
+     * On a wide screen the options stand in a panel beside the home instead of under it: its width on a screen [wide]
+     * by [tall] at the text size [font], or null where they stay under it. Two fifths of the screen, never less than its
+     * words need (more with large text), and never more than a little over half the width: a screen too
+     * narrow for both keeps the deck under the home.
+     */
+    fun side(wide: Dp, tall: Dp, font: Float): Dp? {
+        if (under || tall.value <= 0f || wide.value / tall.value < WIDE) return null
+        val least = PANEL * (1f + 0.5f * (font - 1f).coerceAtLeast(0f))
+        if (least > wide.value * 0.55f) return null
+        return maxOf(least, wide.value * 0.4f).dp
+    }
+}
+
 /** The room between the parts rail and the screen's edge. */
 private val RailGap = 8.dp
 
@@ -759,11 +834,11 @@ private val RailGap = 8.dp
  * It follows the reading direction, as the D-pad along it does. Each can be tapped.
  */
 @Composable
-private fun StudioRail() {
+internal fun StudioRail(modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(50)
     val accent = Palette.Accent
     Row(
-        Modifier.clip(shape).background(Palette.Card.copy(alpha = 1f)).border(1.dp, accent.copy(alpha = 0.4f), shape).padding(5.dp),
+        modifier.clip(shape).background(Palette.Card.copy(alpha = 1f)).border(1.dp, accent.copy(alpha = 0.4f), shape).padding(5.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically,
     ) {
         Studio.spots().forEach { s ->

@@ -59,6 +59,9 @@
     <string name="sound_pack_air">空气</string>
     <string name="sound_pack_air_blurb">轻柔的气息和纯净圆润的音色。平静而开阔。</string>
 
+    <string name="sound_mood_cloud">看云飘过的柔和和弦</string>
+    <string name="sound_mood_lamp">深夜的电钢琴</string>
+    <string name="sound_mood_shore">夜晚海边，玻璃般的音符</string>
     <string name="sound_mood_plaza">阳光下的马林巴</string>
     <string name="sound_mood_lagoon">黄昏的卡林巴</string>
     <string name="sound_mood_terrace">清晨的指弹吉他</string>

@@ -2,7 +2,7 @@ package io.github.zahakj.tandem.data
 
 /**
  * A draft of how Tandem looks: while one is open, the stores that hold the look (the settings, the home's, the
- * extras', the icon grid and the widgets) change in memory only, and nothing of it reaches their files until
+ * extras', the icon grid, the widgets and how many ideas Play next shows) change in memory only, and nothing of it reaches their files until
  * [commit]. [discard] puts back what was there when the draft began (or was last committed). A Tandem that stops
  * mid-draft starts again from its files: the saved state.
  *
@@ -14,11 +14,14 @@ object Draft {
     var on: Boolean = false
         private set
 
-    private class Base(val settings: Settings, val home: HomeSettings, val extras: ExtrasSettings, val grid: IconGridConfig, val widgets: WidgetConfig, val undos: Int)
+    private class Base(val settings: Settings, val home: HomeSettings, val extras: ExtrasSettings, val grid: IconGridConfig, val widgets: WidgetConfig, val undos: Int, val ideas: String)
 
     private var base: Base? = null
 
-    private fun take() = Base(Store.allSettings, HomeStore.settings, ExtrasStore.settings, IconGridStore.config, WidgetStore.config, IconGridStore.undoCount())
+    private fun take() = Base(Store.allSettings, HomeStore.settings, ExtrasStore.settings, IconGridStore.config, WidgetStore.config, IconGridStore.undoCount(), PlayNextStore.state.view)
+
+    /** Play next's ideas at once as they are saved, while a draft is open: its file has more in it, which is written at once. */
+    internal val savedIdeas: String? get() = base?.ideas?.takeIf { on }
 
     /** Starts a draft; one already open stays as it is. */
     fun begin() {
@@ -32,7 +35,7 @@ object Draft {
         get() {
             val b = base ?: return false
             return on && (b.settings != Store.allSettings || b.home != HomeStore.settings || b.extras != ExtrasStore.settings ||
-                b.grid != IconGridStore.config || b.widgets != WidgetStore.config)
+                b.grid != IconGridStore.config || b.widgets != WidgetStore.config || b.ideas != PlayNextStore.state.view)
         }
 
     /** Writes the draft as it stands; it stays open, and what was written is what [discard] goes back to. */
@@ -46,6 +49,7 @@ object Draft {
             if (b.extras != ExtrasStore.settings) ExtrasStore.update { it }
             if (b.grid != IconGridStore.config) IconGridStore.update { it }
             if (b.widgets != WidgetStore.config) WidgetStore.update { it }
+            if (b.ideas != PlayNextStore.state.view) PlayNextStore.write()
             IconGridStore.keepUndos()
         } finally {
             on = true
@@ -62,6 +66,7 @@ object Draft {
         if (b.extras != ExtrasStore.settings) ExtrasStore.update { b.extras }
         if (b.grid != IconGridStore.config) IconGridStore.put(b.grid)
         if (b.widgets != WidgetStore.config) WidgetStore.update { b.widgets }
+        if (b.ideas != PlayNextStore.state.view) PlayNextStore.update { it.copy(view = b.ideas) }
         IconGridStore.trimUndos(b.undos)
     }
 

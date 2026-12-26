@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trophies_near">Ao alcance</string>
+    <string name="trophies_locked">Ainda não ganho</string>
+    <string name="trophies_earned">Ganho</string>
+    <string name="trophies_earned_on">Ganho em %1$s</string>
+    <string name="trophies_view_closest">Mais perto</string>
+    <string name="trophies_view_all">Todos</string>
+    <string name="trophies_view_locked">Bloqueados</string>
+    <string name="trophies_view_missable">Dá para perder</string>
+    <string name="trophies_from_everywhere">Tudo</string>
+    <string name="trophies_to_go">Faltam %1$s</string>
+    <string name="trophies_best">Melhor: %1$s</string>
+    <string name="trophies_so_far">%1$s até agora</string>
+    <string name="trophies_have_it">%1$d%% têm</string>
+    <string name="trophies_have_it_under">Menos de 1%% têm</string>
+    <string name="trophies_players_have">%1$d%% dos jogadores têm</string>
+    <string name="trophies_players_under">Menos de 1%% dos jogadores têm</string>
+    <string name="trophies_hint_next">Próximo</string>
+    <string name="trophies_more">Mais</string>
+    <string name="trophies_view_finished">Terminados</string>
+    <string name="trophies_none_finished">Nenhum jogo terminado ainda.</string>
+    <string name="trophies_shelf_first">Sua primeira medalha fica aqui.</string>
+    <string name="trophies_softcore">%1$d softcore</string>
+    <string name="trophies_none">Nada por aqui.</string>
+    <string name="trophies_none_missable">Nada dá para perder aqui.</string>
+    <string name="trophies_none_locked">Tudo ganho. Mandou bem!</string>
+    <plurals name="trophies_points">
+        <item quantity="one">%1$d ponto</item>
+        <item quantity="many">%1$d pontos</item>
+        <item quantity="other">%1$d pontos</item>
+    </plurals>
+    <plurals name="trophies_left">
+        <item quantity="one">Falta %1$d</item>
+        <item quantity="many">Faltam %1$d</item>
+        <item quantity="other">Faltam %1$d</item>
+    </plurals>
+    <plurals name="trophies_left_in">
+        <item quantity="one">Falta %1$d em %2$s</item>
+        <item quantity="many">Faltam %1$d em %2$s</item>
+        <item quantity="other">Faltam %1$d em %2$s</item>
+    </plurals>
+    <plurals name="trophies_count_to_go">
+        <item quantity="one">Falta %1$d</item>
+        <item quantity="many">Faltam %1$d</item>
+        <item quantity="other">Faltam %1$d</item>
+    </plurals>
+</resources>

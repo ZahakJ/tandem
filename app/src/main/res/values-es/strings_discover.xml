@@ -7,6 +7,7 @@
     <string name="discover_starter_kind">Hecho por Tandem · pruébalo</string>
     <string name="discover_starter_worn">Lo llevas puesto · A otra vez para quitarlo</string>
     <string name="discover_starter_try">A lo aplica al instante en las dos pantallas. Presiona A otra vez para volver a como estabas; si eliges otra cosa, se queda.</string>
+    <string name="discover_starter_try_one">A lo aplica al instante. Presiona A otra vez para volver a como estabas; si eliges otra cosa, se queda.</string>
 
     <string name="discover_starter_candy">Noche de caramelo</string>
     <string name="discover_starter_candy_blurb">Noche pastel con sus burbujas suaves y el arte pastel de Tandem para cada sistema. Dulce, tranquilo y muy Tandem.</string>

@@ -21,6 +21,7 @@
     <string name="share_save">احفظ في إطلالاتي</string>
     <string name="share_save_as">احفظ في مكان آخر…</string>
     <string name="share_qr_show">اعرض رمز QR على الشاشة الأخرى</string>
+    <string name="share_qr_show_one">اعرض رمز QR</string>
     <string name="share_qr_hide">أخفِ رمز QR</string>
     <string name="share_gallery">شارك في المعرض</string>
     <string name="share_making">نجهّز إطلالتك…</string>
@@ -29,8 +30,9 @@
     <string name="share_video_left_out">حُفظت. خلفيات الفيديو تبقى على هذا الجهاز، فتأخذ تلك الشاشة خلفية السمة المتحركة.</string>
     <string name="share_heroes_left_out">حُفظت. صور الواجهة كبّرت الملف كثيرًا، فبقيت هنا.</string>
     <string name="share_qr_help">يضع رمز QR على الشاشة الأخرى. امسحه بكاميرا الهاتف لتفتح الإطلالة.</string>
+    <string name="share_qr_help_one">يعرض رمز QR. امسحه بكاميرا الهاتف لتفتح الإطلالة.</string>
     <string name="share_gallery_help">يفتح نموذج المشاركة في GitHub داخل المتصفح واسم إطلالتك مكتوب فيه. أرفق الملف هناك؛ حساب GitHub مطلوب للمشاركة فقط.</string>
-    <string name="share_privacy">لا يدخل الملف إلا شكل Tandem. أبدًا لا ألعابك ولا وقت لعبك ولا حفظاتك ولا الألعاب المخفية ولا رمز PIN ولا الحسابات ولا المفاتيح ولا المجلدات.</string>
+    <string name="share_privacy">لا يدخل الملف إلا شكل Tandem. أبدًا لا ألعابك ولا وقت لعبك ولا ملفات حفظك ولا الألعاب المخفية ولا رمز PIN ولا الحسابات ولا المفاتيح ولا المجلدات.</string>
     <string name="share_goes_in">ما يدخل الملف</string>
     <string name="share_part_theme">سمة «%1$s» وألوانها</string>
     <string name="share_part_wallpaper">صور الخلفية</string>
@@ -49,6 +51,7 @@
     <string name="share_gallery_go">افتح النموذج</string>
     <string name="share_form_attach">أرفق %1$s بالنموذج</string>
     <string name="share_no_browser">لا متصفح هنا: امسح الرمز على الشاشة الأخرى لتفتح النموذج</string>
+    <string name="share_no_browser_one">لا متصفح هنا: امسح الرمز لتفتح النموذج</string>
     <string name="share_error_cant_save">تعذّر حفظ الإطلالة</string>
 
     <string name="share_from_file">من ملف</string>

@@ -70,6 +70,8 @@ class ShopShot {
         Spec("snes", "Signal Peak", 3000, 0xFF274B3A, 0xFFFF9E6D, 1996, "Racing"), Spec("gba", "Velvet Run", 5000, 0xFF55203C, 0xFFFFA0C5, 2005, "Racing"),
     )
     private lateinit var pc: FakePc
+    /** Covers in the shape of each system's own boxes. */
+    private var shaped = false
     /** Systems whose drive is unplugged. */
     @Volatile private var gone = emptySet<String>()
     /** Puts the PC's games in the library, as a scan does. A scan an earlier test left half way never ends here (its messages are dropped with that test), so none is waited for. */
@@ -124,7 +126,9 @@ class ShopShot {
             val s = specs.first { it.title == g.title }
             val t = ShotArt.Tint(s.sky.toInt(), s.glow.toInt())
             val slug = s.title.replace(' ', '-')
-            val box = ShotArt.draw(File(dir, "art/shop/$slug-box.png"), 500, 700, ShotArt.Kind.Box, t, s.title.uppercase(), s.kb)
+            // The box as its system's really is: wide for SNES, square for GBA and Game Boy, tall for NES.
+            val (bw, bh) = if (!shaped) 500 to 700 else when (s.sys) { "snes" -> 700 to 500; "nes" -> 500 to 700; else -> 600 to 600 }
+            val box = ShotArt.draw(File(dir, "art/shop/$slug-box${if (shaped) "-shaped" else ""}.png"), bw, bh, ShotArt.Kind.Box, t, s.title.uppercase(), s.kb)
             val hero = ShotArt.draw(File(dir, "art/shop/$slug-key.png"), 1280, 720, ShotArt.Kind.Key, t, s.title.uppercase(), s.kb)
             g.key to { m: GameMeta -> m.copy(box = box, hero = hero, year = s.year, genres = listOf(s.genre), description = "A short trip through ${s.title}, made up for this picture.") }
         })
@@ -237,12 +241,40 @@ class ShopShot {
     @Test fun shopLostGetArabic() = lostGet("ar")
     @Test fun shopLost() = lost("en")
     @Test fun shopLostArabic() = lost("ar")
-    @Test fun shopLostRemove() {
+    @Test fun shopLostRemove() = lostAsk("en")
+    @Test fun shopLostRemoveArabic() = lostAsk("ar")
+    private fun lostAsk(tag: String) {
         connect(here = 0); gone = setOf("gba", "snes"); PcGames.look(force = true); until { blend(); !PcGames.looking && PcGames.lost > 0 }
-        page("shop-lost-ask-en", act = { val n = PcGames.lost; Confirm.ask({ Tx.s(R.string.shop_lost_title) }, { Tx.p(R.plurals.shop_lost_detail, n) }, { Tx.s(R.string.shop_lost_remove) }) { PcGames.letGo() } })
+        page("shop-lost-ask-$tag", tag = tag, act = { val n = PcGames.lost; Confirm.ask({ Tx.s(R.string.shop_lost_title) }, { Tx.p(R.plurals.shop_lost_detail, n) }, { Tx.s(R.string.shop_lost_remove) }) { PcGames.letGo() } })
         PcGames.letGo(); until { blend(); PcGames.lost == 0 && PcGames.games.values.sumOf { it.size } == specs.count { it.sys !in gone } }
     }
     @Test fun shopOff() { Store.init(ctx); PcGames.init(ctx); page("shop-off-en") }
+
+    /** Boxes of every shape: none is cut on its tile, nor by the mark in its corner. */
+    private fun shapes(tag: String) { shaped = true; connect(); page("shop-shapes-$tag", tag = tag) }
+    @Test fun shopShapes() = shapes("en")
+    @Test fun shopShapesArabic() = shapes("ar")
+    @Test fun shopShapesSystem() { shaped = true; connect(); ShopUi.system = "snes"; page("shop-shapes-system-en") }
+    /** The Case view of a system whose games are on the PC. */
+    private fun case(sys: String) { shaped = true; connect(); Nav.route = Route.System(sys); shoot("shop-case-$sys-en", look = { it.withView("case") }) { Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SystemScreen(Route.System(sys)) } } }
+    @Test fun caseSnes() = case("snes")
+    @Test fun caseGba() = case("gba")
+    @Test fun caseNes() = case("nes")
+    /** Nothing but its box, tall, on a wide label; and games with no picture at all. */
+    @Test fun caseBoxOnly() { connect(); Store.updateAll(Libraries.games.associate { g -> g.key to { m: GameMeta -> m.copy(hero = null) } }); caseOf("shop-case-box-en", "gba") }
+    @Test fun casePlain() { bare(); caseOf("shop-case-plain-en", "gba") }
+    private fun caseOf(name: String, sys: String) { Nav.route = Route.System(sys); shoot(name, look = { it.withView("case") }) { Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SystemScreen(Route.System(sys)) } } }
+    @Test fun caseTall() { connect(); Nav.route = Route.System("snes"); shoot("shop-case-tall-en", look = { it.withView("case") }) { Box(Modifier.fillMaxSize().padding(top = TopBarHeight)) { SystemScreen(Route.System("snes")) } } }
+    /** The Shop's card on the bottom screen, while its button in the bar is highlighted. */
+    private fun bar(name: String, tag: String, busy: Boolean = false) {
+        shaped = true
+        if (busy) queue() else connect()
+        shoot(name, tag) { SystemBarPreview(ShopUi.ID) }
+    }
+    @Config(qualifiers = "w1080dp-h1240dp-port-mdpi") @Test fun barCard() = bar("shop-bar-en", "en")
+    @Config(qualifiers = "w1080dp-h1240dp-port-mdpi") @Test fun barCardArabic() = bar("shop-bar-ar", "ar")
+    @Config(qualifiers = "w1080dp-h1240dp-port-mdpi") @Test fun barCardBusy() = bar("shop-bar-busy-en", "en", true)
+    @Test fun barCardWide() = bar("shop-bar-wide-en", "en")
 
     private fun ask(name: String, tag: String = "en") {
         connect(); page(name, tag = tag, act = { ShopGet.ask(remote("Coral Quest")); until { ShopGet.asked?.offer != null } })
@@ -530,8 +562,22 @@ class ShopShot {
         // What the other pictures of this class gave these games.
         Store.updateAll(names.associate { (s, path) -> "${s.sys}/${path.substringAfterLast('/')}" to { m: GameMeta -> m.copy(box = null, hero = null) } })
         page("shop-covers-ask-$tag", tag = tag, act = { soon { Confirm.request != null } })
-        org.junit.Assert.assertEquals("no answer is no", false, io.github.zahakj.tandem.remote.PcStore.config.lookUp)
+        fun kept() = io.github.zahakj.tandem.remote.PcStore.config.let { it.lookUp to it.lookUpLater }
+        org.junit.Assert.assertEquals("asking keeps nothing", null to null, kept())
+        // Gone without an answer (Home does this): the Shop asks again.
         rule.runOnUiThread { Confirm.request = null; Nav.focusTick++ }
+        org.junit.Assert.assertEquals(null to null, kept())
+        soon { Confirm.request != null }
+        val today = java.time.LocalDate.now().toEpochDay()
+        rule.runOnUiThread { Confirm.back() }
+        org.junit.Assert.assertEquals("B is not now", null to today, kept())
+        ticks(6); Thread.sleep(1_500); ticks(6)
+        org.junit.Assert.assertNull("not twice in a day", Confirm.request)
+        // Another day it asks once more, and B is the end of it.
+        rule.runOnUiThread { PcGames.update { it.copy(lookUpLater = today - 1) } }
+        soon { Confirm.request != null }
+        rule.runOnUiThread { Confirm.back() }
+        org.junit.Assert.assertEquals(false, kept().first)
         ticks(6); Thread.sleep(500); ticks(6)
         snap("shop-covers-$tag")
         for (t in listOf("Brick Harbor", "Moon Miner", "Cloud Post")) org.junit.Assert.assertTrue("$t has its picture", io.github.zahakj.tandem.Libraries.of(remote(t))!!.box(remote(t))!!.isFile)

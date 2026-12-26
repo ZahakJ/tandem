@@ -67,7 +67,7 @@ object DetailsFill {
         val wanted = Libraries.games.filter { g -> needs(g.meta) && seen[g.key] != stamp(built, g) }
         if (wanted.isEmpty()) return
         val queries = wanted.mapNotNull { g ->
-            lbQuery(g, listOf(g.title, g.fileTitle, Library.cleanTitle(g.stem)).distinct(), index::has)
+            lbQuery(g, g.lookupNames, index::has)
         }
         if (queries.isEmpty()) return
         val found = index.find(queries)
@@ -91,7 +91,9 @@ object DetailsFill {
         val ctx = context ?: return false
         val wanted = LaunchBoxDb.wantedPlatforms()
         val offWifi = LaunchBoxDb.metered(ctx) || !LaunchBoxDb.online(ctx)
-        val add = platformsToAdd(wanted, have, extendTried, offWifi, io.github.zahakj.tandem.NetGate.closed)
+        // An index from before the arcade sets' titles were kept lacks them; worth fetching when some set has none.
+        val arcade = if (ArcadeNames.unnamed && !ArcadeNames.fromLaunchBox) wanted.filterTo(HashSet()) { it in ScrapeSystems.arcadeLaunchBox } else emptySet()
+        val add = platformsToAdd(wanted, have - arcade, extendTried, offWifi, io.github.zahakj.tandem.NetGate.closed)
         if (add.isEmpty()) return false
         extendTried += add
         return runCatching { LaunchBoxDb.download(wanted) }

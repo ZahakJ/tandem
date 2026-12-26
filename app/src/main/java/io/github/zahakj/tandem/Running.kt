@@ -23,6 +23,8 @@ data class RunningGame(val pkg: String, val appName: String, val game: Game?, va
  */
 object Processes {
     private const val FRESH_MS = 4000L
+    /** Everybody who asks waits for the same look: one that never comes back would hold them all. */
+    private const val ANSWER_MS = 15_000L
     private const val SPLIT = "--tandem-tasks--"
 
     /**
@@ -110,7 +112,7 @@ object Processes {
     fun snapshot(maxAgeMs: Long = FRESH_MS): Snapshot? {
         val now = SystemClock.elapsedRealtime()
         cached?.let { if (now - cachedAt <= maxAgeMs) return it }
-        val out = Shell.run("sh", "-c", "ps -A -o ETIME,NAME; echo $SPLIT; dumpsys activity activities") ?: return null.also { cached = null }
+        val out = Shell.runWithin(ANSWER_MS, "sh", "-c", "ps -A -o ETIME,NAME; echo $SPLIT; dumpsys activity activities") ?: return null.also { cached = null }
         val (names, started) = parsePs(out.substringBefore(SPLIT), System.currentTimeMillis())
         if (names.isEmpty()) return null.also { cached = null }
         val dump = if (SPLIT in out) out.substringAfter(SPLIT) else null
@@ -152,6 +154,12 @@ object RunningGames {
     /** Every emulator package Tandem knows, from the systems in the library. */
     fun emulatorPackages(): Set<String> =
         Libraries.all.orEmpty().flatMap { it.platform.players }.map { it.component.substringBefore('/') }.toSet()
+
+    @Volatile private var startedAt = 0L
+
+    /** Whether a look at what runs can show something new: a game is open, or one was started a moment ago, or looking costs nothing. */
+    fun worthLooking(): Boolean = !io.github.zahakj.tandem.access.Access.rests() || list.isNotEmpty() ||
+        startedAt > 0 && SystemClock.elapsedRealtime() - startedAt < 60_000
 
     /** Updates [list]. Blocking: call from a background thread, and only while Tandem is in front. */
     fun refresh(ctx: Context, maxAgeMs: Long = 4000L) {
@@ -217,6 +225,7 @@ object RunningGames {
 
     /** Remembers when a game was started fresh in [pkg], for "played this session". */
     fun onStarted(ctx: Context, pkg: String) {
+        startedAt = SystemClock.elapsedRealtime()
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(pkg, System.currentTimeMillis()).apply()
         Processes.forget()
     }

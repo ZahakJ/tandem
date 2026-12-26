@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Get your emulators": a step of the first setup, and a page in Settings. -->
+    <string name="getemu_title">エミュレーターをそろえよう</string>
+    <string name="getemu_detail">ゲームを遊ぶためのアプリです。どれも公式の配布元から入れます。</string>
+    <!-- No games yet. -->
+    <string name="getemu_title_pick">何で遊びますか？</string>
+    <string name="getemu_detail_pick">機種を選ぶと、それぞれに合うエミュレーターを用意します。</string>
+    <string name="getemu_title_ready">エミュレーターの準備ができています</string>
+    <string name="getemu_detail_ready">入れるものはありません。</string>
+    <!-- The button. %1$d emulators, %2$s their size: "433 MB". -->
+    <plurals name="getemu_get">
+        <item quantity="other">%1$d個を入れる · %2$s</item>
+    </plurals>
+    <!-- The same when they all come from the Play Store. -->
+    <plurals name="getemu_get_store">
+        <item quantity="other">%1$d個を入れる</item>
+    </plurals>
+    <!-- Before the small icons of the systems that can play already. -->
+    <string name="getemu_ready">すぐ遊べます</string>
+    <!-- Before the small icons of systems without a good emulator for Android. -->
+    <string name="getemu_none">よいエミュレーターはまだありません</string>
+    <string name="getemu_files">お持ちの本体のファイルが必要なエミュレーターもあります。</string>
+    <string name="getemu_heavy">動作が重いかもしれません</string>
+    <!-- %1$d GB of memory. -->
+    <string name="getemu_slow">メモリ%1$d GB推奨</string>
+    <string name="getemu_skip_one">入れない</string>
+    <!-- The title over the choices for one system: "Nintendo DS". -->
+    <string name="getemu_choose">%1$sのエミュレーター</string>
+    <string name="getemu_suggested">おすすめ</string>
+    <!-- Over small system icons, each opens its own choices. -->
+    <string name="getemu_other_for">ほかを選ぶ</string>
+    <!-- One line on what an emulator is good for. -->
+    <string name="getemu_why_most">ほとんどのゲームが快適に動きます</string>
+    <string name="getemu_why_one_app">一つのアプリで多くの機種に対応</string>
+    <string name="getemu_why_two_screens">2画面のために作られています</string>
+    <string name="getemu_why_steady">シンプルで安定</string>
+    <string name="getemu_why_early">開発中のため、動かないゲームもあります</string>
+    <string name="getemu_why_native">ゲームごとに一つのアプリにします</string>
+    <string name="getemu_why_pc_stores">Steam、Epic、GOGのゲーム</string>
+    <string name="getemu_why_pc_files">コピーしたWindowsゲームを動かします</string>
+    <string name="getemu_looking">最新版を確認しています…</string>
+    <string name="getemu_list">これを入れますか？</string>
+    <string name="getemu_list_detail">インストールの前に、毎回Androidが確認します。</string>
+    <string name="getemu_download">ダウンロード · %1$s</string>
+    <string name="getemu_go">続ける</string>
+    <string name="getemu_play">Play ストア</string>
+    <string name="getemu_page">公式サイト</string>
+    <string name="getemu_use_obtainium">Obtainiumを使う</string>
+    <string name="getemu_use_here">ここでダウンロード</string>
+    <string name="getemu_room">先に%1$sの空きを作ってください</string>
+    <string name="getemu_offline">インターネットにつながっていません</string>
+    <string name="getemu_private">プライベートモードがオンです</string>
+    <string name="getemu_mobile">Wi-Fiにつながっていません</string>
+    <string name="getemu_mobile_yes">モバイルデータを使う</string>
+    <string name="getemu_wait_wifi">Wi-Fiを待つ</string>
+    <string name="getemu_waits_wifi">Wi-Fiを待っています</string>
+    <string name="getemu_waits_net">インターネットを待っています</string>
+    <string name="getemu_coming">エミュレーターを入れています</string>
+    <string name="getemu_coming_detail">そのまま先に進めます。</string>
+    <string name="getemu_over">すべて終わりました</string>
+    <string name="getemu_over_some">入らなかったものがあります</string>
+    <string name="getemu_over_some_detail">選ぶと、もう一度試せます。</string>
+    <string name="getemu_st_waiting">待機中</string>
+    <string name="getemu_st_paused">一時停止中</string>
+    <string name="getemu_st_checking">確認中</string>
+    <string name="getemu_st_ready">インストールできます</string>
+    <string name="getemu_st_asking">Androidが確認しています</string>
+    <string name="getemu_st_done">インストール済み</string>
+    <string name="getemu_no_away">サーバーが応答しません</string>
+    <string name="getemu_no_gone">ファイルが見つかりません</string>
+    <string name="getemu_no_room">空き容量が足りません</string>
+    <string name="getemu_no_damaged">ファイルが壊れています</string>
+    <string name="getemu_no_key">作者の署名ではありません</string>
+    <string name="getemu_no_other">別のアプリです</string>
+    <string name="getemu_no_android">より新しいAndroidが必要です</string>
+    <string name="getemu_no_declined">インストールしていません</string>
+    <string name="getemu_no_refused">Androidがインストールできませんでした</string>
+    <string name="getemu_allow">Tandemにアプリのインストールを許可してください</string>
+    <string name="getemu_allow_yes">許可する</string>
+    <string name="getemu_open_play">Play ストアを開く</string>
+    <string name="getemu_open_page">公式サイトを開く</string>
+    <string name="getemu_open_obtainium">Obtainiumを開く</string>
+    <string name="getemu_cores">RetroArchで次のコアを入れてください：%1$s</string>
+    <string name="getemu_note">エミュレーターをダウンロード中</string>
+    <string name="getemu_all_here">エミュレーターをインストールできます</string>
+    <string name="getemu_row">エミュレーターを入れる</string>
+    <string name="getemu_row_help">機種ごとに合ったアプリを選べます。</string>
+    <string name="getemu_row_ready">準備完了</string>
+    <string name="getemu_problem">エミュレーターを入れる</string>
+    <string name="getemu_problem_text">一つ入れてから、もう一度「%1$s」でAを押してください。</string>
+    <plurals name="getemu_in_play">
+        <item quantity="other">%1$d個はPlay ストアで</item>
+    </plurals>
+    <plurals name="getemu_on_page">
+        <item quantity="other">%1$d個は公式サイトで</item>
+    </plurals>
+    <plurals name="getemu_row_value">
+        <item quantity="other">%1$d機種に必要です</item>
+    </plurals>
+</resources>

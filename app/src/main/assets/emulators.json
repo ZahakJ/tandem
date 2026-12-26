@@ -1,0 +1,546 @@
+{
+ "_comment": "The emulators Tandem suggests, and each one's own official place. 'systems' names them per system of platforms.json, the suggested one first; [] suggests none. A system not named here gets RetroArch when platforms.json has a core for it. 'from': 'github' (owner/repo, its newest finished release, or the one under 'tag'), 'libretro' (the file in the newest stable folder of buildbot.libretro.com) or 'play' (a Play Store package). 'assets' are tried in order: 'name' is the whole file name, 'sdk' the least Android API, 'cpu' what the processor needs. 'checked' is the release that was looked at, with each asset's 'file', 'size' and 'sha256': Tandem falls back on it when GitHub lists nothing. 'cert' is the SHA-256 of the certificate the file must be signed with. 'ram' is the least memory in GB, 'ramGood' what it runs well with, 'snapdragon' that it was made for those, 'screens' 2 that it suits two screens (elsewhere it comes after the others). 'why' picks the line that says what it is good for.",
+ "checked": "2026-12-25",
+ "popular": [
+  "snes",
+  "gba",
+  "n64",
+  "psx",
+  "ps2",
+  "psp",
+  "nds",
+  "n3ds",
+  "gc",
+  "dreamcast",
+  "switch"
+ ],
+ "apps": [
+  {
+   "id": "retroarch",
+   "name": "RetroArch",
+   "package": "com.retroarch.aarch64",
+   "why": "one_app",
+   "page": "https://www.retroarch.com/?page=platforms",
+   "from": {
+    "libretro": "RetroArch_aarch64.apk",
+    "play": "com.retroarch.aarch64",
+    "checked": "1.22.2",
+    "size": 183956821
+   },
+   "cert": "d7a5eab30902c9b2775af6fb4eac2d294a64634fb47dd1382bc3ac5bf669982e"
+  },
+  {
+   "id": "azahar",
+   "name": "Azahar",
+   "package": "org.azahar_emu.azahar",
+   "why": "most",
+   "sdk": 29,
+   "from": {
+    "github": "azahar-emu/azahar",
+    "assets": [
+     {
+      "name": "azahar-android-vanilla-.*\\.apk",
+      "file": "azahar-android-vanilla-2127.1.1.apk",
+      "size": 51235435,
+      "sha256": "c344402fd9e512fd2100676cfc758198d9391b418f49020d7ba2c74e64d74c83"
+     }
+    ],
+    "checked": "2127.1.1"
+   },
+   "cert": "5ba2563e0d13fae2aba067d1c230cd1c863a93005c10d648ce5b331792aa0af1"
+  },
+  {
+   "id": "watermelon",
+   "name": "WatermelonDS",
+   "package": "me.magnum.melondualds",
+   "why": "two_screens",
+   "sdk": 24,
+   "screens": 2,
+   "from": {
+    "github": "SapphireRhodonite/WatermelonDS",
+    "assets": [
+     {
+      "name": "WatermelonDS-.*\\.apk",
+      "file": "WatermelonDS-0.8.1.apk",
+      "size": 28929998,
+      "sha256": "459d8769a5c18904142ec3f2bbe542ea76b8dace0beaa1b08277ead858454453"
+     }
+    ],
+    "checked": "0.8.1"
+   },
+   "cert": "a0305f51b38871df8b211f31d283732a2eaadfbe90edf20684488626ea938524"
+  },
+  {
+   "id": "melonds",
+   "name": "melonDS",
+   "package": "me.magnum.melonds",
+   "why": "steady",
+   "sdk": 24,
+   "from": {
+    "github": "rafaelvcaetano/melonDS-android",
+    "assets": [
+     {
+      "name": "app-gitHub-prod-release\\.apk",
+      "file": "app-gitHub-prod-release.apk",
+      "size": 21061910,
+      "sha256": "646eb4564c71b0817ace6474e92c169da16630d58826c43e0fe648896311ec94"
+     }
+    ],
+    "checked": "2.0.1"
+   },
+   "cert": "0493bb8749289f0304cc868489dd68b930c19ccc4dce2da876bfe6b9bdbabebc"
+  },
+  {
+   "id": "peanuts",
+   "name": "Peanuts Native",
+   "package": "dev.nxnative.android.peanuts",
+   "why": "native",
+   "sdk": 33,
+   "ram": 6,
+   "ramGood": 12,
+   "snapdragon": true,
+   "from": {
+    "github": "igawa6/peanuts-native",
+    "assets": [
+     {
+      "name": "PeanutsNative-.*\\.apk",
+      "file": "PeanutsNative-0.2.3.apk",
+      "size": 41269205,
+      "sha256": "c4155d4eff2910bfb1953eab5c0eb49ae7a78eca31fba0151b5e867199eb64bd"
+     }
+    ],
+    "checked": "v0.2.3-1"
+   },
+   "cert": "91e91c79fa67c0e0a372106e599b49910b2237f194f5285d11b796e49d3bf4d1"
+  },
+  {
+   "id": "edenduo",
+   "name": "Eden Duo",
+   "package": "dev.igawa6.edenduo",
+   "why": "two_screens",
+   "sdk": 33,
+   "ram": 6,
+   "screens": 2,
+   "from": {
+    "github": "igawa6/eden-duo",
+    "assets": [
+     {
+      "name": "EdenDuo-.*\\.apk",
+      "file": "EdenDuo-1.4.2.apk",
+      "size": 23158522,
+      "sha256": "26df58588c9eac4715878f8a9f4019aa9b72c463126a2f998078db848a7da2fe"
+     }
+    ],
+    "checked": "v1.4.2"
+   },
+   "cert": "91e91c79fa67c0e0a372106e599b49910b2237f194f5285d11b796e49d3bf4d1"
+  },
+  {
+   "id": "cemu",
+   "name": "Cemu",
+   "package": "info.cemu.cemu",
+   "why": "early",
+   "sdk": 30,
+   "ram": 6,
+   "from": {
+    "github": "SSimco/Cemu",
+    "assets": [
+     {
+      "name": "Cemu-.*\\.apk",
+      "file": "Cemu-0.5.apk",
+      "size": 33124708,
+      "sha256": "6df65a744d9a9b0a97978f7a98765db9be27aab22ef940e77e2eb6a15154d543"
+     }
+    ],
+    "checked": "0.5"
+   },
+   "cert": "55d41ffc6b197c77958372301f529ca231ecd5b22bc83564de42087f4bcadb33"
+  },
+  {
+   "id": "cemuplus",
+   "name": "Cemu Plus",
+   "package": "info.cemu.cemuplus",
+   "why": "two_screens",
+   "sdk": 30,
+   "ram": 6,
+   "screens": 2,
+   "from": {
+    "github": "danielcamilo1/cemu-plus",
+    "assets": [
+     {
+      "name": "Cemu-Plus-.*\\.apk",
+      "file": "Cemu-Plus-0.4.1.apk",
+      "size": 33723732,
+      "sha256": "e14ff41df2b790d1ec56f4ddb23ed61c86f7a1b1efab8a3b3fdf09325b773d84"
+     }
+    ],
+    "checked": "v0.4.1"
+   },
+   "cert": "a1bd4fd01b24ead89b87313732fb7f91f01a50b53c9029cf818bd0c7edf5ab38"
+  },
+  {
+   "id": "dolphin",
+   "name": "Dolphin",
+   "package": "org.dolphinemu.dolphinemu",
+   "why": "most",
+   "page": "https://dolphin-emu.org/download/",
+   "from": {
+    "play": "org.dolphinemu.dolphinemu"
+   }
+  },
+  {
+   "id": "m64plus",
+   "name": "Mupen64Plus FZ",
+   "package": "org.mupen64plusae.v3.fzurita",
+   "why": "steady",
+   "from": {
+    "play": "org.mupen64plusae.v3.fzurita"
+   }
+  },
+  {
+   "id": "duckstation",
+   "name": "DuckStation",
+   "package": "com.github.stenzek.duckstation",
+   "why": "most",
+   "from": {
+    "play": "com.github.stenzek.duckstation"
+   }
+  },
+  {
+   "id": "armsx2",
+   "name": "ARMSX2",
+   "package": "com.armsx2",
+   "why": "most",
+   "sdk": 26,
+   "ram": 4,
+   "from": {
+    "github": "ARMSX2/ARMSX2",
+    "assets": [
+     {
+      "name": "ARMSX2-.*-a15-armv8\\.2-sdk35\\.apk",
+      "sdk": 35,
+      "cpu": "armv8.2",
+      "file": "ARMSX2-3.0.6-a15-armv8.2-sdk35.apk",
+      "size": 72976882,
+      "sha256": "38f9780893c406c27357d992271f69909e42f726d514597dc63c84ee4b0a2600"
+     },
+     {
+      "name": "ARMSX2-.*-a13-armv8\\.2-sdk33\\.apk",
+      "sdk": 33,
+      "cpu": "armv8.2",
+      "file": "ARMSX2-3.0.6-a13-armv8.2-sdk33.apk",
+      "size": 73009650,
+      "sha256": "873b3ba1e7a2b1b836772f89c31b9eb0461c2a10cd6960610fb130ebc1d73ecd"
+     },
+     {
+      "name": "ARMSX2-.*-a11-armv8\\.2-sdk30\\.apk",
+      "sdk": 30,
+      "cpu": "armv8.2",
+      "file": "ARMSX2-3.0.6-a11-armv8.2-sdk30.apk",
+      "size": 73173490,
+      "sha256": "4d57917a3809b51001399e9087549cc061b6f5f490b3fdc97b951678a1d1145a"
+     },
+     {
+      "name": "ARMSX2-.*-legacy-armv8\\.0-sdk26\\.apk",
+      "sdk": 26,
+      "file": "ARMSX2-3.0.6-legacy-armv8.0-sdk26.apk",
+      "size": 69188082,
+      "sha256": "488cdb7d2b0ef32c71508ef32425c9927e6de500391ccd29bccc5018dbcfb891"
+     }
+    ],
+    "checked": "3.0.6"
+   },
+   "cert": "df91c9ce39d3f53c9bab5f2c1e0820e761800c93f1805305b87e87486d244d5a"
+  },
+  {
+   "id": "aps3e",
+   "name": "aPS3e",
+   "package": "aenu.aps3e",
+   "why": "early",
+   "sdk": 28,
+   "ram": 8,
+   "snapdragon": true,
+   "from": {
+    "github": "aenu1/aps3e",
+    "assets": [
+     {
+      "name": "[0-9.]+\\.apk",
+      "file": "2.44.apk",
+      "size": 40093128,
+      "sha256": "316f1cdabbda24b3e809a44476548522816a6c50ac1c5f5d4322c27728dfc549"
+     }
+    ],
+    "play": "aenu.aps3e",
+    "checked": "2.44"
+   },
+   "cert": "7acaebec9e121cf269d2654a40423463456dd3bde8219a4d1359bf38138690ca"
+  },
+  {
+   "id": "bachata",
+   "name": "Bachata S4",
+   "package": "com.bachatas4.android.github",
+   "why": "early",
+   "sdk": 31,
+   "ram": 12,
+   "snapdragon": true,
+   "from": {
+    "github": "JICA98/Bachata-S4",
+    "assets": [
+     {
+      "name": "bachatas4-.*-release\\.apk",
+      "file": "bachatas4-0.2.8-release.apk",
+      "size": 242820022,
+      "sha256": "484c11d66e236a62b2e88e9c6013bd4eaa50dcf1793ad62594aad9bfadab3b9f"
+     }
+    ],
+    "checked": "v0.2.8"
+   },
+   "cert": "a1d6e9aa7b3ff5ae3354f082b133b4d37b156be8aeaf704b0bfaaaee625761ee"
+  },
+  {
+   "id": "ppsspp",
+   "name": "PPSSPP",
+   "package": "org.ppsspp.ppsspp",
+   "why": "most",
+   "page": "https://www.ppsspp.org/download/",
+   "from": {
+    "play": "org.ppsspp.ppsspp"
+   }
+  },
+  {
+   "id": "vita3k",
+   "name": "Vita3K",
+   "package": "org.vita3k.emulator",
+   "why": "early",
+   "sdk": 28,
+   "ram": 6,
+   "from": {
+    "github": "Vita3K/Vita3K",
+    "assets": [
+     {
+      "name": "android-latest\\.apk",
+      "file": "android-latest.apk",
+      "size": 30398503
+     }
+    ],
+    "tag": "continuous",
+    "checked": "continuous"
+   },
+   "cert": "eadeff93b5fb0317051111f77d56abbaa0e6716cc847969926aa36dac4beb202"
+  },
+  {
+   "id": "flycast",
+   "name": "Flycast",
+   "package": "com.flycast.emulator",
+   "why": "most",
+   "sdk": 21,
+   "from": {
+    "github": "flyinghead/flycast",
+    "assets": [
+     {
+      "name": "flycast-.*\\.apk",
+      "file": "flycast-2.7.apk",
+      "size": 36280670,
+      "sha256": "1ac54d77b8283f6d58d077396d0916ec12c15b7e4ada9d957836a64590756c00"
+     }
+    ],
+    "play": "com.flycast.emulator",
+    "checked": "v2.7"
+   },
+   "cert": "0774794c54c7e463004754e2caba432a2057d917e64c5e24460606a7471b1395"
+  },
+  {
+   "id": "redream",
+   "name": "Redream",
+   "package": "io.recompiled.redream",
+   "why": "steady",
+   "from": {
+    "play": "io.recompiled.redream"
+   }
+  },
+  {
+   "id": "yabasanshiro",
+   "name": "Yaba Sanshiro 2",
+   "package": "org.devmiyax.yabasanshioro2",
+   "why": "steady",
+   "from": {
+    "play": "org.devmiyax.yabasanshioro2"
+   }
+  },
+  {
+   "id": "mame4droid",
+   "name": "MAME4droid",
+   "package": "com.seleuco.mame4d2024",
+   "why": "steady",
+   "from": {
+    "play": "com.seleuco.mame4d2024"
+   }
+  },
+  {
+   "id": "gamenative",
+   "name": "GameNative",
+   "package": "app.gamenative",
+   "why": "pc_stores",
+   "sdk": 26,
+   "ram": 6,
+   "from": {
+    "github": "utkarshdalal/GameNative",
+    "assets": [
+     {
+      "name": "gamenative-v[0-9.]+\\.apk",
+      "file": "gamenative-v1.4.2.apk",
+      "size": 575330553,
+      "sha256": "f23baa74239ece5ff8cc728655ea7ef4167950f679986287b426f88da6d959c8"
+     }
+    ],
+    "play": "app.gamenative",
+    "checked": "v1.4.2"
+   },
+   "cert": "84f18931feba0334b66e5d1fc94a3f396a77f2b384c4a5da90ec76c59cb629de"
+  },
+  {
+   "id": "droiddeck",
+   "name": "DroidDeck",
+   "package": "com.droiddeck.launcher",
+   "why": "pc_files",
+   "sdk": 26,
+   "ram": 6,
+   "from": {
+    "github": "Droid-Deck/DroidDeck",
+    "assets": [
+     {
+      "name": "DroidDeck-[0-9.]+\\.apk",
+      "file": "DroidDeck-0.9.0.apk",
+      "size": 125077509,
+      "sha256": "742c7a4bb3952d90c9deab32c46eb2ceefbbf13d2d076db33309677dfc11b047"
+     }
+    ],
+    "checked": "0.9.0"
+   },
+   "cert": "b241ea7d77822d39b89d3227e06f3ecf62adec6cbfd38ad06196787991b5d3f0"
+  },
+  {
+   "id": "j2meloader",
+   "name": "J2ME Loader",
+   "package": "ru.playsoftware.j2meloader",
+   "why": "most",
+   "sdk": 21,
+   "from": {
+    "github": "nikita36078/J2ME-Loader",
+    "assets": [
+     {
+      "name": "J2ME_Loader-.*-open-release\\.apk",
+      "file": "J2ME_Loader-1.9.1-open-release.apk",
+      "size": 11294164,
+      "sha256": "e6ee43371bf05fdca7bbe88ae0ffc3d0d9a2ebd4a0312fea2b85d10568fabbc9"
+     }
+    ],
+    "play": "ru.playsoftware.j2meloader",
+    "checked": "1.9.1"
+   },
+   "cert": "de1bd54dfc5a8b856c4e82486dfb0c9857427b8f918f2a35d029d5bf569af79c"
+  },
+  {
+   "id": "scummvm",
+   "name": "ScummVM",
+   "package": "org.scummvm.scummvm",
+   "why": "most",
+   "from": {
+    "play": "org.scummvm.scummvm"
+   }
+  },
+  {
+   "id": "easyrpg",
+   "name": "EasyRPG",
+   "package": "org.easyrpg.player",
+   "why": "most",
+   "from": {
+    "play": "org.easyrpg.player"
+   }
+  }
+ ],
+ "systems": {
+  "n3ds": [
+   "azahar"
+  ],
+  "nds": [
+   "watermelon",
+   "melonds"
+  ],
+  "switch": [
+   "peanuts",
+   "edenduo"
+  ],
+  "wiiu": [
+   "cemu",
+   "cemuplus"
+  ],
+  "wii": [
+   "dolphin"
+  ],
+  "gc": [
+   "dolphin"
+  ],
+  "n64": [
+   "retroarch",
+   "m64plus"
+  ],
+  "psx": [
+   "duckstation",
+   "retroarch"
+  ],
+  "ps2": [
+   "armsx2"
+  ],
+  "ps3": [
+   "aps3e"
+  ],
+  "ps4": [
+   "bachata"
+  ],
+  "psp": [
+   "ppsspp"
+  ],
+  "psvita": [
+   "vita3k"
+  ],
+  "dreamcast": [
+   "flycast",
+   "redream"
+  ],
+  "naomi": [
+   "flycast"
+  ],
+  "atomiswave": [
+   "flycast"
+  ],
+  "saturn": [
+   "retroarch",
+   "yabasanshiro"
+  ],
+  "arcade": [
+   "retroarch",
+   "mame4droid"
+  ],
+  "windows": [
+   "gamenative",
+   "droiddeck"
+  ],
+  "j2me": [
+   "j2meloader"
+  ],
+  "scummvm": [
+   "retroarch",
+   "scummvm"
+  ],
+  "easyrpg": [
+   "retroarch",
+   "easyrpg"
+  ],
+  "switch2": [],
+  "xbox": [],
+  "xbox360": [],
+  "ngage": [],
+  "flash": []
+ }
+}

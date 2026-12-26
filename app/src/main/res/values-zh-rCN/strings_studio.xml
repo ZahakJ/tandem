@@ -70,7 +70,7 @@
     <string name="studio_after">之后</string>
     <string name="studio_more">还有 %1$d 项</string>
     <string name="studio_change_line">%1$s：%2$s</string>
-    <string name="studio_change_tiles">主页磁贴</string>
+    <string name="studio_change_tiles">主页图块</string>
     <string name="studio_change_other">其他设置</string>
     <string name="studio_setup_ask">要使用“%1$s”吗？</string>
     <string name="studio_setup_replaces">你的主题、布局、程序坞和小组件可能会改变。</string>

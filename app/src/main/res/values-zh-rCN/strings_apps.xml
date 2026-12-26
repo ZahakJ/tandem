@@ -133,10 +133,7 @@
     <string name="apps_journal_today">今天</string>
     <string name="apps_journal_yesterday">昨天</string>
     <string name="apps_journal_date_weekday">EEEE</string>
-    <string name="apps_journal_date_long">yyyy\'年\'M\'月\'d\'日\' EEEE</string>
-    <string name="apps_journal_timeline">时间线</string>
     <string name="apps_journal_games">游戏</string>
-    <string name="apps_journal_with_notes">有笔记的</string>
     <string name="apps_journal_note_for">给 %1$s 的笔记（%2$s）</string>
     <string name="apps_journal_note_about">关于 %1$s 的笔记</string>
     <string name="apps_journal_logged">已记录 %1$s</string>
@@ -145,7 +142,6 @@
     <string name="apps_journal_game_note">游戏笔记</string>
     <string name="apps_journal_empty">去玩点什么吧，每次游玩都会出现在这里，等你写上几句</string>
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <string name="apps_journal_session">%1$s · %2$s · %3$s</string>
     <plurals name="apps_journal_game_sessions">
         <item quantity="other">%1$d 次游玩 · %2$s</item>
     </plurals>

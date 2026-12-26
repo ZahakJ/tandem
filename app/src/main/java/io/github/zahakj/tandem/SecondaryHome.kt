@@ -14,12 +14,12 @@ import android.view.Display
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
 import io.github.zahakj.tandem.data.SystemPrefs
+import io.github.zahakj.tandem.ui.setGatedContent
 import io.github.zahakj.tandem.ui.HomeMode
 import io.github.zahakj.tandem.ui.SecondaryHomeScreen
 import io.github.zahakj.tandem.ui.TandemTheme
@@ -319,7 +319,9 @@ class SecondaryHomeActivity : ComponentActivity() {
         io.github.zahakj.tandem.data.AppPrefs.init(this)
         io.github.zahakj.tandem.data.ExtrasStore.init(this)
         io.github.zahakj.tandem.data.WeekStore.init(this)
+        io.github.zahakj.tandem.data.PlayNextStore.init(this)
         io.github.zahakj.tandem.data.OwnStore.init(this)
+        io.github.zahakj.tandem.remote.Archiving.init(this)
         io.github.zahakj.tandem.data.PlazaStore.init(this)
         if (!Themes.initialized) Themes.init(this)
         StartLook.paint(window, StartLook.colorOf(Themes.live))
@@ -328,7 +330,7 @@ class SecondaryHomeActivity : ComponentActivity() {
         // A Home never closes itself: Back here does nothing.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) { override fun handleOnBackPressed() = Unit })
         SecondaryHome.attach()
-        setContent { TandemTheme { SecondaryHomeScreen(this) } }
+        setGatedContent { TandemTheme { SecondaryHomeScreen(this) } }
         io.github.zahakj.tandem.ui.QuietSemantics.watch(window.decorView)
         val home = intent?.hasCategory(Intent.CATEGORY_SECONDARY_HOME) == true
         val quiet = intent?.getBooleanExtra(SecondaryHome.EXTRA_QUIET, false) == true
@@ -449,7 +451,7 @@ class SecondaryHomeActivity : ComponentActivity() {
     /** The library shown here takes the focus inside this window (its remembered item, through Nav.focusTick). */
     internal fun takeLibraryFocus() {
         val content = findViewById<android.view.ViewGroup>(android.R.id.content)?.getChildAt(0)
-        if (content != null && !content.hasFocus()) content.requestFocus()
+        if (content != null) io.github.zahakj.tandem.ui.PageFocus.give(content)
         io.github.zahakj.tandem.ui.Nav.focusTick++
     }
 

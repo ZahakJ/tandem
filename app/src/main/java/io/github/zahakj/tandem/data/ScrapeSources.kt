@@ -7,8 +7,16 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.ConcurrentHashMap
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -25,6 +33,14 @@ import java.util.zip.CRC32
 // ---------------------------------------------------------------------------------------------------------------
 
 class HttpError(val code: Int, val body: String, val retryAfter: String? = null) : IOException("HTTP $code")
+
+/** True for a failure that says nothing about the game asked for: no connection, a busy or broken server, a used-up quota. */
+internal fun passing(e: Throwable): Boolean = when (e) {
+    is SourceDown -> e.passing
+    is HttpError -> e.code == 408 || e.code == 429 || e.code >= 500
+    is IOException -> true
+    else -> false
+}
 
 /** Plain HTTPS GETs and POSTs. Every caller runs on Dispatchers.IO; nothing here touches the main thread. */
 object Net {
@@ -128,6 +144,34 @@ object Media {
     fun dirFor(game: Game, kind: MediaKind): File =
         File(Library.romsDir, "downloaded_media/${game.platform.artIds.firstOrNull() ?: game.platform.id}/${kind.dir}")
 
+    /**
+     * [game]'s cover when a scrape may put one of another shape in its place: one Tandem downloaded itself, not locked.
+     * Null for a cover from another app or the player, and for none. Reads the disk.
+     */
+    fun ownCover(game: Game): File? {
+        if (MediaKind.Box.field in game.meta.lockedFields) return null
+        val f = game.meta.box?.let(::File)?.takeIf { it.isFile } ?: saved(game, MediaKind.Box) ?: return null
+        return f.takeIf { downloads?.holds(it) == true }
+    }
+
+    /** A picture's size in px from its header, or null when it isn't one. */
+    fun sizeOf(f: File): Pair<Int, Int>? {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        runCatching { BitmapFactory.decodeFile(f.path, o) }
+        return if (o.outWidth > 0 && o.outHeight > 0) o.outWidth to o.outHeight else null
+    }
+
+    /** True when [game]'s cover was downloaded by Tandem and hasn't [shape]: Redo covers fetches it again. */
+    fun otherShape(game: Game, shape: CoverShape): Boolean =
+        shape != CoverShape.Box && ownCover(game)?.let(::sizeOf)?.let { (w, h) -> !shape.fits(w, h) } == true
+
+    /** True when [game]'s [kind] was chosen while a source it was asked for couldn't be reached ([ScrapeMarks.unsure]). */
+    fun unsure(game: Game, kind: MediaKind): Boolean {
+        if (kind.field in game.meta.lockedFields) return false
+        val f = kind.get(game.meta)?.let(::File)?.takeIf { it.isFile } ?: (if (kind.packaging) saved(game, kind) else null) ?: return false
+        return ScrapeMarks.unsure(ScrapeMarks.key(game), kind, f)
+    }
+
     /** True when [game] already has this kind of media, from any frontend. */
     fun has(game: Game, kind: MediaKind): Boolean {
         kind.get(game.meta)?.let { if (File(it).isFile) return true }
@@ -146,7 +190,16 @@ object Media {
             val dir = File(Library.romsDir, "downloaded_media/$id/$d")
             if (dirListing(dir).any { it == stem.lowercase() }) return true
         }
-        return false
+        val theirs = when (kind) {
+            MediaKind.Box -> EsDeKind.Cover
+            MediaKind.Hero -> EsDeKind.Fanart
+            MediaKind.Logo -> EsDeKind.Logo
+            MediaKind.Title -> EsDeKind.Title
+            MediaKind.Gameplay -> EsDeKind.Shot
+            MediaKind.Video -> EsDeKind.Video
+            MediaKind.Front, MediaKind.Spine -> return false
+        }
+        return io.github.zahakj.tandem.Libraries.of(game)?.art?.esde(theirs, game) != null
     }
 
     /**
@@ -300,7 +353,7 @@ object Media {
         val copy = File(ScreenArt.userDir(game).apply { mkdirs() }, "${game.stem}__${System.currentTimeMillis()}.${f.extension}")
         if (runCatching { f.copyTo(copy) }.isFailure) return
         Store.update(game.key) { m ->
-            m.copy(topArt = if (m.topArt == f.path) copy.path else m.topArt, bottomArt = if (m.bottomArt == f.path) copy.path else m.bottomArt)
+            ScreenArt.reframed(m, f.path, copy.path).copy(topArt = if (m.topArt == f.path) copy.path else m.topArt, bottomArt = if (m.bottomArt == f.path) copy.path else m.bottomArt)
         }
     }
 
@@ -499,12 +552,17 @@ object Media {
 // ---------------------------------------------------------------------------------------------------------------
 
 object Match {
+    // Made once: a list of pictures puts tens of thousands of names through these.
+    private val marks = Regex("\\p{M}+")
+    private val nonWord = Regex("[^a-z0-9]+")
+    private val tag = Regex("""\(([^)]*)\)""")
+
     /** "The Legend of Zelda: A Link to the Past (USA)" and "Legend of Zelda, The - A Link to the Past" -> same key. */
     fun key(s: String): String = tokens(s).joinToString(" ")
 
     fun tokens(s: String): List<String> {
-        val plain = Normalizer.normalize(Library.cleanTitle(s), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
-        return plain.lowercase().replace("&", " and ").replace(Regex("[^a-z0-9]+"), " ").trim()
+        val plain = Normalizer.normalize(io.github.zahakj.tandem.GameFinder.cleanTitle(s), Normalizer.Form.NFD).replace(marks, "")
+        return plain.lowercase().replace("&", " and ").replace(nonWord, " ").trim()
             .split(' ').filter { it.isNotEmpty() && it != "the" }
     }
 
@@ -518,7 +576,7 @@ object Match {
 
     /** Region tags in a No-Intro name, e.g. "(USA, Europe)" -> [USA, Europe]. */
     fun tags(name: String): List<String> =
-        Regex("""\(([^)]*)\)""").findAll(name).flatMap { it.groupValues[1].split(',').map(String::trim) }.toList()
+        tag.findAll(name).flatMap { it.groupValues[1].split(',').map(String::trim) }.toList()
 
     private val languageTag = Regex("""[A-Za-z]{2}(-[A-Za-z]{2})?""")
 
@@ -580,12 +638,24 @@ val Game.systemIds: List<String> get() =
     (if (io.github.zahakj.tandem.NupFiles.isSwitch2(this)) listOf("switch2") else emptyList()) + listOf(platform.id) + platform.artIds + platform.folders
 
 /**
+ * The names a game is looked up by in the lists on the device, best first: its title, the one its file's name gives,
+ * then the one inside the file when that was read (GamePictures), for a file named only "0123.nds".
+ */
+val Game.lookupNames: List<String> get() =
+    // An arcade set by its real names; its file's short one would only find another game that happens to be called that.
+    ArcadeNames.of(this)?.let { n -> (listOfNotNull(meta.title) + n.names).distinct() } ?: listOfNotNull(title, fileTitle, io.github.zahakj.tandem.GameFinder.cleanTitle(stem), io.github.zahakj.tandem.inside.GamePictures.title(this)).distinct()
+
+/** The name to search for this game by: its title, without what only tells an arcade set from the game's other sets. */
+val Game.searchTitle: String get() = meta.title ?: ArcadeNames.of(this)?.title ?: title
+
+/**
  * The LaunchBox query for [g] by [titles]: on its own platform (Nintendo Switch 2 for a Switch 2 game), with its
  * system's as the fallback when nothing matches there; only platforms [has] says the index holds.
  */
 fun lbQuery(g: Game, titles: List<String>, has: (String) -> Boolean = { true }): LbQuery? {
     val all = ScrapeSystems.launchBoxAll(g.systemIds).filter(has)
-    return all.firstOrNull()?.let { LbQuery(g.key, it, titles, all.getOrNull(1)) }
+    val arcade = ArcadeNames.of(g)
+    return all.firstOrNull()?.let { LbQuery(g.key, it, titles, all.drop(1), arcade?.parents.orEmpty(), numbers = arcade != null) }
 }
 
 fun ScrapeSystems.libretro(g: Game): String? = libretro(g.systemIds)
@@ -615,11 +685,19 @@ fun ScrapeSystems.serial(g: Game): String? {
 data class Candidate(
     val kind: MediaKind, val source: String, val url: String, val thumb: String, val note: String = "",
     val rank: Int? = null, val languageRank: Int = 0,
+    /** Its size (or its thumbnail's: only the proportions count), 0 when not known. */
+    val width: Int = 0, val height: Int = 0,
 ) {
     companion object {
-        /** [all] best region first, then best language, whatever their source; equals keep the sources' order. */
-        fun ordered(all: List<Candidate>, chain: RegionChain): List<Candidate> =
-            Ranking<Candidate>({ it.rank ?: chain.neutral }, { it.languageRank }).order(all)
+        /**
+         * [all] best region first, then best language, whatever their source; equals keep the sources' order. With a
+         * [shape] chosen, the ones of that shape first, then the ones of unknown shape, then the rest.
+         */
+        fun ordered(all: List<Candidate>, chain: RegionChain, shape: CoverShape = CoverShape.Box): List<Candidate> =
+            Ranking<Candidate>(
+                { if (shape == CoverShape.Box || shape.fits(it.width, it.height)) 0 else if (it.width == 0) 1 else 2 },
+                { it.rank ?: chain.neutral }, { it.languageRank },
+            ).order(all)
     }
 }
 
@@ -643,7 +721,19 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
         }
     }
 
-    private val indexes = HashMap<String, Index?>()
+    /** The lists (by [index]'s key) that couldn't be read for a reason that passes: no connection, a busy host. */
+    private val unread = ConcurrentHashMap.newKeySet<String>()
+
+    /** True when the list [game]'s [kind] would come from couldn't be read in this run, so nothing found says nothing. */
+    fun unread(game: Game, kind: MediaKind): Boolean = ScrapeSystems.libretroAll(game.systemIds).any { "$it/${folder[kind]}" in unread }
+
+    /** What a folder's list came to; null when no host has one. */
+    private class Known(val index: Index?)
+
+    private val indexes = ConcurrentHashMap<String, Known>()
+    /** The other folders of an answer that listed them all, until they are asked for. */
+    private val listings = ConcurrentHashMap<String, LibretroListing>()
+    private val locks = ConcurrentHashMap<String, Any>()
 
     fun supports(kind: MediaKind) = kind in folder
 
@@ -652,17 +742,18 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
 
     /** From the host that listed the system: its pictures are fetched from where its names were read. */
     private fun url(system: String, kind: MediaKind, name: String): String {
-        val host = synchronized(indexes) { indexes["$system/${folder[kind]}"]?.host } ?: LibretroHost.Server
+        val host = indexes["$system/${folder[kind]}"]?.index?.host ?: LibretroHost.Server
         return host.url(system, folder.getValue(kind), name)
     }
 
-    private fun cacheFile(system: String, folderName: String) = File(cacheDir, "libretro/${"$system/$folderName".replace('/', '_')}.txt")
+    // The lists in "libretro" lacked the pictures GitHub has marked as programs, most of MAME's: read again.
+    private fun cacheFile(system: String, folderName: String) = File(cacheDir, "libretro-2/${"$system/$folderName".replace('/', '_')}.txt")
 
     private fun save(system: String, folderName: String, listing: LibretroListing) {
         // Through a temporary file: a scrape and Find art can both be reading it.
         runCatching {
             val cache = cacheFile(system, folderName)
-            cache.parentFile?.mkdirs()
+            if (cache.parentFile?.mkdirs() == true) File(cacheDir, "libretro").deleteRecursively()
             val tmp = File(cache.path + ".${Thread.currentThread().id}.tmp")
             tmp.writeText(listing.serialize())
             if (!tmp.renameTo(cache)) tmp.delete()
@@ -676,26 +767,25 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
     }
 
     private fun listedByServer(system: String, folderName: String): LibretroListing? = runCatching {
-        val html = Net.text("https://thumbnails.libretro.com/${Net.enc(system)}/$folderName/")
-        Regex("""href="([^"?/]+)\.png"""").findAll(html)
-            .map { URLDecoder.decode(it.groupValues[1].replace("+", "%2B"), "UTF-8") }.toList()
+        LibretroListing.fromServerPage(Net.text("https://thumbnails.libretro.com/${Net.enc(system)}/$folderName/"))
             .takeIf { it.isNotEmpty() }?.let { LibretroListing(LibretroHost.Server, it) }
-    }.getOrNull()
+    }.onFailure { if (passing(it)) unread += "$system/$folderName" }.getOrNull()
 
     /**
      * One answer lists every folder of the system's repository, so each folder's list is saved from it. GitHub gives an
      * address 60 such answers an hour without an account: once it refuses, it is left alone for an hour.
      */
-    private fun listedByGitHub(system: String, folderName: String): LibretroListing? = if (System.currentTimeMillis() < LibretroHost.gitHubRetryAt) null else runCatching {
+    private fun listedByGitHub(system: String, folderName: String): LibretroListing? = if (System.currentTimeMillis() < LibretroHost.gitHubRetryAt) { unread += "$system/$folderName"; null } else runCatching {
         val json = String(Net.bytes(LibretroHost.treeUrl(system), mapOf("Accept" to "application/vnd.github+json"), maxBytes = 32 shl 20))
-        var asked: LibretroListing? = null
-        for (name in folder.values.distinct()) {
-            val listing = LibretroListing(LibretroHost.GitHub, LibretroListing.fromGitHubTree(json, name)).takeIf { it.names.isNotEmpty() } ?: continue
+        for ((name, names) in LibretroListing.fromGitHubTree(json, folder.values.toSet())) {
+            if (names.isEmpty()) continue
+            val listing = LibretroListing(LibretroHost.GitHub, names)
             save(system, name, listing)
-            if (name == folderName) asked = listing
+            listings["$system/$name"] = listing
         }
-        asked
+        listings["$system/$folderName"]
     }.onFailure {
+        if (LibretroHost.refused(it) || passing(it)) unread += "$system/$folderName"
         if (LibretroHost.refused(it)) LibretroHost.gitHubRetryAt = System.currentTimeMillis() + 3_600_000L
     }.getOrNull()
 
@@ -703,42 +793,84 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
      * Every picture of this kind for a system: from the disk cache (a week), else the server's file listing, else
      * GitHub's when the server lists nothing for it.
      */
-    private fun index(system: String, kind: MediaKind): Index? = synchronized(indexes) {
-        // Held for the whole fetch, so workers starting together download each listing only once.
+    private fun index(system: String, kind: MediaKind): Index? {
         val folderName = folder.getValue(kind)
         val key = "$system/$folderName"
-        if (key in indexes) return indexes[key]
-        val listing = cached(system, folderName)
-            ?: listedByServer(system, folderName)?.also { save(system, folderName, it) }
-            ?: listedByGitHub(system, folderName)
-        val index = listing?.let { l -> Index(l.host, l.names.map(::Entry)) }
-        indexes[key] = index
-        index
+        indexes[key]?.let { return it.index }
+        // Held for the whole fetch, so workers starting together download each listing only once. One lock per system:
+        // games of another go on meanwhile.
+        synchronized(locks.getOrPut(system) { Any() }) {
+            indexes[key]?.let { return it.index }
+            reading.incrementAndGet()
+            try {
+                val listing = listings.remove(key) ?: cached(system, folderName)
+                    ?: listedByServer(system, folderName)?.also { save(system, folderName, it) }
+                    ?: listedByGitHub(system, folderName)?.also { listings.remove(key) }
+                if (listing != null) unread -= key
+                // Sorted: the server and GitHub list the same names in another order, and equals keep the list's.
+                val index = listing?.let { l -> Index(l.host, l.names.sorted().map(::Entry)) }
+                indexes[key] = Known(index)
+                return index
+            } finally {
+                reading.decrementAndGet()
+            }
+        }
     }
 
-    /** Best-matching picture names for [game], best first: exact file name, same title, then close titles. */
-    fun matches(game: Game, kind: MediaKind, pref: Region, limit: Int = 1): List<String> {
-        val system = ScrapeSystems.libretro(game) ?: return emptyList()
-        val stem = sanitize(game.stem)
-        // Without the listing, guess the exact file name for a scrape, but offer nothing unverified in the chooser.
-        val index = index(system, kind) ?: return if (limit == 1) listOf(stem) else emptyList()
-        if (limit == 1 && stem in index.names) return listOf(stem)
-        val titles = listOf(game.title, game.fileTitle).distinct()
-        val exact = titles.flatMap { index.byKey[Match.key(it)].orEmpty() }.distinct()
+    companion object {
+        private val reading = AtomicInteger()
+
+        /** The [n] names with the highest scores; equal scores go by name, the same on every device. */
+        internal fun closest(scored: List<Pair<String, Float>>, n: Int): List<String> =
+            scored.sortedWith(compareByDescending<Pair<String, Float>> { it.second }.thenBy { it.first }).take(n).map { it.first }
+
+        /** Whether a system's list of pictures is being fetched or read now: games wait for it, and the scrape says so. */
+        val readingLists: Boolean get() = reading.get() > 0
+    }
+
+    /** Best-matching picture names for [game], best first, and the list they are from: exact file name, same title, then close titles. */
+    private fun matches(game: Game, kind: MediaKind, pref: Region, limit: Int = 1): Pair<String, List<String>>? {
+        val systems = ScrapeSystems.libretroAll(game.systemIds)
+        val own = systems.firstOrNull() ?: return null
+        val arcade = ArcadeNames.of(game)
+        // Without the listing, guess the exact file name for a scrape, but offer nothing unverified in the chooser. An
+        // arcade set's file is never named like its picture: no guess.
+        if (index(own, kind) == null && systems.size == 1) return if (limit == 1 && arcade == null) own to listOf(sanitize(game.stem)) else null
+        // The same title on any of the lists before a close one on the first.
+        for (close in listOf(false, true)) for (system in systems) {
+            val found = index(system, kind)?.let { matches(it, game, arcade, pref, limit, close) }.orEmpty()
+            if (found.isNotEmpty()) return system to found
+        }
+        return null
+    }
+
+    private fun matches(index: Index, game: Game, arcade: ArcadeNames.Name?, pref: Region, limit: Int, close: Boolean): List<String> {
+        // An arcade set's picture is named by its whole title, version and all: "Aero Fighters 2 _ Sonic Wings 2 (World)".
+        val whole = if (arcade == null) listOf(sanitize(game.stem)) else arcade.names.map(::sanitize)
+        val same = whole.firstOrNull { it in index.names }
+        if (limit == 1 && same != null) return listOf(same)
+        fun of(titles: List<String>) = titles.flatMap { index.byKey[Match.key(it)].orEmpty() }.distinct()
+        val titles = if (arcade == null) listOf(game.title, game.fileTitle).distinct() else (listOfNotNull(game.meta.title) + arcade.names).distinct()
+        val exact = of(titles).ifEmpty { arcade?.let { of(it.parents) }.orEmpty() }
+            // The name inside the game's file, only when its own finds nothing.
+            .ifEmpty { io.github.zahakj.tandem.inside.GamePictures.title(game)?.let { index.byKey[Match.key(it)] }.orEmpty() }
         val pool = exact.ifEmpty {
-            val scored = HashMap<Entry, Float>()
+            if (!close) return@ifEmpty emptyList()
+            val scored = LinkedHashMap<Entry, Float>()
             for (t in titles) {
                 val words = Match.tokens(t).toSet()
                 if (words.isEmpty()) continue
                 for (e in words.flatMap { index.byWord[it].orEmpty() }.distinct()) {
+                    // A sequel's number makes it another game; arcade lists are full of them.
+                    if (arcade != null && words.filter { w -> w.any(Char::isDigit) }.toSet() != e.tokens.filter { w -> w.any(Char::isDigit) }.toSet()) continue
                     val s = 2f * e.tokens.intersect(words).size / (e.tokens.size + words.size)
                     if (s >= 0.8f && s > (scored[e] ?: 0f)) scored[e] = s
                 }
             }
-            scored.entries.sortedByDescending { it.value }.take(12).map { it.key }
+            closest(scored.map { it.key.name to it.value }, 12).map { n -> scored.keys.first { it.name == n } }
         }
-        val ranked = Match.ranking(pref, game.file.name, languages).order(pool.map { it.name })
-        return (if (stem in index.names) listOf(stem) + ranked.filter { it != stem } else ranked).take(limit)
+        val ranked = Match.ranking(pref, arcade?.names?.first() ?: game.file.name, languages).order(pool.map { it.name })
+        return (if (same != null) listOf(same) + ranked.filter { it != same } else ranked).take(limit)
     }
 
     /** True when the server lists a picture called [name] (the setup screen's Test button). */
@@ -749,28 +881,28 @@ class Libretro(private val cacheDir: File, private val languages: List<String> =
      * Null when nothing matches; throws when the server's listing can't be read, so a failed lookup isn't a miss.
      */
     fun listedUrl(game: Game, kind: MediaKind, pref: Region): String? {
-        val system = ScrapeSystems.libretro(game) ?: return null
-        if (index(system, kind) == null) throw IOException("libretro listing unavailable")
-        return matches(game, kind, pref).firstOrNull()?.let { url(system, kind, it) }
+        val systems = ScrapeSystems.libretroAll(game.systemIds).ifEmpty { return null }
+        if (systems.all { index(it, kind) == null }) throw IOException("libretro listing unavailable")
+        return find(game, kind, pref)
     }
 
     fun find(game: Game, kind: MediaKind, pref: Region): String? {
-        val system = ScrapeSystems.libretro(game) ?: return null
-        return matches(game, kind, pref).firstOrNull()?.let { url(system, kind, it) }
+        val (system, names) = matches(game, kind, pref) ?: return null
+        return names.firstOrNull()?.let { url(system, kind, it) }
     }
 
     /** [find], with how close the picture's region tags are to [pref]. */
     fun findRanked(game: Game, kind: MediaKind, pref: Region): RankedUrl? {
-        val system = ScrapeSystems.libretro(game) ?: return null
-        val name = matches(game, kind, pref).firstOrNull() ?: return null
+        val (system, names) = matches(game, kind, pref) ?: return null
+        val name = names.firstOrNull() ?: return null
         return Match.tags(name).let {
             RankedUrl(url(system, kind, name), RegionChain.of(pref).rankOfTags(it), it.joinToString(","), ScrapeLanguages.rankOf(Match.languages(name), languages))
         }
     }
 
     fun candidates(game: Game, kind: MediaKind, pref: Region): List<Candidate> {
-        val system = ScrapeSystems.libretro(game) ?: return emptyList()
-        return matches(game, kind, pref, limit = 4).map { n ->
+        val (system, names) = matches(game, kind, pref, limit = 4) ?: return emptyList()
+        return names.map { n ->
             val u = url(system, kind, n)
             val tags = Match.tags(n)
             Candidate(kind, "libretro", u, u, tags.joinToString(", "), RegionChain.of(pref).rankOfTags(tags), ScrapeLanguages.rankOf(Match.languages(n), languages))
@@ -795,7 +927,7 @@ data class SsGame(
 data class SsMedia(val type: String, val region: String, val url: String, val format: String, val size: Long)
 
 /** Thrown when ScreenScraper can't be used for the rest of this run (quota, bad login, closed API). */
-class SourceDown(message: String) : Exception(message)
+class SourceDown(message: String, /** It may answer again later by itself (a quota, a closed API), unlike a refused key. */ val passing: Boolean = false) : Exception(message)
 
 /** ScreenScraper API v2, with the user's own account and developer credentials. */
 class ScreenScraper(private val s: ScrapeSettings) {
@@ -816,7 +948,7 @@ class ScreenScraper(private val s: ScrapeSettings) {
     }
 
     /** Looks a game up by hash and file name, then by title. Null when ScreenScraper doesn't know it. */
-    fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, title: String = game.title): SsGame? {
+    fun lookup(game: Game, hash: Hashes.Result?, langs: List<String>, region: Region, title: String = game.searchTitle): SsGame? {
         val system = ScrapeSystems.screenScraper(game) ?: return null
         // A shortcut holding a title id (a PS4 game's "[ps4_title_id] CUSA04943") is matched by that id too.
         val serial = ScrapeSystems.serial(game)
@@ -874,9 +1006,9 @@ class ScreenScraper(private val s: ScrapeSettings) {
             } catch (e: HttpError) {
                 when (e.code) {
                     429 -> if (attempt < 3) { Thread.sleep(wait); wait *= 2 } else throw e
-                    430 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_quota))
+                    430 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_quota), passing = true)
                     431 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_unknown))
-                    401, 423 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_closed))
+                    401, 423 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_closed), passing = true)
                     403 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_dev))
                     426 -> throw SourceDown(Tx.s(R.string.scrape_down_ss_version))
                     else -> throw e
@@ -966,59 +1098,75 @@ class ScreenScraper(private val s: ScrapeSettings) {
 }
 
 /** SteamGridDB with the user's API key: box grids, heroes and logos. */
-class SteamGridDb(key: String) {
-    private val base = "https://www.steamgriddb.com/api/v2"
+class SteamGridDb(key: String, private val base: String = "https://www.steamgriddb.com/api/v2") {
     private val headers = mapOf("Authorization" to "Bearer $key")
 
-    private fun get(path: String): JSONArray? = try {
-        JSONObject(Net.text(base + path, headers)).optJSONArray("data")
+    /** The answer's list. Asked too fast it waits and asks again, twice; busy still, that is a failure, not "no pictures". */
+    private fun get(path: String, tries: Int = 3): List<JsonObject> = try {
+        ((Json.parseToJsonElement(Net.text(base + path, headers)) as? JsonObject)?.get("data") as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
+    } catch (e: kotlinx.serialization.SerializationException) {
+        throw IOException("SteamGridDB sent something unexpected")
     } catch (e: HttpError) {
         when (e.code) {
             401, 403 -> throw SourceDown(Tx.s(R.string.scrape_down_sgdb_key))
-            404 -> null
-            429 -> { Thread.sleep(2000); null }
+            404 -> emptyList()
+            429 -> {
+                if (tries <= 1) throw e
+                Thread.sleep((e.retryAfter?.toLongOrNull() ?: 2).coerceIn(1, 15) * 1000)
+                get(path, tries - 1)
+            }
             else -> throw e
         }
     }
 
+    private fun JsonObject.text(field: String): String = (get(field) as? JsonPrimitive)?.contentOrNull.orEmpty()
+    private fun JsonObject.int(field: String): Int? = (get(field) as? JsonPrimitive)?.intOrNull
+
     /** SteamGridDB's id for [game], when its name search finds a close match. */
-    fun gameId(game: Game): Int? = find(game.title)?.first
+    fun gameId(game: Game): Int? = find(game.searchTitle)?.first
 
     /** SteamGridDB's (id, name) for the closest title, when its name search finds a close match. */
     fun find(title: String): Pair<Int, String>? {
-        val hits = get("/search/autocomplete/${Net.enc(Library.cleanTitle(title))}").objects()
-        return hits.maxByOrNull { Match.similarity(it.optString("name"), title) }
-            ?.takeIf { Match.similarity(it.optString("name"), title) >= 0.6f }?.let { it.optInt("id") to it.optString("name") }
+        val hits = get("/search/autocomplete/${Net.enc(io.github.zahakj.tandem.GameFinder.cleanTitle(title))}")
+        return hits.maxByOrNull { Match.similarity(it.text("name"), title) }
+            ?.takeIf { Match.similarity(it.text("name"), title) >= 0.6f }?.let { (it.int("id") ?: 0) to it.text("name") }
     }
 
     /**
      * Box grids (square first, then the tall ones; the tall ones first for a system whose box is a tall case,
-     * [portrait]), heroes and logos for [id], in the order of [langs] and then the sharpest first ([ranked]).
+     * [portrait]), heroes and logos for [id], in the order of [langs] and then the sharpest first ([ranked]). With
+     * [only] a shape, only the grids of that shape.
      */
-    fun candidates(id: Int, kind: MediaKind, langs: List<String>, portrait: Boolean = false): List<Candidate> {
+    fun candidates(id: Int, kind: MediaKind, langs: List<String>, portrait: Boolean = false, only: CoverShape = CoverShape.Box): List<Candidate> {
         val square = "/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false"
         val tall = "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false"
         val paths = when (kind) {
-            MediaKind.Box -> if (portrait) listOf(tall, square) else listOf(square, tall)
+            MediaKind.Box -> when {
+                only == CoverShape.Square -> listOf(square)
+                only == CoverShape.Tall -> listOf(tall)
+                portrait -> listOf(tall, square)
+                else -> listOf(square, tall)
+            }
             MediaKind.Hero -> listOf("/heroes/game/$id?types=static&nsfw=false&humor=false")
             MediaKind.Logo -> listOf("/logos/game/$id?types=static&nsfw=false&humor=false")
             else -> return emptyList()
         }
         return paths.flatMap { p ->
-            ranked(kind, get(p).objects().mapNotNull { o ->
-                val url = o.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"), o.optString("language"))
+            ranked(kind, get(p).mapNotNull { o ->
+                val url = o.text("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
+                Image(url, o.text("thumb").ifBlank { url }, o.int("width") ?: 0, o.int("height") ?: 0, o.text("language"), o.int("score"), o.int("id") ?: 0)
             }, langs)
         }.take(16).map {
             Candidate(
                 kind, "SteamGridDB", it.url, it.thumb, listOf("${it.width}×${it.height}", it.language).filter(String::isNotBlank).joinToString(" · "),
                 languageRank = ScrapeLanguages.rankOf(listOfNotNull(it.language.takeIf(String::isNotBlank)), langs),
+                width = it.width, height = it.height,
             )
         }
     }
 
-    /** One picture SteamGridDB lists, with the size it gives and the language of the text in it ("" for none). */
-    data class Image(val url: String, val thumb: String, val width: Int, val height: Int, val language: String = "")
+    /** One picture SteamGridDB lists, with the size it gives, the language of the text in it ("" for none), its votes and number. */
+    data class Image(val url: String, val thumb: String, val width: Int, val height: Int, val language: String = "", val score: Int? = null, val id: Int = 0)
 
     companion object {
         fun supports(kind: MediaKind) = kind == MediaKind.Box || kind == MediaKind.Hero || kind == MediaKind.Logo
@@ -1028,12 +1176,17 @@ class SteamGridDb(key: String) {
          * bigger ones first: a 3840 x 1240 hero before a 1920 x 620 one, a 1024 grid before a 512. Sizes at or past what
          * Tandem keeps of [kind] ([MediaKind.maxPx]) count as the same, so among pictures that are all big enough the
          * votes still decide. A picture in a language outside [langs] comes last but is still offered: one in another
-         * language beats none.
+         * language beats none. Pictures with the same votes go by their number, oldest first, so two devices asking on
+         * the same day never get them in another order.
          */
-        fun ranked(kind: MediaKind, images: List<Image>, langs: List<String> = emptyList()): List<Image> = Ranking<Image>(
-            { ScrapeLanguages.rankOf(listOfNotNull(it.language.takeIf(String::isNotBlank)), langs) },
-            { -minOf(maxOf(it.width, it.height), kind.maxPx) },
-        ).order(images)
+        fun ranked(kind: MediaKind, images: List<Image>, langs: List<String> = emptyList()): List<Image> {
+            val voted = images.all { it.score != null }
+            return Ranking<Image>(
+                { ScrapeLanguages.rankOf(listOfNotNull(it.language.takeIf(String::isNotBlank)), langs) },
+                { -minOf(maxOf(it.width, it.height), kind.maxPx) },
+                { if (voted) -it.score!! else 0 }, { if (voted) it.id else 0 },
+            ).order(images)
+        }
     }
 }
 

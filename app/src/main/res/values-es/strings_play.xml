@@ -17,26 +17,27 @@
     <string name="play_perf_ayn_only">Solo en AYN</string>
     <string name="play_perf_ayn_only_help">Estos ajustes requieren un dispositivo AYN.</string>
     <string name="play_perf_ayn_only_toast">Este dispositivo no tiene los modos de rendimiento de AYN</string>
-    <string name="play_perf_needs_shizuku">Requiere Shizuku</string>
-    <string name="play_perf_needs_shizuku_help">Inicia Shizuku para cambiar el rendimiento, el ventilador y el refresco.</string>
-    <string name="play_perf_needs_shizuku_toast">Necesita Shizuku en marcha, con Tandem permitido</string>
+    <string name="play_perf_needs_shizuku">Requiere acceso al dispositivo</string>
+    <string name="play_perf_needs_shizuku_help">Activa el acceso al dispositivo para cambiar el rendimiento, el ventilador y el refresco.</string>
+    <string name="play_perf_needs_shizuku_toast">Primero activa el acceso al dispositivo en Ajustes</string>
     <string name="play_perf_mode">Modo de rendimiento</string>
     <string name="play_perf_mode_help">Elige el modo de rendimiento para los juegos.</string>
     <string name="play_perf_fan">Modo del ventilador</string>
     <string name="play_perf_fan_help">Elige cómo funciona el ventilador al jugar.</string>
     <string name="play_perf_refresh">Frecuencia de refresco</string>
     <string name="play_perf_refresh_help">Elige la frecuencia de refresco de la pantalla de arriba al jugar.</string>
+    <string name="play_perf_refresh_help_one">Elige la frecuencia de refresco al jugar.</string>
     <string name="play_perf_default">Predeterminado</string>
     <string name="play_perf_default_is">Predeterminado · %1$s</string>
     <string name="play_perf_as_in_settings">Como en Ajustes: %1$s</string>
     <string name="play_perf_keep_sub">Lo deja como está</string>
     <string name="play_perf_game_help">Solo para este juego; Predeterminado sigue Ajustes › Al jugar › Rendimiento y suspensión.</string>
     <string name="play_shot_saved">Captura guardada y copiada: pégala donde quieras</string>
-    <string name="play_shot_needs_shizuku">Las capturas necesitan Shizuku</string>
+    <string name="play_shot_needs_shizuku">Las capturas necesitan el acceso al dispositivo</string>
     <string name="play_shot_no_screen">No se encontró la pantalla del juego</string>
     <string name="play_shot_failed">No se pudo tomar la captura</string>
     <string name="play_no_game">Primero inicia un juego: esto captura el juego en la otra pantalla</string>
-    <string name="play_clip_needs_shizuku">Los clips necesitan Shizuku</string>
+    <string name="play_clip_needs_shizuku">Los clips necesitan el acceso al dispositivo</string>
     <string name="play_clip_busy">Ya se está grabando un clip</string>
     <string name="play_clip_failed">No se pudo grabar el clip</string>
     <string name="play_clip_not_saved">No se pudo guardar el clip</string>
@@ -72,7 +73,7 @@
     <string name="play_problem_app_missing">%1$s ya no está instalado</string>
     <string name="play_problem_app_missing_text">Reinstálalo desde su tienda u ocúltalo de Android Games.</string>
     <string name="play_problem_not_offline">No se pudo pasar a sin conexión, juego no iniciado</string>
-    <string name="play_problem_not_offline_text">El modo avión no se activó, así que no se inició nada. Revisa que Shizuku esté en marcha, o inícialo de todos modos.</string>
+    <string name="play_problem_not_offline_text">El modo avión no se activó, así que no se inició nada. Revisa que el acceso al dispositivo esté activado, o inícialo de todos modos.</string>
     <string name="play_close_outside">%1$s · abierto fuera de Tandem</string>
     <string name="play_close_played">%1$s · jugado %2$s esta vez</string>
     <string name="play_close_where">%1$s · %2$s</string>
@@ -98,7 +99,7 @@
     <string name="play_close_many_text">Iniciar %1$s los cerrará todos. Se perderá todo lo que no hayas guardado en ellos.</string>
     <string name="play_close_resume_it">Continuarlo</string>
     <string name="play_close_resume">Continuar %1$s</string>
-    <string name="play_move_needs_shizuku">Mover apps entre pantallas necesita Shizuku</string>
+    <string name="play_move_needs_shizuku">Mover apps entre pantallas necesita el acceso al dispositivo</string>
     <string name="play_move_refused">Android no quiso mover esa app</string>
     <string name="play_move_back">Devuelta. %1$s abre como antes</string>
     <string name="play_move_to_bottom">Movida a la pantalla de abajo. %1$s abrirá ahí desde ahora (mantén Atrás otra vez para deshacer)</string>
@@ -115,7 +116,7 @@
     <string name="play_save_why_user">Eden Duo todavía no tiene usuario</string>
     <string name="play_save_from_eden">Continuado desde tu partida de Eden Duo</string>
     <string name="play_save_from_native">Continuado desde tu partida nativa</string>
-    <string name="play_cant_see_running">No se pueden revisar los juegos abiertos sin Shizuku</string>
+    <string name="play_cant_see_running">No se pueden revisar los juegos abiertos sin el acceso al dispositivo</string>
     <string name="play_shortcut_key_empty">\"%1$s\" está vacío</string>
     <string name="play_shortcut_empty">%1$s está vacío</string>
     <string name="play_shortcut_no_id">%1$s no tiene un ID de juego</string>
@@ -137,6 +138,7 @@
     <string name="play_player_kicker">● EMULADOR NUEVO</string>
     <string name="play_player_title">¿Abrir %1$s con %2$s?</string>
     <string name="play_player_body">%1$s viene de un archivo de plataforma en tu carpeta ROMs, no de Tandem, y recibirá el archivo de este juego. Di que sí solo si ese archivo lo pusiste tú.</string>
+    <string name="play_player_body_esde">%1$s viene de las listas de ES-DE, no de Tandem. Recibirá el archivo de este juego. Di que sí solo si pusiste tú esas listas.</string>
     <string name="play_player_body_custom">Esta línea de inicio es tuya, no uno de los emuladores de Tandem, y abre exactamente lo que dice. Di que sí solo si la escribiste tú.</string>
     <string name="play_player_allow">Sí, usarlo</string>
 </resources>

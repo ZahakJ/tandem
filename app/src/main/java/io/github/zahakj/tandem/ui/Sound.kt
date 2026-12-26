@@ -567,7 +567,45 @@ object Music {
     /** Which list [queue] was taken from, so switching theme starts the new list instead of finishing the old. */
     private var queueFrom: List<File> = emptyList()
 
-    fun init(ctx: Context) { app = ctx.applicationContext }
+    fun init(ctx: Context) {
+        val first = app == null
+        app = ctx.applicationContext
+        if (!first) return
+        val filter = android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF).apply { addAction(android.content.Intent.ACTION_SCREEN_ON) }
+        runCatching {
+            app?.registerReceiver(object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: Context, i: android.content.Intent) { if (interactive()) wake() else sleep() }
+            }, filter)
+        }
+    }
+
+    private fun interactive(): Boolean = app?.getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
+
+    /** The device sleeps: nothing plays, whatever Tandem's windows were told. A screensaver isn't sleep. */
+    @Volatile private var asleep = false
+
+    /** The device went to sleep: no music, no focus and no [healer]; windows that stopped without a word are forgotten. */
+    private fun sleep() {
+        if (!io.github.zahakj.tandem.MainActivity.onScreen) { shownBy.clear(); visible = false }
+        asleep = true
+        silence()
+    }
+
+    /** Awake again. A window that comes back starts the music itself ([front]); one that never stopped has it back here. */
+    private fun wake() {
+        if (!asleep) return
+        asleep = false
+        if (!visible) return
+        holdWanted(fresh = true)
+        refresh()
+        heal()
+    }
+
+    private fun silence() {
+        main.removeCallbacks(healer)
+        stopAll()
+        abandonFocus()
+    }
 
     /**
      * The Tandem windows on screen. Android can run a second home activity for a moment (after an update, or when it
@@ -587,6 +625,7 @@ object Music {
         if (visible && id in shownBy) return
         shownBy += id
         visible = true
+        asleep = !interactive()
         dim = 1f
         // A soundbite left ducked when Tandem went away (a launch) is over: the music comes back at full level.
         main.removeCallbacksAndMessages(BITE)
@@ -629,6 +668,7 @@ object Music {
     private val healer = object : Runnable {
         override fun run() {
             if (!visible) return
+            if (!interactive()) { sleep(); return }
             main.postDelayed(this, HEAL_MS)
             val look = Store.settings.look
             if (gameUp || jingling || playing) return
@@ -642,26 +682,28 @@ object Music {
         }
     }
 
-    private fun heal() { main.removeCallbacks(healer); main.postDelayed(healer, HEAL_MS) }
+    private fun heal() { main.removeCallbacks(healer); if (!asleep) main.postDelayed(healer, HEAL_MS) }
     private const val HEAL_MS = 5_000L
     private const val TAG = "Tandem"
     /** When the music last stopped, so its fade-out isn't taken for someone else's music. */
     private var stoppedAt = 0L
 
-    /** [owner] left the screen (a game is running, or the device slept): with no Tandem window left, fade out and stop. */
+    /**
+     * [owner] left the screen (a game is running, the device slept, or it was closed): with no Tandem window left, fade
+     * out and stop. Every window says so when it stops and when it is destroyed, an older one too: one that stayed
+     * in [shownBy] kept the music on for as long as Tandem ran.
+     */
     fun pause(owner: Any) {
-        shownBy -= System.identityHashCode(owner)
+        if (!shownBy.remove(System.identityHashCode(owner))) return
         if (shownBy.isNotEmpty()) { Log.i(TAG, "Music: another Tandem window stopped, still showing"); return }
         visible = false
-        main.removeCallbacks(healer)
-        stopAll()
-        abandonFocus()
+        silence()
     }
 
     /** Re-reads the settings: starts, stops, switches track or changes volume. */
     fun refresh() {
         val look = Store.settings.look
-        if (!look.music || !visible || yielded || gameUp) { stopAll(); holdWanted(); return }
+        if (!look.music || !visible || asleep || yielded || gameUp) { stopAll(); holdWanted(); return }
         if (!holdFocus(FocusHold.Gain.Music)) { stopAll(); return }
         val files = files()
         if (files.isNotEmpty()) {
@@ -731,7 +773,7 @@ object Music {
             val now = SystemClock.uptimeMillis()
             val look = Store.settings.look
             val song = Tracks.jingle
-            if (jingling || now - lastJingle < 60_000 || !look.music || !visible || yielded || gameUp) return@post
+            if (jingling || now - lastJingle < 60_000 || !look.music || !visible || asleep || yielded || gameUp) return@post
             if (!SynthEngine.running || playsFiles) return@post
             val ctx = app ?: return@post
             lastJingle = now
@@ -864,7 +906,7 @@ object Music {
     /** The focus Tandem should hold right now ([FocusHold.want]). */
     private fun wanted(): FocusHold.Gain? {
         val look = Store.settings.look
-        return FocusHold.want(visible, gameUp, yielded, look.music, look.sounds)
+        return FocusHold.want(visible && !asleep, gameUp, yielded, look.music, look.sounds)
     }
 
     /** Holds what [wanted] says, or lets the focus go. */
@@ -918,8 +960,8 @@ object Music {
             player = MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 setDataSource(file.path)
-                setOnCompletionListener { stopFile(); if (visible && Store.settings.look.music) next() }
-                setOnErrorListener { _, _, _ -> main.post { stopFile(); next() }; true }
+                setOnCompletionListener { stopFile(); if (visible && !asleep && Store.settings.look.music) next() }
+                setOnErrorListener { _, _, _ -> main.post { stopFile(); if (visible && !asleep && Store.settings.look.music) next() }; true }
                 prepare()
                 setVolume(0f, 0f)
                 start()

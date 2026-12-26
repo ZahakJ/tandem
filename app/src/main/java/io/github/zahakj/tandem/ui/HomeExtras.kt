@@ -2,7 +2,6 @@ package io.github.zahakj.tandem.ui
 
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -166,7 +165,7 @@ fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: St
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { HomeExtras.cardFocused = false } }
     FocusCard(
         modifier.onFocusChanged { HomeExtras.cardFocused = it.hasFocus }.takesFocus(routeKey, HomeExtras.RESUME, target == HomeExtras.RESUME), glow = SystemColors.of(game.platform.id), shape = RoundedCornerShape(28.dp),
-        onFocus = { Selection.current = Selected.GameItem(game); IconGrid.spot = null; Panels.focusedApp = null },
+        onFocus = { Panels.focusedApp = null; Selection.followNext { Selection.current = Selected.GameItem(game); IconGrid.spot = null } },
         entry = true, going = running != null && RunningClose.leaving == running.pkg,
         // Y here may start closing the game, so a long press (which is Y elsewhere) opens the game's options instead.
         onLongPress = { Nav.openMenu(game) },
@@ -184,7 +183,7 @@ fun ResumePage(game: Game, running: RunningGame?, deck: List<Game>, routeKey: St
         }
         val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
         val sign = startSign
-        AnimatedContent(
+        KeyedContent(
             game to running, Modifier.fillMaxSize(), label = "continue-card",
             contentKey = { it.first.key },
             transitionSpec = {
@@ -211,7 +210,7 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
         // A soft blur of the art fills the card behind the text; the art itself sits crisp on the right and fades
         // in from the left, so any hard edge in the picture (scraped art is often a composite of box, device
         // and logo) or around it melts into the blur instead of showing as a seam.
-        val still = remember(game.key, Store.meta) { Libraries.of(game)?.let { it.hero(game) ?: it.screenshot(game) ?: it.box(game) } }
+        val still = remember(game.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.let { it.hero(game) ?: it.screenshot(game) ?: it.box(game) } }
         if (still != null) {
             AsyncImage(
                 still, null, Modifier.fillMaxSize().blur(26.dp).graphicsLayer { alpha = 0.5f },
@@ -228,13 +227,23 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
                     LiveDot(size = 9.dp)
                     Spacer(Modifier.width(7.dp))
                 }
-                Text(
-                    Tx.s(if (running != null) R.string.home_resume_continue else R.string.home_continue_last), Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
-                if (deck.size > 1) {
-                    Spacer(Modifier.weight(1f))
-                    DeckDots(deck, game.key, focused)
+                val words = Tx.s(if (running != null) R.string.home_resume_continue else R.string.home_continue_last)
+                val style = MaterialTheme.typography.labelLarge.onArt()
+                // Many rows of icons leave a narrow card: L2 and R2 beside the dots make room for its words, and only
+                // then do the words get smaller.
+                androidx.compose.ui.layout.SubcomposeLayout(Modifier.weight(1f)) { c ->
+                    val loose = c.copy(minWidth = 0, minHeight = 0)
+                    val gap = 6.dp.roundToPx()
+                    val natural = subcompose("natural") { Text(words, style = style, maxLines = 1, softWrap = false) }.first().measure(androidx.compose.ui.unit.Constraints())
+                    fun dots(buttons: Boolean) = subcompose(buttons) { if (deck.size > 1) DeckDots(deck, game.key, focused, buttons) }.firstOrNull()?.measure(loose)
+                    val dots = dots(true)?.let { if (natural.width + gap + it.width > c.maxWidth) dots(false) else it }
+                    val room = (c.maxWidth - (dots?.let { it.width + gap } ?: 0)).coerceAtLeast(0)
+                    val said = subcompose("words") { FitText(words, style, color = Color.White, minScale = 0.6f) }.first().measure(loose.copy(maxWidth = room))
+                    val h = maxOf(said.height, dots?.height ?: 0)
+                    layout(c.maxWidth, h) {
+                        said.placeRelative(0, (h - said.height) / 2)
+                        dots?.placeRelative(c.maxWidth - dots.width, (h - dots.height) / 2)
+                    }
                 }
             }
             // The logo takes whatever height is left, so the text and buttons below always fit the card.
@@ -277,20 +286,20 @@ private fun CardFace(game: Game, running: RunningGame?, focused: Boolean, deck: 
     }
 }
 
-/** L2, a dot for each game on the card (its own lit), R2: they step through them while the card has the highlight. */
+/** L2, a dot for each game on the card (its own lit), R2: they step through them while the card has the highlight. Without [buttons] only the dots. */
 @Composable
-private fun DeckDots(deck: List<Game>, shown: String, focused: Boolean) {
+private fun DeckDots(deck: List<Game>, shown: String, focused: Boolean, buttons: Boolean) {
     Row(
         Modifier.graphicsLayer { alpha = if (focused) 1f else 0.6f }.darkChip().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         // Trying layouts L2 and R2 change the layout's size instead: the dots stay, the buttons fade.
-        Box(Modifier.awayWhileTrying()) { ButtonHint("L2", "", Palette.Lavender, tappable = focused && !LayoutSwitch.open) }
+        if (buttons) Box(Modifier.awayWhileTrying()) { ButtonHint("L2", "", Palette.Lavender, tappable = focused && !LayoutSwitch.open) }
         deck.forEach { g ->
             val on = g.key == shown
             Box(Modifier.size(if (on) 8.dp else 6.dp).clip(CircleShape).background(if (on) Palette.OnChip else Palette.OnChip.copy(alpha = 0.4f)))
         }
-        Box(Modifier.awayWhileTrying()) { ButtonHint("R2", "", Palette.Lavender, tappable = focused && !LayoutSwitch.open) }
+        if (buttons) Box(Modifier.awayWhileTrying()) { ButtonHint("R2", "", Palette.Lavender, tappable = focused && !LayoutSwitch.open) }
     }
 }
 

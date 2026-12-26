@@ -18,13 +18,21 @@
 | المصدر | المكان |
 | --- | --- |
 | قائمة ألعاب بجانب الألعاب | `ROMs/<system folder>/gamelist.xml` |
-| ES-DE | `ES-DE/gamelists/<system>/gamelist.xml` في التخزين الداخلي |
+| ES-DE | `ES-DE/gamelists/<system>/gamelist.xml` في التخزين الداخلي أو على بطاقة SD |
 | Cocoon | أحدث مجلد `ROMs/backups/cocoon_backup_*`، في `categories/metadata/<system>/gamelist.xml` |
 
 `<system>` هو `id` المنصّة أو أحد أسماء `art` الخاصة بها في [`platforms.json`](platforms.md)، فلـ 3DS يعمل `n3ds` و`3ds` كلاهما.
 
 > [!TIP]
 > للاستيراد من Cocoon، اصنع نسخة احتياطية في Cocoon أولًا وتأكّد أنها محفوظة تحت `ROMs/backups/`.
+
+## صور ES-DE تبقى في مكانها
+
+يعرض Tandem الصور والمقاطع والكتيّبات التي جلبها ES-DE من مجلد ES-DE نفسه مباشرة. لا يُنسخ شيء، ولا يكتب Tandem هناك ولا يغيّر اسمًا ولا يحذف شيئًا أبدًا.
+
+- **المكان:** `ES-DE/downloaded_media` في أعلى التخزين الداخلي أو بطاقة SD، أو المجلد المحدّد في ES-DE باسم **Game media directory**.
+- **ما تجلبه لاحقًا في ES-DE** يظهر بعد البحث التالي، من دون استيراد.
+- **صورك أولًا:** ما اخترته في Tandem، ثم ما في مجلدات ألعابك و`ROMs/downloaded_media`، ثم صور ES-DE.
 
 ## ما الذي ينتقل
 

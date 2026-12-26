@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Game
+import io.github.zahakj.tandem.remote.Archiving
 import io.github.zahakj.tandem.remote.Job
 import io.github.zahakj.tandem.remote.PcCovers
 import io.github.zahakj.tandem.remote.PcGames
@@ -33,7 +35,13 @@ import kotlinx.coroutines.delay
  */
 @Composable
 fun BoxScope.PcGameMark(game: Game) {
-    if (game.remote == null) return
+    if (game.remote == null) {
+        // Being compared with the PC's copy before it is archived: a ring that fills.
+        val put = Archiving.jobOf(game) ?: return
+        val accent = Palette.Butter
+        Canvas(Modifier.fillMaxSize()) { drawArchiving(accent) { Archiving.progressOf(put) } }
+        return
+    }
     // Its cover, asked for only by tiles that rest on screen: one scrolled past is never looked for.
     LaunchedEffect(game, PcGames.games, PcStore.config.lookUp) { delay(RESTS_MS); PcCovers.want(game) }
     DisposableEffect(game) { onDispose { PcCovers.leave(game) } }
@@ -43,6 +51,7 @@ fun BoxScope.PcGameMark(game: Game) {
     // Only the Shop shows a game that is on both; the library shows the one here, without a mark.
     val here = job == null && PcGames.here(game) != null
     if (here) { Canvas(Modifier.fillMaxSize()) { drawHereMark() }; return }
+    if (job == null && game.remote.archived != null) { Canvas(Modifier.fillMaxSize()) { drawArchived() }; return }
     Canvas(Modifier.fillMaxSize()) { drawPcMark(job, away, accent) { job?.let(PcGames::progressOf) ?: 0f } }
 }
 
@@ -75,6 +84,36 @@ private fun DrawScope.drawPcMark(job: Job?, away: Boolean, accent: Color, progre
             }
         }
     }
+}
+
+/** Archived: its picture greyed, and a small box in the corner. */
+private fun DrawScope.drawArchived() {
+    drawRect(Color.Gray, blendMode = BlendMode.Saturation)
+    drawRect(Color.Black.copy(alpha = 0.42f))
+    atCorner { d ->
+        drawCircle(Color.Black.copy(alpha = 0.62f), d / 2, Offset(d / 2, d / 2))
+        box(d, Color.White.copy(alpha = 0.95f))
+    }
+}
+
+private fun DrawScope.drawArchiving(accent: Color, progress: () -> Float) = atCorner { d ->
+    drawCircle(Color.Black.copy(alpha = 0.62f), d / 2, Offset(d / 2, d / 2))
+    val w = d * 0.1f
+    val at = Offset(w * 0.8f, w * 0.8f)
+    val size = Size(d - w * 1.6f, d - w * 1.6f)
+    drawArc(Color.White.copy(alpha = 0.25f), 0f, 360f, false, at, size, style = Stroke(w))
+    drawArc(accent, -90f, 360f * progress(), false, at, size, style = Stroke(w, cap = StrokeCap.Round))
+    box(d, Color.White, 0.78f)
+}
+
+/** An archive box: a lid, and under it the box with its label. */
+private fun DrawScope.box(d: Float, ink: Color, scale: Float = 1f) {
+    fun at(x: Float, y: Float) = Offset(d * (0.5f + (x - 0.5f) * scale), d * (0.5f + (y - 0.5f) * scale))
+    fun size(w: Float, h: Float) = Size(d * w * scale, d * h * scale)
+    val r = CornerRadius(d * 0.03f * scale)
+    drawRoundRect(ink, at(0.25f, 0.29f), size(0.5f, 0.13f), r)
+    drawRoundRect(ink, at(0.29f, 0.45f), size(0.42f, 0.27f), r)
+    drawRoundRect(Color.Black.copy(alpha = 0.75f), at(0.42f, 0.51f), size(0.16f, 0.055f), r)
 }
 
 /** On this device already: a tick. */

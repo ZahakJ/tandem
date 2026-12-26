@@ -5,7 +5,6 @@ import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
@@ -117,6 +116,7 @@ import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.data.HomeStore
+import io.github.zahakj.tandem.data.CoverRule
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.shownStatus
 import kotlinx.coroutines.CoroutineScope
@@ -397,7 +397,7 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
             SpotlightBack.Description -> st.toggleStory()
             SpotlightBack.Top -> st.show(0)
             SpotlightBack.Home -> st.showGroup(home)
-            SpotlightBack.Nothing -> if (!st.focused) focusStage()
+            SpotlightBack.Nothing -> if (!st.focused) focusStage() else HomeBump.bump()
         }
     }
 
@@ -570,7 +570,7 @@ private fun RailView(st: RailState, rail: SpotlightRail, boxW: Dp, boxH: Dp, til
     LaunchedEffect(entries) { CoverShapes.warm(ctx, entries.mapNotNull { it.game }) }
     // One shape for the whole group's covers (SpotlightSteps.groupShape): an even column, never a jumpy mix.
     val shape by remember(entries) {
-        derivedStateOf { SpotlightSteps.groupShape(entries.asSequence().mapNotNull { it.game }.take(48).map { CoverShapes.of(ctx, it) }.toList()) }
+        derivedStateOf { SpotlightSteps.groupShape(entries.asSequence().mapNotNull { it.game }.take(48).map { CoverArts.chosen(ctx, it)?.ratio ?: CoverShapes.of(ctx, it) }.toList()) }
     }
     val g = st.currentGroup
     val glow = Palette.highlightFor(g?.color ?: Palette.Mint)
@@ -639,7 +639,9 @@ private fun RailTile(
     // The cover is centred on its place on the rail; the name hangs under it.
     val coverHpx = with(density) { boxH.toPx() }
     val game = e.game
-    val aspect = if (game != null) shape else null
+    // A cover in the shape the player chose (CoverShape) stands in it, the group's others in the group's.
+    val own = if (game != null) CoverArts.chosen(LocalContext.current, game) else null
+    val aspect = if (game == null) null else own?.ratio?.takeIf { shape == null || !CoverRule.near(it, shape) } ?: shape
     val (cw, ch) = if (game != null) SpotlightSteps.coverSize(aspect, boxW.value, boxH.value) else min(boxW, boxH).value.let { it to it }
     val corner = if (game != null) 8.dp else (ch * 0.22f).dp
     // Past Regular the ring grows at half the pace, so Bold and Chunky are two lines (5 and 6 dp) and neither is heavy.
@@ -684,12 +686,12 @@ private fun RailTile(
                             if (f > 0.01f) drawRoundRect(ringColor, topLeft, ringSize, radius, alpha = f, style = stroke)
                         }
                     }
-                    .clip(RoundedCornerShape(corner)),
+                    .clip(rounded(corner)),
             ) {
                 // Decoded for the highlighted size, so the tile stays sharp when it grows.
                 val decode = (maxOf(cw, ch) * SpotlightRail.FOCUS).dp
                 // Until the cover's shape is known it is fitted, never cropped, so no cartridge loses its top for a frame.
-                if (game != null) GameBoxArt(game, decode, if (aspect == null) ContentScale.Fit else ContentScale.Crop)
+                if (game != null) GameBoxArt(game, decode, if (aspect == null) ContentScale.Fit else ContentScale.Crop, only = own)
                 else e.item?.let { TileArtView(it.art, decode) }
                 if (running) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(9.dp).clip(CircleShape).background(Palette.Mint))
             }
@@ -771,21 +773,24 @@ internal fun SpotlightArt(game: Game, mode: String, motion: Boolean, place: Alig
         val h = constraints.maxHeight
         val px = maxOf(w, h)
         val lib = Libraries.of(game)
-        val picks = if (mode == "art" && strict) rememberBackdrops(game, bottom = true).filter { it.kind != io.github.zahakj.tandem.Backdrop.Kind.Box } else emptyList()
+        val picks = if (mode == "art" && strict) rememberBackdrops(game, bottom = true)
+            // A cover is blurred below; the tile made from a game's own icon is shown whole.
+            .filter { it.kind != io.github.zahakj.tandem.Backdrop.Kind.Box || io.github.zahakj.tandem.inside.GamePictures.isWide(it.file) != null } else emptyList()
         val choice = if (picks.isNotEmpty()) rememberArtChoice(picks, w, h, strict = true) else null
         // On the top screen: the picture pinned there in the game's edit screen, else its hero or a screenshot.
-        val art = if (mode == "art" && !strict) remember(game.key, game.meta.hero, game.meta.screenshot, game.meta.topArt) {
+        val art = if (mode == "art" && !strict) remember(game.key, game.meta.hero, game.meta.screenshot, game.meta.topArt, io.github.zahakj.tandem.inside.GamePictures.revision) {
             lib?.pinned(game, bottom = false) ?: lib?.hero(game) ?: lib?.screenshot(game)
         } else null
         if (choice != null) {
-            if (choice.soft(w, h)) ContainedArt(choice, w, h, SystemColors.of(game.platform.id), motion, place)
-            else KenBurns(rememberSizedRequest(choice.file, px), Modifier.fillMaxSize(), moving = motion, alignment = choice.align)
+            val framed = rememberArtFrame(choice.file, io.github.zahakj.tandem.data.ArtScreen.Bottom) != null
+            if (!framed && (choice.soft(w, h) || io.github.zahakj.tandem.inside.GamePictures.isTile(choice.file))) ContainedArt(choice, w, h, SystemColors.of(game.platform.id), motion, place)
+            else KenBurns(rememberSizedRequest(choice.file, px), Modifier.fillMaxSize(), moving = motion, alignment = choice.align, screen = io.github.zahakj.tandem.data.ArtScreen.Bottom)
         } else if (picks.isNotEmpty()) {
             // The choice is read from the files' headers in a moment: nothing until then, rather than the cover's blur.
         } else if (art != null) {
-            KenBurns(rememberSizedRequest(art, px), Modifier.fillMaxSize(), moving = motion)
+            KenBurns(rememberSizedRequest(art, px), Modifier.fillMaxSize(), moving = motion, screen = LocalScreenSlot.current.art)
         } else {
-            val box = remember(game.key, game.meta.box) { lib?.box(game) }
+            val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { lib?.box(game) }
             val c = SystemColors.of(game.platform.id)
             Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c.copy(alpha = 0.5f), c.copy(alpha = 0.12f)))))
             // A small decode, blurred: the cover's colours without its detail. Before Android 12 the blur is
@@ -855,7 +860,7 @@ private fun Modifier.spotlightFade(frame: SpotlightFrame, chrome: State<Float>, 
 @Composable
 private fun SpotPanel(st: RailState, maxH: Dp) {
     val entry = st.spotEntry ?: return
-    AnimatedContent(
+    KeyedContent(
         entry, Modifier.fillMaxWidth(), contentKey = { it.key },
         transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) },
         contentAlignment = Alignment.BottomStart, label = "spotlight-panel",
@@ -1043,25 +1048,35 @@ private fun FactLine(game: Game, running: Boolean) {
     )
 }
 
+/** One fact of how far you are in a game. [stars]: a rating in halves, drawn as stars where there is room. [share]: how much of it, 0..1; -1 for none. */
+internal data class PlayStat(val label: String, val value: String, val color: Color? = null, val stars: Int = 0, val share: Float = -1f)
+
+/** The facts of how far you are in [game], the ones there are. [trophies]: looked up already, else the ones fetched before. */
+internal fun playStats(game: Game, trophies: TrophyCount?): List<PlayStat> {
+    val meta = game.meta
+    return buildList {
+        playProgress(meta)?.let { add(PlayStat(Tx.s(R.string.home_spotlight_played), it)) }
+        if (meta.lastPlayed > 0) add(PlayStat(Tx.s(R.string.home_spotlight_last_played), ago(meta.lastPlayed)))
+        if (meta.playCount > 0) add(PlayStat(Tx.p(R.plurals.home_spotlight_sessions, meta.playCount), "${meta.playCount}"))
+        meta.shownStatus?.let { add(PlayStat(Tx.s(R.string.home_spotlight_status), it.label, Palette.readable(it.color))) }
+        game.myRating?.let { add(PlayStat(Tx.s(R.string.screens_rating), "★ ${RatingUi.stars(it)}", stars = it)) }
+        val won = trophies?.takeIf { it.total > 0 }?.let { PlayStat(Tx.s(R.string.home_spotlight_achievements), "${it.earned}/${it.total}", Palette.readable(it.color), share = it.earned.toFloat() / it.total) }
+            ?: trophyChip(game)?.removePrefix("🏆 ")?.let { PlayStat(Tx.s(R.string.home_spotlight_achievements), it) }
+        won?.let(::add)
+    }
+}
+
 /** Play time, when it was last played, how many sessions, its status and achievements: the ones there are. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlayStats(game: Game) {
-    val meta = game.meta
-    val stats = buildList {
-        playProgress(meta)?.let { add(it to Tx.s(R.string.home_spotlight_played)) }
-        if (meta.lastPlayed > 0) add(ago(meta.lastPlayed) to Tx.s(R.string.home_spotlight_last_played))
-        if (meta.playCount > 0) add("${meta.playCount}" to Tx.p(R.plurals.home_spotlight_sessions, meta.playCount))
-        meta.shownStatus?.let { add(it.label to Tx.s(R.string.home_spotlight_status)) }
-        game.myRating?.let { add("★ ${RatingUi.stars(it)}" to Tx.s(R.string.screens_rating)) }
-        trophyChip(game)?.removePrefix("🏆 ")?.let { add(it to Tx.s(R.string.home_spotlight_achievements)) }
-    }
+    val stats = playStats(game, null)
     if (stats.isEmpty()) {
         Text(Tx.s(R.string.home_spotlight_not_played), style = MaterialTheme.typography.titleSmall.overArt(), color = legible().muted, maxLines = 1)
         return
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        stats.forEach { (value, label) ->
+        stats.forEach { (label, value) ->
             Column {
                 Text(value, style = MaterialTheme.typography.titleMedium.overArt(), color = legible().text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(label, style = MaterialTheme.typography.labelSmall.overArt(), color = legible().muted, maxLines = 1)
@@ -1105,7 +1120,7 @@ private fun AppPanel(item: GridItem) {
 @Composable
 private fun PanelHints(a: String, menu: Boolean, story: Boolean, expanded: Boolean, closes: Boolean = false) {
     // Trying layouts, every one of these buttons means something else (the try-on pill says what).
-    FlowRow(Modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.awayWhileTrying().awayUnderPopup(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ButtonHint("A", a, Palette.Mint)
         // A game still running: Y closes it (press twice), as everywhere on the home screen.
         if (closes) ButtonHint("Y", Tx.s(R.string.home_running_hint_close), Palette.Peach)

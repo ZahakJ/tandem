@@ -11,6 +11,8 @@
     <string name="look_theme_mist_tagline">清冷日光，色彩通透</string>
     <string name="look_theme_hearth">炉火</string>
     <string name="look_theme_hearth_tagline">余烬温暖，琥珀微光</string>
+    <string name="look_theme_coral">珊瑚</string>
+    <string name="look_theme_coral_tagline">日落后的湖</string>
     <string name="look_theme_built_in">内置</string>
 
     <string name="look_pack_format_tandem">Tandem 主题包</string>
@@ -139,6 +141,7 @@
     <string name="look_wall_hero">游戏图片（模糊）</string>
     <string name="look_wall_top">上屏</string>
     <string name="look_wall_top_help">为上屏选择背景、图片或视频。</string>
+    <string name="look_wall_one_help">选择背景、图片或视频。</string>
     <string name="look_wall_bottom">下屏</string>
     <string name="look_wall_bottom_help">为下屏选择背景、图片或视频。</string>
     <string name="look_wall_dim">图片调暗</string>
@@ -161,6 +164,20 @@
     <string name="look_home_system_tiles_help">主页上平台图块的样式。</string>
     <string name="look_home_rows">主页栏目</string>
     <string name="look_home_rows_help">主页显示哪些栏目，以及它们的顺序。</string>
+    <string name="look_homerow_own">我的栏目</string>
+    <string name="look_homerow_system">某个平台…</string>
+    <string name="look_homerow_collection">某个合集…</string>
+    <string name="look_homerow_rule">自定规则…</string>
+    <string name="look_homerow_rules">规则</string>
+    <string name="look_homerow_sort">排序</string>
+    <string name="look_homerow_sort_own">保持原样</string>
+    <string name="look_homerow_most">显示数量</string>
+    <string name="look_homerow_name">名称</string>
+    <string name="look_homerow_remove">移除栏目</string>
+    <string name="look_homerow_full">最多可放 12 个栏目。</string>
+    <string name="look_homerow_add">添加栏目</string>
+    <string name="look_homerow_rule_note">自定规则：按类型、年份、游玩时间等筛选。</string>
+    <string name="look_homerow_change">更改</string>
     <string name="look_home_open_folders">打开文件夹</string>
     <string name="look_home_open_folders_help">选择文件夹的打开方式。</string>
     <string name="look_home_open_folders_page">页面</string>
@@ -233,6 +250,7 @@
     <string name="look_screens_swap_help">把游戏库移到下屏。</string>
     <string name="look_screens_rotation">自动旋转</string>
     <string name="look_screens_rotation_help">关闭后，屏幕不会旋转。</string>
+    <string name="look_screens_rotation_help_one">关闭后，屏幕不会旋转。</string>
     <string name="look_screens_rotation_words">关闭自动旋转</string>
 
     <string name="look_reset">重置外观</string>
@@ -245,7 +263,6 @@
     <string name="look_grid_icon_size">图标大小</string>
     <string name="look_grid_icon_size_help">设置图标的大小。</string>
     <string name="look_grid_icon_size_words">图标行数</string>
-    <string name="look_grid_icon_size_option">%1$s · 每行 %2$d 个</string>
     <plurals name="look_grid_rows_n">
         <item quantity="other">%1$d 行</item>
     </plurals>
@@ -310,7 +327,7 @@
     <string name="look_layout_grid_help">所有内容以图标排在一个网格里。</string>
     <string name="look_layout_carousel_help">游戏盒以封面流排列。</string>
     <string name="look_layout_list_help">所有游戏排在一个快速列表里。</string>
-    <string name="look_layout_console_help">大幅图片配一行磁贴。</string>
+    <string name="look_layout_console_help">大幅图片配一行图块。</string>
     <string name="look_layout_orbit_help">平台和应用排在发光的圆环上。</string>
     <string name="look_layout_spotlight_help">所选游戏的图片铺满屏幕。</string>
 
@@ -412,6 +429,7 @@
     <string name="look_welcome_not_now">以后再说</string>
     <string name="look_welcome_language">你想用哪种语言？</string>
     <string name="look_welcome_language_detail">Tandem 会在两块屏幕上都使用它。随时可以在 设置 › Tandem › 语言 中更改。</string>
+    <string name="look_welcome_language_detail_one">随时可以在 设置 › Tandem › 语言 中更改。</string>
     <string name="look_welcome_home">嗨！哪个主页最合你心意？</string>
     <string name="look_welcome_home_cocoon">我在这台设备上发现了 Cocoon 的文件，所以把图标网格排在了第一个。随时可以在设置里更改。</string>
     <string name="look_welcome_home_detail">先挑一个开始吧。“装扮成你的”里还有更多，随时可换。</string>
@@ -566,6 +584,75 @@
     <string name="look_icon_art_set">Tandem 原创。</string>
     <string name="look_icon_art_pack">来自主题包。</string>
     <string name="look_icon_art_drawn">在掌机上绘制。</string>
+    <string name="look_tiles">图块内容</string>
+    <string name="look_tiles_help">选择平台图块上显示的内容。</string>
+    <string name="look_tiles_letters">文字</string>
+    <string name="look_tiles_picture">图画</string>
+    <string name="look_tiles_named">图画和名称</string>
+    <string name="look_drawings">图画内容</string>
+    <string name="look_drawings_help">选择 Tandem 为平台绘制的内容。</string>
+    <string name="look_drawings_machine">主机</string>
+    <string name="look_drawings_games">游戏</string>
+    <string name="look_drawings_controller">手柄</string>
+    <string name="look_drawings_simple">简单图形</string>
     <string name="look_app_icon_pack_none_detail">安装图标包应用后会显示在这里。</string>
     <string name="look_controls_hints_help">用图标或文字显示常用提示。</string>
+
+    <!-- The icon grid with one row of icons (Icon size at its biggest). -->
+    <string name="look_row">单行样式</string>
+    <string name="look_row_help">选择只有一行图标时的样式。</string>
+    <string name="look_row_showcase">橱窗</string>
+    <string name="look_row_lineup">列队</string>
+    <string name="look_row_classic">经典</string>
+    <string name="look_row_own">自定义</string>
+    <string name="look_row_place">所选图标</string>
+    <string name="look_row_place_help">整行滑动时它停留的位置。</string>
+    <string name="look_row_place_middle">居中</string>
+    <string name="look_row_place_start">靠前</string>
+    <string name="look_row_size">所选图标大小</string>
+    <string name="look_row_size_help">所选图标放大到多大。</string>
+    <string name="look_row_beside">旁边的图标</string>
+    <string name="look_row_beside_help">其余图标如何退到一旁。</string>
+    <string name="look_row_beside_same">大小相同</string>
+    <string name="look_row_beside_smaller">较小</string>
+    <string name="look_row_beside_dimmed">较小且较暗</string>
+    <string name="look_row_gap">行内间距</string>
+    <string name="look_row_gap_help">行内图标之间的空隙。</string>
+    <string name="look_row_gap_close">紧凑</string>
+    <string name="look_row_gap_normal">标准</string>
+    <string name="look_row_gap_wide">宽松</string>
+    <string name="look_row_name">名称</string>
+    <string name="look_row_name_help">行下方显示所选图标的名称。</string>
+    <string name="look_row_name_large">大</string>
+    <string name="look_row_name_small">小</string>
+    <string name="look_row_name_logo">徽标</string>
+    <string name="look_row_none">不显示</string>
+    <string name="look_row_facts">信息行</string>
+    <string name="look_row_facts_help">显示游戏数、游玩时长和上次游玩。</string>
+    <string name="look_row_under">行下方</string>
+    <string name="look_row_under_help">选择名称下方显示的内容。</string>
+    <string name="look_row_under_inside">里面的内容</string>
+    <string name="look_row_under_facts">大号信息</string>
+    <string name="look_row_covers">封面大小</string>
+    <string name="look_row_covers_help">行下方封面的大小。</string>
+    <string name="look_row_art">行后的画面</string>
+    <string name="look_row_art_help">游戏画面铺满整个屏幕。</string>
+    <string name="look_row_glow_here">网格屏幕的色彩</string>
+    <string name="look_row_glow_here_help">所选图标的颜色照亮壁纸。</string>
+    <string name="look_row_glow_other">另一屏幕的色彩</string>
+    <string name="look_row_glow_other_help">横幅后面的同一种颜色。</string>
+    <string name="look_row_glow_soft">柔和</string>
+    <string name="look_row_glow_full">鲜明</string>
+    <string name="look_row_other">单行时的另一屏</string>
+    <string name="look_row_other_help">选择单行时另一块屏幕显示的内容。</string>
+    <string name="look_row_other_continue">横幅和继续游玩</string>
+    <string name="look_row_other_banner">横幅</string>
+    <string name="look_row_other_details">详情</string>
+    <string name="look_row_offer_title">单行有了新样式</string>
+    <string name="look_row_offer_text">“橱窗”让你的选择站上舞台中央。</string>
+    <string name="look_row_offer_try">试试橱窗</string>
+    <string name="look_row_offer_keep">保持现状</string>
+    <string name="look_welcome_panel">选择你的面板</string>
+    <string name="look_welcome_panel_detail">游戏时查看速度和温度，还能快捷调节。随时可在设置中更改。</string>
+    <string name="look_welcome_use_shizuku">使用 Shizuku</string>
 </resources>

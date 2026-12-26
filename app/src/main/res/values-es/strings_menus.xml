@@ -58,6 +58,7 @@
     <string name="menus_emu_does_port">Funciona en nativo; primero abre la pantalla propia del port</string>
     <string name="menus_emu_src_builtin">Integrado</string>
     <string name="menus_emu_src_cocoon">De Cocoon</string>
+    <string name="menus_emu_src_esde">De ES-DE</string>
     <string name="menus_emu_src_yours">Tu platforms.json</string>
     <string name="menus_emu_default">Predeterminado</string>
     <string name="menus_emu_chosen">Este juego</string>
@@ -66,7 +67,7 @@
     <string name="menus_emu_peanuts_custom">Peanuts Native (versión personalizada)</string>
     <string name="menus_emu_now">%1$s se iniciará en %2$s</string>
     <string name="menus_emu_other">Otra app…</string>
-    <string name="menus_emu_other_does">Un port, o un emulador que no está en esta lista</string>
+    <string name="menus_emu_other_does">Cualquier app que tengas</string>
     <string name="menus_emu_other_title">Jugar en otra app</string>
     <string name="menus_emu_other_note">Recibe el juego si abre archivos; si no, solo se abre</string>
     <string name="menus_emu_src_other">Otra app</string>
@@ -169,6 +170,10 @@
     <plurals name="menus_time_short_hours">
         <item quantity="one">%1$dh %2$dm</item>
         <item quantity="other">%1$dh %2$dm</item>
+    </plurals>
+    <plurals name="menus_time_short_whole_hours">
+        <item quantity="one">%1$dh</item>
+        <item quantity="other">%1$dh</item>
     </plurals>
     <string name="menus_time_long_under">menos de un minuto</string>
     <plurals name="menus_time_long_minutes">

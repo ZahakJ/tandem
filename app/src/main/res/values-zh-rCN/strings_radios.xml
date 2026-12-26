@@ -58,8 +58,8 @@
     <string name="radios_wifi_open_panel">打开 Wi-Fi 面板</string>
     <string name="radios_wifi_none_title">没找到网络</string>
     <string name="radios_wifi_none_text">附近还没有信号。靠近路由器一点，或重新查找。</string>
-    <string name="radios_wifi_shizuku_title">用 Shizuku 连接网络</string>
-    <string name="radios_wifi_shizuku_text">Shizuku 运行时，Tandem 会在这里列出网络并帮你连接。没有它的话，就交给 Android 的 Wi-Fi 面板。</string>
+    <string name="radios_wifi_shizuku_title">直接在这里连接网络</string>
+    <string name="radios_wifi_shizuku_text">有了“设备权限”，Tandem 会在这里列出网络并连接；没有时由 Android 的 Wi-Fi 面板来做。</string>
 
     <string name="radios_wifi_bottom_title">选一个网络</string>
     <string name="radios_wifi_bottom_text">它的信号、频段和安全性会显示在这里。</string>

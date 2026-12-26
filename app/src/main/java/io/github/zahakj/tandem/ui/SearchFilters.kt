@@ -144,7 +144,7 @@ internal fun SearchFilterRow(games: List<Game>, active: Boolean) {
 
 @Composable
 private fun FilterChip(name: String, value: String, on: Boolean, color: Color, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
-    FocusCard(modifier.height(48.dp).widthIn(min = 92.dp, max = 220.dp), glow = color, shape = RoundedCornerShape(14.dp), lifts = false, onFocus = onFocus, onClick = onClick) {
+    FocusCard(modifier.height(48.dp * textRoom).widthIn(min = 92.dp, max = 220.dp), glow = color, shape = RoundedCornerShape(14.dp), lifts = false, onFocus = onFocus, onClick = onClick) {
         // The tint is the whole chip's, also where the name is shorter than the chip.
         Box(Modifier.matchParentSize().background(color.copy(alpha = if (on) 0.22f else 0.06f)))
         Column(Modifier.padding(horizontal = 12.dp, vertical = 5.dp)) {

@@ -12,7 +12,7 @@ Quatre choses, dont seules les trois premières sont obligatoires.
 - En option : [Shizuku](https://shizuku.rikka.app/), si tu veux [reprendre](resume.md) tes jeux là où tu les as laissés.
 
 > [!NOTE]
-> Tandem ne fournit ni jeux, ni fichiers BIOS, ni émulateurs, et n’en télécharge jamais.
+> Tandem ne fournit ni jeux, ni fichiers BIOS, ni émulateurs. Il ne télécharge jamais de jeux ni de fichiers BIOS, et ne va chercher un émulateur que si tu le lui demandes.
 
 ## Installer l’appli
 
@@ -59,7 +59,7 @@ Tu peux aussi mettre à jour à la main : télécharge le nouveau `tandem-<vers
 
 ### Les nouveautés après une mise à jour
 
-La première fois que tu ouvres une nouvelle version (0.12, 0.13, 0.14…), Pip te montre ce qu’elle apporte : quelques diapos sur l’écran du haut, chacune avec la nouveauté en action sur des systèmes d’exemple et une ligne ou deux d’explication. L’écran du bas liste les diapos et met en avant celle qui est affichée.
+La première fois que tu ouvres une nouvelle version (0.14, 0.15, 0.16…), Pip te montre ce qu’elle apporte : quelques diapos sur l’écran du haut, chacune avec la nouveauté en action sur des systèmes d’exemple et une ligne ou deux d’explication. L’écran du bas liste les diapos et met en avant celle qui est affichée.
 
 - <kbd>◀</kbd> <kbd>▶</kbd>, <kbd>L1</kbd> <kbd>R1</kbd> ou un glissement font avancer et reculer (en arabe, <kbd>◀</kbd> passe à la diapo suivante) ; <kbd>A</kbd> fait **Suivant**, puis **À toi de jouer !** sur la dernière ; <kbd>B</kbd> ferme. Touche un point ou un nom sur l’écran du bas pour y sauter directement.
 - Ça s’affiche une fois par version. Une mise à jour corrective (0.9.1, 0.9.2) ne montre rien ; si tu sautes des versions, tu ne vois que celle que tu as maintenant. Une nouvelle installation n’en montre pas (la bienvenue te fait déjà visiter).
@@ -112,7 +112,7 @@ Pip t’accueille avec deux étapes. Les deux sont à faire une seule fois, Tand
 
 Si Shizuku est installé et lancé, une troisième étape, facultative, apparaît : **Reprendre les jeux**. Appuie sur <kbd>A</kbd> et autorise Tandem dans la fenêtre de Shizuku. Tu peux aussi le faire plus tard ; voir [Reprendre et Shizuku](resume.md).
 
-Ensuite, Tandem analyse tes dossiers. La première fois, il cherche aussi les gamelists ES-DE et les sauvegardes Cocoon, et récupère ce qu’il trouve : titres, descriptions, genres, favoris, temps de jeu et chemins des visuels. Un message de Pip te dit combien de jeux il a mis à jour. [Importer](importing.md) donne tous les détails.
+Ensuite, Tandem analyse tes dossiers. La première fois, il cherche aussi les gamelists ES-DE et les sauvegardes Cocoon, et récupère ce qu’il trouve : titres, descriptions, genres, favoris, temps de jeu et chemins des visuels. Les visuels du dossier d’ES-DE sont utilisés là où ils sont. Un message de Pip te dit combien de jeux il a mis à jour. [Importer](importing.md) donne tous les détails.
 
 ### La bienvenue
 
@@ -128,9 +128,10 @@ Après la première analyse, Pip te guide à travers quelques choix. Chaque éta
    **Paramètres › À ta façon** propose les neuf dispositions quand tu veux, et **Start › Disposition** les essaie en direct sur ton propre accueil.
 3. **J’ai trouvé tes affaires Cocoon** (seulement si des fichiers Cocoon sont sur l’appareil) : **Récupérer ma config Cocoon** copie ton accueil, ton dock et ton thème Cocoon depuis sa sauvegarde la plus récente, ou **Enfiler** son pack de thème.
 4. **Visuels et infos** : les sources de visuels, celles sans compte en premier. **Télécharger LaunchBox (105 Mo, Wi-Fi)** télécharge l’index de LaunchBox pour avoir des visuels sans compte ; <kbd>A</kbd> sur une source montre comment la configurer. Tu peux passer sans souci : voir [Récupérer des visuels](#get-artwork).
-5. **Reprends pile là où tu en étais** : autorise Tandem dans Shizuku pour la [reprise](resume.md), ou **Passer pour l’instant**.
-6. **Faire de Tandem ton écran d’accueil ?** <kbd>Home</kbd> te ramène alors toujours à Tandem. Android te demande de confirmer.
-7. **C’est prêt. À toi de jouer !** Les quatre boutons à connaître : <kbd>Y</kbd> les options, <kbd>X</kbd> la recherche (ou inverser les écrans sur l’accueil), <kbd>Start</kbd> le panneau Start (maintiens-le pour les réglages rapides), <kbd>Select</kbd> Surprends-moi (maintiens-le pour le sélecteur de jeux).
+5. **Tes émulateurs** : les systèmes dont tu as des jeux, chacun avec un émulateur adapté à ta console, coché si rien d’installé ne les fait tourner. <kbd>A</kbd> sur une carte montre les autres. **Obtenir** montre d’abord les versions et les tailles ; **Plus tard** ne télécharge rien. Voir [Obtenir des émulateurs](platforms.md#get-emulators).
+6. **Reprends pile là où tu en étais** : autorise Tandem dans Shizuku pour la [reprise](resume.md), ou **Plus tard**.
+7. **Faire de Tandem ton écran d’accueil ?** <kbd>Home</kbd> te ramène alors toujours à Tandem. Android te demande de confirmer.
+8. **C’est prêt. À toi de jouer !** Les quatre boutons à connaître : <kbd>Y</kbd> les options, <kbd>X</kbd> la recherche (ou inverser les écrans sur l’accueil), <kbd>Start</kbd> le panneau Start (maintiens-le pour les réglages rapides), <kbd>Select</kbd> Surprends-moi (maintiens-le pour le sélecteur de jeux).
 
 ![La bienvenue : choisir un accueil, chacun dessiné en petit.](../../site/assets/screenshots/guide/welcome-home.webp "La bienvenue : choisir un accueil")
 ![L’étape des visuels dans la bienvenue : une vignette par source, avec ce qu’il lui faut, et Suivant.](../../site/assets/screenshots/guide/welcome-art.webp "La bienvenue : les sources de visuels")
@@ -166,8 +167,8 @@ L’écran du haut, c’est ta bibliothèque. L’allure de l’accueil dépend 
 - **Systèmes**, une carte par système qui a au moins un jeu.
 - **Collections** : [Cette semaine](library.md#this-week) d’abord, puis En cours, À jouer, Terminés, Favoris, Les plus joués, Ajoutés récemment, Jamais joués et Genres. Une collection apparaît dès qu’elle contient quelque chose.
 
-![L’écran du haut : l’accueil de Tandem en grille d’icônes des systèmes, la Nintendo 3DS sélectionnée, les boutons ronds de la barre système au milieu en haut et un dock d’applis en bas.](../../site/assets/screenshots/home-top.webp "Écran du haut : l’accueil, ici en disposition grille d’icônes")
-![L’écran du bas au même moment : une grande icône Nintendo 3DS avec son nombre de jeux et son temps de jeu.](../../site/assets/screenshots/home-bottom-system.webp "Écran du bas : les infos de ce qui est sélectionné")
+![L’écran du haut : l’accueil de Tandem en grille d’icônes, avec une carte Dernière partie pour Coral Quest à côté des vignettes de systèmes et d’applis, la Super Nintendo sélectionnée, les boutons ronds de la barre système au milieu en haut et un dock d’applis en bas.](../../site/assets/screenshots/home-top.webp "Écran du haut : l’accueil, ici en disposition grille d’icônes")
+![L’écran du bas au même moment : une grande vignette Super Nintendo avec son nombre de jeux et son temps de jeu.](../../site/assets/screenshots/home-bottom-system.webp "Écran du bas : les infos de ce qui est sélectionné")
 
 L’écran du bas affiche les infos de ce qui est sélectionné. L’essentiel :
 
@@ -184,7 +185,7 @@ La [référence des commandes](controls.md) liste tous les boutons.
 
 En haut de la plupart des écrans court la **barre du haut** : où tu es, une pastille **✦ Scraping** pendant un scraping, **● 2 ouverts** quand des jeux tournent (le [sélecteur de jeux](controls.md#the-game-switcher)), la pastille de vue des jeux dans un système (plus **★ Stats** et **◐ Réglages** si tu les actives), la batterie et l’heure. Appuie sur <kbd>▲</kbd> pour l’atteindre et sur <kbd>▼</kbd> pour revenir à la page. (La grille d’icônes n’a pas de barre du haut : elle laisse tout l’écran à ses icônes.) Sur l’accueil, la **barre système** se place au milieu de la barre du haut, ou du bandeau de titre de la grille d’icônes : des boutons ronds pour la Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux, avec l’aperçu de celui en surbrillance sur l’autre écran (voir [La barre du haut](controls.md#the-top-bar)).
 
-![Le menu Y sur The Legend of Zelda: The Wind Waker HD : Jouer, Ajouter aux favoris, Statut, Ajouter aux prochains jeux, Notes, Modifier le jeu et Options d’affichage.](../../site/assets/screenshots/guide/game-menu.webp "Y sur un jeu")
+![Le menu Y sur Coral Quest : Jouer, Ajouter aux favoris, Statut, Ta note, Ajouter aux prochains jeux, Notes, Modifier le jeu et Options d’affichage.](../../site/assets/screenshots/guide/game-menu.webp "Y sur un jeu")
 
 Pour jouer, sélectionne un jeu et appuie sur <kbd>A</kbd>. Tandem le lance dans l’émulateur du système. Quand tu reviens dans Tandem (avec <kbd>Home</kbd>, ou en quittant l’émulateur), tu retrouves ta bibliothèque exactement là où tu l’avais laissée.
 

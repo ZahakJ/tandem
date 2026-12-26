@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="frame_adjust">ضبط</string>
+    <string name="frame_move">تحريك</string>
+    <string name="frame_zoom">تكبير</string>
+    <string name="frame_auto">تلقائي</string>
+    <string name="frame_soft">تبدو أقل وضوحًا بهذا القرب</string>
+    <string name="frame_kept_toast">ضُبطت الصورة</string>
+    <string name="frame_auto_toast">عاد الضبط تلقائيًا</string>
+    <string name="frame_unreadable">تعذّر فتح هذه الصورة</string>
+</resources>

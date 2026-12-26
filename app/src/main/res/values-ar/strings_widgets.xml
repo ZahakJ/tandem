@@ -130,9 +130,7 @@
     <string name="widgets_bottom_greeting">التحية</string>
     <string name="widgets_bottom_help">اختر ما تعرضه الشاشة السفلية عند الانتظار.</string>
 
-    <string name="widgets_minutes">%1$dد</string>
-    <string name="widgets_hours_minutes">%1$dس %2$dد</string>
-    <string name="widgets_under_minute">أقل من 1د</string>
+    <string name="widgets_under_minute">أقل من 1\u00A0د</string>
 
     <string name="widgets_storage_checking">أفحص التخزين…</string>
     <string name="widgets_free">%1$s متاحة</string>
@@ -158,16 +156,14 @@
     <string name="widgets_battery_left">يتبقّى نحو %1$s</string>
     <string name="widgets_battery_warm">%1$s · دافئة</string>
 
-    <string name="widgets_date_short">EEE d MMM</string>
-    <string name="widgets_date_day_month">d MMMM</string>
     <string name="widgets_clock_style">شكل الساعة: %1$s</string>
 
     <string name="widgets_np_start">ابدأ لعبة وستنتظرك هنا</string>
-    <string name="widgets_np_shizuku">اسمح لـ Tandem في Shizuku لترى الألعاب الجارية</string>
+    <string name="widgets_np_shizuku">فعّل «صلاحيات الجهاز» لترى الألعاب الجارية</string>
     <string name="widgets_np_nothing">لا شيء يعمل</string>
     <string name="widgets_np_cant_see">لا أرى الألعاب</string>
     <string name="widgets_np_wait">الألعاب التي تتركها مفتوحة تنتظر هنا</string>
-    <string name="widgets_np_needs">يحتاج Shizuku</string>
+    <string name="widgets_np_needs">يحتاج صلاحيات الجهاز</string>
     <string name="widgets_np_running">● تعمل</string>
     <string name="widgets_np_this_time">%1$s · %2$s هذه المرة</string>
     <string name="widgets_np_in_app">%1$s · %2$s</string>

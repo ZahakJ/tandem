@@ -88,7 +88,7 @@ Le temps de jeu, les favoris et les infos restent avec le jeu : il garde la cl�
 
 ## Visuels
 
-Tandem utilise les visuels que tu as déjà, rangés comme le font ES-DE et les frontends du même genre, et peut télécharger le reste pour toi.
+Tandem utilise les visuels que tu as déjà, rangés comme le font ES-DE et les frontends du même genre, et peut télécharger le reste pour toi. Le dossier d’ES-DE est lu là où il est, sans copie : voir [Importer](importing.md).
 
 ```text
 ROMs/downloaded_media/<system>/<kind>/<game file name>.png
@@ -101,6 +101,23 @@ Une image appartient à un jeu quand son nom est le nom de fichier du jeu sans l
 | Jaquette (vignettes de la grille) | `icon`, `covers`, `box2dfront`, `boxart` |
 | Bannière (écran du bas) | `hero`, `fanart`, `screenshot_title`, `titlescreens`, `screenshot_gameplay`, `screenshots` |
 | Logo (écran du bas) | `logo`, `marquees`, `wheel` |
+
+**Les images des jeux.** Beaucoup de jeux contiennent une image dans leur propre fichier. Un jeu sans visuel, ni à toi ni téléchargé, l’affiche tout seul, sans Internet : l’icône d’un jeu DS, 3DS ou PSP, la bannière d’un jeu GameCube, l’arrière-plan d’un jeu PlayStation 3 ou Wii U. Une petite icône est posée entière sur une vignette, jamais agrandie jusqu’au flou. Tout autre visuel prend sa place dès qu’il y en a un, et le jeu garde son nom.
+
+| Système | Fichiers lus |
+| --- | --- |
+| Nintendo DS | `.nds`, `.dsi`, `.ids`, ou l’un d’eux dans un `.zip` |
+| Nintendo 3DS | `.cia`, `.3dsx` ; `.3ds`, `.cci`, `.cxi`, `.app` non chiffrés |
+| PSP | `.iso`, `.cso`, `.pbp` |
+| PlayStation | `.pbp` |
+| PlayStation 3 | dossiers de jeu, `.iso` non chiffrés |
+| GameCube | `.iso`, `.gcm`, `.ciso`, `.gcz`, `.rvz` |
+| Dreamcast | `.gdi`, `.cue`, pour les disques qui ont une image |
+| Wii U | jeux gardés en dossiers |
+| Homebrew Switch | `.nro` |
+| Téléphones Java, PICO-8 | `.jar`, `.p8`, `.p8.png` |
+
+Tandem lit chaque fichier une seule fois, jamais pendant qu’un jeu tourne, et ne le modifie jamais. Il ne touche pas aux jeux chiffrés. Dans **Modifier le jeu** › **Visuels**, l’image est un choix de plus, marqué **Du jeu**. Pour ne plus les voir : **Paramètres › Bibliothèque et visuels › Images des jeux**.
 
 **Télécharger des visuels.** Sans compte, via LaunchBox et libretro : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque**, **Scraper ces jeux** sur un système, ou **Trouver des visuels** dans l’écran de modification d’un jeu (<kbd>Y</kbd> › **Modifier le jeu**). [Visuels et scraping](scraping.md) t’explique tout, et [Confidentialité et scraping](privacy.md#what-is-sent-and-to-whom) dit ce que reçoit chaque source. Tandem ne modifie ni ne supprime jamais les visuels que tu as mis toi-même ; **Effacer les médias téléchargés** ne retire que ce qu’il a téléchargé.
 
@@ -285,15 +302,28 @@ Les jeux masqués sont exclus de tout, sauf si **Afficher les jeux masqués** es
 | Pépites cachées | Parmi les jeux les mieux notés que tu possèdes, pas commencés, et hors des trois genres auxquels tu joues le plus. |
 | Sortis du placard | En pause ou à jouer depuis deux mois, puis des jeux dans ta bibliothèque depuis six mois et jamais lancés. |
 | Nouveaux dans ta bibliothèque | Ajoutés ces deux dernières semaines et pas encore joués (pas juste après la première analyse, quand tout est nouveau). |
-| Encore plus de …, Pour changer | Ton genre préféré, et un genre auquel tu joues rarement. |
+| Plus de jeux …, Pour changer | Ton genre préféré, et un genre auquel tu joues rarement. |
 
 Une rangée n’apparaît que si quelque chose y correspond. L’écran du bas explique en une phrase pourquoi le jeu sélectionné est là (« Environ 2 h restantes selon HowLongToBeat. », « Même studio que Hades, que tu as fini : Supergiant Games. »), avec les faits derrière sous forme de puces (temps restant, succès, ton temps passé dans son genre, jusqu’à trois). Tant que le tableau est ouvert (en page, ou en fenêtre sur la grille d’icônes), la raison s’affiche en gros (sur la grille d’icônes, à la place de l’histoire du jeu) avec une puce **Cette semaine** et le nom de la rangée, et l’aide des boutons est celle du tableau : <kbd>X</kbd> Relancer, <kbd>Y</kbd> Options. En page comme en fenêtre, le tableau s’adapte à sa hauteur : la bannière et deux rangées entières sont toujours visibles, les cartes grandissent dans la place disponible, et la rangée sélectionnée s’affiche toujours en entier.
 
 - **Il ne bouge pas de la semaine.** Les choix sont tirés à partir de la semaine (du lundi au dimanche) et d’un nombre créé une fois pour toutes sur ta console : le tableau est donc le même à chaque ouverture, et différent de celui de n’importe qui d’autre. Un jeu que tu lances quitte sa rangée (un autre prend sa place) ; une nouvelle semaine apporte un nouveau tableau. Les jeux montrés ces quatre dernières semaines restent à l’écart tant qu’il y a autre chose à montrer, et aucun système ni genre ne monopolise le tableau.
 - <kbd>X</kbd> sur une rangée refait son tirage, un peu plus loin dans sa liste : autant de jeux qu’avant, tous différents, et aucun qu’elle vient de montrer tant qu’elle en a d’autres. Une fois qu’une rangée a tout montré cette semaine, elle se remplit à nouveau avec ceux qu’elle a montrés il y a le plus longtemps. Rien d’autre ne bouge sur le tableau : le curseur reste sur la même carte, qui affiche maintenant le nouveau jeu. <kbd>Y</kbd> sur un choix propose **D’autres choix pour cette rangée**, **Pas pour moi** (il ne sera plus jamais suggéré) et **J’y ai joué ailleurs** (il passe en Terminé sans session de jeu), chacun avec Annuler ; **Ajouter aux prochains jeux** le place en haut du tableau.
-- <kbd>Select</kbd> (Surprends-moi) tombe d’abord sur un jeu du tableau de la semaine, chacun une fois, puis sur un jeu auquel tu n’as jamais joué.
+- <kbd>Select</kbd> ouvre [À jouer](#play-next), qui part des mêmes connaissances. Un jeu que tu as dit ne pas être pour toi n’y apparaît pas non plus.
 - **Paramètres › En jeu › Entre deux jeux › Choix de la semaine** désactive la collection ; **Réinitialiser les suggestions** oublie les jeux que tu as écartés, ce que le tableau a montré récemment et les relances de la semaine.
 - Tout est calculé sur la console à partir de ce que Tandem sait déjà : temps de jeu et sessions, statuts, favoris, genres, studios, notes, durées HowLongToBeat que tu as scrapées, succès déjà récupérés, et date d’ajout de chaque jeu. Rien n’est envoyé nulle part, et tes goûts sont recalculés à chaque fois, jamais stockés. Les jeux masqués ne participent jamais, même quand ils sont affichés. Ce qui est gardé (la liste des « pas pour moi », ce qui a été montré récemment, les relances de la semaine) est dans `week.json`, sauvegardé avec tes données de jeu et jamais dans un look partagé.
+
+## À jouer
+
+![À jouer sur l’écran du haut : une idée en pleine image, Tiny Tactics sous Continue, avec sa raison (joué hier, des sessions d’environ 28 min) et quatre autres idées en rangée dessous.](../../site/assets/screenshots/guide/play-next.webp "À jouer")
+![L’écran du bas d’À jouer : combien de temps tu as, avec 20 min, 1 à 2 h et toute la soirée ; quel genre, avec continuer, du nouveau et vite fini ; puis le Journal, les Trophées et les Stats, et ta liste.](../../site/assets/screenshots/guide/play-next-bottom.webp "Les choix sur l’écran du bas")
+
+<kbd>Select</kbd> ouvre **À jouer** : une idée de jeu pour maintenant, en grand, avec sa raison à côté (« Joué il y a 3 jours. Encore 2 h environ. »). <kbd>A</kbd> le lance.
+
+- **Gauche** et **Droite** passent à une autre idée. <kbd>X</kbd> en met une de côté pour quelques jours (**Pas maintenant**). <kbd>Select</kbd> de nouveau, c’est Surprends-moi : le rouleau de jaquettes s’arrête sur une autre idée.
+- **Bas** mène aux choix sur l’autre écran : le temps que tu as (20 min, 1 à 2 h, toute la soirée) et le genre (continuer, du nouveau, vite terminé). <kbd>X</kbd> les efface.
+- Chaque raison est prouvée sur la console : pas de temps restant sans durée connue, pas de « tient en 20 minutes » avant trois sessions sur un jeu. Les jeux masqués n’apparaissent jamais.
+- <kbd>Y</kbd> › **Idées à la fois** montre trois idées côte à côte au lieu d’une.
+- <kbd>L1</kbd> et <kbd>R1</kbd> mènent au Journal, aux Trophées et aux Stats, et <kbd>B</kbd>, dans chacun, revient là où tu les as ouverts.
 
 ## Dossiers de l’accueil
 
@@ -386,7 +416,7 @@ Pour un coup d’œil rapide sans créer de dossier, les filtres de la [recherch
 
 Tout ce que tu peux changer sur un jeu tient sur un seul écran : <kbd>Y</kbd> sur le jeu › **Modifier le jeu** (sur la grille d’icônes, <kbd>Y</kbd> › **Modifier** sur sa vignette). La jaquette du jeu trône en grand à gauche avec Pip à côté, et en dessous une petite copie de l’écran du bas tel qu’il montre le jeu (son image avec le logo), qui suit chaque changement. À droite, cinq sections. <kbd>L1</kbd> / <kbd>R1</kbd> passent de l’une à l’autre, ou touche-en une.
 
-![L’écran de modification d’un jeu encore sans visuel : la section Visuels ouverte, Trouver des visuels sélectionné qui indique qu’il manque la jaquette, la bannière et le logo, et six vignettes d’images vides en dessous.](../../site/assets/screenshots/guide/game-edit-no-art.webp "L’écran de modification d’un nouveau jeu (une illustration avec un jeu inventé)")
+![L’écran de modification d’un jeu encore sans visuel : la section Visuels ouverte, Trouver des visuels sélectionné qui indique qu’il manque la jaquette, la bannière et le logo, et, sous Sur les écrans, l’écran du haut et celui du bas encore vides.](../../site/assets/screenshots/guide/game-edit-no-art.webp "L’écran de modification d’un nouveau jeu (une illustration avec un jeu inventé)")
 
 | Section | Ce qu’on y trouve |
 | --- | --- |
@@ -394,7 +424,7 @@ Tout ce que tu peux changer sur un jeu tient sur un seul écran : <kbd>Y</kbd> 
 | **Infos** | Titre, année, genres, développeur, éditeur, joueurs, note et description ; **Tout déverrouiller** ; la **Notice** du jeu et sa correspondance **Succès** |
 | **Lancement** | **Émulateur**, **Lancement perso**, **Créer la version native** (les jeux Switch que Peanuts Native sait compiler), **Démarrer sur**, **Écran du bas en jeu**, **Appli acolyte** et **La fermer avec le jeu**, et sur les consoles AYN **Mode performance**, **Mode du ventilateur** et **Fréquence d’actualisation** |
 | **Ranger** | Favori, Statut, Prochains jeux, Notes, Épingler à l’accueil, Masquer ce jeu, Sessions de jeu…. Sur une vignette de la grille de l’accueil : Déplacer vers un dossier…, Ajouter aussi à un dossier…, Sortir du dossier, Trier ce dossier…, Retirer de l’accueil |
-| **Effacer** | **Réinitialiser les infos**, **Effacer l’historique de jeu**, **Supprimer le jeu…** (Désinstaller l’appli… pour un jeu Android) |
+| **Effacer** | **Réinitialiser les infos**, **Effacer l’historique de jeu**, **Archiver…**, **Supprimer le jeu…** (Désinstaller l’appli… pour un jeu Android) |
 
 <kbd>B</kbd> recule d’un niveau (un choix, la page d’une image, une liste de dossiers) et ferme l’écran depuis une section ; <kbd>Y</kbd> le ferme d’un coup. Un choix (Démarrer sur…) liste ses options avec <kbd>A</kbd>, celle en service cochée ; <kbd>◀</kbd> / <kbd>▶</kbd> les font aussi défiler. **Émulateur** ouvre plutôt le [sélecteur d’émulateur](#choosing-an-emulator). Un appui long sur une ligne explique ce qu’elle veut dire.
 
@@ -412,7 +442,7 @@ Hors ligne, la carte indique que seul ce qui est sur la console a été cherché
 
 ![Trouver des visuels après une recherche infructueuse : la carte indique Rien trouvé dans LaunchBox, avec Autre nom…, Choisir parmi les résultats, Choisir une image et Configurer SteamGridDB en dessous, et une ligne qui nomme les sources qui attendent encore une clé.](../../site/assets/screenshots/guide/game-edit-find-nothing.webp "Quand rien n’est trouvé (une illustration avec un jeu inventé)")
 
-![L’écran de modification de Super Mario 3D Land sur Visuels : Trouver des visuels (Au complet), puis Sur les écrans : l’écran du haut et celui du bas montrent tous deux la bannière, choix de Tandem, et Ses visuels qui pointent en dessous.](../../site/assets/screenshots/guide/game-edit-art.webp "Visuels, avec toutes les images")
+![L’écran de modification de Coral Quest sur Visuels : Sur les écrans, où l’écran du haut et celui du bas montrent tous deux la bannière, choix de Tandem, puis Ses visuels en dessous avec la jaquette, la bannière et le logo.](../../site/assets/screenshots/guide/game-edit-art.webp "Visuels, avec toutes les images")
 
 **Une image.** <kbd>A</kbd> sur une vignette l’affiche en grand, dit d’où elle vient (tu l’as choisie, un scraping l’a trouvée, ou elle vient du dossier de visuels du jeu) et quel écran la montre en ce moment (**À l’écran du haut en ce moment**), et propose :
 
@@ -439,12 +469,13 @@ Un jeu a des images (jaquette, bannière, logo, captures…), et chaque écran e
 
 <kbd>A</kbd> sur un écran ouvre sa page.
 
-![La page de l’écran du haut pour Mario Kart 7 : l’écran en grand montre la bannière (choix de Tandem, 1920×1080 depuis LaunchBox), puis Tous les visuels : Laisser Tandem choisir coché et chaque image en vignette avec son type, sa taille et sa provenance.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "La page d’un écran")
+![La page de l’écran du haut pour Coral Quest : l’écran en grand montre la bannière (choix de Tandem, 1920×1080 depuis le dossier des visuels), puis Tous les visuels : Laisser Tandem choisir coché et chaque image en vignette avec son type, sa taille et sa provenance.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "La page d’un écran")
 
 - En haut, cet écran en grand, recadré comme il l’est vraiment (celui du bas montre une image trop petite pour le remplir entière et plus petite, sur un flou d’elle-même). Il affiche l’image sélectionnée au fil de tes déplacements, avec **Aperçu** et ce que fera <kbd>A</kbd>.
 - **Laisser Tandem choisir** vient en premier, avec l’image que Tandem choisirait. Elle est cochée tant que Tandem choisit ; <kbd>A</kbd> lui rend l’écran.
 - Puis **Tous les visuels** : tout ce que le jeu a, dans ses infos et dans chaque dossier de visuels (plusieurs versions d’un même type aussi), chacun avec son type (Bannière, Bandeau, Fanart, Écran titre, Capture, Jaquette, Boîte réelle, Logo, Ton image), sa taille en pixels et sa provenance (SteamGridDB, ScreenScraper, LaunchBox, IGDB, libretro, Steam, **Ton fichier**, **Téléchargée** par un ancien Tandem, ou **Dossier d’images** pour les images que toi ou un autre frontend y avez mises). Celle à l’écran est cochée, avec **Choix de Tandem** ou **Ton choix** ; la marque de Pip est sur celle que Tandem choisirait. Une taille en orange est trop petite pour remplir l’écran du bas. Celles qui peuvent remplir un écran passent en premier, les plus grandes d’abord.
 - <kbd>A</kbd> sur une image l’affiche tout de suite sur cet écran. Annuler remet ce qu’il y avait. Pour les deux écrans, choisis-la sur chacun.
+- <kbd>R2</kbd> sur une image, c’est **Ajuster** : choisis la partie que montre cet écran. L’autre écran affiche l’image entière avec un cadre autour de cette partie, et celui-ci montre le résultat en direct. La croix ou le stick déplacent le cadre, <kbd>L1</kbd> / <kbd>R1</kbd> éloignent et rapprochent (avec un petit arrêt là où l’image remplit juste l’écran), et au doigt tu fais glisser et tu pinces sur l’un ou l’autre écran. <kbd>A</kbd> garde, <kbd>Y</kbd> revient à **Automatique**, <kbd>B</kbd> laisse tout comme avant. Chaque image retient son réglage, pour chaque écran.
 - **Plus de visuels** : **Trouver des visuels** (comme plus haut), **Choisir parmi les sources** (ce qu’ont SteamGridDB, ScreenScraper, IGDB et LaunchBox, selon ta configuration), **Configurer SteamGridDB** tant qu’il n’a pas de clé (une clé gratuite apporte de grandes bannières, des logos et des jaquettes Switch en hauteur), et **Ajouter depuis un fichier** : une image de la console, gardée dans `ROMs/tandem/art/games/<system>/` et affichée sur cet écran. Tandem affiche aussi toute image que tu mets dans `ROMs/downloaded_media/<system>/fanart/` (nommée comme le fichier du jeu).
 
 Changer une image sur sa propre page (une nouvelle bannière, par exemple) se voit tout de suite partout : les vignettes, les écrans ici, et l’accueil derrière.
@@ -497,9 +528,14 @@ Ils apparaissent partout où sont les autres : sur le jeu, dans la recherche, l
 
 ### Trophées
 
+![La page Trophées : un trophée d’argent à portée, jouer 7 jours de suite, avec une barre à 6 sur 7, sa médaille en grand à côté et une rangée de médailles dessous.](../../site/assets/screenshots/guide/trophies.webp "Trophées")
+![L’écran du bas des Trophées : les filtres, les sources et la liste, le trophée des 7 jours en surbrillance et ce qu’il reste pour chacun.](../../site/assets/screenshots/guide/trophies-bottom.webp "La liste sur l’écran du bas")
+
 Tandem décerne ses propres trophées, gagnés grâce à tes parties et aux statuts de tes jeux sur tous les systèmes, jeux Switch et PC compris : 25 en bronze, argent et or (jouer une heure, finir cinq jeux, jouer sept jours d’affilée, lancer un jeu avant 7 h du matin…) et un trophée de platine, **Maître Tandem**, pour les avoir tous. Chacun est fêté au moment où tu le gagnes.
 
 Ils sont recalculés à chaque fois à partir de ton historique de jeu, donc ils ne le contredisent jamais ; seul le jour où chacun a été gagné pour la première fois est gardé.
+
+La page **Trophées** en montre un à la fois, le plus proche d’abord, avec où tu en es : « Encore 3 h 30 min », ou « Encore 2 dans » un jeu. Chaque trophée de Tandem a son propre symbole sur une médaille dans son métal : un anneau qui se remplit tant qu’il reste à gagner, pleine une fois qu’il est à toi. Un succès montre son propre badge, sur l’image de son jeu. L’étagère en dessous porte ceux que tu regardes, les médailles gagnées dernièrement et, couronnés, les jeux dont tous les succès sont gagnés. L’autre écran a la liste et deux filtres : **Les plus proches**, **Tous**, **Verrouillés**, **Peut se rater** ou **Terminés** (les jeux que tu as finis, le plus récent d’abord, chacun avec son jour), et d’où ils viennent (Tandem, RetroAchievements, Steam). **Gauche** et **Droite** passent de l’un à l’autre et <kbd>A</kbd> lance le jeu. <kbd>Y</kbd> (**Plus**) a tes comptes (le compte de Tandem par métal, ton profil RetroAchievements, ton compte Steam ; <kbd>A</kbd> te connecte ou vérifie à nouveau) et tout ce qui a été gagné ces 30 derniers jours dans une même liste, où <kbd>A</kbd> mène à ce trophée. <kbd>L1</kbd> et <kbd>R1</kbd> mènent au Journal et aux Stats.
 
 ### RetroAchievements
 
@@ -541,14 +577,14 @@ Ensuite :
 
 - **L’écran du bas** affiche une pastille **Steam**, combien tu en as débloqué, et les derniers déblocages avec les prochains à obtenir en gris, sous le temps de jeu du jeu.
 - **<kbd>Y</kbd> › Succès** sur le jeu les liste tous : son icône (grise tant qu’il est verrouillé), son nom, sa description (un succès caché le reste jusqu’à ce que tu le débloques), quand tu l’as débloqué, et sa rareté en part des joueurs qui l’ont. <kbd>A</kbd> affiche la description ; <kbd>X</kbd> redemande à Steam.
-- **Stats › Succès** affiche ton compte Steam à côté de ton profil RetroAchievements, réunit les déblocages des deux services des 30 derniers jours dans une même liste (ceux de Steam avec une pastille **Steam**), et liste en dessous tous les jeux Steam qui ont des succès. <kbd>A</kbd> sur un jeu ouvre sa liste.
+- **Trophées** liste les succès Steam avec tout le reste : le filtre **Steam** ne montre qu’eux, et <kbd>Y</kbd> (**Plus**) a ton compte Steam à côté de ton profil RetroAchievements, avec les déblocages des deux services des 30 derniers jours dans une même liste.
 - **Quand tu reviens** d’un jeu Steam, Tandem le recherche en arrière-plan et Pip te dit ce que tu as débloqué : un message par succès, avec son icône et sa rareté, pour les trois premiers, puis un pour le reste. Rien n’est dit la première fois qu’un jeu est recherché : te connecter avec cent succès déjà gagnés ne fait donc pas de bruit.
 
 Un jeu Steam streamé ([un fichier `.moonlight`](streaming.md#a-tile-for-each-streamed-game)) s’y joint dès que son fichier a une ligne `[steam] <app id>`. Les jeux masqués ne sont jamais recherchés, et rien n’est envoyé en mode privé. Ce que reçoit Steam est dans [Confidentialité](privacy.md#what-is-sent-and-to-whom).
 
 ## Ta note
 
-<kbd>Y</kbd> › **Ta note** donne à un jeu d’une demi-étoile à cinq. <kbd>◀</kbd> <kbd>▶</kbd> avancent d’une demi-étoile, ou glisse le doigt sur les étoiles. <kbd>A</kbd> enregistre, <kbd>X</kbd> efface la note, <kbd>B</kbd> la laisse comme elle était. Dans le Journal, <kbd>X</kbd> note le jeu choisi.
+<kbd>Y</kbd> › **Ta note** donne à un jeu d’une demi-étoile à cinq. <kbd>◀</kbd> <kbd>▶</kbd> avancent d’une demi-étoile, ou glisse le doigt sur les étoiles. <kbd>A</kbd> enregistre, <kbd>X</kbd> efface la note, <kbd>B</kbd> la laisse comme elle était. Dans le Journal, <kbd>Y</kbd> › **Noter** note le jeu choisi.
 
 Elle n’est qu’à toi : le scraping n’y touche jamais, et la note téléchargée garde sa place. Trie et filtre avec elle, utilise-la dans les dossiers intelligents, et retrouve tes préférés sous **Tes mieux notés** dans les Stats.
 
@@ -558,50 +594,54 @@ Tes statuts et tes notes restent sur la console et dans tes [sauvegardes](#back-
 
 Tandem enregistre combien de temps tu joues à chaque jeu, du moment où il lance un jeu jusqu’à ce qu’il revienne à l’écran.
 
-Pour chaque jeu, tu as le temps de jeu total, le nombre de lancements et la date de ta dernière partie. L’écran du bas les affiche, et les dossiers montrent le total de tout ce qu’ils contiennent. Pour effacer l’historique d’un jeu : <kbd>Y</kbd> › **Modifier le jeu** › **Effacer** › **Effacer l’historique de jeu**. Le **Journal** tient une frise de tes sessions avec tes propres notes.
+Pour chaque jeu, tu as le temps de jeu total, le nombre de lancements et la date de ta dernière partie. L’écran du bas les affiche, et les dossiers montrent le total de tout ce qu’ils contiennent. Pour effacer l’historique d’un jeu : <kbd>Y</kbd> › **Modifier le jeu** › **Effacer** › **Effacer l’historique de jeu**. Le **Journal** garde chaque jour joué comme une page, avec tes propres notes.
 
 > [!NOTE]
 > Une session de moins de dix secondes est considérée comme un faux départ et n’est pas comptée (le jeu devient quand même ta dernière partie, et Continuer l’affiche), et une session compte six heures au maximum, au cas où la console se serait mise en veille avec un jeu ouvert.
 
 ### Stats
 
-L’écran **Stats** s’ouvre depuis <kbd>Start</kbd> › **Outils** › **Stats**, l’appli **Stats** ou **Trophées** sur la grille d’icônes, ou la pastille **★ Stats** de la barre du haut quand elle est activée. <kbd>L1</kbd> / <kbd>R1</kbd> passent d’un onglet à l’autre :
+![Les Stats sur l’écran du haut : ta semaine, 6 h 20 min sur 4 jeux avec Coral Quest en tête, et quatre collines avec leurs noms et leurs temps, la plus haute pour Coral Quest avec 3 h.](../../site/assets/screenshots/guide/stats-hills.webp "Stats")
+![L’écran du bas des Stats : les onglets Cette semaine, Ce mois-ci, Cette année et Bibliothèque, les quatre jeux avec une barre, leur temps et leurs sessions, et les cartes de la plus longue session et du moment où tu joues surtout.](../../site/assets/screenshots/guide/stats-hills-bottom.webp "Les jeux sur l’écran du bas")
+
+L’écran **Stats** s’ouvre depuis <kbd>Start</kbd> › **Outils** › **Stats**, l’appli **Stats** sur la grille d’icônes, ou la pastille **★ Stats** de la barre du haut quand elle est activée. Ton temps de jeu se dresse en une chaîne de collines, une par jeu, aussi haute que ses heures, sous une phrase qui ne dit que ce qui est vrai : « surtout » sur un jeu seulement quand il compte plus de la moitié. L’autre écran les liste toutes ; l’image en nomme six, et les autres se tiennent, basses, devant.
 
 | Onglet | Ce qu’il montre |
 | --- | --- |
-| Résumé | Temps de jeu total, sessions et séries, un graphique sur 30 jours, tes jeux les plus joués, et le temps de jeu par système en mosaïque (une case par système, à la taille de sa part). <kbd>A</kbd> sur un système liste les jeux auxquels tu as joué dessus, du plus joué au moins joué ; la case que se partagent les plus petits systèmes (« 6 autres ») liste les jeux joués sur chacun d’eux |
-| Bibliothèque | Tes jeux joués par statut : En cours, À jouer, Terminés et complétés, En pause, Sans fin et tes propres statuts, avec **Tes mieux notés** en premier dès que tu as noté un jeu. **Trie tes jeux joués** passe en revue ceux qui n’ont pas de statut, un par un, du plus joué au moins joué |
-| Trophées | La vitrine des jeux que tu as finis, et tous les trophées, ceux encore verrouillés avec un anneau qui montre où tu en es |
-| Sessions | Toutes les sessions de jeu (voir plus bas) |
-| Succès | Tes RetroAchievements, quand tu es connecté |
+| Cette semaine, Ce mois-ci, Cette année | Les jeux auxquels tu as joué, du plus joué au moins joué, chacun avec son temps et ses sessions ; la plus longue session, et le moment de la journée où tu joues le plus, ou le mois le plus joué, quand l’un d’eux est devant. <kbd>A</kbd> sur un jeu l’ouvre dans le Journal |
+| Bibliothèque | Tes jeux par statut : En cours, À jouer, Terminés et complétés, En pause, Sans fin et tes propres statuts, et **Tes mieux notés** dès que tu as noté un jeu. <kbd>A</kbd> sur l’un d’eux liste ses jeux, et <kbd>A</kbd> y lance le jeu. **Joués, sans statut** passe en revue les jeux joués sans statut, un par un, du plus joué au moins joué |
+
+<kbd>Y</kbd> › **Plus** propose **Depuis toujours** (temps de jeu importé compris), **Par système**, **30 derniers jours** (<kbd>A</kbd> sur un jour l’ouvre dans le Journal) et **Enregistrer l’image**, qui enregistre l’écran du haut dans `ROMs/screenshots`, pour la Galerie. <kbd>L1</kbd> et <kbd>R1</kbd> mènent aux Trophées et à À jouer, et <kbd>B</kbd>, dans chacun, revient là où tu les as ouverts.
 
 **Exporter les stats de jeu** (**Paramètres › Tandem › Tes données**) écrit le temps de jeu, le nombre de parties et la dernière partie de chaque jeu dans `ROMs/tandem/play-stats.csv`.
 
 ### Modifier les sessions
 
-Corrige une session qui a trop duré ou fusionne les deux moitiés d’une même soirée. **Stats › Sessions** liste toutes les sessions, les plus récentes d’abord et regroupées par jour, avec la jaquette du jeu, son titre, l’heure de début et la durée. <kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Ranger** › **Sessions de jeu…** ouvre la même liste avec seulement les sessions de ce jeu ; **Tout voir** revient à toutes.
+![Le Journal sur l’écran du haut : jeudi 24 décembre, 1 h 20 min sur 3 jeux, et les trois sessions du jour en rangée avec leurs heures.](../../site/assets/screenshots/guide/journal.webp "Le Journal")
+![L’écran du bas du Journal : décembre en calendrier dont les jours joués portent l’image de leurs jeux, le 24 en surbrillance, et dessous les trois sessions de ce jour.](../../site/assets/screenshots/guide/journal-bottom.webp "Le mois sur l’écran du bas")
 
-<kbd>Y</kbd> sur une session (ou un appui long) ouvre son menu :
+Corrige une session qui a trop duré ou fusionne les deux moitiés d’une même soirée. Les sessions sont dans le **Journal** : à leur jour, ou sous leur jeu dans sa liste des jeux. <kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Ranger** › **Sessions de jeu…** ouvre le Journal sur ce jeu.
+
+<kbd>Y</kbd> sur une session › **Modifier cette session** ouvre son menu :
 
 | Option | Ce qu’elle fait |
 | --- | --- |
 | Modifier la durée | <kbd>◀</kbd> / <kbd>▶</kbd> la change d’une minute, <kbd>L1</kbd> / <kbd>R1</kbd> de dix minutes. D’une minute à 24 heures. |
 | Changer la date et l’heure | <kbd>◀</kbd> / <kbd>▶</kbd> décale le jour d’un cran, ou l’heure d’une minute ; <kbd>L1</kbd> / <kbd>R1</kbd> d’une semaine ou d’une heure. Une session ne peut pas finir dans le futur. |
 | Fusionner avec la suivante | Proposé quand la session suivante est du même jeu et commence moins de 10 minutes après la fin de celle-ci. Les deux ne font plus qu’une session, durées additionnées. |
-| Seulement ce jeu | N’affiche que les sessions de ce jeu. |
 | Supprimer | Retire la session. Maintiens <kbd>A</kbd> jusqu’à ce que l’anneau se remplisse. |
 
-**Effacer toutes les sessions**, en haut de la liste, retire toutes les sessions affichées (seulement celles du jeu, quand la liste n’en montre qu’un) : maintiens **Effacer** dans la fenêtre jusqu’à ce que l’anneau se remplisse.
+**Effacer toutes les sessions**, dans le menu <kbd>Y</kbd> du Journal, retire toutes les sessions : maintiens **Effacer** dans la fenêtre jusqu’à ce que l’anneau se remplisse. **Exporter les stats de jeu** s’y trouve aussi.
 
 > [!WARNING]
 > Supprimer et effacer des sessions est définitif.
 
-Après chaque changement, le temps de jeu, le nombre de parties et la dernière partie du jeu sont recalculés à partir de ses sessions, et les totaux, séries et graphique de Stats suivent.
+Après chaque changement, le temps de jeu, le nombre de parties et la dernière partie du jeu sont recalculés à partir de ses sessions, et Stats suit.
 
 <details>
 <summary>Temps de jeu importé, notes du Journal, jeux supprimés et masqués</summary>
 
-- Le temps de jeu importé d’un autre frontend n’a pas de sessions : il ne peut pas être modifié ici et reste tel quel ; **Effacer l’historique de jeu** l’efface.
+- Le temps de jeu importé d’un autre frontend n’a pas de sessions : il ne peut pas être modifié ici et reste tel quel ; **Effacer l’historique de jeu** l’efface. Le Journal donne alors les deux : le temps en sessions, et le temps en tout.
 - Les notes du Journal suivent leur session, sont réunies quand deux sessions fusionnent, et partent quand une session est supprimée.
 - Les sessions d’un jeu supprimé avec **Garder les stats, le statut et la note** restent dans la liste sous son ancien titre, avec sa jaquette enregistrée s’il y en a une.
 - Les sessions des jeux masqués n’apparaissent que tant que les jeux masqués sont affichés, et en mode privé seulement tant qu’ils sont dévoilés.
@@ -635,6 +675,20 @@ Certains jeux ne sont pas vraiment dans ton dossier de jeux :
 **Sécurité.** Tandem ne supprime jamais rien en dehors du dossier ROMs, des dossiers ajoutés dans Systèmes et de `downloaded_media`. Il vérifie où se trouve réellement chaque fichier, et refuse quand un fichier ou un lien dans un jeu pointe ailleurs. Il ne supprime jamais le dossier entier d’un système, ni un dossier qui contient d’autres jeux. Un jeu lancé doit d’abord être fermé (la fenêtre propose de le fermer). Un jeu masqué peut être supprimé tant que les jeux masqués sont affichés ; en mode privé, son nom n’apparaît jamais dans un message, et rien à son sujet n’est enregistré dans les journaux.
 
 </details>
+
+## Archiver un jeu
+
+<kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Effacer** › **Archiver…** supprime ses fichiers pour libérer de l’espace et garde sa place : sa vignette reste où elle est, grisée avec une petite boîte, avec ses images, son statut, son temps de jeu et ses dossiers. <kbd>A</kbd> dessus, c’est **Récupérer**.
+
+![L’écran de modification de Coral Quest sur Effacer : Réinitialiser les infos, Effacer l’historique de jeu avec 14 h à côté, Archiver… sélectionné, qui supprime ses fichiers et garde sa place, et Supprimer le jeu….](../../../../site/assets/screenshots/guide/archive.webp "Archiver, sous Effacer")
+
+- **Avec tes jeux sur ton PC,** Tandem lit la copie de ton PC du début à la fin et la compare aux fichiers du jeu. Cela prend à peu près le temps de le télécharger. Le jeu ne part que si chaque octet est identique. Si ton PC ne répond plus, qu’un fichier change ou que quoi que ce soit diffère, le jeu reste et Tandem dit pourquoi. **Récupérer** le télécharge à nouveau.
+- **Sans PC,** Tandem demande si tu as ta propre copie, et tu maintiens **Archiver**. Sans copie, le jeu est perdu pour de bon. Pour récupérer le jeu, recopie son fichier dans le même dossier. S’il a changé de nom entre-temps, Tandem demande si c’est bien lui et lui rend son ancien nom.
+
+Les sauvegardes ne sont jamais touchées. **À jouer** et les autres suggestions laissent de côté les jeux archivés. **Retirer de Tandem…**, dans le menu <kbd>Y</kbd> du jeu, l’oublie pour de bon. Les jeux Android, les raccourcis et les jeux qui sont un dossier entier ne peuvent pas être archivés.
+
+> [!CAUTION]
+> Si une appli de synchronisation garde identiques ton dossier de jeux et celui de ton PC, elle peut aussi supprimer la copie du PC quand un jeu part d’ici.
 
 ## Où sont tes données
 

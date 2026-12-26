@@ -33,7 +33,7 @@ class HardcodedTextTest {
         "ui/PlaySessions.kt",
         "ui/BuiltInApps.kt",
         "ui/GalleryApp.kt",
-        "ui/JournalApp.kt",
+        "ui/JournalUi.kt",
         "ui/FilesApp.kt",
         "ui/SystemApp.kt",
         "ui/SystemMemory.kt",
@@ -59,10 +59,10 @@ class HardcodedTextTest {
         "data/WidgetStore.kt",
         "DeviceInfo.kt",
         "ui/SettingsCatalog.kt", "ui/Settings.kt", "ui/SettingsSearch.kt", "ui/SettingsHome.kt", "ui/Choices.kt", "ui/Showcase.kt",
-        "ui/SoundSettings.kt", "ui/Sound.kt", "audio/Sfx.kt", "audio/Plaza.kt", "audio/Tracks.kt", "audio/Song.kt",
+        "ui/SoundSettings.kt", "ui/Sound.kt", "audio/Sfx.kt", "audio/Plaza.kt", "audio/Air.kt", "audio/Tracks.kt", "audio/Song.kt",
         "ui/Appearance.kt", "ui/Theme.kt", "ui/ThemeGallery.kt", "ui/ThemePacks.kt", "ui/ThemePacksScreen.kt", "ui/PackImport.kt",
         "ui/LookShare.kt", "ui/LookScreens.kt", "data/LookFile.kt", "data/LookGallery.kt",
-        "ui/Flair.kt", "ui/Presets.kt", "ui/Perf.kt", "ui/StartFlow.kt", "ui/Welcome.kt",
+        "ui/Flair.kt", "ui/Presets.kt", "ui/Perf.kt", "ui/StartFlow.kt", "ui/Welcome.kt", "ui/EmulatorsUi.kt",
         "ui/SystemFolders.kt",
         "data/GridTree.kt",
         "data/IconGridStore.kt",
@@ -225,7 +225,7 @@ class HardcodedTextTest {
             Toasts.show("Saved ${'$'}name")
             Toasts.show("${'$'}n%")
             Text("›", style = s)
-            SettingRow(Tx.s(R.string.a), v, en = "Accent colour", keywords = "color tint")
+            SettingRow(Tx.s(R.string.a), v, en = "Accent color", keywords = "color tint")
             Text(if (on) "On" else "Off")
             Text(x, Modifier.semantics { contentDescription = "Close" })
             Text("Kept") // tx-ok: a test

@@ -222,8 +222,12 @@ object BarGallery {
 private fun shownSessions(): List<PlaySession> = HomeStore.sessions.filter { Privacy.canShowKey(it.k) }
 
 /** Every button's live state, worked out once per change of what it reads. */
+/** What the buttons say instead, for pictures of the bar. */
+internal var barSample by mutableStateOf<Map<String, BarLive>?>(null)
+
 @Composable
 fun rememberBarLive(): Map<String, BarLive> {
+    barSample?.let { return it }
     val ctx = LocalContext.current
     val resumes = (ctx as? MainActivity)?.resumeCount?.intValue ?: 0
     LaunchedEffect(resumes, Gallery.version) { BarGallery.refresh(if (Gallery.version > 0) 0 else 30_000) }
@@ -315,10 +319,13 @@ fun rememberBarLive(): Map<String, BarLive> {
 
 // --- The buttons ---------------------------------------------------------------------------------------------------
 
-/** The bar's measures, on one 4 dp scale: a glyph, the square it sits in, and the step between two. */
+/**
+ * The bar's measures: a button, the square its highlight fills, and the room between two. The square is small enough
+ * for the highlight, grown, to stay whole in the icon grid's strip, right at the screen's edge.
+ */
 private val BarDiscSize = 31.dp
-private val BarItemSize = 38.dp
-private val BarStep = 4.dp
+private val BarItemSize = 34.dp
+private val BarStep = 8.dp
 
 /** The one marker colour: new things waiting. */
 private val BarNew = Color(0xFFFF5A6E)
@@ -365,22 +372,36 @@ private fun BarItem(
     val ctx = LocalContext.current
     if (SystemBar.item(id) == null) return
     val tone = SystemBar.tone(id)
-    FocusCard(
-        modifier.size(BarItemSize).focusRequester(requester)
-            .onFocusChanged { if (!it.isFocused && Panels.focusedApp == "tandem:$id") Panels.focusedApp = null },
-        glow = tone, shape = CircleShape, entry = true, lifts = false, bare = true,
-        onFocus = {
-            Panels.focusedApp = "tandem:$id"
-            Selection.current = Selected.Bar(id)
-            onFocused(id)
-        },
-        // B back from the app lands on this button again (HeaderItem).
-        onClick = { TopBarFocus.returnTo = id; SystemBar.open(ctx, id) },
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            BarButton(id, BarDiscSize)
-            BarMark(live, Modifier.align(Alignment.TopEnd).offset(x = (-1).dp, y = 1.dp))
+    var lit by remember { mutableStateOf(false) }
+    val out by animateFloatAsState(if (lit) 1f else 0f, Motion.lit(lit, Motion.focus()), label = "bar-mark")
+    val end = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
+    Box(Modifier.size(BarItemSize)) {
+        FocusCard(
+            modifier.fillMaxSize().focusRequester(requester)
+                .onFocusChanged {
+                    lit = it.isFocused
+                    if (!it.isFocused && Panels.focusedApp == "tandem:$id") Panels.focusedApp = null
+                },
+            glow = tone, shape = CircleShape, entry = true, lifts = false, bare = true,
+            onFocus = {
+                Panels.focusedApp = "tandem:$id"
+                Selection.current = Selected.Bar(id)
+                onFocused(id)
+            },
+            // B back from the app lands on this button again (HeaderItem).
+            onClick = { TopBarFocus.returnTo = id; SystemBar.open(ctx, id) },
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { BarButton(id, BarDiscSize) }
         }
+        // Over the button and its highlight, not in them: their round shape would cut it. It moves out with the ring.
+        BarMark(
+            live,
+            Modifier.align(Alignment.TopEnd).offset(x = if (live.badge > 0) 2.dp else (-2).dp, y = if (live.badge > 0) 0.dp else 2.dp).graphicsLayer {
+                translationX = end * out * 1.5.dp.toPx()
+                scaleX = 1f + 0.06f * out; scaleY = scaleX
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+            },
+        )
     }
 }
 

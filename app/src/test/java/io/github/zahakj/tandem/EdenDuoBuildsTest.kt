@@ -17,7 +17,8 @@ class EdenDuoBuildsTest {
     @Test fun theInstalledBuildIsTheOneListed() {
         assertEquals(listOf(second), PlayerChoices.oneEdenDuo(specs) { it == second }.map { it.packageName })
         assertEquals(listOf(first), PlayerChoices.oneEdenDuo(specs) { true }.map { it.packageName })
-        assertEquals(listOf(first), PlayerChoices.oneEdenDuo(specs) { false }.map { it.packageName })
+        // Neither: the one there is to get.
+        assertEquals(listOf(second), PlayerChoices.oneEdenDuo(specs) { false }.map { it.packageName })
         assertNull(GameScreens.installed { false })
     }
 

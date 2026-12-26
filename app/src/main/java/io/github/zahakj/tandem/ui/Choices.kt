@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Selected
@@ -253,7 +254,7 @@ fun PickValue(value: String, color: Color, modifier: Modifier = Modifier) {
 @Composable
 fun PickRow(
     label: String, detail: String?, value: String, color: Color, modifier: Modifier,
-    glyph: Glyph? = null, art: (@Composable () -> Unit)? = null, onFocus: () -> Unit = {}, onClick: () -> Unit,
+    glyph: Glyph? = null, art: (@Composable () -> Unit)? = null, acts: Boolean = false, onFocus: () -> Unit = {}, onClick: () -> Unit,
 ) {
     FocusCard(modifier.fillMaxWidth(), glow = color, shape = RoundedCornerShape(16.dp), lifts = false, onFocus = onFocus, onClick = onClick) {
         Row(Modifier.fillMaxWidth().padding(start = if (glyph != null || art != null) rowIconInset else 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -262,12 +263,15 @@ fun PickRow(
                 glyph != null -> GlyphChip(glyph, color, size = 32.dp, round = true)
             }
             if (glyph != null || art != null) Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
+            // The name keeps its side of the row: a long value (a system's whole name) takes two lines on its own side.
+            Column(Modifier.weight(1f).testTag("pick-label")) {
                 Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (detail != null) Text(detail, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.width(10.dp))
-            PickValue(value, color)
+            // A row that does something ([acts]) says how much in a word or two and leaves the rest to its name.
+            if (acts) Text(value, Modifier.padding(end = 6.dp), style = MaterialTheme.typography.titleSmall, color = Palette.Muted, maxLines = 1)
+            else PickValue(value, color, Modifier.weight(1.2f, fill = false))
         }
     }
 }
@@ -522,6 +526,10 @@ fun ChoicePickerOverlay() {
     androidx.compose.runtime.LaunchedEffect(spoken) { if (opened[0] != spoken) { opened[0] = spoken; if (ChoicePicker.row != null) ChoicePicker.close() } }
     val open = ChoicePicker.row
     val r = rememberLatest(open) ?: return
+    // The option highlighted, for R2 (Adjust) on a wallpaper that is a picture.
+    var at by remember(r) { mutableStateOf(r.selected) }
+    val adjusts = remember(r, at, open != null) { at?.takeIf { open != null }?.let { r.adjust?.invoke(it) } }
+    ArtFraming.Offer(adjusts?.file) { adjusts?.open?.invoke() }
     val look = r.optionLook
     val choices = remember(r) {
         r.options.orEmpty().map { (id, label) -> PickOption(id, label, detail = r.optionDetails?.get(id), art = look?.let { l -> { l(id) } }) }
@@ -530,6 +538,7 @@ fun ChoicePickerOverlay() {
         open != null, r.label, null, choices, r.selected, r.color, ChoicePicker.ROUTE,
         onClose = { ChoicePicker.close() }, glyph = r.icon, extra = r.pickerExtra,
         onFocus = { c ->
+            at = c?.value
             Selection.current = if (c != null) Selected.Setting(r.label, c.label, r.help, r.color, Tx.s(R.string.common_choose))
             else Selected.Setting(r.label, r.pickerExtra?.first.orEmpty(), r.help, r.color, Tx.s(R.string.settings_a_open))
         },

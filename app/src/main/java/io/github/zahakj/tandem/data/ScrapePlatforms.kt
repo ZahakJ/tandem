@@ -10,11 +10,20 @@ package io.github.zahakj.tandem.data
  * helpers are extension functions in ScrapeSources.kt.
  */
 object ScrapeSystems {
-    class Sys(val libretro: String?, val ss: Int?, val launchBox: String?, val igdb: Int?, val wikidata: String? = null)
+    /** [libretroToo] and [launchBoxToo]: other lists the system's games may be in, asked after its own (arcade sets are spread over several). */
+    class Sys(
+        val libretro: String?, val ss: Int?, val launchBox: String?, val igdb: Int?, val wikidata: String? = null,
+        val libretroToo: List<String> = emptyList(), val launchBoxToo: List<String> = emptyList(),
+    )
+
+    private val FBNEO_ART = listOf("FBNeo - Arcade Games")
+    private val ARCADE_ART = listOf("MAME") + FBNEO_ART
+    private val ARCADE_LB = listOf("SNK Neo Geo AES", "SNK Neo Geo MVS", "Sega Naomi", "Sega Naomi 2", "Sammy Atomiswave", "Sega Model 2", "Sega Model 3", "Sega ST-V")
 
     private val table: Map<String, Sys> = buildMap {
-        fun add(vararg ids: String, libretro: String? = null, ss: Int? = null, lb: String? = null, igdb: Int? = null, wd: String? = null) =
-            ids.forEach { put(it, Sys(libretro, ss, lb, igdb, wd)) }
+        fun add(vararg ids: String, libretro: String? = null, ss: Int? = null, lb: String? = null, igdb: Int? = null, wd: String? = null,
+            libretroToo: List<String> = emptyList(), lbToo: List<String> = emptyList()) =
+            ids.forEach { put(it, Sys(libretro, ss, lb, igdb, wd, libretroToo, lbToo)) }
         // Nintendo
         add("switch", ss = 225, lb = "Nintendo Switch", igdb = 130, wd = "Q19610114")
         // A Switch 2 game is in the switch2 system, or in Switch's with a 04 title ID (Game.systemIds puts "switch2" first).
@@ -52,10 +61,12 @@ object ScrapeSystems {
         add("saturn", libretro = "Sega - Saturn", ss = 22, lb = "Sega Saturn", igdb = 32, wd = "Q200912")
         add("dreamcast", "dc", libretro = "Sega - Dreamcast", ss = 23, lb = "Sega Dreamcast", igdb = 23, wd = "Q184198")
         add("sg1000", libretro = "Sega - SG-1000", ss = 109, lb = "Sega SG-1000", igdb = 84, wd = "Q1136956")
-        add("naomi", libretro = "Sega - Naomi", ss = 56, lb = "Sega Naomi", igdb = 52, wd = "Q1369174")
-        add("atomiswave", libretro = "Atomiswave", ss = 53, lb = "Sammy Atomiswave", igdb = 52, wd = "Q757617")
-        add("model3", ss = 55, lb = "Sega Model 3", igdb = 52, wd = "Q3142301")
-        add("stv", lb = "Sega ST-V", igdb = 52)
+        add("naomi", libretro = "Sega - Naomi", ss = 56, lb = "Sega Naomi", igdb = 52, wd = "Q1369174", libretroToo = ARCADE_ART, lbToo = listOf("Sega Naomi 2", "Arcade"))
+        add("naomi2", "naomigd", libretro = "Sega - Naomi 2", ss = 56, lb = "Sega Naomi 2", igdb = 52, libretroToo = listOf("Sega - Naomi") + ARCADE_ART, lbToo = listOf("Sega Naomi", "Arcade"))
+        add("atomiswave", libretro = "Atomiswave", ss = 53, lb = "Sammy Atomiswave", igdb = 52, wd = "Q757617", libretroToo = ARCADE_ART, lbToo = listOf("Arcade"))
+        add("model2", libretro = "MAME", lb = "Sega Model 2", igdb = 52, libretroToo = FBNEO_ART, lbToo = listOf("Arcade"))
+        add("model3", libretro = "MAME", ss = 55, lb = "Sega Model 3", igdb = 52, wd = "Q3142301", lbToo = listOf("Arcade"))
+        add("stv", libretro = "MAME", lb = "Sega ST-V", igdb = 52, libretroToo = FBNEO_ART, lbToo = listOf("Arcade"))
         // Microsoft and PC
         add("xbox", libretro = "Microsoft - Xbox", ss = 32, lb = "Microsoft Xbox", igdb = 11, wd = "Q132020")
         add("xbox360", ss = 33, lb = "Microsoft Xbox 360", igdb = 12, wd = "Q48263")
@@ -63,9 +74,10 @@ object ScrapeSystems {
         add("dos", libretro = "DOS", ss = 135, lb = "MS-DOS", igdb = 13, wd = "Q47604")
         add("android", lb = "Android", igdb = 34, wd = "Q94")
         // Arcade
-        add("arcade", "mame", libretro = "MAME", ss = 75, lb = "Arcade", igdb = 52)
-        add("fbneo", libretro = "FBNeo - Arcade Games", ss = 75, lb = "Arcade", igdb = 52)
-        add("neogeo", libretro = "SNK - Neo Geo", ss = 142, lb = "SNK Neo Geo AES", igdb = 80, wd = "Q1054350")
+        // A Neo Geo, NAOMI or Model game in an arcade folder is on that system's list, not the arcade one.
+        add("arcade", "mame", "mame-advmame", "mame-mame4all", "cps", "cps1", "cps2", "cps3", "hbmame", "cave", libretro = "MAME", ss = 75, lb = "Arcade", igdb = 52, libretroToo = FBNEO_ART + "SNK - Neo Geo", lbToo = ARCADE_LB)
+        add("fbneo", "fba", "fbn", libretro = "FBNeo - Arcade Games", ss = 75, lb = "Arcade", igdb = 52, libretroToo = listOf("MAME", "SNK - Neo Geo"), lbToo = ARCADE_LB)
+        add("neogeo", libretro = "SNK - Neo Geo", ss = 142, lb = "SNK Neo Geo AES", igdb = 80, wd = "Q1054350", libretroToo = ARCADE_ART, lbToo = listOf("SNK Neo Geo MVS", "Arcade"))
         add("neogeocd", libretro = "SNK - Neo Geo CD", ss = 70, lb = "SNK Neo Geo CD", igdb = 136, wd = "Q2703883")
         add("ngp", libretro = "SNK - Neo Geo Pocket", ss = 25, lb = "SNK Neo Geo Pocket", igdb = 119, wd = "Q939881")
         add("ngpc", libretro = "SNK - Neo Geo Pocket Color", ss = 82, lb = "SNK Neo Geo Pocket Color", igdb = 120, wd = "Q1977455")
@@ -124,12 +136,17 @@ object ScrapeSystems {
     /** The entry for the first of [ids] (system id, art folder names, ROM folder names) that is known. */
     fun of(ids: List<String>): Sys? = ids.firstNotNullOfOrNull { table[it.lowercase()] }
 
+    /** The LaunchBox platforms of arcade games. */
+    val arcadeLaunchBox: Set<String> = (ARCADE_LB + "Arcade").toSet()
+
     // Each field from the first of the ids that has one: a Switch 2 game ("switch2", "switch", …) gets LaunchBox's
     // Switch 2 platform and Switch's ScreenScraper and IGDB ids.
     private fun <T> first(ids: List<String>, f: (Sys) -> T?): T? = ids.firstNotNullOfOrNull { table[it.lowercase()]?.let(f) }
     fun launchBox(ids: List<String>): String? = first(ids) { it.launchBox }
     /** Every LaunchBox platform [ids] name, most fitting first (Nintendo Switch 2, then Nintendo Switch). */
-    fun launchBoxAll(ids: List<String>): List<String> = ids.mapNotNull { table[it.lowercase()]?.launchBox }.distinct()
+    fun launchBoxAll(ids: List<String>): List<String> = ids.mapNotNull { table[it.lowercase()] }.let { all -> all.mapNotNull { it.launchBox } + all.flatMap { it.launchBoxToo } }.distinct()
+    /** Every libretro list [ids] name, the systems' own first. */
+    fun libretroAll(ids: List<String>): List<String> = ids.mapNotNull { table[it.lowercase()] }.let { all -> all.mapNotNull { it.libretro } + all.flatMap { it.libretroToo } }.distinct()
     fun igdb(ids: List<String>): Int? = first(ids) { it.igdb }
     fun libretro(ids: List<String>): String? = first(ids) { it.libretro }
     fun screenScraper(ids: List<String>): Int? = first(ids) { it.ss }

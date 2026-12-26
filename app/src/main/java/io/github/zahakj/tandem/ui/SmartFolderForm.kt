@@ -85,6 +85,15 @@ object SmartFolderForm {
     var matches by mutableStateOf<List<Game>?>(null)
         internal set
 
+    /** The rules of a home row (RowPicker), not of a folder: who takes the name and the rule when they are saved. */
+    private var forRow: ((String, SmartRule) -> Unit)? = null
+    val isRow: Boolean get() = forRow != null
+
+    fun openRow(id: String, name: String, rule: SmartRule, onSave: (String, SmartRule) -> Unit) {
+        start(id, name, rule, null)
+        forRow = onSave
+    }
+
     fun openNew() {
         start(IconGridStore.newFolderId(), Tx.s(R.string.grid_type_smart_folder), SmartRule(), null)
         isNew = true
@@ -99,7 +108,7 @@ object SmartFolderForm {
 
     private fun start(id: String, name: String, rule: SmartRule, openOn: String?) {
         this.name = name; this.rule = rule; this.openOn = openOn
-        page = null; matches = null; isNew = false; converting = false
+        page = null; matches = null; isNew = false; converting = false; forRow = null
         FocusMemory.forget(ROUTE)
         folderId = id
     }
@@ -126,6 +135,7 @@ object SmartFolderForm {
         val n = name.trim().ifEmpty { Tx.s(R.string.grid_type_smart_folder) }
         val count = matches?.size
         when {
+            forRow != null -> forRow?.invoke(n, rule)
             isNew -> {
                 IconGridStore.createSmartFolder(id, n, rule, openOn, homeShown(), IconGridStore.config.folders.size)
                 Toasts.show(if (count == null) Tx.s(R.string.grid_form_made, n) else Tx.p(R.plurals.grid_form_made_count, count, count, n))
@@ -226,6 +236,7 @@ private fun FormHeader() {
             val title = when {
                 f.page == SmartFolderForm.PICK_SYSTEMS -> Tx.s(R.string.grid_form_systems)
                 f.page == SmartFolderForm.PICK_GENRES -> Tx.s(R.string.grid_form_genres)
+                f.isRow -> Tx.s(R.string.look_homerow_rules)
                 f.isNew -> Tx.s(R.string.grid_form_title_new)
                 f.converting -> Tx.s(R.string.grid_form_title_convert)
                 else -> Tx.s(R.string.grid_form_title_edit)
@@ -388,7 +399,8 @@ private fun RuleRows(choices: FormChoices, onHelp: (String?) -> Unit) {
             help = Tx.s(R.string.grid_form_save_help), action = Tx.s(R.string.grid_form_hint_save),
         ) { SmartFolderForm.save() },
     )
-    FormList(SmartFolderForm.ROUTE, rows, onHelp)
+    // A row's games open where every game does; only a folder has a choice of its own.
+    FormList(SmartFolderForm.ROUTE, if (f.isRow) rows.filter { it.first != "screen" } else rows, onHelp)
 }
 
 /**
@@ -548,7 +560,7 @@ fun SmartPreview() {
                     Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                         line.forEach { g ->
                             Box(
-                                Modifier.size(cell).graphicsLayer { shape = RoundedCornerShape(cell * 0.16f); clip = true }.background(Palette.CardHigh),
+                                Modifier.size(cell).graphicsLayer { shape = rounded(cell * 0.16f); clip = true }.background(Palette.CardHigh),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (g != null) GameBoxArt(g, cell)

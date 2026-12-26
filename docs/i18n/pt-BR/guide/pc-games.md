@@ -119,7 +119,29 @@ Os jogos do seu PC também aparecem nos sistemas deles, nas coleções e na busc
 
 **Salvar jogos em** escolhe para qual pasta vão os jogos novos: a `ROMs` do Tandem, ou uma que você adicionou, como num cartão SD.
 
-Para tirar um jogo do dispositivo, <kbd>Y</kbd> › **Editar jogo** › **Remover deste dispositivo**. Ele continua no PC e volta a aparecer com a nuvem.
+Para tirar um jogo do dispositivo, <kbd>Y</kbd> › **Editar jogo** › **Remover deste dispositivo**. Ele continua no PC e volta a aparecer com a nuvem. Para manter o ícone, o tempo de jogo e as pastas como estão, [arquive-o](library.md#archiving-a-game).
+
+## Guarde seus saves no PC
+
+Seus saves podem ser os mesmos em todos os dispositivos, com uma pasta no seu próprio PC. Fica desativado até você ativar.
+
+1. Crie no PC uma pasta vazia para os saves. Não use a dos seus jogos.
+2. Rode o comando que o Tandem mostra, ao lado do comando dos jogos:
+
+   ```
+   rclone serve webdav "Saves" --addr :8081 --user tandem --pass <a senha que o Tandem mostra>
+   ```
+
+3. Ative os saves no Tandem. Ele encontra a pasta no mesmo PC.
+
+Dá para escrever nesta pasta, por isso ela tem senha própria. Seus jogos continuam só para leitura. Antes de um jogo começar, o Tandem procura por um instante um save mais novo; se o PC estiver desligado, o jogo simplesmente começa. Se um save mais novo levar mais de uns três segundos para chegar, o Tandem mostra quanto já veio: espere, ou aperte <kbd>A</kbd> para jogar com o save deste dispositivo. Ao fechar, o save vai para o PC. Se os dois mudaram, o Tandem pergunta qual manter, marca o mais recente e guarda o outro também. Dois dispositivos com o mesmo nome se distinguem por um código curto; dê um nome a cada um nas configurações do Android para vê-lo no lugar.
+
+| Compatível | |
+|---|---|
+| RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. Jogos em disco não, exceto PlayStation |
+| melonDS | Saves ao lado do jogo |
+
+Outros emuladores e save states não são compatíveis. O Tandem avisa no jogo. O RomM ainda não guarda estes saves.
 
 ## Se algo der errado
 

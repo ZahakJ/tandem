@@ -127,10 +127,10 @@ class ColourPickerShot {
         val part = Studio.spots().map { it.id }.plus(null as String?).firstOrNull { p ->
             rule.runOnUiThread { if (p != null) Studio.show(spot = p) else Studio.show(tab = Studio.Tab.Tune) }
             settle(1200)
-            Studio.rows().any { it.en == "Accent colour" }
+            Studio.rows().any { it.en == "Accent color" }
         }
-        val row = Studio.rows().firstOrNull { it.en == "Accent colour" }
-        assertNotNull("Accent colour is an option of Make it yours (looked on every part, last $part)", row)
+        val row = Studio.rows().firstOrNull { it.en == "Accent color" }
+        assertNotNull("Accent color is an option of Make it yours (looked on every part, last $part)", row)
         val extra = row!!.pickerExtra
         assertEquals("the swatches come first, Custom colour after them", Tx.s(R.string.look_colour_custom), extra?.first)
         assertTrue(row.options.orEmpty().size >= AccentSwatches.size)

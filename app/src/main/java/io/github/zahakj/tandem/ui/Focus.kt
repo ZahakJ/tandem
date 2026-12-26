@@ -200,8 +200,14 @@ object Layers {
     val top: Any? get() = open.lastOrNull()
     /** How many popups are open (state: SoundCues whooshes when it goes up or down). */
     val count: Int get() = open.size
-    fun push(id: Any, window: android.view.View? = null) { windows[id] = window; open.remove(id); open.add(id) }
-    fun pop(id: Any) { open.remove(id); holding.remove(id); windows.remove(id) }
+    fun push(id: Any, window: android.view.View? = null) { windows[id] = window; open.remove(id); open.add(id); handedBack = true }
+    fun pop(id: Any) { if (open.remove(id)) handedBack = true; holding.remove(id); windows.remove(id) }
+
+    /**
+     * A popup came or went and nothing was pressed since (Idle.poke): the highlight comes along with it, or is back where
+     * it was, at once, instead of growing after everything else has settled ([Motion.lit]).
+     */
+    @Volatile var handedBack = false
 
     /** The popup [id] is open (not closed, nor fading away). */
     fun isOpen(id: Any): Boolean = id in open
@@ -260,6 +266,28 @@ object PageFocus {
 
     fun find(root: android.view.View, route: String, item: String?): FocusRequester? =
         item?.let { entries.values.firstOrNull { e -> e.root === root && e.shown && e.route == route && e.item == it }?.requester }
+
+    /**
+     * Gives [view], a window's whole content, the focus: on the item remembered for the page, so nothing moves. Asked
+     * plainly, Android gives it to the first item there is, which then counts as the one you moved to.
+     */
+    fun give(view: android.view.View) {
+        if (view.hasFocus()) return
+        val route = Nav.route.key
+        runCatching { find(view.rootView, route, FocusMemory.get(route))?.requestFocus() }
+        if (!view.hasFocus()) view.requestFocus()
+    }
+
+    /** Waits a few frames for [view]'s window to have the item remembered for the page. */
+    suspend fun awaitItem(view: android.view.View) {
+        val route = Nav.route.key
+        for (i in 0 until 12) {
+            val item = FocusMemory.get(route) ?: return
+            val there = find(view.rootView, route, item) != null
+            androidx.compose.runtime.withFrameNanos { }
+            if (there) return
+        }
+    }
 
     /** Moves the focus straight to [item] on [route], wherever it is on screen; false if it isn't there. */
     fun request(route: String, item: String): Boolean =
@@ -738,17 +766,19 @@ fun ListScrolling(state: LazyListState, pad: Dp = 40.dp, content: @Composable ()
  * row, a gallery's title), and [extra] above that (the list's top padding, so the first item shows the very top),
  * in the same scroll as the child. A second scroll for the heading, started after the first, fought it: while the
  * D-pad was held it cancelled the scroll to the next row and pulled the list back up to a heading left behind.
- * With [whole], down to its bottom too (the chips and names under a row's covers).
+ * With [whole], down to its bottom too (the chips and names under a row's covers). Where the heading and the child
+ * don't fit together in [room] (the height that shows, in px), the child comes in alone.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Modifier.showsFromTop(extra: Dp = 0.dp, whole: Boolean = false): Modifier {
+fun Modifier.showsFromTop(extra: Dp = 0.dp, whole: Boolean = false, room: (() -> Int)? = null): Modifier {
     val px = with(LocalDensity.current) { extra.toPx() }
     val height = remember { floatArrayOf(0f) }
     val responder = remember(px, whole) {
         object : androidx.compose.foundation.relocation.BringIntoViewResponder {
             override fun calculateRectForParent(localRect: androidx.compose.ui.geometry.Rect) =
-                localRect.copy(top = minOf(localRect.top, 0f) - px, bottom = if (whole) maxOf(localRect.bottom, height[0]) else localRect.bottom)
+                if (room != null && localRect.bottom + px > room()) localRect
+                else localRect.copy(top = minOf(localRect.top, 0f) - px, bottom = if (whole) maxOf(localRect.bottom, height[0]) else localRect.bottom)
 
             // The item doesn't scroll; the list it sits in does.
             override suspend fun bringChildIntoView(localRect: () -> androidx.compose.ui.geometry.Rect?) = Unit

@@ -53,7 +53,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Libraries
@@ -114,7 +116,12 @@ fun TileEditorHost() {
     val ctx = LocalContext.current
     val t = TileEditor.target
     val shown = rememberLatest(t)
-    val visible = t != null
+    // Sort and view opens its menu from here: the screen steps aside for it, and is back when the menu closes,
+    // unless the menu went somewhere (a system opened, the art page, the Studio): then it is done.
+    val aside = Nav.groupMenu
+    val visible = t != null && !aside
+    val left = Nav.route != Route.Home || FolderPopup.route != null || Studio.open
+    LaunchedEffect(aside, left) { if (!aside && left && TileEditor.target != null) TileEditor.close() }
     PanelGuard(visible)
     // The other screen keeps moving as the preview changes (Ambient.livePreview), as in the artwork studio.
     DisposableEffect(visible) {
@@ -129,7 +136,9 @@ fun TileEditorHost() {
     val sections: Map<EditSection, List<MenuAction>> = remember(spec, item) { if (item == null) emptyMap() else sectionsFor(item, spec) }
     // Gone (deleted, moved out of sight, hidden): the screen closes on its own.
     LaunchedEffect(visible, item == null) { if (visible && item == null) TileEditor.close() }
-    LaunchedEffect(sections) {
+    // Keyed on the screen being up as well: opened again on the same tile, it starts on its first page again; a menu
+    // opened from inside it leaves the screen up, so coming back keeps the page.
+    LaunchedEffect(sections, t != null) {
         if (sections.isNotEmpty() && (TileEditor.section !in sections.keys || !TileEditor.chosen)) {
             TileEditor.section = (if (TileEditor.chosen) null else EditSections.opening(sections)) ?: sections.keys.first()
         }
@@ -164,12 +173,16 @@ fun TileEditorHost() {
         val it = item ?: return@OverlayPanel
         // The other screen shows the tile as it is now.
         LaunchedEffect(it) { IconGrid.spot = it; Selection.current = it.selected }
-        Column(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
+        Column(Modifier.fillMaxSize().testTag("tile-editor").background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
             EditorHeader(it, sections.keys.toList())
-            Row(Modifier.fillMaxWidth().weight(1f).padding(start = 18.dp, end = 10.dp, bottom = 12.dp)) {
-                EditorPreview(it, Modifier.width(236.dp).fillMaxHeight())
-                Spacer(Modifier.width(14.dp))
-                Box(Modifier.weight(1f).fillMaxHeight()) { SectionPane(target, spec, sections) }
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(start = 18.dp, end = 10.dp, bottom = 12.dp)) {
+                // On a narrow screen the rows have most of the width: their words come before the size of the preview.
+                val preview = minOf(236.dp, maxWidth * 0.4f)
+                Row(Modifier.fillMaxSize()) {
+                    EditorPreview(it, Modifier.width(preview).fillMaxHeight())
+                    Spacer(Modifier.width(14.dp))
+                    Box(Modifier.weight(1f).fillMaxHeight()) { SectionPane(target, spec, sections) }
+                }
             }
         }
     }
@@ -204,7 +217,7 @@ internal fun lookRows(item: GridItem): List<MenuAction> {
                 preview = { h -> ColourThumb(item.color, h) },
             ) { FolderDesign.open(key, FolderDesign.Page.Colour) })
             add(MenuAction(
-                "hero", Tx.s(R.string.grid_design_hero), Glyph.Layers, Palette.Sky, sub = Tx.s(R.string.grid_edit_hero_sub),
+                "hero", Tx.s(R.string.grid_design_hero), Glyph.Layers, Palette.Sky, sub = if (ScreenRoles.oneScreen) null else Tx.s(R.string.grid_edit_hero_sub),
                 preview = { h -> HeroThumb(item, h) },
             ) { FolderDesign.open(key, FolderDesign.Page.Hero) })
             add(MenuAction(
@@ -212,7 +225,7 @@ internal fun lookRows(item: GridItem): List<MenuAction> {
                 preview = { h -> LogoThumb(item, h) },
             ) { FolderDesign.open(key, FolderDesign.Page.Title) })
             // The card with its name and count under the logo on the other screen, for a hero that already says it.
-            add(MenuAction(
+            if (!ScreenRoles.oneScreen) add(MenuAction(
                 "namecard", Tx.s(R.string.grid_edit_name_card), Glyph.WideCard, Palette.Butter, value = onOff(style.nameCard ?: Store.settings.look.nameCard),
                 sub = Tx.s(R.string.grid_edit_name_card_sub), help = Tx.s(R.string.grid_edit_name_card_help),
             ) {
@@ -301,14 +314,27 @@ private fun LogoThumb(item: GridItem, h: Dp) {
 
 @Composable
 private fun EditorHeader(item: GridItem, sections: List<EditSection>) {
+  BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // Too little room for the name beside the sections (a narrow screen, long section names): the sections have the
+    // line, and the preview under them carries the name.
+    val narrow = oneNarrow || maxWidth < NameBesideTabs
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         GlyphChip(Glyph.Pencil, Palette.Lavender, 30.dp)
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
+        if (!narrow || sections.size <= 1) Column(Modifier.weight(1f)) {
             Text(Tx.s(R.string.grid_edit_heading, item.type), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(item.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Beside the sections there is little room: a long name goes down a size and onto a second line before a letter is lost.
+            ShrinkText(item.title, MaterialTheme.typography.titleLarge.forNames().copy(lineHeight = 22.sp), maxLines = 2, minScale = 0.6f)
         }
-        if (sections.size > 1) {
+        if (sections.size > 1 && narrow) {
+            // The sections have the line, all of them whole; the preview below says which one it is.
+            FitHints(Modifier.weight(1f)) {
+                ButtonHint("L1", "", Palette.Muted)
+                SectionTabs(sections)
+                ButtonHint("R1", "", Palette.Muted)
+            }
+            Spacer(Modifier.width(10.dp))
+        } else if (sections.size > 1) {
             ButtonHint("L1", "", Palette.Muted)
             Spacer(Modifier.width(6.dp))
             SectionTabs(sections)
@@ -318,7 +344,11 @@ private fun EditorHeader(item: GridItem, sections: List<EditSection>) {
         }
         ButtonHint("B", Tx.s(R.string.grid_edit_done), Palette.Lavender)
     }
+  }
 }
+
+/** The least width of the edit screen at which a tile's name still has a place beside the sections. */
+private val NameBesideTabs = 640.dp
 
 /** The sections as small pills, the one shown filled; its pill glides to the next with L1 / R1. */
 @Composable
@@ -392,7 +422,11 @@ private fun EditorPreview(item: GridItem, modifier: Modifier) {
         val tile = tileFull * scale
         val shape = FolderLooks.shape(item.style, tile, tile * grid)
         Column(Modifier.fillMaxSize().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(tile)) {
+            // Pip stands at the tile's end side, leaning on it, in front of it: whole, never over the name.
+            val pip = (tile * 0.52f).coerceAtLeast(48.dp)
+            // In a narrow column the tile moves over, so Pip stays inside it and off the rows.
+            val lean = ((tile + pip * 0.84f * 2 - this@BoxWithConstraints.maxWidth) / 2).coerceAtLeast(0.dp)
+            Box(Modifier.offset(x = -lean).size(tile)) {
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
                         val s = bump.value
@@ -401,8 +435,6 @@ private fun EditorPreview(item: GridItem, modifier: Modifier) {
                         shadowElevation = 18f * density; spotShadowColor = item.color; ambientShadowColor = item.color
                     },
                 ) { TileArtView(item.art, tile) }
-                // Pip stands at the tile's end side, leaning on it, in front of it: whole, never over the name.
-                val pip = (tile * 0.52f).coerceAtLeast(48.dp)
                 val rtl = isRtl
                 Pip(
                     pip, mood = mood,
@@ -558,10 +590,7 @@ private fun SectionPane(t: TileMenuTarget, spec: MenuSpec?, sections: Map<EditSe
                 title ?: Tx.s(section.label), Modifier.padding(start = 14.dp, top = 2.dp), style = MaterialTheme.typography.titleMedium,
                 color = sectionColor(section), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (title == null) Text(
-                Tx.s(section.blurb), Modifier.padding(start = 14.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            if (title == null) ShrinkText(Tx.s(section.blurb), MaterialTheme.typography.labelMedium, Modifier.padding(start = 14.dp, end = 8.dp), maxLines = 2, minScale = 0.8f, color = Palette.Muted)
             Box(Modifier.fillMaxWidth().weight(1f).fadingEdges(state).verticalScroll(state)) {
                 Column {
                     LiftRows(routeKey, shownRows, onFocus = { a -> TileEditor.focusedRow = a.id })
@@ -585,6 +614,6 @@ private fun SectionTip(section: EditSection) {
     ) {
         GlyphChip(sectionGlyph(section), color, 40.dp)
         Spacer(Modifier.width(12.dp))
-        Text(Tx.s(section.tip), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(Tx.s(if (section == EditSection.Look) ScreenRoles.words(section.tip, R.string.grid_edit_tip_look_one) else section.tip), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
     }
 }

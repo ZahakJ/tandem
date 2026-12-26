@@ -78,7 +78,7 @@ val BottomModes: List<Pair<String, String>>
         "clock" to Tx.s(R.string.home_bottom_clock),
     )
 
-/** A video snap for [game], if one has been downloaded: `ROMs/downloaded_media/<system>/videos/<game>.mp4`. */
+/** A video snap for [game], if one has been downloaded: `ROMs/downloaded_media/<system>/videos/<game>.mp4`, else ES-DE's. */
 fun videoSnapFor(game: Game): File? {
     // Tandem's own, when another app's clip has the plain name.
     io.github.zahakj.tandem.data.Media.saved(game, io.github.zahakj.tandem.data.MediaKind.Video, listOf("mp4", "webm"))?.let { return it }
@@ -90,7 +90,7 @@ fun videoSnapFor(game: Game): File? {
             }
         }
     }
-    return null
+    return Libraries.of(game)?.art?.esde(io.github.zahakj.tandem.data.EsDeKind.Video, game)
 }
 
 /**
@@ -104,11 +104,11 @@ fun videoSnapFor(game: Game): File? {
  * takes longer than a moment.
  */
 @Composable
-fun HeroArt(game: Game, modifier: Modifier = Modifier, onShown: (() -> Unit)? = null) {
+fun HeroArt(game: Game, modifier: Modifier = Modifier, video: Boolean = true, onArt: (File) -> Unit = {}, onShown: (() -> Unit)? = null) {
     val look = Store.settings.look
-    val snap by produceState<File?>(null, game, look.videoSnaps) {
+    val snap by produceState<File?>(null, game, look.videoSnaps, video) {
         value = null
-        if (!look.videoSnaps) return@produceState
+        if (!look.videoSnaps || !video) return@produceState
         delay(Store.settings.look.videoDelayMs.toLong().coerceIn(150, 5000))
         value = withContext(Dispatchers.IO) { videoSnapFor(game) }
     }
@@ -127,13 +127,20 @@ fun HeroArt(game: Game, modifier: Modifier = Modifier, onShown: (() -> Unit)? = 
             }
         } else {
             val choice = rememberArtChoice(cands, w, h, strict)
+            val screen = if (strict) io.github.zahakj.tandem.data.ArtScreen.Bottom else io.github.zahakj.tandem.data.ArtScreen.Top
+            // Only where the art has the screen, or about its shape: a band across a page keeps its own crop.
+            val (sw, sh) = screenPx(LocalScreenSlot.current)
+            val shape = (w.toFloat() / h) / (sw.toFloat() / sh)
+            val full = shape in 0.67f..1.5f
+            val framed = full && rememberArtFrame(choice?.file, screen) != null
             LaunchedEffect(w, h, strict) { ArtPick.warmAll(w, h, strict) }
+            LaunchedEffect(choice?.file) { choice?.file?.let(onArt) }
             if (choice == null) {
                 WaitingBackdrop(game, onShown)
-            } else if (strict && choice.soft(w, h)) {
+            } else if (strict && !framed && choice.soft(w, h)) {
                 ContainedArt(choice, w, h, Palette.forName(game.platform.id), moving = look.kenBurns, onShown = onShown)
             } else {
-                KenBurns(rememberSizedRequest(choice.file, maxOf(w, h)), Modifier.fillMaxSize(), moving = look.kenBurns, alignment = choice.align, onShown = onShown)
+                KenBurns(rememberSizedRequest(choice.file, maxOf(w, h)), Modifier.fillMaxSize(), moving = look.kenBurns, alignment = choice.align, screen = screen.takeIf { full }, onShown = onShown)
             }
         }
         // Half a minute after the last input it holds its frame, like every other motion (Ambient.settled).
@@ -257,20 +264,39 @@ internal object KenBurnsFrame {
     }
 }
 
-/** Hero art that slowly drifts and zooms, like a living poster. [alignment] picks the part a crop keeps. */
+/**
+ * Hero art that slowly drifts and zooms, like a living poster. [alignment] picks the part a crop keeps; with [screen],
+ * a picture framed for that screen (ArtFrame.kt) shows that part instead, and drifts inside it.
+ */
 @Composable
 fun KenBurns(
-    model: Any, modifier: Modifier = Modifier, moving: Boolean = true, alignment: Alignment = Alignment.Center, onShown: (() -> Unit)? = null,
+    model: Any, modifier: Modifier = Modifier, moving: Boolean = true, alignment: Alignment = Alignment.Center,
+    screen: io.github.zahakj.tandem.data.ArtScreen? = null, onShown: (() -> Unit)? = null,
 ) {
+    val framed = if (screen == null) null else ((model as? coil.request.ImageRequest)?.data ?: model) as? File
+    val frame = if (screen == null) null else rememberArtFrame(framed, screen)
+    if (framed != null && frame != null) {
+        val (w, h) = screenPx(LocalScreenSlot.current)
+        // Whole on the screen, over a blurred copy of itself, it holds still: a drift would show its edges.
+        if (frame.zoom < 1f) FramedWhole(framed, frame, Color.Transparent, w, h, modifier.then(rememberArtReport(framed, remember(frame) { FrameAlign(frame) })), onShown = onShown)
+        else Drifting(rememberFramedRequest(framed, w, h, frame), framed, modifier, moving, remember(frame) { FrameAlign(frame) }, remember(frame) { FrameScale(frame) }, onShown)
+        return
+    }
+    Drifting(model, model, modifier, moving, alignment, ContentScale.Crop, onShown)
+}
+
+/** [KenBurns]' picture itself; [seed] picks the way it drifts. */
+@Composable
+private fun Drifting(model: Any, seed: Any, modifier: Modifier, moving: Boolean, alignment: Alignment, scale: ContentScale, onShown: (() -> Unit)?) {
     // A file by its path: loaded again when a new picture is saved over it (a hero changed in Edit game).
     val shown = if (model is java.io.File) Images.fresh(model) else model
     val drifts = moving && !Themes.still && !io.github.zahakj.tandem.data.Store.settings.reduceMotion
     // On the shared ambient clock (Ambient.kt), read only in the layer: ~30 fps once idle, stopped while covered.
     rememberAmbient(drifts)
     // Each picture drifts its own way (left, right, up or down), a little further with livelier motion.
-    val seed = (model.hashCode() and 0x7fffffff)
-    val dirX = if (seed % 2 == 0) 1f else -1f
-    val dirY = if ((seed / 2) % 3 == 0) 0f else if ((seed / 2) % 3 == 1) 1f else -1f
+    val turn = (seed.hashCode() and 0x7fffffff)
+    val dirX = if (turn % 2 == 0) 1f else -1f
+    val dirY = if ((turn / 2) % 3 == 0) 0f else if ((turn / 2) % 3 == 1) 1f else -1f
     val amount = Flair.amount.coerceIn(0.6f, 1.5f)
     // Measured once (ArtLights), so the words over it get a scrim and shadow as deep as its brightness needs.
     val report = rememberArtReport(shown, alignment)
@@ -287,7 +313,7 @@ fun KenBurns(
             translationY = f.dy
         },
         onSuccess = onShown?.let { f -> { _ -> f() } },
-        alignment = alignment, contentScale = ContentScale.Crop,
+        alignment = alignment, contentScale = scale,
     )
 }
 

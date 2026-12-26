@@ -116,10 +116,12 @@ fun LoopingVideo(
             player.removeListener(listener)
             // Tandem going to the background (a game, Home): keep the player for a few seconds in case it comes
             // straight back. Anything else (another wallpaper) lets it go now.
-            if (!owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) VideoKeeper.park(file, player) else player.release()
+            if (!owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) VideoKeeper.park(file, player) else { VideoKeeper.gone(player); player.release() }
             onReady(false)
         }
     }
+    // After the listener, so that it is over first when both go.
+    PlaysWhileShown(player, { ready = false; onReady(false) }) { !paused }
     // A player kept from before shows its frame at once: nothing more to wait for.
     androidx.compose.runtime.LaunchedEffect(player) { if (kept != null) onReady(true) }
     val veil = animateFloatAsState(if (ready) 0f else 1f, tween(if (kept != null) 0 else 450), label = "video-in")
@@ -153,6 +155,20 @@ fun LoopingVideo(
             modifier = modifier.fillMaxSize().graphicsLayer { alpha = 1f - veil.value },
             onRelease = { player.clearVideoTextureView(it) },
         )
+    }
+}
+
+/**
+ * Holds [player] as soon as the screen stops (a game in front, the handheld asleep) and lets its decoder go a few seconds
+ * later; back, it plays on from the same place if [wanted], after [anew] when its picture has to come first again. The
+ * composition can't be relied on for it: it is only composed again once the screen is back ([WhileShown]).
+ */
+@Composable
+internal fun PlaysWhileShown(player: ExoPlayer, anew: () -> Unit, wanted: () -> Boolean) {
+    WhileShown(player, at = Lifecycle.State.STARTED) {
+        if (VideoKeeper.back(player)) anew()
+        player.playWhenReady = wanted();
+        { VideoKeeper.rest(player) }
     }
 }
 
@@ -238,10 +254,32 @@ private object VideoKeeper {
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val parked = HashMap<String, ExoPlayer>()
 
+    private val resting = java.util.IdentityHashMap<ExoPlayer, Runnable>()
+
+    /** Paused now, and without its decoder and its read-ahead after [KEEP_MS], unless it is [back] before. */
+    fun rest(player: ExoPlayer) {
+        player.playWhenReady = false
+        val stop = Runnable { resting.remove(player); player.stop() }
+        resting.put(player, stop)?.let(main::removeCallbacks)
+        main.postDelayed(stop, KEEP_MS)
+    }
+
+    /** On screen again: one that was stopped is made ready where it was, and true. */
+    fun back(player: ExoPlayer): Boolean {
+        resting.remove(player)?.let(main::removeCallbacks)
+        if (player.playbackState != Player.STATE_IDLE) return false
+        player.prepare()
+        return true
+    }
+
+    /** Released for good: nothing is left to do to it. */
+    fun gone(player: ExoPlayer) { resting.remove(player)?.let(main::removeCallbacks) }
+
     fun take(file: File): ExoPlayer? = parked.remove(file.path)?.also { main.removeCallbacksAndMessages(it) }
 
     fun park(file: File, player: ExoPlayer) {
         parked.remove(file.path)?.takeIf { it !== player }?.let { old -> main.removeCallbacksAndMessages(old); old.release() }
+        gone(player)
         player.playWhenReady = false
         parked[file.path] = player
         main.postAtTime({
@@ -350,7 +388,7 @@ object Stills {
  * Nothing shows until it is ready (it is usually made ahead, see [Stills]).
  */
 @Composable
-fun WallpaperStill(file: File, soft: Boolean, modifier: Modifier = Modifier, alpha: () -> Float = { 1f }, delayMs: Long = 0, onShown: () -> Unit = {}) {
+fun WallpaperStill(file: File, soft: Boolean, modifier: Modifier = Modifier, alpha: () -> Float = { 1f }, delayMs: Long = 0, frame: io.github.zahakj.tandem.data.ArtFrame? = null, onShown: () -> Unit = {}) {
     val bmp by produceState(Stills.cached(file, soft), file, soft) {
         if (value != null) return@produceState
         if (delayMs > 0) delay(delayMs)
@@ -358,9 +396,11 @@ fun WallpaperStill(file: File, soft: Boolean, modifier: Modifier = Modifier, alp
     }
     val b = bmp ?: return
     androidx.compose.runtime.LaunchedEffect(b) { onShown() }
+    // Whole on the screen, a copy fills what is round it.
+    if (frame != null && frame.zoom < 1f) Image(b, null, modifier.fillMaxSize().graphicsLayer { this.alpha = alpha() }, contentScale = ContentScale.Crop)
     Image(
         b, null, modifier.fillMaxSize().graphicsLayer { this.alpha = alpha() },
-        contentScale = ContentScale.Crop, filterQuality = if (soft) FilterQuality.Low else FilterQuality.Medium,
+        alignment = frame?.let { FrameAlign(it) } ?: Alignment.Center, contentScale = frame?.let { FrameScale(it) } ?: ContentScale.Crop, filterQuality = if (soft) FilterQuality.Low else FilterQuality.Medium,
     )
 }
 
@@ -389,8 +429,9 @@ fun ClipVideo(file: File, modifier: Modifier = Modifier, volume: Float = 1f) {
             override fun onVideoSizeChanged(s: VideoSize) { size = s }
         }
         player.addListener(listener)
-        onDispose { player.removeListener(listener); player.release() }
+        onDispose { player.removeListener(listener); VideoKeeper.gone(player); player.release() }
     }
+    PlaysWhileShown(player, { }) { true }
     val ratio = if (size.width > 0 && size.height > 0) size.width * size.pixelWidthHeightRatio / size.height else 16f / 9f
     Box(modifier, contentAlignment = Alignment.Center) {
         AndroidView(

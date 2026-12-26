@@ -116,6 +116,8 @@ data class SettingRow(
     val optionDetails: Map<String, String>? = null,
     /** One more card at the end of the picker that does something else (Custom colour…), and what it does. */
     val pickerExtra: Pair<String, () -> Unit>? = null,
+    /** For pictures that fill a screen: what R2 adjusts for an option (by id), or null where there is nothing to adjust. */
+    val adjust: ((String) -> Adjustable?)? = null,
     /** For number rows the theme can decide: whether it does now. Null for rows without a "Theme" value. */
     val themed: Boolean? = null,
     /**
@@ -128,6 +130,8 @@ data class SettingRow(
     val inside: (() -> List<Pair<String, String>>)? = null,
     /** Only says what is used: there is nothing to choose, so it offers no button either. */
     val fixed: Boolean = false,
+    /** For choice rows: [value] says something else than the option chosen (it isn't working, say), so it shows. */
+    val said: Boolean = false,
     val onClick: () -> Unit,
 ) {
     val kind: RowKind get() = when {
@@ -139,7 +143,7 @@ data class SettingRow(
     }
 
     /** A choice whose options all fit on the row, as a segmented control. */
-    val segmented: Boolean get() = options != null && (optionArt != null || fitsOnRow(options))
+    val segmented: Boolean get() = options != null && !said && (optionArt != null || fitsOnRow(options))
 
     /** A choice with too many options (or too long) for the row: A opens [ChoicePicker]. */
     val picker: Boolean get() = options != null && !segmented
@@ -296,7 +300,7 @@ fun droidDeckSettings(onRescan: () -> Unit): SettingSection {
     val (value, help) = appLibraryStatus(io.github.zahakj.tandem.AppLibraries.droidDeck, AppLibraryTexts(
         R.plurals.library_droiddeck_found, R.string.library_droiddeck_help_shared, R.string.library_droiddeck_help_shared,
         R.string.library_droiddeck_not_installed, R.string.library_droiddeck_help_not_installed,
-        R.string.library_droiddeck_needs_root, R.string.library_droiddeck_help_needs_root,
+        needsRoot(R.string.library_droiddeck_needs_root), needsRoot(R.string.library_droiddeck_help_needs_root, help = true),
         R.string.library_droiddeck_help_off, R.string.library_droiddeck_help_checking,
     ))
     return SettingSection("DroidDeck", rows = listOf( // tx-ok: an app's name
@@ -330,7 +334,7 @@ fun gameNativeSettings(onRescan: () -> Unit): SettingSection {
     val (value, help) = appLibraryStatus(io.github.zahakj.tandem.AppLibraries.gameNative, AppLibraryTexts(
         R.plurals.library_gamenative_found, R.string.library_gamenative_help_root, R.string.library_gamenative_help_root,
         R.string.library_gamenative_not_installed, R.string.library_gamenative_help_not_installed,
-        R.string.library_gamenative_needs_root, R.string.library_gamenative_help_needs_root,
+        needsRoot(R.string.library_gamenative_needs_root), needsRoot(R.string.library_gamenative_help_needs_root, help = true),
         R.string.library_gamenative_help_off, R.string.library_gamenative_help_checking,
     ))
     return SettingSection("GameNative", rows = listOf( // tx-ok: an app's name
@@ -390,16 +394,8 @@ fun dataSettings(): SettingSection {
 
 @Composable
 fun aboutSettings(): SettingSection {
-    // Follows Shizuku starting, stopping and the permission answer, not just coming back to Tandem.
-    val ready = remember(ShizukuWatch.version) { Shell.ready() }
     return SettingSection(Tx.s(R.string.settings_about), en = "About", rows = listOf(
-        SettingRow(
-            Tx.s(R.string.settings_about_resume), Tx.s(if (ready) R.string.settings_about_resume_ready else R.string.settings_about_resume_allow),
-            Palette.Lavender, icon = Glyph.Gamepad,
-            help = Tx.s(R.string.settings_about_resume_help),
-            keywords = "shizuku continue suspend",
-            en = "Resume running games",
-        ) { askShizuku() },
+        accessRow(),
     ) + updateRows().ifEmpty {
         listOf(
             SettingRow(
@@ -459,16 +455,6 @@ private fun updateRows(): List<SettingRow> {
             en = "Check automatically",
         ) { on -> Store.updateSettings { it.copy(checkUpdates = on) } }.copy(keywords = "check for updates automatic daily github notification notify"),
     )
-}
-
-/** Asks Shizuku for permission (or explains what to do first). Used by Settings and the first-run welcome. */
-fun askShizuku() {
-    val alive = runCatching { rikka.shizuku.Shizuku.pingBinder() }.getOrDefault(false)
-    when {
-        Shell.ready() -> Toasts.show(Tx.s(R.string.settings_shizuku_on))
-        alive -> rikka.shizuku.Shizuku.requestPermission(1)
-        else -> Toasts.show(Tx.s(R.string.settings_shizuku_start))
-    }
 }
 
 /** On or Off, in Tandem's language. */
@@ -728,7 +714,7 @@ fun SettingsHeader(title: String, note: String? = null, first: Boolean = false) 
             Spacer(Modifier.width(SettingsGrid.IconGap))
             Box(Modifier.weight(1f).height(1.dp).background(Palette.Muted.copy(alpha = 0.22f)))
             // The aside ends the same line, so the rows under it start where they do on every page.
-            if (note != null) {
+            if (note != null && !oneNarrow) {
                 Spacer(Modifier.width(SettingsGrid.IconGap))
                 Box(Modifier.widthIn(max = 380.dp)) { ShrinkText(note, MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, minScale = 0.66f, textAlign = TextAlign.End) }
             }
@@ -774,6 +760,7 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                 GlyphChip(row.icon, row.color)
                 Spacer(Modifier.width(SettingsGrid.IconGap))
             }
+            val narrow = oneNarrow
             LabelAndEnd(Modifier.weight(1f)) {
                 Text(
                     row.label,
@@ -784,7 +771,8 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                 when {
                     row.kind == RowKind.Toggle -> Toggle(row.toggle == true, row.color)
                     row.slider != null -> ValueTrack(row.slider, row.color, value = row.value, themed = row.themed, focused = focused, trackWidth = 132.dp)
-                    row.segmented -> {
+                    // On a narrow screen long names shrink past reading side by side: then the value alone, between its arrows.
+                    row.segmented && !(narrow && row.optionArt == null && row.options.orEmpty().sumOf { labelWidth(it.second) } > 15) -> {
                         val options = row.options.orEmpty()
                         val art = row.optionArt
                         SegmentTrack(

@@ -35,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
 /**
- * Every slide of every deck, drawn whole on a handheld's top screen in all five languages, and checked: no line of a
+ * Every slide of every deck, drawn whole on a handheld's top screen in seven languages, and checked: no line of a
  * slide (its chip, title and words, the header and the buttons) may be cut short, overflow its box or sit outside the
  * card. Two screens: the Thor's top (1920×1080 px at 369 dpi, 832×468 dp) and a Retroid Pocket's 1080p 16:9 top at
  * 480 dpi (640×360 dp), the smaller room. The other screen's list of slides is checked at the Thor's bottom screen
@@ -123,7 +123,7 @@ class WhatsNewFitShot {
                 rule.mainClock.advanceTimeBy(3000)
                 rule.waitForIdle()
                 val where = "$device ${d.version} ${d.slides[i].id} $tag"
-                bad += cutTexts(DeckTag, where, mayScroll)
+                bad += cutTexts(DeckTag, where, mayScroll && Decks.all.indexOf(d) < whole)
                 save("wnfit-$device-${shortVersion(d.version)}-${i + 1}-${d.slides[i].id}-$tag")
             }
             WhatsNew.close()
@@ -132,7 +132,8 @@ class WhatsNewFitShot {
         assertTrue("Cut or overflowing text:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
-    /** On the Thor every slide's words must show whole without scrolling; on the smaller Retroid they may scroll. */
+    /** On the Thor every slide's words must show whole without scrolling; on the smaller Retroid the decks before 0.16 may scroll. */
+    private val whole get() = Decks.all.indexOfFirst { it.version == "0.16.0" }
     private fun thor(tag: String) = deck("thor", 369f / 160f, tag, mayScroll = false)
     private fun retroid(tag: String) = deck("retroid", 3f, tag, mayScroll = true)
 
@@ -141,11 +142,15 @@ class WhatsNewFitShot {
     @Test fun thorFrench() = thor("fr")
     @Test fun thorJapanese() = thor("ja")
     @Test fun thorChinese() = thor("zh-CN")
+    @Test fun thorSpanish() = thor("es")
+    @Test fun thorPortuguese() = thor("pt-BR")
     @Test fun retroidEnglish() = retroid("en")
     @Test fun retroidArabic() = retroid("ar")
     @Test fun retroidFrench() = retroid("fr")
     @Test fun retroidJapanese() = retroid("ja")
     @Test fun retroidChinese() = retroid("zh-CN")
+    @Test fun retroidSpanish() = retroid("es")
+    @Test fun retroidPortuguese() = retroid("pt-BR")
 
     /** The other screen's list: every slide's short name whole, at the Thor's bottom screen. */
     private fun companion(tag: String) {

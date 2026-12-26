@@ -32,7 +32,7 @@ O índice do LaunchBox se atualiza sozinho quando tem um mês e você inicia uma
 </details>
 
 > [!NOTE]
-> **Já tem arte?** O Tandem usa o que já está em `ROMs/downloaded_media/` (as pastas que o ES-DE e frontends parecidos gravam), e a primeira verificação traz a arte e os detalhes das suas gamelists do ES-DE e do backup mais novo do Cocoon: veja [Importar](importing.md). Uma busca no modo **Completar o que falta** (o padrão) conta essa arte e só baixa o que ainda falta.
+> **Já tem arte?** O Tandem usa o que já está em `ROMs/downloaded_media/` (as pastas que o ES-DE e frontends parecidos gravam) e na própria `ES-DE/downloaded_media/` do ES-DE, onde ela está, e a primeira verificação traz a arte e os detalhes das suas gamelists do ES-DE e do backup mais novo do Cocoon: veja [Importar](importing.md). Uma busca no modo **Completar o que falta** (o padrão) conta essa arte e só baixa o que ainda falta.
 
 ### Exemplo: capas para uma biblioteca de Switch, sem conta
 
@@ -136,7 +136,7 @@ Você pode buscar para a biblioteca inteira, um sistema ou pasta, ou um único j
 | De onde | Busca para |
 | --- | --- |
 | **Configurações › Biblioteca e arte › Buscar arte e detalhes** | A tela de busca, para todos os sistemas ou um (<kbd>A</kbd> em **Jogos** abre uma grade dos seus sistemas) |
-| <kbd>Y</kbd> em um sistema ou em uma das pastas dele › **Buscar arte e detalhes** | A tela de busca, para aquele sistema ou pasta |
+| <kbd>Y</kbd> em um sistema ou em uma das pastas dele › **Buscar arte e detalhes** | A tela de busca, para aquele sistema ou pasta. Na grade de ícones, um sistema cujos jogos ainda não têm capa traz a opção na primeira página da tela de edição. |
 | <kbd>Y</kbd> › **Editar jogo** › **Buscar arte** | Só aquele jogo, na hora, pede o mesmo que Buscar na biblioteca, mas busca tudo de novo (sem nunca substituir campos travados): capa, arte principal, logo e captura, mais os extras e detalhes que você escolheu. Fica destacado em um jogo ao qual falta uma delas; o cartão diz qual fonte está consultando, depois o que achou ou onde procurou em vão, com **Outro nome…**, **Escolher entre os resultados**, **Escolher uma imagem** e **Configurar …** abaixo quando não apareceu nada (veja [Editar um jogo](library.md#editing-a-game)) |
 | <kbd>Y</kbd> › **Editar jogo** › **Arte** › **Escolher entre os resultados** | Mostra o que cada fonte tem para aquele jogo; <kbd>L1</kbd> / <kbd>R1</kbd> alternam entre capa, arte principal e logo; **Deste dispositivo** abre o navegador de imagens do Tandem para escolher uma sua: ROMs, Arte do Tandem, Imagens, Downloads ou qualquer pasta, pelo direcional, com **App Arquivos** e **Fotos** a um botÃ£o |
 
@@ -153,6 +153,7 @@ As opções da tela de busca:
 | Jogos, Pasta | Todos os sistemas | Quais jogos: <kbd>A</kbd> abre uma grade dos seus sistemas com os ícones, depois das pastas daquele sistema |
 | Modo | Completar o que falta | Os dois lado a lado; <kbd>◀</kbd> / <kbd>▶</kbd> passa entre eles. **Completar o que falta**: todo jogo sem alguma arte ou detalhe recebe só isso. **Refazer tudo**: busca tudo de novo e substitui. Nos dois, o que você escolheu ou editou à mão fica. À direita, quantos jogos precisam de arte e de detalhes |
 | Arte | Capa, Arte principal, Logo, Captura de tela do jogo | Um bloco para cada tipo, mostrando um exemplo de um dos seus jogos. Capa, Arte principal, Logo e Captura de tela do jogo são sempre buscados (o bloco diz **Sempre buscado**), igual a **Buscar arte**; <kbd>A</kbd> alterna os extras: Tela de título, Vídeo (uns 3 MB por jogo) e **Caixa física** (fotos da caixa e da lombada reais para a vista Estante, separadas da sua capa) |
+| Formato da capa | Como a caixa | Que formato procurar primeiro: **Como a caixa**, **Quadrada** ou **Vertical**, para todos os sistemas ou, com um sistema escolhido em Jogos, só para ele. Veja [Formato da capa](#cover-shape) |
 | Detalhes do jogo | Ativado | Uma chave geral e depois uma etiqueta para cada: Nome, Descrição, Gêneros, Desenvolvedora e distribuidora, Ano de lançamento, Jogadores, Nota e Tempo para zerar (HowLongToBeat) |
 | Região e idioma | do seu dispositivo | Qual capa e descrição preferir: as quatro regiões lado a lado, os idiomas em uma grade |
 | Fontes | | As fontes na ordem em que são consultadas, com o estado de cada uma. <kbd>A</kbd> abre **Configurar fontes**, o único lugar para configurá-las e mudar a ordem |
@@ -180,6 +181,30 @@ Destaque um bloco de arte e a nota ao lado de **Iniciar a busca** diz o que é a
 <summary>Onde as imagens baixadas são salvas</summary>
 
 As imagens baixadas são salvas em `ROMs/downloaded_media/<system>/<kind>/`, com o mesmo nome do arquivo do jogo, a organização que o ES-DE lê, e **Limpar mídia baixada** remove só o que o Tandem baixou. Se outro app já tiver uma imagem com esse nome, ou tiver mudado a do Tandem, esse arquivo fica como está e o download é salvo ao lado como `<game file name>__tandem`. Mais detalhes sobre arquivos, identificação e cada fonte estão na [referência da busca](../../../SCRAPING.md); o que cada fonte recebe está em [Privacidade](privacy.md#what-is-sent-and-to-whom).
+
+</details>
+
+## Formato da capa
+
+**Formato da capa**, na tela **Buscar arte e detalhes**, diz quais capas procurar primeiro. Três cartões mostram os mesmos jogos em cada formato:
+
+![Formato da capa na tela de busca: três cartões, Como a caixa, Quadrada e Vertical, cada um com as mesmas três capas desenhadas nesse formato, Quadrada escolhida e marcada, e embaixo Refazer capas neste formato com 16 capas.](../../../../site/assets/screenshots/guide/cover-shape.webp "Formato da capa (ilustração)")
+
+- **Como a caixa**: o formato que a caixa do jogo tiver. Uma capa da sua região vem antes da ordem das suas fontes.
+- **Quadrada** ou **Vertical**: esse formato é pedido primeiro a cada fonte, na ordem que você definiu. Se nenhuma fonte tiver, usa a melhor que houver, nunca esticada. As telas iniciais mostram essa capa no próprio formato, até a de um jogo de Switch. Os cartões largos e redondos continuam como estão.
+
+Um sistema pode ter o seu: escolha-o em **Jogos** e selecione ali, ou abra a página dele em **Sistemas e emuladores**. **Como o resto** segue a escolha feita para todos os sistemas.
+
+As capas que você já tem ficam. **Refazer capas neste formato**, embaixo dos cartões, diz quantas capas baixadas pelo Tandem têm outro formato e busca essas de novo. Onde nenhuma fonte tem o formato, a capa antiga fica. As que você escolheu ou bloqueou, e a arte de outros apps, nunca são trocadas.
+
+Quando você escolhe arte à mão, as imagens no seu formato vêm primeiro.
+
+<details>
+<summary>As mesmas capas em dois dispositivos</summary>
+
+Dois dispositivos com os mesmos ajustes terminam com as mesmas capas. Três coisas precisam ser iguais: as fontes e a ordem delas (o LaunchBox precisa estar baixado nos dois), o formato da capa, e a região e o idioma, que começam no país e no idioma de cada dispositivo. O que as fontes oferecem também muda com o tempo.
+
+Se não der para acessar uma fonte durante a busca, o Tandem usa o que as outras têm e procura de novo na próxima vez que você usar **Completar o que falta**.
 
 </details>
 

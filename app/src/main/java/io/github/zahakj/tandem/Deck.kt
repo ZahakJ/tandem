@@ -21,8 +21,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import rikka.shizuku.ShizukuBinderWrapper
-import rikka.shizuku.SystemServiceHelper
 import java.lang.reflect.Method
 
 /*
@@ -31,7 +29,7 @@ import java.lang.reflect.Method
  * through Shizuku:
  *
  * - [BinderDeck], the direct path: the input manager's own binder (android.hardware.input.IInputManager), reached
- *   with Shizuku's identity through ShizukuBinderWrapper, given KeyEvents and MotionEvents built here. A key lands
+ *   with the shell's identity (Access.service), given KeyEvents and MotionEvents built here. A key lands
  *   in a few milliseconds and the pointer moves as the finger does. The interface is hidden API, reached by
  *   reflection, which Android may refuse: then the shell path is used.
  * - [ShellDeck], the fallback: one `sh` kept running through Shizuku, fed `input -d 0 ...` lines (DeckWire.kt).
@@ -168,8 +166,7 @@ class BinderDeck private constructor(private val inject: (InputEvent) -> Boolean
          * itself by moving the pointer to ([x], [y]), which the Deck is about to do anyway. Blocking.
          */
         fun open(x: Int, y: Int): BinderDeck? = runCatching {
-            val raw = SystemServiceHelper.getSystemService("input") ?: return null
-            val wrapped: IBinder = ShizukuBinderWrapper(raw)
+            val wrapped: IBinder = io.github.zahakj.tandem.access.Access.service("input") ?: return null
             val stub = Class.forName("android.hardware.input.IInputManager\$Stub")
             val manager = method(stub, "asInterface", IBinder::class.java).invoke(null, wrapped) ?: return null
             val inject = method(Class.forName("android.hardware.input.IInputManager"), "injectInputEvent", InputEvent::class.java, Int::class.javaPrimitiveType!!)

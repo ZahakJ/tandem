@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.os.StrictMode
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.core.view.WindowCompat
 import io.github.zahakj.tandem.ui.Music
@@ -14,11 +13,14 @@ import io.github.zahakj.tandem.ui.ScreenRoles
 import io.github.zahakj.tandem.ui.Sounds
 import io.github.zahakj.tandem.ui.TextEntry
 import io.github.zahakj.tandem.ui.Themes
+import io.github.zahakj.tandem.ui.setGatedContent
 
 class MainActivity : ComponentActivity() {
     companion object {
         /** The Tandem activities started now (see onStop). */
         private val showing = HashSet<Int>()
+        /** Whether the library is on screen now. */
+        val onScreen: Boolean get() = showing.isNotEmpty()
         /** How long the bottom screen stays hidden in the background before it is taken down (see parkBottom). */
         private const val KEEP_BOTTOM_MS = 5 * 60_000L
 
@@ -70,11 +72,15 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.data.HomeStore.init(this)
         // Whether a PC with games is connected (one small file); nothing else happens until one is (remote/).
         io.github.zahakj.tandem.remote.PcGames.init(this)
+        EmulatorGets.init(this)
+        io.github.zahakj.tandem.saves.SaveLink.init(this)
+        io.github.zahakj.tandem.ui.SaveUi.desk = io.github.zahakj.tandem.saves.SaveLink
         // The library from the last scan is read on a thread from here, while the rest starts (LibraryScan.prefetch).
         io.github.zahakj.tandem.ui.LibraryScan.prefetch(this)
         GameCompanion.attachApp(this)
         Themes.init(this)
         StartLook.paint(window, StartLook.colorOf(Themes.live))
+        ScreenRoles.watch(this)
         Sounds.init(this)
         Music.init(this)
         io.github.zahakj.tandem.data.ScrapeConfig.init(this)
@@ -94,7 +100,9 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.ui.CocoonSetup.init(this)
         io.github.zahakj.tandem.data.ExtrasStore.init(this)
         io.github.zahakj.tandem.data.WeekStore.init(this)
+        io.github.zahakj.tandem.data.PlayNextStore.init(this)
         io.github.zahakj.tandem.data.OwnStore.init(this)
+        io.github.zahakj.tandem.remote.Archiving.init(this)
         io.github.zahakj.tandem.data.PlazaStore.init(this)
         io.github.zahakj.tandem.data.ControllerStore.init(this)
         // Swap A and B / Swap X and Y from an older setup become bindings.
@@ -110,7 +118,7 @@ class MainActivity : ComponentActivity() {
         StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().build())
         SystemBars.hide(window)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContent { io.github.zahakj.tandem.ui.TandemApp(this) }
+        setGatedContent { io.github.zahakj.tandem.ui.TandemApp(this) }
         io.github.zahakj.tandem.ui.QuietSemantics.watch(window.decorView)
         // Cold start: the library from the scan cache is read off the main thread while the first frame is built,
         // and that frame waits a moment for it, so the home comes up at once (StartFlow).
@@ -261,12 +269,13 @@ class MainActivity : ComponentActivity() {
         cancelPending()
         // The session ends now (a game started right away begins a new one); it is recorded a moment later.
         pendingRecord = Sessions.take(this)
+        io.github.zahakj.tandem.saves.SaveLink.settle()
         pendingReturn = io.github.zahakj.tandem.ui.AfterFrames.run(frames = 2) {
             pendingReturn = null
             recordSession()
             // An app just moved down to the bottom screen keeps it (AppMove); the parked bottom screen goes.
             if (reuseKeptBottom()) Unit
-            else if (AppMove.justMovedDown()) releaseBottom()
+            else if (AppMove.justMovedDown()) { releaseBottom(); io.github.zahakj.tandem.ui.BottomScreen.noneUp(); ScreenRoles.bottomTaken = true }
             // Already up again (unparked in onStart) stays as it is.
             else if (bottomScreen?.isShowing != true || !ScreenRoles.bottomShowing) showDetails()
         }
@@ -323,6 +332,7 @@ class MainActivity : ComponentActivity() {
         pendingReturn?.let { cancel -> cancel(); pendingReturn = null; recordSession() }
         bottomScreen?.dismiss()
         bottomScreen = null
+        ScreenRoles.bottomTaken = true
         GameCompanion.tandemBelow = false
     }
 
@@ -341,6 +351,7 @@ class MainActivity : ComponentActivity() {
         }
         bottomScreen?.dismiss()
         bottomScreen = if (io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen) null else ScreenRoles.showDetails(this)
+        if (bottomScreen == null) io.github.zahakj.tandem.ui.BottomScreen.noneUp()
         if (pendingGuest == null || bottomScreen == null) GameCompanion.tandemBelow = bottomScreen != null
         // Back from a game: the companion on the bottom screen (GameCompanion.kt) goes once the details cover it, so
         // Android's own bottom-screen launcher never shows in between.
@@ -366,6 +377,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        MemoryRest.soon()
         ActiveHost.token = this
         UpdateReturn.mark(this, true)
         UpdateReturn.markHome(this, runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(this) }.getOrDefault(false))
@@ -379,6 +391,7 @@ class MainActivity : ComponentActivity() {
         Thread({ runCatching { RetroArchCores.refreshIfStale(app, Libraries.all.orEmpty().flatMap { it.platform.allPlayers }) } }, "tandem-cores").start()
         if (!homeBack) resumedNow()
         io.github.zahakj.tandem.remote.PcGames.resumed()
+        EmulatorGets.resumed(this)
     }
 
     /** The resume work (see onResume), skipped while Home brings the game back. */
@@ -440,12 +453,11 @@ class MainActivity : ComponentActivity() {
         // Left again before the return work ran: play time still counts (cancelPending records it); the rest
         // isn't needed any more.
         cancelPending()
-        // Sound and music are global: an older library stopping after a newer one took over (Android briefly runs
-        // two after a restart or a new task, see onCreate) must not fade or stop what the one in front plays.
-        if (live?.get().let { it == null || it === this }) {
-            Sounds.fadeTail()
-            Music.pause(this)
-        }
+        // Sounds are global: an older library stopping after a newer one took over (Android briefly runs
+        // two after a restart or a new task, see onCreate) must not fade the sounds of the one in front.
+        if (live?.get().let { it == null || it === this }) Sounds.fadeTail()
+        // The music counts the windows itself: it plays on while another one shows, and has to hear of each that stops.
+        Music.pause(this)
         val screen = bottomScreen
         if (WakeGate.keepBottomScreen(Dreaming.active, screen?.isShowing == true, io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen)) {
             // Only Tandem's screensaver covers the top screen: the bottom screen stays, as the window this device hands
@@ -472,12 +484,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (live?.get() === this) live = null
+        showing -= System.identityHashCode(this)
+        Music.pause(this)
         LibraryGuest.mainGone(this)
         Dreaming.removeEndListener(dreamEnded)
         handler.removeCallbacks(dropKept)
         handler.removeCallbacks(dropParked)
         bottomScreen?.dismiss()
         bottomScreen = null
+        io.github.zahakj.tandem.ui.BottomScreen.noneUp()
         keptForDream = false
         super.onDestroy()
     }
@@ -505,11 +520,14 @@ class MainActivity : ComponentActivity() {
         if (bottomScreen != null) handler.postDelayed(dropParked, KEEP_BOTTOM_MS)
     }
 
-    /** Takes a parked bottom screen down (it is made afresh next time). */
+    /**
+     * Takes a parked bottom screen down (it is made afresh next time). Which screen the library is on stays as it was:
+     * the top one, out of sight, would otherwise make the library anew for itself and move the highlight.
+     */
     private fun releaseBottom() {
         handler.removeCallbacks(dropParked)
         val screen = bottomScreen?.takeIf { it.parked } ?: return
-        screen.dismiss()
+        screen.release()
         bottomScreen = null
     }
 
@@ -533,6 +551,7 @@ class MainActivity : ComponentActivity() {
         if (pressed) {
             io.github.zahakj.tandem.ui.Stills.clear()
             io.github.zahakj.tandem.ui.FolderArtCache.clear()
+            io.github.zahakj.tandem.ui.SketchCache.clear()
             io.github.zahakj.tandem.ui.ArtLights.clear()
         }
     }
@@ -637,6 +656,8 @@ class MainActivity : ComponentActivity() {
         if (Idle.onMotion(ev)) return true
         // The colour picker: the stick moves its point.
         if (io.github.zahakj.tandem.ui.ColourPicker.onMotion(ev)) return true
+        // Adjusting a picture: the stick moves the frame (the triggers go on, so one is always seen let go).
+        if (io.github.zahakj.tandem.ui.ArtFraming.onMotion(ev)) { triggerAxes(ev); return true }
         if (io.github.zahakj.tandem.ui.PadTest.active && io.github.zahakj.tandem.ui.PadTest.onMotion(ev)) return true
         triggerAxes(ev)
         return super.dispatchGenericMotionEvent(ev)
@@ -707,11 +728,27 @@ class MainActivity : ComponentActivity() {
         return handleKey(event)
     }
 
+    /** The handheld's own Back button, as B (BackKey.kt). Null while no library is there to take it: Android's own way then. */
+    private val backKey = BackKey()
+
+    private fun hardwareBack(event: KeyEvent): Boolean? {
+        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) && LibraryGuest.host == null) return null
+        when (backKey.event(event.action == KeyEvent.ACTION_DOWN, event.repeatCount, event.isCanceled, event.downTime, Gamepads.tandemHasController)) {
+            BackKey.Act.AsB -> afterBindings(event, KeyEvent.KEYCODE_BUTTON_B)
+            BackKey.Act.Tap -> tapKey(KeyEvent.KEYCODE_BUTTON_B)
+            BackKey.Act.None -> Unit
+        }
+        return true
+    }
+
     /** Every key once the screensaver and the controller test have passed on it: the bindings, then the rest. */
     private fun handleKey(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && Chords.capture == null) hardwareBack(event)?.let { return it }
         // The controller's own swap (Nintendo labels) first: the bindings name buttons as printed on the pad.
         val code = Gamepads.remap(event)
         if ((code == KeyEvent.KEYCODE_BUTTON_L2 || code == KeyEvent.KEYCODE_BUTTON_R2) && event.deviceId >= 0) triggerKeys += event.deviceId
+        // Adjusting a picture zooms for as long as a shoulder is held.
+        io.github.zahakj.tandem.ui.ArtFraming.onShoulder(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)
         // Presses, holds and chords become commands (Chords.kt); Open and Back come back as A and B.
         val next = Chords.onKey(event, code) ?: return true
         return afterBindings(event, next)
@@ -734,9 +771,10 @@ class MainActivity : ComponentActivity() {
         if (code == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN) io.github.zahakj.tandem.ui.TopBarFocus.byUp { handleCommand(event, code) }
         else handleCommand(event, code)
 
-    // Only the focused Prism game list opts in. Keep the press identity after it leaves
-    // so a repeat or release cannot trigger another Back on the newly visible screen.
-    internal var prismBackOnPress = false
+    /**
+     * B goes back on the way down: the key as Android has it goes back on its release, which made everything B closes
+     * wait for the finger. The press is remembered, so its repeats and its release do nothing on what shows then.
+     */
     private var consumedBack: Pair<Int, Long>? = null
 
     private fun handleCommand(event: KeyEvent, code: Int): Boolean {
@@ -746,10 +784,17 @@ class MainActivity : ComponentActivity() {
         }
         // The colour picker: the D-pad moves its point, A keeps and B cancels, before anything under it.
         if (io.github.zahakj.tandem.ui.ColourPicker.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        // Adjusting a picture: the D-pad moves the frame, A keeps and B cancels.
+        if (io.github.zahakj.tandem.ui.ArtFraming.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Trying layouts (Start › Layout): A keeps and B puts back, before any screen or Back handler sees them.
         if (io.github.zahakj.tandem.ui.LayoutSwitch.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Make it yours: the D-pad, A and B are the Studio's while it is over the home.
         if (io.github.zahakj.tandem.ui.Studio.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        // Play next: the D-pad turns to another idea, A plays it and B leaves, in the frame of the press.
+        if (io.github.zahakj.tandem.ui.PlayNextUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (io.github.zahakj.tandem.ui.TrophiesUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (io.github.zahakj.tandem.ui.JournalUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
+        if (io.github.zahakj.tandem.ui.StatsUi.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Nothing highlighted (after touch, say): the first D-pad press brings the highlight back.
         if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && code in DPAD_KEYS) io.github.zahakj.tandem.ui.FocusCards.rescue(libraryRoot())
         // Held on a keyboard's keys: one steady pace, and no further than the edge.
@@ -791,13 +836,13 @@ class MainActivity : ComponentActivity() {
         )
         // Swapped screens: the library is on the bottom screen, so its D-pad and A go there. Back still goes
         // through the activity, whose Back dispatcher the library's handlers are registered with.
-        guestKey(out)?.let { return it }
-        if (code == KeyEvent.KEYCODE_BUTTON_B && prismBackOnPress && !canGoBack() &&
-            event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+        val guest = !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+        if (code == KeyEvent.KEYCODE_BUTTON_B && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && (!guest || LibraryGuest.host != null)) {
             consumedBack = event.deviceId to event.downTime
-            onBackPressedDispatcher.onBackPressed()
+            (if (guest) LibraryGuest.host!! else this).onBackPressedDispatcher.onBackPressed()
             return true
         }
+        guestKey(out)?.let { return it }
         if (mapped != KeyEvent.KEYCODE_BACK && ScreenRoles.libraryOnBottom && toBottom(out)) return true
         return super.dispatchKeyEvent(out)
     }

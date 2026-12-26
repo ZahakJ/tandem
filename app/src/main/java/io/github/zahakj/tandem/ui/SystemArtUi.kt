@@ -117,6 +117,7 @@ private fun WebArtSketch(style: String, modifier: Modifier) {
     @Composable
     fun Tile(id: String, short: String, m: Modifier, wide: Boolean) {
         val color = SystemColors.of(id)
+        val hold = remember { SketchHold() }
         Box(m.background(Brush.verticalGradient(listOf(color, lerp(color, Color.Black, 0.4f)))), contentAlignment = Alignment.Center) {
             when (style) {
                 "logos" -> ShrinkText(short, MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black), Modifier.padding(3.dp), maxLines = 1, minScale = 0.4f, color = Color.White)
@@ -132,7 +133,9 @@ private fun WebArtSketch(style: String, modifier: Modifier) {
                 }
                 else -> androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                     val side = size.minDimension * (if (wide) 0.6f else 0.7f)
-                    drawDeviceShape(Devices.of(id), (size.width - side) / 2f, (size.height - side) / 2f, side, side, androidx.compose.ui.graphics.SolidColor(Color.White), lerp(color, Color.Black, 0.35f))
+                    val art = ConsoleArt.of(id)
+                    if (art != null) drawKeptSketch(hold, art, (size.width - side) / 2f, (size.height - side) / 2f, side, side, color) { SketchLook.Real(Color.Black.copy(alpha = 0.35f), rimFor(art.body, color), 2f) }
+                    else drawDeviceShape(Devices.of(id), (size.width - side) / 2f, (size.height - side) / 2f, side, side, androidx.compose.ui.graphics.SolidColor(Color.White), lerp(color, Color.Black, 0.35f))
                 }
             }
         }

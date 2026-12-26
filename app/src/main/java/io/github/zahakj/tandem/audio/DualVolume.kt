@@ -33,6 +33,13 @@ object DualVolume {
         if (mediaBefore == null || mediaNow == null) presses else mediaNow - mediaBefore
 
     /**
+     * Whether the keys turned the sound all the way down: the media volume is at zero after a run that went down (or
+     * a press down with nowhere left to go). The bottom goes to zero too, whatever the gap between the screens was:
+     * all the way down is silent on both. Only the keys do this; the sliders can still set one screen silent alone.
+     */
+    fun silenced(presses: Int, steps: Int, mediaNow: Int?): Boolean = mediaNow == 0 && (steps < 0 || presses < 0)
+
+    /**
      * One press seen once. The same press reaches Tandem's key service and then Tandem's window when it has the
      * focus (a copy, with the same key, down time and repeat count): only the first counts.
      */

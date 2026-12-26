@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.zahakj.tandem.data.EsDeKind
 import io.github.zahakj.tandem.data.ManualKind
 import io.github.zahakj.tandem.data.ManualMatch
 import io.github.zahakj.tandem.data.ManualText
@@ -75,6 +76,10 @@ object Manuals {
                 }
             }
             if (byStem.isNotEmpty()) { out[lib.platform.id] = byStem; n += byStem.size }
+            // ES-DE's are looked up when asked for; only those of games without one here count.
+            if (lib.art.esdeCount(EsDeKind.Manual) > 0) {
+                n += lib.games.count { ManualMatch.gameStem(it.file.name) !in byStem && lib.art.esde(EsDeKind.Manual, it) != null }
+            }
         }
         found = out
         count = n
@@ -86,6 +91,7 @@ object Manuals {
 
     /** The manual found for [game] by name, if any. */
     fun foundFor(game: Game): File? = found[game.platform.id]?.get(ManualMatch.gameStem(game.file.name))
+        ?: Libraries.of(game)?.art?.esde(EsDeKind.Manual, game)
 
     /** The manual [game] reads: the one chosen in Edit details when it is still there, else the one found by name. */
     fun forGame(game: Game): File? = FileChecks.file(game.meta.manual) ?: foundFor(game)

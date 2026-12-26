@@ -35,6 +35,7 @@ object PeanutsNative {
     /** Every Peanuts app Tandem knows; a game ready in both plays in the later (fuller, newer) one. */
     val PACKAGES = listOf(PKG, PLUS)
     const val PLAYER = "Peanuts Native"
+    private const val ANSWER_MS = 10_000L
 
     private fun ctl(pkg: String) = "$pkg/dev.peanuts.ctl.Command"
     private fun libraryFile(pkg: String) = "/sdcard/Android/data/$pkg/files/ctl/library.json"
@@ -52,6 +53,25 @@ object PeanutsNative {
     /** The game being built, and how far along ("Importing · 31 %"), while one is. */
     var building by mutableStateOf<Pair<String, String>?>(null)
         private set
+
+    /** The Peanuts apps whose library was read, an empty one too, since Tandem started. */
+    @Volatile private var read = emptySet<String>()
+
+    /**
+     * The installed Peanuts apps whose library isn't read yet: until there is none, which app plays a Switch game isn't
+     * certain ([appFor] can only go by what it knows).
+     */
+    fun unread(): List<String> = unread(Emulators.installed, read)
+    internal fun unread(installed: Set<String>, read: Set<String>): List<String> = PACKAGES.filter { (installed.isEmpty() || it in installed) && it !in read }
+
+    /** [pkg]'s library as [text] has it. False when that is no library. */
+    internal fun take(pkg: String, text: String?): Boolean {
+        val lib = text?.let(::library) ?: return false
+        synchronized(this) { read = read + pkg; if (lib.isNotEmpty()) libraries = libraries + (pkg to lib) }
+        return true
+    }
+    /** For tests: as when Tandem has just started. */
+    internal fun forget() { read = emptySet(); libraries = emptyMap() }
 
     private var readAt = 0L
 
@@ -176,18 +196,18 @@ object PeanutsNative {
         if (now - readAt < minGapMs) return
         readAt = now
         val apps = PACKAGES.filter { Emulators.installed.isEmpty() || Emulators.isInstalled(it) }
-        val read = HashMap<String, Map<String, Entry>>()
+        val said = HashMap<String, String?>()
         var job: Pair<String, String>? = null
         inBackground({
             for (pkg in apps) {
                 Shell.run("am", "start", "-n", ctl(pkg), "-e", "cmd", "list")
                 Thread.sleep(1500)
-                Shell.run("cat", libraryFile(pkg))?.let(::parseLibrary)?.takeIf { it.isNotEmpty() }?.let { read[pkg] = it }
+                said[pkg] = Shell.run("cat", libraryFile(pkg))
                 if (job == null) job = Shell.run("cat", statusFile(pkg))?.let(::parseBuild)
             }
         }) {
-            Log.i("Tandem", "Peanuts Native: ${read.values.sumOf { l -> l.count { it.value.state == "ready" } }} games built")
-            if (read.isNotEmpty()) libraries = libraries + read
+            for ((pkg, text) in said) take(pkg, text)
+            Log.i("Tandem", "Peanuts Native: ${said.keys.sumOf { p -> libraries[p].orEmpty().count { it.value.state == "ready" } }} games built")
             building = job
         }
     }
@@ -197,16 +217,14 @@ object PeanutsNative {
      * process started (an update, a restart) found the library unread and was told Peanuts wasn't installed.
      */
     fun refreshNow() {
-        if (libraries.isNotEmpty() || !Shell.ready()) return
-        val read = HashMap<String, Map<String, Entry>>()
-        for (pkg in PACKAGES.filter { Emulators.installed.isEmpty() || Emulators.isInstalled(it) }) {
-            Shell.run("am", "start", "-n", ctl(pkg), "-e", "cmd", "list")
+        if (!Shell.ready()) return
+        for (pkg in unread()) {
+            Shell.runWithin(ANSWER_MS, "am", "start", "-n", ctl(pkg), "-e", "cmd", "list")
             Thread.sleep(1500)
-            Shell.run("cat", libraryFile(pkg))?.let(::parseLibrary)?.takeIf { it.isNotEmpty() }?.let { read[pkg] = it }
+            // The caller reads it at once (Compose's state may be written from any thread).
+            take(pkg, Shell.runWithin(ANSWER_MS, "cat", libraryFile(pkg)))
         }
         readAt = android.os.SystemClock.elapsedRealtime()
-        // The caller reads it at once (Compose's state may be written from any thread).
-        if (read.isNotEmpty()) libraries = libraries + read
     }
 
     /** Starts building [game] in Peanuts (5 to 40 minutes on the Thor); it shows its progress in its own app. */
@@ -240,8 +258,11 @@ object PeanutsNative {
 
     private fun JsonObject.str(key: String): String = this[key]?.jsonPrimitive?.contentOrNull.orEmpty()
 
-    internal fun parseLibrary(text: String): Map<String, Entry> = runCatching {
-        val rows = Json.parseToJsonElement(text).jsonObject["library"]?.jsonArray ?: return emptyMap()
+    internal fun parseLibrary(text: String): Map<String, Entry> = library(text).orEmpty()
+
+    /** Null when [text] is no library; one without a game is empty. */
+    private fun library(text: String): Map<String, Entry>? = runCatching {
+        val rows = Json.parseToJsonElement(text).jsonObject["library"]?.jsonArray ?: return null
         buildMap {
             for (row in rows) {
                 val r = row.jsonObject
@@ -249,7 +270,7 @@ object PeanutsNative {
                 put(path, Entry(r.str("title_id"), r.str("name"), r.str("state"), r["has_companion"]?.jsonPrimitive?.booleanOrNull == true))
             }
         }
-    }.getOrDefault(emptyMap())
+    }.getOrNull()
 
     /** Peanuts' answer to the command sent with [token]: whether it was taken, and why not. Null while it is pending. */
     internal fun parseAnswer(text: String, token: String): Pair<Boolean, String>? = runCatching {

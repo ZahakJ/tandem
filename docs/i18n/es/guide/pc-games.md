@@ -119,7 +119,29 @@ Los juegos de tu PC también aparecen en sus sistemas, en las colecciones y en l
 
 **Guardar juegos en** elige a qué carpeta van los juegos nuevos: `ROMs` de Tandem, o una que agregaste, por ejemplo en una tarjeta SD.
 
-Para quitar un juego de la consola, <kbd>Y</kbd> › **Editar juego** › **Quitar de esta consola**. Sigue en tu PC, y vuelve a mostrarse con su nube.
+Para quitar un juego de la consola, <kbd>Y</kbd> › **Editar juego** › **Quitar de esta consola**. Sigue en tu PC, y vuelve a mostrarse con su nube. Para conservar su icono, su tiempo de juego y sus carpetas tal como están, [archívalo](library.md#archiving-a-game).
+
+## Guarda tus partidas en tu PC
+
+Tus partidas pueden ser las mismas en todos tus dispositivos, con una carpeta de tu propia PC. Está desactivado hasta que lo actives.
+
+1. Crea en tu PC una carpeta vacía para las partidas. No uses la de tus juegos.
+2. Ejecuta el comando que muestra Tandem, junto al de tus juegos:
+
+   ```
+   rclone serve webdav "Saves" --addr :8081 --user tandem --pass <la contraseña que muestra Tandem>
+   ```
+
+3. Activa las partidas en Tandem. Encuentra la carpeta en la misma PC.
+
+En esta carpeta se puede escribir, por eso tiene su propia contraseña. Tus juegos siguen siendo de solo lectura. Antes de empezar un juego, Tandem busca un momento una partida más nueva; si tu PC está apagada, el juego empieza sin más. Si una partida más nueva tarda más de unos tres segundos, Tandem muestra cuánto falta: espera, o presiona <kbd>A</kbd> para jugar con la partida de este dispositivo. Al cerrarlo, la partida va a tu PC. Si cambiaron las dos, Tandem pregunta cuál conservar, señala la más reciente y guarda también la otra. Dos dispositivos con el mismo nombre se distinguen por un código corto; ponle a cada uno su nombre en los ajustes de Android para ver ese.
+
+| Compatible | |
+|---|---|
+| RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. No los juegos en disco, salvo PlayStation |
+| melonDS | Partidas guardadas junto al juego |
+
+Los demás emuladores y los estados guardados no son compatibles. Tandem lo dice en el juego. RomM aún no puede guardar estas partidas.
 
 ## Si algo sale mal
 

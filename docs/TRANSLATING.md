@@ -121,9 +121,9 @@ Settings › Tandem › Calendar shows dates in Gregorian (the default), Hijri (
 Gregorian with Hijri or Chinese beside it. Every date a person sees goes through **`Dates`** (`java/.../Dates.kt`):
 
 - A **`DateKind`** says how much a place shows (weekday short or full, the year always, never or only when it isn't
-  this year, a month alone, a time after it) and how it writes the Gregorian date there: its own translated pattern
-  (`stats_date_short`, `home_clock_date`…, unchanged), an Android skeleton, or Android's own formatter. Use one of
-  `DateKind`'s (`ShortDay`, `LongDay`, `DayMonth`, `Date`, `SessionDay`, `MonthYear`, `JournalDay`, `Clock`,
+  this year, a month alone, a time after it) and how it writes the Gregorian date there: always Android's best pattern for the kind's
+  parts in the language (a skeleton, `"EEEdMMM"`), so day, month and year come in one order on every page. Use one of
+  `DateKind`'s (`ShortDay`, `LongDay`, `RowDay`, `DayMonth`, `Date`, `SessionDay`, `MonthYear`, `JournalDay`, `Clock`,
   `Today`, `Added`, `Installed`…) or make one beside the place that needs it.
 - `Dates.text(ms, kind)`: one line; with two calendars "Gregorian · second". `Dates.lines(ms, kind)`: the second
   date apart, for a smaller line under the first where room is short (clocks, the side panel, the bottom screen).
@@ -192,7 +192,7 @@ toggle(
 
 SettingRow(Tx.s(R.string.play_resume), value, Palette.Mint, Glyph.Play, Tx.s(R.string.play_resume_help), en = "Resume running games") { … }
 
-SettingSection(Tx.s(R.string.look_group_colour), rows, en = "Colour & highlight")   // en on the SettingSection( line
+SettingSection(Tx.s(R.string.look_group_colour), rows, en = "Color & highlight")   // en on the SettingSection( line
 ```
 
 - `en` is exactly today's English label, and never changes afterwards, even if the English text does: it is an id.
@@ -350,7 +350,7 @@ through the helpers in `ui/Rtl.kt` (pure parts tested in `RtlTest`):
   bar's path reads from the right (`›` mirrors itself into `‹` in a right-to-left line; each name is isolated, and
   the crumb is a right-to-left line even when a name is Latin).
 - **Text:** in Arabic every style is aligned right (`tandemTypography`), so a Latin title in an Arabic row hugs the
-  start of its slot; text centred on purpose keeps that. `Tx.s`/`Tx.p` wrap every text argument in a first-strong
+  start of its slot; text centerd on purpose keeps that. `Tx.s`/`Tx.p` wrap every text argument in a first-strong
   isolate in right to left, so a game title, file path or URL keeps its own direction inside an Arabic sentence
   ("/ROMs/snes" keeps its slash in front, "Pokémon (USA)!" its brackets). Lines of parts use `joinParts()`. Never
   keep such text (a note, a saved name): the isolates would stay in it. Counters like "3 / 12" are left to read
@@ -396,7 +396,7 @@ something placed in window coordinates.
 ## Who extracts what
 
 Five areas, each with its own files and its own `strings_<area>.xml`, so five agents can work at once without
-touching the same file. Counts are rough (capitalised literals per file; a help text split over several lines
+touching the same file. Counts are rough (capitalized literals per file; a help text split over several lines
 counts once per line), about 4,000 in all with the lowercase ones. Shared helpers belong to the area of the file
 they're in. If you find text in a file not listed, it belongs to the area of the files around it; say so in your
 report.
@@ -459,9 +459,9 @@ each, mostly launch problems shown in toasts).
 
 ### E. Stats, built-in apps and widgets: `strings_stats.xml`, `strings_apps.xml`, `strings_widgets.xml` (≈ 830)
 
-`ui/Stats.kt` (56), `ui/StatsLibrary.kt` (17), `ui/Trophies.kt` (3), `data/Trophies.kt` (56: trophy names and
+`ui/StatsUi.kt` (46, in `strings_story.xml`), `ui/StatsLibrary.kt` (17), `ui/Trophies.kt` (3), `data/Trophies.kt` (56: trophy names and
 how to earn them), `ui/PlaySessions.kt` (25), `ui/GalleryApp.kt` (57), `ui/NotesApp.kt` (49), `ui/NoteEditor.kt`
-(68), `ui/NoteText.kt` (5), `data/Notes.kt` (4), `ui/SketchPad.kt` (18), `ui/JournalApp.kt` (13),
+(68), `ui/NoteText.kt` (5), `data/Notes.kt` (4), `ui/SketchPad.kt` (18), `ui/JournalUi.kt` (32),
 `ui/FilesApp.kt` (18), `ui/ControllerTestApp.kt` (8), `ui/BuiltInApps.kt` (34), `ui/ManualReader.kt` (27),
 `data/ManualFiles.kt` (5), `ui/CompanionNotes.kt` (33), `ui/Widgets.kt` (26), `ui/WidgetKinds.kt` (162),
 `ui/WidgetEditor.kt` (40), `ui/GridWidgets.kt` (21), `ui/AppWidgets.kt` (25), `data/WidgetStore.kt` (8),

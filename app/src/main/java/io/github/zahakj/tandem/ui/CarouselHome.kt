@@ -169,7 +169,8 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
         Column(Modifier.fillMaxSize()) {
             if (Store.settings.look.dockTop) DockBar()
             val now = if (Store.settings.look.nowPlaying) nowPlaying() else null
-            NowPlayingSlot(now)
+            // Slim: the full card left the boxes a strip to stand in.
+            NowPlayingSlot(now, slim = true)
             GroupStrip(
                 reels.map { StripGroup(it.key, it.label, it.color) }, reel.key, Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp), chips = 6,
             ) { key ->
@@ -205,13 +206,13 @@ internal fun CarouselHome(libs: List<PlatformLibrary>) {
 /** The highlighted game's key art across the whole screen, up under the top bar, fading into the night at the bottom. */
 @Composable
 private fun CarouselBackdrop(game: Game) {
-    val hero = remember(game.key, Store.meta) { Libraries.of(game)?.keyArt(game) }
+    val hero = remember(game.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.keyArt(game) }
     AnimatedContent(
         hero, Modifier.fillMaxSize().underTopBar(), transitionSpec = { fadeIn(Motion.fade(420)) togetherWith fadeOut(Motion.fade(300)) }, label = "carousel-bg",
     ) { art ->
         if (art != null) Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = 1f))) {
             Box(Modifier.fillMaxSize().fadeMask(0f to 0.75f, 0.2f to 0.95f, 0.55f to 0.7f, 0.85f to 0.3f, 1f to 0.15f)) {
-                KenBurns(art, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns)
+                KenBurns(art, Modifier.fillMaxSize(), moving = Store.settings.look.kenBurns, screen = LocalScreenSlot.current.art)
             }
         }
     }
@@ -231,7 +232,7 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp).artScrim(spot, ArtScrim.Soft), horizontalAlignment = Alignment.CenterHorizontally) {
       ProvideArtNeed(spot) {
         // Each caption draws its own game, so the one fading out keeps showing the game it was for.
-        AnimatedContent(
+        KeyedContent(
             game, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "carousel-caption", contentKey = { it.key },
         ) { g ->
             val m = g.meta
@@ -248,7 +249,7 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        Row(Modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.awayWhileTrying().awayUnderPopup(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (running) R.string.home_resume_hint_resume else R.string.screens_hint_play), Palette.Mint)
             if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
             ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)

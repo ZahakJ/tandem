@@ -10,7 +10,6 @@ import android.os.Looper
 import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,6 +20,7 @@ import io.github.zahakj.tandem.monitor.Pad as P
 import kotlinx.coroutines.launch
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.SystemPrefs
+import io.github.zahakj.tandem.ui.setGatedContent
 import io.github.zahakj.tandem.ui.CompanionScreen
 import io.github.zahakj.tandem.ui.TandemTheme
 import io.github.zahakj.tandem.ui.Themes
@@ -616,7 +616,7 @@ class CompanionActivity : ComponentActivity() {
         // A companion app covers this at once and it may never be started: watch for the game's end from here.
         if (CompanionApps.covering) watchGame()
         // Held up (CompanionPanel), the companion draws in its own window over this one: one at a time.
-        setContent { TandemTheme { info.value?.takeIf { !panel.up }?.let { CompanionScreen(it, this) } } }
+        setGatedContent { TandemTheme { info.value?.takeIf { !panel.up }?.let { CompanionScreen(it, this) } } }
         io.github.zahakj.tandem.ui.QuietSemantics.watch(window.decorView)
         // Opened by the middle button for a game without a companion: straight up, on the Monitor.
         if (intent.getBooleanExtra(GameCompanion.X_PANEL, false)) {

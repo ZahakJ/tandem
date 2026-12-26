@@ -221,7 +221,7 @@ fun guideFor(s: ScrapeSource): SourceGuide = when (s) {
         Tx.s(R.string.scrape_guide_no_account),
         listOf(
             Tx.s(R.string.scrape_guide_hltb_1),
-            Tx.s(R.string.scrape_guide_hltb_2),
+            Tx.s(ScreenRoles.words(R.string.scrape_guide_hltb_2, R.string.scrape_guide_hltb_2_one)),
         ),
         Tx.s(R.string.scrape_guide_hltb_sends),
         numbered = false, free = true,
@@ -318,7 +318,7 @@ fun SourceTile(s: ScrapeSource, modifier: Modifier, compact: Boolean = false, on
                     ShrinkToFit(Modifier.fillMaxWidth(), alignment = Alignment.CenterStart) {
                         Text(s.label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                     }
-                    Text(needs(s), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    OneLine(needs(s), MaterialTheme.typography.labelMedium, color = Palette.Muted)
                 }
             }
             if (!compact) {

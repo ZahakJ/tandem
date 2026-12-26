@@ -68,6 +68,9 @@ private val GameSize = 104.dp
 /** One row of the home screen and the focus keys of its items, in order. */
 private class HomeRow(val id: String, val keys: List<String>)
 
+/** Under the rows while they are held in the Studio: the hidden ones, and +. */
+private const val HIDDEN_ROWS = "#hidden"
+
 @Composable
 fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look.homeLayout) {
     // Other home layouts (grid, carousel, list, console) live in Layouts.kt; "shelves" is the one below. [layout] is the
@@ -98,23 +101,37 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     val dockCount = Store.settings.look.dockCount.coerceIn(1, 16)
     val dock = remember(HomeStore.settings.dock, packages, showDock, dockCount) { if (showDock) Dock.pinned(ctx).take(dockCount) else emptyList() }
     val now = if (Store.settings.look.nowPlaying) nowPlaying() else null
-    // Rows in the order chosen in Appearance; rows left out of the list are hidden. Systems always stay reachable.
-    val sections = Store.settings.look.homeSections.ifEmpty { listOf("systems") }
+    // The rows in the player's order, their own among them (HomeRows). Held in the Studio, one with nothing in it is
+    // there too, as its name alone, and the hidden ones wait at the end.
+    val sections = RowPicker.onHome()
+    val ownGames = ownRowGames(sections, libs)
+    val held = Studio.rowsHeld
 
     val rows = buildList {
         if (now != null) add(HomeRow("now", listOfNotNull("now:resume", "now:more".takeIf { RunningGames.list.size > 1 })))
         if (systems.isEmpty()) add(HomeRow("empty", listOf("empty:rescan")))
+        fun systemsRow() = add(HomeRow("systems", systems.map { "s:${it.first.platform.id}" } + listOf("apps", "manage")))
+        var any = false
         for (s in sections) {
-            when (s) {
+            val was = size
+            when (s.id) {
                 "continue" -> if (continuing.isNotEmpty()) add(HomeRow("continue", continuing.map { "c:${it.key}" }))
-                "systems" -> add(HomeRow("systems", systems.map { "s:${it.first.platform.id}" } + listOf("apps", "manage")))
+                "systems" -> systemsRow()
                 "collections" -> if (collections.isNotEmpty() || genres.isNotEmpty()) {
                     add(HomeRow("collections", collections.map { "col:${it.id}" } + listOfNotNull("genres".takeIf { genres.isNotEmpty() })))
                 }
+                else -> ownGames[s.id]?.takeIf { it.isNotEmpty() }?.let { games ->
+                    add(HomeRow(s.id, games.take(s.most).map { GroupPaging.keyIn(s.id, it.key) } + listOfNotNull(GroupPaging.keyIn(s.id, OwnRows.ALL).takeIf { games.size > s.most })))
+                }
             }
+            any = any || size > was
+            if (held && size == was) add(HomeRow(s.id, emptyList()))
             // Widgets sit under the first row (Continue playing by default).
             if (s == sections.first() && Widgets.homeVisible()) add(HomeRow("widgets", Widgets.list(WidgetArea.Top).map { "w:${it.id}" }))
         }
+        // Every row chosen has nothing in it just now: the systems, never a home with no way in.
+        if (!any && !held && systems.isNotEmpty()) systemsRow()
+        if (held) add(HomeRow(HIDDEN_ROWS, emptyList()))
         if (showDock) add(HomeRow("apps", dock.map { "app:$it" } + "app:*"))
     }
     val allKeys = rows.flatMap { it.keys }
@@ -123,7 +140,8 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     val outer = rememberRouteListState("home")
     // Now playing and Continue playing fit together, so show both rather than scrolling Now playing away.
     fun snapIndex(i: Int) = if (i == 1 && rows.firstOrNull()?.id == "now") 0 else i
-    KeepInView(outer, if (targetRow < 0) -1 else snapIndex(targetRow), room = 0.dp, snap = true)
+    val heldRow = if (held) rows.indexOfFirst { it.id == RowPicker.shownId }.let { if (it < 0) rows.indexOfFirst { r -> r.id == HIDDEN_ROWS } else it } else -1
+    KeepInView(outer, if (held) heldRow else if (targetRow < 0) -1 else snapIndex(targetRow), room = 0.dp, snap = true)
     val rowStates = HashMap<String, LazyListState>()
     for (r in rows) key(r.id) {
         val state = rememberRouteListState("home:row:${r.id}")
@@ -152,6 +170,8 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
     }
     // B on the home screen goes back to the top instead of closing Tandem.
     BackHandler(enabled = Nav.route == Route.Home && !Nav.overlayOpen) {
+        val first = rows.firstOrNull { it.keys.isNotEmpty() }?.keys?.first()
+        if (FocusMemory.get(route).let { it == null || it == first }) HomeBump.bump()
         FocusMemory.forget(route)
         Nav.focusTick++
     }
@@ -165,12 +185,16 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
         val index = rows.indexOfFirst { it.id == id }
         // When a row gains focus the list snaps it to the top, so its heading and the whole row are in sight.
         Column(Modifier.onFocusChanged { if (it.hasFocus && index >= 0) scope.launch { runCatching { outer.animateScrollToItem(snapIndex(index)) } } }) {
-            if (title != null) SectionTitle(title, color, Modifier.padding(start = 22.dp))
+            val spec = if (held) sections.firstOrNull { it.id == id } else null
+            if (spec != null) RowHandle(spec, vertical = true, Modifier.padding(start = 22.dp))
+            else if (title != null) SectionTitle(title, color, Modifier.padding(start = 22.dp))
             PaddedScrolling(content = content)
         }
     }
 
     StudioDockInView(outer, rows.indexOfFirst { it.id == "apps" }.let { if (it < 0) -1 else snapIndex(it) })
+    val systemsAt = rows.indexOfFirst { it.id == "systems" }
+    StudioDockInView(outer, snapIndex(systemsAt), lit = systemsAt >= 0 && Studio.tilesHeld)
     NoAutoScrolling {
         LazyColumn(
             // Rows snap to the top; the row above peeks through the top padding and fades out, so nothing is cut.
@@ -179,7 +203,10 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
             contentPadding = PaddingValues(top = 12.dp, bottom = 48.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            for (row in rows) when (row.id) {
+            for (row in rows) if (row.keys.isEmpty()) item(row.id) {
+                if (row.id == HIDDEN_ROWS) RowHandles(22.dp, Modifier.padding(vertical = 8.dp), hiddenOnly = true)
+                else Section(row.id, null, Palette.Text) {}
+            } else when (row.id) {
                 "now" -> if (now != null) item("now") {
                     Section("now", null, Palette.Mint) { NowPlayingCard(now, target) }
                 }
@@ -194,7 +221,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
                             items(continuing, key = { it.key }) { g ->
                                 val key = "c:${g.key}"
                                 GameCard(
-                                    g, Modifier.size(card).takesFocus(route, key, key == target),
+                                    g, Modifier.size(Grid.rowCard(card, CoverArts.chosen(ctx, g))).takesFocus(route, key, key == target),
                                     onFocus = { Selection.current = Selected.GameItem(g) },
                                     onClick = { Launcher.launch(ctx, g) },
                                     titles = TitleSpot.HomeRow,
@@ -252,6 +279,35 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
                                     subtitle = Tx.p(R.plurals.home_genres_subtitle, genres.size),
                                     onFocus = { Selection.current = Selected.Group(Tx.s(R.string.home_genres), Tx.p(R.plurals.home_genres_subtitle, genres.size), genreGames, Palette.Sky, GroupTarget.Genres) },
                                     onClick = { Nav.go(Route.Genres) },
+                                )
+                            }
+                        }
+                    }
+                }
+                in ownGames -> item(row.id) {
+                    val spec = sections.first { it.id == row.id }
+                    val all = ownGames.getValue(row.id)
+                    val games = remember(all, spec.most) { all.take(spec.most) }
+                    val color = OwnRows.color(spec)
+                    Section(row.id, OwnRows.title(spec), color) {
+                        val card = Grid.rowCard(games)
+                        LazyRow(Modifier.fadingEdges(rowStates.getValue(row.id), horizontal = true).focusRow(), state = rowStates.getValue(row.id), contentPadding = rowPadding, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                            items(games, key = { it.key }) { g ->
+                                val key = GroupPaging.keyIn(row.id, g.key)
+                                GameCard(
+                                    g, Modifier.size(Grid.rowCard(card, CoverArts.chosen(ctx, g))).takesFocus(route, key, key == target),
+                                    onFocus = { Selection.current = Selected.GameItem(g) },
+                                    onClick = { Launcher.launch(ctx, g) },
+                                    titles = TitleSpot.HomeRow,
+                                )
+                            }
+                            if (all.size > games.size) item(OwnRows.ALL) {
+                                val key = GroupPaging.keyIn(row.id, OwnRows.ALL)
+                                val count = Tx.p(R.plurals.home_games_count, all.size)
+                                ShortcutCard(
+                                    Tx.s(R.string.home_stage_see_all), count, color, Modifier.size(card).takesFocus(route, key, key == target),
+                                    onFocus = { Selection.current = Selected.Group(OwnRows.title(spec), count, all, color, null) },
+                                    onClick = { OwnRows.open(spec) },
                                 )
                             }
                         }
@@ -367,7 +423,7 @@ fun CollectionScreen(route: Route.Collection, popup: Boolean = false) {
     val c = remember(route.id, libs, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden, Lang.revision.intValue) { Collections.byId(route.id) }
     // Play-based collections and smart folders keep their own order; the rest follow the chosen sort.
     val smart = route.id.startsWith(Collections.SMART)
-    val ordered = route.id in ORDERED_COLLECTIONS || smart || route.id.startsWith(Collections.PLAYED)
+    val ordered = route.id in ORDERED_COLLECTIONS || smart || route.id.startsWith(io.github.zahakj.tandem.data.HomeRows.PAGE) || route.id.startsWith(Collections.PLAYED)
     val favsFirst = Store.settings.favoritesFirst
     val ignore = Store.settings.ignoreArticles
     val favs = remember(route.id, libs, showHidden, sort, favsFirst) { if (ordered) null else Library.favoritesNow(c?.games.orEmpty()) }
@@ -394,7 +450,7 @@ fun CollectionScreen(route: Route.Collection, popup: Boolean = false) {
  * once, where it comes first.
  */
 @Composable
-private fun GameShelfView(routeKey: String, folders: List<GroupItem>, games: List<Game>, case: Boolean) {
+internal fun GameShelfView(routeKey: String, folders: List<GroupItem>, games: List<Game>, case: Boolean) {
     val ctx = LocalContext.current
     val sections = remember(folders, games, Lang.revision.intValue) {
         val seen = HashSet<String>()
@@ -487,13 +543,28 @@ private fun GameGrid(routeKey: String, folders: List<GroupItem>, games: List<Gam
     val state = rememberRouteGridState(routeKey)
     KeepInView(state, targetIndex)
     val aspect = Grid.aspect(Titles.under(TitleSpot.GameList))
+    // L1 / R1: the cards glide to their new places and size, as the icon grid's do (GridGlide.kt).
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val columns = Grid.shownColumns(Store.settings.look.gridSize)
+    val at = games.indexOfFirst { it.key == target }
+    val laid = remember(games, columns, aspect, density, headings) {
+        with(density) {
+            val card = Grid.cardWidth(columns)
+            ZoomSpec(
+                games.map { it.key }, columns, true, card.toPx(), 16.dp.roundToPx(), 14.dp.roundToPx(), (card / aspect).roundToPx(), FocusRoom.roundToPx(),
+                room = FocusRoom.toPx(), off = keys.size - games.size + if (headings) 2 else 0,
+            )
+        }
+    }
+    val zoom = rememberTileZoom(state, laid, at, { games.indexOfFirst { it.key == FocusMemory.get(routeKey) } })
+    val (overStart, overEnd) = zoom.over
     LazyVerticalGrid(
-        columns = Grid.cells(),
+        columns = Grid.counted(),
         // Rows scrolled under the top bar or past the bottom fade out instead of being cut in half.
-        modifier = Modifier.fadingEdges(state),
+        modifier = Modifier.zoomNudge().fadingEdges(state).zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Vertical),
         state = state,
         // Generous edges, so the focused card can grow and glow without being clipped by the grid.
-        contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = FocusRoom, bottom = 40.dp),
+        contentPadding = with(density) { PaddingValues(start = 22.dp, end = 22.dp, top = FocusRoom + overStart.toDp(), bottom = 40.dp + overEnd.toDp()) },
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -503,16 +574,16 @@ private fun GameGrid(routeKey: String, folders: List<GroupItem>, games: List<Gam
                 f.title, f.games, f.color,
                 // Folders keep a squarer tile even in tall/wide layouts, so their name always fits, and ease into
                 // place when one is hidden or revealed instead of jumping.
-                Modifier.animateItem().aspectRatio(aspect.coerceIn(0.8f, 1.2f)).takesFocus(routeKey, f.key, f.key == target),
+                (if (zoom.gliding) Modifier else if (zoom.landing) Modifier.animateItem(fadeInSpec = null, placementSpec = null) else Modifier.animateItem()).then(zoom.glides(f.key, sized = true)).aspectRatio(aspect.coerceIn(0.8f, 1.2f)).takesFocus(routeKey, f.key, f.key == target),
                 onFocus = { Selection.current = Selected.Group(f.title, f.subtitle, f.games, f.color, f.target) },
                 onClick = { openFolder(f.route) },
                 hidden = f.hidden,
             )
         }
-        if (headings) item("h:games", span = { GridItemSpan(maxLineSpan) }) { SectionTitle(Tx.s(R.string.home_grid_games), Palette.Mint, Modifier.padding(top = 6.dp)) }
+        if (headings) item("h:games", span = { GridItemSpan(maxLineSpan) }) { SectionTitle(Tx.s(R.string.home_grid_games), Palette.Mint, zoom.glides("h:games").padding(top = 6.dp)) }
         items(games, key = { it.key }, contentType = { "game" }) { g ->
             GameCard(
-                g, Modifier.aspectRatio(aspect).takesFocus(routeKey, g.key, g.key == target),
+                g, zoom.glides(g.key, sized = true).aspectRatio(aspect).takesFocus(routeKey, g.key, g.key == target),
                 onFocus = { Selection.current = Selected.GameItem(g) },
                 onClick = { Launcher.launch(ctx, g) },
             )

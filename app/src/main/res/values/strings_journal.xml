@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Journal: a day a page, the month as a calendar, the games and the notes. -->
+    <string name="journal_view_days">Days</string>
+    <string name="journal_view_notes">Notes</string>
+    <string name="journal_day_none">Nothing played.</string>
+    <string name="journal_day_longest">Your longest day this week.</string>
+    <string name="journal_none_notes">No notes yet.</string>
+    <string name="journal_game_total">%1$s in all.</string>
+    <string name="journal_picture">Picture</string>
+    <string name="journal_trail_more">+%1$d</string>
+    <string name="journal_hint_day">Day</string>
+    <string name="journal_hint_open">Open</string>
+    <string name="journal_more_edit">Edit this session</string>
+    <string name="journal_more_help">The session, its game and your whole history.</string>
+    <plurals name="journal_day_line">
+        <item quantity="one">%1$s, %2$d game.</item>
+        <item quantity="other">%1$s, %2$d games.</item>
+    </plurals>
+    <string name="journal_logged_of">%1$s in sessions · %2$s in all</string>
+</resources>

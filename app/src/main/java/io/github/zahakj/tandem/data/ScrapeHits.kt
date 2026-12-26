@@ -51,8 +51,12 @@ class Hit(
     val details: Details,
     val soundbites: List<String> = emptyList(),
     val soundbiteMissing: Boolean = false,
+    /** The covers to look through for one of a shape, best first; the ordinary ones unless the source can ask for more. */
+    val covers: (suspend (CoverShape) -> List<RankedUrl>)? = null,
     val media: suspend (MediaKind) -> List<RankedUrl>,
-)
+) {
+    suspend fun covers(shape: CoverShape): List<RankedUrl> = covers?.invoke(shape) ?: media(MediaKind.Box)
+}
 
 fun SsGame.toDetails() = Details(name, description, genres, developer, publisher, year, players, rating)
 
@@ -73,6 +77,10 @@ fun LbGame.ranked(k: MediaKind, region: Region): List<RankedUrl> = when (k) {
     MediaKind.Spine -> LbIndex.ranked(this, listOf(LbArt.BoxSpine), region)
 }.map { (img, rank) -> RankedUrl(img.url, rank, img.region) } +
     if (k == MediaKind.Video) listOfNotNull(video?.replace("movie_max.", "movie480.")?.let { RankedUrl(it, RegionChain.of(region).neutral, "video") }) else emptyList()
+
+/** LaunchBox's covers to look through for one of a shape: the two nearest regions' fronts, a rebuilt one and a fan-made one. */
+fun LbGame.shaped(region: Region): List<RankedUrl> = listOf(LbArt.BoxFront to 2, LbArt.BoxRebuilt to 1, LbArt.BoxFanart to 1)
+    .flatMap { (art, n) -> LbIndex.ranked(this, listOf(art), region).take(n) }.map { (img, rank) -> RankedUrl(img.url, rank, img.region) }
 
 /** LaunchBox picture addresses for a kind, best first. */
 fun LbGame.urls(k: MediaKind, region: Region): List<String> = ranked(k, region).map { it.url }
@@ -100,7 +108,17 @@ internal class RunSources(
     sgdb: SteamGridDb?,
     hltb: Hltb?,
     private val note: (String) -> Unit,
+    /** Sources that are set up but couldn't be reached when the run began. */
+    unreachable: Set<ScrapeSource> = emptySet(),
+    private val retryAfter: Long = 1_000,
 ) {
+    /** False for a source that has nothing of [game]'s system anyway. */
+    private fun known(src: ScrapeSource, game: Game): Boolean = when (src) {
+        ScrapeSource.ScreenScraper -> ScrapeSystems.screenScraper(game) != null
+        ScrapeSource.LaunchBox -> ScrapeSystems.launchBox(game) != null
+        else -> true
+    }
+
     @Volatile private var ss = ss
     @Volatile private var igdb = igdb
     @Volatile private var sgdb = sgdb
@@ -111,6 +129,21 @@ internal class RunSources(
     private val sgdbGate = Semaphore(2)
     private val hltbGate = Semaphore(1)
     private val down = ConcurrentHashMap.newKeySet<ScrapeSource>()
+
+    /** Sources that stopped (or never began) answering for a reason that passes ([passing]). */
+    private val away = ConcurrentHashMap.newKeySet<ScrapeSource>().apply { addAll(unreachable) }
+    private val failures = ConcurrentHashMap.newKeySet<Triple<ScrapeSource, String, MediaKind?>>()
+
+    /** [src] didn't answer about [game]'s [kind] (null: about the game at all) for a reason that passes. */
+    fun failed(src: ScrapeSource, game: Game, kind: MediaKind?) { failures += Triple(src, game.key, kind) }
+
+    /**
+     * True when one of [asked] couldn't be asked about [game]'s [kind] just now, so another picture may have won: what
+     * is found is kept but looked for again, and nothing found isn't remembered as nothing there.
+     */
+    fun unsure(asked: Collection<ScrapeSource>, game: Game, kind: MediaKind): Boolean = asked.any { s ->
+        (s in away && known(s, game)) || Triple(s, game.key, null) in failures || Triple(s, game.key, kind) in failures
+    }
 
     /** Sources to try for [kind] on [game]: SteamGridDB first for PC and Switch heroes and logos. */
     fun orderFor(kind: MediaKind, game: Game): List<ScrapeSource> {
@@ -127,22 +160,30 @@ internal class RunSources(
         (kind == MediaKind.Hero || kind == MediaKind.Logo) && it in order && kind in it.kinds && ScrapeSystems.prefersSteamGridDb(game.systemIds)
     }
 
-    private suspend fun <T> guarded(src: ScrapeSource, gate: Semaphore?, pause: Long, block: () -> T): T? {
+    private suspend fun <T> guarded(src: ScrapeSource, gate: Semaphore?, pause: Long, game: Game, kind: MediaKind?, block: () -> T): T? {
         if (src in down) return null
+        suspend fun ask(): T = if (gate == null) runInterruptible { block() } else gate.withPermit { runInterruptible { block() }.also { if (pause > 0) delay(pause) } }
         return try {
-            if (gate == null) runInterruptible { block() } else gate.withPermit { runInterruptible { block() }.also { if (pause > 0) delay(pause) } }
+            try { ask() } catch (e: java.io.IOException) {
+                // A hiccup gets a second try. No connection at all doesn't, nor a limit the source's own code waited for.
+                if (!passing(e) || e is java.net.UnknownHostException || (e as? HttpError)?.code == 429) throw e
+                delay(retryAfter)
+                ask()
+            }
         } catch (e: SourceDown) {
+            if (e.passing) away += src
             if (down.add(src)) note(e.message ?: "${src.label} stopped answering")
             null
         } catch (e: Exception) {
             rethrowCancel(e)
             // One failed lookup isn't worth stopping for; the other sources still get a try.
+            if (passing(e)) failed(src, game, kind)
             null
         }
     }
 
     /** The name to search [game] by: the one typed for this run (Search by another name…), else its title. */
-    fun nameOf(game: Game): String = options.searchName?.takeIf { it.isNotBlank() } ?: game.title
+    fun nameOf(game: Game): String = options.searchName?.takeIf { it.isNotBlank() } ?: game.searchTitle
 
     /**
      * True when [src] is really asked about [game] in this run: it is set up and covers the game's system. Libretro
@@ -170,7 +211,7 @@ internal class RunSources(
                 val client = iidb ?: return null
                 val slots = IidbClient.supported.filterKeys { it in kinds }
                 val requested = slots.values + if (soundbite) listOf(IidbClient.SOUNDBITE_SLOT) else emptyList()
-                val result = guarded(src, iidbGate, 0) {
+                val result = guarded(src, iidbGate, 0, game, null) {
                     client.resolve(nameOf(game), game.platform.title, IidbClient.requestRegion(region), requested)
                 } ?: return null
                 val art = IidbClient.parseArtwork(result, slots)
@@ -181,33 +222,39 @@ internal class RunSources(
             }
             ScrapeSource.ScreenScraper -> {
                 val s = ss ?: return null
-                val info = guarded(src, ssGate, 300) {
+                val info = guarded(src, ssGate, 300, game, null) {
                     // Stay polite: ScreenScraper is run by volunteers.
                     s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.languages, region, nameOf(game))
                 } ?: return null
-                Hit(info.toDetails()) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.let { RankedUrl(it.url, ScreenScraper.rankOf(it.region, chain), it.region) }) }
+                val covers: suspend (CoverShape) -> List<RankedUrl> = { ScreenScraper.candidates(info, MediaKind.Box, region).take(3).map { RankedUrl(it.url, it.rank ?: chain.neutral, it.note) } }
+                Hit(info.toDetails(), covers = covers) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.let { RankedUrl(it.url, ScreenScraper.rankOf(it.region, chain), it.region) }) }
             }
-            ScrapeSource.LaunchBox -> launchBox[game.key]?.let { lb -> Hit(lb.toDetails()) { k -> lb.ranked(k, region) } }
+            ScrapeSource.LaunchBox -> launchBox[game.key]?.let { lb -> Hit(lb.toDetails(), covers = { lb.shaped(region) }) { k -> lb.ranked(k, region) } }
             ScrapeSource.Igdb -> {
                 val i = igdb ?: return null
-                val g = guarded(src, igdbGate, 260) { i.search(nameOf(game), i.platformsFor(game)) } ?: return null
+                val g = guarded(src, igdbGate, 260, game, null) { i.search(nameOf(game), i.platformsFor(game)) } ?: return null
                 Hit(g.toDetails()) { k -> neutral(g.urls(k)) }
             }
             ScrapeSource.SteamGridDb -> {
                 val s = sgdb ?: return null
-                val id = guarded(src, sgdbGate, 0) { s.find(nameOf(game))?.first } ?: return null
-                Hit(Details()) { k ->
-                    guarded(src, sgdbGate, 0) { s.candidates(id, k, options.languages, ScrapeSystems.portraitBox(game.systemIds)) }.orEmpty()
-                        .map { RankedUrl(it.url, chain.neutral, "", it.languageRank) }
-                }
+                val id = guarded(src, sgdbGate, 0, game, null) { s.find(nameOf(game))?.first } ?: return null
+                suspend fun pictures(k: MediaKind, only: CoverShape) =
+                    guarded(src, sgdbGate, 0, game, k) { s.candidates(id, k, options.languages, ScrapeSystems.portraitBox(game.systemIds), only) }.orEmpty()
+                        .map { RankedUrl(it.url, chain.neutral, "", it.languageRank, it.width, it.height) }
+                Hit(Details(), covers = { pictures(MediaKind.Box, it) }) { k -> pictures(k, CoverShape.Box) }
             }
-            ScrapeSource.Libretro -> Hit(Details()) { k ->
-                if (!libretro.supports(k)) emptyList()
-                else listOfNotNull(guarded(src, null, 0) { libretro.findRanked(game, k, region) })
+            ScrapeSource.Libretro -> {
+                suspend fun best(k: MediaKind) = listOfNotNull(guarded(src, null, 0, game, k) { libretro.findRanked(game, k, region) })
+                    .also { if (libretro.unread(game, k)) failed(src, game, k) }
+                val covers: suspend (CoverShape) -> List<RankedUrl> = {
+                    guarded(src, null, 0, game, MediaKind.Box) { libretro.candidates(game, MediaKind.Box, region) }.orEmpty().take(3)
+                        .map { RankedUrl(it.url, it.rank ?: chain.neutral, it.note, it.languageRank) }.ifEmpty { best(MediaKind.Box) }
+                }
+                Hit(Details(), covers = covers) { k -> if (!libretro.supports(k)) emptyList() else best(k) }
             }
             ScrapeSource.Hltb -> {
                 val h = hltb ?: return null
-                val g = guarded(src, hltbGate, 700) { h.search(nameOf(game)) } ?: return null
+                val g = guarded(src, hltbGate, 700, game, null) { h.search(nameOf(game)) } ?: return null
                 Hit(Details(time = g.time)) { emptyList() }
             }
         }
@@ -216,7 +263,7 @@ internal class RunSources(
     companion object {
         /** LaunchBox queries for [games]: [name] when one was typed, their titles, file titles and cleaned file names. */
         fun launchBoxQueries(games: List<Game>, name: String? = null): List<LbQuery> = games.filter { !Privacy.isHidden(it) }.mapNotNull { g ->
-            lbQuery(g, (listOfNotNull(name?.takeIf { it.isNotBlank() }) + listOf(g.title, g.fileTitle, Library.cleanTitle(g.stem))).distinct())
+            lbQuery(g, (listOfNotNull(name?.takeIf { it.isNotBlank() }) + g.lookupNames).distinct())
         }
     }
 }

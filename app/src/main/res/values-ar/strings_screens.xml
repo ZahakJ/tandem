@@ -81,7 +81,7 @@
     <string name="screens_comp_game_screen">شاشة اللعبة</string>
     <string name="screens_comp_manual">الكتيّب</string>
     <string name="screens_comp_clip">مقطع</string>
-    <string name="screens_comp_stop_clip">أوقف المقطع · %1$dث</string>
+    <string name="screens_comp_stop_clip">أوقف المقطع · %1$d\u00A0ث</string>
     <plurals name="screens_comp_legendary">
         <item quantity="zero">%1$d ساعة! جولة أسطورية</item>
         <item quantity="one">ساعة كاملة! جولة أسطورية</item>

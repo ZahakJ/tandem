@@ -218,7 +218,7 @@ fun DockRow(dock: List<String>, target: String?, state: androidx.compose.foundat
                 ) {
                     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("⊞", style = MaterialTheme.typography.displaySmall, color = Palette.Sky)
-                        Text(Tx.s(R.string.home_dock_all_apps), style = MaterialTheme.typography.labelLarge)
+                        Text(Tx.s(R.string.home_apps_title), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -285,6 +285,12 @@ fun AppsDrawer() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Its button hints are on the details screen (AppHints), like every hint.
                 Text(Tx.s(R.string.home_apps_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f), maxLines = 1)
+                // With one screen there is no details screen to say them.
+                if (ScreenRoles.alone) FitHints(Modifier.weight(2f, fill = false)) {
+                    val app = Panels.focusedApp
+                    if (app != null) AppHints(app) else ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                    ButtonHint("B", Tx.s(R.string.common_close), Palette.Lavender)
+                }
             }
             Spacer(Modifier.height(6.dp))
             Row(
@@ -515,12 +521,12 @@ fun homeSettings(): SettingSection {
                 en = "Screensaver",
             ) { v -> HomeStore.updateSettings { it.copy(screensaverMinutes = v.toInt()) } }.copy(keywords = "idle sleep burn in"),
             SettingRow(
-                Tx.s(R.string.home_play_freeze), if (!rootShizuku) Tx.s(R.string.home_play_needs_root) else onOff(s.freezeAsleep), Palette.Lavender, Glyph.Clock,
+                Tx.s(R.string.home_play_freeze), if (!rootShizuku) Tx.s(needsRoot(R.string.home_play_needs_root)) else onOff(s.freezeAsleep), Palette.Lavender, Glyph.Clock,
                 toggle = if (!rootShizuku) null else s.freezeAsleep,
                 help = Tx.s(R.string.home_play_freeze_help),
                 keywords = "battery drain standby suspend freeze emulator", en = "Pause games in sleep",
             ) {
-                if (!rootShizuku) Toasts.show(Tx.s(R.string.home_play_needs_root_toast))
+                if (!rootShizuku) Toasts.show(Tx.s(needsRoot(R.string.home_play_needs_root_toast, help = true)))
                 else HomeStore.updateSettings { it.copy(freezeAsleep = !it.freezeAsleep) }
             },
             SettingRow(

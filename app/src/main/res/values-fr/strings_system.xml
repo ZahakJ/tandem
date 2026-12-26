@@ -69,8 +69,8 @@
         <item quantity="other">%1$d applis fermées, %2$s libérés</item>
     </plurals>
     <string name="system_mem_bulk_failed">Impossible de les fermer</string>
-    <string name="system_mem_shizuku_button">Configurer Shizuku</string>
-    <string name="system_mem_only_tandem">Sans Shizuku, Tandem ne voit que lui-même. Configure-le pour voir chaque appli, même celles ouvertes hors de Tandem, et les fermer.</string>
+    <string name="system_mem_shizuku_button">Activer l’accès</string>
+    <string name="system_mem_only_tandem">Sans l’accès à l’appareil, Tandem ne voit que lui-même. Active-le pour voir chaque appli, même celles ouvertes hors de Tandem, et les fermer.</string>
     <string name="system_mem_breakdown">Où va ta mémoire</string>
     <string name="system_mem_part_apps">Applis</string>
     <string name="system_mem_part_android">Android</string>
@@ -91,7 +91,7 @@
     <string name="system_disk_measuring">On mesure ce qui remplit ton stockage…</string>
     <string name="system_disk_measuring_update">Nouvelle mesure…</string>
     <string name="system_disk_measured">Mesuré %1$s. Select pour remesurer.</string>
-    <string name="system_disk_without_shizuku">Les applis et les données des émulateurs demandent Shizuku pour être mesurées ; en attendant, elles comptent dans Autre.</string>
+    <string name="system_disk_without_shizuku">Les applis et les données des émulateurs demandent l’accès à l’appareil pour être mesurées ; en attendant, elles comptent dans Autre.</string>
     <string name="system_disk_measuring_again">Nouvelle mesure</string>
     <string name="system_disk_kind_games">Jeux</string>
     <string name="system_disk_kind_pc">Jeux PC</string>
@@ -102,8 +102,8 @@
     <string name="system_disk_kind_other">Autre</string>
     <string name="system_disk_free_part">Libre</string>
     <string name="system_disk_free_short">libre</string>
-    <string name="system_disk_needs_shizuku_short">Shizuku</string>
-    <string name="system_disk_needs_shizuku">Demande Shizuku</string>
+    <string name="system_disk_needs_shizuku_short">Sans accès</string>
+    <string name="system_disk_needs_shizuku">Accès à l’appareil requis</string>
     <string name="system_disk_places">Emplacements</string>
     <string name="system_disk_internal">Stockage interne</string>
     <string name="system_disk_place_storage">Tous les dossiers, les plus gros d’abord</string>
@@ -133,7 +133,7 @@
     <string name="system_disk_cache_changed">modifié %1$s</string>
     <string name="system_disk_caches_note">Les émulateurs remplissent ces caches en jouant et les refont au besoin : un jeu peut saccader un peu la première fois après.</string>
     <string name="system_disk_caches_none">Aucun cache d’émulateur à vider.</string>
-    <string name="system_disk_caches_need_shizuku">Les émulateurs rangent leurs caches dans leurs propres dossiers : Tandem a besoin de Shizuku pour les voir.</string>
+    <string name="system_disk_caches_need_shizuku">Les émulateurs rangent leurs caches dans leurs propres dossiers : Tandem a besoin de l’accès à l’appareil pour les voir.</string>
     <string name="system_disk_largest_none">Rien de gros trouvé pour l’instant.</string>
     <string name="system_disk_folder_empty">Ce dossier est vide.</string>
     <string name="system_disk_go_back">Revenir</string>
@@ -170,8 +170,8 @@
     <string name="system_disk_running">Un jeu à l’intérieur tourne. Ferme-le d’abord.</string>
     <string name="system_disk_refuse_outside">C’est en dehors de ton stockage.</string>
     <string name="system_disk_refuse_root">Ton stockage entier ne peut pas être supprimé.</string>
-    <string name="system_disk_refuse_library">C’est un dossier de jeux que Tandem lit. Retire-le d’abord dans les Réglages.</string>
-    <string name="system_disk_refuse_holds_library">Un dossier de jeux que Tandem lit est dedans. Retire-le d’abord dans les Réglages.</string>
+    <string name="system_disk_refuse_library">C’est un dossier de jeux que Tandem lit. Retire-le d’abord dans les Paramètres.</string>
+    <string name="system_disk_refuse_holds_library">Un dossier de jeux que Tandem lit est dedans. Retire-le d’abord dans les Paramètres.</string>
     <string name="system_disk_refuse_standard">Android a besoin de ce dossier. Son contenu peut partir, le dossier reste.</string>
     <string name="system_disk_refuse_tandem">Les données de Tandem. Vide-les plutôt depuis les réglages de Tandem.</string>
     <string name="system_disk_refuse_android">Les applis rangent leurs données ici. Seuls les caches des émulateurs peuvent partir, sous Caches des émulateurs.</string>

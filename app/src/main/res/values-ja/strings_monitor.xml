@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="monitor_title">Tandem モニター</string>
+    <string name="monitor_title">Tandemモニター</string>
     <string name="monitor_chip">モニター</string>
 
-    <string name="monitor_game_fps">ゲームの fps</string>
+    <string name="monitor_game_fps">ゲームのfps</string>
     <string name="monitor_game_cap">ゲームの上限</string>
-    <string name="monitor_display_fps">画面の fps</string>
+    <string name="monitor_display_fps">画面のfps</string>
     <string name="monitor_counted_game">ゲームが作った新しいフレーム（ゲーム自身が数えた数）</string>
     <string name="monitor_counted_display">実際に画面に届いたフレーム</string>
     <string name="monitor_target">/ %1$s</string>
@@ -22,19 +22,19 @@
     <string name="monitor_fg_graph">表示フレーム（生成分も含む）</string>
 
     <string name="monitor_verdict">診断</string>
-    <string name="monitor_v_no_access">このアプリのフレームを計れません：Shizuku を起動するか、Tandem に root を許可してください</string>
+    <string name="monitor_v_no_access">このアプリのフレームを計れません：「本体アクセス」をオンにしてください</string>
     <string name="monitor_v_waiting">フレームを計測中…</string>
     <string name="monitor_v_paused">新しいフレームなし：ポーズ中か、止まった画面</string>
     <string name="monitor_v_thermal">熱で性能が落ちています</string>
-    <string name="monitor_v_thermal_at">熱で性能低下、GPU は %1$d MHz</string>
+    <string name="monitor_v_thermal_at">熱で性能低下、GPUは %1$d MHz</string>
     <string name="monitor_v_memory">メモリが逼迫しています</string>
     <string name="monitor_v_compiling">シェーダーを作成中</string>
-    <string name="monitor_v_gpu">GPU がボトルネック</string>
-    <string name="monitor_v_gpu_at">GPU がボトルネック（%1$d MHz）</string>
-    <string name="monitor_v_gpu_low">GPU がボトルネック、クロックは %1$d MHz に固定</string>
-    <string name="monitor_v_cpu_single">CPU がボトルネック（シングルスレッド）、コア %1$d</string>
-    <string name="monitor_v_cpu_all">CPU がボトルネック（全コア）</string>
-    <string name="monitor_v_waits">遅れているのに GPU も CPU も余裕あり：何かを待っています</string>
+    <string name="monitor_v_gpu">GPUがボトルネック</string>
+    <string name="monitor_v_gpu_at">GPUがボトルネック（%1$d MHz）</string>
+    <string name="monitor_v_gpu_low">GPUがボトルネック、クロックは %1$d MHzに固定</string>
+    <string name="monitor_v_cpu_single">CPUがボトルネック（シングルスレッド）、コア %1$d</string>
+    <string name="monitor_v_cpu_all">CPUがボトルネック（全コア）</string>
+    <string name="monitor_v_waits">遅れているのにGPUもCPUも余裕あり：何かを待っています</string>
     <string name="monitor_v_uneven">フレームの間隔がばらついています</string>
     <string name="monitor_v_smooth">なめらか</string>
 
@@ -68,44 +68,42 @@
     <string name="monitor_pressure">メモリ待ち %1$d%%</string>
 
     <string name="monitor_timing">計測中：%1$s</string>
-    <string name="monitor_no_shizuku">フレーム、GPU、CPU には Shizuku か root が必要です。温度、電力、メモリはなくても表示されます。</string>
+    <string name="monitor_no_shizuku">フレーム、GPU、CPUには「本体アクセス」が必要です。温度、電力、メモリはなくても表示されます。</string>
     <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
-    <string name="monitor_no_shell_game">フレームはゲーム本体から届いています。GPU と CPU の負荷には Shizuku か root が必要です。</string>
+    <string name="monitor_no_shell_game">フレームはゲーム本体から届いています。GPUとCPUの負荷には「本体アクセス」が必要です。</string>
     <string name="monitor_cost">モニター自身の負荷：計測 %1$s%%、描画込みのモニター %2$s%%、シェル %3$s%%（1コアあたり）</string>
-    <string name="monitor_cost_in_app">モニター自身の負荷：計測 %1$s%%、この画面込みの Tandem %2$s%%、シェル %3$s%%（1コアあたり）</string>
+    <string name="monitor_cost_in_app">モニター自身の負荷：計測 %1$s%%、この画面込みのTandem %2$s%%、シェル %3$s%%（1コアあたり）</string>
     <string name="monitor_last_press">中央ボタンの最後の入力：%1$s</string>
     <string name="monitor_mini">ミニ</string>
     <string name="monitor_close">閉じる</string>
 
     <string name="monitor_show_bottom">下の画面に表示</string>
-    <string name="monitor_no_overlay">Tandem はまだ他のアプリの上に表示できません。Android の設定で許可するか、Shizuku を起動してください。</string>
+    <string name="monitor_show_one">パネルを表示</string>
+    <string name="monitor_no_overlay">Tandemはまだ他のアプリの上に表示できません。Androidの設定で許可するか、「本体アクセス」をオンにしてください。</string>
     <string name="monitor_process_ok">モニターは動いていて、応答しています</string>
-    <string name="monitor_process_down">モニターが応答しません：ボタンは AYN のパネルに戻ります</string>
-    <string name="monitor_key_learned">Tandem はボタン（キー %1$d）を覚え、AYN のパネルを閉じたままにします</string>
-    <string name="monitor_key_unknown">中央ボタンを一度押すと Tandem が覚えます。それまでは AYN のパネルが一瞬見えてから閉じることがあります。</string>
+    <string name="monitor_process_down">モニターが応答しません：ボタンはAYNのパネルに戻ります</string>
+    <string name="monitor_key_learned">Tandemはボタン（キー %1$d）を覚え、AYNのパネルを閉じたままにします</string>
+    <string name="monitor_key_unknown">中央ボタンを一度押すとTandemが覚えます。それまではAYNのパネルが一瞬見えてから閉じることがあります。</string>
     <string name="monitor_last_crash">モニターの最後のクラッシュ：%1$s、%2$s</string>
     <string name="monitor_no_crash">モニターは一度もクラッシュしていません</string>
     <string name="monitor_explain_display">毎秒、何枚のフレームが画面に届いたか。Android 自身の表示ログから読むので、どのアプリにも数え間違えようがありません。</string>
-    <string name="monitor_explain_game">ゲームが新しく作ったフレームの数。知っているのはゲームだけです（エミュレーターが Tandem に伝えます）。二度表示されたフレームも、ここでは一回と数えます。</string>
+    <string name="monitor_explain_game">ゲームが新しく作ったフレームの数。知っているのはゲームだけです（エミュレーターがTandemに伝えます）。二度表示されたフレームも、ここでは一回と数えます。</string>
     <string name="monitor_explain_pacing">枚数と同じくらい、間隔のそろい方が大事です。ジャダーはフレーム時間のばらつき。ピーチ色の棒は、ほかと違う回数だけ画面に残ったフレームです。</string>
     <string name="monitor_explain_verdict">測った値から、何がゲームの足を引っ張っているか：まず熱、次にメモリ、GPU、CPU、最後にペースの乱れ。</string>
 
     <string name="monitor_sub_help">モニターに表示する内容を選びます。</string>
-    <string name="monitor_middle_sub_help">中央ボタンの動作を選びます。</string>
-    <string name="monitor_middle">中央ボタンで開くもの</string>
     <string name="monitor_middle_words">中央ボタン</string>
-    <string name="monitor_middle_help">中央ボタンで開くパネルを選びます。</string>
     <string name="monitor_middle_away">ほかのホームでも使う</string>
     <string name="monitor_middle_away_help">ほかのアプリがホームでも、中央ボタンをTandemで使います。</string>
     <string name="monitor_middle_away_words">Tandem以外でも使う</string>
     <string name="monitor_ayn_off">AYNのパネルを隠す</string>
-    <string name="monitor_ayn_off_help">Shizukuを使って、AYNのパネルが開かないようにします。</string>
-    <string name="monitor_ayn_restore">AYN のパネルを戻す</string>
+    <string name="monitor_ayn_off_help">AYNのパネルが開かないようにします。</string>
+    <string name="monitor_ayn_restore">AYNのパネルを戻す</string>
     <string name="monitor_ayn_restore_help">中央ボタンでAYNのパネルを再び開けるようにします。</string>
     <string name="monitor_ayn_restore_value">停止中</string>
     <string name="monitor_ayn_restore_action">戻す</string>
-    <string name="monitor_middle_monitor">Tandem のパネル</string>
-    <string name="monitor_middle_ayn">AYN のパネル</string>
+    <string name="monitor_middle_monitor">Tandemのパネル</string>
+    <string name="monitor_middle_ayn">AYNのパネル</string>
     <string name="monitor_middle_split">押す：Tandem、長押し：AYN</string>
     <string name="monitor_size">フレームレート</string>
     <string name="monitor_size_help">プレイ中、下画面にフレームレートを表示します。</string>
@@ -159,7 +157,7 @@
     <string name="monitor_hub_fan_pct">ファン %1$d%%</string>
     <string name="monitor_hub_to_tandem">Tandem</string>
     <string name="monitor_hub_close_game">ゲームを閉じる</string>
-    <string name="monitor_hub_close_game_again">もう一度押すと %1$s を閉じます</string>
+    <string name="monitor_hub_close_game_again">もう一度押すと%1$sを閉じます</string>
     <string name="monitor_hub_stale">最後の値</string>
     <string name="monitor_hub_no_frames">新しいフレームなし：一時停止中か静止画面</string>
     <string name="monitor_hub_q_clean">メモリ解放</string>
@@ -180,14 +178,14 @@
 
     <string name="monitor_hub_home">ホーム</string>
     <string name="monitor_hub_perf_high">高</string>
-    <string name="monitor_note_channel">Tandem モニター</string>
+    <string name="monitor_note_channel">Tandemモニター</string>
     <string name="monitor_note_text">中央ボタンの準備ができています</string>
 
     <string name="monitor_note_text_key">選んだボタンの準備ができています</string>
     <string name="monitor_process_down_key">モニターはまだ起きていません：ボタンを押せば起きます</string>
 
     <string name="monitor_open_with">モニターを開くボタン</string>
-    <string name="monitor_open_with_help">Tandem モニターを開く方法を選びます。</string>
+    <string name="monitor_open_with_help">Tandemモニターを開く方法を選びます。</string>
     <string name="monitor_button">モニターのボタン</string>
     <string name="monitor_button_words">モニターを開くボタン</string>
     <string name="monitor_open_device">中央ボタン</string>
@@ -212,17 +210,28 @@
     <string name="monitor_overlay">他のアプリの上に表示</string>
     <string name="monitor_overlay_off">他のアプリの上に表示できません · 許可する</string>
     <string name="monitor_overlay_help">このボタンを使うには、ほかのアプリの上への表示を許可してください。</string>
-    <string name="monitor_preset_value">左下ボタンを2回押す</string>
-    <string name="monitor_preset_help">左下のボタンを2回押します。</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
     <string name="monitor_pick_title">ボタンを押してください</string>
-    <string name="monitor_pick_detail">次に押したボタンで Tandem モニターが開くようになります。ゲームで使わないボタンを選ぶか、あとで「2回押す」か「長押し」にすれば、普通に押した分はゲームに届きます。</string>
+    <string name="monitor_pick_detail">次に押したボタンでTandemモニターが開くようになります。ゲームで使わないボタンを選ぶか、あとで「2回押す」か「長押し」にすれば、普通に押した分はゲームに届きます。</string>
     <string name="monitor_pick_cancel">キャンセル</string>
-    <string name="monitor_pick_done">%1$s でモニターが開くようになりました</string>
+    <string name="monitor_pick_done">%1$sでモニターが開くようになりました</string>
     <string name="monitor_opens_help">プレイ中にボタンを押したとき、最初に表示するものを選びます。</string>
     <string name="monitor_opens_first">プレイ中に最初に表示</string>
     <string name="monitor_opens_words">中央ボタンで開くもの ボタンで開くもの</string>
     <string name="monitor_ayn_off_ask">AYNのパネルを隠しますか？</string>
     <string name="monitor_ayn_off_ask_detail">Tandemをアンインストールする前に、オフにしてパネルを戻してください。</string>
     <string name="monitor_ayn_off_yes">隠す</string>
+    <string name="monitor_panel">モニターパネル</string>
+    <string name="monitor_panel_sub_help">開くパネルと開き方を選びます。</string>
+    <string name="monitor_panel_help">開くパネルを選びます。</string>
+    <string name="monitor_panel_of">%1$sのパネル</string>
+    <string name="monitor_panel_both">両方</string>
+    <string name="monitor_panel_press_hold">押す：%1$s、長押し：%2$s</string>
+    <string name="monitor_panel_press_double">押す：%1$s、2回押す：%2$s</string>
+    <string name="monitor_panel_flash">%1$sのパネルが一瞬表示されることがあります。</string>
+    <string name="monitor_panel_keeps">%1$sのボタンでは、これまでどおり専用のパネルが開きます。</string>
+    <string name="monitor_screen">表示する画面</string>
+    <string name="monitor_screen_help">Tandemのパネルを開く画面を選びます。</string>
+    <string name="monitor_pick_detail_own">モニターボタンか、ゲームで使わないボタンを押してください。</string>
+    <string name="monitor_own_button">%1$sのボタン</string>
 </resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Trophies: what is within reach, from Tandem, RetroAchievements and Steam, one at a time. -->
+    <string name="trophies_near">Within reach</string>
+    <string name="trophies_locked">Not earned yet</string>
+    <string name="trophies_earned">Earned</string>
+    <string name="trophies_earned_on">Earned %1$s</string>
+    <string name="trophies_view_closest">Closest</string>
+    <string name="trophies_view_all">All</string>
+    <string name="trophies_view_locked">Locked</string>
+    <string name="trophies_view_missable">Can be missed</string>
+    <string name="trophies_from_everywhere">Everywhere</string>
+    <string name="trophies_to_go">%1$s to go</string>
+    <string name="trophies_best">Best: %1$s</string>
+    <string name="trophies_so_far">%1$s so far</string>
+    <string name="trophies_have_it">%1$d%% have it</string>
+    <string name="trophies_have_it_under">Under 1%% have it</string>
+    <string name="trophies_players_have">%1$d%% of players have it</string>
+    <string name="trophies_players_under">Under 1%% of players have it</string>
+    <string name="trophies_hint_next">Next</string>
+    <string name="trophies_more">More</string>
+    <string name="trophies_view_finished">Finished</string>
+    <string name="trophies_none_finished">No finished games yet.</string>
+    <string name="trophies_shelf_first">Your first medal goes here.</string>
+    <string name="trophies_softcore">%1$d softcore</string>
+    <string name="trophies_none">Nothing here.</string>
+    <string name="trophies_none_missable">Nothing can be missed here.</string>
+    <string name="trophies_none_locked">All earned. Well played!</string>
+    <plurals name="trophies_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="trophies_left">
+        <item quantity="one">%1$d left</item>
+        <item quantity="other">%1$d left</item>
+    </plurals>
+    <plurals name="trophies_left_in">
+        <item quantity="one">%1$d left in %2$s</item>
+        <item quantity="other">%1$d left in %2$s</item>
+    </plurals>
+    <plurals name="trophies_count_to_go">
+        <item quantity="one">%1$d to go</item>
+        <item quantity="other">%1$d to go</item>
+    </plurals>
+</resources>

@@ -241,7 +241,7 @@ object LayoutSwitch {
 
     /** The layout and every knob the switcher can touch, as they were in [b]; anything else as it is now. */
     private fun restore(now: Look, b: Look): Look = now.copy(
-        homeLayout = b.homeLayout, gameViews = b.gameViews, gridAcross = b.gridAcross, gridRows = b.gridRows,
+        homeLayout = b.homeLayout, gameViews = b.gameViews, gridAcross = b.gridAcross, gridRows = b.gridRows, gridRowsBelow = b.gridRowsBelow, oneRow = b.oneRow,
         gridSize = b.gridSize, orbitGroups = b.orbitGroups, spotlightRail = b.spotlightRail, stageCovers = b.stageCovers,
     )
 
@@ -351,8 +351,8 @@ private fun knobFor(kind: LayoutSwitch.Kind, id: String): Knob? {
     val cardSizes = { Grid.sizes.filter { !it.first.startsWith("cols:") } }
     return when (kind) {
         LayoutSwitch.Kind.Home -> when (id) {
-            // Icons across the screen, biggest first; fixed rows give way to the size picked.
-            "grid" -> Knob((5..9).map { "$it" to IconGrid.sizeName(it) }, { it.gridAcross.toString() }) { l, v -> l.copy(gridAcross = v.toInt(), gridRows = 0) }
+            // Rows of icons, the biggest first, as L1 / R1 step through them (GridScale).
+            "grid" -> Knob(GridScale.options(Store.allSettings.look), { GridScale.now(it).toString() }) { l, v -> GridScale.with(l, v.toInt()) }
             "shelves" -> Knob(cardSizes().filter { it.first != "huge" }, { it.gridSize }) { l, v -> l.copy(gridSize = v) }
             // Orbit's knob is which groups it shows, Spotlight's which side its rail is on: not sizes.
             "orbit" -> Knob(Orbit.Groups, { it.orbitGroups }, R.string.panels_layout_hint_shows) { l, v -> l.copy(orbitGroups = v) }
@@ -427,6 +427,8 @@ fun LayoutSwitchHost() {
     AnimatedVisibility(open, enter = fadeIn(tween(if (still) 0 else 180)), exit = fadeOut(tween(if (still) 0 else 160))) {
         Box(Modifier.fillMaxSize()) {
             TryOnBrackets(Modifier.fillMaxSize())
+            // Its buttons are on the other screen (TryOnHints there); here when there is none.
+            if (ScreenRoles.alone) TryOnHints(Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp))
             // Where the top bar was: the bar steps aside while trying (TopBarOverlay), and the icon grid's caption
             // (the highlighted name, the zoom hint) fades, so the pill never covers a button or a name.
             TryOnPill(Modifier.align(Alignment.TopCenter).padding(top = 6.dp))

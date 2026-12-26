@@ -172,7 +172,7 @@ private fun PreparePrismEntry(entry: HomeEntry, w: Dp, h: Dp) {
                 loader.execute(prismLogoRequest(context, it, logoPx, Images.stampOf(it.path)))
             }
             (library.pinned(game, bottom = slot == ScreenSlot.Bottom) ?: art)?.let {
-                loader.execute(prismBackdropRequest(context, it, size, rtl, Images.stampOf(it.path)))
+                loader.execute(prismBackdropRequest(context, it, size, rtl, Images.stampOf(it.path), prismFrame(it, slot)))
             }
         }
     }
@@ -304,14 +304,6 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
     val canLeave = system != null && GroupPaging.free && !TopBarFocus.held
     PriorityBack(canLeave) {
         if (system != null) leaveSystem(system)
-    }
-    // The activity owns controller Back even when Prism is displayed on the other screen.
-    if (canLeave && focused) {
-        val activity = LocalOnBackPressedDispatcherOwner.current as? MainActivity
-        DisposableEffect(activity) {
-            activity?.prismBackOnPress = true
-            onDispose { activity?.prismBackOnPress = false }
-        }
     }
     fun moveItem(delta: Int, repeat: Boolean = false) {
         // Several repeat events can arrive before the next composition.

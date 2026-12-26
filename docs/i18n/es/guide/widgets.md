@@ -77,7 +77,7 @@ Aquí están todos los widgets de Tandem, y lo que hace <kbd>A</kbd> en cada uno
 | Seguir jugando, Favoritos, Agregados recientemente | Tus juegos en una franja; <kbd>◀</kbd> / <kbd>▶</kbd> eligen uno | Lo juega |
 | Sorpréndeme | Un juego al azar (nunca jugados, todo o favoritos) | Lo juega; el 🎲 elige otro |
 | Estadísticas de juego | Hoy, los últimos 7 días, tu racha y un pequeño gráfico | Abre las estadísticas de juego |
-| Logros | Tus últimos desbloqueos de RetroAchievements y Steam (solo con sesión iniciada; los de Steam, según lo último que consultó Tandem) | Abre la pestaña de logros |
+| Logros | Tus últimos desbloqueos de RetroAchievements y Steam (solo con sesión iniciada; los de Steam, según lo último que consultó Tandem) | Abre Trofeos |
 | Pip | Pip, reaccionando a la hora del día y a tu racha | Pip dice otra cosa |
 | A continuación | Tu lista de juegos para jugar después | Juega el juego (o edita una nota) |
 | Monitor del sistema | Memoria libre, temperatura de la CPU cuando Android la comparte, tiempo encendido | Abre [Sistema](system.md) en Memoria |

@@ -189,4 +189,25 @@
     <string name="whatsnew_0150_colour_title">Cores e teclado</string>
     <string name="whatsnew_0150_colour_body">Escolha qualquer cor na roda ou digite o código. As letras do teclado agora ficam nos lugares de sempre.</string>
     <string name="whatsnew_0150_colour_short">Cores e teclado</string>
+
+    <!-- 0.16 -->
+    <string name="whatsnew_0160_tagline">Mais seu, e mais calmo</string>
+    <string name="whatsnew_0160_beside_title">Do seu jeito, lado a lado</string>
+    <string name="whatsnew_0160_beside_body">Em uma tela só também: seu início ao lado das opções, sua escolha em destaque. Experimente o tema Coral.</string>
+    <string name="whatsnew_0160_beside_short">Do seu jeito</string>
+    <string name="whatsnew_0160_art_title">Arte para cada console</string>
+    <string name="whatsnew_0160_art_body">Os desenhos do Tandem agora mostram o console, os jogos ou o controle de cada sistema.</string>
+    <string name="whatsnew_0160_art_short">Arte dos consoles</string>
+    <string name="whatsnew_0160_emu_title">Seus emuladores</string>
+    <string name="whatsnew_0160_emu_body">O Tandem sugere um emulador para cada sistema. Fica em Configurações › Biblioteca e arte.</string>
+    <string name="whatsnew_0160_emu_short">Emuladores</string>
+    <string name="whatsnew_0160_keep_title">Arquivo e jogos salvos</string>
+    <string name="whatsnew_0160_keep_body">Arquive um jogo para liberar espaço; o bloco dele fica. Seus jogos salvos podem ir para uma pasta no seu PC.</string>
+    <string name="whatsnew_0160_keep_short">Arquivo e saves</string>
+    <string name="whatsnew_0160_places_title">Quatro lugares renovados</string>
+    <string name="whatsnew_0160_places_body">Troféus, Diário, Estatísticas e Próximo jogo foram renovados. Suas semanas, desenhadas como colinas.</string>
+    <string name="whatsnew_0160_places_short">Troféus e mais</string>
+    <string name="whatsnew_0160_quiet_title">Silêncio enquanto dorme</string>
+    <string name="whatsnew_0160_quiet_body">A música, os relógios e os vídeos param quando o portátil dorme. Músicas novas: Cloud, Lamp e Shore.</string>
+    <string name="whatsnew_0160_quiet_short">Repouso e músicas</string>
 </resources>

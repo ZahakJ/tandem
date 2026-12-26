@@ -30,7 +30,7 @@ object LibraryGuest {
     var idleMain by mutableStateOf<WeakReference<MainActivity>?>(null)
         private set
 
-    @Volatile private var hostRef: WeakReference<SecondaryHomeActivity>? = null
+    private var hostRef by mutableStateOf<WeakReference<SecondaryHomeActivity>?>(null)
 
     /** The bottom-screen home showing the library right now, if any. */
     val host: SecondaryHomeActivity? get() = hostRef?.get()

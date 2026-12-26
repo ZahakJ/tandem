@@ -102,7 +102,7 @@ O repasse do controle ([Controles](controls.md#play-with-a-controller-passthroug
 <details>
 <summary>Como o auxiliar é compilado e empacotado</summary>
 
-O auxiliar é um pequeno programa em C, `app/src/padlink/padlink.c`. A compilação o gera para ARM de 64 bits com o NDK mais novo do SDK (tarefa `buildPadLink`) e o empacota como `lib/arm64-v8a/libpadlink.so`; as bibliotecas nativas são extraídas na instalação (`useLegacyPackaging`), então o Tandem pode rodá-lo pelo Shizuku ou `su`. Para testar na mão: `adb shell <Tandem's lib folder>/libpadlink.so` mostra o modo de uso.
+O auxiliar é um pequeno programa em C, `app/src/padlink/padlink.c`. A compilação o gera para ARM de 64 bits com o NDK mais novo do SDK (tarefas `buildPadLink` e `buildAccess`) e o empacota como `lib/arm64-v8a/libpadlink.so`; as bibliotecas nativas são extraídas na instalação (`useLegacyPackaging`), então o Tandem pode rodá-lo pelo Shizuku ou `su`. Para testar na mão: `adb shell <Tandem's lib folder>/libpadlink.so` mostra o modo de uso. O segundo programa, `app/src/access/letgo.c`, inicia o auxiliar do acesso ao dispositivo ([como funciona](../../../DEVICE-ACCESS.md), em inglês).
 
 </details>
 

@@ -49,7 +49,7 @@ class LaunchBoxTest {
                     LbQuery("acnh", "Nintendo Switch", listOf("Animal Crossing - New Horizons [01006F8002326000][v0] (USA)")),
                     LbQuery("smo", "Nintendo Switch", listOf("Super Mario Odyssey")),
                     // A Switch 2 game's query: its own platform isn't in the index, so its Switch fallback is asked.
-                    LbQuery("s2", "Nintendo Switch 2", listOf("Super Mario Odyssey"), fallback = "Nintendo Switch"),
+                    LbQuery("s2", "Nintendo Switch 2", listOf("Super Mario Odyssey"), fallbacks = listOf("Nintendo Switch")),
                     LbQuery("jp", "Nintendo Switch", listOf("Doubutsu no Mori")),
                     LbQuery("poke", "Nintendo 3DS", listOf("Pokemon X (Europe)")),
                     LbQuery("halo", "Windows", listOf("Halo CE")),

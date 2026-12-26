@@ -31,12 +31,15 @@ class LiveSettings internal constructor(private val s: () -> Settings) {
     val hiddenFolders: List<HiddenFolder> by field { s().hiddenFolders }
     val batterySaver: BatteryBefore? by field { s().batterySaver }
     val watchFolders: Boolean by field { s().watchFolders }
+    val gamePictures: Boolean by field { s().gamePictures }
     val checkUpdates: Boolean by field { s().checkUpdates }
     val whatsNewSeen: String? by field { s().whatsNewSeen }
     val whatsNew: Boolean by field { s().whatsNew }
+    val rowOffered: Boolean by field { s().rowOffered }
     val wifiList: io.github.zahakj.tandem.RadioListPrefs by field { s().wifiList }
     val btList: io.github.zahakj.tandem.RadioListPrefs by field { s().btList }
 
+    val calmDefault: Boolean by field { s().calmDefault }
     /** [Settings.look], field by field. */
     val look = LiveLook { s().look }
 }
@@ -60,6 +63,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val wallTop: String by field { look().wallTop }
     val wallBottom: String by field { look().wallBottom }
     val wallDim: Float by field { look().wallDim }
+    val wallFrames: Map<String, ArtFrame> by field { look().wallFrames }
     val homeLayout: String by field { look().homeLayout }
     val spotlightRail: String by field { look().spotlightRail }
     val spotlightBackdrop: String by field { look().spotlightBackdrop }
@@ -75,6 +79,8 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val gridHeroSplit: Float by field { look().gridHeroSplit }
     val gridAcross: Int by field { look().gridAcross }
     val gridRows: Int by field { look().gridRows }
+    val gridRowsBelow: Int by field { look().gridRowsBelow }
+    val oneRow: OneRow? by field { look().oneRow }
     val gridHighlight: Boolean by field { look().gridHighlight }
     val gridScroll: String by field { look().gridScroll }
     val gridRoundness: Float by field { look().gridRoundness }
@@ -106,6 +112,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val appIconPack: String? by field { look().appIconPack }
     val appIconMask: Boolean by field { look().appIconMask }
     val homeSections: List<String> by field { look().homeSections }
+    val homeRows: List<RowSpec> by field { look().homeRows }
     val fullscreenFolders: Boolean by field { look().fullscreenFolders }
     val cornerHints: Boolean by field { look().cornerHints }
     val heroSplit: Float by field { look().heroSplit }
@@ -142,6 +149,8 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val splash: Boolean by field { look().splash }
     val packParts: Map<String, PackParts> by field { look().packParts }
     val iconStyle: String? by field { look().iconStyle }
+    val tileArt: String? by field { look().tileArt }
+    val artSubject: String? by field { look().artSubject }
     val font: String? by field { look().font }
 
     /** [Look.openView]. */

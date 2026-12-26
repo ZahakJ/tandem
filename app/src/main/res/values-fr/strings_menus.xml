@@ -74,6 +74,7 @@
     <string name="menus_emu_does_port">Tourne en natif, en ouvrant d’abord l’écran du portage</string>
     <string name="menus_emu_src_builtin">Intégré</string>
     <string name="menus_emu_src_cocoon">Venu de Cocoon</string>
+    <string name="menus_emu_src_esde">Venu d’ES-DE</string>
     <string name="menus_emu_src_yours">Ton platforms.json</string>
     <string name="menus_emu_default">Par défaut</string>
     <string name="menus_emu_chosen">Ce jeu</string>
@@ -82,7 +83,7 @@
     <string name="menus_emu_peanuts_custom">Peanuts Native (version personnalisée)</string>
     <string name="menus_emu_now">%1$s se lancera dans %2$s</string>
     <string name="menus_emu_other">Autre appli…</string>
-    <string name="menus_emu_other_does">Un portage, ou un émulateur absent de la liste</string>
+    <string name="menus_emu_other_does">Une appli déjà installée</string>
     <string name="menus_emu_other_title">Jouer dans une autre appli</string>
     <string name="menus_emu_other_note">Elle reçoit le jeu si elle sait ouvrir les fichiers, sinon elle s’ouvre telle quelle</string>
     <string name="menus_emu_src_other">Une de tes applis</string>
@@ -218,6 +219,10 @@
     <plurals name="menus_time_short_hours">
         <item quantity="one">%1$d h %2$d</item>
         <item quantity="other">%1$d h %2$d</item>
+    </plurals>
+    <plurals name="menus_time_short_whole_hours">
+        <item quantity="one">%1$d h</item>
+        <item quantity="other">%1$d h</item>
     </plurals>
     <!-- Play time in words: "45 min", "2 h", "2 h 5 min". -->
     <string name="menus_time_long_under">moins d’une minute</string>

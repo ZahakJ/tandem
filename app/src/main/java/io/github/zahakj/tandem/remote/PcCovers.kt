@@ -114,6 +114,9 @@ object PcCovers {
         return PcGames.source(c).also { source = c to it }
     }
 
+    /** The list went back to its file ([PcGames.list]): what was read from it goes too. */
+    @Synchronized internal fun rest() { pictures = null }
+
     @Synchronized private fun pictures(i: RemoteIndex): PcPictures {
         pictures?.let { if (it.first === i) return it.second }
         return PcPictures(i) { f -> bytes(source(), f, 8 * 1024 * 1024) }.also { pictures = i to it }

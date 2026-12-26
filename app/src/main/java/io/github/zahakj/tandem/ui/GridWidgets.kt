@@ -216,7 +216,7 @@ object GridWidgets {
         val onGrid = WidgetStore.widgets.filter { it.place == WidgetPlace.Grid }
         val row = movers(all, onGrid)
         val shown = homeShown()
-        val lanes = shown.lanes.takeIf { it > 0 } ?: IconGrid.autoRows.coerceAtLeast(1)
+        val lanes = shown.lanes.takeIf { it > 0 } ?: GridScale.shown.coerceAtLeast(1)
         val vertical = IconGrid.vertical
         val moved = row.map { w ->
             if (w.place == WidgetPlace.Both) w.copy(id = WidgetStore.newId(w.type), place = WidgetPlace.Grid) else w.copy(place = WidgetPlace.Grid)

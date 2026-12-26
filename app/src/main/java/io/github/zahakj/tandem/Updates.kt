@@ -461,9 +461,17 @@ object Updates {
     private fun signers(info: PackageInfo): Set<String> =
         info.signingInfo?.apkContentsSigners.orEmpty().map { Releases.sha256(it.toByteArray()) }.toSet()
 
-    /** `pm install -r` through Shizuku, the APK on its stdin (the shell can't read Tandem's cache). True when it worked. */
-    private fun installWithShizuku(apk: File): Boolean {
-        val p = Shell.spawn(listOf("pm", "install", "-r", "-S", apk.length().toString())) ?: return false
+    /** What installs an update of [size] bytes. [own]: by the handheld's own helper, which takes no other form; Shizuku's is as it always was. Plain, for tests. */
+    internal fun installWords(own: Boolean, size: Long): List<String> =
+        listOf("pm", "install", "-r") + (if (own) listOf("--pkg", BuildConfig.APPLICATION_ID) else emptyList()) + listOf("-S", "$size")
+
+    /**
+     * `pm install` with device access, the APK on its stdin (the shell can't read Tandem's cache). True when it worked.
+     * Android itself holds it to an update of this Tandem: `-r` refuses a file signed by another key, and, with the
+     * handheld's own access, `--pkg` any other app's.
+     */
+    internal fun installWithShizuku(apk: File): Boolean {
+        val p = Shell.spawn(installWords(io.github.zahakj.tandem.access.Access.rests(), apk.length())) ?: return false
         return try {
             p.outputStream.use { out -> apk.inputStream().use { it.copyTo(out) } }
             val said = p.inputStream.bufferedReader().readText()

@@ -9,7 +9,7 @@ Tandem 开箱就能识别 104 个平台，装好的模拟器只要合适，都�
 | 平台 | 文件夹名 | 主要文件类型 | 模拟器 |
 | --- | --- | --- | --- |
 | Nintendo 3DS | `n3ds`、`3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar、RetroArch (Citra) |
-| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual、melonDS、DraStic、RetroArch |
+| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | WatermelonDS、melonDS、DraStic、RetroArch |
 | Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`，以及旁边没有游戏镜像的 Peanuts `.nup` 包 | Eden Duo、Eden、Peanuts Native（它已构建好的游戏）、Asterwake（见 [Switch 游戏](switch.md)） |
 | Nintendo Switch 2 | `switch2` | Banana Native 的 `.nup` 包和解包后的转储 | Banana Native、Asterwake（见 [Switch 游戏](switch.md)） |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
@@ -27,6 +27,8 @@ Tandem 开箱就能识别 104 个平台，装好的模拟器只要合适，都�
 | 街机、Neo Geo | `arcade`、`mame`、`fbneo`、`neogeo` | `.zip` `.7z` `.chd` | RetroArch (FinalBurn Neo, MAME)、MAME4droid |
 | Windows | `windows`、`pc`、`steam` | `.steam` `.epic` `.pcgame` `.desktop` 等快捷方式；[串流游戏](streaming.md)用 `.moonlight`；装在 DroidDeck 或 GameNative 里的游戏会自动加入（[方法](library.md#games-installed-in-droiddeck-and-gamenative)） | GameNative、DroidDeck、Winlator、Moonlight（仅限串流游戏） |
 | DOS、ScummVM | `dos`、`scummvm` | `.zip` `.dosz` `.exe` `.scummvm` | DOSBox Pure、ScummVM |
+
+街机和 Neo Geo 的文件用的是简短的 set 名（`mslug.zip`）。请保持原样：模拟器需要它们，而 Tandem 会用真正的标题（Metal Slug）来显示、排序和搜索游戏，离线时也一样，并用它来找图片。较旧的 set（例如 MAME 2003 用的）的旧名称也能识别。NAOMI 和 Atomiswave 的标题，以及一些较少见游戏的标题，会随 LaunchBox 数据库一起下载（**设置 › 游戏库与图片 › 配置来源**）。同一款游戏的两个 set 会显示各自的版本，你自己起的标题始终保留。`neogeo.zip` 这类机器程序不会当作游戏列出，留在文件夹里就好。
 
 平台只有在它的文件夹里至少有一款游戏时才会出现。内置的 [`platforms.json`](../../../../app/src/main/assets/platforms.json) 列出了每个平台、文件夹名和文件类型。PC 游戏是快捷方式文件；[Windows 和 Steam 游戏](library.md#windows-and-steam-games)里有详细说明。
 
@@ -50,7 +52,7 @@ PS4 游戏一直装在运行它的应用里；Tandem 在 `ROMs/ps4` 里为每款
 - **顺序。** 游戏最多的平台排在前面；数量相同的按厂商排，同一家厂商的平台会排在一起。
 - **搜索。** <kbd>X</kbd>（或搜索框）可以按名称、简称或厂商搜索：“sega”“gba”“Sony”。
 
-![平台和模拟器：搜索框，以及带数量的“已在游戏库”“已关闭”“更多平台”标签页，下面是平台图块网格（3DS、DS、Switch、PC、Wii U，然后是 Game Boy、GBA、GBC 和 Vita），每块都有图片、名称、游戏数量和模拟器图标。](../../site/assets/screenshots/guide/systems-emulators.webp "平台和模拟器")
+![平台和模拟器：搜索框，以及带数量的“已在游戏库”“已关闭”“更多平台”标签页，下面是平台图块（Super Nintendo、Nintendo Switch、Game Boy Advance 和 PlayStation 2），每块都有图片、名称和游戏数量，再加上模拟器图标或“无模拟器”标记。](../../site/assets/screenshots/guide/systems-emulators.webp "平台和模拟器")
 
 在平台上按 <kbd>A</kbd> 会打开它的页面，平台图片叠在它的主视觉图上：
 
@@ -67,7 +69,41 @@ PS4 游戏一直装在运行它的应用里；Tandem 在 `ROMs/ps4` 里为每款
 
 单款游戏仍然可以用和平台不同的模拟器：在它上面按 <kbd>Y</kbd> › **编辑游戏** › **游玩** › **模拟器**。
 
-![Nintendo DS 的页面：平台图片、厂商和游戏数量，以及“在游戏库中显示”开关；下面是每行四个、带应用图标的模拟器：melonDS Dual 作为默认打了勾，其他标着“已安装”，melonDS 和 DraStic 显示“去获取”。](../../site/assets/screenshots/guide/system-page.webp "平台的页面")
+![Nintendo DS 的页面：平台图片、厂商和游戏数量，以及“在游戏库中显示”开关；下面是每行四个的模拟器：排在最前的 WatermelonDS 作为默认打了勾，两个 RetroArch 核心标着“已安装”，melonDS 和 DraStic 显示“去获取”。](../../site/assets/screenshots/guide/system-page.webp "平台的页面")
+
+## 获取模拟器
+
+**设置 › 游戏库与图片 › 获取模拟器** 会为每个还没有模拟器的平台推荐一个，首次设置时也会问同样的问题。没有应用能运行的游戏，会直接带你来到它所属的平台。
+
+![“获取模拟器”：每个平台一张卡片，写着推荐的模拟器并带有勾选，下面是获取按钮。](../../../../site/assets/screenshots/guide/get-emulators.webp "获取模拟器")
+
+1. **选择。** 每张卡片是一个模拟器和它支持的平台。按 <kbd>A</kbd> 可以看其他选择，每个都有一句话说明它擅长什么，也可以选 **不装**。对这台掌机来说可能太重的会标明，并且不会勾选。
+2. **看清单。** 按 **获取** 会向各个官方渠道查询最新的正式版，并显示大小和来源。这时还没有下载任何东西。在卡片上按 <kbd>A</kbd> 可以去掉它。
+3. **下载。** 一个接一个下载，可以 **暂停** 和 **继续**，期间你可以做别的。一个失败不会影响其他的。
+4. **安装。** 每个应用 Android 都会问你。第一次还会问是否允许 Tandem 安装应用。
+
+之后，这个平台就用新的模拟器运行，除非你自己已经选过。
+
+- **来自哪里。** 只来自官方渠道：GitHub 发布页、RetroArch 自己的服务器或 Play 商店。有些会在 Play 商店打开，按钮旁会写明数量。装了 Obtainium 时，**用 Obtainium** 会把 GitHub 上的交给它，并由它保持更新。
+- **检查什么。** 每个文件都必须完整，并带有开发者的签名。否则会被删除，Tandem 会说明原因。
+- **移动数据。** 除非你选择 **使用移动数据**，否则下载会等到有 Wi-Fi。隐私模式下不会下载任何东西。
+- **已有的不会动。** 已安装的模拟器绝不会被替换，安装后 Tandem 也不保留文件。
+- **RetroArch** 自己下载核心：打开 **Main Menu › Online Updater › Core Downloader**。Tandem 会告诉你需要哪些。
+
+有些模拟器需要你自己主机里的文件。Tandem 不提供这些文件。
+
+## ES-DE 里的模拟器
+
+如果你在 ES-DE 里有自己的清单，或者用着别人维护的清单，Tandem 会直接在原处使用。不用导入：换掉文件后，下次扫描或回到 Tandem 时就会生效。
+
+- **位置：**内部存储或 SD 卡上 `ES-DE` 文件夹里的 `custom_systems/es_systems.xml` 和 `custom_systems/es_find_rules.xml`。Tandem 只读取它们。
+- **模拟器**只要已安装，就会和 Tandem 自带的列在一起，并标着**来自 ES-DE**。它们排在最后，所以在你选择之前，用的还是原来的模拟器。两边都有同一个时，保留 Tandem 的。
+- **新平台**会带着自己的文件夹和文件类型出现在**更多平台**里。
+- **没能用上的：**Tandem 看不懂的命令不会变成模拟器。平台页面会说明是哪一个、为什么。
+- **你选的模拟器从清单里消失时**，会改用默认的，Tandem 也会告诉你。它回来后，就又是你选的那个。
+- **设置 › 游戏库与图片 › ES-DE › ES-DE 里的模拟器**可以关掉这个功能，**重新读取 ES-DE** 会马上再看一遍。
+
+清单里的模拟器第一次启动游戏时，Tandem 会问你一次是否同意。
 
 ## 使用你自己的 platforms.json
 
@@ -151,7 +187,7 @@ PS4 游戏一直装在运行它的应用里；Tandem 在 `ROMs/ps4` 里为每款
 | `data`、`type` | 否 | Intent 的 data 和 MIME 类型的模板，适用于需要传游戏文件以外内容的模拟器（比如 `gamenative://run?appid={file.id}`）。 |
 | `categories` | 否 | 要添加的 Intent category。 |
 | `byExtension` | 否 | 针对某一类文件的改动：每个扩展名一个对象（文件夹形式的游戏用 `dir`），带上它自己的 `action`、`game`、`data` 或 `extras`。GameNative 用它按扩展名发送 `game_source`。 |
-| `store` | 否 | 去哪里获取这个模拟器。装了 Obtainium 时，GitHub 发布页会在 Obtainium 里打开；没装就打开 Play 商店。 |
+| `store` | 否 | 去哪里获取这个模拟器。装了 Obtainium 时，GitHub 发布页会在 Obtainium 里打开；没装就打开 Play 商店。没有可去的地方时写 `none`。 |
 | `note` | 否 | 写给编辑文件的人看的备注；Tandem 会忽略它。 |
 
 > [!TIP]

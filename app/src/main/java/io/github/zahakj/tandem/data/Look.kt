@@ -41,6 +41,8 @@ data class Look(
     /** Wallpaper per screen: "theme", a backdrop style id ("blobs", "starfield"...), "hero", or "file:<path>". */
     val wallTop: String = "theme",
     val wallBottom: String = "theme",
+    /** Which part of a picture wallpaper shows (ArtFrame.kt), by its screen and path (ArtFrames.wallKey). */
+    val wallFrames: Map<String, ArtFrame> = emptyMap(),
     /** How much a picture or video wallpaper is darkened, so text stays readable. */
     val wallDim: Float = 0.35f,
 
@@ -75,8 +77,12 @@ data class Look(
     val gridHeroSplit: Float = 0f,
     /** Icon grid home: how many icons fit across the screen (5 = large icons, 9 = small ones). */
     val gridAcross: Int = 7,
-    /** Icon grid rows (sideways and paged scrolling): 0 works them out from the icon size; 1-5 fixes them (1 = one row of big icons with details above) and sizes the icons to fill the height. */
+    /** Icon grid rows (sideways and paged scrolling): 0 works them out from the icon size; a number fixes them (1 = one row of big icons with details above) and sizes the icons to fill the height. */
     val gridRows: Int = 0,
+    /** The most of [gridRows] the grid shows while it is on the bottom screen: 3 until more were chosen there. */
+    val gridRowsBelow: Int = 3,
+    /** How the grid looks with one row ([OneRow]); null is Classic, as settings from before the choice read. */
+    val oneRow: OneRow? = null,
     /** Icon grid scrolling: "horizontal" (sideways), "paged" (a page at a time, like the 3DS) or "vertical". */
     val gridScroll: String = "horizontal",
     /** Icon corner roundness, as a share of the icon size (0 = square, 0.5 = circle). */
@@ -155,6 +161,11 @@ data class Look(
 
     /** Home rows in order; a row that isn't listed is hidden. */
     val homeSections: List<String> = listOf("continue", "systems", "collections"),
+    /**
+     * The rows with the player's own among them ([HomeRows]); empty while there are none, and [homeSections] says it all.
+     * Whatever sets [homeSections] alone empties this.
+     */
+    val homeRows: List<RowSpec> = emptyList(),
     val fullscreenFolders: Boolean = false,
     val cornerHints: Boolean = false,
 
@@ -214,10 +225,10 @@ data class Look(
      */
     val myMusic: Boolean = true,
     /**
-     * The built-in soundtrack (audio/Tracks.kt): "plaza", "lagoon" or "terrace". Null until chosen, which reads as
-     * Plaza, the default ([soundtrackId]). The soundtracks before these ("calm", "meadow" for Meadow Tales) are gone:
-     * a setup that still names one is forgotten on load and follows the default to Plaza (Store.keepSoundtrack), and
-     * [soundtrackId] reads any id it doesn't know as Plaza too.
+     * The built-in soundtrack (audio/Tracks.kt): one of Tracks.ids. Null until chosen, which reads as Cloud, the
+     * default ([soundtrackId]). A setup from before Cloud was the default never has null here once loaded: it is
+     * given "plaza", what it heard until then (Store.keepSoundtrack). The oldest soundtracks ("calm", "meadow") are
+     * gone, and a setup that still names one is treated the same way.
      */
     val soundtrack: String? = null,
     /** [soundtrack] was chosen on purpose (in Sound & music, or with a look), so a new default leaves it alone. */
@@ -233,6 +244,10 @@ data class Look(
     val packParts: Map<String, PackParts> = emptyMap(),
     /** System icon style for drawn icons ("neon", "pixel"...), or null for the theme's own. */
     val iconStyle: String? = null,
+    /** What Tandem's own system tiles show: "machine" (the system's drawing), "named" (with its short name), or null for letters. */
+    val tileArt: String? = null,
+    /** What Tandem draws for a system: "machine", "games" (what they come on), "controller" or "simple"; null is the machine. */
+    val artSubject: String? = null,
     /** The type everything is set in: null for Tandem's own (Nunito), or one of the handheld's families (ui/Type.kt). */
     val font: String? = null,
 ) {

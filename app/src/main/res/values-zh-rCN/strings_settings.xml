@@ -4,6 +4,7 @@
     <string name="settings_page_look">外观与风格</string>
     <string name="settings_page_home">主页与布局</string>
     <string name="settings_page_screens">双屏</string>
+    <string name="settings_page_screens_one">屏幕</string>
     <string name="settings_page_sound">声音与音乐</string>
     <string name="settings_page_controls">操控</string>
     <string name="settings_page_library">游戏库与图片</string>
@@ -12,6 +13,7 @@
     <string name="settings_page_look_blurb">主题和主题包、颜色、壁纸、平台图标、动态效果和语言。</string>
     <string name="settings_page_home_blurb">主页布局和它的屏幕、平台里游戏的显示方式、程序坞和小组件、时钟和屏保。</string>
     <string name="settings_page_screens_blurb">选择每块屏幕显示的内容。</string>
+    <string name="settings_page_screens_one_blurb">选择屏幕如何旋转，以及显示的图片。</string>
     <string name="settings_page_sound_blurb">更改音效、音乐和音量。</string>
     <string name="settings_page_controls_blurb">设置按键和手柄。</string>
     <string name="settings_page_library_blurb">管理你的游戏、平台和图片。</string>
@@ -41,7 +43,7 @@
         <item quantity="other">%1$d 个平台</item>
     </plurals>
     <string name="settings_page_play_resume_ready">可继续游戏</string>
-    <string name="settings_page_play_resume_shizuku">继续游戏需要 Shizuku</string>
+    <string name="settings_page_play_resume_shizuku">继续游戏需要设备权限</string>
 
     <string name="settings_sub_wallpaper">壁纸</string>
     <string name="settings_sub_wallpaper_help">每块屏幕的壁纸，以及图片和视频壁纸的调暗程度。</string>
@@ -181,10 +183,6 @@
     <string name="settings_job_unknown">未知问题</string>
 
     <string name="settings_about">关于</string>
-    <string name="settings_about_resume">继续运行中的游戏</string>
-    <string name="settings_about_resume_ready">就绪</string>
-    <string name="settings_about_resume_allow">在 Shizuku 中授权</string>
-    <string name="settings_about_resume_help">直接返回运行中的游戏，无需重新启动。</string>
     <string name="settings_shizuku_on">继续游戏已开启：游戏会从你离开的地方接着玩</string>
     <string name="settings_shizuku_start">请先启动 Shizuku 应用，再回到这里</string>
     <string name="settings_about_tandem">关于 Tandem</string>
@@ -200,9 +198,6 @@
     <string name="settings_picker_now">当前：%1$s</string>
 
     <string name="settings_showcase_in_use">使用中</string>
-    <string name="settings_showcase_continue">继续游玩</string>
-    <string name="settings_showcase_systems">平台</string>
-    <string name="settings_showcase_collections">合集</string>
     <string name="settings_showcase_home">主页</string>
 
     <string name="settings_home_search">搜索设置</string>
@@ -247,6 +242,8 @@
     <string name="settings_updates_auto_help">每天向 GitHub 查询一次新版本。</string>
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">从 Tandem 启动 DroidDeck 的游戏。</string>
+    <string name="settings_sub_esde">ES-DE</string>
+    <string name="settings_sub_esde_help">使用你的 ES-DE 清单里的模拟器。</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">从 Tandem 启动 GameNative 的游戏。</string>
     <string name="settings_continue_card">“继续游玩”卡片</string>
@@ -286,4 +283,31 @@
     <string name="settings_words_wifi">无线 网络 无线局域网 互联网</string>
     <string name="settings_words_loading">加载 载入</string>
     <string name="settings_words_screen_off">关闭屏幕 黑屏</string>
+    <string name="settings_access">设备权限</string>
+    <string name="settings_access_help">让 Tandem 带回运行中的游戏、截图和开关 Wi-Fi。</string>
+    <string name="settings_access_handheld">本机自带</string>
+    <string name="settings_access_handheld_detail">无需安装。</string>
+    <string name="settings_access_shizuku_detail">需要你自己安装并启动的应用。</string>
+    <string name="settings_access_off_detail">游戏会重新启动。</string>
+    <string name="settings_access_ask">允许 Tandem 使用本机的设备权限？</string>
+    <string name="settings_access_shizuku_ask">允许 Tandem 使用 Shizuku？</string>
+    <string name="settings_access_ask_off">你可以随时在设置里关闭。</string>
+    <string name="settings_access_apps">游戏和应用</string>
+    <string name="settings_access_apps_detail">查看、关闭、移动和暂停</string>
+    <string name="settings_access_screen">屏幕和按键</string>
+    <string name="settings_access_screen_detail">截图和录制片段，发送按键和触摸</string>
+    <string name="settings_access_wireless">无线</string>
+    <string name="settings_access_wireless_detail">开关 Wi-Fi、蓝牙和飞行模式，连接和忘记网络</string>
+    <string name="settings_access_saves">存档和存储</string>
+    <string name="settings_access_saves_detail">一小部分以 root 运行：读取和更改模拟器及游戏应用文件夹中的存档和游戏列表。还会清理它们的缓存</string>
+    <string name="settings_access_system">系统</string>
+    <string name="settings_access_system_detail">更改屏幕、速度和风扇设置，隐藏掌机自带的面板，给 Tandem 授予权限，开启它的无障碍服务，安装它的更新</string>
+    <string name="settings_access_turn_on">允许</string>
+    <string name="settings_access_on">设备权限已打开</string>
+    <string name="settings_access_starting">正在启动…</string>
+    <string name="settings_access_silent">请重启掌机</string>
+    <string name="settings_access_silent_said">没有响应。请重启掌机后再试。</string>
+    <string name="settings_access_refused">不可用</string>
+    <string name="settings_access_refused_said">本机系统不允许。可以改用 Shizuku。</string>
+    <string name="settings_words_access">继续 恢复 运行中 游戏 shizuku root 权限</string>
 </resources>

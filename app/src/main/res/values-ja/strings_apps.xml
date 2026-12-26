@@ -134,10 +134,7 @@
     <string name="apps_journal_today">今日</string>
     <string name="apps_journal_yesterday">昨日</string>
     <string name="apps_journal_date_weekday">EEEE</string>
-    <string name="apps_journal_date_long">yyyy年M月d日 EEEE</string>
-    <string name="apps_journal_timeline">タイムライン</string>
     <string name="apps_journal_games">ゲーム</string>
-    <string name="apps_journal_with_notes">ひとことつき</string>
     <string name="apps_journal_note_for">「%1$s」へのひとこと（%2$s）</string>
     <string name="apps_journal_note_about">「%1$s」についてのひとこと</string>
     <string name="apps_journal_logged">合計%1$s</string>
@@ -146,7 +143,6 @@
     <string name="apps_journal_game_note">ゲームのひとこと</string>
     <string name="apps_journal_empty">何か遊ぶと、1回ごとにここに並びます。ひとことを添えてどうぞ</string>
     <string name="apps_journal_day">%1$s · %2$s</string>
-    <string name="apps_journal_session">%1$s · %2$s · %3$s</string>
     <plurals name="apps_journal_game_sessions">
         <item quantity="other">%1$d回 · %2$s</item>
     </plurals>

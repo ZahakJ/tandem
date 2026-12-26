@@ -174,25 +174,26 @@ fun RatingOverlay() {
     }
     OverlayPanel(e != null, onClose = { RatingUi.cancel() }) {
         val r = shown ?: return@OverlayPanel
-        PanelSurface(Modifier.width(520.dp)) {
-            Column(Modifier.align(Alignment.CenterHorizontally), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(Tx.s(R.string.screens_rating), style = MaterialTheme.typography.titleLarge, maxLines = 1)
-                Text(r.game.title, style = MaterialTheme.typography.bodyMedium.forNames(), color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                FocusCard(
-                    Modifier.takesFocus(RatingUi.ROUTE, "stars", true).sideSteps { by -> RatingUi.show(RatingUi.halves + by, sound = false) },
-                    glow = Palette.Butter, shape = RoundedCornerShape(26.dp), lifts = false, onClick = { RatingUi.save() },
-                ) { Stars(RatingUi.halves, 72.dp, Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) { RatingUi.show(it) } }
-                Text(
-                    if (RatingUi.halves == 0) Tx.s(R.string.screens_rating_none) else "★ ${RatingUi.stars(RatingUi.halves)}",
-                    style = MaterialTheme.typography.headlineSmall, color = if (RatingUi.halves == 0) Palette.Muted else Palette.Butter, maxLines = 1,
-                )
-            }
-        }
-        if (e != null) KeyHints.Show(Modifier.padding(horizontal = 8.dp)) {
+        PopupWithHints(e != null, hints = {
             ButtonHint("◀▶", Tx.s(R.string.screens_rating_change), Palette.Sky, tappable = false)
             ButtonHint("A", Tx.s(R.string.screens_rating_save), Palette.Mint, onClick = { RatingUi.save() })
             ButtonHint("X", Tx.s(R.string.screens_rating_clear), Palette.Peach, onClick = { RatingUi.show(0) })
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = { RatingUi.cancel() })
+        }) {
+            PanelSurface(Modifier.width(520.dp)) {
+                Column(Modifier.align(Alignment.CenterHorizontally), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(Tx.s(R.string.screens_rating), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                    Text(r.game.title, style = MaterialTheme.typography.bodyMedium.forNames(), color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    FocusCard(
+                        Modifier.takesFocus(RatingUi.ROUTE, "stars", true).sideSteps { by -> RatingUi.show(RatingUi.halves + by, sound = false) },
+                        glow = Palette.Butter, shape = RoundedCornerShape(26.dp), lifts = false, onClick = { RatingUi.save() },
+                    ) { Stars(RatingUi.halves, 72.dp, Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) { RatingUi.show(it) } }
+                    Text(
+                        if (RatingUi.halves == 0) Tx.s(R.string.screens_rating_none) else "★ ${RatingUi.stars(RatingUi.halves)}",
+                        style = MaterialTheme.typography.headlineSmall, color = if (RatingUi.halves == 0) Palette.Muted else Palette.Butter, maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

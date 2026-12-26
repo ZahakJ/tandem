@@ -55,7 +55,7 @@ Android devuelve una app que ya está abierta a la pantalla donde está, así qu
 Mover es un **intercambio**. Una app que sube manda lo que estaba arriba a la pantalla de abajo: otra app baja, y la biblioteca de Tandem aparece ahí abajo, lista para usar. Si la app baja, la biblioteca vuelve arriba.
 
 > [!IMPORTANT]
-> Mover requiere Shizuku (mira [Continuar y Shizuku](resume.md)), y mantener Atrás requiere el servicio Botón Home del mando (**Ajustes › Controles › Mandos conectados**).
+> Mover requiere [acceso al dispositivo](resume.md), y mantener Atrás requiere el servicio Botón Home del mando (**Ajustes › Controles › Mandos conectados**).
 
 Los juegos nunca se mueven al mantener Atrás, a menos que **Ajustes › Dos pantallas › Mantener Atrás para mover** esté en **Apps + juegos**; **Desactivado** apaga el atajo.
 

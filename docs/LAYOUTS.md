@@ -56,11 +56,11 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
 
 - **Purpose:** pick a system, then live in it. Continue is the cross-system way in.
 - **Interaction:** tabs Continue / Systems / Collections (L1 / R1, or ◀▶ past a row's end); ▼ always reaches the
-  dock. A on a system **enters its world**: the ground in the system's colour, its art behind, its logo (or name) on
+  dock. A on a system **enters its world**: the ground in the system's color, its art behind, its logo (or name) on
   top, its own tabs **Recent**, **Most played**, **All games**, **More** (its folders, System options with the
   emulator, the plain page). B goes back to Systems on the same system. A second Home press leaves the world too.
 - **Sizes:** every tile 116 dp; only the highlighted one grows (FocusCard). No lift of its own: a tile standing
-  higher than its neighbours made them count as "below" it, and Down slid sideways instead of reaching the dock.
+  higher than its neighbors made them count as "below" it, and Down slid sideways instead of reaching the dock.
 - **No story:** Console keeps to the logo or name, a line of facts, the row and the dock, on one screen or two. The
   details on the other screen or Read the story (R3) tell it.
 - **Motion and sound:** tabs slide the way the shoulder went (cross-fade with Reduce motion); `page` on L1 / R1,
@@ -83,7 +83,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
 - **Layout:** a rail (a quarter of the screen) of covers; the highlighted one 1.5× the rest with its whole name on up
   to two lines. The art shows whole above; the logo stands on it with up to three screenshots beside it. Everything
   to read sits **on the art**, which falls softly into the theme's ground from a little above where the words begin
-  (measured, so it follows them), in heavier type with the art's text shadow; coloured facts are measured against
+  (measured, so it follows them), in heavier type with the art's text shadow; colored facts are measured against
   that ground: one quiet line of facts (system, year, rating), the story beside the details (every genre, developer,
   publisher, players; the genres only there), the play stats, the buttons. The buttons and play stats keep their room first; the story and
   details give up lines. No L1 R1 hint among the buttons: the strip over the rail shows the groups.
@@ -98,7 +98,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   the logo and facts under it, the reel strip above (Recent, All games, each system, each collection).
 - **Interaction:** ◀▶ boxes, L1 / R1 spin to the next reel, X turns the box round to its back (story, facts, two
   screenshots, play stats; X or B turns it back, moving on does too), A plays, ▼ the dock.
-- **Motion:** the front turns edge-on as the back turns in (one 420 ms float read in graphics layers); neighbours
+- **Motion:** the front turns edge-on as the back turns in (one 420 ms float read in graphics layers); neighbors
   fade while the back is shown. Off with Reduce motion: it cuts.
 - **States:** no games: the v1 entries with the empty-library prompt; no art: the wallpaper shows.
 
@@ -106,7 +106,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
 
 - **Purpose:** find any game fast in a big library.
 - **Layout:** the count and the order on top (L1 Name R1), search's own filter chips (system, genre, decade,
-  rating, status, played, favourites), dense 50 dp rows (cover, name, system · year · genre, and at the end the value
+  rating, status, played, favorites), dense 50 dp rows (cover, name, system · year · genre, and at the end the value
   the order is by: play time, last played, year, rating). The pane beside it: art, logo, facts, story, play stats on
   a legible card.
 - **Interaction:** ▲▼ rows, L1 / R1 the order, L2 / R2 a letter (by name) or ten rows, X find among what is shown
@@ -126,7 +126,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
 ### Shelves, Icon grid, Orbit
 
 Unchanged in v2 apart from the shared rules: Shelves is the physical-collection home (and opens folders on a shelf
-by default only here), the icon grid is the arrangeable launcher, Orbit the toy ring.
+by default only here), the icon grid is the arrangeable launcher (with one row, the chosen icon stands still and the row slides: Showcase, Lineup or Classic), Orbit the toy ring.
 
 ## The design system
 
@@ -148,13 +148,13 @@ by default only here), the icon grid is the arrangeable launcher, Orbit the toy 
 ### Art on any theme
 
 - Covers are opaque on their system's ground; covers that step back dim under the night, never go see-through.
-- Key art lies on the theme's night, opaque, and fades with `fadeMask`; a system world's ground is the system's colour
+- Key art lies on the theme's night, opaque, and fades with `fadeMask`; a system world's ground is the system's color
   deepened into the night.
-- **Words over art sit on a legible card** (`Legible.of`, measured contrast, rounded, the theme's own card colour)
+- **Words over art sit on a legible card** (`Legible.of`, measured contrast, rounded, the theme's own card color)
   whenever they are more than a name and one line of facts: Carousel's box back, Library's pane.
   A name and one line may sit on the art with `overArt()` shadows. Spotlight is the one exception: its words sit on
   the art itself, which darkens (pales on a light theme) and falls into the theme's ground from just above them
-  (measured), with `overArt()` type. No grey
+  (measured), with `overArt()` type. No gray
   bands.
 
 ### Controller grammar

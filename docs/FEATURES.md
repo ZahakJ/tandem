@@ -20,17 +20,17 @@ A few minutes, and Tandem works with what you already have, where you keep it.
 - **Your emulators.** Installed ones are found and offered for each system. Other app… plays a game in anything else you have, a port or an emulator Tandem doesn't know yet.
 - **Your art and details.** Art and gamelists already next to your games are used as they are. No art yet? LaunchBox needs no account: one download and you can scrape.
 
-Coming from ES-DE, Cocoon or Daijisho? Their files are read in place and never changed. [Importing](guide/importing.md) has the details.
+Coming from ES-DE, Cocoon or Daijisho? Their files, ES-DE's artwork included, are read in place and never copied or changed. [Importing](guide/importing.md) has the details.
 
 ## Dress it all the way down
 
 Pick a layout and a look, then keep going. Every change shows at once, and the whole look shares as one file.
 
 - **Three built-in themes,** with animated wallpapers and drawn icon styles. All their art is original.
-- **Nine home layouts:** Shelves, an icon grid (1 to 5 rows, or sized to fit), the Carousel cinema, Library, the Console dashboard, Tandem's own Orbit, Spotlight and Stage, and the community's Prism, tried live from Start.
-- **Theme packs** from your ROMs folder, including community packs, with each part (colours, wallpaper, icons) switchable on its own.
+- **Nine home layouts:** Shelves, an icon grid (1 to 5 rows, or sized to fit; one row has looks of its own), the Carousel cinema, Library, the Console dashboard, Tandem's own Orbit, Spotlight and Stage, and the community's Prism, tried live from Start.
+- **Theme packs** from your ROMs folder, including community packs, with each part (colors, wallpaper, icons) switchable on its own.
 - **Android icon packs**, the ones made for Nova and Lawnchair, on every app icon: the dock, All apps and your Android games.
-- **System art your way:** real console photos and logos fetched from the web, or Tandem's own drawn art sets.
+- **System art your way:** real console photos and logos fetched from the web, or Tandem's own drawings of more than a hundred machines, their games and their controllers.
 - **Folders that make sense:** subfolders and genres show up with a fan of the covers inside, and open as a grid, a bookshelf, a cartridge case or a carousel.
 
 ![The Orbit home: systems ride a curved line of round icons with the Nintendo 3DS in front, its games fanned out above like cards, a Continue card at the top, the system bar's round buttons in the top bar and a small dock below.](../site/assets/screenshots/orbit.webp "Orbit: your systems on a ring, their games fanned out above.")
@@ -42,7 +42,7 @@ More: [Themes and layouts](guide/themes.md).
 Spotlight shows one game at a time. Its art fills the screen, and its details sit beside a rail of covers.
 
 - **Big covers in the rail,** with whole names, and the **logo, story and details** along the bottom beside it: every genre, who made it, how many play, with your play time, last session and status. The art shows whole above. Long stories scroll by themselves after a moment.
-- **Readable on any art:** the words sit on the picture itself, which fades into the theme's colour just above them, so bright or busy art doesn't drown them.
+- **Readable on any art:** the words sit on the picture itself, which fades into the theme's color just above them, so bright or busy art doesn't drown them.
 - **L1 and R1 switch groups:** your systems, your collections and lists like Most played.
 - **The bottom screen joins in** with the same game's art in one piece, its details on the faded lower part.
 
@@ -54,7 +54,7 @@ More: [Themes and layouts](guide/themes.md).
 
 Each layout moves its own way, and L1 and R1 always make the next bigger move: a tab, a reel, an order, a page.
 
-- **Console:** tabs for Continue, Systems and Collections, the highlighted game big over its art. A on a system opens its own world: its colour, its art, its own tabs, starting on the one you choose.
+- **Console:** tabs for Continue, Systems and Collections, the highlighted game big over its art. A on a system opens its own world: its color, its art, its own tabs, starting on the one you choose.
 - **Carousel:** one game at a time, like a cinema. L1 and R1 spin to the next reel; X turns the box round to read the back.
 - **Library:** every game in one list, with filters, seven orders, jumps by letter and Find, the details beside it.
 - **Stage:** a page per system or collection, a row of covers on each. X finds a game on the page.
@@ -113,7 +113,7 @@ Keep your own games on your PC, browse them on the handheld and press A to get o
 - **The Shop:** big art, recently added, a row per system, search, sizes, and what is on the device already.
 - **In your library too,** in every layout, with a small cloud until you get them.
 - **Downloads** go on in the background, pick up where they stopped and never replace a file.
-- **Off until you connect a PC,** and Tandem talks to that address only. Nothing on the PC is ever changed.
+- **Off until you connect a PC,** and Tandem talks to that address only. Your games there are never changed; only saves are written, to a folder of their own, once you turn that on.
 
 More: [the Shop](guide/pc-games.md).
 
@@ -166,11 +166,11 @@ More: [how This week picks](guide/library.md#this-week).
 Make your own Duo, turn on Bump and carry your handheld around. When another Tandem with Bump on comes within Bluetooth range, a phone included, you swap a small card.
 
 - **Me** is where you make your Duo, Tandem's icon come alive: two rounded screens on a hinge, a Top with a glowing glass face and a Bottom with a belly screen. Pick shapes, finishes, faces, crests, bezels, decals and charms on a live preview that moves in on what you change. L1 and R1 switch tabs; X picks a random look, Y undoes.
-- **Your card** carries your Duo, a name, a preset greeting and a favourite game, plus your last game only if you share it. Never your location or your library.
+- **Your card** carries your Duo, a name, a preset greeting and a favorite game, plus your last game only if you share it. Never your location or your library.
 - **The Plaza** is a deck above a sea of clouds where everyone you met strolls, chats and sits about, under a constellation that grows with each new friend. The sky follows your clock.
 - **Off until you turn it on** in Settings › Tandem › Bump. Bluetooth only, no internet, no account. Cards are signed, swaps are rate limited. Android 12 or newer.
 
-![Me: your Duo on the left, two-tone with a little camera lens on its bezel, and on the right the Top tab: rows of the same Duo with each Top shape, shell colour, screen bezel and finish.](../site/assets/screenshots/guide/me-editor.webp "Me: make your Duo, then go bump into people.")
+![Me: your Duo on the left, two-tone with a little camera lens on its bezel, and on the right the Top tab: rows of the same Duo with each Top shape, shell color, screen bezel and finish.](../site/assets/screenshots/guide/me-editor.webp "Me: make your Duo, then go bump into people.")
 
 More: [how Bump works](guide/plaza.md).
 
@@ -186,6 +186,7 @@ A frame counter can say 40 while the game runs at 15. Tandem Monitor counts the 
 - **Press to swap, hold to dim:** in a game a press swaps the game's bottom screen and the companion, the Monitor one step inside. Hold it and the bottom screen goes dark; press it again to bring it back.
 - **Every emulator,** GameNative included. A game whose emulator shows each frame twice still reads its real rate.
 - **No middle button? Pick one.** Any button opens it over a game, with a press, a double press or a hold, and a double press still lets the first press through to the game. It works the same on a Retroid Pocket.
+- **Whose panel is up to you:** Tandem's, the maker's (AYN's or Retroid's) or both on its own button, on the bottom screen or the top one.
 - **Costs nothing while hidden.** It reads about once a second, only while it shows, and can show what it costs.
 
 ![Tandem Monitor on the bottom screen while Pokémon Emerald runs: its cover and title with Live and Cool chips and Pip, 59 of 60 display fps, chips for refresh rate, performance and the fan, Smooth over an even frame-time graph, eight cards, and Companion, Both screens and Controls along the bottom.](../site/assets/screenshots/guide/monitor-bottom.webp "A game a little behind its 60, and why.")
@@ -195,7 +196,7 @@ More: [how the monitor reads](guide/monitor.md).
 
 ## Connected or not, at a glance
 
-Green means connected, grey means on with nothing connected. You see it on the quick settings tiles and in the status pill on both screens.
+Green means connected, gray means on with nothing connected. You see it on the quick settings tiles and in the status pill on both screens.
 
 - **Wi-Fi's arcs** show the signal of the network you're on; crossed out when Wi-Fi is off.
 - **Bluetooth gets a dot** when a device is connected, and the battery of a connected pad or headphones beside it.
@@ -203,7 +204,7 @@ Green means connected, grey means on with nothing connected. You see it on the q
 - **Search, sort and filter:** type to narrow the list, sort by signal or name, hide weak signals. L1 and R1 jump a page, and the list holds still under the highlight while it updates.
 - **Nothing polls.** Android tells Tandem when something changes, and only while Tandem is open.
 
-![Quick settings: the Wi-Fi tile filled, with a green check and the network's name, the Bluetooth tile on with Nothing connected, and behind them the top bar's Wi-Fi in green and Bluetooth in grey.](../site/assets/screenshots/quick-radios.webp "Wi-Fi connected, Bluetooth on with nothing connected.")
+![Quick settings: the Wi-Fi tile filled, with a green check and the network's name, the Bluetooth tile on with Nothing connected, and behind them the top bar's Wi-Fi in green and Bluetooth in gray.](../site/assets/screenshots/quick-radios.webp "Wi-Fi connected, Bluetooth on with nothing connected.")
 
 More: [Controller reference](guide/controls.md).
 
@@ -211,15 +212,15 @@ More: [Controller reference](guide/controls.md).
 
 - **Play stats and a journal.** Play time, sessions, streaks and a 30-day chart, a journal for notes on each session, and CSV export.
 - **RetroAchievements.** Sign in to see your profile, recent unlocks and each game's full list, with filters and players' hints. Games, discs too, are matched by a hash made on the device.
-- **Music and sounds.** Three original background grooves (Plaza, Lagoon and Terrace), nine UI sound packs, a theme pack's own music and sounds, or your own tracks. With iiDB, rest on a game and a short soundbite of it plays.
+- **Music and sounds.** Six original soundtracks, three calm and airy (Cloud, Lamp and Shore) and three rhythm beds (Lagoon, Plaza and Terrace), nine UI sound packs, a theme pack's own music and sounds, or your own tracks. With iiDB, rest on a game and a short soundbite of it plays.
 - **Settings you can find.** Eight tiles, each with a sketch of what is set inside, a small glyph on every row, and a search that finds any setting by what it does.
 - **The Handbook, built in.** These docs ship inside Tandem and read natively with the pad: search, contents on the bottom screen, real button glyphs, and **Y › Learn more** on any setting. [How it works](guide/handbook.md).
 - **Switch games, one save.** Games Peanuts Native has built play natively; one built in both Peanuts apps plays in the official one. On a rooted handheld the newer save follows the game between Eden Duo and Peanuts. Unpacked game folders and games kept only as a Peanuts `.nup` package count as games, and a game you have both ways shows once.
-- **Organized your way.** Folders, collections, favourites and Up next. Hide games you'd rather not see.
+- **Organized your way.** Folders, collections, favorites and Up next. Hide games you'd rather not see.
 - **Long stories, whole.** A game's story too long for its box scrolls by itself when you rest on it. R3 opens it in a reader, on any layout.
 - **A screensaver.** Your covers drift past a big clock while Pip naps. Also available as Android's own screensaver.
 - **Open data.** Systems and emulators live in an editable `platforms.json`. Your library and settings are plain JSON, with backup and restore.
-- **The system bar.** The Plaza, Stats, Trophies, Journal, Gallery and Up next as coloured buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Files, Notes and the other tools are in Start › Tools.
+- **The system bar.** The Plaza, Stats, Trophies, Journal, Gallery and Up next as colored buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Files, Notes and the other tools are in Start › Tools.
 - **Any app can play.** Other app… plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
 - **Memory and storage.** System shows what's running and what fills your storage. Close the apps you left open, find the biggest files and old shader caches, and delete them from the pad. [How it works](guide/system.md).
 - **Stream from your PC.** PC games streamed with Moonlight sit in your library like any other game, with their art and play time.
@@ -247,8 +248,8 @@ The top screen is 1920×1080, the bottom one 1240×1080.
 ![Library in Most played order: 192 games, the filter chips, a list of games each ending with its play time, and Chants of Sennaar's art, facts and story beside it.](../site/assets/screenshots/guide/library.webp "Library, every game in one list.")
 ![Find on Stage's Super Nintendo page: "la" typed on the keyboard, and only that system's games beside it.](../site/assets/screenshots/guide/stage-find.webp "X on Stage: Find in Super Nintendo")
 
-![The top screen's page: the screen big showing the hero as Tandem's pick, Let Tandem choose ticked, and every picture as a tile with its kind, size and source.](../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page: Tandem's pick, or yours from every picture.")
-![A game's edit screen on Art: Find art says nothing was found in LaunchBox, with Another name, Choose from results, Pick a picture and Set up SteamGridDB under it, and the box art, hero and logo tiles marked Missing.](../site/assets/screenshots/guide/game-edit-find-nothing.webp "Edit game: Find art says what happened, and what to try next.")
+![The top screen's page for Coral Quest: the screen big showing the hero (Tandem's pick, 1920×1080 from the art folder), then All art: Let Tandem choose ticked and every picture as a tile with its kind, size and where it came from.](../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page: Tandem's pick, or yours from every picture.")
+![Find art after a search that found nothing: the card says Nothing found in LaunchBox, with Another name…, Choose from results, Pick a picture and Set up SteamGridDB under it, and a line naming the sources still waiting for a key.](../site/assets/screenshots/guide/game-edit-find-nothing.webp "Edit game: Find art says what happened, and what to try next.")
 
 ![The Gallery: a Celeste screenshot on its stage, the game's name and picture count below.](../site/assets/screenshots/guide/gallery-select.webp "The Gallery: every screenshot, sorted by game.")
 ![System on the Memory tab: free memory with a graph of the last minute, and every running app, biggest first, with its state and size.](../site/assets/screenshots/guide/system-memory.webp "System: what's running, and what to close.")
@@ -257,9 +258,9 @@ The top screen is 1920×1080, the bottom one 1240×1080.
 ![The Nintendo DS folder in Case view: cartridges in a dark foam-lined case, with one lifted.](../site/assets/screenshots/case.webp "The Case view: cartridges in foam.")
 
 ![Carousel on the Recent reel: Mario Kart 8's box in front, the boxes either side turning away, its art filling the screen behind.](../site/assets/screenshots/guide/carousel.webp "The Carousel view, one cover at a time.")
-![The Icon grid home: big system tiles with storage and battery widgets among them, Nintendo 3DS highlighted, the system bar in the middle of the caption strip, and a dock of Tandem's apps below.](../site/assets/screenshots/icon-grid.webp "The Icon grid, with widgets beside your systems.")
+![The icon grid home: a Last played card for Coral Quest beside big system tiles, Super Nintendo highlighted, the system bar across the top and a dock of Tandem's apps below.](../site/assets/screenshots/icon-grid.webp "The Icon grid, with widgets beside your systems.")
 
-![Play stats: total play time, games played, streak and sessions, above a chart of the last 30 days.](../site/assets/screenshots/stats.webp "Play stats, with a 30-day chart.")
+![Stats on the top screen: Your week, "6 h 20 min across 4 games. Coral Quest most of all.", and four hills with their names and times, the tallest for Coral Quest at 3 h.](../site/assets/screenshots/guide/stats-hills.webp "Stats: your week as a range of hills.")
 ![Bottom screen greeting: Pip, the time, a greeting, how many games are ready to play, and the last game played.](../site/assets/screenshots/home-bottom.webp "Pip says hello when nothing is highlighted.")
 
 ![The Companion tab while Pokémon Emerald runs: Pip, the game's name, its time and Close game, the Monitor card, Screenshot, Clip, Notes and Achievements, your apps, and brightness, volume and Wi-Fi along the bottom.](../site/assets/screenshots/guide/companion-panel-game.webp)
@@ -334,7 +335,7 @@ What you need:
 
 ### Does Tandem come with games, BIOS files or emulators?
 
-No. Tandem shows the games you already have and starts them in emulators you install yourself. It never downloads games or system files.
+No. Tandem shows the games you already have and starts them in emulators on your handheld, which it can get from their makers when you ask. It never downloads games or system files.
 
 ### Which devices does it run on?
 
@@ -358,7 +359,7 @@ Yes. Copy `platforms.json` to `ROMs/tandem/platforms.json` and add an entry; no 
 
 ### I already use another frontend. Do I lose my data?
 
-No. Tandem reads your games where they are, uses art in `downloaded_media`, and brings over titles, descriptions, genres, favorites and play time from ES-DE gamelists and Cocoon backups. It doesn't change their files, so your old frontend keeps working. [Importing](guide/importing.md).
+No. Tandem reads your games where they are, uses art in `downloaded_media` where it is (ES-DE's own folder included), and brings over titles, descriptions, genres, favorites and play time from ES-DE gamelists and Cocoon backups. It doesn't change their files, so your old frontend keeps working. [Importing](guide/importing.md).
 
 ### Can it be my home screen?
 

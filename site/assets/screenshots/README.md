@@ -10,18 +10,17 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `spotlight-bottom.webp` | Bottom | The bottom screen on 10-in-1: Arcade Collection (3DS), beside the site's hero picture |
 | `spotlight-switch.webp` | Top | Spotlight on a Switch game, two screenshots by the logo |
 | `spotlight-3ds.webp` | Top | Spotlight on a 3DS game, square covers in the rail |
-| `demo.avif` | Top | A 24-second tour for the README, 1640 wide at 60 fps: Console's Continue and the 3DS's world, Carousel, Library, Spotlight. Animated AVIF; keep it at twice the width it is shown at |
+| `demo.avif` | Top | A 24-second tour for the README at 60 fps: Console's Continue and the 3DS's world, Carousel, Library, Spotlight. Animated AVIF; 1230 wide, 8-bit and tagged sRGB, because browsers play a bigger or 10-bit one at half speed |
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
 | `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front (README grid) |
-| `icon-grid.webp` | Top | The Icon grid home with widgets and the system bar in its caption strip (same capture as `home-top.webp`) |
+| `icon-grid.webp` | Top | The Icon grid home with the made-up library, Super Nintendo highlighted (same picture as `home-top.webp`) |
 | `shelf.webp` | Top | The DS folder in Shelf view (also `guide/top-bar.webp`) |
 | `case.webp` | Top | The DS folder in Case view |
 | `carousel.webp` | Top | The Switch folder in Carousel view, box scans filling their cards (the site now shows `guide/carousel.webp`) |
 | `companion.webp` | Bottom | The companion while Captain Toad runs, on a 16:9 card (README grid) |
 | `monitor.webp` | Bottom | Tandem Monitor during a game, on a 16:9 card (README grid) |
-| `stats.webp` | Top | Play stats, overview tab |
-| `home-top.webp` | Top | Home, icon grid layout, Nintendo 3DS highlighted, the system bar above (getting-started guide) |
-| `home-bottom-system.webp` | Bottom | The same moment: the 3DS with its game count and play time (getting-started guide) |
+| `home-top.webp` | Top | Home, icon grid layout, made-up library, Super Nintendo highlighted, the system bar above (getting-started guide) |
+| `home-bottom-system.webp` | Bottom | The same moment: Super Nintendo with its game count and play time (getting-started guide) |
 | `home-bottom.webp` | Bottom | Pip's greeting, clock and Last played, with nothing highlighted |
 | `game-bottom.webp` | Bottom | Console with Pokémon Emerald still running in the background: Playing and the time, **A Resume**, **Y Close** |
 | `game-art-bottom.webp` | Bottom | A highlighted game's hero art and logo |
@@ -53,12 +52,12 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/steamgriddb-card.webp` | Top | SteamGridDB's source card |
 | `guide/scrape-running.webp` | Bottom | The scrape card while a scrape runs |
 | `guide/scrape-done.webp` | Bottom | The scrape card after a scrape |
-| `guide/game-menu.webp` | Top | Y on a game (The Wind Waker HD; Arabic: Super Mario 3D Land) |
+| `guide/game-menu.webp` | Top | Y on a game (Coral Quest, made up) |
 | `guide/system-bar.webp` | Top | Spotlight with the system bar, Stats highlighted (controls guide, README, landing page) |
 | `guide/system-bar-bottom.webp` | Bottom | The same moment: the Stats preview |
 | `guide/gallery-select.webp` | Top | The Gallery: a Celeste screenshot on its stage (landing page) |
 | `guide/game-edit-no-art.webp` | Top | A game's edit screen, a game with no art: Find art highlighted (a render from `app/src/shots`, GameEditShot; captioned as an illustration) |
-| `guide/game-edit-art.webp` | Top | Super Mario 3D Land's edit screen on Art: Find art, On the screens, Its art below |
+| `guide/game-edit-art.webp` | Top | Coral Quest's edit screen on Art: On the screens, Its art below |
 | `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render; captioned as an illustration) |
 | `guide/system-memory.webp` | Top | System, the Memory tab |
 | `guide/system-storage.webp` | Top | System, the Storage tab |
@@ -74,18 +73,35 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/spotlight-layout.webp` | Top | Spotlight: big rail cover with its whole name, the words on the art |
 | `guide/stage.webp` | Top | Stage on the 3DS page after Find landed on a game |
 | `guide/stage-find.webp` | Top | X on Stage: Find in Nintendo 3DS with "mar" typed |
-| `guide/monitor-shortcut.webp` | Top | Settings › Two screens › Tandem Monitor on a Retroid Pocket (a render from `app/src/shots`, MonitorShortcutShot; captioned as an illustration) |
+| `guide/monitor-shortcut.webp` | Top | Settings › Playing › Monitor panel on a Retroid Pocket Duo, Both chosen (a render from `app/src/shots`, PanelChoiceShot; captioned as an illustration) |
 | `guide/fps-pill.webp` | Bottom | Frame rate while playing: the 59 fps tag on Pokémon Emerald's art |
 | `guide/monitor-peanuts-ar.webp` | Bottom | The monitor in Arabic for a made-up Peanuts Native game (MonitorHubShot render; captioned as an illustration) |
 | `guide/wifi-list.webp` | Top | Hold A on Wi-Fi, with made-up networks (RadiosShot render, flattened onto the panel colour; captioned as an illustration) |
 | `guide/bluetooth-list.webp` | Top | Hold A on Bluetooth, with made-up devices (RadiosShot render, flattened; captioned as an illustration) |
 | `guide/top-bar.webp` | Top | The top bar over the DS shelf: the view chip, status and clock (no Stats or Quick chips, their default) |
-| `guide/monitor-open-with.webp` | Top | Open the Monitor with on the Thor: Middle button, Pick a button…, Off |
-| `guide/systems-emulators.webp` | Top | A system in Systems and emulators |
+| `guide/monitor-open-with.webp` | Top | The Monitor panel cards on the Thor: Tandem's, AYN's, Both (a render from PanelChoiceShot until it is taken again) |
+| `guide/systems-emulators.webp` | Top | Systems and emulators with the made-up library's four systems |
+| `guide/system-page.webp` | Top | The Nintendo DS page with two made-up installs: WatermelonDS the default, Installed, Get it (drawn only: a handheld shows its own apps) |
+| `guide/get-emulators.webp` | Top | Get emulators at first start |
+| `guide/studio-discover.webp`, `guide/studio-discover-bottom.webp` | Top, bottom | Make it yours on Discover: the home, and Coral on the stage |
+| `guide/studio-part-bottom.webp`, `guide/studio-setups-bottom.webp`, `guide/studio-tune-bottom.webp`, `guide/studio-share-bottom.webp` | Bottom | Make it yours on Parts, Setups, Fine-tune and Share |
+| `guide/studio-number.webp`, `guide/studio-number-bottom.webp` | Top, bottom | Icon roundness being set: the home's tiles, and the scale |
+| `guide/studio-one-screen.webp` | Top | Make it yours on one screen at 1280×720 (StudioSideShot render; captioned as an illustration) |
+| `guide/cover-shape.webp` | Top | Cover shape on the scrape screen, Square chosen (CoverShapeShot render; captioned as an illustration) |
+| `guide/archive.webp` | Top | Edit game on Reset & delete, Archive… highlighted |
+| `guide/coral.webp`, `guide/coral-bottom.webp` | Top, bottom | The icon grid wearing Coral, and the clock over the lake |
 | `guide/game-details-bottom.webp` | Bottom | A highlighted game's details (Captain Toad: Treasure Tracker, 3DS) |
 | `guide/peanuts-native-badge.webp` | Bottom | A natively built Switch game, ⚡ Native |
 | `guide/this-week.webp` | Top | This week as a page, a card in the first row highlighted |
 | `guide/this-week-bottom.webp` | Bottom | A This week pick (Super Mario 3D Land, Pick it back up) |
+| `guide/play-next.webp`, `guide/play-next-bottom.webp` | Top, bottom | Play next: one idea in full art, and the choices of time and kind |
+| `guide/journal.webp`, `guide/journal-bottom.webp` | Top, bottom | The Journal on a day, and the month wearing its games |
+| `guide/trophies.webp`, `guide/trophies-bottom.webp` | Top, bottom | Trophies: the closest one large, and the list |
+| `guide/stats-hills.webp`, `guide/stats-hills-bottom.webp` | Top, bottom | Stats: the week as a range of hills, and its games (also FEATURES) |
+
+The eight pictures of Play next, the Journal, Trophies and Stats are not captures: the picture tests draw them at the
+Thor's own size with a made-up library (`StatsShot.guidePictures`, run with `-Ptandem.shots`), and they are only
+resized, to 1600 and 1000 px wide like the rest.
 | `guide/me-editor.webp` | Top | Me on the Top tab, for a made-up "Sam" (a render from `app/src/shots`, GuidePrivacyShot) |
 | `guide/plaza.webp` | Top | The Plaza (the Dock) with made-up visitors |
 | `guide/plaza-card-bottom.webp` | Bottom | A visitor's card in the Plaza |
@@ -121,7 +137,11 @@ node scripts/pictures.mjs apply                                 # into this fold
 ```
 
 `--only settings` takes a few, `--again` takes them anew. Look at every picture before `apply`. A new page is a line in
-`PictureStage.kt` (`app/src/pictures`) and an entry in the list; `PictureStageShot` draws them all without a handheld.
+`PictureStage.kt` (`app/src/pictures`) and an entry in the list.
+
+Without a handheld, `node scripts/pictures.mjs draw` runs the picture tests at the Thor's own size and gathers what they
+drew, ready for `convert`. An entry with `from` names a picture test of its own and is only ever drawn. Art sets and
+covers first loaded on a page do not show in a drawn picture: take those pages on a handheld.
 
 ## Before capturing by hand
 

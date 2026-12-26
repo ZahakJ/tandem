@@ -347,7 +347,7 @@ object CocoonSetup {
         Store.updateSettings { s ->
             val l = s.look
             var look = l.copy(
-                homeLayout = "grid", gridScroll = if (plan.paged) "paged" else "horizontal", gridRows = plan.rows.coerceIn(2, 5),
+                homeLayout = "grid", gridScroll = if (plan.paged) "paged" else "horizontal", gridRows = plan.rows.coerceIn(2, 5), gridRowsBelow = plan.rows.coerceIn(3, 5),
                 gridHeroSplit = 0f, gridLabels = false, gridDetails = "spotlight", gridFolders = "popup", xButton = "swap-grid",
                 dockStyle = "bar", iconPack = "auto", wallTop = "theme", wallBottom = "theme", wallDim = 0.12f,
                 gridRoundness = f("icon_roundness")?.coerceIn(0f, 0.5f) ?: l.gridRoundness,

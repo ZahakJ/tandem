@@ -50,6 +50,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
@@ -101,6 +102,12 @@ import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.data.Store
 import kotlin.math.min
+
+/**
+ * A rounded shape whose corner is worked out from a size. A picture that has next to no room, as while a panel opens,
+ * can come to a size below nothing, and a corner below zero is an error when it is laid out: that one is square.
+ */
+fun rounded(corner: Dp): RoundedCornerShape = RoundedCornerShape(if (corner > 0.dp) corner else 0.dp)
 
 /**
  * Tandem's colours. They come from the live theme ([Themes.live]), so every screen follows theme changes. The
@@ -531,14 +538,14 @@ fun FocusCard(
     // (wide cards grow less) and is worked out in the graphics layer from the laid-out size. (Keeping the width in
     // state made every card of a new screen compose twice: once, then again after its first measure.)
     val grow = animateFloatAsState(
-        when { pressed || going -> -1f; focused -> 1f; else -> 0f }, Motion.focus(), label = "card-scale",
+        when { pressed || going -> -1f; focused -> 1f; else -> 0f }, Motion.lit(focused && !pressed, Motion.focus()), label = "card-scale",
     )
-    val lift = animateFloatAsState(if (focused && !going) 1f else 0f, Motion.soft(), label = "card-lift")
+    val lift = animateFloatAsState(if (focused && !going) 1f else 0f, Motion.lit(focused && !going, Motion.soft()), label = "card-lift")
     val dim = animateFloatAsState(if (going) 1f else 0f, Motion.timed(280), label = "card-leaving")
     // A soft band of light sweeps across the card once each time it's highlighted.
     val shine = remember { Animatable(1f) }
     LaunchedEffect(focused) {
-        if (focused && theme.animation != AnimationStyle.Off) { shine.snapTo(0f); shine.animateTo(1f, tween(650, delayMillis = 60, easing = FastOutSlowInEasing)) }
+        if (focused && theme.animation != AnimationStyle.Off && !Layers.handedBack) { shine.snapTo(0f); shine.animateTo(1f, tween(650, delayMillis = 60, easing = FastOutSlowInEasing)) }
         // Left mid-sweep (a quick pass over a row of keys): the band must not stay frozen on the card.
         else shine.snapTo(1f)
     }
@@ -703,6 +710,10 @@ fun Modifier.outerShadow(shape: Shape, elevation: () -> Float, ambient: Color, s
                 layer.shadowElevation = e
                 layer.ambientShadowColor = ambient
                 layer.spotShadowColor = spot
+                // Under a solid caster Android leaves a hole in the shadow, and for a card far from the middle of the
+                // screen the hole shows beside it as a dark shape. A caster that isn't quite solid has none.
+                layer.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.ModulateAlpha
+                layer.alpha = 0.99f
                 // A layer with nothing recorded is skipped, shadow and all: a fill too faint to see keeps it drawn
                 // (and it lies under the clip anyway).
                 layer.record { drawPath(hole, Color.Black, alpha = 0.004f) }
@@ -753,7 +764,8 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
                 },
             )
         }
-    val said = if (pictured) Modifier.semantics(mergeDescendants = true) { contentDescription = "$button: $label" } else Modifier
+    // Said as the button it is on now ("L3: Search"), not as the command's name.
+    val said = if (pictured) Modifier.semantics(mergeDescendants = true) { contentDescription = "${Prompts.commandOf(button)?.let { Prompts.words(it) } ?: button}: $label" } else Modifier
     Row(touch.then(said), verticalAlignment = Alignment.CenterVertically) {
         if (button == "◀▶" || button == "▲▼") {
             DpadGlyph(horizontal = button == "◀▶", color = color)
@@ -830,7 +842,7 @@ object Radius {
 @Composable
 fun HintPill(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(
-        modifier.awayUnderKeys().heightIn(min = 36.dp).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
+        modifier.testTag("hint-pill").awayUnderKeys().heightIn(min = 36.dp).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = content,
     )
 }

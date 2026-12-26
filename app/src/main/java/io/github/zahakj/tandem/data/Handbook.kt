@@ -109,6 +109,9 @@ object Handbook {
         override fun sizeOf(key: String, value: Bitmap): Int = value.byteCount
     }
 
+    /** Nobody is reading: the pictures go. */
+    fun letGo() = pictures.evictAll()
+
     /** The picture at [asset], decoded to at most [maxWidth] px wide. Blocking. */
     fun picture(asset: String, maxWidth: Int): Bitmap? {
         val key = "$asset@$maxWidth"

@@ -29,7 +29,11 @@ class RemoteGame(
     val details: RemoteDetails?,
     /** Its files can't be found on the PC right now ([Losses]). */
     val away: Boolean = false,
+    /** Set for a game that was on this device and is archived (data/ArchiveStore.kt); the PC may not have it at all. */
+    val archived: io.github.zahakj.tandem.data.Archived? = null,
 ) {
+    fun archived(a: io.github.zahakj.tandem.data.Archived) = RemoteGame(path, home, size, modified, folder, unpack, details, away, a)
+
     private var from: GameMeta? = null
     private var said: GameMeta? = null
 
@@ -53,7 +57,7 @@ class RemoteGame(
         return m
     }
 
-    override fun equals(other: Any?): Boolean = other is RemoteGame && other.path == path && other.size == size && other.modified == modified && other.away == away && other.details == details
+    override fun equals(other: Any?): Boolean = other is RemoteGame && other.path == path && other.size == size && other.modified == modified && other.away == away && other.details == details && other.archived == archived
     override fun hashCode(): Int = path.hashCode()
 }
 

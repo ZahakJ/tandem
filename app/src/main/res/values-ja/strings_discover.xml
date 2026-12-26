@@ -7,6 +7,7 @@
     <string name="discover_starter_kind">Tandem製 · 試着できます</string>
     <string name="discover_starter_worn">試着中 · もう一度Aで脱ぐ</string>
     <string name="discover_starter_try">Aを押すと両方の画面がすぐに変わります。もう一度Aで元どおり。ほかのものを選べば、このまま使えます。</string>
+    <string name="discover_starter_try_one">Aを押すとすぐに変わります。もう一度Aで元どおり。ほかのものを選べば、このまま使えます。</string>
 
     <string name="discover_starter_candy">キャンディナイト</string>
     <string name="discover_starter_candy_blurb">ふんわり泡のパステルナイトに、全機種そろったTandemのパステルアート。あまくて落ちつく、いちばんTandemらしいスタイル。</string>

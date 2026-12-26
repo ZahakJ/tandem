@@ -9,7 +9,7 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | System | Folder names | Main file types | Emulators |
 | --- | --- | --- | --- |
 | Nintendo 3DS | `n3ds`, `3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar, RetroArch (Citra) |
-| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual, melonDS, DraStic, RetroArch |
+| Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | WatermelonDS, melonDS, DraStic, RetroArch |
 | Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, and Peanuts `.nup` packages with no dump beside them | Eden Duo, Eden, Peanuts Native (games it has built), Asterwake (see [Switch games](switch.md)) |
 | Nintendo Switch 2 | `switch2` | Banana Native `.nup` packages and unpacked dumps | Banana Native, Asterwake (see [Switch games](switch.md)) |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
@@ -27,6 +27,8 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | Arcade, Neo Geo | `arcade`, `mame`, `fbneo`, `neogeo` | `.zip` `.7z` `.chd` | RetroArch (FinalBurn Neo, MAME), MAME4droid |
 | Windows | `windows`, `pc`, `steam` | `.steam` `.epic` `.pcgame` `.desktop` and other shortcuts; `.moonlight` for [streamed games](streaming.md); games installed in DroidDeck or GameNative join on their own ([how](library.md#games-installed-in-droiddeck-and-gamenative)) | GameNative, DroidDeck, Winlator, Moonlight (streamed games only) |
 | DOS, ScummVM | `dos`, `scummvm` | `.zip` `.dosz` `.exe` `.scummvm` | DOSBox Pure, ScummVM |
+
+Arcade and Neo Geo files carry short set names (`mslug.zip`). Keep them: the emulator needs them, and Tandem shows, sorts and searches the game by its real title (Metal Slug), offline too, and finds its art by it. Older sets, such as those for MAME 2003, are known by their old names too. NAOMI and Atomiswave titles, and those of some rarer games, come with LaunchBox's database (**Settings › Library & art › Set up sources**). Two sets of one game show their versions, and a title you gave a game always stays. Machine programs such as `neogeo.zip` aren't listed as games; leave them in the folder.
 
 A system appears only when its folder has at least one game. The built-in [`platforms.json`](../../app/src/main/assets/platforms.json) lists every system, folder name and file type. PC games are shortcut files; [Windows and Steam games](library.md#windows-and-steam-games) explains them.
 
@@ -50,7 +52,7 @@ This is where you pick each system's emulator, turn systems on or off and add fo
 - **Order.** Systems with the most games come first; ones with as many go by maker, so a maker's systems sit together.
 - **Search.** <kbd>X</kbd> (or the search field) searches by name, short name or maker: "sega", "gba", "Sony".
 
-![Systems and emulators: a search field and the In your library, Turned off and More systems tabs with their counts above a grid of system tiles (3DS, DS, Switch, PC, Wii U, then Game Boy, GBA, GBC and Vita), each with its picture, name, game count and emulator icon.](../../site/assets/screenshots/guide/systems-emulators.webp "Systems and emulators")
+![Systems and emulators: a search field and the In your library, Turned off and More systems tabs with their counts above the system tiles (Super Nintendo, Nintendo Switch, Game Boy Advance and PlayStation 2), each with its picture, name and game count, then its emulator's icon or a No emulator mark.](../../site/assets/screenshots/guide/systems-emulators.webp "Systems and emulators")
 
 <kbd>A</kbd> on a system opens its page, with its picture over its hero art:
 
@@ -67,7 +69,41 @@ This is where you pick each system's emulator, turn systems on or off and add fo
 
 A game can still use another emulator than its system's: <kbd>Y</kbd> on it › **Edit game** › **Play** › **Emulator**.
 
-![The Nintendo DS page: the system's picture, maker and game count with the Show in library switch, then the emulators four to a row with their app icons: melonDS Dual ticked as the default, others marked Installed, and melonDS and DraStic with Get it.](../../site/assets/screenshots/guide/system-page.webp "A system's page")
+![The Nintendo DS page: the system's picture, maker and game count with the Show in library switch, then the emulators four to a row: WatermelonDS first, ticked as the default, two RetroArch cores marked Installed, and melonDS and DraStic with Get it.](../../site/assets/screenshots/guide/system-page.webp "A system's page")
+
+## Get emulators
+
+**Settings › Library & art › Get emulators** suggests an emulator for each of your systems that has none, and the first setup asks the same. A game that nothing can play leads straight to its system here.
+
+![Get emulators: a card for each system, with the emulator suggested for it and a tick, above the Get button.](../../site/assets/screenshots/guide/get-emulators.webp "Get emulators")
+
+1. **Choose.** Each card is one emulator and the systems it is for. <kbd>A</kbd> on it shows the others, each with a line on what it is good for, or **Don't get one**. One that may be too heavy for this handheld says so and isn't ticked.
+2. **Look at the list.** **Get** asks each maker for the newest finished version and shows it with its size and where it comes from. Nothing is downloaded yet. <kbd>A</kbd> on a card leaves it out.
+3. **Download.** They come one after another, with **Pause** and **Resume**, and you can go on with something else. One that fails doesn't stop the others.
+4. **Install.** Android asks you about each one. The first time, it also asks whether Tandem may install apps.
+
+Afterwards the system plays in its new emulator, unless you had chosen one yourself.
+
+- **Where they come from.** Only from their makers: their releases on GitHub, RetroArch's own server, or the Play Store. Some open in the Play Store, and the button says how many. With Obtainium installed, **Use Obtainium** hands it the ones on GitHub, and it keeps them updated.
+- **What is checked.** Every file must be whole and signed by its maker. One that isn't is deleted, and Tandem says why.
+- **Mobile data.** Downloads wait for Wi-Fi unless you choose **Use mobile data**. In private mode nothing is downloaded.
+- **What you have stays.** An emulator that is installed is never replaced, and Tandem keeps no file after installing.
+- **RetroArch** loads its cores itself: open **Main Menu › Online Updater › Core Downloader**. Tandem names the ones your systems need.
+
+Emulators may ask for files from your own console. Tandem doesn't provide any.
+
+## Emulators from ES-DE
+
+If you keep your own lists in ES-DE, or use a set someone else keeps up to date, Tandem uses them where they are. There is nothing to import: replace the files and the next scan, or coming back to Tandem, picks them up.
+
+- **Where:** `custom_systems/es_systems.xml` and `custom_systems/es_find_rules.xml` in the `ES-DE` folder, on internal storage or an SD card. Tandem only reads them.
+- **Emulators** from the lists show beside Tandem's own, marked **From ES-DE**, while they are installed. They come last, so the emulator you play in stays the same until you choose. Tandem's own entry stays when both have the same one.
+- **New systems** in the lists show under **More systems**, with their folder and file types.
+- **Left out:** a command Tandem can't follow gives no emulator. The system's page says which one and why.
+- **An emulator you chose that is gone** from the lists: the default plays instead, and Tandem says so. It is yours again when it is back.
+- **Settings › Library & art › ES-DE › Emulators from ES-DE** turns this off, and **Read ES-DE again** looks right away.
+
+The first time an emulator from the lists starts a game, Tandem asks once if you want that.
 
 ## Using your own platforms.json
 
@@ -151,7 +187,7 @@ Each entry in `players` describes how to start one emulator.
 | `data`, `type` | No | Templates for the intent's data and MIME type, for players that want something other than the game file (`gamenative://run?appid={file.id}`, say). |
 | `categories` | No | Intent categories to add. |
 | `byExtension` | No | Changes for one kind of file: an object per extension (or `dir` for games that are folders) with its own `action`, `game`, `data` or `extras`. GameNative uses it to send `game_source` by extension. |
-| `store` | No | Where to get the emulator. A GitHub releases page opens in Obtainium when it is installed; without it, the Play Store. |
+| `store` | No | Where to get the emulator. A GitHub releases page opens in Obtainium when it is installed; without it, the Play Store. `none` when there is nowhere to send you. |
 | `note` | No | A remark for people editing the file; Tandem ignores it. |
 
 > [!TIP]

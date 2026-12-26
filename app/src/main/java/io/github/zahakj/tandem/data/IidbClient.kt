@@ -7,12 +7,21 @@ import java.net.URI
 import java.util.concurrent.TimeUnit
 
 /** Only API requests carry the personal key. Media downloads use the regular scraper. */
-internal class IidbClient(private val key: String) {
-    private fun request(path: String, body: JsonObject? = null): JsonObject {
-        if (System.currentTimeMillis() < retryAt) throw SourceDown(Tx.s(R.string.scrape_iidb_limited))
+internal class IidbClient(
+    private val key: String,
+    /** Waits out a short limit instead of giving up: for a scrape, never while the player is looking on. */
+    private val patient: Boolean = false,
+    private val base: String = "https://iidb-api.iisu.network/api/v1",
+) {
+    private fun request(path: String, body: JsonObject? = null, waits: Int = if (patient) 2 else 0): JsonObject {
+        val wait = retryAt - System.currentTimeMillis()
+        if (wait > 0) {
+            if (waits == 0 || wait > LONGEST_WAIT_MS) throw SourceDown(Tx.s(R.string.scrape_iidb_limited), passing = true)
+            Thread.sleep(wait)
+        }
         val bytes = try {
             Net.bytes(
-                "https://iidb-api.iisu.network/api/v1/$path",
+                "$base/$path",
                 headers = mapOf("X-API-Key" to key, "Content-Type" to "application/json"),
                 maxBytes = 1 shl 20, post = body?.toString()?.toByteArray(), followRedirects = false,
             )
@@ -22,7 +31,8 @@ internal class IidbClient(private val key: String) {
                 429 -> {
                     val seconds = e.retryAfter?.toLongOrNull()?.coerceIn(1, Int.MAX_VALUE.toLong()) ?: 60
                     retryAt = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(seconds)
-                    throw SourceDown(Tx.s(R.string.scrape_iidb_limited))
+                    if (waits > 0 && seconds * 1000 <= LONGEST_WAIT_MS) return request(path, body, waits - 1)
+                    throw SourceDown(Tx.s(R.string.scrape_iidb_limited), passing = true)
                 }
                 else -> throw e
             }
@@ -52,6 +62,7 @@ internal class IidbClient(private val key: String) {
 
     companion object {
         const val SOUNDBITE_SLOT = "soundbite"
+        private const val LONGEST_WAIT_MS = 90_000L
 
         /** The region names iiDB is known to accept; its list is not published, so nothing beyond the original four is assumed. */
         private val ACCEPTED_REGIONS = setOf(Region.US, Region.EU, Region.JP, Region.World)

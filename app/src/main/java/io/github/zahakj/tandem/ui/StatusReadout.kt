@@ -83,15 +83,14 @@ data class Charge(val level: Int, val charging: Boolean) {
 @Composable
 internal fun rememberCharge(on: Boolean = true): Charge? {
     val ctx = LocalContext.current.applicationContext
-    val listening = rememberResumed() && on
     var charge by remember { mutableStateOf(if (on) Charge.now(ctx) else null) }
-    DisposableEffect(ctx, listening) {
-        if (!listening) return@DisposableEffect onDispose { }
+    WhileShown(ctx, on) {
+        if (!on) return@WhileShown { }
         val heard = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) { Charge.of(i)?.let { charge = it } }
         }
         Charge.of(ctx.registerReceiver(heard, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))?.let { charge = it }
-        onDispose { ctx.unregisterReceiver(heard) }
+        ({ ctx.unregisterReceiver(heard) })
     }
     return if (on) Charge.sample ?: charge else null
 }

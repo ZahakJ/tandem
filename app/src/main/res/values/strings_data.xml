@@ -5,7 +5,7 @@
     <!-- Where a game's logo sits over its art (Edit details › Logo › Place). -->
     <string name="data_logo_auto">Auto</string>
     <string name="data_logo_left">Left</string>
-    <string name="data_logo_centre">Centre</string>
+    <string name="data_logo_centre">Center</string>
     <string name="data_logo_right">Right</string>
     <string name="data_logo_top">Top</string>
     <string name="data_logo_bottom">Bottom</string>
@@ -44,9 +44,9 @@
 
     <!-- Backups (Backup.kt): what a backup holds, a name and a line on it. -->
     <string name="data_backup_games">Game data</string>
-    <string name="data_backup_games_blurb">Favourites, details, statuses, ratings, play time, sessions, journal and hidden folders</string>
+    <string name="data_backup_games_blurb">Favorites, details, statuses, ratings, play time, sessions, journal and hidden folders</string>
     <string name="data_backup_look">Look</string>
-    <string name="data_backup_look_blurb">Theme, colours, wallpapers, sounds and motion</string>
+    <string name="data_backup_look_blurb">Theme, colors, wallpapers, sounds and motion</string>
     <string name="data_backup_layout">Layout &amp; folders</string>
     <string name="data_backup_layout_blurb">Icon grid, folders, dock and widgets</string>
     <string name="data_backup_systems">Systems &amp; emulators</string>

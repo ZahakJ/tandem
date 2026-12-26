@@ -62,8 +62,10 @@
     <string name="controls_command_options">Options du jeu</string>
     <string name="controls_command_options_help">Ouvre les options de l’élément sélectionné.</string>
     <string name="controls_command_action">Inverser les écrans / Rechercher</string>
+    <string name="controls_command_action_one">Rechercher / Effacer une lettre</string>
     <!-- "X button" names the setting Settings › Controls › X button. -->
     <string name="controls_command_action_help">Recherche, ou inverse les écrans sur la grille d’icônes. Efface une lettre sur le clavier.</string>
+    <string name="controls_command_action_help_one">Recherche. Efface une lettre sur le clavier.</string>
     <string name="controls_command_start">Menu Start</string>
     <string name="controls_command_start_help">Le panneau Start ; dans les paramètres, il les ferme, et dans les formulaires, il valide.</string>
     <string name="controls_command_quick">Réglages rapides</string>
@@ -73,7 +75,7 @@
     <string name="controls_command_switcher_chord">Jeux lancés, en combo</string>
     <string name="controls_command_switcher_chord_help">Ouvre le sélecteur de jeux avec deux boutons à la fois.</string>
     <string name="controls_command_surprise">Surprends-moi</string>
-    <string name="controls_command_surprise_help">Saute vers un jeu au hasard que tu n’as pas essayé. Sert aussi à annuler depuis un message.</string>
+    <string name="controls_command_surprise_help">Ouvre À jouer. Appuie encore là-bas pour une idée au hasard. Sert aussi à annuler depuis un message.</string>
     <string name="controls_command_hidden">Jeux masqués</string>
     <string name="controls_command_hidden_help">Active le mode privé, puis affiche ou masque tes jeux cachés.</string>
     <string name="controls_command_previous">Page ou onglet précédent</string>
@@ -94,6 +96,8 @@
     <string name="controls_command_clip_help">Enregistre 15 secondes du jeu sur l’autre écran. Appuie encore pour arrêter.</string>
     <string name="controls_command_story">Lire l’histoire</string>
     <string name="controls_command_story_help">Ouvre toute l’histoire du jeu sélectionné.</string>
+    <string name="controls_command_search">Rechercher</string>
+    <string name="controls_command_search_help">Cherche dans tes jeux, depuis l’accueil et depuis toute liste de jeux.</string>
     <string name="controls_command_home">Home de la manette</string>
     <string name="controls_command_home_help">Appuie pour l’accueil. Maintiens pour ce que dit « Maintenir Home ».</string>
 
@@ -171,13 +175,13 @@
     <!-- The status chip: how keys reach the game. Short. -->
     <string name="controls_deck_direct">Direct</string>
     <string name="controls_deck_shell">Shell</string>
-    <string name="controls_deck_no_shizuku">Shizuku requis</string>
+    <string name="controls_deck_no_shizuku">Accès à l’appareil requis</string>
     <string name="controls_deck_connecting">Connexion…</string>
     <!-- What the status chip says when tapped. -->
     <string name="controls_deck_direct_said">Les touches et le pointeur vont directement au service de saisie d’Android, en quelques millisecondes</string>
     <string name="controls_deck_shell_said">Android a tenu Tandem à l’écart du service de saisie : chaque touche lance donc une commande input. Ça prend un instant, et les clics tombent là où pointe le curseur du pavé</string>
-    <string name="controls_deck_no_shizuku_said">Lance Shizuku et autorise Tandem, puis rouvre le Deck</string>
-    <string name="controls_deck_connecting_said">Je demande à Shizuku…</string>
+    <string name="controls_deck_no_shizuku_said">Active l’accès à l’appareil, puis rouvre le Deck</string>
+    <string name="controls_deck_connecting_said">Un instant…</string>
     <string name="controls_deck_trackpad_hint">Glisse pour pointer · touche pour cliquer · deux doigts pour un clic droit ou pour défiler</string>
     <!-- Settings › Controls › Deck. -->
     <string name="controls_deck_sensitivity">Sensibilité du pavé tactile</string>
@@ -202,7 +206,7 @@
     <!-- Why it can't be used (Settings › Controls › Controller in games). -->
     <string name="controls_padlink_no_helper">Cette version de Tandem n’a pas l’assistant manette.</string>
     <string name="controls_padlink_no_builtin">Cet appareil n’a pas de manette intégrée à remplacer.</string>
-    <string name="controls_padlink_needs_shizuku">Lance Shizuku pour jouer avec une autre manette.</string>
+    <string name="controls_padlink_needs_shizuku">Active l’accès à l’appareil pour jouer avec une autre manette.</string>
     <!-- Notices. %1$s a controller's name. -->
     <string name="controls_padlink_builtin">Retour aux commandes intégrées</string>
     <string name="controls_padlink_playing">On joue avec %1$s</string>

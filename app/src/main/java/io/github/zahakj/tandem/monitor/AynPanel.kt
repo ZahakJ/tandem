@@ -110,11 +110,9 @@ object AynPanel {
         val app = ctx.applicationContext
         if (enabled(app) != false) return
         runCatching {
-            rikka.shizuku.Shizuku.addBinderReceivedListenerSticky {
-                Thread({
-                    runCatching { if (action(app, MonitorPrefs.load(app)) == AynAction.Restore) set(app, true) }
-                }, "tandem-ayn-back").start()
-            }
+            val back = { Thread({ runCatching { if (action(app, MonitorPrefs.load(app)) == AynAction.Restore) set(app, true) } }, "tandem-ayn-back").start() }
+            io.github.zahakj.tandem.access.Handheld.whenUp(back)
+            rikka.shizuku.Shizuku.addBinderReceivedListenerSticky { back() }
         }
     }
 
@@ -140,7 +138,7 @@ object AynPanel {
         ctx.packageManager.getComponentEnabledSetting(component) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED
     }.getOrNull()
 
-    private fun root(line: String): String? = if (Shell.root()) Shell.run("sh", "-c", line) else Shell.run("su", "-c", line)
+    private fun root(line: String): String? = if (Shell.root()) Shell.asRoot("sh", "-c", line) else Shell.run("su", "-c", line)
 
     private fun live(): Boolean? = running(root(SERVICES))
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="frame_adjust">Ajustar</string>
+    <string name="frame_move">Mover</string>
+    <string name="frame_zoom">Zoom</string>
+    <string name="frame_auto">Automático</string>
+    <string name="frame_soft">Tan cerca se ve algo borrosa</string>
+    <string name="frame_kept_toast">Imagen ajustada</string>
+    <string name="frame_auto_toast">Automático de nuevo</string>
+    <string name="frame_unreadable">No se puede abrir esta imagen</string>
+</resources>

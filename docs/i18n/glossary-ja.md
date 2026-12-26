@@ -31,7 +31,7 @@ The words Tandem uses in Japanese, chosen once and used everywhere. Read this be
 
 Tandem, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB, SteamGridDB,
 ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, game titles, song
-titles and soundtrack names (Plaza, Lagoon, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG, CSV), button
+titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG, CSV), button
 letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home, D-pad is 十字ボタン), "USB", "Wi-Fi", "GPL-3.0", "PIN".
 System names come from `platforms.json` and stay as they are there.
 
@@ -79,6 +79,12 @@ Two exceptions where Japan has its own word: **OLED** is 有機EL (what every Ja
 | System (a console or platform) | 機種 | What Japanese players say (対応機種); covers PC and arcade too, and keeps システム free for Android's system |
 | Game | ゲーム (counted 本) | |
 | Emulator | エミュレーター | |
+| Device access / Needs device access | 本体アクセス / 本体アクセスが必要 | 「本体アクセス」 in brackets inside a sentence. Built in (the choice): 本体内蔵 |
+| Save, saves (a game’s data) | セーブデータ | セーブする is only the act of saving |
+| PC (the player’s own) | パソコン | PC only for the platform (PCゲーム) |
+| Archive / Archived / Get back (a game) | アーカイブ / アーカイブ済み / 元に戻す | |
+| Look again | もう一度探す | |
+| Skip for now | あとで | Short: it stands beside a longer button |
 | Top screen / Bottom screen | 上画面 / 下画面 | Nintendo DS and 3DS words: every Japanese player knows them |
 | Other screen | もう一方の画面 | |
 | Two screens (Settings page) | 2画面 | Short, like 「2画面表示」 |
@@ -95,7 +101,7 @@ Two exceptions where Japan has its own word: **OLED** is 有機EL (what every Ja
 | Start panel | Startパネル | Named after its button |
 | Side panel | サイドパネル | |
 | Theme / Theme pack | テーマ / テーマパック | |
-| Accent colour | アクセントカラー | |
+| Accent color | アクセントカラー | |
 | Highlight / highlighted | カーソル / 選択中 | Japanese menus call the highlight the cursor |
 | Highlight style | カーソルの見た目 | |
 | Surface | 質感 | What cards are "made of" |
@@ -114,6 +120,7 @@ Two exceptions where Japan has its own word: **OLED** is 有機EL (what every Ja
 | Collection | コレクション | |
 | Genre | ジャンル | |
 | Tile | タイル | |
+| Tiles show / Drawings show (Icon art rows) | タイルの表示 / イラストの内容 | |
 | Empty spot | 空きスペース | |
 | Shelves (home layout) | シェルフ | Rows you scroll through, like a console's shelves |
 | Shelf (games view, spines on a bookcase) | 本棚 | |
@@ -165,7 +172,7 @@ Two exceptions where Japan has its own word: **OLED** is 有機EL (what every Ja
 | Hidden games / Hide / Unhide | 非表示のゲーム / 非表示にする / 再表示 | |
 | Tuck away | こっそりしまう | Playful, a little secretive |
 | Private mode | プライベートモード | |
-| Favourite / Add to favorites | お気に入り / お気に入りに追加 | |
+| Favorite / Add to favorites | お気に入り / お気に入りに追加 | |
 | Up next | 次に遊ぶ | |
 | Pin to home | ホームにピン留め | Android's ピン留め |
 | Button prompts | ボタンガイド | Japanese games' word for on-screen button marks |

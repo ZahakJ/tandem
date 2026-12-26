@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -80,6 +81,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Collections
@@ -113,7 +115,7 @@ fun OverlayPanel(
     onBeside: () -> Unit = onClose,
     content: @Composable () -> Unit,
 ) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus, opaque = fullscreen, onBeside = onBeside) { progress ->
-    val inner: @Composable () -> Unit = { if (morph != null && progress != null) MorphBox(morph, progress) { content() } else content() }
+    val inner: @Composable () -> Unit = { if (morph != null && progress != null) MorphBox(morph, progress) { if (rememberNextFrame(morph)) content() } else content() }
     if (fullscreen) Box(Modifier.fillMaxSize()) { inner() } else PopupRoom {
         val sheet = LocalSheet.current
         Box(Modifier.onSizeChanged { sheet?.panel = it }, contentAlignment = Alignment.Center) { inner() }
@@ -156,26 +158,32 @@ private fun Scrim(
     // Known once the panel is laid out, before it is first drawn.
     val sheet = remember { Sheet() }
     sheet.whole = when { side || moving -> false; opaque || whole -> true; else -> null }
-    val out = Motion.turnOutMs
-    val into = Motion.turnInMs
+    // Going needn't take as long as coming did: what is under it is there already. All of it is quicker by the same amount,
+    // so one closed while it is still opening turns round without a jump.
+    val out = if (visible) Motion.turnOutMs else Motion.turnOutMs * 3 / 5
+    val into = if (visible) Motion.turnInMs else Motion.turnInMs * 3 / 5
     AnimatedVisibility(
         visible,
-        enter = fadeIn(if (opaque) Motion.timed(out, easing = LinearEasing) else Motion.timed(180)),
-        exit = fadeOut(if (sheet.on) Motion.timed(out, into, LinearEasing) else Motion.timed(150, easing = androidx.compose.animation.core.LinearOutSlowInEasing)),
+        enter = fadeIn(if (opaque) Motion.timed(out, easing = LinearEasing) else if (moving) Motion.timed(120, easing = Motion.Prompt) else Motion.timed(180)),
+        exit = fadeOut(if (sheet.on) Motion.timed(out, (Sheet.ms(out, into) - out).coerceAtLeast(0), LinearEasing) else Motion.timed(120, easing = Motion.Prompt)),
     ) {
         Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (opaque) 1f else 0.72f)).clickable(onClick = onBeside))
     }
     val rtl = isRtl
+    // One growing out of a tile is made in the frame after the press: the dim answers the press alone, and in time.
+    val next = rememberNextFrame(visible)
     AnimatedVisibility(
-        visible,
+        visible && (next || !moving),
         enter = if (side) sideIn(rtl) else EnterTransition.None,
         exit = if (side) sideOut(rtl) else ExitTransition.None,
     ) {
         val progress = if (moving) {
-            val p = transition.animateFloat({ spring(dampingRatio = 0.86f, stiffness = 420f, visibilityThreshold = 0.002f) }, label = "panel-morph") {
+            val p = transition.animateFloat({
+                if (targetState == EnterExitState.Visible) spring(dampingRatio = 0.86f, stiffness = 900f, visibilityThreshold = 0.002f) else Motion.timed(130, easing = Motion.Prompt)
+            }, label = "panel-morph") {
                 if (it == EnterExitState.Visible) 1f else 0f
             }
-            p::value
+            ({ Motion.ahead(p.value, visible) })
         } else null
         val still = Motion.still
         // A small panel pops in over the screen.
@@ -186,11 +194,12 @@ private fun Scrim(
             if (still) snap() else if (targetState == EnterExitState.Visible) spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium) else Motion.timed(100)
         }, label = "panel-pop") { if (still) 1f else when (it) { EnterExitState.PreEnter -> 0.85f; EnterExitState.Visible -> 1f; EnterExitState.PostExit -> 0.95f } }
         // One that fills the screen changes places with it, as a page does ([Sheet]).
-        val turn = transition.animateFloat({ if (targetState == EnterExitState.Visible || sheet.on) Motion.timed(Sheet.ms(out, into), easing = LinearEasing) else snap() }, label = "panel-turn") {
+        val turning = transition.animateFloat({ if (targetState == EnterExitState.Visible || sheet.on) Motion.timed(Sheet.ms(out, into), easing = Motion.Begun) else snap() }, label = "panel-turn") {
             if (it == EnterExitState.Visible) 1f else 0f
         }
+        val turn = { Motion.ahead(turning.value, visible) }
         if (!visible && sheet.on) DisposableEffect(Unit) {
-            val shown = { Sheet.content(turn.value, out, into) }
+            val shown = { Sheet.content(turn(), out, into) }
             Sheet.leaving += shown
             onDispose { Sheet.leaving -= shown }
         }
@@ -204,15 +213,15 @@ private fun Scrim(
                     .menuBackdrop(blursBehindMenus)
                     .onSizeChanged { sheet.screen = it }
                     .drawBehind {
-                        if (sheet.on && turn.value < 1f) sheet.plate(this, turn.value, out, into, card, opaque)
+                        if (sheet.on && turn() < 1f) sheet.plate(this, turn(), out, into, card, opaque)
                     },
             ) {
                 Box(
                     if (side || moving) Modifier.fillMaxSize() else Modifier.fillMaxSize().graphicsLayer {
-                        val s = if (sheet.on) Sheet.scale(turn.value, out, into) else pop.value
+                        val s = if (sheet.on) Sheet.scale(turn(), out, into) else pop.value
                         scaleX = s
                         scaleY = s
-                        alpha = if (sheet.on) Sheet.content(turn.value, out, into) else fade.value
+                        alpha = if (sheet.on) Sheet.content(turn(), out, into) else Motion.ahead(fade.value, visible)
                     },
                 ) {
                     CompositionLocalProvider(LocalBehindMenus provides blursBehindMenus, LocalSheet provides sheet) { content(progress) }
@@ -251,8 +260,8 @@ internal class Sheet {
         /** Sheets on their way out, by how much of each still shows: what opens in their place waits for it. */
         val leaving = mutableStateListOf<() -> Float>()
 
-        /** The panel's words start on the last faint third of the screen's, so there is no moment with neither. */
-        private fun lead(out: Int) = out * 2 / 3
+        /** The panel's words start while the screen's still fade, both faint, so an empty card is never all there is to see. */
+        private fun lead(out: Int) = out / 3
 
         fun ms(out: Int, into: Int) = lead(out) + into
         // Without motion (both lengths 0) a panel is there or it isn't.
@@ -404,7 +413,7 @@ fun GameMenu() {
         val runningIn = runningOf(g)
         val running = runningIn != null
         // No box art yet (a game just added): Edit… says so, since Find art is the first thing there.
-        val noArt = remember(g.key, meta.box) { Libraries.of(g)?.box(g) == null }
+        val noArt = remember(g.key, meta.box) { Libraries.of(g)?.ownBox(g) == null }
         val actions = buildList {
             // On the PC and not here (ShopGet.kt): A gets it, or shows how far it is.
             if (g.remote != null) addAll(ShopUi.menuActions(g) { Nav.closeOverlays() })
@@ -415,6 +424,7 @@ fun GameMenu() {
             val queued = UpNext.contains(g)
             add(StatusUi.action(g) { StatusUi.focusPage(routeKey, g); StatusUi.pageFor = g.key })
             add(RatingUi.action(g, back = { FocusMemory.remember(routeKey + ":main", "myrating"); Nav.menuFor = g }) { Nav.closeMenus() })
+            if (SaveUi.offered) add(SaveUi.action(g) { Nav.closeMenus() })
             add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g) })
             // On this week's board: other picks for its row, and Don't suggest this (WeekBoardUi.kt).
             addAll(weekMenuActions(g) { Nav.closeMenus() })
@@ -446,7 +456,7 @@ fun GameMenu() {
             // Everything you change about the game, art first: Find art and what each screen shows lead its Art section.
             add(MenuAction("edit", Tx.s(R.string.menus_game_edit), Glyph.Pencil, Palette.Butter,
                 value = if (noArt) Tx.s(R.string.menus_game_edit_no_art) else if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
-                help = Tx.s(R.string.menus_game_edit_help)) {
+                help = Tx.s(R.string.menus_game_edit_help).takeIf { !ScreenRoles.oneScreen }) {
                 GameEditor.edit(g); Nav.closeOverlays()
             })
             add(MenuAction("view", Tx.s(R.string.menus_game_view), Glyph.Sort, Palette.Sky, value = Tx.s(R.string.menus_game_view_value)) {
@@ -559,7 +569,13 @@ fun GroupMenu() {
             GroupTarget.Genres -> TileArt.Tandem(TIcon.Genres, color)
             else -> TileArt.Tandem(TIcon.Star, color)
         }
-        MenuSpec("groupmenu", targetTitle(t), Tx.s(R.string.menus_group_subtitle), color, actions) { TileArtView(art, 120.dp) }
+        MenuSpec("groupmenu", targetTitle(t), Tx.s(R.string.menus_group_subtitle), color, actions) {
+            // As large as the card gives it room, never larger: on a narrow screen the card is smaller than the tile was
+            // drawn, and a letter tile showed a slice of its name.
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().testTag("group-tile"), contentAlignment = Alignment.Center) {
+                TileArtView(art, minOf(maxWidth, maxHeight, 120.dp))
+            }
+        }
     }
 }
 
@@ -573,6 +589,10 @@ data class ConfirmRequest(
     val alt: (() -> String)? = null, val altAction: () -> Unit = {},
     /** Something that can't be undone: [yes] acts only when held (HoldConfirm.kt). */
     val hold: Boolean = false,
+    /** B or Cancel. Not called when the popup only goes away (Home, the app closing): then there was no answer. */
+    val no: () -> Unit = {},
+    /** Drawn between the title and [detail]: a list that is read row by row. */
+    val body: (@Composable () -> Unit)? = null,
 )
 
 /** Favourites [g], or takes it out again, with its sound and an Undo: the Y menu's row and the Favourite button. */
@@ -587,14 +607,14 @@ internal fun toggleFavorite(g: Game) {
 object Confirm {
     var request by mutableStateOf<ConfirmRequest?>(null)
 
-    fun ask(title: () -> String, detail: () -> String, yes: () -> String, alt: (() -> String)? = null, altAction: () -> Unit = {}, action: () -> Unit) {
+    fun ask(title: () -> String, detail: () -> String, yes: () -> String, alt: (() -> String)? = null, altAction: () -> Unit = {}, no: () -> Unit = {}, body: (@Composable () -> Unit)? = null, action: () -> Unit) {
         FocusMemory.forget("confirm")
-        request = ConfirmRequest(title, detail, yes, action, alt, altAction)
+        request = ConfirmRequest(title, detail, yes, action, alt, altAction, no = no, body = body)
     }
 
     /** [ask] with words that are what they are. */
     fun ask(title: String, detail: String, yes: String, alt: String? = null, altAction: () -> Unit = {}, action: () -> Unit) =
-        ask({ title }, { detail }, { yes }, alt?.let { { it } }, altAction, action)
+        ask({ title }, { detail }, { yes }, alt?.let { { it } }, altAction, action = action)
 
     /**
      * For something that can't be undone: the popup opens on [yes], which acts only once A (or a finger) has been
@@ -607,6 +627,9 @@ object Confirm {
     }
 
     fun close() { request = null; Nav.focusTick++ }
+
+    /** B or Cancel. */
+    fun back() { val r = request; close(); r?.no?.invoke() }
 }
 
 @Composable
@@ -614,16 +637,27 @@ fun ConfirmOverlay() {
     val req = Confirm.request
     val shown = rememberLatest(req)
     InterceptButtons(req != null) { true }
-    OverlayPanel(req != null, onClose = { Confirm.close() }) {
+    OverlayPanel(req != null, onClose = { Confirm.back() }) {
         val r = shown ?: return@OverlayPanel
         val target = rememberFocusTarget("confirm", listOfNotNull("no", "alt".takeIf { r.alt != null }, "yes"))
-        PanelSurface(Modifier.width(if (r.alt != null) 560.dp else 470.dp)) {
+        PanelSurface(Modifier.width(if (r.body != null) 680.dp else if (r.alt != null) 560.dp else 470.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pip(60.dp, mood = 2)
-                Text(r.title(), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(r.detail(), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis)
+                val body = r.body
+                if (body != null) {
+                    // A list to be read has the height: Pip stands beside the question, and the words begin where the rows do.
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Pip(36.dp, mood = 2)
+                        Text(r.title(), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    body()
+                    Text(r.detail(), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                } else {
+                    Pip(60.dp, mood = 2)
+                    Text(r.title(), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(r.detail(), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis)
+                }
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    PillButton(Tx.s(R.string.menus_confirm_cancel), Palette.Mint, Modifier.takesFocus("confirm", "no", target == "no")) { Confirm.close() }
+                    PillButton(Tx.s(R.string.menus_confirm_cancel), Palette.Mint, Modifier.takesFocus("confirm", "no", target == "no")) { Confirm.back() }
                     if (r.alt != null) PillButton(r.alt.invoke(), Palette.Lavender, Modifier.takesFocus("confirm", "alt", target == "alt")) {
                         Confirm.close()
                         r.altAction()
@@ -636,6 +670,10 @@ fun ConfirmOverlay() {
                         r.action()
                     }
                 }
+                if (ScreenRoles.alone && r.body == null) FitHints(Modifier.padding(top = 6.dp)) {
+                    ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                    ButtonHint("B", Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, onClick = { Confirm.back() })
+                }
             }
         }
     }
@@ -646,6 +684,9 @@ fun ConfirmOverlay() {
 
 /** The search text stays between visits; Clear (or X) empties it. */
 object SearchState {
+    /** What typing finds [g] by: its title, and an arcade set's other names and its file's short one. */
+    fun words(g: Game): String = io.github.zahakj.tandem.data.ArcadeNames.of(g)?.let { n -> (listOf(g.title) + n.names + n.set).joinToString(" ") } ?: g.title
+
     var query by mutableStateOf("")
     /** Whether the results (rather than the keyboard) were used last, so focus goes back to the right side. */
     var inResults by mutableStateOf(false)
@@ -722,7 +763,7 @@ fun SearchOverlay() {
     val index = remember(libs, meta, io.github.zahakj.tandem.data.OwnStore.data, showHidden, open, only) {
         if (!open) emptyList() else {
             val tidied = HashMap<String, String>()
-            Collections.visibleGames().let { all -> if (only == null) all else all.filter { it.key in only } }.map { Searchable(it, normalize(it.title), Collections.filterView(it, tidied)) }
+            Collections.visibleGames().let { all -> if (only == null) all else all.filter { it.key in only } }.map { Searchable(it, normalize(SearchState.words(it)), Collections.filterView(it, tidied)) }
         }
     }
     // Made once per index, not on every letter typed (the filter row keys its own work on the list it gets).
@@ -826,9 +867,10 @@ fun SearchOverlay() {
                                 count()
                             }
                         }
-                        Row(Modifier.padding(horizontal = 18.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (SearchState.scope == null) count()
-                            Spacer(Modifier.weight(1f))
+                        // Beside the hints where they fit, else above them.
+                        val narrow = oneNarrow
+                        if (narrow && SearchState.scope == null) Box(Modifier.padding(horizontal = 18.dp)) { count() }
+                        val hints: @Composable RowScope.() -> Unit = {
                             if (SearchState.inFilters) {
                                 ButtonHint("L1 R1", Tx.s(R.string.menus_search_filter_move), Palette.Sky)
                                 ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
@@ -837,6 +879,14 @@ fun SearchOverlay() {
                                 ButtonHint("Y", Tx.s(R.string.menus_search_options), Palette.Butter)
                             }
                             ButtonHint("B", Tx.s(R.string.menus_search_keys), Palette.Lavender)
+                        }
+                        if (narrow) {
+                            // On the keys their own hints are under them, and these buttons do nothing yet.
+                            if (SearchState.inResults) FitHints(Modifier.padding(horizontal = 10.dp, vertical = 2.dp), hints)
+                        } else Row(Modifier.padding(horizontal = 18.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            if (SearchState.scope == null) count()
+                            Spacer(Modifier.weight(1f))
+                            hints()
                         }
                     }
                 }
@@ -879,12 +929,13 @@ fun normalize(s: String): String =
     Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(MARKS, "")
         .map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").replace(SPACES, " ").trim()
 
-/** Compact play time for pills and stats: "45m", "2h 5m". */
+/** Compact play time for pills and stats: "45m", "2h", "2h 5m". */
 fun formatPlayTime(seconds: Long): String {
     val m = seconds / 60
     return when {
         m < 1 -> Tx.s(R.string.menus_time_short_under)
         m < 60 -> Tx.p(R.plurals.menus_time_short_minutes, m.toInt())
+        m % 60 == 0L -> Tx.p(R.plurals.menus_time_short_whole_hours, (m / 60).toInt())
         else -> (m / 60).toInt().let { h -> Tx.p(R.plurals.menus_time_short_hours, h, h, (m % 60).toInt()) }
     }
 }

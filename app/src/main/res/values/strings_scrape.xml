@@ -77,6 +77,7 @@
     <string name="scrape_lb_ask_skip">Skip LaunchBox</string>
     <string name="scrape_background_top">Scraping in the background: progress is on the top screen</string>
     <string name="scrape_background_bottom">Scraping in the background: progress is on the bottom screen</string>
+    <!-- The line above on a handheld with one screen. -->
 
     <!-- Which games a scrape covers. -->
     <string name="scrape_scope_all">All systems</string>
@@ -89,6 +90,8 @@
     <string name="scrape_tile_physical">Physical box</string>
     <string name="scrape_tile_box_detail">The cover on every card</string>
     <string name="scrape_tile_hero_detail">Wide art for the bottom screen</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_tile_hero_detail_one">Wide art behind a game</string>
     <string name="scrape_tile_logo_detail">The name, over the hero</string>
     <string name="scrape_tile_title_detail">The game\'s title screen</string>
     <string name="scrape_tile_gameplay_detail">A moment of play</string>
@@ -102,11 +105,23 @@
     <!-- Beside the art tiles: where the highlighted kind of art shows up in Tandem. -->
     <string name="scrape_where_box">Box art: the cover on every game card, on the shelves and with a game\'s details. The one picture every layout uses.</string>
     <string name="scrape_where_hero">Hero: wide key art. It fills the bottom screen behind a game\'s details, the Spotlight backdrop and the art behind a highlighted game.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_where_hero_one">Hero: wide key art. It fills the screen behind a highlighted game, and the Spotlight backdrop.</string>
     <string name="scrape_where_logo">Logo: the game\'s name drawn as art, laid over the hero on the bottom screen and in Spotlight instead of plain text.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_where_logo_one">Logo: the game\'s name drawn as art, laid over the hero instead of plain text.</string>
     <string name="scrape_where_title">Title screen: shown behind a game when it has no hero, and one of the pictures the bottom screen picks from.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_where_title_one">Title screen: shown behind a game when it has no hero.</string>
     <string name="scrape_where_gameplay">Gameplay: a still from play. Shown behind a game when it has no hero or title screen, and one of the pictures the bottom screen picks from. It doesn\'t move: clips are Video.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_where_gameplay_one">Gameplay: a still from play. Shown behind a game when it has no hero or title screen. It doesn\'t move: clips are Video.</string>
     <string name="scrape_where_video">Video: a short clip that plays over the hero a moment after you highlight a game, when Two screens › Art &amp; video › Video snaps is on.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_where_video_one">Video: a short clip that plays over the hero a moment after you highlight a game, when Screen › Art &amp; video › Video snaps is on.</string>
     <string name="scrape_where_video_off">Video: a short clip that plays over the hero a moment after you highlight a game, when Two screens › Art &amp; video › Video snaps is on (it\'s off now).</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_where_video_off_one">Video: a short clip that plays over the hero a moment after you highlight a game, when Screen › Art &amp; video › Video snaps is on (it\'s off now).</string>
     <string name="scrape_where_physical">Physical box: real scans of the box\'s front and spine, for the Shelf view and box-shaped covers.</string>
 
     <!-- The scrape screen's setup. -->
@@ -279,6 +294,8 @@
     <!-- "4 of 6 on": how many sources are on. -->
     <string name="scrape_settings_sources_value">%1$d of %2$d on</string>
     <string name="scrape_settings_sources_help">Choose where artwork and details come from.</string>
+    <string name="scrape_settings_from_games">Pictures from games</string>
+    <string name="scrape_settings_from_games_help">Games without art show the picture in their own file.</string>
     <string name="scrape_settings_clear">Clear downloaded media</string>
     <string name="scrape_settings_clear_none">Nothing yet</string>
     <!-- "1,204 files · 2.31 GB". (The English has always said "files", even for one.) -->
@@ -337,6 +354,8 @@
     <string name="scrape_guide_libretro_sends">Picture names made from each game\'s file name or title.</string>
     <string name="scrape_guide_hltb_1">Uses the search on howlongtobeat.com. It may stop working if the site changes.</string>
     <string name="scrape_guide_hltb_2">Times show on the bottom screen.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="scrape_guide_hltb_2_one">Times show with a game\'s details.</string>
     <string name="scrape_guide_hltb_sends">Each game\'s title.</string>
 
     <!-- A source's state, two or three words on a pill. -->
@@ -441,6 +460,8 @@
     <string name="scrape_note_lb_needs">LaunchBox needs its database: Settings › Library &amp; art › Set up sources › LaunchBox</string>
     <string name="scrape_note_lb_missing_systems">Some systems aren\'t in the LaunchBox download yet; download it again to add them</string>
     <string name="scrape_now_lb_looking">Looking games up in LaunchBox…</string>
+    <!-- On the scrape card while a source's list of its pictures is fetched, before the first game. -->
+    <string name="scrape_now_lists">Reading the list of pictures…</string>
     <string name="scrape_note_lb_unreadable">Couldn\'t read the LaunchBox database</string>
     <!-- Notes in the art chooser. -->
     <string name="scrape_note_igdb_short">Couldn\'t reach IGDB</string>
@@ -544,4 +565,19 @@
     <string name="scrape_iidb_credit">%1$s Art from iiDB by iiSU: iidb.iisu.network</string>
     <string name="scrape_guide_ss_note">Needs a developer ID from ScreenScraper as well as a login. LaunchBox and libretro work without an account.</string>
     <string name="scrape_key_after_dev">Enter last</string>
+
+    <string name="scrape_shape_title">Cover shape</string>
+    <string name="scrape_shape_box">As the box</string>
+    <string name="scrape_shape_square">Square</string>
+    <string name="scrape_shape_tall">Tall</string>
+    <string name="scrape_shape_rest">Like the rest</string>
+    <string name="scrape_shape_note">If no source has it, the next best is used, never stretched.</string>
+    <string name="scrape_shape_only">Only for %1$s</string>
+    <string name="scrape_shape_redo">Redo covers in this shape</string>
+    <string name="scrape_shape_redo_detail">Yours and locked ones stay</string>
+    <string name="scrape_shape_redo_none">Nothing to redo</string>
+    <plurals name="scrape_shape_redo_count">
+        <item quantity="one">%1$d cover</item>
+        <item quantity="other">%1$d covers</item>
+    </plurals>
 </resources>

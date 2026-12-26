@@ -6,7 +6,7 @@
 
 ### Tandemにはゲーム、BIOSファイル、エミュレーターがついてきますか？
 
-いいえ。Tandemは手持ちのゲームを並べて、自分でインストールしたエミュレーターで起動するだけです。ゲームやシステムファイルをダウンロードすることはありません。ネットから取ってくるのは、情報の取得で集めるアートワークとゲーム情報、それにサインインしたときのRetroAchievementsの進み具合だけです。
+いいえ。Tandemは手持ちのゲームを並べて、本体にあるエミュレーターで起動するだけです。ゲームやシステムファイルをダウンロードすることはありません。ネットから取ってくるのは、頼まれたときのエミュレーター、情報の取得で集めるアートワークとゲーム情報、それにサインインしたときのRetroAchievementsの進み具合だけです。
 
 ### どの端末で動きますか？
 
@@ -26,7 +26,7 @@ Android 11以降ならどの端末でも動きます。TandemはAYN Thorの2画�
 
 ### ES-DEやCocoonも使い続けられますか？
 
-はい。Tandemはそれらのファイルを変えず、同じフォルダとアートワークを読みこみます。自由に行き来できます。データを持ってくる方法は[インポート](importing.md)をご覧ください。
+はい。Tandemはそれらのファイルを変えず、同じフォルダとアートワークを読みこみます。ES-DEのメディアフォルダも、コピーせずに使います。[ES-DEのリストにあるエミュレーター](platforms.md#emulators-from-es-de)も選べます。自由に行き来できます。データを持ってくる方法は[インポート](importing.md)をご覧ください。
 
 ### AndroidアプリやPCゲームにも対応していますか？
 
@@ -61,7 +61,7 @@ Android 11以降ならどの端末でも動きます。TandemはAYN Thorの2画�
 
 ### Shizukuは必要ですか？
 
-いいえ。なくてもフロントエンドとしてはすべての機能が使えます。ゲームが毎回最初から始まるだけです。Shizukuがあると、再開、ゲームの終了、下画面からのスクショ、デッキ、パフォーマンスのプロファイル、Peanuts Nativeなどが使えるようになります。一覧は[Shizukuを使う機能](resume.md#what-shizuku-is-used-for)にあります。
+いいえ。なくてもフロントエンドとしてはすべての機能が使えます。ゲームが毎回最初から始まるだけです。Shizukuがあると、再開、ゲームの終了、下画面からのスクショ、デッキ、パフォーマンスのプロファイル、Peanuts Nativeなどが使えるようになります。一覧は[Shizukuを使う機能](resume.md#what-shizuku-is-used-for)にあります。AYNとRetroidの本体なら、これらにもShizukuは不要です。**設定 › プレイ › プレイ › 本体アクセス**で**本体内蔵**を選んでください。
 
 ### Tandemのアップデート方法と、アップデートのお知らせを止める方法は？
 
@@ -71,7 +71,7 @@ GitHub Releasesからインストールした場合、Tandemは1日1回確認し
 
 ### Switchのゲームはどのアプリで動きますか？
 
-Eden Duo（またはEden）です。ただしPeanuts Nativeでビルドしたゲームはネイティブで動き、**⚡ ネイティブ**のバッジがつきます。Eden DuoとPeanuts Nativeの両方があれば、新しいほうのセーブがゲームと一緒に引き継がれます。[Switchのゲーム](switch.md)をご覧ください。
+Eden Duo（またはEden）です。ただしPeanuts Nativeでビルドしたゲームはネイティブで動き、**⚡ ネイティブ**のバッジがつきます。Eden DuoとPeanuts Nativeの両方があれば、新しいほうのセーブデータがゲームと一緒に引き継がれます。[Switchのゲーム](switch.md)をご覧ください。
 
 ### ホーム画面に置いておくだけで電池を使いますか？
 
@@ -144,16 +144,16 @@ Eden Duo（またはEden）です。ただしPeanuts Nativeでビルドしたゲ
 
 メッセージの一覧は[取得で何も見つからないとき](scraping.md#when-a-scrape-finds-nothing)にあります。
 
-### SwitchのセーブがEden DuoとPeanuts Nativeの間で引き継がれない
+### SwitchのセーブデータがEden DuoとPeanuts Nativeの間で引き継がれない
 
-セーブの同期には、次のすべてが必要です。
+セーブデータの同期には、次のすべてが必要です。
 
 - Eden Duo（ふつうのEdenではなく）、
 - Peanuts Nativeでビルドしたゲーム、
 - root化した携帯ゲーム機で動いているShizuku、
 - そして、ゲームがまだ開いていない状態でTandemから起動すること。
 
-コピーすると、ピップが「…のセーブから続けました」と言います。できなかったときは理由を言い、どちらのセーブもそのまま残ります。置きかえたセーブは`ROMs/tandem/save-sync/backups/`に保管されます。[Switchのゲーム](switch.md#one-save-across-eden-duo-and-peanuts-native)をご覧ください。
+コピーすると、ピップが「…のセーブデータから続けました」と言います。できなかったときは理由を言い、どちらのセーブデータもそのまま残ります。置きかえたセーブデータは`ROMs/tandem/save-sync/backups/`に保管されます。[Switchのゲーム](switch.md#one-save-across-eden-duo-and-peanuts-native)をご覧ください。
 
 ### Switchのゲームに「ネイティブ版をビルド」が出ない
 

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Merged only into a debug build made with -PsaveCheck: save sync tried on a real handheld without a real save in
+     reach. An app of its own, with nothing of Tandem's that starts by itself, is a Home app or reads other storage: no
+     file access is even declared, so Android keeps it to its own folder. adb runs its steps (SaveCheck.kt).
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission tools:node="removeAll" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only for the Switch part, which goes through the shell Shizuku gives: allowed by the handheld's owner, in Shizuku. -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+    <application android:label="Tandem save check" tools:replace="android:label">
+        <activity tools:node="removeAll" />
+        <service tools:node="removeAll" />
+        <receiver tools:node="removeAll" />
+        <provider tools:node="removeAll" />
+        <activity
+            android:name="io.github.zahakj.tandem.savecheck.SaveCheckActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+    </application>
+
+    <!-- Run by adb only: nothing on the handheld can start an instrumentation. -->
+    <instrumentation
+        android:name="io.github.zahakj.tandem.savecheck.SaveCheck"
+        android:targetPackage="${applicationId}" />
+</manifest>

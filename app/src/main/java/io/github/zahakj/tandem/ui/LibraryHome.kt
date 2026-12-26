@@ -192,7 +192,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
 private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val m = g.meta
     val color = Palette.forName(g.platform.id)
-    FocusCard(modifier.fillMaxWidth().height(50.dp), glow = color, shape = RoundedCornerShape(14.dp), onFocus = onFocus, entry = true, onClick = onClick) {
+    FocusCard(modifier.fillMaxWidth().height(50.dp * textRoom), glow = color, shape = RoundedCornerShape(14.dp), onFocus = onFocus, entry = true, onClick = onClick) {
         Row(Modifier.fillMaxSize().background(Palette.Card.copy(alpha = 0.55f)).padding(horizontal = 6.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))) { GameArt(g) }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {

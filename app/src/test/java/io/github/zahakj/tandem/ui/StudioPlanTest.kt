@@ -133,6 +133,7 @@ class StudioPlanTest {
         for (layout in layouts) {
             assertTrue(!StudioPlan.offers("Stats and Quick buttons", home(layout)))
             assertTrue(!StudioPlan.offers("Bar buttons", home(layout, systemBar = false)))
+            assertTrue("no icons to color", !StudioPlan.offers("Bar buttons", StudioPlan.State(layout, barEmpty = true)) && StudioPlan.offers("Bar icons", StudioPlan.State(layout, barEmpty = true)))
             assertTrue(!StudioPlan.offers("Bar icons", home(layout, systemBar = false)))
             assertTrue(!StudioPlan.offers("Picture dimming", StudioPlan.State(layout, picture = false)))
             assertTrue(!StudioPlan.offers("Dock icons", StudioPlan.State(layout, dock = false)))
@@ -221,5 +222,52 @@ class StudioPlanTest {
         assertNotNull(StudioPlan.pointer("topbar", StudioPlan.State("prism")))
         assertNull(StudioPlan.pointer("topbar", StudioPlan.State("console")))
         assertNull(StudioPlan.pointer("dock", StudioPlan.State("grid")))
+    }
+
+    /** With one screen, what shows only on the other one is not offered; everything else is, as before. */
+    @Test fun oneScreenOffersWhatShowsOnIt() {
+        for (l in StudioPlan.layouts) {
+            val two = StudioPlan.State(l)
+            val one = two.copy(oneScreen = true)
+            val gone = StudioPlan.offered(two) - StudioPlan.offered(one).toSet()
+            assertEquals(l, StudioPlan.offered(two).filter { StudioPlan.place(it, two) == StudioPlan.Place.Other && it != "Customize widgets" }, gone)
+            assertTrue("$l: Bottom screen", "Bottom screen" in gone)
+        }
+    }
+
+    /** The deck on a screen it shares: room for a line of options, and the home still over it. */
+    @Test fun theDeckLeavesRoomForTheHome() {
+        for (tall in listOf(320, 360, 480, 540, 720)) for (font in listOf(1f, 1.3f)) {
+            val deck = StudioFit.deck(androidx.compose.ui.unit.Dp(tall.toFloat()), font).value
+            assertTrue("$tall x$font: $deck", deck >= 230f && deck <= tall * 0.75f)
+        }
+    }
+
+    /** The homes of games have no system's icon: Icon art is there for the folder panel, or for a pack's frames over covers. */
+    @Test fun iconArtIsOfferedWhereItShows() {
+        val games = listOf("carousel", "list", "spotlight", "stage", "console")
+        for (l in StudioPlan.layouts - games.toSet()) assertEquals(l, StudioPlan.Place.Home, StudioPlan.place("Icon art", StudioPlan.State(l)))
+        for (l in games) {
+            // The Console has it beside the highlighted system, where there is another screen.
+            assertEquals(l, if (l == "console") StudioPlan.Place.Other else StudioPlan.Place.Nowhere, StudioPlan.place("Icon art", StudioPlan.State(l)))
+            assertFalse(l, StudioPlan.offers("Icon art", StudioPlan.State(l, oneScreen = true)))
+            assertEquals(l, StudioPlan.Place.Pages, StudioPlan.place("Icon art", StudioPlan.State(l, folderPanel = true)))
+            assertEquals(l, if (l == "spotlight") StudioPlan.Place.Pages else StudioPlan.Place.Home, StudioPlan.place("Icon art", StudioPlan.State(l, packFrames = true)))
+        }
+    }
+
+    /** What Tandem draws is offered only where a drawing shows: with a set, or on the homes whose tiles wear one. */
+    @Test fun drawingsAreOfferedWhereTheyShow() {
+        val letters = { l: String -> StudioPlan.State(l, setWorn = false, tilesDrawn = false) }
+        for (l in listOf("grid", "console")) {
+            assertFalse(l, StudioPlan.offers("Drawings show", letters(l)))
+            assertTrue(l, StudioPlan.offers("Drawings show", letters(l).copy(tilesDrawn = true)))
+            assertTrue(l, StudioPlan.offers("Drawings show", letters(l).copy(setWorn = true)))
+        }
+        for (l in listOf("shelves", "orbit", "prism")) assertTrue(l, StudioPlan.offers("Drawings show", letters(l)))
+        for (l in listOf("carousel", "list", "spotlight", "stage")) assertFalse(l, StudioPlan.offers("Drawings show", StudioPlan.State(l)))
+        assertFalse("beside a system on the other screen", StudioPlan.offers("Drawings show", StudioPlan.State("console", oneScreen = true)))
+        for (l in listOf("shelves", "spotlight")) assertFalse(l, StudioPlan.offers("Tiles show", StudioPlan.State(l)))
+        assertTrue(StudioPlan.offers("Tiles show", StudioPlan.State("grid")))
     }
 }

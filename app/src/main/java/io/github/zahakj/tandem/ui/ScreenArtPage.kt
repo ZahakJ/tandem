@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,6 +49,7 @@ import io.github.zahakj.tandem.data.MediaKind
 import io.github.zahakj.tandem.data.ScrapeConfig
 import io.github.zahakj.tandem.data.ScrapeSource
 import io.github.zahakj.tandem.data.ScreenArt
+import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -99,13 +101,38 @@ object ScreenArtUi {
         Undo.offer(toast) { ScreenArt.pin(g, setOf(screen), before) }
     }
 
-    fun screenName(s: ArtScreen): String = Tx.s(if (s == ArtScreen.Top) R.string.library_screenart_top else R.string.library_screenart_bottom)
+    /**
+     * Adjusts [file] on [screen] (ArtFraming.kt). A picture [chosen] in the list goes on the screen with it, as A would
+     * put it there; one Undo takes back both. The frame is the picture's: a game that shows the very same file has it too.
+     */
+    internal fun adjust(g: Game, screen: ArtScreen, file: File, chosen: Boolean) {
+        val saved = ArtFrames.of(file, screen)
+        ArtFraming.open(
+            if (screen == ArtScreen.Top) ScreenSlot.Top else ScreenSlot.Bottom, file, saved,
+            tint = SystemColors.of(g.platform.id), whole = strictOf(screen),
+        ) { frame ->
+            val was = Libraries.byKey(g.key)?.meta ?: g.meta
+            val pin = ScreenArt.pinOf(was, screen)
+            val puts = chosen && pin != file.path
+            if (frame == saved && !puts) return@open
+            val old = Store.meta.filterValues { file.path in ScreenArt.framesOf(it, screen) }.mapValues { (_, m) -> ScreenArt.framesOf(m, screen)[file.path] }
+                .let { if (g.key in it) it else it + (g.key to null) }
+            Store.updateAll(old.mapValues { { m: io.github.zahakj.tandem.data.GameMeta -> ScreenArt.framed(m, screen, file.path, frame) } })
+            if (puts) { hovered = null; ScreenArt.pin(g, setOf(screen), file.path) }
+            Undo.offer(Tx.s(if (frame == null && saved != null) R.string.frame_auto_toast else R.string.frame_kept_toast)) {
+                Store.updateAll(old.mapValues { (_, f) -> { m: io.github.zahakj.tandem.data.GameMeta -> ScreenArt.framed(m, screen, file.path, f) } })
+                if (puts) ScreenArt.pin(g, setOf(screen), pin)
+            }
+        }
+    }
+
+    fun screenName(s: ArtScreen): String = Tx.s(if (ScreenRoles.oneScreen) R.string.settings_page_screens_one else if (s == ArtScreen.Top) R.string.library_screenart_top else R.string.library_screenart_bottom)
 
     /**
      * The screen that shows a game's details while you browse (its picture with the logo): the bottom one, or the top
      * one with the screens swapped. Previews of it are named for it ("Bottom screen"), never "the other screen".
      */
-    fun detailsScreen(): ArtScreen = if (ScreenRoles.libraryOnBottom) ArtScreen.Top else ArtScreen.Bottom
+    fun detailsScreen(): ArtScreen = if (ScreenRoles.libraryOnBottom || ScreenRoles.oneScreen) ArtScreen.Top else ArtScreen.Bottom
 
     /** The screens a game's art is chosen for: both with a second display, else the one screen there is. */
     fun screens(twoScreens: Boolean): List<ArtScreen> = if (twoScreens) ArtScreen.entries.toList() else listOf(ArtScreen.Top)
@@ -120,6 +147,7 @@ internal fun artOriginLabel(o: ArtOrigin): String = when (o) {
     ArtOrigin.Yours -> Tx.s(R.string.library_art_origin_yours)
     ArtOrigin.Download -> Tx.s(R.string.library_art_origin_download)
     ArtOrigin.Folder -> Tx.s(R.string.library_art_origin_folder)
+    ArtOrigin.Game -> Tx.s(R.string.library_art_origin_game)
 }
 
 /** The screens' shapes and sizes, in px, as ArtPick sees them. */
@@ -183,9 +211,9 @@ internal fun rememberShowing(g: Game): Showing {
     return state
 }
 
-/** Who chose what a screen shows: Pip for Tandem, a pin for you, as a small chip. */
+/** Who chose what a screen shows: Pip for Tandem, a pin for you, as a small chip; [brief]: Tandem by its name alone. */
 @Composable
-internal fun ChooserChip(pinned: Boolean, modifier: Modifier = Modifier, onArt: Boolean = false) {
+internal fun ChooserChip(pinned: Boolean, modifier: Modifier = Modifier, onArt: Boolean = false, brief: Boolean = false) {
     val color = if (pinned) Palette.Butter else Palette.Mint
     Row(
         (if (onArt) modifier.darkChip() else modifier).background(color.copy(alpha = if (onArt) 0.3f else 0.16f), RoundedCornerShape(50))
@@ -194,41 +222,52 @@ internal fun ChooserChip(pinned: Boolean, modifier: Modifier = Modifier, onArt: 
     ) {
         GlyphIcon(if (pinned) Glyph.Pin else Glyph.Pip, color, Modifier.size(14.dp))
         Spacer(Modifier.width(4.dp))
-        FitText(Tx.s(if (pinned) R.string.library_screenart_yours else R.string.library_screenart_tandem), MaterialTheme.typography.labelSmall, color = color)
+        val who = if (pinned) Tx.s(R.string.library_screenart_yours) else if (brief) "Tandem" else Tx.s(R.string.library_screenart_tandem) // tx-ok: the app's name
+        FitText(who, MaterialTheme.typography.labelSmall, color = color)
     }
 }
 
 /**
  * The two screens in the Art section: each as it will look, its name, and who chose its picture. A opens its page.
- * The top screen is the wider one, side by side as they sit on the handheld's two halves.
+ * The top screen is the wider one, side by side as they sit on the handheld's two halves; the words have the same room in both.
  */
 @Composable
 internal fun ScreensRow(
     g: Game, showing: Showing, route: String, target: String?, screens: List<ArtScreen> = ArtScreen.entries, onFocus: (String) -> Unit,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+      val gap = 10.dp
+      // What each card is beside its words: its screen at the card's height, and the gaps.
+      fun fixed(s: ArtScreen) = (ScreenCardHeight - ScreenCardPad * 2) * aspectOf(s) + ScreenCardPad * 2 + ScreenCardGap
+      val words = (maxWidth - gap * (screens.size - 1) - screens.fold(0.dp) { sum, s -> sum + fixed(s) }) / screens.size
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
         for (s in screens) {
             val id = ScreenArtUi.page(s)
             ScreenCard(
-                g, s, showing, Modifier.weight(if (s == ArtScreen.Top) 1.4f else 1f).takesFocus(route, id, target == id),
+                g, s, showing, Modifier.weight((fixed(s) + words).value.coerceAtLeast(1f)).takesFocus(route, id, target == id),
                 onFocus = { onFocus(id) },
             ) { ScreenArtUi.openScreen(g, s) }
         }
+      }
     }
 }
+
+private val ScreenCardHeight = 112.dp
+private val ScreenCardPad = 8.dp
+private val ScreenCardGap = 10.dp
 
 @Composable
 private fun ScreenCard(g: Game, s: ArtScreen, showing: Showing, modifier: Modifier, onFocus: () -> Unit, onClick: () -> Unit) {
     val shown = showing.of(s)
     val pinned = showing.pinned(s)
     val kind = shown?.let { sh -> kindOf(g, sh.file, sh.height.takeIf { it > 0 }?.let { sh.width.toFloat() / it }) }
-    FocusCard(modifier.height(112.dp), glow = if (pinned) Palette.Butter else Palette.Mint, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = onClick) {
-        Row(Modifier.fillMaxSize().background(Palette.CardHigh).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    FocusCard(modifier.height(ScreenCardHeight), glow = if (pinned) Palette.Butter else Palette.Mint, shape = RoundedCornerShape(18.dp), onFocus = onFocus, onClick = onClick) {
+        Row(Modifier.fillMaxSize().background(Palette.CardHigh).padding(ScreenCardPad), verticalAlignment = Alignment.CenterVertically) {
             ScreenFrame(s, shown, Modifier.fillMaxHeight())
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(ScreenCardGap))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                FitText(ScreenArtUi.screenName(s), MaterialTheme.typography.titleSmall)
-                ChooserChip(pinned)
+                ShrinkText(ScreenArtUi.screenName(s), MaterialTheme.typography.titleSmall)
+                ChooserChip(pinned, brief = true)
                 if (kind != null) Text(kind, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -238,12 +277,12 @@ private fun ScreenCard(g: Game, s: ArtScreen, showing: Showing, modifier: Modifi
 /** What kind of picture [file] is for [g], from where it sits ("Hero", "Screenshot"), for the screen cards. */
 private fun kindOf(g: Game, file: File, aspect: Float?): String {
     val m = g.meta
-    val k = when (file.path) {
+    val k = io.github.zahakj.tandem.inside.GamePictures.isWide(file)?.let { if (it) ArtKind.Hero else ArtKind.Icon } ?: when (file.path) {
         m.hero -> ArtKind.Hero
         m.titleScreen -> ArtKind.Title
         m.screenshot -> ArtKind.Shot
         m.box -> ArtKind.Box
-        else -> ScreenArt.kindOf(file.parentFile?.name.orEmpty(), aspect, yours = file.parentFile?.path == ScreenArt.userDir(g).path)
+        else -> ScreenArt.kindOf(io.github.zahakj.tandem.data.EsDe.artFolder(file), aspect, yours = file.parentFile?.path == ScreenArt.userDir(g).path)
     }
     return artKindLabel(k)
 }
@@ -257,13 +296,21 @@ private fun ScreenFrame(s: ArtScreen, shown: Shown?, modifier: Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         if (shown == null) GlyphIcon(Glyph.Image, Palette.Muted.copy(alpha = 0.5f), Modifier.size(22.dp))
-        else ScreenPicture(shown.file, shown.width, shown.height, widthOf(s), heightOf(s), strictOf(s))
+        else ScreenPicture(shown.file, shown.width, shown.height, widthOf(s), heightOf(s), strictOf(s), s)
     }
 }
 
-/** A picture as a screen of [w] x [h] px would draw it: cropped on its busy part, or (bottom) whole when it would go soft. */
+/**
+ * A picture as [screen], of [w] x [h] px, would draw it: through its frame (ArtFrame.kt) if it has one, else cropped on
+ * its busy part, or (bottom) whole when it would go soft.
+ */
 @Composable
-internal fun BoxScope.ScreenPicture(file: File, pw: Int, ph: Int, w: Int, h: Int, strict: Boolean) {
+internal fun BoxScope.ScreenPicture(file: File, pw: Int, ph: Int, w: Int, h: Int, strict: Boolean, screen: ArtScreen) {
+    val frame = rememberArtFrame(file, screen)
+    if (frame != null) {
+        FramedPicture(file, frame, w / 4, h / 4, Modifier.fillMaxSize())
+        return
+    }
     val align by produceState(Alignment.Center as Alignment, file, w, h) {
         value = withContext(Dispatchers.IO) { ArtPick.cropAlignment(file, w.toFloat() / h) }
     }
@@ -307,6 +354,8 @@ internal fun ScreenPage(g: Game, s: ArtScreen, route: String, color: Color, onBa
     // On the big screen: the highlighted picture, what Tandem would choose while Let Tandem choose is highlighted, or
     // what the screen shows now.
     val preview = hovered?.let { Shown(it.file, it.width, it.height) } ?: if (onTandem) auto else showing.of(s)
+    // R2 adjusts the picture on show: the highlighted one, or the one that is there.
+    ArtFraming.Offer(preview?.file) { f -> ScreenArtUi.adjust(g, s, f, chosen = hovered != null && f != current) }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 2.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(if (s == ArtScreen.Top) Glyph.TopScreen else Glyph.BottomScreen, color, Modifier.size(18.dp))
@@ -400,14 +449,14 @@ private fun TandemTile(auto: Shown?, s: ArtScreen, chosen: Boolean, modifier: Mo
         Column(Modifier.fillMaxSize().background(Palette.CardHigh)) {
             Box(Modifier.fillMaxWidth().weight(1f).background(Palette.Mint.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
                 if (auto != null) Box(Modifier.fillMaxSize().graphicsLayer { alpha = 0.38f }) {
-                    ScreenPicture(auto.file, auto.width, auto.height, widthOf(s), heightOf(s), strictOf(s))
+                    ScreenPicture(auto.file, auto.width, auto.height, widthOf(s), heightOf(s), strictOf(s), s)
                 }
                 Box(Modifier.size(34.dp).background(Palette.NightDeep.copy(alpha = 0.72f), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
                     GlyphIcon(Glyph.Pip, Palette.Mint, Modifier.size(22.dp))
                 }
                 if (chosen) Tick(Palette.Mint, Modifier.align(Alignment.TopEnd))
             }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 3.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp)) {
                 FitText(Tx.s(R.string.library_screenart_let_tandem), MaterialTheme.typography.labelMedium)
                 Text(Tx.s(R.string.library_screenart_let_tandem_sub), style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -437,7 +486,7 @@ private fun OptionTile(
     FocusCard(modifier.height(104.dp), glow = glow, shape = RoundedCornerShape(14.dp), onFocus = onFocus, onClick = onClick) {
         Column(Modifier.fillMaxSize().background(Palette.CardHigh)) {
             Box(Modifier.fillMaxWidth().weight(1f).background(Palette.NightDeep), contentAlignment = Alignment.Center) {
-                val boxy = o.kind == ArtKind.Box || o.kind == ArtKind.Front
+                val boxy = o.kind == ArtKind.Box || o.kind == ArtKind.Front || o.kind == ArtKind.Icon
                 val fit = o.kind == ArtKind.Logo || boxy || o.kind == ArtKind.Spine
                 AsyncImage(
                     rememberSizedRequest(o.file, 240), null, Modifier.fillMaxSize().padding(if (fit) 4.dp else 0.dp),
@@ -450,7 +499,7 @@ private fun OptionTile(
                 }
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 3.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FitText(artKindLabel(o.kind), MaterialTheme.typography.labelMedium, Modifier.weight(1f))
                     ScreenArt.sizeLabel(o)?.let { sz ->
                         Text(Sides.ltr(sz), style = MaterialTheme.typography.labelSmall, color = if (small) Palette.Peach else Palette.Muted, maxLines = 1)

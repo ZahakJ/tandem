@@ -24,8 +24,6 @@ import android.os.IBinder
 import android.os.Parcel
 import android.util.Log
 import android.view.InputDevice
-import rikka.shizuku.ShizukuBinderWrapper
-import rikka.shizuku.SystemServiceHelper
 import java.lang.reflect.Method
 import java.net.Inet4Address
 
@@ -114,9 +112,9 @@ object WifiRadio {
      */
     fun joinSaved(netId: Int): Boolean = runCatching {
         if (!Shell.ready()) return false
-        val raw = SystemServiceHelper.getSystemService("wifi") ?: return false
+        val raw = io.github.zahakj.tandem.access.Access.service("wifi") ?: return false
         val stub = Class.forName("android.net.wifi.IWifiManager\$Stub")
-        val manager = hidden(stub, "asInterface", IBinder::class.java).invoke(null, ShizukuBinderWrapper(raw)) ?: return false
+        val manager = hidden(stub, "asInterface", IBinder::class.java).invoke(null, raw) ?: return false
         val iface = Class.forName("android.net.wifi.IWifiManager")
         val connect = iface.methods.firstOrNull { it.name == "connect" } ?: return false
         val listenerType = connect.parameterTypes.firstOrNull { it.simpleName == "IActionListener" }

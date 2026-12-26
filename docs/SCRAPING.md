@@ -49,6 +49,18 @@ dump leftovers (`v13.0.2`, `+ Update`, `+ 2 DLC`, `.nsp`) are ignored, and Roman
 numbers ("Hades 2" finds "Hades II"). Failing an exact match, edition words ("Deluxe", "Definitive Edition", "HD"…)
 are set aside, and last comes the closest title by shared words, if close enough.
 
+**Arcade games.** Files of the arcade systems (`arcade`, `mame`, `fbneo`, `cps1` to `cps3`, `neogeo`, `naomi`, `naomi2`,
+`atomiswave`, `model2`, `model3`, `stv`) are MAME set names, so they are looked up by the set's title instead
+(`data/ArcadeNames.kt`). Titles come from `Mame.xml` in the same LaunchBox download (kept as `launchbox/arcade.tsv`), then
+from `assets/arcade-names.tsv`, a small table made by `tools/arcade-names.py` from the BSD-3-Clause files of MAME's source.
+MAME renames sets now and then; a set in neither is looked up by today's name for it (`assets/arcade-old-names.tsv`, made by
+`tools/arcade-old-names.py`, which finds the pairs by comparing ROM checksums and says how). A name used again for another
+game means today's game. A set still unknown keeps its file name. The order for details is the game's very title on its own platform, then on the
+other arcade platforms (Neo Geo AES, Neo Geo MVS, Arcade, NAOMI and so on), then its parent set's title, then a close title
+with the same numbers in it. libretro's pictures go by the whole title with its version, among the system's own list, MAME's
+and FinalBurn Neo's. A scrape doesn't rename these games: a source gives all sets of a game one name. BIOS and device sets
+(`ArcadeNames.FIRMWARE`) aren't listed unless the player did something with them.
+
 **Switch 2 games.** A game in the `switch2` system, or in the Switch system with a title ID starting 04, is looked
 up as what it is: on LaunchBox's Nintendo Switch 2 platform first, then Switch's; on IGDB on both platforms; and a
 ScreenScraper answer on another system it knows (a new Star Fox matched to the 1993 SNES game) is turned down.
@@ -150,7 +162,7 @@ once, in either mode.
 **The bottom screen** (1240 x 1080) picks among a game's key art, title screen and gameplay shots the one that stays
 sharp there (`ArtPick` with `strict`: a picture enlarged past 1.5x to cover the screen loses in proportion). When even
 the best is that small, it is shown whole, enlarged at most 1.5x, over a blurred copy of itself (`ContainedArt`): at the
-top in the details, centred in the art-only styles and the in-game companion. The top screen keeps cropping as before.
+top in the details, centerd in the art-only styles and the in-game companion. The top screen keeps cropping as before.
 
 **Cover address.** Next to the box art's file, a game's details keep the public https address it was downloaded
 from (`coverUrl`), for the Discord status's picture. Only credential-free addresses are kept: never ScreenScraper's
@@ -167,7 +179,7 @@ Art for the systems themselves (console photos, logos, backdrops), fetched only 
 
 | Source | Gives | How | Auth |
 | --- | --- | --- | --- |
-| Wikidata + Wikimedia Commons | Photo (P18), logo (P154, SVG rendered as see-through PNG) | One SPARQL query on `query.wikidata.org` with the systems' Wikidata ids (`ScrapeSystems.wikidata`), then Commons `imageinfo` (`iiurlwidth=1280`, licence and artist from `extmetadata`) | None |
+| Wikidata + Wikimedia Commons | Photo (P18), logo (P154, SVG rendered as see-through PNG) | One SPARQL query on `query.wikidata.org` with the systems' Wikidata ids (`ScrapeSystems.wikidata`), then Commons `imageinfo` (`iiurlwidth=1280`, license and artist from `extmetadata`) | None |
 | RetroArch assets | Icon (`xmb/systematic/png/<libretro name>.png`, CC BY 4.0) | By the libretro name | None |
 | ScreenScraper | `wheel-hd`/`wheel`, `photo`, `illustration`, `controller`, `fanart`, `background`, `screenmarquee` | `systemesListe.php` once (every system, ~MBs), the user's region first | User's dev id (and login) |
 | IGDB | Platform logo | `platforms` with `platform_logo.image_id`, `t_720p` | User's Twitch app |
@@ -176,7 +188,7 @@ LaunchBox's `Metadata.xml` lists platforms (`<Platform>`, with alternate names) 
 libretro's thumbnails are per game, so neither is used. Pictures are saved as
 `ROMs/tandem/art/systems/<id>/<source>-<kind>.<ext>` (`ss`, `wiki`, `igdb`, `ra`; at most 1920 px for fanart,
 backgrounds and banners, 1280 px for the rest) through `Media.saveSystemArt`, so they are in the downloaded-media
-manifest, with `credits.json` beside them. `ui/WebArt.kt` makes icons (384 px, fitted on the system colour; photos on
+manifest, with `credits.json` beside them. `ui/WebArt.kt` makes icons (384 px, fitted on the system color; photos on
 white lose the white by a flood fill from the edges) and heroes (1920×1080; backdrops fill it, other pictures sit in the
 middle 1040 px so the bottom screen's 1240×1080 cut shows them whole) into the cache. Which picture shows is
 `SystemArt.choose` and `ArtSets.pick`: uploads, then the system's own pick (`FolderStyle.webIcon/webHero/webLogo`) or

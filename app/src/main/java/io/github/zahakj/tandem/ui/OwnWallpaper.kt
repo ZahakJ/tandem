@@ -161,16 +161,36 @@ fun pickWallpaper(ctx: Context, slot: ScreenSlot) = PictureAsk.choose(Tx.s(R.str
  * read, nor for a file of one frame: the caller keeps the plain picture underneath.
  */
 @Composable
-internal fun MovingPicture(file: File, paused: Boolean, modifier: Modifier = Modifier) {
+internal fun MovingPicture(file: File, paused: Boolean, modifier: Modifier = Modifier, frame: io.github.zahakj.tandem.data.ArtFrame? = null) {
     val moving by produceState<AnimatedImageDrawable?>(null, file) { value = withContext(Dispatchers.IO) { readMoving(file) } }
     val d = moving ?: return
     val run = !paused && rememberIsVisible()
-    DisposableEffect(d) { onDispose { d.stop() } }
+    // Tandem hidden or the handheld asleep: it stands still at once, and goes on with the screen (WhileShown).
+    WhileShown(d, run, at = androidx.lifecycle.Lifecycle.State.STARTED) { if (run && !d.isRunning) d.start(); { d.stop() } }
     AndroidView(
         factory = { c -> ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setImageDrawable(d) } },
         modifier = modifier,
-        update = { if (run) { if (!d.isRunning) d.start() } else if (d.isRunning) d.stop() },
+        update = { v ->
+            v.place(d, frame)
+            if (run) { if (!d.isRunning) d.start() } else if (d.isRunning) d.stop()
+        },
     )
+}
+
+/** [d] through [frame] (the still under it is drawn the same way), or cropped to fill. */
+private fun ImageView.place(d: AnimatedImageDrawable, frame: io.github.zahakj.tandem.data.ArtFrame?) {
+    if (frame == null) { scaleType = ImageView.ScaleType.CENTER_CROP; setTag(null); return }
+    if (tag == frame) return
+    tag = frame
+    fun lay() {
+        val f = tag as? io.github.zahakj.tandem.data.ArtFrame ?: return
+        if (width <= 0 || height <= 0) return
+        val p = io.github.zahakj.tandem.data.Framing.place(f, d.intrinsicWidth.toFloat(), d.intrinsicHeight.toFloat(), width.toFloat(), height.toFloat())
+        scaleType = ImageView.ScaleType.MATRIX
+        imageMatrix = android.graphics.Matrix().apply { setScale(p.width / d.intrinsicWidth, p.height / d.intrinsicHeight); postTranslate(p.left, p.top) }
+    }
+    lay()
+    addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob -> if (r - l != or - ol || b - t != ob - ot) lay() }
 }
 
 /** [file] as a drawable that plays its frames in a loop; null for one frame, or a file that can't be read. Blocking. */

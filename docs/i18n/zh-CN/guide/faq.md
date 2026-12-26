@@ -6,7 +6,7 @@
 
 ### Tandem 自带游戏、BIOS 文件或模拟器吗？
 
-不带。Tandem 只是展示你已经有的游戏，并用你自己安装的模拟器启动它们。它从不下载游戏或系统文件；它只会在你刮削时获取图片和资料，以及在你登录后获取 RetroAchievements 进度。
+不带。Tandem 只是展示你已经有的游戏，并用掌机上的模拟器启动它们。它从不下载游戏或系统文件；它只会在你要求时获取模拟器，在你刮削时获取图片和资料，以及在你登录后获取 RetroAchievements 进度。
 
 ### 哪些设备能用？
 
@@ -26,7 +26,7 @@
 
 ### 还能继续用 ES-DE 或 Cocoon 吗？
 
-能。Tandem 不会改动它们的文件，读取的也是同样的文件夹和图片。你可以随意来回切换。想把它们的数据搬过来，见[导入](importing.md)。
+能。Tandem 不会改动它们的文件，读取的也是同样的文件夹和图片，包括 ES-DE 自己的媒体文件夹，而且不会复制。[ES-DE 清单里的模拟器](platforms.md#emulators-from-es-de)也能选。你可以随意来回切换。想把它们的数据搬过来，见[导入](importing.md)。
 
 ### Tandem 支持 Android 应用和 PC 游戏吗？
 
@@ -61,7 +61,7 @@
 
 ### 我需要 Shizuku 吗？
 
-不需要。没有它，Tandem 作为前端一样功能完整；只是每次游戏都从头开始。Shizuku 能加上继续游戏、关闭游戏、在下屏截图、Deck、性能配置、Peanuts Native 等功能：完整列表见 [Shizuku 的用途](resume.md#what-shizuku-is-used-for)。
+不需要。没有它，Tandem 作为前端一样功能完整；只是每次游戏都从头开始。Shizuku 能加上继续游戏、关闭游戏、在下屏截图、Deck、性能配置、Peanuts Native 等功能：完整列表见 [Shizuku 的用途](resume.md#what-shizuku-is-used-for)。在 AYN 和 Retroid 掌机上，这些功能也不需要它：打开**设置 › 游玩 › 游玩 › 设备权限**，选择**本机自带**。
 
 ### 怎么更新 Tandem，或者关掉更新提醒？
 

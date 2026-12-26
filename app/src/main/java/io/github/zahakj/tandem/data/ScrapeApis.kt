@@ -180,7 +180,7 @@ class Hltb {
         discovered = true
         return runCatching {
             val html = Net.text("$base/", headers)
-            val chunks = Regex("""/_next/static/chunks/[A-Za-z0-9_\-./]+\.js""").findAll(html).map { it.value }.distinct().take(20)
+            val chunks = LinkedHashSet<String>().also { all -> Regex("""/_next/static/chunks/[A-Za-z0-9_\-./]+\.js""").eachIn(html) { all += it.group() } }.take(20)
             for (c in chunks) {
                 val js = runCatching { Net.text(base + c, headers) }.getOrNull() ?: continue
                 val m = Regex("""fetch\(`(/api/[A-Za-z0-9_/]+)/init\?t=""").find(js) ?: continue

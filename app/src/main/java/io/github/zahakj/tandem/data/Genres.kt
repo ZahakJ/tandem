@@ -46,6 +46,9 @@ object Genres {
         return Buckets.firstOrNull { (_, words) -> words.any { it in g } }?.first
     }
 
+    /** Whether [genre] is a genre Tandem knows, not a folder's name standing in for one. */
+    fun known(genre: String): Boolean = tidy(genre).let { g -> g.length <= 40 && g.split(Joins).all { keyword(tidy(it)) != null } }
+
     /** A genre without a keyword, spelt loosely: "Educational games" and "educational-game" are one. */
     private fun loose(s: String): String =
         s.lowercase().split(NotWord).filter { it.isNotEmpty() && it != "game" && it != "games" }

@@ -133,7 +133,7 @@ fun SystemBarPreview(id: String) {
                             "gallery" -> GalleryPanel(l, ctx, wide)
                             "upnext" -> UpNextPanel(l, ctx, wide)
                             PlazaUi.ID -> PlazaPanel(l, ctx)
-                            ShopUi.ID -> ShopPanel(l, ctx, wide)
+                            ShopUi.ID -> ShopPanel(l, ctx)
                             else -> SettingsPanel(l, ctx, wide)
                         }
                     }
@@ -398,14 +398,13 @@ private fun WeekTile(w: StatsWeek, day: LocalDate, l: Legible, modifier: Modifie
     }
 }
 
-/** The game played most this week: tap it for its sessions in Stats. */
+/** The game played most this week: tap it for its sessions in the Journal. */
 @Composable
 private fun TopGame(top: Pair<Game, Long>, l: Legible, ctx: Context) {
     val (g, secs) = top
     Row(
         Modifier.fillMaxWidth().panelTap {
-            openTool(ctx, "stats") { PlaySessions.only = g.key }
-            StatsTabs.tab = StatsTabs.SESSIONS
+            openTool(ctx, "journal") { JournalUi.showGame(g.key) }
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -472,7 +471,7 @@ private fun TrophiesPanel(l: Legible, ctx: Context, wide: Boolean) {
     if (latest.isEmpty() && next == null) { PanelEmpty(Tx.s(R.string.bar_trophies_none), l); return }
     val seen = ExtrasStore.settings.barSeen["achievements"]
     val fresh = remember(unlocked, seen) { BarFacts.newSince(unlocked, seen, System.currentTimeMillis()).toSet() }
-    val open: (String?) -> Unit = { tid -> openTool(ctx, "achievements") { if (tid != null) FocusMemory.remember("stats:trophies", "t:$tid") } }
+    val open: (String?) -> Unit = { tid -> openTool(ctx, "achievements") { TrophiesUi.want(tid?.let { "t:$it" }) } }
 
     @Composable
     fun Earned(size: Dp) = Ring(PanelFacts.share(unlocked.size, known.size), listOf(Palette.Butter, Palette.Peach, Palette.Butter), l, size, key = "trophies") {
@@ -616,7 +615,7 @@ private fun JournalPanel(l: Legible, ctx: Context) {
                     val note = notes.sessions["${s.k}@${s.s}"]?.trim()?.ifEmpty { null }
                     Row(
                         Modifier.fillMaxWidth().height(rowHeight).riseIn(s.s, i + 2, 10.dp).panelTap {
-                            openTool(ctx, "journal") { FocusMemory.remember("${Route.Tool("journal").key}:timeline", "${s.k}@${s.s}") }
+                            openTool(ctx, "journal") { JournalUi.want(s.s) }
                         },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

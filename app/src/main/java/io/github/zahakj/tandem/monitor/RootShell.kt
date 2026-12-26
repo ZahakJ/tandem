@@ -38,7 +38,7 @@ object RootShell {
     private fun refusedLately(): Boolean = mark?.let { it.isFile && System.currentTimeMillis() - it.lastModified() in 0 until RETRY_MS } == true
 
     /** Root may be worth asking for now: a `su` exists, and it wasn't refused lately. */
-    fun worthTrying(): Boolean = !refusedHere && present() && !refusedLately()
+    fun worthTrying(): Boolean = io.github.zahakj.tandem.access.Access.maySu() && !refusedHere && present() && !refusedLately()
 
     /**
      * Whether `su` may be run now: the root manager is asked the first time, and its answer kept. Blocking for as long

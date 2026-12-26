@@ -95,6 +95,7 @@ import io.github.zahakj.tandem.pass.PassBook
 import io.github.zahakj.tandem.pass.TandemPass
 import io.github.zahakj.tandem.pass.Visitor
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /*
  * The Plaza (Route.Tool("plaza")): everyone you passed with Tandem Pass, strolling about a little square on the top
@@ -472,13 +473,15 @@ private fun PlazaScene(crowd: List<Visitor>, focused: String?, data: io.github.z
         frame.longValue++
     }
     // The light follows the clock.
-    LaunchedEffect(Unit) { while (true) { delay(30_000); hour = hourNow() } }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) { owner.everyWhileShown({ 30_000L }, now = true) { hour = hourNow() } }
     LaunchedEffect(on, still) {
         if (!on || still) return@LaunchedEffect
         var last = 0L
         while (true) {
             val resting = Ambient.covered || Ambient.resting
-            if (resting) { last = 0L; delay(200); continue }
+            // Held until it moves again, on a state both are made of: no timer looks for it, asleep least of all.
+            if (resting) { last = 0L; androidx.compose.runtime.snapshotFlow { Ambient.covered || Ambient.resting }.first { !it }; continue }
             withFrameNanos { now ->
                 val dt = if (last == 0L) 0f else (now - last) / 1e9f
                 // On a 120 Hz screen every other vsync is enough: half the work, the same smooth motion.
@@ -789,7 +792,8 @@ private fun PlazaUnder(modifier: Modifier) {
     val theme = Themes.live
     val look = remember(theme) { PainterKeeper.look(theme) }
     var hour by remember { mutableFloatStateOf(hourNow()) }
-    LaunchedEffect(Unit) { while (true) { delay(30_000); hour = hourNow() } }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) { owner.everyWhileShown({ 30_000L }, now = true) { hour = hourNow() } }
     Canvas(modifier) { painter.draw(this, if (still) 0f else Ambient.ms / 1000f, hour, look, still) }
 }
 

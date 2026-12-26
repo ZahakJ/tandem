@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spanish. Look & feel › Setups. See docs/i18n/glossary-es.md. -->
 <resources>
-    <string name="setups_title">Mis configuraciones</string>
+    <string name="setups_title">Configuraciones</string>
     <string name="setups_save">Guardar esta configuración</string>
     <string name="setups_save_detail">Diseño, look, dock, widgets</string>
     <string name="setups_save_help">Guarda tu inicio tal como está ahora con un nombre.</string>
     <string name="setups_name_ask">Ponle nombre a esta configuración</string>
     <string name="setups_default_name">Mi configuración</string>
     <string name="setups_default_numbered">Mi configuración %1$d</string>
-    <string name="setups_saved">%1$s guardada. Está en Mis configuraciones cuando la quieras de vuelta</string>
+    <string name="setups_saved">%1$s guardada. Está en Configuraciones cuando la quieras de vuelta</string>
     <string name="setups_saved_over">%1$s ahora guarda tu inicio tal como está</string>
     <string name="setups_removed">%1$s eliminada</string>
     <string name="setups_manage_detail">Guarda tu inicio actual encima de esta configuración, o elimínala.</string>

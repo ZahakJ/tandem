@@ -59,15 +59,19 @@ import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.PlatformLibrary
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
+import io.github.zahakj.tandem.data.CoverShape
 import io.github.zahakj.tandem.data.Store
+import io.github.zahakj.tandem.inside.GamePictures
 import java.io.File
 
 /** The game's cover filling the space ([GameCover]), or a soft gradient with the title when it has no art yet. */
 @Composable
-fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null) {
+fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f) {
     val art = Libraries.of(game)?.box(game)
     Box(modifier.fillMaxSize()) {
-        GameCover(game, fill = fill, only = only)
+        GameCover(game, fill = fill, only = only, least = least)
+        // The icon out of the game's own file has no title on it, as box art has.
+        if (art != null && (only == null || only.file == art) && GamePictures.isTile(art)) TileName(game)
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.
         if (art != null) ThemePacks.coverFrame(game.platform.id)?.let { (_, frame) ->
             AsyncImage(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -76,6 +80,22 @@ fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, on
         if (meta.favorite) Badge("♥", Palette.Peach, Modifier.align(Alignment.TopEnd))
         if (Privacy.isHidden(game)) Badge(HiddenMark, Palette.Muted, Modifier.align(Alignment.TopStart))
         PcGameMark(game)
+        SaveMark(game, Modifier.align(Alignment.BottomStart).padding(6.dp))
+    }
+}
+
+/** The game's name under the icon on its tile, where there is room: never on a wide or a tiny cover. */
+@Composable
+private fun TileName(game: Game) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    if (maxWidth < PlainWords || maxWidth > maxHeight * 1.1f) return@BoxWithConstraints
+    // The tile fills the cover's height, and its icon ends at 72 % of that.
+    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(maxHeight * 0.26f).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+        val style = MaterialTheme.typography.labelLarge.forNames()
+        val line = with(androidx.compose.ui.platform.LocalDensity.current) { style.lineHeight.toDp() }
+        Text(
+            game.title, style = style.copy(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 8f)), color = Color.White,
+            textAlign = TextAlign.Center, maxLines = if (this@BoxWithConstraints.maxHeight * 0.26f >= line * 2) 2 else 1, overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -92,6 +112,9 @@ internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier) {
     val ink = lerp(SystemColors.of(game.platform.id).copy(alpha = 1f), Palette.Text, 0.5f)
     val ground = Palette.Night
     val device = Devices.of(game.platform.id)
+    val shown = ArtSubjects.of(game.platform.id)
+    val art = remember(game.platform.id, shown) { ConsoleArt.of(game.platform.id, shown) }
+    val hold = remember { SketchHold() }
     var over by remember(game.key) { mutableStateOf(false) }
     Layout(
         {
@@ -104,7 +127,9 @@ internal fun PlainGameArt(game: Game, modifier: Modifier = Modifier) {
             val alone = size.width < PlainWords.toPx()
             val side = if (alone) size.width * 0.62f else if (wide) size.minDimension * 0.8f else size.width * 0.4f
             val y = if (wide || alone) size.height / 2 else size.height * 0.25f
-            drawDeviceShape(device, (size.width - side) / 2, y - side / 2, side, side, SolidColor(ink.copy(alpha = if (wide && !alone) 0.14f else 0.6f)), ground.copy(alpha = if (wide && !alone) 0.1f else 0.55f))
+            if (art != null) drawKeptSketch(hold, art, (size.width - side) / 2, y - side / 2, side, side, ink to ground, alpha = if (wide && !alone) 0.16f else 0.7f) {
+                SketchLook.Tones({ p -> lerp(ink, ground, when (p) { Stuff.Body -> 0f; Stuff.Second -> 0.3f; Stuff.Light -> 0.12f; Stuff.Screen -> 0.6f; Stuff.Dark -> 0.78f }) })
+            } else drawDeviceShape(device, (size.width - side) / 2, y - side / 2, side, side, SolidColor(ink.copy(alpha = if (wide && !alone) 0.14f else 0.6f)), ground.copy(alpha = if (wide && !alone) 0.1f else 0.55f))
         },
     ) { texts, c ->
         val w = if (c.hasBoundedWidth) c.maxWidth else c.minWidth; val h = if (c.hasBoundedHeight) c.maxHeight else c.minHeight
@@ -155,16 +180,23 @@ fun GameCard(
     fill: Boolean = false,
     /** Instead of Y on a long press (a running game's card, whose Y closes it). */
     onLongPress: (() -> Unit)? = null,
+    /** The picture its place was already shaped to (the carousel), drawn as it is. */
+    only: CoverArts.Art? = null,
     /** Drawn over the art, inside the card (it grows with it): a running game's badge. */
     badge: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
 ) {
     Column(modifier) {
-        if (Store.settings.keepCoverRatio) {
-            // The card itself takes its cover's shape, centred in the room the layout gives it.
+        val keep = Store.settings.keepCoverRatio
+        // By the settings alone, so a card is never made anew (losing the highlight) once its pictures are read.
+        if (keep || only != null || (!Grid.fixedShape && CoverShape.forSystem(game.platform.id) != CoverShape.Box)) {
+            // The card itself takes its cover's shape, centred in the room the layout gives it: a cover in the shape the
+            // player chose (CoverShape), or with Keep cover proportions every cover.
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                val arts = CoverArts.of(LocalContext.current, game)
-                val shape = remember(arts) { arts?.let { CoverArts.shapeOf(it) } }
-                val fitted = shape?.fit(maxWidth, maxHeight)?.let { Modifier.size(it) } ?: Modifier.fillMaxSize()
+                val ctx = LocalContext.current
+                val chosen = only ?: if (Grid.fixedShape) null else CoverArts.chosen(ctx, game)
+                val arts = if (keep && chosen == null) CoverArts.of(ctx, game) else null
+                val shape = chosen ?: remember(arts) { arts?.let { CoverArts.shapeOf(it) } }
+                val fitted = (if (chosen != null) chosen.within(maxWidth, maxHeight) else shape?.fit(maxWidth, maxHeight))?.let { Modifier.size(it) } ?: Modifier.fillMaxSize()
                 FocusCard(
                     fitted, shape = Grid.gameShape,
                     glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onLongPress = onLongPress, onClick = onClick,
@@ -430,9 +462,9 @@ fun SystemCard(
 
 /** A small rounded section heading, e.g. "Continue playing". */
 @Composable
-fun SectionTitle(text: String, color: Color = Palette.Text, modifier: Modifier = Modifier) {
+fun SectionTitle(text: String, color: Color = Palette.Text, modifier: Modifier = Modifier, maxLines: Int = 1) {
     Row(modifier.padding(start = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-        Text(text, Modifier.padding(start = 7.dp), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, Modifier.padding(start = 7.dp), style = MaterialTheme.typography.titleMedium, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
     }
 }

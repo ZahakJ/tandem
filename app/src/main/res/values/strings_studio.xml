@@ -9,7 +9,7 @@
     <string name="studio_part_tiles">Layout &amp; icons</string>
     <string name="studio_part_topbar">Top bar</string>
     <string name="studio_part_games">Games</string>
-    <string name="studio_part_highlight">Colour &amp; highlight</string>
+    <string name="studio_part_highlight">Color &amp; highlight</string>
     <string name="studio_part_dock">Dock</string>
     <string name="studio_part_screens">Wallpaper &amp; screens</string>
     <string name="studio_part_feel">Text, motion &amp; sound</string>
@@ -33,7 +33,7 @@
     <string name="studio_font_narrow">Narrow</string>
     <string name="studio_font_hand">Handwritten</string>
     <string name="studio_layout_help">How your home is arranged.</string>
-    <string name="studio_help_accent">The colour of toggles and highlights.</string>
+    <string name="studio_help_accent">The color of toggles and highlights.</string>
     <!-- Under an option of the Games part on the icon grid, where systems open as folders of icons: where it acts. -->
     <string name="studio_where_lists">For collections and plain lists.</string>
     <string name="studio_get_more">More from the gallery</string>
@@ -76,7 +76,7 @@
     <string name="studio_setup_replaces">Your theme, layout, dock and widgets may change.</string>
     <string name="studio_setup_use">Use</string>
     <string name="studio_topbar_elsewhere">The clock and battery are under Wallpaper &amp; screens.</string>
-    <string name="studio_look_replaces">Changes your theme, colours, icons and font.</string>
+    <string name="studio_look_replaces">Changes your theme, colors, icons and font.</string>
     <string name="studio_feel_still">Animation options are hidden while Reduce motion is on.</string>
     <!-- Choose dock apps, held: what A, L1 / R1 and B do there. -->
     <string name="studio_dock_add">Add</string>

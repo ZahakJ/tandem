@@ -188,4 +188,25 @@
     <string name="whatsnew_0150_colour_title">Colores y teclado</string>
     <string name="whatsnew_0150_colour_body">Elige cualquier color en la rueda o escribe su código. Las letras del teclado ahora están donde siempre.</string>
     <string name="whatsnew_0150_colour_short">Colores y teclado</string>
+
+    <!-- 0.16 -->
+    <string name="whatsnew_0160_tagline">Más tuyo y más tranquilo</string>
+    <string name="whatsnew_0160_beside_title">Hazlo tuyo, lado a lado</string>
+    <string name="whatsnew_0160_beside_body">También en una pantalla: tu inicio junto a las opciones. Prueba Coral, un tema nuevo.</string>
+    <string name="whatsnew_0160_beside_short">Hazlo tuyo</string>
+    <string name="whatsnew_0160_art_title">Arte para cada consola</string>
+    <string name="whatsnew_0160_art_body">Los dibujos de Tandem muestran la consola, los juegos o el mando de cada sistema.</string>
+    <string name="whatsnew_0160_art_short">Arte de consolas</string>
+    <string name="whatsnew_0160_emu_title">Tus emuladores</string>
+    <string name="whatsnew_0160_emu_body">Tandem sugiere un emulador para cada sistema. Está en Ajustes › Biblioteca y arte.</string>
+    <string name="whatsnew_0160_emu_short">Emuladores</string>
+    <string name="whatsnew_0160_keep_title">Archivo y partidas</string>
+    <string name="whatsnew_0160_keep_body">Archiva un juego para liberar espacio; su ficha se queda. Tus partidas, en una carpeta de tu PC.</string>
+    <string name="whatsnew_0160_keep_short">Archivo y partidas</string>
+    <string name="whatsnew_0160_places_title">Cuatro lugares nuevos</string>
+    <string name="whatsnew_0160_places_body">Trofeos, Diario, Estadísticas y Siguiente partida se renuevan. Tus semanas, como colinas.</string>
+    <string name="whatsnew_0160_places_short">Trofeos y más</string>
+    <string name="whatsnew_0160_quiet_title">Silencio al dormir</string>
+    <string name="whatsnew_0160_quiet_body">La música, los relojes y los vídeos paran cuando la consola duerme. Nuevas: Cloud, Lamp y Shore.</string>
+    <string name="whatsnew_0160_quiet_short">Reposo y canciones</string>
 </resources>

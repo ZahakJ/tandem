@@ -95,14 +95,18 @@ fun homeShown(): GridShown = IconGrid.home ?: IconGridStore.config.let { c ->
 /**
  * An empty slot: nothing at all until it is highlighted, then the theme's highlight ring around the empty spot, a
  * faint fill and a "+", fading in together, so a highlighted empty spot reads as clearly as a tile. One cached draw; focus only animates a value read while drawing, so moving
- * through empty spots recomposes nothing. A tap does nothing; a long press opens Add here ([onClick]).
+ * through empty spots recomposes nothing. A tap does nothing; a long press opens Add here ([onClick]). [left]: the
+ * highlight has just been given another number (the rows changed) and goes on there: nothing of it stays here.
  */
 @Composable
-fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit, hovered: Boolean = false) {
-    val lit = remember { Animatable(0f) }
-    // Focused, or under a tile being dragged here (GridDrag.kt): the ring and the + show.
+fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier, onFocus: () -> Unit, onClick: () -> Unit, hovered: Boolean = false, here: Boolean = false, left: Boolean = false) {
+    // Focused, or under a tile being dragged here (GridDrag.kt): the ring and the + show. [here]: the highlight shows
+    // here at once, on its way or not, also in a spot that was on the screen without it.
     val focused = remember { booleanArrayOf(false) }
-    androidx.compose.runtime.LaunchedEffect(hovered) { lit.animateTo(if (hovered || focused[0]) 1f else 0f, Motion.focus()) }
+    val arrives = remember(here) { booleanArrayOf(here && !focused[0]) }
+    val lit = remember(here) { Animatable(if (here || focused[0]) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(hovered) { lit.animateTo(if (hovered || focused[0] || arrives[0]) 1f else 0f, Motion.focus()) }
+    val gone = androidx.compose.runtime.rememberUpdatedState(left)
     val pressed = remember { booleanArrayOf(false) }
     val requester = remember { androidx.compose.ui.focus.FocusRequester() }
     val scope = rememberCoroutineScope()
@@ -117,7 +121,10 @@ fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier
             Modifier.size(tile)
                 .liftOrigin(corner / tile)
                 .onFocusChanged {
-                    if (it.isFocused) { onFocus(); Sounds.move() } else pressed[0] = false
+                    // Its first word is that nothing is focused yet: the highlight is on its way to where it already shows.
+                    if (arrives[0] && !it.isFocused) return@onFocusChanged
+                    if (it.isFocused) { onFocus(); if (!arrives[0]) Sounds.move() } else pressed[0] = false
+                    arrives[0] = false
                     focused[0] = it.isFocused
                     scope.launch { lit.animateTo(if (it.isFocused || hovered) 1f else 0f, Motion.focus()) }
                 }
@@ -129,7 +136,7 @@ fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier
                 .pointerInput(onClick) {
                     detectTapGestures(onTap = { if (focused[0]) { onClick(); Sounds.select() } else runCatching { requester.requestFocus() } })
                 }
-                .graphicsLayer { val s = 1f + (grow - 1f) * lit.value; scaleX = s; scaleY = s }
+                .graphicsLayer { val s = if (gone.value) 1f else 1f + (grow - 1f) * lit.value; scaleX = s; scaleY = s }
                 .drawWithCache {
                     val ringStroke = Stroke(ringW)
                     val gap = 3.5.dp.toPx() + ringW / 2f
@@ -139,7 +146,7 @@ fun EmptySlot(tile: Dp, corner: Dp, labelRoom: Dp, modifier: Modifier = Modifier
                     val plusW = 2.4.dp.toPx()
                     val c = Offset(size.width / 2f, size.height / 2f)
                     onDrawBehind {
-                        val f = lit.value
+                        val f = if (gone.value) 0f else lit.value
                         if (f > 0.01f) {
                             drawRoundRect(ring.copy(alpha = 0.16f * f), cornerRadius = CornerRadius(corner.toPx()))
                             drawLine(line.copy(alpha = 0.8f * f), c - Offset(arm, 0f), c + Offset(arm, 0f), plusW, StrokeCap.Round)
@@ -325,7 +332,7 @@ private fun gridActions(ctx: Context, folder: String?): List<MenuAction> = build
         IconGrid.adding = true
     })
     GridUndoUi.action(more = false) { IconGrid.closeMenu() }?.let { add(it) }
-    add(MenuAction("swap", Tx.s(R.string.grid_menu_swap), Glyph.Swap, Palette.Lavender, value = if (ScreenRoles.xSwaps()) "X" else null) { // tx-ok: a button letter
+    if (!ScreenRoles.oneScreen) add(MenuAction("swap", Tx.s(R.string.grid_menu_swap), Glyph.Swap, Palette.Lavender, value = if (ScreenRoles.xSwaps()) "X" else null) { // tx-ok: a button letter
         IconGrid.closeMenu(); ScreenRoles.toggle(ctx)
     })
     add(MenuAction("look", Tx.s(R.string.grid_spot_grid_look), Glyph.Corners, Palette.Butter, sub = Tx.s(R.string.grid_spot_grid_look_sub)) {

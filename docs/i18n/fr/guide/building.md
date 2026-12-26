@@ -102,7 +102,7 @@ Le passage de manette ([Commandes](controls.md#play-with-a-controller-passthroug
 <details>
 <summary>Comment l’outil est compilé et empaqueté</summary>
 
-L’outil est un petit programme C, `app/src/padlink/padlink.c`. La compilation le construit pour ARM 64 bits avec le NDK le plus récent du SDK (tâche `buildPadLink`) et l’empaquette en `lib/arm64-v8a/libpadlink.so` ; les bibliothèques natives sont décompressées à l’installation (`useLegacyPackaging`), pour que Tandem puisse le lancer via Shizuku ou `su`. Pour l’essayer à la main sur un appareil : `adb shell <Tandem's lib folder>/libpadlink.so` affiche son mode d’emploi.
+L’outil est un petit programme C, `app/src/padlink/padlink.c`. La compilation le construit pour ARM 64 bits avec le NDK le plus récent du SDK (tâches `buildPadLink` et `buildAccess`) et l’empaquette en `lib/arm64-v8a/libpadlink.so` ; les bibliothèques natives sont décompressées à l’installation (`useLegacyPackaging`), pour que Tandem puisse le lancer via Shizuku ou `su`. Pour l’essayer à la main sur un appareil : `adb shell <Tandem's lib folder>/libpadlink.so` affiche son mode d’emploi. Le second programme, `app/src/access/letgo.c`, lance l’outil derrière l’accès à l’appareil ([son fonctionnement](../../../DEVICE-ACCESS.md), en anglais).
 
 </details>
 

@@ -2,7 +2,7 @@
 
 <p><b>Nine layouts, each its own world</b></p>
 <ul>
-<li><b>Console</b> gives every system a world of its own: its colour, its art, its own tabs.</li>
+<li><b>Console</b> gives every system a world of its own: its color, its art, its own tabs.</li>
 <li><b>Carousel</b> shows one game at a time, and X turns the box round to read the back.</li>
 <li><b>Library</b> puts every game in one list, with filters and orders. <b>Orbit</b> spins your systems on a ring.</li>
 <li>Plus Shelves, an icon grid, Spotlight, Stage and Prism, each tried live from Start › Layout.</li>

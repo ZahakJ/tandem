@@ -159,6 +159,9 @@ data class ThemeSpec(
     /** Picture or video wallpapers that come with a theme pack (absolute files). */
     val wallpaperTop: File? = null,
     val wallpaperBottom: File? = null,
+    /** The part of each picture wallpaper that shows; null: Tandem's own crop. */
+    val frameTop: io.github.zahakj.tandem.data.ArtFrame? = null,
+    val frameBottom: io.github.zahakj.tandem.data.ArtFrame? = null,
     /** Where it came from: the pack's author, or empty for [sourceRes] ("Built in", "Theme pack"…). */
     val author: String = "",
     @StringRes val sourceRes: Int = R.string.look_theme_built_in,
@@ -206,7 +209,7 @@ data class ThemeSpec(
 private fun c(hex: Long) = Color(0xFF000000 or hex)
 
 /**
- * The themes that ship with Tandem: Pastel Night (the default), Paper and Mist (light), OLED Black and Hearth (dark).
+ * The themes that ship with Tandem: Pastel Night (the default), Coral, OLED Black and Hearth (dark), Paper and Mist (light).
  * Everything else comes from theme packs; these are also what packs build on.
  */
 object BuiltInThemes {
@@ -279,7 +282,22 @@ object BuiltInThemes {
         accent = c(0xFFB454), backdrop = BackdropStyle.Fireflies, animation = AnimationStyle.Smooth,
     )
 
-    val list: List<ThemeSpec> = listOf(PastelNight, Paper, Mist, Oled, Hearth)
+    /**
+     * A lake just after sunset, one view over both screens: the peaks and a ringed planet above, the clear water at
+     * your feet below. Its colours are the picture's own: deep blue grounds and the last coral light as the accent.
+     */
+    private val coral = ThemeSpec(
+        id = "coral", nameRes = R.string.look_theme_coral, taglineRes = R.string.look_theme_coral_tagline,
+        background = c(0x0C1826), backgroundDeep = c(0x060E18), card = c(0x15263A), cardHigh = c(0x1F354E),
+        text = c(0xF7F1EE), muted = c(0xA9B7C9), onAccent = c(0x1C0D0A),
+        mint = c(0x7FDDD0), peach = c(0xFFB08F), lavender = c(0xC6A6E8), sky = c(0x7FC1EE), butter = c(0xFFDCA8),
+        accent = c(0xFF8E7A), backdrop = BackdropStyle.Starfield, animation = AnimationStyle.Smooth,
+    )
+
+    /** With its pictures as soon as they are there ([BuiltInWallpapers]); drawn stars until then. */
+    val Coral: ThemeSpec get() = coral.copy(wallpaperTop = BuiltInWallpapers.file("coral-top"), wallpaperBottom = BuiltInWallpapers.file("coral-bottom"))
+
+    val list: List<ThemeSpec> get() = listOf(PastelNight, Coral, Paper, Mist, Oled, Hearth)
 }
 
 /** Picks colours for the accent picker: each swatch's name (a string resource) and colour. */
@@ -497,11 +515,14 @@ object Motion {
 
     /** Focus grow/shrink. */
     fun <T> focus(): FiniteAnimationSpec<T> = when (style) {
-        AnimationStyle.Bouncy -> spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)
+        AnimationStyle.Bouncy -> spring(0.6f, 800f)
         AnimationStyle.Smooth -> spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMedium)
         AnimationStyle.Minimal -> tween(110)
         AnimationStyle.Off -> snap()
     }
+
+    /** [spec] for a highlight coming ([on]) or going: at once where a popup has only just come or gone. */
+    fun <T> lit(on: Boolean, spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = if (on && Layers.handedBack) snap() else spec
 
     /** Gentle follow-through (lift, glow). */
     fun <T> soft(): FiniteAnimationSpec<T> = when (style) {
@@ -552,6 +573,21 @@ object Motion {
 
     /** Nothing moves (Off, or Reduce motion): changes are a plain fade, or none. */
     val still: Boolean get() = style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion
+
+    /**
+     * For what answers a press: a curve that has already begun in its first frame. An ordinary one draws its start value
+     * once more in that frame, so the first thing to see came a frame after the press was dealt with.
+     */
+    val Prompt = androidx.compose.animation.core.Easing { t -> 0.16f + 0.84f * androidx.compose.animation.core.LinearOutSlowInEasing.transform(t) }
+
+    /** An even pace that has begun in its first frame ([Prompt]). */
+    val Begun = androidx.compose.animation.core.Easing { t -> 0.15f + 0.85f * t }
+
+    /**
+     * A press's change on its way ([v], 0..1), already a step along in the frame that takes the press in: a transition
+     * draws where it was in that one and only moves in the next. For what comes with [on] and goes without it.
+     */
+    fun ahead(v: Float, on: Boolean): Float = if (still) v else if (on) maxOf(v, 0.08f) else minOf(v, 0.92f)
 
     val EmphasizedDecelerate = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     val EmphasizedAccelerate = androidx.compose.animation.core.CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)

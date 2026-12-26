@@ -28,7 +28,7 @@ object StudioPlan {
     const val COLUMNS = 3
 
     /** What the deck says about a row in place of its Settings help, by label: the Studio's buttons do other things. */
-    val help: Map<String, Int> = mapOf("Accent colour" to R.string.studio_help_accent)
+    val help: Map<String, Int> = mapOf("Accent color" to R.string.studio_help_accent)
 
     private val inLists = setOf("Games view", "Grid size", "Card shape", "Keep cover proportions")
 
@@ -50,6 +50,7 @@ object StudioPlan {
     const val START = "tiles"
 
     private val sounds = p("Sound & music", "UI sounds", "Music", "Sound volume", "Music volume")
+    private val playNext = p("This week", "Ideas at once")
     private val otherScreen = on("grid", "Icon grid", "Other screen") + on("other", "Bottom screen", "Style") + p("Widgets", "Bottom screen when idle")
 
     val spots: List<Spot> = listOf(
@@ -57,10 +58,10 @@ object StudioPlan {
         Spot(
             "tiles", R.string.studio_part_tiles, Glyph.Grid,
             p("Make it yours", "Home layout") +
-                on("grid", "Icon grid", "Icon size", "Icon roundness", "Space between icons", "Game counts", "Animated icons", "Scrolling", "Folders open") +
+                on("grid", "Icon grid", "Icon size", "One row", "Chosen icon", "Chosen icon size", "Icons beside it", "Row spacing", "Icon roundness", "Space between icons", "Game counts", "Animated icons", "Scrolling", "Folders open") +
                 on("orbit", "Orbit", "Orbit holds") + on("spotlight", "Spotlight", "Spotlight rail") + on("stage", "Stage", "Stage holds", "Stage cover size") +
                 on("rows", "Layout", "Home rows", "System tiles") + on("other", "Layout", "Open folders") +
-                p("System icons", "Icon art") + p("App icons", "Icon pack", "Fit other apps"),
+                p("System icons", "Icon art", "Tiles show", "Drawings show") + p("App icons", "Icon pack", "Fit other apps"),
         ),
         Spot(
             "games", R.string.studio_part_games, Glyph.Covers,
@@ -68,7 +69,7 @@ object StudioPlan {
         ),
         Spot(
             "hero", R.string.studio_part_hero, Glyph.WideCard,
-            on("grid", "Icon grid", "Hero split") + on("grid", "Extras", "Continue card", "Resume page") + on("grid", "Motion & home", "Recently played strip") +
+            on("grid", "Icon grid", "Row name", "Row facts", "Under the row", "Row covers", "Art behind the row", "Hero split") + on("grid", "Extras", "Continue card", "Resume page") + on("grid", "Motion & home", "Recently played strip") +
                 on("nogrid", "Layout", "Now playing") + on("orbit", "Orbit", "Continue ribbon"),
         ),
         Spot(
@@ -83,13 +84,14 @@ object StudioPlan {
         ),
         Spot(
             "highlight", R.string.studio_part_highlight, Glyph.Highlight,
-            p("Colour & highlight", "Accent colour", "Highlight style", "Surface") + p("Fine-tune", "Highlight thickness", "Focus zoom", "Card corners") +
-                on("grid", "Motion", "Travelling highlight"),
+            p("Color & highlight", "Accent color", "Highlight style", "Surface") + p("Fine-tune", "Highlight thickness", "Focus zoom", "Card corners") +
+                on("grid", "Motion", "Traveling highlight"),
         ),
         // Both screens' pictures, and what the other screen shows.
         Spot(
             "screens", R.string.studio_part_screens, Glyph.Image,
             p("Wallpaper", "Top screen", "Bottom screen", "Picture dimming") + on("spotlight", "Spotlight", "Spotlight backdrop") + on("stage", "Stage", "Stage backdrop") +
+                on("grid", "Icon grid", "Color on the grid's screen", "Color on the other screen", "Beside one row") +
                 otherScreen + p("Fine-tune", "Folder logo size"),
             mirrors = otherScreen.toSet(),
         ),
@@ -98,8 +100,8 @@ object StudioPlan {
             "feel", R.string.studio_part_feel, Glyph.Motion,
             p("Make it yours", "Font") + on("nogrid", "Layout", "Game titles") + on("grid", "Motion & home", "Icon names") + p("Motion & home", "Floating titles") +
                 p("Motion", "Animation style", "Reduce motion") + p("Motion & home", "Motion intensity") + on("grid", "Icon grid", "Swap animation") +
-                on("spotlight", "Spotlight", "Spotlight motion") + sounds,
-            mirrors = sounds.toSet(),
+                on("spotlight", "Spotlight", "Spotlight motion") + sounds + playNext,
+            mirrors = (sounds + playNext).toSet(),
         ),
     )
 
@@ -118,11 +120,11 @@ object StudioPlan {
     val heard = setOf("Sound volume", "Music volume")
 
     /** Rows that change how things move: with Reduce motion on they change nothing, so they aren't offered. */
-    val moving = motion + setOf("Spotlight motion", "Travelling highlight")
+    val moving = motion + setOf("Spotlight motion", "Traveling highlight")
 
     /** Rows without a picture of their own: the home itself changes under them, on every layout that offers them. */
     val onHome = setOf(
-        "System bar", "Bar buttons", "Bar icons", "Zoom hint", "X and Y buttons", "Orbit holds", "Spotlight rail", "Stage holds", "Stage cover size", "Continue ribbon",
+        "System bar", "Bar buttons", "Bar icons", "Zoom hint", "X and Y buttons", "Home rows", "Orbit holds", "Spotlight rail", "Stage holds", "Stage cover size", "Continue ribbon",
         "Spotlight backdrop", "Stage backdrop", "Spotlight motion",
     )
 
@@ -142,7 +144,7 @@ object StudioPlan {
      * wallpaper is a picture or a video; [gridSpotlight]: the grid's other screen shows the Spotlight.
      */
     data class State(
-        val layout: String, val systemBar: Boolean = true, val dock: Boolean = true, val dockMinimal: Boolean = false,
+        val layout: String, val systemBar: Boolean = true, /** Every icon of it is put away. */ val barEmpty: Boolean = false, val dock: Boolean = true, val dockMinimal: Boolean = false,
         val picture: Boolean = true, val gridSpotlight: Boolean = true, val still: Boolean = false,
         /** The grid home draws a clock and battery of its own, at the end of its caption strip. */
         val gridReadout: Boolean = GRID_READOUT,
@@ -150,6 +152,16 @@ object StudioPlan {
         val view: String = "grid",
         /** A tile wears a GIF (AnimatedArt.anyTile): without one, when they play is nothing to choose. */
         val gifTiles: Boolean = true,
+        /** The grid has one row of icons, and shows it its own way rather than Classic (OneRow.kt). */
+        val oneRow: Boolean = false, val rowView: Boolean = false,
+        /** The systems wear one of Tandem's sets, or on the icon grid its drawings (Look.artSet, tileArt, iconStyle). */
+        val setWorn: Boolean = true, val tilesDrawn: Boolean = true,
+        /** There is no other screen: what shows only there is nothing to choose ([ScreenRoles.oneScreen]). */
+        val oneScreen: Boolean = false,
+        /** Systems open in the folder panel, which wears the system's icon ([FolderOpen.POPUP]). */
+        val folderPanel: Boolean = false,
+        /** An installed pack draws its frames over game covers (PackParts.frames). */
+        val packFrames: Boolean = false,
     )
 
     /** Whether this build's grid home has that readout ([State.gridReadout]): Clock and Battery show on the home there. */
@@ -166,6 +178,12 @@ object StudioPlan {
      * know (StudioPlanTest: there is none). The deck offers a row only where this isn't [Place.Nowhere].
      */
     fun place(en: String, s: State): Place? {
+        val at = placed(en, s)
+        // Widgets are arranged for this screen from there too.
+        return if (s.oneScreen && at == Place.Other && en != "Customize widgets") Place.Nowhere else at
+    }
+
+    private fun placed(en: String, s: State): Place? {
         val l = s.layout
         fun home(on: Boolean) = if (on) Place.Home else Place.Nowhere
         fun only(vararg layouts: String, at: Place = Place.Home) = if (l in layouts) at else Place.Nowhere
@@ -176,13 +194,20 @@ object StudioPlan {
             "Clock", "Battery" -> when { hasBar(l) || (l == "grid" && s.gridReadout) -> Place.Home; l == "prism" -> Place.Pages; l == "grid" && !s.gridSpotlight -> Place.Nowhere; else -> Place.Other }
             "Stats and Quick buttons" -> home(hasBar(l) && !s.systemBar)
             "System bar" -> Place.Home
-            "Bar buttons", "Bar icons" -> home(s.systemBar)
+            "Bar buttons" -> home(s.systemBar && !s.barEmpty)
+            "Bar icons" -> home(s.systemBar)
             "Zoom hint", "X and Y buttons" -> only("grid")
             // The layout and its icons.
             "Home layout", "Icon pack", "Fit other apps" -> Place.Home
             "Animated icons" -> if (s.gifTiles) only("grid") else Place.Nowhere
-            "Icon size", "Icon roundness", "Space between icons", "Game counts", "Scrolling", "Hero split", "Recently played strip", "Icon names",
-            "Travelling highlight", "Swap animation", "Widgets on the grid", "Move the widget row onto the grid" -> only("grid")
+            // One row of icons: the presets, and with one of its own the parts of it, which stand in for the ordinary ones.
+            "One row" -> if (s.oneRow) only("grid") else Place.Nowhere
+            "Chosen icon", "Chosen icon size", "Icons beside it", "Row spacing", "Row name", "Row facts", "Under the row", "Row covers", "Art behind the row", "Color on the grid's screen" -> if (s.rowView) only("grid") else Place.Nowhere
+            "Color on the other screen" -> if (s.rowView) only("grid", at = Place.Other) else Place.Nowhere
+            "Beside one row" -> if (s.rowView && s.gridSpotlight) only("grid", at = Place.Other) else Place.Nowhere
+            "Space between icons", "Icon names" -> if (s.rowView) Place.Nowhere else only("grid")
+            "Icon size", "Icon roundness", "Game counts", "Scrolling", "Hero split", "Recently played strip",
+            "Traveling highlight", "Swap animation", "Widgets on the grid", "Move the widget row onto the grid" -> only("grid")
             "Folders open" -> only("grid", at = Place.Folder)
             "Other screen" -> only("grid", at = Place.Other)
             "Continue card", "Resume page" -> only("grid", at = Place.Resume)
@@ -191,8 +216,26 @@ object StudioPlan {
             "Stage holds", "Stage cover size", "Stage backdrop" -> only("stage")
             "Home rows" -> only("shelves", "console")
             "System tiles" -> only("shelves")
+            // The Spotlight's rail is games and apps: no system's tile is on it.
+            "Tiles show" -> only("grid")
             "Open folders" -> if (l == "grid" || l == "spotlight") Place.Nowhere else Place.Folder
-            "Icon art" -> if (l in setOf("carousel", "list", "spotlight", "stage")) Place.Pages else Place.Home
+            // These are homes of games: no system's icon is on them or on their pages. It is on the folder panel, when systems open
+            // in it, and a pack may frame the covers (never those of the Spotlight's rail). The Console has it beside a system too,
+            // on the other screen.
+            "Icon art" -> when {
+                l !in setOf("carousel", "list", "spotlight", "stage", "console") -> Place.Home
+                s.folderPanel -> Place.Pages
+                s.packFrames -> if (l == "spotlight") Place.Pages else Place.Home
+                else -> only("console", at = Place.Other)
+            }
+            // Where a system's tile is: on the grid and beside a system on the other screen its drawing shows without a set too.
+            // The Carousel, the Library, the Spotlight and the Stage, and the pages of games, have no tile of a system.
+            "Drawings show" -> when (l) {
+                "carousel", "list", "spotlight", "stage" -> Place.Nowhere
+                "console" -> if (s.setWorn || s.tilesDrawn) Place.Other else Place.Nowhere
+                "grid" -> home(s.setWorn || s.tilesDrawn)
+                else -> Place.Home
+            }
             // The pages of games.
             "Games view" -> Place.Pages
             // What only one games view has is offered while that is the view.
@@ -215,7 +258,7 @@ object StudioPlan {
             // Colour and highlight: a home that draws its own highlight shows these on the pages of games.
             "Font" -> Place.Home
             // Orbit and Prism carry the accent on a few faint pixels, the Library's rows not at all (nor its thickness or zoom): a highlighted card on a system's page wears it whole.
-            "Accent colour" -> if (l == "orbit" || l == "prism" || l == "list") Place.Pages else Place.Home
+            "Accent color" -> if (l == "orbit" || l == "prism" || l == "list") Place.Pages else Place.Home
             // Game art covers the wallpaper on these homes: it shows on a system's page.
             "Top screen" -> if (l == "carousel" || l == "console" || l == "spotlight" || l == "stage") Place.Pages else Place.Home
             "Highlight style" -> if (l in ownHighlight) Place.Pages else Place.Home
@@ -230,6 +273,8 @@ object StudioPlan {
             "Picture dimming" -> home(s.picture)
             // What is everywhere: how things move and sound, and the Share tab.
             "Animation style", "Reduce motion", "Motion intensity", "UI sounds", "Music", "Sound volume", "Music volume",
+            // Play next's own page stands over the home for it (PlayNextPreview).
+            "Ideas at once",
             "Share my look", "Get a look", "Manage theme packs", "Reset look" -> Place.Home
             else -> null
         }
@@ -323,21 +368,21 @@ object StudioPlan {
      * The row the D-pad moves to on a board of [n] rows, [COLUMNS] wide, from row [at]: along its line or down its
      * column, wrapping round both ways; a last line that is short is skipped by a column it doesn't have.
      */
-    fun moveKnob(at: Int, n: Int, dx: Int, dy: Int): Int {
+    fun moveKnob(at: Int, n: Int, dx: Int, dy: Int, columns: Int = COLUMNS): Int {
         if (n <= 0) return 0
-        val lines = (n + COLUMNS - 1) / COLUMNS
-        var line = at.coerceIn(0, n - 1) / COLUMNS
-        var col = at.coerceIn(0, n - 1) % COLUMNS
+        val lines = (n + columns - 1) / columns
+        var line = at.coerceIn(0, n - 1) / columns
+        var col = at.coerceIn(0, n - 1) % columns
         if (dx != 0) {
-            val width = minOf(COLUMNS, n - line * COLUMNS)
+            val width = minOf(columns, n - line * columns)
             col = Math.floorMod(col + dx, width)
         }
         if (dy != 0) {
             for (i in 0 until lines) {
                 line = Math.floorMod(line + dy, lines)
-                if (line * COLUMNS + col < n) break
+                if (line * columns + col < n) break
             }
         }
-        return line * COLUMNS + col
+        return line * columns + col
     }
 }

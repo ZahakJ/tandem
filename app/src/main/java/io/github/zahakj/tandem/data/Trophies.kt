@@ -19,8 +19,8 @@ enum class TrophyTier(@StringRes private val res: Int) {
 }
 
 /** What the trophies look at, gathered once from the library and the sessions. */
-class TrophyFacts(metas: List<GameMeta>, sessions: List<PlaySession>, val libraryGames: Int, zone: ZoneId = ZoneId.systemDefault()) {
-    val totalSeconds: Long = metas.sumOf { it.playSeconds }
+class TrophyFacts(metas: List<GameMeta>, sessions: List<PlaySession>, val libraryGames: Int, zone: ZoneId = ZoneId.systemDefault(), total: Long? = null) {
+    val totalSeconds: Long = total ?: metas.sumOf { it.playSeconds }
     val mostInOneGame: Long = metas.maxOfOrNull { it.playSeconds } ?: 0
     val longestSession: Long = sessions.maxOfOrNull { it.d } ?: 0
     val sessionCount: Int = sessions.size

@@ -39,6 +39,7 @@ import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.CoverCache
 import io.github.zahakj.tandem.data.CoverCandidate
 import io.github.zahakj.tandem.data.CoverRule
+import io.github.zahakj.tandem.data.CoverShape
 import io.github.zahakj.tandem.data.CoverSource
 import io.github.zahakj.tandem.data.Packaging
 import kotlinx.coroutines.Dispatchers
@@ -50,11 +51,12 @@ import java.util.concurrent.ConcurrentHashMap
  * A game's cover filling its block edge to edge, in every view and for every system: the best of its real pictures
  * for the block's shape and size, cropped to it ([CoverRule], the rule and why). No case, band or title is drawn
  * round it. [size] is the block's size when it can't be measured (an unbounded parent). [only]: a picture the block
- * was already shaped to (Keep cover proportions), drawn as it is instead of choosing one. [onShown] runs once the
+ * was already shaped to (Keep cover proportions), drawn as it is instead of choosing one. [least]: how much of a box a
+ * crop must keep, else it is shown whole ([CoverRule.choose]). [onShown] runs once the
  * picture is drawn (or there is none).
  */
 @Composable
-fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, onShown: (() -> Unit)? = null) {
+fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, least: Float = 0f, onShown: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val held = remember(game.key) { HeldCover() }
@@ -68,7 +70,7 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
         val arts = CoverArts.of(ctx, game)
         // Rounded so a block that grows a few px (a highlight's scale is a layer, not a size) keeps its answer.
         val bw = bucket(w); val bh = bucket(h)
-        val fit = remember(arts, bw, bh, fill) { arts?.let { a -> CoverRule.choose(a.map { CoverCandidate(it.source, it.width, it.height) }, w, h, if (fill) Float.MAX_VALUE else CoverRule.MAX_FILL) } }
+        val fit = remember(arts, bw, bh, fill, least) { arts?.let { a -> CoverRule.choose(a.map { CoverCandidate(it.source, it.width, it.height) }, w, h, if (fill) Float.MAX_VALUE else CoverRule.MAX_FILL, least) } }
         val next: Drawn? = when {
             only != null -> Drawn(only.file, Alignment.Center)
             arts != null && fit == null -> { LaunchedEffect(game.key) { onShown?.invoke() }; null }
@@ -90,7 +92,7 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
             // the queue, so they are a moment away. Its box art if they take longer than that, cropped where the rule
             // will crop it ([BoxCrop]).
             else -> {
-                val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
+                val box = remember(game.key, game.meta.box, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(game)?.box(game) }
                 val slow by produceState(false, game.key) { kotlinx.coroutines.delay(READ_GRACE_MS); value = true }
                 box?.takeIf { slow }?.let { Drawn(it, BoxCrop) }
             }
@@ -99,7 +101,8 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
         // PNG, a faded scan) never shows the wallpaper through it, and the title on it only while nothing has been drawn
         // yet, so it never shows through a see-through cover either.
         val none = only == null && arts != null && fit == null
-        val under = inPlace?.takeIf { it.file != next?.file && !none }
+        // The same picture cropped and shown whole are two: the one in place stays until the other is there.
+        val under = inPlace?.takeIf { it.look != next?.look && !none }
         if (none) PlainGameArt(game, Modifier.fillMaxSize())
         else {
             Box(Modifier.fillMaxSize().background(coverGround(game)))
@@ -108,13 +111,13 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
             if (late && arts != null && only == null && inPlace == null) PlainGameArt(game, Modifier.fillMaxSize())
         }
         // One call for both, so the picture in place is the same one while the next comes in over it.
-        for (d in listOfNotNull(under, next)) key(d.file) {
-            val current = d.file == next?.file
+        for (d in listOfNotNull(under, next)) key(d.look) {
+            val current = d.look == next?.look
             var loaded by remember { mutableStateOf(false) }
             LaunchedEffect(loaded, current, d) {
                 if (!loaded || !current) return@LaunchedEffect
                 // Over the one before it until it has faded in.
-                if (inPlace.let { it != null && it.file != d.file }) kotlinx.coroutines.delay(SWAP_MS)
+                if (inPlace.let { it != null && it.look != d.look }) kotlinx.coroutines.delay(SWAP_MS)
                 inPlace = d
             }
             CoverPicture(d, w, h, bw, bh, game, held) { loaded = true; if (current) onShown?.invoke() }
@@ -132,15 +135,20 @@ private const val NAME_GRACE_MS = 500L
 private const val SWAP_MS = 200L
 
 /** A picture as a cover draws it: cropped at [align], or whole ([WholeCover]) when it is [whole]. */
-private data class Drawn(val file: File, val align: Alignment, val whole: CoverArts.Art? = null)
+private data class Drawn(val file: File, val align: Alignment, val whole: CoverArts.Art? = null) {
+    /** Two that differ in this are drawn one over the other, never one in place of the other. */
+    val look: Pair<File, Boolean> get() = file to (whole != null)
+}
 
 @Composable
 private fun CoverPicture(d: Drawn, w: Int, h: Int, bw: Int, bh: Int, game: Game, held: HeldCover, onShown: () -> Unit) {
     if (d.whole != null) {
-        // Its own ground is opaque: it comes in as one, once its picture is there.
-        var there by remember { mutableStateOf(false) }
+        // Its own ground is opaque: it comes in as one, once its picture is there. One already on the screen (the same
+        // tile, lifted into Y's card) is there from the first frame: a tile in hand is never without its picture.
+        val ctx = LocalContext.current
+        var there by remember { mutableStateOf(HeldCover.here(ctx, d.whole.file.path)) }
         val a = androidx.compose.animation.core.animateFloatAsState(if (there) 1f else 0f, Motion.fade(160), label = "cover-whole")
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = a.value }) { WholeCover(d.whole, w, h, game) { there = true; onShown() } }
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = a.value }) { WholeCover(d.whole, w, h, game, held) { there = true; onShown() } }
     } else AsyncImage(
         coverRequest(LocalContext.current, d.file, bw, bh, held), game.title, Modifier.fillMaxSize(), alignment = d.align, contentScale = ContentScale.Crop,
         onSuccess = { onShown() }, onError = { onShown() },
@@ -149,7 +157,7 @@ private fun CoverPicture(d: Drawn, w: Int, h: Int, bw: Int, bh: Int, game: Game,
 
 /** A picture too small to fill its block sharply: shown whole, enlarged at most [CoverRule.SOFT], over a blur of itself. */
 @Composable
-private fun WholeCover(art: CoverArts.Art, w: Int, h: Int, game: Game, onShown: (() -> Unit)?) {
+private fun WholeCover(art: CoverArts.Art, w: Int, h: Int, game: Game, held: HeldCover, onShown: (() -> Unit)?) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     val (dw, dh) = remember(art, w, h) { CoverRule.containSize(art.width, art.height, w, h) }
@@ -159,7 +167,7 @@ private fun WholeCover(art: CoverArts.Art, w: Int, h: Int, game: Game, onShown: 
     Box(Modifier.fillMaxSize().background(coverGround(game))) {
         AsyncImage(small, null, Modifier.fillMaxSize().blur(24.dp, BlurredEdgeTreatment.Rectangle).graphicsLayer { alpha = 0.8f }, contentScale = ContentScale.Crop)
         AsyncImage(
-            coverRequest(ctx, art.file, bucket(dw), bucket(dh)), game.title,
+            coverRequest(ctx, art.file, bucket(dw), bucket(dh), held), game.title,
             Modifier.align(Alignment.Center).size(with(density) { dw.toDp() }, with(density) { dh.toDp() }).softEdges(0.05f),
             contentScale = ContentScale.Fit, onSuccess = onShown?.let { f -> { _ -> f() } }, onError = onShown?.let { f -> { _ -> f() } },
         )
@@ -222,12 +230,17 @@ private class HeldCover {
         return keys[path]?.first
     }
 
-    private companion object {
+    companion object {
+        /** Whether a copy of the picture as it is now can be drawn at once: kept in memory, or on the screen elsewhere. */
+        fun here(ctx: Context, path: String): Boolean = shown[path]?.let { k ->
+            k.substringAfterLast('#') == Images.stampOf(path).toString() && coil.Coil.imageLoader(ctx).memoryCache?.get(coil.memory.MemoryCache.Key(k)) != null
+        } == true
+
         /** The key each picture was last asked for by any cover. Main thread only. */
-        val shown = HashMap<String, String>()
+        private val shown = HashMap<String, String>()
 
         /** Another cover's copy of the same save of the picture, at any size, while it is still in memory. */
-        fun elsewhere(ctx: Context, path: String, key: String): String? = shown[path]?.takeIf { k ->
+        private fun elsewhere(ctx: Context, path: String, key: String): String? = shown[path]?.takeIf { k ->
             k != key && k.substringAfterLast('#') == key.substringAfterLast('#') &&
                 coil.Coil.imageLoader(ctx).memoryCache?.get(coil.memory.MemoryCache.Key(k)) != null
         }
@@ -253,6 +266,9 @@ object CoverArts {
         /** The largest block of this picture's [ratio] that fits inside [maxW] x [maxH]. */
         fun fit(maxW: Dp, maxH: Dp): DpSize =
             if (ratio > maxW / maxH) DpSize(maxW, maxW / ratio) else DpSize(maxH * ratio, maxH)
+
+        /** [fit], or all of the block when it is this picture's shape but for a sliver. */
+        fun within(maxW: Dp, maxH: Dp): DpSize = if (CoverRule.near(ratio, maxW / maxH)) DpSize(maxW, maxH) else fit(maxW, maxH)
     }
 
     private const val MIN_RATIO = 0.5f
@@ -351,6 +367,17 @@ object CoverArts {
      */
     fun shapeOf(arts: List<Art>): Art? = CoverRule.shapeIndex(arts.map { CoverCandidate(it.source, it.width, it.height) })?.let { arts[it] }
 
+    /**
+     * [g]'s cover in the shape of cover the player chose (CoverShape), which every home then draws in its own proportions.
+     * Null as the box, or when the game has none of that shape: it is drawn as ever.
+     */
+    fun chosen(ctx: Context, g: Game): Art? {
+        val shape = CoverShape.forSystem(g.platform.id)
+        if (shape == CoverShape.Box) return null
+        val arts = of(ctx, g) ?: return null
+        return CoverRule.chosenIndex(arts.map { CoverCandidate(it.source, it.width, it.height) }, shape)?.let { arts[it] }
+    }
+
     /** [g]'s pictures; while they are read again, the ones read last time ([last]); null only before the first read. */
     fun of(ctx: Context, g: Game): List<Art>? {
         val id = id(g)
@@ -384,7 +411,10 @@ object CoverArts {
         }
     }
 
-    private fun look(g: Game): List<Art> {
+    /** The game a picture was last read for, by its key. */
+    fun gameOf(path: String): String? = last.entries.firstOrNull { e -> e.value.any { it.file.path == path } }?.key
+
+    internal fun look(g: Game): List<Art> {
         val lib = Libraries.of(g) ?: return emptyList()
         val spec = Cases.spec(g)
         return lib.coverPictures(g).mapNotNull { (f, source) ->

@@ -15,6 +15,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Looking through a shared folder: how much at once, what comes first, which pictures and which copies belong to a game. */
@@ -33,7 +35,16 @@ class PcListTest {
     @Test fun aFewFoldersAtATimeInOneOrder() {
         val now = AtomicInteger(); val most = AtomicInteger()
         val serve = FakePc.folder(many)
-        fun list() = FakePc { a -> most.accumulateAndGet(now.incrementAndGet(), ::maxOf); Thread.sleep((3..15).random().toLong()); serve(a).also { now.decrementAndGet() } }.use { FolderSource(it.wire()).list(null) {} }
+        fun list(): RemoteListing {
+            // The first folders below the top wait for each other, so that as many as may be are asked at once however slow the computer is.
+            val together = CountDownLatch(FolderSource.AT_ONCE)
+            return FakePc { a ->
+                most.accumulateAndGet(now.incrementAndGet(), ::maxOf)
+                if (a.method == "PROPFIND" && Percent.decode(a.path)!!.trim('/').isNotEmpty()) { together.countDown(); together.await(2, TimeUnit.SECONDS) }
+                Thread.sleep((3..15).random().toLong())
+                serve(a).also { now.decrementAndGet() }
+            }.use { FolderSource(it.wire()).list(null) {} }
+        }
         val first = list()
         assertEquals(FolderSource.AT_ONCE, most.get())
         repeat(3) { val l = list(); assertEquals(first.files, l.files); assertEquals(first.folders.keys.toList(), l.folders.keys.toList()) }
@@ -42,12 +53,15 @@ class PcListTest {
 
     @Test fun theGamesComeBeforeAnUnpackedGamesInsides() {
         FakePc(answer = FakePc.folder(many)).use { pc ->
-            val parts = CopyOnWriteArrayList<RemoteListing>(); var asked = 0
-            val l = FolderSource(pc.wire()).list(null, { parts += it; asked = pc.asked.size }) {}
+            val parts = CopyOnWriteArrayList<RemoteListing>()
+            val l = FolderSource(pc.wire()).list(null, { parts += it }) {}
             val part = parts.last()
             assertTrue(part.partial); assertFalse(l.partial)
             assertTrue(part.files.none { "romfs" in it.path })
-            assertTrue(pc.asked.take(asked).none { "romfs/" in it.path })
+            // In the order the PC was asked, not by what was asked when the part was told: the insides are asked meanwhile.
+            val inside = pc.asked.filter { it.method == "PROPFIND" }.map { "romfs" in it.path }
+            assertTrue(inside.any { it })
+            assertEquals("the insides come last", inside.sorted(), inside)
             fun names(x: RemoteListing) = RemoteIndex(x).games(platforms).mapValues { (_, g) -> g.map { it.title }.toSet() }
             assertEquals("every game is there already", names(l), names(part))
             fun dump(x: RemoteListing) = RemoteIndex(x).games(platforms).getValue("switch").first { it.title == "Dump" }.remote!!.size

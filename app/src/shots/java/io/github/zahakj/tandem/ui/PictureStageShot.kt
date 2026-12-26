@@ -45,6 +45,7 @@ import java.util.concurrent.TimeUnit
 class PictureStageShot {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val dir by lazy { File(System.getProperty("tandem.shots") ?: "build/shots", "stage").apply { mkdirs() } }
+    private val raw by lazy { File(dir, "raw").apply { mkdirs() } }
 
     @After fun over() {
         rule.runOnUiThread { PictureStage.show(rule.activity, "settings-home", "en") }
@@ -61,8 +62,26 @@ class PictureStageShot {
         }
     }
 
+    /** What Tandem takes for installed: it reads the list once and then hears of changes, which a test has none of. */
+    @Suppress("UNCHECKED_CAST")
+    private fun known(apps: Set<String>) = rule.runOnUiThread {
+        (io.github.zahakj.tandem.Emulators::class.java.getDeclaredField("installed\$delegate").apply { isAccessible = true }.get(io.github.zahakj.tandem.Emulators) as androidx.compose.runtime.MutableState<Set<String>>).value = apps
+    }
+
+    private fun install(pkg: String) {
+        val pm = org.robolectric.Shadows.shadowOf(ApplicationProvider.getApplicationContext<android.content.Context>().packageManager)
+        pm.installPackage(android.content.pm.PackageInfo().apply { packageName = pkg; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = pkg; name = pkg } })
+        val main = android.content.ComponentName(pkg, "$pkg.Main")
+        // An icon of its own making: a plain tile, no app's real one.
+        val icon = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(icon).drawRoundRect(android.graphics.RectF(6f, 6f, 90f, 90f), 22f, 22f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = if (pkg.startsWith("com.retro")) 0xFF6C7BD9.toInt() else 0xFF5BBF9A.toInt() })
+        pm.setApplicationIcon(pkg, android.graphics.drawable.BitmapDrawable(ApplicationProvider.getApplicationContext<android.content.Context>().resources, icon))
+        pm.addActivityIfNotPresent(main)
+        pm.addIntentFilterForActivity(main, android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(android.content.Intent.CATEGORY_LAUNCHER) })
+    }
+
     private fun list(): List<Triple<String, String, String>> = kotlinx.serialization.json.Json.parseToJsonElement(File("../scripts/pictures.json").readText()).let { it as kotlinx.serialization.json.JsonObject }
-        .getValue("pictures").let { it as kotlinx.serialization.json.JsonArray }.flatMap { p ->
+        .getValue("pictures").let { it as kotlinx.serialization.json.JsonArray }.filter { "from" !in (it as kotlinx.serialization.json.JsonObject) }.flatMap { p ->
             fun s(e: Any?) = (e as kotlinx.serialization.json.JsonPrimitive).content
             val o = p as kotlinx.serialization.json.JsonObject
             (o.getValue("lang") as kotlinx.serialization.json.JsonArray).map { Triple(s(o["page"]), s(it), s(o["screen"])) }
@@ -71,7 +90,7 @@ class PictureStageShot {
     @Test fun everyPage() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         SettingsClarityShot.start(ctx)
-        PictureStage.prepare(ctx)
+        PictureStage.prepare(ctx, roms = Library.romsDir)
         Libraries.all = Library.scan(Platforms.load(ctx))
         assertNull(PictureStage.wrongGames())
         assertEquals(PictureStage.titles.sorted(), PictureStage.titles.sorted().distinct())
@@ -91,15 +110,32 @@ class PictureStageShot {
             }
         }
         settle(4000)
-        val pages = list().map { it.first to it.second }.distinct()
-        assertEquals("pages nobody asks for", emptySet<String>(), PictureStage.names - pages.map { it.first }.toSet())
+        // A few pages alone, for trying one out: their names in scripts/pictures.only, one to a line.
+        val only = File("../scripts/pictures.only").takeIf { it.isFile }?.readLines()?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val pages = list().map { it.first to it.second }.distinct().filter { only == null || it.first in only }
+        if (only == null) assertEquals("pages nobody asks for", emptySet<String>(), PictureStage.names - pages.map { it.first }.toSet())
         for ((page, tag) in pages) {
+            // A system's page shows emulators that are there: two made-up installs, for that page alone.
+            val there = if (page == "system-page" || page == "systems") listOf("me.magnum.melondualds", "com.retroarch.aarch64") else emptyList()
+            there.forEach(::install)
+            known(there.toSet())
             rule.runOnUiThread { PictureStage.show(rule.activity, page, tag) }
-            settle(6000)
+            settle(if (page == "art-set-system") 20000 else 6000)
+            // Covers are read off the main thread, in their own time: two real seconds for the last of them.
+            repeat(if (only != null) 150 else 20) { Thread.sleep(100); settle(100) }
+            if (page == "art-set-system") println("ART-SETS " + File(ctx.cacheDir, "art-sets").walkTopDown().filter { it.isFile }.map { it.name }.toList())
             val b = SettingsClarityShot.picture(rule.activity)
             File(dir, "$page-$tag.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            // Each screen by itself too, at the handheld's own size and under the names scripts/pictures.mjs converts.
+            for ((screen, from, wide) in listOf(Triple("top", 0, 1920), Triple("bottom", 1920, 1240))) {
+                val one = Bitmap.createBitmap(b, from, 0, wide, b.height)
+                File(raw, "$page-$tag-$screen.png").outputStream().use { one.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                one.recycle()
+            }
             b.recycle()
             assertNull("$page $tag", PictureStage.wrongGames())
+            there.forEach { org.robolectric.Shadows.shadowOf(ctx.packageManager).deletePackage(it) }
+            if (there.isNotEmpty()) known(emptySet())
         }
         Store.updateSettings { io.github.zahakj.tandem.data.Settings() }
     }

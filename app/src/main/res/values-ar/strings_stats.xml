@@ -2,36 +2,10 @@
 <!-- Arabic. Stats & trophies and the trophies themselves. Trophy names are playful on purpose.
      See docs/i18n/glossary-ar.md. -->
 <resources>
-    <string name="stats_tab_overview">نظرة عامة</string>
-    <string name="stats_tab_library">المكتبة</string>
-    <string name="stats_tab_trophies">الجوائز</string>
-    <string name="stats_tab_sessions">الجلسات</string>
-    <string name="stats_tab_achievements">الإنجازات</string>
-    <string name="stats_hint_switch_tab">بدّل التبويب</string>
 
     <string name="stats_overview_empty">العب شيئًا وسأحسب لك هنا، وكل شيء يبقى على هذا الجهاز</string>
-    <string name="stats_overview_go_back">رجوع</string>
 
-    <string name="stats_tile_total">إجمالي اللعب</string>
-    <plurals name="stats_tile_total_across">
-        <item quantity="zero">لا ألعاب بعد</item>
-        <item quantity="one">في لعبة واحدة</item>
-        <item quantity="two">في لعبتين</item>
-        <item quantity="few">في %1$d ألعاب</item>
-        <item quantity="many">في %1$d لعبة</item>
-        <item quantity="other">في %1$d لعبة</item>
-    </plurals>
-    <string name="stats_tile_games">ألعاب لُعبت</string>
-    <plurals name="stats_tile_games_of">
-        <item quantity="zero">من %1$d في مكتبتك</item>
-        <item quantity="one">من لعبة واحدة في مكتبتك</item>
-        <item quantity="two">من لعبتين في مكتبتك</item>
-        <item quantity="few">من %1$d ألعاب في مكتبتك</item>
-        <item quantity="many">من %1$d لعبة في مكتبتك</item>
-        <item quantity="other">من %1$d لعبة في مكتبتك</item>
-    </plurals>
     <string name="stats_tile_streak">السلسلة</string>
-    <string name="stats_tile_streak_new">جديدة</string>
     <plurals name="stats_tile_streak_days">
         <item quantity="zero">%1$d يوم</item>
         <item quantity="one">يوم واحد</item>
@@ -40,58 +14,16 @@
         <item quantity="many">%1$d يومًا</item>
         <item quantity="other">%1$d يوم</item>
     </plurals>
-    <plurals name="stats_tile_streak_best">
-        <item quantity="zero">الأفضل: %1$d يوم</item>
-        <item quantity="one">الأفضل: يوم واحد</item>
-        <item quantity="two">الأفضل: يومان</item>
-        <item quantity="few">الأفضل: %1$d أيام</item>
-        <item quantity="many">الأفضل: %1$d يومًا</item>
-        <item quantity="other">الأفضل: %1$d يوم</item>
-    </plurals>
-    <string name="stats_tile_history_starts">السجل يبدأ اليوم</string>
     <string name="stats_tile_sessions">الجلسات</string>
-    <string name="stats_tile_sessions_short">قصيرة ولطيفة</string>
-    <string name="stats_tile_sessions_average">نحو %1$s للجلسة</string>
-    <string name="stats_tile_said">%1$s: %2$s · %3$s</string>
 
     <string name="stats_by_system">حسب المنصّة</string>
-    <string name="stats_most_played">الأكثر لعبًا</string>
-    <plurals name="stats_mosaic_more">
-        <item quantity="zero">لا شيء آخر</item>
-        <item quantity="one">واحدة أخرى</item>
-        <item quantity="two">اثنتان أخريان</item>
-        <item quantity="few">%1$d أخرى</item>
-        <item quantity="many">%1$d أخرى</item>
-        <item quantity="other">%1$d أخرى</item>
-    </plurals>
-    <string name="stats_mosaic_share">%1$d%% من لعبك</string>
 
-    <string name="stats_fact_morning">أنت من طيور الصباح: معظم لعبك في الصباح.</string>
-    <string name="stats_fact_afternoon">مغامر وقت العصر: هذا وقتك المفضّل للعب.</string>
-    <string name="stats_fact_evening">المساء وقت ألعابك. ما أدفأ ذلك!</string>
-    <string name="stats_fact_night">بومة ليل أصيلة. معظم لعبك بعد الحادية عشرة ليلًا.</string>
-    <string name="stats_fact_private">إحصاءاتك لا تغادر هذا الجهاز أبدًا</string>
 
-    <string name="stats_chart_title">آخر 30 يومًا</string>
-    <string name="stats_chart_empty_new">سجل لعبك يبدأ اليوم. العب شيئًا وستمتلئ أيامك هنا.</string>
-    <string name="stats_chart_empty">لا لعب في آخر 30 يومًا. جلستك القادمة ستظهر هنا.</string>
-    <string name="stats_chart_nothing">لا شيء بعد</string>
-    <string name="stats_chart_total">%1$s إجمالًا</string>
-    <string name="stats_chart_day">%1$s · %2$s</string>
-    <string name="stats_chart_day_none">%1$s · بلا لعب</string>
     <string name="stats_today">اليوم</string>
-    <string name="stats_yesterday">أمس</string>
-    <string name="stats_date_short">EEE d MMM</string>
-    <string name="stats_date_long">EEEE d MMMM</string>
 
-    <string name="stats_sessions_none_for">لا جلسات لـ %1$s: ربما جاء وقت لعبها من استيراد</string>
-    <string name="stats_sessions_show_all_long">أظهر كل الجلسات</string>
     <string name="stats_sessions_empty">كلما لعبت، تظهر هنا جلسة</string>
     <string name="stats_sessions_see_overview">اعرض النظرة العامة</string>
-    <string name="stats_sessions_show_all">أظهر الكل</string>
-    <string name="stats_sessions_clear_these">امسح هذه الجلسات</string>
     <string name="stats_sessions_clear_all">امسح كل الجلسات</string>
-    <string name="stats_sessions_clear_these_ask">مسح جلسات %1$s؟</string>
     <string name="stats_sessions_clear_all_ask">مسح كل الجلسات؟</string>
     <plurals name="stats_sessions_cleared">
         <item quantity="zero">لم تُمسح أي جلسة</item>
@@ -109,55 +41,13 @@
         <item quantity="many">%1$d جلسة</item>
         <item quantity="other">%1$d جلسة</item>
     </plurals>
-    <plurals name="stats_sessions_count_for">
-        <item quantity="zero">%2$s · لا جلسات</item>
-        <item quantity="one">%2$s · جلسة واحدة</item>
-        <item quantity="two">%2$s · جلستان</item>
-        <item quantity="few">%2$s · %1$d جلسات</item>
-        <item quantity="many">%2$s · %1$d جلسة</item>
-        <item quantity="other">%2$s · %1$d جلسة</item>
-    </plurals>
-    <string name="stats_sessions_hint_edit">عدّل الجلسة</string>
-    <string name="stats_sessions_day">%1$s · %2$s</string>
-    <string name="stats_sessions_game_gone">هذه اللعبة لم تعد في مكتبتك</string>
 
     <string name="stats_export_saved">حُفظ play-stats.csv وplay-sessions.csv في ROMs/tandem</string>
     <string name="stats_export_failed">تعذّرت الكتابة في ROMs/tandem</string>
 
     <string name="stats_library_empty">Y › الحالة على أي لعبة يضعها في قائمة الانتظار، أو يعلّمها «أنهيتها». وهنا تترتّب مكتبتك وحدها</string>
-    <string name="stats_library_playing">قيد اللعب</string>
     <string name="stats_library_playing_latest">الأحدث: %1$s</string>
-    <string name="stats_library_playing_none">لا شيء جارٍ</string>
-    <string name="stats_library_backlog">قائمة الانتظار</string>
-    <string name="stats_library_backlog_left">نحو %1$s لإنهائها</string>
-    <string name="stats_library_backlog_left_more">أكثر من %1$s لإنهائها</string>
-    <string name="stats_library_backlog_none">ألعاب تنتظر</string>
-    <string name="stats_library_finished">أنهيتها</string>
-    <plurals name="stats_library_finished_year">
-        <item quantity="zero">لا شيء هذا العام</item>
-        <item quantity="one">واحدة هذا العام</item>
-        <item quantity="two">اثنتان هذا العام</item>
-        <item quantity="few">%1$d هذا العام</item>
-        <item quantity="many">%1$d هذا العام</item>
-        <item quantity="other">%1$d هذا العام</item>
-    </plurals>
-    <string name="stats_library_completed">مكتملة</string>
-    <string name="stats_library_completed_none">جولات 100%</string>
-    <string name="stats_library_completed_share">%1$d%% من الألعاب المُنهاة</string>
-    <plurals name="stats_library_untracked">
-        <item quantity="zero">كل لعبة لعبتها لها حالة.</item>
-        <item quantity="one">لعبة واحدة لعبتها بلا حالة بعد. الزر A يرتّبها لك.</item>
-        <item quantity="two">لعبتان لعبتهما بلا حالة بعد. الزر A يرتّبهما واحدة واحدة، الأكثر لعبًا أولًا.</item>
-        <item quantity="few">%1$d ألعاب لعبتها بلا حالة بعد. الزر A يرتّبها واحدة واحدة، الأكثر لعبًا أولًا.</item>
-        <item quantity="many">%1$d لعبة لعبتها بلا حالة بعد. الزر A يرتّبها واحدة واحدة، الأكثر لعبًا أولًا.</item>
-        <item quantity="other">%1$d لعبة لعبتها بلا حالة بعد. الزر A يرتّبها واحدة واحدة، الأكثر لعبًا أولًا.</item>
-    </plurals>
-    <string name="stats_library_shelf">%1$s · %2$d</string>
-    <string name="stats_library_shelf_playing">قيد اللعب</string>
-    <string name="stats_library_shelf_backlog">قائمة الانتظار</string>
-    <string name="stats_library_shelf_beaten">المُنهاة والمكتملة</string>
-    <string name="stats_library_shelf_shelved">مؤجّلة</string>
-    <string name="stats_library_shelf_endless">بلا نهاية</string>
+    <string name="stats_library_shelf_beaten">أنهيتها أو أكملتها</string>
     <string name="stats_library_shelf_top">الأعلى تقييمًا عندك</string>
     <string name="stats_library_just_started">بدأت للتو</string>
     <string name="stats_ago_today">اليوم</string>
@@ -260,13 +150,6 @@
         <item quantity="many">أنهيت %1$d لعبة</item>
         <item quantity="other">أنهيت %1$d لعبة</item>
     </plurals>
-    <string name="stats_trophies_cabinet">خزانة الكؤوس: ألعاب أنهيتها</string>
-    <string name="stats_date_month">MMM yyyy</string>
-    <string name="stats_date_earned">d MMM yyyy</string>
-    <string name="stats_trophy_said">%1$s: %2$s</string>
-    <string name="stats_trophy_progress_said">%1$s. %2$s حتى الآن</string>
-    <string name="stats_trophy_earned_on">%1$s · %2$s</string>
-    <string name="stats_trophy_hours">%1$d س / %2$d س</string>
 
     <string name="stats_trophy_first_play">اضغط Start</string>
     <string name="stats_trophy_first_play_how">العب أول لعبة لك في Tandem</string>
@@ -321,8 +204,6 @@
     <string name="stats_trophy_master">أستاذ Tandem</string>
     <string name="stats_trophy_master_how">احصد كل الجوائز الأخرى</string>
 
-    <string name="stats_date_session">EEE d MMM yyyy</string>
-    <string name="stats_date_day_month">d MMM</string>
     <string name="stats_date_weekday">EEE</string>
     <string name="stats_session_header">%1$s · %2$s · %3$s</string>
     <string name="stats_session_edit_length">عدّل المدة</string>
@@ -331,7 +212,6 @@
     <string name="stats_session_merge">ادمجها مع التالية</string>
     <string name="stats_session_merge_adds">+ %1$s</string>
     <string name="stats_session_merged">دُمجت في جلسة واحدة مدتها %1$s</string>
-    <string name="stats_session_only_game">هذه اللعبة فقط</string>
     <string name="stats_session_delete">حذف</string>
     <string name="stats_session_deleted">حُذفت الجلسة</string>
     <string name="stats_session_length">المدة</string>

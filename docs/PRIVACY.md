@@ -17,7 +17,8 @@ Only when you ask it to look something up online:
   choice is kept with A, before the look is saved.
 - **Your own PC**, if you connect one (Settings › Library & art › PC games; `remote/`): the address you typed and no
   other, when Tandem opens (at most every 15 minutes), when you ask, and to get a game. Plain http only to private
-  addresses, after a warning. See the guide's [Your games on your PC](guide/pc-games.md).
+  addresses, after a warning. With saves turned on there (`saves/`), also the games' saves and the device's model name,
+  to a folder of their own on that PC. See the guide's [Your games on your PC](guide/pc-games.md).
 - **Downloading the LaunchBox database**, only after you agree to it (the LaunchBox card, the welcome, or the
   question when you start a scrape that needs it). A scrape you start refreshes a month-old copy, only on Wi-Fi.
 
@@ -86,11 +87,12 @@ Each source can be turned off in Settings › Library & art › Set up sources; 
 | --- | --- | --- |
 | LaunchBox (gamesdb.launchbox-app.com, images.launchbox-app.com) | On by default, no account | Nothing about your games: the whole database is downloaded and games are looked up on the device. Then the chosen pictures are downloaded by their LaunchBox file names. |
 | thumbnails.libretro.com | On by default, no account | The system's folder listing is downloaded once a week; then picture names derived from your game's file name or title. |
-| ScreenScraper (api.screenscraper.fr) | Only if you entered developer credentials | Your ScreenScraper login (if set), the developer ID, and for each game: the file name, file size, system, and CRC32/MD5 of the file (only for files up to 64 MB). If the file isn't recognised, the game's title. |
+| Emulators (api.github.com, github.com and its file servers, buildbot.libretro.com) | Only when you press Get in Get emulators | Which emulator's newest release is asked for, then its file. Nothing about your games or your handheld. |
+| ScreenScraper (api.screenscraper.fr) | Only if you entered developer credentials | Your ScreenScraper login (if set), the developer ID, and for each game: the file name, file size, system, and CRC32/MD5 of the file (only for files up to 64 MB). If the file isn't recognized, the game's title. |
 | IGDB (id.twitch.tv, api.igdb.com, images.igdb.com) | Only if you entered a Twitch client ID and secret | Your client ID and secret (to Twitch, for an access token kept in memory), then the game's title and system. |
 | SteamGridDB (steamgriddb.com) | Only if you entered an API key | Your API key and the game's title (also for the Discord status's cover lookup, when connected). |
 | HowLongToBeat (howlongtobeat.com) | Off until you turn it on, no account | The game's title. |
-| Wikidata (query.wikidata.org) and Wikimedia Commons (commons.wikimedia.org, upload.wikimedia.org) | When you fetch system art, no account | Wikidata: one SPARQL query naming your systems' Wikidata ids (only well-formed `Q` ids). Commons: the file names Wikidata gave (photo P18, logo P154), for their picture addresses, licence and author; then those pictures. Nothing about your games. |
+| Wikidata (query.wikidata.org) and Wikimedia Commons (commons.wikimedia.org, upload.wikimedia.org) | When you fetch system art, no account | Wikidata: one SPARQL query naming your systems' Wikidata ids (only well-formed `Q` ids). Commons: the file names Wikidata gave (photo P18, logo P154), for their picture addresses, license and author; then those pictures. Nothing about your games. |
 | RetroArch assets (raw.githubusercontent.com/libretro/retroarch-assets) | When you fetch system art, no account | Each system's libretro name, as the icon's file name. |
 | ScreenScraper and IGDB, for system art | When you fetch system art, only if set up and switched on | ScreenScraper: your login and developer ID for `systemesListe` (every system it knows; which ones you have isn't sent), then the chosen pictures. IGDB: your client ID and secret (to Twitch), then your systems' IGDB platform ids, then their logos from images.igdb.com. |
 | Steam's video servers | Only for video snaps from LaunchBox | The trailer's address. |
@@ -124,7 +126,7 @@ no device name, no transmit power), scans for that UUID in short windows, and sw
 Tandem: the finder reads a 16-byte nonce and the other side's public key (and stops there if it has that key blocked), writes its card signed (Ed25519) over that nonce, reads the other card
 signed over its own nonce, and writes a wave byte. A card carries the character (16 bytes), the name (cleaned, ≤ 12
 characters), a preset greeting number, the bump count, the public key, the signing time, and only if the owner
-chose them a favourite game's title and the last-played title (never a hidden game's). The exchange is signed, not
+chose them a favorite game's title and the last-played title (never a hidden game's). The exchange is signed, not
 encrypted. Scanning is declared `neverForLocation`, and Tandem doesn't ask for location. Nothing runs in private mode,
 and behind a game only with Bump while playing on (a connected-device foreground service with a notification).
 `plaza.json` (people met, blocks, your card) is in Tandem's backups but never in Android's cloud backup; the
@@ -143,7 +145,7 @@ it, as Android would. In private mode the cards show only the app and the time.
 - Downloaded pictures and clips: `ROMs/downloaded_media/<system>/<icon|hero|logo|screenshot_title|screenshot_gameplay|videos>/`.
   Tandem keeps a list of files it downloaded (in its private storage) so "Clear downloaded media" deletes only
   those, never art from other apps or pictures you chose by hand.
-- System art you fetch: `ROMs/tandem/art/systems/<system>/<source>-<kind>.<ext>` with `credits.json` (source, licence,
+- System art you fetch: `ROMs/tandem/art/systems/<system>/<source>-<kind>.<ext>` with `credits.json` (source, license,
   author, page, as the source gives them), listed with the other downloads so "Clear downloaded media" removes it; the
   icons and heroes made from it in the cache (`web-art/`). Which picture each system wears is in `icon-grid.json`
   (`webIcon`, `webHero`, `webLogo`), the choice for every system in `settings.json` (`Look.systemArt`). None of it is

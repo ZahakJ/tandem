@@ -51,12 +51,64 @@ object ScreenRoles {
 
     private fun secondary(ctx: Context): Display? = LaunchDisplay.presentation(ctx)
 
+    /** There is a second screen Tandem's bottom screen can show on ([watch] keeps it so). */
+    var hasBottom by mutableStateOf(true)
+        internal set
+
+    /** A second screen only games and apps can use (a display that takes no page of Tandem's). */
+    internal var plainSecond by mutableStateOf(false)
+
+    /** Games and apps can start on another screen: which one is a choice, whatever shows Tandem's own pages there. */
+    val gamesHaveSecond: Boolean get() = hasBottom || plainSecond
+
+    /**
+     * Everything has to fit the one screen there is: the device has no other, or single screen mode is on. What the
+     * bottom screen would hold shows on this one, and what is only for the bottom screen isn't offered.
+     */
+    val oneScreen: Boolean get() = SystemPrefs.data.singleScreen || !hasBottom
+
+    /** The words for this handheld: [two] with a second screen in use, [one] with none ([oneScreen]). */
+    fun words(@androidx.annotation.StringRes two: Int, @androidx.annotation.StringRes one: Int): Int = if (oneScreen) one else two
+
+    /** An app has the bottom screen while Tandem is in front (one moved or opened down there): Tandem's own isn't up. */
+    var bottomTaken by mutableStateOf(false)
+        internal set
+
+    /**
+     * The library has only this screen to show things on right now: there is no other ([oneScreen]), or an app has it,
+     * the bottom one ([bottomTaken]) or the top one ([io.github.zahakj.tandem.LibraryGuest]). Unlike [oneScreen] it
+     * passes, so what the other screen has to offer stays on offer.
+     */
+    val alone: Boolean get() = oneScreen || bottomTaken || io.github.zahakj.tandem.LibraryGuest.up
+
+    private var watching = false
+
+    /** Knows from now on whether there is a second screen: at once, and whenever one is plugged in or taken away. */
+    fun watch(ctx: Context) {
+        val app = ctx.applicationContext
+        hasBottom = runCatching { secondary(app) != null }.getOrDefault(true)
+        plainSecond = runCatching { LaunchDisplay.secondary(app) != null }.getOrDefault(false)
+        if (watching) return
+        watching = true
+        runCatching {
+            app.getSystemService(android.hardware.display.DisplayManager::class.java)?.registerDisplayListener(object : android.hardware.display.DisplayManager.DisplayListener {
+                override fun onDisplayAdded(id: Int) = again()
+                override fun onDisplayRemoved(id: Int) = again()
+                override fun onDisplayChanged(id: Int) = Unit
+                private fun again() {
+                    hasBottom = runCatching { secondary(app) != null }.getOrDefault(hasBottom)
+                    plainSecond = runCatching { LaunchDisplay.secondary(app) != null }.getOrDefault(plainSecond)
+                }
+            }, android.os.Handler(android.os.Looper.getMainLooper()))
+        }
+    }
+
     /** The library is on the bottom screen right now. */
     val libraryOnBottom: Boolean
         get() = bottomShowing && Store.settings.look.swapScreens && !SystemPrefs.data.singleScreen
 
-    /** Whether X swaps the screens here (rather than opening search). Never while an app has the top screen (LibraryGuest). */
-    fun xSwaps(): Boolean = if (io.github.zahakj.tandem.LibraryGuest.up) false else when (Store.settings.look.xButton) {
+    /** Whether X swaps the screens here (rather than opening search). Never while an app has the top screen (LibraryGuest), nor with one screen. */
+    fun xSwaps(): Boolean = if (io.github.zahakj.tandem.LibraryGuest.up || oneScreen) false else when (Store.settings.look.xButton) {
         "swap" -> true
         "search" -> false
         // Stage keeps X for Find (its page's games, StageHome.kt), like search everywhere else.

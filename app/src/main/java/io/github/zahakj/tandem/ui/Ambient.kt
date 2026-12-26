@@ -4,24 +4,30 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Choreographer
+import androidx.compose.animation.VectorConverter
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.Color
 import io.github.zahakj.tandem.Idle
 import io.github.zahakj.tandem.Screensaver
 import kotlinx.coroutines.delay
@@ -114,6 +120,9 @@ object Ambient {
 
     /** True just after input or while the D-pad is held: decorative motion steps at the idle pace ([IdleBudget.busy]). */
     internal fun busyNow(): Boolean = IdleBudget.busy(sinceInput(), io.github.zahakj.tandem.Selection.held)
+
+    /** How long decorative motion waits until its next step while [busyNow]. */
+    internal fun busyWait(): Long = IdleBudget.busyTickMs(sinceInput(), io.github.zahakj.tandem.Selection.held, 28L)
 
     /** Runs [tick] on the next tick (see [AmbientFrames]); the returned function cancels it. */
     internal fun onNextTick(tick: (Long) -> Unit): () -> Unit {
@@ -249,7 +258,8 @@ object Ambient {
         if (!idle && !busyNow()) { schedule(); return }
         // Idle (or a held D-pad): on a timer, so the main thread sleeps between ticks rather than waking on every vsync
         // (120 times a second on a 120 Hz screen) only to skip it. Settled with a blink still finishing: the idle pace.
-        val wait = IdleBudget.tickMs(stage)?.takeIf { it > 0L } ?: 28L
+        val pace = IdleBudget.tickMs(stage)?.takeIf { it > 0L } ?: 28L
+        val wait = if (idle) pace else IdleBudget.busyTickMs(sinceInput(), io.github.zahakj.tandem.Selection.held, pace)
         main.removeCallbacks(wake)
         main.postDelayed(wake, wait)
     }
@@ -289,6 +299,32 @@ fun rememberIdleLoop(periodMs: Int, still: Boolean, stillValue: Float = 0f): Sta
         }
     }
     return t
+}
+
+/**
+ * [target], faded to with [spec] like animateColorAsState, for a colour behind everything. Just after input it steps at
+ * the pace of the other decorative motion ([IdleBudget.busyTickMs]): on every frame, a slow fade had both screens drawn
+ * whole for as long as it ran, and so in the frames of the next press too.
+ */
+@Composable
+internal fun animateAmbientColor(target: Color, spec: FiniteAnimationSpec<Color>): State<Color> {
+    val shown = remember { mutableStateOf(target) }
+    val how by rememberUpdatedState(spec)
+    LaunchedEffect(target) {
+        if (shown.value == target) return@LaunchedEffect
+        val scale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+        val fade = TargetBasedAnimation(how, Color.VectorConverter(target.colorSpace), shown.value, target)
+        if (scale == 0f || fade.durationNanos == 0L) { shown.value = target; return@LaunchedEffect }
+        val start = withFrameNanos { it }
+        while (shown.value != target) {
+            if (Ambient.busyNow()) delay(Ambient.busyWait())
+            withFrameNanos { now ->
+                val t = ((now - start) / scale).toLong()
+                shown.value = if (fade.isFinishedFromNanos(t)) target else fade.getValueFromNanos(t)
+            }
+        }
+    }
+    return shown
 }
 
 /**
@@ -336,9 +372,9 @@ fun rememberAmbient(enabled: Boolean = true, livelyOnly: Boolean = false): Boole
     // structure the moment it turns on (a card just highlighted), and the focus it was taking was dropped.
     val resumed = rememberResumed()
     val on = enabled && (inSaver || resumed && !Screensaver.active)
-    DisposableEffect(on, livelyOnly) {
-        val stop = if (on) Ambient.watch(livelyOnly) else null
-        onDispose { stop?.invoke() }
+    // The screensaver's scene keeps a clock going that never settles, so its window stopping has to end it at once.
+    WhileShown(on, livelyOnly, at = if (inSaver) androidx.lifecycle.Lifecycle.State.STARTED else androidx.lifecycle.Lifecycle.State.RESUMED) {
+        if (on) Ambient.watch(livelyOnly) else ({ })
     }
     return on
 }

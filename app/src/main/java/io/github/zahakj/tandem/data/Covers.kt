@@ -63,7 +63,7 @@ object Covers {
     private var file: File? = null
 
     /** The cover address known for [game] now, without any lookup: from its scrape, else from an earlier lookup. */
-    fun known(game: Game): String? = CoverUrl.safe(game.meta.coverUrl) ?: found[game.key]?.url
+    fun known(game: Game): String? = CoverUrl.safe(game.meta.coverUrl) ?: found[ScrapeMarks.key(game)]?.url
 
     /**
      * Looks a cover up for [game] off the main thread, unless one is being looked up or a recent miss is on file.
@@ -75,13 +75,13 @@ object Covers {
         worker.execute {
             try {
                 load(app)
-                val had = found[game.key]
+                val had = found[ScrapeMarks.key(game)]
                 if (had?.url != null) { done(had.url); return@execute }
                 if (had != null && System.currentTimeMillis() - had.at < RETRY_MS) return@execute
                 // Checked here too: the game may have been hidden, or private mode turned on, since.
                 if (Privacy.enabled || Privacy.isHidden(game)) return@execute
                 val url = try { lookup(app, game) } catch (e: IOException) { return@execute }
-                found[game.key] = Entry(url, System.currentTimeMillis())
+                found[ScrapeMarks.key(game)] = Entry(url, System.currentTimeMillis())
                 save()
                 url?.let(done)
             } catch (e: Exception) {
@@ -99,7 +99,7 @@ object Covers {
         // LaunchBox first: its index is on the device, so this needs no network, and it has covers for most systems.
         if (ScrapeSource.LaunchBox in cfg.active) {
             val index = LaunchBoxDb.index()
-            val query = index?.let { i -> lbQuery(game, listOf(game.title, game.fileTitle, Library.cleanTitle(game.stem)).distinct(), i::has) }
+            val query = index?.let { i -> lbQuery(game, game.lookupNames, i::has) }
             if (index != null && query != null) {
                 index.find(listOf(query))[game.key]
                     ?.let { LbIndex.pick(it, listOf(LbArt.BoxFront, LbArt.BoxRebuilt), cfg.regionPref) }

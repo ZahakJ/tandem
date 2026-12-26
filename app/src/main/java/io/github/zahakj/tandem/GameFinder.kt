@@ -94,7 +94,8 @@ class SystemNames(platforms: List<Platform>) {
          */
         fun looseExtensions(platforms: List<Platform>): Map<String, Platform> {
             val owners = LinkedHashMap<String, MutableList<Platform>>()
-            for (p in platforms) if (p.source == null) for (e in p.extensions) if (e !in EVERYDAY) owners.getOrPut(e) { mutableListOf() } += p
+            // A system from ES-DE's lists has its own folder: a stray file is still the system's it always was.
+            for (p in platforms) if (p.source == null && p.origin == null) for (e in p.extensions) if (e !in EVERYDAY) owners.getOrPut(e) { mutableListOf() } += p
             return owners.mapNotNull { (ext, ps) ->
                 val p = ps.distinctBy { it.id }.singleOrNull()
                     ?: ps.filter { o -> o.id == ext || o.folders.any { it.equals(ext, ignoreCase = true) } }.distinctBy { it.id }.singleOrNull()
@@ -329,11 +330,14 @@ class GameFinder(
         /** "switch-updates", "DLC", "Patches (3DS)": a folder of updates or add-ons, whose files aren't games of their own. */
         fun notGames(name: String): Boolean = name.lowercase().split(Regex("[^a-z0-9]+")).any { it in ADD_ONS }
 
+        private val TITLE_TAG = Regex("""\s*[(\[][^)\]]*[)\]]""")
+        private val UNDERSCORES = Regex("_+")
+
         /** "Mario Kart 7 (USA) (En,Fr,Es)" -> "Mario Kart 7"; "Some_Game_[0100ABCD12340000]" -> "Some Game". */
         fun cleanTitle(stem: String): String {
-            val t = stem.replace(Regex("""\s*[(\[][^)\]]*[)\]]"""), "").trim()
+            val t = stem.replace(TITLE_TAG, "").trim()
             // Underscores in place of every space, as some dump tools write a name.
-            return (if ('_' in t && ' ' !in t) t.replace(Regex("_+"), " ").trim() else t).ifEmpty { stem }
+            return (if ('_' in t && ' ' !in t) t.replace(UNDERSCORES, " ").trim() else t).ifEmpty { stem }
         }
     }
 }

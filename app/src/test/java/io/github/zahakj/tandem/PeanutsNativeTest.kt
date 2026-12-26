@@ -16,6 +16,22 @@ class PeanutsNativeTest {
         assertEquals(true, lib.getValue("/sdcard/ROMs/switch/FE.nsp").companion)
     }
 
+    /** Which app plays a game is only certain once every installed Peanuts app's library is read, an empty one too. */
+    @Test fun knowsWhichLibrariesAreNotRead() {
+        val (one, plus) = PeanutsNative.PACKAGES
+        try {
+            PeanutsNative.forget()
+            assertEquals(listOf(one, plus), PeanutsNative.unread(emptySet(), emptySet()))
+            assertEquals(listOf(plus), PeanutsNative.unread(setOf(plus, "com.retroarch"), emptySet()))
+            assertEquals(emptyList<String>(), PeanutsNative.unread(setOf("com.retroarch"), emptySet()))
+            assertEquals(listOf(one), PeanutsNative.unread(setOf(one, plus), setOf(plus)))
+            for (bad in listOf(null, "", "not json", "{}")) assertEquals(false, PeanutsNative.take(one, bad))
+            assertEquals(listOf(one, plus), PeanutsNative.unread())
+            assertEquals(true, PeanutsNative.take(one, """{"library":[]}"""))
+            assertEquals(listOf(plus), PeanutsNative.unread())
+        } finally { PeanutsNative.forget() }
+    }
+
     @Test fun aRunningBuildShowsItsStep() {
         assertEquals("Fire Emblem Engage" to "Import · 31 %", PeanutsNative.parseBuild("""{"build":{"running":true,"name":"Fire Emblem Engage","step":"import","percent":31}}"""))
         assertNull(PeanutsNative.parseBuild("""{"build":null}"""))

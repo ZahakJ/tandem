@@ -262,6 +262,8 @@ data class ScrapeSettings(
     val order: List<ScrapeSource> = ScrapeSource.defaultOrder,
     /** Sources the user turned off. HowLongToBeat starts off: it is an unofficial lookup of a website. */
     val off: Set<ScrapeSource> = setOf(ScrapeSource.Hltb),
+    /** The shape of cover to look for first. A system can have its own ([SystemConfig.coverShape]). */
+    val coverShape: CoverShape = CoverShape.Box,
     /** Filled after a successful ScreenScraper sign-in, to show in settings. */
     val ssVerifiedUser: String = "",
     val ssThreads: Int = 0,
@@ -322,6 +324,7 @@ object ScrapeConfig {
         IidbKey.init(ctx)
         Media.init(ctx)
         LaunchBoxDb.init(ctx)
+        ArcadeNames.init(ctx)
     }
 
     /** Reads scraping.json again (after a restore). Blocking. Passwords and keys from before they were sealed are sealed now. */

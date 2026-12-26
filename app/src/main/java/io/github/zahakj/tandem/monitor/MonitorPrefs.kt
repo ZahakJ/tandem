@@ -30,6 +30,10 @@ data class MonitorSettings(
     val shortcutKey: Int? = null,
     /** Gesture's id for the picked button (double press when unset). */
     val shortcutGesture: String? = null,
+    /** A Retroid's own monitor button was pressed and reached Tandem: only then can it be given to Tandem. */
+    val ownButton: Boolean = false,
+    /** Where Tandem's panel opens: "bottom", or "top" over the game's own screen. */
+    val screen: String = SCREEN_BOTTOM,
     /**
      * The frame rate while a game plays, as a small tag in the game's bottom-screen companion (beside its clock, or with
      * the art's pills). Off unless turned on here: an older build's `mini` key is not read for it.
@@ -69,6 +73,9 @@ data class MonitorSettings(
     /** The middle button opens the companion's Monitor view rather than the companion. */
     val opensMonitor: Boolean get() = opens == OPENS_MONITOR
 
+    /** Tandem's panel opens over the top screen. */
+    val onTop: Boolean get() = screen == SCREEN_TOP
+
     /** Something of the Monitor is on now that was off in [was]: what it needs may be asked for again (RootShell). */
     fun turnsOnSince(was: MonitorSettings): Boolean {
         fun parts(s: MonitorSettings) = listOf(s.fpsPill, s.graph, s.gpu, s.cpu, s.temps, s.power, s.memory, s.debug, s.middleAway, s.aynOff)
@@ -78,6 +85,8 @@ data class MonitorSettings(
     companion object {
         const val OPENS_COMPANION = "companion"
         const val OPENS_MONITOR = "monitor"
+        const val SCREEN_BOTTOM = "bottom"
+        const val SCREEN_TOP = "top"
     }
 }
 
@@ -167,5 +176,12 @@ object MonitorDevice {
     fun kind(ctx: Context): DeviceKind = known ?: run {
         val ayn = runCatching { ctx.packageManager.getPackageInfo(AynPanel.PACKAGE, 0); true }.getOrDefault(false)
         DeviceKind.of(android.os.Build.MANUFACTURER, android.os.Build.MODEL, ayn).also { known = it }
+    }
+
+    /** Whose panel this handheld has besides Tandem's, or null. */
+    fun maker(ctx: Context): Maker? = when (kind(ctx)) {
+        DeviceKind.Thor -> Maker.Ayn
+        DeviceKind.Retroid -> Maker.Retroid.takeIf { RetroidPanel.installed(ctx) }
+        DeviceKind.Other -> null
     }
 }

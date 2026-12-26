@@ -67,7 +67,17 @@ data class ScrapeOptions(
     val downloadLaunchBox: Boolean = false,
     /** A name to search by instead of the game's title (Find art › Search by another name…); one game's run only. */
     val searchName: String? = null,
+    /** The shape of cover to look for first, and the systems that have their own. */
+    val coverShape: CoverShape = CoverShape.Box,
+    val coverShapes: Map<String, CoverShape> = emptyMap(),
+    /**
+     * Only covers Tandem downloaded that haven't their system's shape ([Media.otherShape]), each replaced by one that
+     * has it; where no source has one, the cover stays.
+     */
+    val reshape: Boolean = false,
 ) {
+    fun shapeFor(platformId: String): CoverShape = coverShapes[platformId] ?: coverShape
+
     /** The details this run looks for. */
     val types: Set<MetaType> get() = if (metadata) details else emptySet()
 
@@ -105,8 +115,11 @@ data class ScrapeOptions(
                 s.kinds + CORE_KINDS + also, s.metadata, mode ?: s.mode, s.regionPref, s.languageChain,
                 // Only the details a source being asked can give: the rest would count as missing on every run.
                 s.details.filter { t -> sources.any { t in it.details } }.toSet(),
-                sources = sources,
+                sources = sources, coverShape = s.coverShape, coverShapes = CoverShape.ofSystems(),
             )
+
+        /** Redo covers: see [reshape]. */
+        fun reshape(s: ScrapeSettings) = from(s, ScrapeMode.Refresh).copy(kinds = setOf(MediaKind.Box), metadata = false, reshape = true)
     }
 }
 
@@ -215,7 +228,10 @@ object Scraper {
      * the kinds no source had for it lately.
      */
     fun needsOf(g: Game, o: ScrapeOptions): Pair<List<MediaKind>, List<MetaType>> =
-        o.needs(g.meta, { k -> ScrapeMarks.missed(g.key, k) }) { k -> Media.has(g, k) && !Media.shrunk(g, k) }
+        if (o.reshape) (if (Media.otherShape(g, o.shapeFor(g.platform.id))) listOf(MediaKind.Box) else emptyList<MediaKind>()) to emptyList()
+        else o.needs(g.meta, { k -> ScrapeMarks.missed(ScrapeMarks.key(g), k) }) { k -> Media.has(g, k) && !Media.shrunk(g, k) && !Media.unsure(g, k) }
+            // An arcade set's own title tells it from the game's other sets, which a source names alike.
+            .let { (kinds, types) -> if (ArcadeNames.of(g) == null) kinds to types else kinds to types - MetaType.Name }
 
     /**
      * Why LaunchBox can't be used for [scope] yet: null when it's ready (or off), else what's missing. The scrape
@@ -326,6 +342,8 @@ object Scraper {
             }
             try {
                 val src = o.sources
+                // Set up, but not there today: what is found without them is looked for again.
+                val unreachable = HashSet<ScrapeSource>()
                 var ss: ScreenScraper? = null
                 var ssThreads = 1
                 if (ScrapeSource.ScreenScraper in src && cfg.hasScreenScraper) {
@@ -336,8 +354,10 @@ object Scraper {
                         ss = s
                         ScrapeConfig.update { it.copy(ssVerifiedUser = it.ssUser, ssThreads = ssThreads) }
                     } catch (e: SourceDown) {
+                        if (e.passing) unreachable += ScrapeSource.ScreenScraper
                         p.note(e.message ?: Tx.s(R.string.scrape_note_ss_unavailable))
                     } catch (e: Throwable) { rethrowCancel(e)
+                        if (passing(e)) unreachable += ScrapeSource.ScreenScraper
                         p.note(Tx.s(R.string.scrape_note_ss_unreachable))
                     }
                 }
@@ -347,23 +367,26 @@ object Scraper {
                     try {
                         igdb = Igdb(cfg.igdbClientId, cfg.igdbSecret).also { runInterruptible { it.signIn() } }
                     } catch (e: SourceDown) {
+                        if (e.passing) unreachable += ScrapeSource.Igdb
                         p.note(e.message ?: Tx.s(R.string.scrape_note_igdb_unavailable))
                     } catch (e: Throwable) { rethrowCancel(e)
+                        if (passing(e)) unreachable += ScrapeSource.Igdb
                         p.note(Tx.s(R.string.scrape_note_igdb_unreachable))
                     }
                 }
                 val launchBox = prepareLaunchBox(ctx, r, p, games)
+                if (o.downloadLaunchBox && LaunchBoxDb.info == null) unreachable += ScrapeSource.LaunchBox
                 if (o.types.isNotEmpty() && src.none { s -> o.types.any { it in s.details } }) {
                     p.note(Tx.s(R.string.scrape_note_details_need))
                 }
                 val sources = RunSources(
                     order = src, options = o, libretro = libretro, ss = ss, ssThreads = ssThreads, launchBox = launchBox,
-                    iidb = if (ScrapeSource.Iidb in src) runCatching { IidbKey.client() }.getOrElse {
+                    iidb = if (ScrapeSource.Iidb in src) runCatching { IidbKey.client(patient = true) }.getOrElse {
                         p.note(Tx.s(R.string.scrape_iidb_key_error))
                         null
                     } else null,
                     igdb = igdb, sgdb = if (ScrapeSource.SteamGridDb in src && cfg.hasSteamGridDb) SteamGridDb(cfg.sgdbKey) else null,
-                    hltb = if (ScrapeSource.Hltb in src) Hltb() else null, note = p::note,
+                    hltb = if (ScrapeSource.Hltb in src) Hltb() else null, note = p::note, unreachable = unreachable,
                 )
                 val w = Worker(p, o, sources)
 
@@ -451,7 +474,7 @@ object Scraper {
 
     private fun publish(p: Progress, r: ScrapeRun) {
         r.done = p.done.get(); r.withArt = p.withArt.get(); r.withDetails = p.withDetails.get(); r.failed = p.failed.get()
-        r.upToDate = p.upToDate.get(); r.bytes = p.bytes.get(); r.current = p.current; r.source = p.source; r.prep = p.prep
+        r.upToDate = p.upToDate.get(); r.bytes = p.bytes.get(); r.current = if (Libretro.readingLists) Tx.s(R.string.scrape_now_lists) else p.current; r.source = p.source; r.prep = p.prep
         r.eta = eta(p, r)
         val v = p.listVersion.get()
         if (v != p.publishedVersion) {
@@ -500,6 +523,12 @@ object Scraper {
         }
 
         suspend fun process(g: Game) {
+            val opened = HashMap<String, File>()
+            try { process(g, opened) } finally { opened.values.forEach { it.delete() } }
+        }
+
+        /** [opened]: covers downloaded to see their shape, by address, so choosing one doesn't fetch it twice. */
+        private suspend fun process(g: Game, opened: MutableMap<String, File>) {
             val m = g.meta
             // Checked again here: the user may have hidden it after the run started.
             if (m.hidden || Privacy.isHidden(g)) return
@@ -508,7 +537,9 @@ object Scraper {
             val (kinds, types) = needsOf(g, o)
             // Pictures fetched again only to be sharper: marked as checked afterwards, however it went.
             val resharpen = kinds.filter { Media.shrunk(g, it) }
-            val clip = appContext?.takeIf { Store.settings.look.gameSoundbites && ScrapeSource.Iidb in sources.order &&
+            // Pictures it has, looked for again because a source was away the last time.
+            val again = if (force) emptySet() else kinds.filterTo(HashSet()) { Media.unsure(g, it) }
+            val clip = appContext?.takeIf { !o.reshape && Store.settings.look.gameSoundbites && ScrapeSource.Iidb in sources.order &&
                 sources.covers(ScrapeSource.Iidb, g) }?.let { SoundbiteCache.file(it, g.key) }
             val miss = clip?.let { SoundbiteCache.missFile(it, sources.nameOf(g), g.platform.title, o.region) }
             val needClip = clip != null && miss != null && SoundbiteCache.needsDownload(clip, miss, force)
@@ -540,23 +571,48 @@ object Scraper {
             var offered = false
             val offeredKinds = HashSet<MediaKind>()
             for (k in kinds) {
+                val key = ScrapeMarks.key(g)
+                val asked = HashSet<ScrapeSource>()
+                val shape = if (k == MediaKind.Box) o.shapeFor(g.platform.id) else CoverShape.Box
+                val title = "${k.name} \"${g.title}\""
+                if (shape != CoverShape.Box) {
+                    val shaped = ShapeSearch(
+                        sources.orderFor(k, g), shape,
+                        offer = { s -> hit(s)?.covers(shape).orEmpty().also { asked += s } },
+                        open = { s, art -> p.source = s.label; open(s, g, art.url, opened) },
+                        sizeOf = Media::sizeOf,
+                        save = { s, art, file ->
+                            if (k in again && sources.unsure(asked, g, k)) null
+                            else runInterruptible { Media.save(g, k, file.readBytes(), s.name) }?.also { boxUrl = art.url }
+                        },
+                        trace = trace, label = title,
+                    )
+                    shaped.run()?.let { saved[k] = it.file }
+                    if (shaped.offered) { offered = true; offeredKinds += k }
+                }
                 val search = ArtSearch(
-                    sources.orderFor(k, g),
-                    offer = { s -> hit(s)?.media?.invoke(k).orEmpty() },
+                    // With a shape asked for and not found, today's choice; Redo covers keeps the cover instead.
+                    if (k in saved || o.reshape) emptyList() else sources.orderFor(k, g),
+                    offer = { s -> asked += s; hit(s)?.media?.invoke(k).orEmpty() },
                     fetch = { s, art ->
                         p.source = s.label
-                        download(g, k, art.url, s.name)?.also { if (k == MediaKind.Box) boxUrl = art.url }
+                        // Still not every source: the picture it has stays, and is looked for once more.
+                        if (k in again && sources.unsure(asked, g, k)) null
+                        else (opened[art.url]?.let { f -> runInterruptible { Media.save(g, k, f.readBytes(), s.name) } } ?: download(g, k, art.url, s))
+                            ?.also { if (k == MediaKind.Box) boxUrl = art.url }
                     },
                     trace = trace,
-                    label = "${k.name} \"${g.title}\"",
+                    label = title,
                     preferred = sources.promoted(k, g),
                 )
                 search.run()?.let { saved[k] = it.file }
                 if (search.offered) { offered = true; offeredKinds += k }
+                val unsure = sources.unsure(asked, g, k)
                 when {
-                    k in saved -> ScrapeMarks.found(g.key, k)
-                    k !in offeredKinds -> ScrapeMarks.miss(g.key, k)
+                    k in saved -> ScrapeMarks.found(key, k)
+                    k !in offeredKinds && !unsure && !o.reshape -> ScrapeMarks.miss(key, k)
                 }
+                if (!unsure) ScrapeMarks.settle(key, k) else if (k in saved || k in again) ScrapeMarks.doubt(key, k)
             }
             resharpen.forEach { ScrapeMarks.check(g.key, it) }
 
@@ -599,15 +655,35 @@ object Scraper {
                 io.github.zahakj.tandem.ui.Sounds.found()
             }
             if (filled.isNotEmpty()) p.withDetails.incrementAndGet()
-            if (saved.isEmpty() && filled.isEmpty() && !savedClip) {
+            if (saved.isEmpty() && filled.isEmpty() && !savedClip && types.isEmpty() && !needClip && again.containsAll(kinds)) p.upToDate.incrementAndGet()
+            else if (saved.isEmpty() && filled.isEmpty() && !savedClip) {
                 // A source had pictures but none would download: a failure (worth another try), not just a miss.
                 if (offered) p.failed.incrementAndGet()
                 p.miss(g.key)
             }
         }
 
-        private suspend fun download(g: Game, k: MediaKind, url: String, source: String? = null): File? = try {
-            runInterruptible {
+        /** Downloads a cover beside the others only to see its shape. */
+        private suspend fun open(s: ScrapeSource, g: Game, url: String, opened: MutableMap<String, File>): File? = opened[url] ?: try {
+            waitWhileBackgrounded()
+            val f = File(appContext?.cacheDir ?: return null, "scrape-shape/${System.nanoTime()}")
+            again { p.bytes.addAndGet(Net.toFile(url, f, 16 shl 20)) }
+            f.also { opened[url] = it }
+        } catch (e: Throwable) { rethrowCancel(e)
+            if (passing(e)) sources.failed(s, g, MediaKind.Box)
+            null
+        }
+
+        /** Runs [block], once more after a moment when the connection hiccuped. */
+        private suspend fun <T> again(block: () -> T): T = try { runInterruptible { block() } } catch (e: IOException) {
+            if (!passing(e) || e is java.net.UnknownHostException) throw e
+            delay(1_000)
+            runInterruptible { block() }
+        }
+
+        private suspend fun download(g: Game, k: MediaKind, url: String, src: ScrapeSource): File? = try {
+            val source = src.name
+            again {
                 if (k == MediaKind.Video) {
                     // Straight to a file: four workers each holding a 24 MB clip in memory (and a copy of it) is most
                     // of a small heap.
@@ -625,6 +701,7 @@ object Scraper {
                 }
             }
         } catch (e: Throwable) { rethrowCancel(e)
+            if (passing(e)) sources.failed(src, g, k)
             null
         }
 
@@ -679,7 +756,7 @@ object Scraper {
     }
 
     private suspend fun galleryOf(game: Game, name: String?): Gallery = withContext(Dispatchers.IO) {
-        val title = name?.takeIf { it.isNotBlank() } ?: game.title
+        val title = name?.takeIf { it.isNotBlank() } ?: game.searchTitle
         if (Privacy.isHidden(game)) return@withContext Gallery(emptyMap(), listOf(Tx.s(R.string.scrape_hidden_never_sent)))
         if (io.github.zahakj.tandem.NetGate.closed) return@withContext Gallery(emptyMap(), listOf(OFFLINE_NOTE))
         val ctx = appContext ?: return@withContext Gallery(emptyMap(), emptyList())
@@ -688,6 +765,8 @@ object Scraper {
         val out = HashMap<MediaKind, MutableList<Candidate>>()
         val kinds = listOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo)
         val on = cfg.active
+        val shape = CoverShape.forSystem(game.platform.id)
+        val tallFirst = shape == CoverShape.Tall || (shape == CoverShape.Box && ScrapeSystems.portraitBox(game.systemIds))
         if (ScrapeSource.LaunchBox in on) {
             // On the device: no network.
             val lb = runCatching { runInterruptible { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game), name))?.get(game.key) } }.getOrNull()
@@ -731,7 +810,7 @@ object Scraper {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
                 val id = runInterruptible { sg.find(title)?.first }
-                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, cfg.languageChain, ScrapeSystems.portraitBox(game.systemIds)) } }
+                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, cfg.languageChain, tallFirst) } }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
             } catch (e: Throwable) { rethrowCancel(e)
@@ -750,7 +829,28 @@ object Scraper {
             }
         }
         val chain = RegionChain.of(cfg.regionPref)
-        Gallery(out.mapValues { (_, v) -> Candidate.ordered(v.distinctBy { it.url }, chain) }, notes)
+        if (shape != CoverShape.Box) out[MediaKind.Box]?.let { out[MediaKind.Box] = measured(ctx, it).toMutableList() }
+        Gallery(out.mapValues { (k, v) -> Candidate.ordered(v.distinctBy { it.url }, chain, if (k == MediaKind.Box) shape else CoverShape.Box) }, notes)
+    }
+
+    /**
+     * [all] with the proportions of the ones that don't tell theirs, read off their thumbnails (which the chooser shows
+     * next, from the same cache). Whatever takes longer than a few seconds stays unknown.
+     */
+    private suspend fun measured(ctx: Context, all: List<Candidate>): List<Candidate> {
+        val sizes = ConcurrentHashMap<String, Pair<Int, Int>>()
+        val gate = Semaphore(6)
+        kotlinx.coroutines.withTimeoutOrNull(4_000) {
+            all.filter { it.width == 0 }.map { it.thumb }.distinct().forEach { url ->
+                launch {
+                    gate.withPermit {
+                        val r = coil.Coil.imageLoader(ctx).execute(coil.request.ImageRequest.Builder(ctx).data(url).size(256).build())
+                        r.drawable?.let { d -> if (d.intrinsicWidth > 0 && r is coil.request.SuccessResult) sizes[url] = d.intrinsicWidth to d.intrinsicHeight }
+                    }
+                }
+            }
+        }
+        return all.map { c -> sizes[c.thumb]?.let { (w, h) -> c.copy(width = w, height = h) } ?: c }
     }
 
     /** Downloads a chosen candidate, saves it and locks that picture so later scrapes keep it. */

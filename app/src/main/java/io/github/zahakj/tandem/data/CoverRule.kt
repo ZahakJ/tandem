@@ -86,8 +86,10 @@ object CoverRule {
      * picture, an exact one to the first, so the order candidates come in (the details' own first) decides. [maxFill]:
      * how far the best picture may be enlarged before it is shown whole instead; a view of equal boxes in a row (the
      * carousel) passes no limit, so a small icon fills its box like the rest instead of standing smaller in its blur.
+     * [least]: a box whose crop would keep less of it than this is shown whole instead (the Shop, where a game is known
+     * by its cover alone: no title is cut).
      */
-    fun choose(cands: List<CoverCandidate>, w: Int, h: Int, maxFill: Float = MAX_FILL): Fit? {
+    fun choose(cands: List<CoverCandidate>, w: Int, h: Int, maxFill: Float = MAX_FILL, least: Float = 0f): Fit? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
         val boxOnly = keyArtBeatenByABox(cands, w, h)
         var at = -1
@@ -100,7 +102,8 @@ object CoverRule {
             val bigger = at >= 0 && c.width.toLong() * c.height > cands[at].width.toLong() * cands[at].height
             if (s > top * 1.02f || (bigger && s >= top * 0.98f)) { top = maxOf(top, s); at = i }
         }
-        if (at >= 0 && zoom(cands[at].width, cands[at].height, w, h) <= maxFill) return fitted(cands, at, w, h, false)
+        if (at >= 0 && zoom(cands[at].width, cands[at].height, w, h) <= maxFill)
+            return fitted(cands, at, w, h, cands[at].source.boxLike && keep(cands[at].width, cands[at].height, w, h) < least)
         // Nothing fills it sharply enough: the picture that shows biggest when shown whole (its kind counting a little).
         var best = -1
         var most = 0f
@@ -152,6 +155,21 @@ object CoverRule {
         val boxes = cands.indices.filter { cands[it].source.boxLike }.ifEmpty { cands.indices.toList() }
         return boxes.maxWithOrNull(compareBy<Int>({ cands[it].source.weight }, { cands[it].width.toLong() * cands[it].height }))
     }
+
+    /**
+     * The picture that has the [shape] of cover the player likes (CoverShape), as an index into [cands]: a card stands in
+     * its proportions instead of its place's. Null as the box, when no box has the shape, and when the player picked this
+     * game's box themselves in another one: then the cover is drawn as ever.
+     */
+    fun chosenIndex(cands: List<CoverCandidate>, shape: CoverShape): Int? {
+        if (shape == CoverShape.Box) return null
+        val own = cands.indices.filter { cands[it].source == CoverSource.Picked }
+        return own.ifEmpty { cands.indices.filter { cands[it].source.boxLike } }.filter { shape.fits(cands[it].width, cands[it].height) }
+            .maxWithOrNull(compareBy<Int>({ cands[it].source.weight }, { cands[it].width.toLong() * cands[it].height }))
+    }
+
+    /** True when two shapes (width over height) are so close that one is drawn as the other: cards in a row stay even. */
+    fun near(a: Float, b: Float): Boolean = a > 0f && b > 0f && minOf(a, b) / maxOf(a, b) >= 0.92f
 
     /** The size, in px, an [sw] x [sh] picture is drawn at whole in a [w] x [h] block: fitted, enlarged at most [SOFT]. */
     fun containSize(sw: Int, sh: Int, w: Int, h: Int): Pair<Int, Int> {

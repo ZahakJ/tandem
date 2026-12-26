@@ -139,7 +139,7 @@ meio de novo (ou <kbd>B</kbd>, **Fechar**) deixa a tela inferior como estava e d
 
 ![A aba Companheiro com Pokémon Emerald rodando: o Pip, o nome do jogo, o tempo e Fechar jogo, o cartão do Monitor; em Este jogo, Captura, Clipe, Notas e Conquistas; em Apps, Todos os apps e Escolher; e brilho, volume e Wi-Fi embaixo.](../../site/assets/screenshots/guide/companion-panel-game.webp "O companheiro")
 
-**Configurações › Controles › Botão do meio › Mostrar primeiro no jogo** pode fazê-lo ir direto ao Monitor.
+**Configurações › Jogando › Painel do Monitor › Mostrar primeiro no jogo** pode fazê-lo ir direto ao Monitor.
 
 Sobre uma versão personalizada recente do Peanuts Native, o companheiro pode guardar a segunda tela do jogo enquanto um app que você abriu está na
 tela inferior, e **Jogo** a traz de volta. Um app aberto pelo companheiro aparece na tela inferior enquanto o
@@ -207,11 +207,11 @@ Os controles são os da AYN, ajustados do jeito que o painel da AYN ajusta, ent�
 [Shizuku](resume.md): o Android só deixa o shell mudar as configurações da AYN. Sem ele, não dá para mudá-los, e o monitor
 continua funcionando.
 
-**Configurações › Controles › Botão do meio › O botão do meio abre** pode devolver o botão:
+**Configurações › Jogando › Painel do Monitor** pode devolver o botão:
 
 - **Painel do Tandem** (o padrão).
 - **Painel da AYN**: como sempre foi.
-- **Apertar: Tandem, segurar: AYN**: um toque curto para o painel do Tandem, um toque longo para o da AYN.
+- **Os dois**: um toque curto para o painel do Tandem, um toque longo para o da AYN.
 
 ### Painel da AYN → Tandem
 
@@ -263,9 +263,26 @@ desligavam para todo mundo, issue #73), o Tandem religa sozinho: no próximo boo
 Shizuku inicia, ou na hora com **Restaurar o painel da AYN**. Se o Tandem foi removido antes, isto traz o painel da
 AYN de volta (com adb); depois reinicie o Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`.
 
+## Qual painel abre
+
+**Configurações › Jogando › Painel do Monitor** decide qual painel abre, com qual botão e em qual tela. Só aparece o que o seu portátil consegue fazer:
+
+- **Painel do Tandem**: o padrão no Thor.
+- **Painel da AYN** ou **Painel da Retroid**: o do fabricante, como veio. É o padrão no Retroid Pocket Duo.
+- **Os dois**: no Thor, aperte para o do Tandem e segure para o da AYN. No botão do próprio Duo, aperte para o da Retroid e dê dois toques para o do Tandem. Precisa do botão do próprio Duo: aperte-o uma vez com o Tandem aberto e a opção aparece.
+- **Desativado**: em um portátil sem painel próprio, onde é o padrão. Aí só o Tandem abre o Monitor (Sistema › Monitor).
+
+**Abre na** coloca o painel do Tandem na tela inferior (o padrão) ou na superior, por cima do jogo. O companheiro fica na tela inferior, então na superior é sempre o Monitor.
+
+### Em um Retroid Pocket Duo
+
+O botão do monitor do Duo continua sendo da Retroid até você dizer o contrário; as boas-vindas perguntam uma vez. Para dar o botão ao Tandem, escolha **Painel do Tandem** e aperte-o. O painel da Retroid também ouve o toque, então o Tandem o fecha na hora: ele pode aparecer por um instante. Segurar o botão continua apagando a tela inferior, como a Retroid fez.
+
+O Tandem nunca desativa o painel da Retroid nem muda as configurações dele. Escolha **Painel da Retroid**, ou remova o Tandem, e o botão fica como veio. Fechar o painel da Retroid precisa do [Shizuku](resume.md): sem ele, o botão da Retroid continua sendo da Retroid, e um botão que você escolher ainda abre o do Tandem.
+
 ## Abrir com qualquer botão
 
-**Configurações › Controles › Botão do meio › Botão do Monitor** decide o que abre o painel sobre um jogo:
+**Configurações › Jogando › Painel do Monitor › Botão do Monitor** decide o que abre o painel sobre um jogo:
 
 - **Botão do meio** (só no Thor, e o padrão dele): o botão do meio, como acima.
 - **Escolher um botão…**: aperte A e depois o botão que você quer; qualquer botão serve, inclusive uma tecla do sistema como Voltar. Depois escolha
@@ -274,13 +291,13 @@ AYN de volta (com adb); depois reinicie o Thor: `adb shell pm default-state com.
   - **Dois toques** (o padrão): o primeiro toque chega ao jogo na hora, exatamente como sempre; um segundo toque
     rápido abre o Monitor, e só esse segundo toque não chega ao jogo.
   - **Segurar**: o toque chega ao jogo; mantenha apertado um instante (0,6 s) e o Monitor abre.
-- **Desativado**: nada o abre além do Tandem (Sistema › Monitor). Todo portátil menos o Thor começa assim.
+- **Botão do Monitor** (o do próprio Retroid Pocket Duo): aparece depois que você o aperta com o Tandem aberto.
 
 Escolher um botão no Thor devolve o botão do meio ao painel da AYN.
 
-![Configurações › Controles › Botão do meio, com Botão do Monitor aberto em cartões: Botão do meio, Escolher um botão… e Desativado.](../../site/assets/screenshots/guide/monitor-open-with.webp "Botão do Monitor, no Thor")
+![Configurações › Jogando › Painel do Monitor no Thor: Painel do Tandem, Painel da AYN e Os dois, cada um com sua imagem.](../../site/assets/screenshots/guide/monitor-open-with.webp "Painel do Monitor, no Thor")
 
-![Configurações › Duas telas › Tandem Monitor em um Retroid Pocket: Abrir o Monitor com definido como Seu botão, Botão (Select, em pêssego: o acesso ainda precisa ser ativado) e Gesto (Um toque, Dois toques, Segurar) em Dois toques, com a ajuda ao lado.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Abrir o Monitor com, em um Retroid Pocket (uma ilustração)")
+![A mesma página em um Retroid Pocket Duo com Os dois no próprio botão: um toque para o painel da Retroid, dois toques para o do Tandem.](../../site/assets/screenshots/guide/monitor-shortcut.webp "Painel do Monitor, em um Retroid Pocket (uma ilustração)")
 
 **Por que os dois toques deixam o primeiro passar.** Durante um jogo, só um serviço de acessibilidade vê os botões,
 e ele pode reter uma tecla ou deixá-la passar, mas não pode entregar depois uma tecla retida. Segurar todo toque para esperar um
@@ -294,8 +311,7 @@ configurações de Acessibilidade do Android. Enquanto ele não está ativado, a
 nem o que você digita, retém só o gesto do seu botão e deixa passar todos os outros toques. O botão do meio do Thor
 não precisa dele.
 
-**Em um Retroid Pocket**, o Tandem sabe que não há botão do meio, então começa em **Desativado** e espera você escolher um
-botão; até lá, o processo do monitor não fica em segundo plano.
+Enquanto nenhum botão for do Tandem, o processo do monitor não fica em segundo plano.
 
 ## No Sistema
 
@@ -317,14 +333,14 @@ memória livre, os apps que mais a ocupam e o armazenamento livre.
   desligue o que você não olha.
 - **Uso do Monitor** (Tandem › Para quem gosta de mexer): uma linha pequena com o que o próprio monitor custa e o que o botão do meio enviou por último.
 
-**Configurações › Controles › Botão do meio › Mostrar primeiro no jogo**:
+**Configurações › Jogando › Painel do Monitor › Mostrar primeiro no jogo**:
 **Companheiro** (o padrão) ou **Monitor**, em um jogo.
 
-**Configurações › Controles › Botão do meio**:
+**Configurações › Jogando › Painel do Monitor**:
 
 - **Botão do Monitor** ([acima](#opening-it-with-any-button)): o botão do meio, um botão que você escolhe com o
   gesto dele, ou desativado. Com um botão escolhido: **Seu botão** e **Gesto**.
-- **O botão do meio abre** ([acima](#the-middle-button)), no Thor enquanto ele abre o Monitor.
+- **Painel do Monitor** ([acima](#whose-panel-opens)): o do Tandem, o do fabricante ou os dois, e em qual tela o do Tandem abre.
 
 ## Quanto ele custa
 

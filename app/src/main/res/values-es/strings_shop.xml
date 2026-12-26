@@ -179,7 +179,7 @@
     <string name="shop_guide_pc">PC en %1$s</string>
     <string name="shop_guide_type">Escribir la dirección</string>
     <string name="shop_guide_missing">Mi PC no aparece</string>
-    <string name="shop_guide_look_again">Buscar otra vez</string>
+    <string name="shop_guide_look_again">Buscar de nuevo</string>
     <string name="shop_guide_romm_title">¿Dónde está tu RomM?</string>
     <string name="shop_guide_romm">Escribe la dirección con la que lo abres.</string>
     <string name="shop_guide_other_way">De otra manera</string>

@@ -138,7 +138,7 @@
     <string name="screens_status_own_name">Name</string>
     <string name="screens_status_own_hint">Dropped, Personal GOTY…</string>
     <string name="screens_status_own_icon">Icon</string>
-    <string name="screens_status_own_color">Colour</string>
+    <string name="screens_status_own_color">Color</string>
     <string name="screens_status_own_choose">Choose</string>
     <string name="screens_status_own_save">Save</string>
     <string name="screens_status_own_delete">Delete</string>

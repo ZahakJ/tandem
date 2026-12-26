@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_menu">أرشفة…</string>
+    <string name="archive_menu_sub">تحذف ملفاتها وتُبقي مكانها</string>
+    <string name="archive_stop">إيقاف الأرشفة</string>
+    <string name="archive_ask">أرشفة %1$s؟</string>
+    <string name="archive_frees">يتحرّر</string>
+    <string name="archive_files">الملفات</string>
+    <string name="archive_folder">المجلد</string>
+    <string name="archive_stay">تُحذف ملفاتها من هذا الجهاز، ويبقى مربعها ووقت لعبها وملفات حفظها.</string>
+    <string name="archive_pc_note">سيقارنها Tandem بنسخة حاسوبك أولًا، ولن يحذفها إلا إن تطابقت النسختان.</string>
+    <string name="archive_own_note">لم يجد Tandem نسخة على أي حاسوب. إن لم تكن لديك نسخة، فستفقد اللعبة نهائيًا.</string>
+    <string name="archive_own_copy">لديّ نسخة خاصة بي</string>
+    <string name="archive_yes">أرشفة</string>
+    <string name="archive_hold">أرشفها</string>
+    <string name="archive_refused">لا يمكن أرشفتها: %1$s</string>
+    <string name="archive_started">جارٍ مقارنة %1$s بنسخة حاسوبك</string>
+    <string name="archive_note">جارٍ المقارنة بنسخة حاسوبك</string>
+    <string name="archive_done">أُرشفت %1$s. تحرّر %2$s.</string>
+    <string name="archive_stays_away">بقيت %1$s: لا يمكن الوصول إلى حاسوبك.</string>
+    <string name="archive_stays_private">بقيت %1$s: الوضع الخاص مفعّل.</string>
+    <string name="archive_stays_denied">بقيت %1$s: لم يسمح حاسوبك بقراءتها.</string>
+    <string name="archive_stays_missing">بقيت %1$s: ملفاتها على حاسوبك ناقصة.</string>
+    <string name="archive_stays_different">بقيت %1$s: نسخة حاسوبك مختلفة.</string>
+    <string name="archive_stays_changed">بقيت %1$s: تغيّرت ملفاتها أثناء ذلك.</string>
+    <string name="archive_stays_open">بقيت %1$s: إنها مفتوحة الآن.</string>
+    <string name="archive_stays_same">بقيت %1$s: تلك النسخة على هذا الجهاز أيضًا.</string>
+    <string name="archive_stays_stuck">بقيت %1$s: لم يسمح Android بحذف ملفاتها.</string>
+    <string name="archive_stays_unsaved">بقيت %1$s: لا مساحة كافية لتسجيل أرشفتها.</string>
+    <string name="archive_state">مؤرشفة</string>
+    <string name="archive_back">استرجاع</string>
+    <string name="archive_back_ask">استرجاع %1$s؟</string>
+    <string name="archive_back_copy">انسخ ملفك إلى مجلده مجددًا.</string>
+    <string name="archive_back_pc">اتصل بالحاسوب الذي فيه اللعبة، أو انسخ ملفها إلى مجلده.</string>
+    <string name="archive_back_look">ابحث مجددًا</string>
+    <string name="archive_back_missing">ليست في المجلد بعد.</string>
+    <string name="archive_back_found">وجدت ملفًا باسم آخر، وقد يكون هذه اللعبة.</string>
+    <string name="archive_back_rename">سيستعيد اسمه القديم.</string>
+    <string name="archive_back_use">إنها هي</string>
+    <string name="archive_back_done">عادت %1$s</string>
+    <string name="archive_forget">إزالة من Tandem…</string>
+    <string name="archive_forget_ask">إزالة %1$s؟</string>
+    <string name="archive_forget_detail">يزول مربعها وحالتها وتقييمها ووقت لعبها. وتبقى ملفات الحفظ وأي نسخة في مكان آخر.</string>
+    <string name="archive_forget_yes">إزالة</string>
+</resources>

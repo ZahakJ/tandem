@@ -1,0 +1,665 @@
+{
+ "aps3e": {
+  "tag_name": "2.44",
+  "name": "2.44",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-08T19:21:50Z",
+  "assets": [
+   {
+    "name": "2.44.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 40093128,
+    "digest": "sha256:316f1cdabbda24b3e809a44476548522816a6c50ac1c5f5d4322c27728dfc549",
+    "browser_download_url": "https://github.com/aenu1/aps3e/releases/download/2.44/2.44.apk"
+   }
+  ]
+ },
+ "armsx2": {
+  "tag_name": "3.0.6",
+  "name": "ARMSX2 3.0.6 ",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-24T18:19:05Z",
+  "assets": [
+   {
+    "name": "ARMSX2-3.0.6-a11-armv8.2-sdk30.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 73173490,
+    "digest": "sha256:4d57917a3809b51001399e9087549cc061b6f5f490b3fdc97b951678a1d1145a",
+    "browser_download_url": "https://github.com/ARMSX2/ARMSX2/releases/download/3.0.6/ARMSX2-3.0.6-a11-armv8.2-sdk30.apk"
+   },
+   {
+    "name": "ARMSX2-3.0.6-a13-armv8.2-sdk33.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 73009650,
+    "digest": "sha256:873b3ba1e7a2b1b836772f89c31b9eb0461c2a10cd6960610fb130ebc1d73ecd",
+    "browser_download_url": "https://github.com/ARMSX2/ARMSX2/releases/download/3.0.6/ARMSX2-3.0.6-a13-armv8.2-sdk33.apk"
+   },
+   {
+    "name": "ARMSX2-3.0.6-a15-armv8.2-sdk35.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 72976882,
+    "digest": "sha256:38f9780893c406c27357d992271f69909e42f726d514597dc63c84ee4b0a2600",
+    "browser_download_url": "https://github.com/ARMSX2/ARMSX2/releases/download/3.0.6/ARMSX2-3.0.6-a15-armv8.2-sdk35.apk"
+   },
+   {
+    "name": "ARMSX2-3.0.6-legacy-armv8.0-sdk26.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 69188082,
+    "digest": "sha256:488cdb7d2b0ef32c71508ef32425c9927e6de500391ccd29bccc5018dbcfb891",
+    "browser_download_url": "https://github.com/ARMSX2/ARMSX2/releases/download/3.0.6/ARMSX2-3.0.6-legacy-armv8.0-sdk26.apk"
+   },
+   {
+    "name": "ARMSX2-3.0.6-Linux-arm64.AppImage",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 65174024,
+    "digest": "sha256:b4fb09a84e79335d61cdee39a3962c3236dcb9c3a06ea930434ac2682e2c3437",
+    "browser_download_url": "https://github.com/ARMSX2/ARMSX2/releases/download/3.0.6/ARMSX2-3.0.6-Linux-arm64.AppImage"
+   }
+  ]
+ },
+ "azahar": {
+  "tag_name": "2127.1.1",
+  "name": "Azahar 2127.1.1",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-14T00:16:18Z",
+  "assets": [
+   {
+    "name": "azahar-android-googleplay-2127.1.1.aab",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 82432629,
+    "digest": "sha256:6bc8e98dbd4239892cbb9978a34ca01ce9379f79af82638e47500d26eef63513",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-android-googleplay-2127.1.1.aab"
+   },
+   {
+    "name": "azahar-android-googleplay-2127.1.1.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 51235399,
+    "digest": "sha256:cfe69f7fa3fa8ba701e0b6e35626835f15c6d8845ef7db2d1fe8c23e88eac0dd",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-android-googleplay-2127.1.1.apk"
+   },
+   {
+    "name": "azahar-android-vanilla-2127.1.1.aab",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 82432710,
+    "digest": "sha256:2aeac4fd05da5f81f8939e32a73375bb9959c5a890b2766205eb7df953c9645b",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-android-vanilla-2127.1.1.aab"
+   },
+   {
+    "name": "azahar-android-vanilla-2127.1.1.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 51235435,
+    "digest": "sha256:c344402fd9e512fd2100676cfc758198d9391b418f49020d7ba2c74e64d74c83",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-android-vanilla-2127.1.1.apk"
+   },
+   {
+    "name": "azahar-libretro-android-arm64-v8a-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 12000827,
+    "digest": "sha256:15d2fbd0832268f5c5ddb978b4a72394825d938e547837e0b620154936a371f0",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-libretro-android-arm64-v8a-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-libretro-ios-arm64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 6624752,
+    "digest": "sha256:6ee306502119c52dd823226c79e6a7ba4497600c5c7c149d5621771b1b53959e",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-libretro-ios-arm64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-libretro-linux-x86_64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 15040321,
+    "digest": "sha256:f04dd1dacaeed833bff0c97b29a2bc92a31b66b740e04cf0c55c432cd5fdc020",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-libretro-linux-x86_64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-libretro-macos-arm64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 7510075,
+    "digest": "sha256:4f8a438e47b5b81f97c2f042b16f4ea38955604f2dfe3b03197c8de8fbeb74cd",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-libretro-macos-arm64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-libretro-macos-x86_64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 8454651,
+    "digest": "sha256:b1fe94c6ab1cbac2473014024abbd6efdc4491685422e93cfea89d143eff7798",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-libretro-macos-x86_64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-libretro-tvos-arm64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 6624735,
+    "digest": "sha256:b310b126ff8755e50db1bed4c4d2fa279333d96d77b137dc6e1432107b4707d1",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-libretro-tvos-arm64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-libretro-windows-x86_64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 12402268,
+    "digest": "sha256:54837abdc6c884df35aa1c0d1e225b257e168b5c278e3fbf4dbc52e8a0bc4ecd",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-libretro-windows-x86_64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-macos-arm64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 114422109,
+    "digest": "sha256:d5f8642611be4c6cdff71b77f865ed2bbfca0fff4334df710db90e613edeb67c",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-macos-arm64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-macos-universal-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 129482366,
+    "digest": "sha256:a23434a62f920db9616c3b88c1ab61d00a1dfd12743491215fc2152b93310aa0",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-macos-universal-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-macos-x86_64-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 102018504,
+    "digest": "sha256:046ebb3c601f41c480b054c3810768e515f11c6dd3af9d2d968fc3a18a289017",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-macos-x86_64-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-room-arm64-2127.1.1.dockerimage",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 221283840,
+    "digest": "sha256:e768e3adb7bbe8478b06925b036e52e97f6b0fc092201b2f9fd1c1171158656d",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-room-arm64-2127.1.1.dockerimage"
+   },
+   {
+    "name": "azahar-room-x86_64-2127.1.1.dockerimage",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 187960320,
+    "digest": "sha256:d90ae0a05d238aae4657953837345d0a5fc7ac0bc8b7291def0554ed84ffb57e",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-room-x86_64-2127.1.1.dockerimage"
+   },
+   {
+    "name": "azahar-unified-source-2127.1.1.tar.xz",
+    "content_type": "application/x-compressed",
+    "state": "uploaded",
+    "size": 43198400,
+    "digest": "sha256:ec69549178fe097c26f9a9146f57585ae0134e57f9f3d7ccb2309168d2d6659e",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-unified-source-2127.1.1.tar.xz"
+   },
+   {
+    "name": "azahar-unified-source-2127.1.1.tar.xz.sha256sum",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 104,
+    "digest": "sha256:8cb8f4368f70a3cea6e90cf713c9af320128edbfdcdd942395099481fe5172d4",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-unified-source-2127.1.1.tar.xz.sha256sum"
+   },
+   {
+    "name": "azahar-windows-msvc-2127.1.1-installer.exe",
+    "content_type": "application/x-msdownload",
+    "state": "uploaded",
+    "size": 38894426,
+    "digest": "sha256:f4532120cddd4197b243e3c69d82eac50f93ce200344f3b4803b0351e425d6a5",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-windows-msvc-2127.1.1-installer.exe"
+   },
+   {
+    "name": "azahar-windows-msvc-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 53744422,
+    "digest": "sha256:8112649fa70d582d3df3659991b369b50278c37782cd2881d52cc462fbad22d1",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-windows-msvc-2127.1.1.zip"
+   },
+   {
+    "name": "azahar-windows-mxe-2127.1.1-installer.exe",
+    "content_type": "application/x-msdownload",
+    "state": "uploaded",
+    "size": 65284596,
+    "digest": "sha256:87f69d9305fe73ae85efe702ec03f5383df3ae32e80712f4a11dc6498bc6df19",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-windows-mxe-2127.1.1-installer.exe"
+   },
+   {
+    "name": "azahar-windows-mxe-2127.1.1.zip",
+    "content_type": "application/x-zip-compressed",
+    "state": "uploaded",
+    "size": 94281880,
+    "digest": "sha256:1801ed086a66bc7150b372eda2586ad70c111349f71a84ab1e1ef0e8ed1b3294",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar-windows-mxe-2127.1.1.zip"
+   },
+   {
+    "name": "azahar.AppImage",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 135600632,
+    "digest": "sha256:0338235f2391744ec4ce11b624e5d4b1ff59b344175f91d5e7d7c2c65fd59641",
+    "browser_download_url": "https://github.com/azahar-emu/azahar/releases/download/2127.1.1/azahar.AppImage"
+   }
+  ]
+ },
+ "bachata": {
+  "tag_name": "v0.2.8",
+  "name": "Bachata S4 v0.2.8",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-14T08:22:48Z",
+  "assets": [
+   {
+    "name": "bachatas4-0.2.8-release.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 242820022,
+    "digest": "sha256:484c11d66e236a62b2e88e9c6013bd4eaa50dcf1793ad62594aad9bfadab3b9f",
+    "browser_download_url": "https://github.com/JICA98/Bachata-S4/releases/download/v0.2.8/bachatas4-0.2.8-release.apk"
+   },
+   {
+    "name": "SHA256SUMS.txt",
+    "content_type": "text/plain; charset=utf-8",
+    "state": "uploaded",
+    "size": 94,
+    "digest": "sha256:41e37060c3377d01a22c69b487e7f15c1f2ca80029aad87458d40d9b8e40098d",
+    "browser_download_url": "https://github.com/JICA98/Bachata-S4/releases/download/v0.2.8/SHA256SUMS.txt"
+   }
+  ]
+ },
+ "cemu": {
+  "tag_name": "0.5",
+  "name": "Cemu 0.5",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-04-25T21:55:25Z",
+  "assets": [
+   {
+    "name": "Cemu-0.5.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 33124708,
+    "digest": "sha256:6df65a744d9a9b0a97978f7a98765db9be27aab22ef940e77e2eb6a15154d543",
+    "browser_download_url": "https://github.com/SSimco/Cemu/releases/download/0.5/Cemu-0.5.apk"
+   }
+  ]
+ },
+ "cemuplus": {
+  "tag_name": "v0.4.1",
+  "name": "Cemu Plus 0.4.1",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-11-12T16:57:45Z",
+  "assets": [
+   {
+    "name": "Cemu-Plus-0.4.1.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 33723732,
+    "digest": "sha256:e14ff41df2b790d1ec56f4ddb23ed61c86f7a1b1efab8a3b3fdf09325b773d84",
+    "browser_download_url": "https://github.com/danielcamilo1/cemu-plus/releases/download/v0.4.1/Cemu-Plus-0.4.1.apk"
+   }
+  ]
+ },
+ "droiddeck": {
+  "tag_name": "0.9.0",
+  "name": "DroidDeck 0.9.0",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-24T20:51:06Z",
+  "assets": [
+   {
+    "name": "DroidDeck-0.9.0-antutu.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 125077509,
+    "digest": "sha256:b38d59d04fa62956a90ce29edfc578c2a8f20651b15666d2529cbcc22f1314ea",
+    "browser_download_url": "https://github.com/Droid-Deck/DroidDeck/releases/download/0.9.0/DroidDeck-0.9.0-antutu.apk"
+   },
+   {
+    "name": "DroidDeck-0.9.0-ludashi.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 125077509,
+    "digest": "sha256:6d76d482a99c11bf18b5cc2848d6ce6ff2a2bb2fb81082a6a78254680ea49406",
+    "browser_download_url": "https://github.com/Droid-Deck/DroidDeck/releases/download/0.9.0/DroidDeck-0.9.0-ludashi.apk"
+   },
+   {
+    "name": "DroidDeck-0.9.0-pubg.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 125077509,
+    "digest": "sha256:e57fa958dc427c06848d52895de6c6e5416ee4841bc637a602ac0d53b40bf729",
+    "browser_download_url": "https://github.com/Droid-Deck/DroidDeck/releases/download/0.9.0/DroidDeck-0.9.0-pubg.apk"
+   },
+   {
+    "name": "DroidDeck-0.9.0.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 125077509,
+    "digest": "sha256:742c7a4bb3952d90c9deab32c46eb2ceefbbf13d2d076db33309677dfc11b047",
+    "browser_download_url": "https://github.com/Droid-Deck/DroidDeck/releases/download/0.9.0/DroidDeck-0.9.0.apk"
+   },
+   {
+    "name": "SHA256SUMS.txt",
+    "content_type": "text/plain; charset=utf-8",
+    "state": "uploaded",
+    "size": 364,
+    "digest": "sha256:6f7b5d40048a1ce292b2b7247fdf22eef1648c49843615a81d76d2a6ad024306",
+    "browser_download_url": "https://github.com/Droid-Deck/DroidDeck/releases/download/0.9.0/SHA256SUMS.txt"
+   }
+  ]
+ },
+ "edenduo": {
+  "tag_name": "v1.4.2",
+  "name": "Eden Duo 1.4.2",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-16T23:44:35Z",
+  "assets": [
+   {
+    "name": "EdenDuo-1.4.2.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 23158522,
+    "digest": "sha256:26df58588c9eac4715878f8a9f4019aa9b72c463126a2f998078db848a7da2fe",
+    "browser_download_url": "https://github.com/igawa6/eden-duo/releases/download/v1.4.2/EdenDuo-1.4.2.apk"
+   }
+  ]
+ },
+ "flycast": {
+  "tag_name": "v2.7",
+  "name": "v2.7: Localization, Naomi multiscreen",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-08-19T11:47:09Z",
+  "assets": [
+   {
+    "name": "flycast-2.7.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 36280670,
+    "digest": "sha256:1ac54d77b8283f6d58d077396d0916ec12c15b7e4ada9d957836a64590756c00",
+    "browser_download_url": "https://github.com/flyinghead/flycast/releases/download/v2.7/flycast-2.7.apk"
+   },
+   {
+    "name": "flycast-2.7.appx",
+    "content_type": "application/appx",
+    "state": "uploaded",
+    "size": 5641655,
+    "digest": "sha256:8b6f42e19577526366805c027afab2431af1a7aa71d7b068d9c7adb51441eae6",
+    "browser_download_url": "https://github.com/flyinghead/flycast/releases/download/v2.7/flycast-2.7.appx"
+   },
+   {
+    "name": "flycast-2.7.nro",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 31907635,
+    "digest": "sha256:898bf81c24cdbcc1c95b3d7eccca059004c9887feb8628cb9f36444048b12678",
+    "browser_download_url": "https://github.com/flyinghead/flycast/releases/download/v2.7/flycast-2.7.nro"
+   },
+   {
+    "name": "flycast-macOS-2.7.zip",
+    "content_type": "application/zip",
+    "state": "uploaded",
+    "size": 19424997,
+    "digest": "sha256:dbd59cb88f52a95ea4de90693bb4ac156530452d5457f2cc4f656fdfd242fc26",
+    "browser_download_url": "https://github.com/flyinghead/flycast/releases/download/v2.7/flycast-macOS-2.7.zip"
+   },
+   {
+    "name": "flycast-win64-2.7.zip",
+    "content_type": "application/zip",
+    "state": "uploaded",
+    "size": 9885102,
+    "digest": "sha256:7edf489ba6b3053703a18ce8233767eb71a2d89e4bda0421b312c2167a739161",
+    "browser_download_url": "https://github.com/flyinghead/flycast/releases/download/v2.7/flycast-win64-2.7.zip"
+   },
+   {
+    "name": "flycast-x86_64-2.7.AppImage",
+    "content_type": "application/vnd.appimage",
+    "state": "uploaded",
+    "size": 20396536,
+    "digest": "sha256:5b9f8a636a6acb8446bc78fe96650d8cb8233ac9f8ce69665dab3f39a1cbaae1",
+    "browser_download_url": "https://github.com/flyinghead/flycast/releases/download/v2.7/flycast-x86_64-2.7.AppImage"
+   }
+  ]
+ },
+ "gamenative": {
+  "tag_name": "v1.4.2",
+  "name": "v1.4.2",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-07T12:46:59Z",
+  "assets": [
+   {
+    "name": "gamenative-v1.4.2-legacy-xr.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 577629203,
+    "digest": "sha256:053f38e473f4d027e46c8403aea97adf9cab5a814628c81efd6fd6145fd04a2d",
+    "browser_download_url": "https://github.com/utkarshdalal/GameNative/releases/download/v1.4.2/gamenative-v1.4.2-legacy-xr.apk"
+   },
+   {
+    "name": "gamenative-v1.4.2.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 575330553,
+    "digest": "sha256:f23baa74239ece5ff8cc728655ea7ef4167950f679986287b426f88da6d959c8",
+    "browser_download_url": "https://github.com/utkarshdalal/GameNative/releases/download/v1.4.2/gamenative-v1.4.2.apk"
+   }
+  ]
+ },
+ "j2meloader": {
+  "tag_name": "1.9.1",
+  "name": "1.9.1",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-11-29T16:27:02Z",
+  "assets": [
+   {
+    "name": "J2ME_Loader-1.9.1-open-release.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 11294164,
+    "digest": "sha256:e6ee43371bf05fdca7bbe88ae0ffc3d0d9a2ebd4a0312fea2b85d10568fabbc9",
+    "browser_download_url": "https://github.com/nikita36078/J2ME-Loader/releases/download/1.9.1/J2ME_Loader-1.9.1-open-release.apk"
+   }
+  ]
+ },
+ "melonds": {
+  "tag_name": "2.0.1",
+  "name": "2.0.1",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-05-06T00:03:15Z",
+  "assets": [
+   {
+    "name": "app-gitHub-prod-release.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 21061910,
+    "digest": "sha256:646eb4564c71b0817ace6474e92c169da16630d58826c43e0fe648896311ec94",
+    "browser_download_url": "https://github.com/rafaelvcaetano/melonDS-android/releases/download/2.0.1/app-gitHub-prod-release.apk"
+   }
+  ]
+ },
+ "peanuts": {
+  "tag_name": "v0.2.3-1",
+  "name": "Peanuts Native 0.2.3",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-25T02:35:39Z",
+  "assets": [
+   {
+    "name": "PeanutsNative-0.2.3.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 41269205,
+    "digest": "sha256:c4155d4eff2910bfb1953eab5c0eb49ae7a78eca31fba0151b5e867199eb64bd",
+    "browser_download_url": "https://github.com/igawa6/peanuts-native/releases/download/v0.2.3-1/PeanutsNative-0.2.3.apk"
+   }
+  ]
+ },
+ "vita3k": {
+  "tag_name": "continuous",
+  "name": "Automatic CI builds",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-26T01:19:30Z",
+  "assets": [
+   {
+    "name": "android-latest.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 30398487,
+    "digest": "sha256:529c1c066fab82bae9dc4024a1fafc12cb548248e7772d6a48c93d586dfd15c0",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/android-latest.apk"
+   },
+   {
+    "name": "macos-arm64-latest.dmg",
+    "content_type": "application/x-apple-diskimage",
+    "state": "uploaded",
+    "size": 61292512,
+    "digest": "sha256:28d52a9a5c3a0d2587976fe354ad968cba2151e0f6fcd1d4c758abeb7a06abff",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/macos-arm64-latest.dmg"
+   },
+   {
+    "name": "macos-latest.dmg",
+    "content_type": "application/x-apple-diskimage",
+    "state": "uploaded",
+    "size": 63241530,
+    "digest": "sha256:103714cd4e8b182c0940fc31fd246e2daaaa89aaf0aae051eef57b6902a3cac9",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/macos-latest.dmg"
+   },
+   {
+    "name": "ubuntu-aarch64-latest.7z",
+    "content_type": "application/x-7z-compressed",
+    "state": "uploaded",
+    "size": 12193469,
+    "digest": "sha256:16b3e222c14af284cc6148ac19c6112517c97b146783bb9229167154e6e26aa4",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/ubuntu-aarch64-latest.7z"
+   },
+   {
+    "name": "ubuntu-aarch64-latest.zip",
+    "content_type": "application/zip",
+    "state": "uploaded",
+    "size": 18512517,
+    "digest": "sha256:70f1d52e3688378c4b2c65277b81467a70f6e7dba37ca28a994c00db7fafd5ac",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/ubuntu-aarch64-latest.zip"
+   },
+   {
+    "name": "ubuntu-latest.7z",
+    "content_type": "application/x-7z-compressed",
+    "state": "uploaded",
+    "size": 13729532,
+    "digest": "sha256:19d5024f88ac21fe7ad663d33730706b63dd3b0035cfead76e19553e93179fba",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/ubuntu-latest.7z"
+   },
+   {
+    "name": "ubuntu-latest.zip",
+    "content_type": "application/zip",
+    "state": "uploaded",
+    "size": 20031660,
+    "digest": "sha256:04c9c596fa71115afef6c304d1f01854fa0a907d535836d6db7f5219394233b0",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/ubuntu-latest.zip"
+   },
+   {
+    "name": "Vita3K-aarch64.AppImage",
+    "content_type": "application/vnd.appimage",
+    "state": "uploaded",
+    "size": 91678932,
+    "digest": "sha256:8e0095b45204643fb4322cb4cb4c916d7cb0066cf25f2aee894f93e56b7d383e",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/Vita3K-aarch64.AppImage"
+   },
+   {
+    "name": "Vita3K-aarch64.AppImage.zsync",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 313540,
+    "digest": "sha256:df9b5e888128917b912003b84c129de700b07e0b660dd799c093ef4bc0ecad70",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/Vita3K-aarch64.AppImage.zsync"
+   },
+   {
+    "name": "Vita3K-x86_64.AppImage",
+    "content_type": "application/vnd.appimage",
+    "state": "uploaded",
+    "size": 91240634,
+    "digest": "sha256:25febc9f4b4fd02d3d04b5de7f88b4338f88e79fd9ba2c7cd8f48c8ded42c426",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/Vita3K-x86_64.AppImage"
+   },
+   {
+    "name": "Vita3K-x86_64.AppImage.zsync",
+    "content_type": "application/octet-stream",
+    "state": "uploaded",
+    "size": 312040,
+    "digest": "sha256:ddc5e8826e2917aeeded7fe6639d6950e57f7386b24c1816d17df883a1d2e28a",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/Vita3K-x86_64.AppImage.zsync"
+   },
+   {
+    "name": "windows-arm64-latest.7z",
+    "content_type": "application/x-7z-compressed",
+    "state": "uploaded",
+    "size": 55232519,
+    "digest": "sha256:bb8de0668dbc0453d9431f5823f2805a7cb343eaeb4931966af0a7c9e58942fb",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-arm64-latest.7z"
+   },
+   {
+    "name": "windows-arm64-latest.zip",
+    "content_type": "application/zip",
+    "state": "uploaded",
+    "size": 91319177,
+    "digest": "sha256:9d81ea7596c3e697fe9082e4a4df47a54be461ba480d4173d50f71d1a781f848",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-arm64-latest.zip"
+   },
+   {
+    "name": "windows-latest.7z",
+    "content_type": "application/x-7z-compressed",
+    "state": "uploaded",
+    "size": 24885015,
+    "digest": "sha256:13caf6666027ea2baf978b3904b0b5ead21499767314056db0bbd758b15b941e",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-latest.7z"
+   },
+   {
+    "name": "windows-latest.zip",
+    "content_type": "application/zip",
+    "state": "uploaded",
+    "size": 38442393,
+    "digest": "sha256:d7bce3c5d57b232646d47dc4bb02532f44663bcb1199e6e83a33d936d67144a6",
+    "browser_download_url": "https://github.com/Vita3K/Vita3K/releases/download/continuous/windows-latest.zip"
+   }
+  ]
+ },
+ "watermelon": {
+  "tag_name": "0.8.1",
+  "name": "WatermelonDS 0.8.1! Preview your layout while you play and more fixes!",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-16T05:58:49Z",
+  "assets": [
+   {
+    "name": "WatermelonDS-0.8.1.apk",
+    "content_type": "application/vnd.android.package-archive",
+    "state": "uploaded",
+    "size": 28929998,
+    "digest": "sha256:459d8769a5c18904142ec3f2bbe542ea76b8dace0beaa1b08277ead858454453",
+    "browser_download_url": "https://github.com/SapphireRhodonite/WatermelonDS/releases/download/0.8.1/WatermelonDS-0.8.1.apk"
+   }
+  ]
+ }
+}

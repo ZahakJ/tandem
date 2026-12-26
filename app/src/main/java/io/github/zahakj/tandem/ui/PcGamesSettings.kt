@@ -39,6 +39,10 @@ fun pcGamesSettings(): SettingSection {
                 options = places().map { (id, f) -> id to if (id.isEmpty()) Tx.s(R.string.shop_place_tandem) else shortName(f) },
                 current = c.saveTo.takeIf { s -> places().any { it.first == s } }.orEmpty(), details = places.toMap(), en = "Save games to",
             ) { id -> PcGames.update { it.copy(saveTo = id) } }.copy(keywords = "$words sd card storage folder"),
+            SettingRow(Tx.s(R.string.saves_settings), SaveUi.settingsValue(), Palette.Sky, Glyph.Save, help = Tx.s(R.string.saves_settings_help), opens = !SaveUi.desk.on, keywords = "$words saves save data cloud sync backup", en = "Saves on your PC") {
+                if (!SaveUi.desk.on) SaveUi.openTurnOn()
+                else Confirm.ask({ Tx.s(R.string.saves_off_ask) }, { Tx.s(R.string.saves_off_detail) }, { Tx.s(R.string.saves_turn_off) }) { SaveUi.desk.turnOff() }
+            },
             SettingRow(Tx.s(R.string.shop_settings_disconnect), "", Palette.Peach, Glyph.Unlink, help = Tx.s(R.string.shop_settings_disconnect_help), keywords = words, en = "Disconnect your PC") {
                 Confirm.ask({ Tx.s(R.string.shop_disconnect_ask) }, { Tx.s(R.string.shop_disconnect_detail) }, { Tx.s(R.string.shop_disconnect) }) { PcGames.disconnect() }
             },

@@ -5,15 +5,17 @@
 <resources>
     <!-- The built-in themes (Theme.kt): a name and a tagline. -->
     <string name="look_theme_pastel_night">Pastel Night</string>
-    <string name="look_theme_pastel_night_tagline">Soft night sky, candy colours</string>
+    <string name="look_theme_pastel_night_tagline">Soft night sky, candy colors</string>
     <string name="look_theme_oled">OLED Black</string>
     <string name="look_theme_oled_tagline">True black, saves battery</string>
     <string name="look_theme_paper">Paper</string>
     <string name="look_theme_paper_tagline">Bright, calm, daylight friendly</string>
     <string name="look_theme_mist">Mist</string>
-    <string name="look_theme_mist_tagline">Cool daylight, clear colours</string>
+    <string name="look_theme_mist_tagline">Cool daylight, clear colors</string>
     <string name="look_theme_hearth">Hearth</string>
     <string name="look_theme_hearth_tagline">Warm embers, amber glow</string>
+    <string name="look_theme_coral">Coral</string>
+    <string name="look_theme_coral_tagline">The lake after sunset</string>
     <!-- Where a theme comes from, beside it: a built-in one. -->
     <string name="look_theme_built_in">Built in</string>
 
@@ -28,7 +30,7 @@
     <!-- An asset pack a theme pack uses and who made it: "Example - Smart Folders by Someone". -->
     <string name="look_pack_credit">%1$s by %2$s</string>
     <!-- What a pack brings, listed as "colours · 62 system icons · 60 heroes · wallpaper · 3 songs". -->
-    <string name="look_pack_has_colours">colours</string>
+    <string name="look_pack_has_colours">colors</string>
     <plurals name="look_pack_has_icons">
         <item quantity="one">%1$d system icon</item>
         <item quantity="other">%1$d system icons</item>
@@ -121,7 +123,7 @@
     <string name="look_icon_style_rune">Carved</string>
 
     <!-- Settings rows built in Appearance.kt, by their groups. A group's title shows above its rows. -->
-    <string name="look_group_colour">Colour &amp; highlight</string>
+    <string name="look_group_colour">Color &amp; highlight</string>
     <string name="look_group_icons">System icons</string>
     <string name="look_group_motion">Motion</string>
     <string name="look_group_wallpaper">Wallpaper</string>
@@ -137,15 +139,15 @@
     <!-- The first option of a choice the theme decides by default, with what the theme picks: "Theme · Glow". -->
     <string name="look_theme_decides">Theme · %1$s</string>
 
-    <string name="look_accent">Accent colour</string>
-    <string name="look_accent_help">The colour of toggles and highlights.</string>
+    <string name="look_accent">Accent color</string>
+    <string name="look_accent_help">The color of toggles and highlights.</string>
     <!-- The accent option that keeps the theme's own accent. -->
     <string name="look_accent_theme">Theme</string>
     <!-- The keyboard's title when typing a colour like #FF7AB6. -->
-    <string name="look_accent_bad">That doesn\'t look like a colour</string>
-    <string name="look_colour_custom">Custom colour…</string>
+    <string name="look_accent_bad">That doesn\'t look like a color</string>
+    <string name="look_colour_custom">Custom color…</string>
     <string name="look_colour_code">Type a code</string>
-    <string name="look_colour_code_title">Colour code</string>
+    <string name="look_colour_code_title">Color code</string>
     <string name="look_highlight">Highlight style</string>
     <string name="look_highlight_help">Choose how the highlighted item is marked.</string>
     <string name="look_surface">Surface</string>
@@ -165,6 +167,8 @@
     <string name="look_wall_hero">Game art (blurred)</string>
     <string name="look_wall_top">Top screen</string>
     <string name="look_wall_top_help">Choose a backdrop, picture or video for the top screen.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="look_wall_one_help">Choose a backdrop, picture or video.</string>
     <string name="look_wall_bottom">Bottom screen</string>
     <string name="look_wall_bottom_help">Choose a backdrop, picture or video for the bottom screen.</string>
     <string name="look_wall_dim">Picture dimming</string>
@@ -187,6 +191,20 @@
     <string name="look_home_system_tiles_help">The look of the system tiles on the home screen.</string>
     <string name="look_home_rows">Home rows</string>
     <string name="look_home_rows_help">Which rows the home screen shows, and in what order.</string>
+    <string name="look_homerow_own">My row</string>
+    <string name="look_homerow_system">A system…</string>
+    <string name="look_homerow_collection">A collection…</string>
+    <string name="look_homerow_rule">Own rule…</string>
+    <string name="look_homerow_rules">Rules</string>
+    <string name="look_homerow_sort">Sort by</string>
+    <string name="look_homerow_sort_own">As it is</string>
+    <string name="look_homerow_most">Show</string>
+    <string name="look_homerow_name">Name</string>
+    <string name="look_homerow_remove">Remove row</string>
+    <string name="look_homerow_full">You can have up to 12 rows.</string>
+    <string name="look_homerow_add">Add row</string>
+    <string name="look_homerow_rule_note">Own rule: by genre, year, play time and more.</string>
+    <string name="look_homerow_change">Change</string>
     <string name="look_home_open_folders">Open folders</string>
     <string name="look_home_open_folders_help">Choose how folders open.</string>
     <string name="look_home_open_folders_page">Page</string>
@@ -198,7 +216,7 @@
     <string name="look_corner_hints_help">Shows button reminders in the corner of the top screen.</string>
 
     <string name="look_dock_apps">Apps dock</string>
-    <string name="look_dock_apps_help">Keeps your favourite apps on your home.</string>
+    <string name="look_dock_apps_help">Keeps your favorite apps on your home.</string>
     <string name="look_dock_style">Dock style</string>
     <string name="look_dock_style_help">Choose the dock\'s shape.</string>
     <string name="look_dock_top">Dock on top</string>
@@ -265,6 +283,7 @@
     <string name="look_screens_swap_help">Moves the library to the bottom screen.</string>
     <string name="look_screens_rotation">Auto-rotate</string>
     <string name="look_screens_rotation_help">Turn off to keep the screens from rotating.</string>
+    <string name="look_screens_rotation_help_one">Turn off to keep the screen from rotating.</string>
     <!-- Never shown: the name this row had before, so settings search still finds it by it. -->
     <string name="look_screens_rotation_words">Auto-rotate off</string>
 
@@ -281,8 +300,6 @@
     <string name="look_grid_icon_size_help">Choose the size of the icons.</string>
     <!-- Never shown: the names this row had before, so settings search still finds it by them. -->
     <string name="look_grid_icon_size_words">Rows of icons</string>
-    <!-- An Icon size option: a size name and how many icons fit across, "Medium · 7 across". -->
-    <string name="look_grid_icon_size_option">%1$s · %2$d across</string>
     <!-- Icon size when L1 or R1 fixed the rows: how many rows of icons the grid has. -->
     <plurals name="look_grid_rows_n">
         <item quantity="one">%1$d row</item>
@@ -404,7 +421,7 @@
     <!-- Where a pack lives: its folder name. -->
     <string name="look_packs_stored">Stored in ROMs/tandem/themes/%1$s</string>
     <string name="look_packs_stored_cocoon">Installed by Cocoon in ROMs/themes/%1$s. Tandem only reads it.</string>
-    <string name="look_packs_help">Packs bring colours, wallpapers and art for every system. Tandem reads its own packs and packs in the Cocoon format. Packs keep their author\'s credit; please share them the way their authors ask.</string>
+    <string name="look_packs_help">Packs bring colors, wallpapers and art for every system. Tandem reads its own packs and packs in the Cocoon format. Packs keep their author\'s credit; please share them the way their authors ask.</string>
 
     <!-- A on a pack: its menu. -->
     <string name="look_packs_use">Use this theme</string>
@@ -412,7 +429,7 @@
     <string name="look_packs_icons_lend">Use its icons with my theme</string>
     <string name="look_packs_brings">What it brings</string>
     <!-- The parts of a pack, each switched on or off. Short: two sit side by side. -->
-    <string name="look_packs_part_colours">Colours</string>
+    <string name="look_packs_part_colours">Colors</string>
     <string name="look_packs_part_wallpaper">Wallpaper</string>
     <string name="look_packs_part_icons">System icons</string>
     <string name="look_packs_part_heroes">Heroes &amp; logos</string>
@@ -497,6 +514,8 @@
     <!-- The first step: the language. The cards under it show each language's own name. -->
     <string name="look_welcome_language">Which language do you prefer?</string>
     <string name="look_welcome_language_detail">Tandem speaks it on both screens. Settings › Tandem › Language changes it any time.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="look_welcome_language_detail_one">Settings › Tandem › Language changes it any time.</string>
     <!-- Step: pick a home. -->
     <string name="look_welcome_home">Hi! Which home feels like yours?</string>
     <string name="look_welcome_home_cocoon">I found Cocoon files on this device, so the icon grid is first. You can change this any time in Settings.</string>
@@ -609,7 +628,7 @@
     <string name="look_art_set_paper">Paper Cartridge</string>
     <string name="look_art_set_mono">Minimal Mono</string>
     <!-- Motion: the highlight ring glides from icon to icon on the icon grid instead of jumping -->
-    <string name="look_travel">Travelling highlight</string>
+    <string name="look_travel">Traveling highlight</string>
     <string name="look_travel_help">The highlight glides from icon to icon.</string>
     <string name="look_layout_prism_help">Categories across, systems down.</string>
     <string name="look_layout_stage_help">A page of covers for each system.</string>
@@ -630,8 +649,8 @@
     <string name="look_system_bar">System bar</string>
     <string name="look_system_bar_help">Puts Plaza, Stats and more in the top bar.</string>
     <string name="look_bar_buttons">Bar buttons</string>
-    <string name="look_bar_buttons_help">Choose the colour of the system bar\'s buttons.</string>
-    <string name="look_bar_buttons_colourful">Colourful</string>
+    <string name="look_bar_buttons_help">Choose the color of the system bar\'s buttons.</string>
+    <string name="look_bar_buttons_colourful">Colorful</string>
     <string name="look_bar_buttons_muted">Muted</string>
     <string name="look_bar_icons">Bar icons</string>
     <string name="look_bar_icons_help">Icons you hide stay in Start.</string>
@@ -679,6 +698,76 @@
     <string name="look_icon_art_set">Made by Tandem.</string>
     <string name="look_icon_art_pack">From a theme pack.</string>
     <string name="look_icon_art_drawn">Drawn on your handheld.</string>
+    <string name="look_tiles">Tiles show</string>
+    <string name="look_tiles_help">Choose what system tiles show.</string>
+    <string name="look_tiles_letters">Letters</string>
+    <string name="look_tiles_picture">Picture</string>
+    <string name="look_tiles_named">Picture and name</string>
+    <string name="look_drawings">Drawings show</string>
+    <string name="look_drawings_help">Choose what Tandem draws for a system.</string>
+    <string name="look_drawings_machine">Console</string>
+    <string name="look_drawings_games">Games</string>
+    <string name="look_drawings_controller">Controller</string>
+    <string name="look_drawings_simple">Simple shape</string>
     <string name="look_app_icon_pack_none_detail">Install an icon pack app to see it here.</string>
     <string name="look_controls_hints_help">Shows common hints as icons or words.</string>
+
+    <!-- The icon grid with one row of icons (Icon size at its biggest). -->
+    <string name="look_row">One row</string>
+    <string name="look_row_help">Choose how a single row of icons looks.</string>
+    <string name="look_row_showcase">Showcase</string>
+    <string name="look_row_lineup">Lineup</string>
+    <string name="look_row_classic">Classic</string>
+    <string name="look_row_own">Your own</string>
+    <string name="look_row_place">Chosen icon</string>
+    <string name="look_row_place_help">Where it stays while the row slides.</string>
+    <string name="look_row_place_middle">In the middle</string>
+    <string name="look_row_place_start">At the start</string>
+    <string name="look_row_size">Chosen icon size</string>
+    <string name="look_row_size_help">How big the chosen icon grows.</string>
+    <string name="look_row_beside">Icons beside it</string>
+    <string name="look_row_beside_help">How the rest of the row steps back.</string>
+    <string name="look_row_beside_same">Same size</string>
+    <string name="look_row_beside_smaller">Smaller</string>
+    <string name="look_row_beside_dimmed">Smaller and dimmer</string>
+    <string name="look_row_gap">Row spacing</string>
+    <string name="look_row_gap_help">The space between the icons in the row.</string>
+    <string name="look_row_gap_close">Close</string>
+    <string name="look_row_gap_normal">Normal</string>
+    <string name="look_row_gap_wide">Wide</string>
+    <string name="look_row_name">Row name</string>
+    <string name="look_row_name_help">The chosen icon\'s name under the row.</string>
+    <string name="look_row_name_large">Large</string>
+    <string name="look_row_name_small">Small</string>
+    <string name="look_row_name_logo">Logo</string>
+    <string name="look_row_none">Nothing</string>
+    <string name="look_row_facts">Row facts</string>
+    <string name="look_row_facts_help">Shows games, time played and last played.</string>
+    <string name="look_row_under">Under the row</string>
+    <string name="look_row_under_help">Choose what shows under the name.</string>
+    <string name="look_row_under_inside">What\'s inside</string>
+    <string name="look_row_under_facts">Big facts</string>
+    <string name="look_row_covers">Row covers</string>
+    <string name="look_row_covers_help">How big the covers under the row are.</string>
+    <string name="look_row_art">Art behind the row</string>
+    <string name="look_row_art_help">A game\'s own art fills the screen.</string>
+    <string name="look_row_glow_here">Color on the grid\'s screen</string>
+    <string name="look_row_glow_here_help">The chosen icon\'s color lights the wallpaper.</string>
+    <string name="look_row_glow_other">Color on the other screen</string>
+    <string name="look_row_glow_other_help">The same color behind the banner.</string>
+    <string name="look_row_glow_soft">Soft</string>
+    <string name="look_row_glow_full">Bright</string>
+    <string name="look_row_other">Beside one row</string>
+    <string name="look_row_other_help">Choose what the other screen shows with one row.</string>
+    <string name="look_row_other_continue">Banner and Continue</string>
+    <string name="look_row_other_banner">Banner</string>
+    <string name="look_row_other_details">Details</string>
+    <string name="look_row_offer_title">One row has a new look</string>
+    <string name="look_row_offer_text">Showcase puts your pick center stage.</string>
+    <string name="look_row_offer_try">Try Showcase</string>
+    <string name="look_row_offer_keep">Keep mine</string>
+    <!-- The welcome, on a handheld whose maker has a panel too: three cards, Tandem's panel, the maker's, or both -->
+    <string name="look_welcome_panel">Pick your panel</string>
+    <string name="look_welcome_panel_detail">Speed, heat and quick controls while you play. Change it any time in Settings.</string>
+    <string name="look_welcome_use_shizuku">Use Shizuku</string>
 </resources>

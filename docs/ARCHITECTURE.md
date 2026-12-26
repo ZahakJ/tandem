@@ -152,12 +152,13 @@ needs it. Paths below are relative to `app/src/main/java/io/github/zahakj/tandem
 - `data/ScanCache.kt` (`scan-cache.json`): folder listings, so startup shows the last scan at once and rescans only
   changed folders.
 - `data/Importer.kt`: imports `gamelist.xml` (ES-DE, Cocoon backups).
+- `data/EsDe.kt`: reads ES-DE's media folder in place, after every folder of Tandem's own. Only ever reads.
 - `data/HomeStore.kt`: `home.json`, `sessions.json` (play history), `achievements.json` (excluded from Android
   backups). `data/ExtrasStore.kt`: `extras.json`, `journal.json`. `data/IconGridStore.kt`: `icon-grid.json`.
   `data/WidgetStore.kt`: `widgets.json`. `data/ControllerStore.kt`: `controllers.json`. Each store has `reload()`.
 - `data/GameStatus.kt` (a game's status, and Playing after a ten-minute session), `data/Trophies.kt` (Tandem's
   trophies, worked out from the data each time; first-earned days in `trophies.json` through `ExtrasStore`),
-  `data/Treemap.kt` (the by-system mosaic in Stats), `data/SteamArt.kt` (store art for `.steam` shortcuts after a
+  `data/StatsStory.kt` (a week, month or year of play, and which claims its sentence may make), `data/SteamArt.kt` (store art for `.steam` shortcuts after a
   scan, never for hidden games or in private mode).
 - `data/Backup.kt`: versioned backups in `ROMs/tandem/backup/<yyyy-MM-dd_HH-mm-ss>/` with a `manifest.json`, in four
   categories, restored category by category; automatic ones before big changes (last five kept). UI in
@@ -202,7 +203,7 @@ open a file with a range, optional hash) is the same for both kinds.
   The first draw waits briefly for the cached library, and both screens hold their content until the home is
   composed and then play the swap's arrival (`SwapFx.introHold` / `introPlay`). The splash (`StartSplash`) shows
   over the wallpaper only while the library isn't ready. `StartLook.kt` keeps the starting window
-  (`@style/Tandem.Start*`) in the last theme's colour. Details in [PERFORMANCE.md](PERFORMANCE.md#cold-start).
+  (`@style/Tandem.Start*`) in the last theme's color. Details in [PERFORMANCE.md](PERFORMANCE.md#cold-start).
 - `ui/Design.kt`: `Palette`, Nunito type, `TandemTheme`, the `Pip` mascot, `FocusCard` (the focusable card
   everything is built from), `ButtonHint`, `Pill`.
 - `ui/Focus.kt`: `FocusMemory`, `rememberFocusTarget`, `Modifier.takesFocus`, `KeepInView`, popup `Layers` (only
@@ -241,11 +242,16 @@ One rule for a game's cover, on every system and in every view; new views draw `
 - `ui/GameCover.kt` (`GameCover`, `CoverArts`: candidate sizes read from headers, the whole library in one
   background pass). Tests: `CoverRuleTest` (every system's art at every view's block). Visual check:
   `--tests '*CoverGridShot*' -Ptandem.shots` (systems × views, one sheet per kind of art) before and after a change.
-- Every cover lies on an opaque ground in its system's colour (`coverGround`), so a see-through picture never shows the
+- Every cover lies on an opaque ground in its system's color (`coverGround`), so a see-through picture never shows the
   wallpaper. A row or rail takes one shape for all its covers (`SpotlightSteps.groupShape`, `Grid.rowCard`): a row of
   Switch and Switch 2 games stands at the real case's shape (`Packaging.frontRatio`), a mixed one is even. The Shelf
   draws each case at its shape and system marks on spines only.
 - With **Keep cover proportions** (Settings, how games show) a game card takes the shape of its cover instead of its block's: `GameCard` and the coverflow size it from `CoverRule.shapeIndex` (the best box-like picture) and `CoverArts.Art.fit`, and `GameCover(only = art)` draws that picture uncropped.
+- With a **Cover shape** chosen (`CoverShape`), `CoverArts.chosen` gives the game's cover in that shape
+  (`CoverRule.chosenIndex`), and the coverflow, rows, grids, Spotlight's rail, Stage, Orbit, the Shelf and Play next
+  draw it in its own proportions, before the Switch case and the row's one shape. It is null as the box, when no cover
+  has the shape, and when the player picked the game's box in another one: then all of the above stands. Landscape and
+  round cards (`Grid.fixedShape`) keep theirs.
 
 ## Screens and features
 
@@ -270,7 +276,7 @@ One rule for a game's cover, on every system and in every view; new views draw `
   tested in `StageLayoutTest`) and `ui/StageHome.kt` (`StageHome`: one focusable stage, pages in an `AnimatedContent`
   sliding by the flip's direction, covers placed from one `Animatable` in the layout phase, `stageSettings()`).
 - Across the home layouts: `ui/GroupPaging.kt` (what L1 / R1 step through, pure, `GroupPagingTest`), `ui/GroupStrip.kt`
-  (the shoulders' strip), `ui/TravelRing.kt` (the icon grid's travelling highlight, drawn in one overlay),
+  (the shoulders' strip), `ui/TravelRing.kt` (the icon grid's traveling highlight, drawn in one overlay),
   `ui/ContinueDeck.kt` (the games behind the grid's Continue card, `ContinueDeckTest`) and `ui/LayoutSwitch.kt`
   (Start › Layout's try-on mode: its buttons go through `InterceptButtons(front = true)`, before the handlers of
   every layout put on under it, and `MainActivity` hands it A and B before any screen or Back handler,
@@ -292,10 +298,10 @@ One rule for a game's cover, on every system and in every view; new views draw `
 - Controls: `ui/Controls.kt` (`Prompts`, `Clock`), `Gamepads.kt` (connected pads, per-controller Nintendo layout,
   `HomeButton`), `ControllerHomeService.kt` (optional accessibility service for a controller's Home button; key
   events only), `ui/ControllerSettings.kt`. Controller passthrough (an external pad plays as the built-in one):
-  `PadLink.kt` runs the helper `src/padlink/padlink.c` through Shizuku or su, `PadMap.kt` (translation table),
+  `PadLink.kt` runs the helper `src/padlink/padlink.c` through device access or su, `PadMap.kt` (translation table),
   `PadPlan.kt` (which pad, state machine), `ui/PadLinkUi.kt` (the offer on the companion).
 - Sound: `audio/` is pure Kotlin (runs on a desktop JVM too): DSP, synth and acoustic voices, drums, a tracker-style
-  song DSL, sequencer and mixer, the built-in grooves (Plaza, Lagoon, Terrace) and the UI sound packs.
+  song DSL, sequencer and mixer, the built-in soundtracks (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace) and the UI sound packs.
   `ui/Sound.kt` (`Sounds`, `Music`, Pip's hum), `ui/SoundEngine.kt` (audio thread while music plays),
   `ui/SoundSettings.kt`, `ui/SoundFiles.kt` (recorded sound packs: file names to sounds). Theme packs bring music and
   sounds as parts (`PackParts`), Cocoon packs through `asset_refs` into `ROMs/assets/music` and `ROMs/assets/sounds`.
@@ -306,17 +312,18 @@ One rule for a game's cover, on every system and in every view; new views draw `
   welcome offers; Settings no longer shows them).
 - Home extras: `ui/HomeHost.kt` (popups and polling while resumed), `ui/Switcher.kt`, `ui/HomeMode.kt` (Home app,
   dock, apps drawer), `ui/QuickPanel.kt` (Quick settings, `BatterySaver`), `ui/SidePanel.kt` (R2: Pip, quick
-  settings, notifications grouped by app), `ui/Stats.kt` (tabs), `ui/StatsLibrary.kt` (games by status, sorting
+  settings, notifications grouped by app), `ui/StatsUi.kt` (Stats, a page over the home like Play next: play as hills, the library by status; `Places` puts the four
+  pages away together), `ui/Stats.kt` (the CSV files), `ui/StatsLibrary.kt` (a status shelf's captions, sorting
   played games), `ui/Trophies.kt`, `ui/StatusUi.kt` (Y › Status), `ui/AchievementsUi.kt`, `ui/ScreensaverUi.kt`,
   `ui/HomeExtras.kt` (Resume page, Recently played strip), `ui/StartPanel.kt` (Start, with its Theme and Sounds &
   music pages), `ui/Welcome.kt`, `ui/QuickFind.kt`,
   `ui/QuickJump.kt`, `ui/CocoonSetup.kt` (Import my Cocoon setup, with undo).
-- Built-in apps: `ui/BuiltInApps.kt` (registry, `Route.Tool`), `ui/GalleryApp.kt`, `ui/JournalApp.kt`,
+- Built-in apps: `ui/BuiltInApps.kt` (registry, `Route.Tool`), `ui/GalleryApp.kt`, `ui/JournalUi.kt` (a page over the home like Play next; its days in `data/JournalDays.kt`),
   `ui/FilesApp.kt`, `ui/ControllerTestApp.kt`.
 - The system bar (`ui/SystemBar.kt`: the round buttons in the top bar, their live lines and badges from
   `data/BarFacts.kt`) and its panels on the other screen (`ui/ToolPanels.kt`, `SystemBarPreview`): one card per
   tool with rings, the week's bars, the day's ribbon, pictures and covers, each tap opening the tool on that thing
-  (through `FocusMemory`). What they summarise is in `data/PanelFacts.kt` (pure, tested).
+  (through `FocusMemory`). What they summarize is in `data/PanelFacts.kt` (pure, tested).
 - System (memory and storage, `tandem:system`): `MemoryMap.kt` and `StorageMap.kt` (pure, tested: meminfo, `ps` and
   `dumpsys activity lru` into apps and states, what may be closed, storage categories, sorting, `du`/`diskstats`
   reading, `DeleteRules`), `SystemProbe.kt` (Shizuku reads, the cancellable storage walk, deleting) and
@@ -401,7 +408,7 @@ One rule for a game's cover, on every system and in every view; new views draw `
 - **Dates.** Every date the user reads goes through `Dates` with a `DateKind`, never a formatter of its own, so the
   Calendar setting reaches it. Saved and exported dates stay ISO.
 - **Sizes.** The top screen is about 830×470 dp, the bottom about 470×540 dp (see [UI-RULES.md](UI-RULES.md)). Keep text readable at arm's length.
-- **Style.** Pastel `Palette` colours on the night background, rounded 14–26 dp corners, spring animations, Pip for
+- **Style.** Pastel `Palette` colors on the night background, rounded 14–26 dp corners, spring animations, Pip for
   empty states and messages. Friendly, plain text.
 - **Privacy.** No analytics or telemetry. Network only for features the user turns on. Never send hidden games
   anywhere.

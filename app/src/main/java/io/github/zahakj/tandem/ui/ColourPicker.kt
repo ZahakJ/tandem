@@ -253,21 +253,27 @@ fun ColourPickerOverlay() {
             last = t
         }
     }
+    // The other screen says what the buttons do here, not what they do in the page under it.
+    if (visible) HintsBelow.Show(ownsA = true) { ColourHints() }
     OverlayPanel(visible, onClose = { ColourPicker.cancel() }) {
         val a = shown ?: return@OverlayPanel
-        PanelSurface(Modifier.width(700.dp)) {
+        // On a low screen the wheel is as large as the height allows, and everything beside it follows: the whole
+        // picker, its buttons too, stays on the screen.
+        androidx.compose.foundation.layout.BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val wheel = minOf(256.dp, maxHeight - 150.dp).coerceAtLeast(110.dp)
+        PanelSurface(Modifier.width(minOf(700.dp, maxWidth)).testTag("colour-panel")) {
             Text(a.title, Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 // Colours are where they are: the wheel and the slider do not turn round for a right-to-left language.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Wheel(Modifier.size(256.dp))
-                        Shade(Modifier.width(34.dp).height(256.dp))
+                        Wheel(Modifier.size(wheel))
+                        Shade(Modifier.width(34.dp).height(wheel))
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     // The real thing, in the colour under the point.
-                    Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)).background(Palette.CardHigh), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().height(minOf(150.dp, wheel - 110.dp).coerceAtLeast(40.dp)).clip(RoundedCornerShape(18.dp)).background(Palette.CardHigh), contentAlignment = Alignment.Center) {
                         a.preview(ColourPicker.color)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -290,6 +296,19 @@ fun ColourPickerOverlay() {
                 ButtonHint("R1", Tx.s(R.string.panels_quick_brightness), Palette.Sky, onClick = { ColourPicker.shade(ColourPicker.value + ColourMath.SHADE) })
             }
         }
+        }
+    }
+}
+
+/** The wheel's own buttons, for the other screen: Make it yours' deck draws them too (StudioDeck.kt). */
+@Composable
+internal fun ColourHints() {
+    ButtonHint("A", Tx.s(R.string.panels_layout_hint_keep), Palette.Mint, onClick = { ColourPicker.keep() })
+    ButtonHint("B", Tx.s(R.string.menus_confirm_cancel), Palette.Lavender, onClick = { ColourPicker.cancel() })
+    ButtonHint("X", Tx.s(R.string.look_colour_code), Palette.Butter, onClick = { ColourPicker.type() })
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        ButtonHint("L1", "", Palette.Sky, onClick = { ColourPicker.shade(ColourPicker.value - ColourMath.SHADE) })
+        ButtonHint("R1", Tx.s(R.string.panels_quick_brightness), Palette.Sky, onClick = { ColourPicker.shade(ColourPicker.value + ColourMath.SHADE) })
     }
 }
 

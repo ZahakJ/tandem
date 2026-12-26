@@ -30,7 +30,8 @@ class PicturesListTest {
 
     @Test fun everyPageIsOneTandemCanPutUp() {
         val pages = Regex("""^ {8}"([a-z-]+)" to \{""", RegexOption.MULTILINE).findAll(File(root, "app/src/pictures/java/io/github/zahakj/tandem/ui/PictureStage.kt").readText()).map { it.groupValues[1] }.toSet()
-        assertEquals(pages, list.map { it.text("page") }.toSet())
+        // A picture with "from" is drawn by a picture test of its own.
+        assertEquals(pages, list.filter { "from" !in it }.map { it.text("page") }.toSet())
         assertEquals(list.size, list.map { it.text("file") }.distinct().size)
         for (p in list) {
             assertTrue(p.text("file"), p.text("screen") in setOf("top", "bottom"))

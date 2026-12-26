@@ -89,6 +89,7 @@
     <string name="scrape_tile_physical">Boîte</string>
     <string name="scrape_tile_box_detail">La jaquette de chaque carte</string>
     <string name="scrape_tile_hero_detail">Grand visuel pour l’écran du bas</string>
+    <string name="scrape_tile_hero_detail_one">Grand visuel derrière un jeu</string>
     <string name="scrape_tile_logo_detail">Le nom, sur la bannière</string>
     <string name="scrape_tile_title_detail">L’écran titre du jeu</string>
     <string name="scrape_tile_gameplay_detail">Un instant de partie</string>
@@ -102,11 +103,17 @@
     <!-- Beside the art tiles: where the highlighted kind of art shows up in Tandem. -->
     <string name="scrape_where_box">Jaquette : la couverture sur chaque carte de jeu, dans les rayons et sur la fiche du jeu. La seule image utilisée par toutes les dispositions.</string>
     <string name="scrape_where_hero">Bannière : le grand visuel du jeu. Il remplit l’écran du bas derrière la fiche du jeu, sert de fond à la Vedette et s’affiche derrière le jeu sélectionné.</string>
+    <string name="scrape_where_hero_one">Bannière : le grand visuel du jeu. Il remplit l’écran derrière le jeu sélectionné et sert de fond à la Vedette.</string>
     <string name="scrape_where_logo">Logo : le nom du jeu dessiné, posé sur la bannière sur l’écran du bas et dans la Vedette au lieu d’un simple texte.</string>
+    <string name="scrape_where_logo_one">Logo : le nom du jeu dessiné, posé sur la bannière au lieu d’un simple texte.</string>
     <string name="scrape_where_title">Écran titre : affiché derrière un jeu qui n’a pas de bannière, et l’une des images que l’écran du bas fait défiler.</string>
+    <string name="scrape_where_title_one">Écran titre : affiché derrière un jeu qui n’a pas de bannière.</string>
     <string name="scrape_where_gameplay">Gameplay : une image fixe d’une partie. Affichée derrière un jeu sans bannière ni écran titre, et l’une des images que l’écran du bas fait défiler. Elle ne bouge pas : les clips, c’est Vidéo.</string>
+    <string name="scrape_where_gameplay_one">Gameplay : une image fixe d’une partie. Affichée derrière un jeu sans bannière ni écran titre. Elle ne bouge pas : les clips, c’est Vidéo.</string>
     <string name="scrape_where_video">Vidéo : un court clip qui se lance sur la bannière peu après que tu sélectionnes un jeu, si Deux écrans › Visuels et vidéo › Aperçus vidéo est activé.</string>
+    <string name="scrape_where_video_one">Vidéo : un court clip qui se lance sur la bannière peu après que tu sélectionnes un jeu, si Écran › Visuels et vidéo › Aperçus vidéo est activé.</string>
     <string name="scrape_where_video_off">Vidéo : un court clip qui se lance sur la bannière peu après que tu sélectionnes un jeu, si Deux écrans › Visuels et vidéo › Aperçus vidéo est activé (pour l’instant, c’est désactivé).</string>
+    <string name="scrape_where_video_off_one">Vidéo : un court clip qui se lance sur la bannière peu après que tu sélectionnes un jeu, si Écran › Visuels et vidéo › Aperçus vidéo est activé (pour l’instant, c’est désactivé).</string>
     <string name="scrape_where_physical">Boîte : de vrais scans de la face et de la tranche de la boîte, pour la vue Étagère et les jaquettes en forme de boîte.</string>
 
     <!-- The scrape screen's setup. -->
@@ -279,6 +286,8 @@
     <!-- "4 of 6 on": how many sources are on. -->
     <string name="scrape_settings_sources_value">%1$d sur %2$d activées</string>
     <string name="scrape_settings_sources_help">Choisis d’où viennent les visuels et les infos.</string>
+    <string name="scrape_settings_from_games">Images des jeux</string>
+    <string name="scrape_settings_from_games_help">Les jeux sans visuel affichent l’image contenue dans leur fichier.</string>
     <string name="scrape_settings_clear">Effacer les médias téléchargés</string>
     <string name="scrape_settings_clear_none">Rien pour l’instant</string>
     <!-- "1,204 files · 2.31 GB". (The English has always said "files", even for one.) -->
@@ -337,6 +346,7 @@
     <string name="scrape_guide_libretro_sends">Des noms d’images tirés du nom de fichier ou du titre de chaque jeu.</string>
     <string name="scrape_guide_hltb_1">Utilise la recherche de howlongtobeat.com. Elle peut cesser de marcher si le site change.</string>
     <string name="scrape_guide_hltb_2">Les durées s’affichent sur l’écran du bas.</string>
+    <string name="scrape_guide_hltb_2_one">Les durées s’affichent sur la fiche du jeu.</string>
     <string name="scrape_guide_hltb_sends">Le titre de chaque jeu.</string>
 
     <!-- A source's state, two or three words on a pill. -->
@@ -436,6 +446,7 @@
     <string name="scrape_note_lb_needs">LaunchBox a besoin de sa base : Paramètres › Bibliothèque et visuels › Configurer les sources › LaunchBox</string>
     <string name="scrape_note_lb_missing_systems">Certains systèmes ne sont pas encore dans la base LaunchBox téléchargée ; retélécharge-la pour les ajouter</string>
     <string name="scrape_now_lb_looking">Je cherche les jeux dans LaunchBox…</string>
+    <string name="scrape_now_lists">Je lis la liste des images…</string>
     <string name="scrape_note_lb_unreadable">Impossible de lire la base LaunchBox</string>
     <!-- Notes in the art chooser. -->
     <string name="scrape_note_igdb_short">IGDB injoignable</string>
@@ -533,4 +544,19 @@
     <string name="scrape_iidb_credit">%1$s Visuels fournis par iiDB, d’iiSU : iidb.iisu.network</string>
     <string name="scrape_guide_ss_note">Il faut un ID développeur de ScreenScraper en plus d’un identifiant. LaunchBox et libretro marchent sans compte.</string>
     <string name="scrape_key_after_dev">En dernier</string>
+
+    <string name="scrape_shape_title">Forme des jaquettes</string>
+    <string name="scrape_shape_box">Comme la boîte</string>
+    <string name="scrape_shape_square">Carrée</string>
+    <string name="scrape_shape_tall">Verticale</string>
+    <string name="scrape_shape_rest">Comme le reste</string>
+    <string name="scrape_shape_note">Si aucune source ne l’a, la meilleure disponible est utilisée, jamais étirée.</string>
+    <string name="scrape_shape_only">Seulement pour %1$s</string>
+    <string name="scrape_shape_redo">Refaire les jaquettes à cette forme</string>
+    <string name="scrape_shape_redo_detail">Les tiennes et les verrouillées restent</string>
+    <string name="scrape_shape_redo_none">Rien à refaire</string>
+    <plurals name="scrape_shape_redo_count">
+        <item quantity="one">%1$d jaquette</item>
+        <item quantity="other">%1$d jaquettes</item>
+    </plurals>
 </resources>

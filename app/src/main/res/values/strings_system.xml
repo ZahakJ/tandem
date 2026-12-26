@@ -88,8 +88,8 @@
         <item quantity="other">Closed %1$d apps, %2$s freed</item>
     </plurals>
     <string name="system_mem_bulk_failed">Couldn\'t close them</string>
-    <string name="system_mem_shizuku_button">Set up Shizuku</string>
-    <string name="system_mem_only_tandem">Without Shizuku, Tandem can only see itself. Set it up to see every app, the ones opened outside Tandem too, and close them.</string>
+    <string name="system_mem_shizuku_button">Turn on access</string>
+    <string name="system_mem_only_tandem">Without Device access, Tandem can only see itself. Turn it on to see every app, the ones opened outside Tandem too, and close them.</string>
     <!-- Bottom screen -->
     <string name="system_mem_breakdown">Where your memory is</string>
     <string name="system_mem_part_apps">Apps</string>
@@ -116,7 +116,7 @@
     <string name="system_disk_measuring_update">Measuring again…</string>
     <!-- %1$s: when ("5 minutes ago") -->
     <string name="system_disk_measured">Measured %1$s. Select measures again.</string>
-    <string name="system_disk_without_shizuku">Apps and emulator data need Shizuku to be measured; for now they count as Other.</string>
+    <string name="system_disk_without_shizuku">Apps and emulator data need Device access to be measured; for now they count as Other.</string>
     <string name="system_disk_measuring_again">Measuring again</string>
     <!-- Categories of the storage bar -->
     <string name="system_disk_kind_games">Games</string>
@@ -128,9 +128,9 @@
     <string name="system_disk_kind_other">Other</string>
     <string name="system_disk_free_part">Free</string>
     <string name="system_disk_free_short">free</string>
-    <!-- In place of a size that needs Shizuku: keep very short -->
-    <string name="system_disk_needs_shizuku_short">Shizuku</string>
-    <string name="system_disk_needs_shizuku">Needs Shizuku</string>
+    <!-- In place of a size that needs device access: keep very short -->
+    <string name="system_disk_needs_shizuku_short">No access</string>
+    <string name="system_disk_needs_shizuku">Needs device access</string>
     <!-- Places -->
     <string name="system_disk_places">Places</string>
     <string name="system_disk_internal">Internal storage</string>
@@ -167,7 +167,7 @@
     <string name="system_disk_cache_changed">changed %1$s</string>
     <string name="system_disk_caches_note">Emulators build these caches up as you play and build them again when needed: games may stutter a little the first time after.</string>
     <string name="system_disk_caches_none">No emulator caches to clear.</string>
-    <string name="system_disk_caches_need_shizuku">Emulators keep their caches in their own folders: Tandem needs Shizuku to see them.</string>
+    <string name="system_disk_caches_need_shizuku">Emulators keep their caches in their own folders: Tandem needs Device access to see them.</string>
     <string name="system_disk_largest_none">Nothing big found yet.</string>
     <string name="system_disk_folder_empty">This folder is empty.</string>
     <string name="system_disk_go_back">Go back</string>

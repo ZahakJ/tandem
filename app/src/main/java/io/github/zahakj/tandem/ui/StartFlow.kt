@@ -155,6 +155,7 @@ object StartFlow {
         SwapFx.introDrop(ScreenSlot.Bottom)
         // The home is up and has arrived: the games on your PC may join it now, and not before.
         io.github.zahakj.tandem.remote.PcGames.wake()
+        io.github.zahakj.tandem.MemoryRest.soon()
     }
 
     private fun play(slot: ScreenSlot) {

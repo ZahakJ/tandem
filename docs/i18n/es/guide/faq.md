@@ -6,7 +6,7 @@ Respuestas a las dudas más comunes, y qué revisar cuando algo no funciona. Si 
 
 ### ¿Tandem trae juegos, archivos BIOS o emuladores?
 
-No. Tandem muestra los juegos que ya tienes y los inicia en emuladores que instalas tú. Nunca descarga juegos ni archivos de sistema; lo único que busca es arte y detalles cuando escrapeas, y tu progreso de RetroAchievements si inicias sesión.
+No. Tandem muestra los juegos que ya tienes y los inicia en los emuladores de tu consola. Nunca descarga juegos ni archivos de sistema; lo único que busca es un emulador cuando se lo pides, arte y detalles cuando escrapeas, y tu progreso de RetroAchievements si inicias sesión.
 
 ### ¿En qué dispositivos funciona?
 
@@ -26,7 +26,7 @@ Sí. **Ajustes › Tandem › App de inicio** le pide a Android que haga de Tand
 
 ### ¿Puedo seguir usando ES-DE o Cocoon?
 
-Sí. Tandem no cambia sus archivos y lee las mismas carpetas y el mismo arte. Puedes pasar de uno a otro cuando quieras. Mira [Importar](importing.md) para traer sus datos.
+Sí. Tandem no cambia sus archivos y lee las mismas carpetas y el mismo arte, incluida la carpeta de medios de ES-DE, sin hacer copias. También ofrece [los emuladores de tus listas de ES-DE](platforms.md#emulators-from-es-de). Puedes pasar de uno a otro cuando quieras. Mira [Importar](importing.md) para traer sus datos.
 
 ### ¿Tandem es compatible con apps de Android y juegos de PC?
 
@@ -61,7 +61,7 @@ No. Tandem lee el mismo arte de `ROMs/downloaded_media`, y el primer escaneo tra
 
 ### ¿Necesito Shizuku?
 
-No. Sin él, Tandem funciona completo como frontend; los juegos empiezan de cero cada vez. Shizuku agrega continuar, cerrar juegos, capturas desde la pantalla de abajo, el Deck, los perfiles de rendimiento, Peanuts Native y más: la lista completa está en [Para qué se usa Shizuku](resume.md#what-shizuku-is-used-for).
+No. Sin él, Tandem funciona completo como frontend; los juegos empiezan de cero cada vez. Shizuku agrega continuar, cerrar juegos, capturas desde la pantalla de abajo, el Deck, los perfiles de rendimiento, Peanuts Native y más: la lista completa está en [Para qué se usa Shizuku](resume.md#what-shizuku-is-used-for). En las consolas de AYN y Retroid tampoco lo necesitas para eso: abre **Ajustes › Al jugar › Al jugar › Acceso al dispositivo** y elige **Integrado**.
 
 ### ¿Cómo actualizo Tandem, o apago los avisos de actualización?
 

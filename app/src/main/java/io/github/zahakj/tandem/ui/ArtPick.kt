@@ -59,10 +59,17 @@ object ArtPick {
     fun cached(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? =
         if (cands.isEmpty()) null else choices[choiceKey(cands, w, h, strict)]
 
+    /** The answer last given for these pictures at any size: what stands in while another size is worked out. */
+    fun recent(cands: List<Backdrop>, strict: Boolean): Choice? = if (cands.isEmpty()) null else latest[latestKey(cands, strict)]
+
+    private val latest = ConcurrentHashMap<String, Choice>()
+
+    private fun latestKey(cands: List<Backdrop>, strict: Boolean) = (if (strict) "s" else "") + "|" + cands.joinToString("|") { it.file.path }
+
     /** Forgets what was worked out for the picture at [path] (a new one was saved there). */
     fun forget(path: String) {
         val tail = "|$path"
-        choices.keys.removeAll { k -> k.endsWith(tail) || k.contains("$tail|") }
+        for (kept in listOf(choices, latest)) kept.keys.removeAll { k -> k.endsWith(tail) || k.contains("$tail|") }
         sizes.keys.removeAll { it.startsWith("$path:") }
         aligns.keys.removeAll { it.startsWith("$path:") }
     }
@@ -71,7 +78,7 @@ object ArtPick {
     fun choose(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): Choice? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
         val key = choiceKey(cands, w, h, strict)
-        choices[key]?.let { return it }
+        choices[key]?.let { latest[latestKey(cands, strict)] = it; return it }
         val read = cands.map { size(it.file) }
         val i = ArtFit.best(cands.indices.map { j -> Triple(cands[j].kind.weight, read[j]?.w ?: 0, read[j]?.h ?: 0) }, w, h, strict)
         if (i < 0) return null
@@ -79,6 +86,7 @@ object ArtPick {
         val s = read[i] ?: return null
         val choice = Choice(pick.file, pick.kind, cropAlignment(pick.file, w.toFloat() / h), s.w, s.h)
         choices[key] = choice
+        latest[latestKey(cands, strict)] = choice
         return choice
     }
 
@@ -89,6 +97,15 @@ object ArtPick {
         runCatching { BitmapFactory.decodeFile(f.path, o) }
         if (o.outWidth <= 0 || o.outHeight <= 0) return null
         return Size(o.outWidth, o.outHeight).also { sizes[k] = it }
+    }
+
+    /** Width and height, in px, of the picture at [f] the way it is shown: a phone's photo lying on its side is turned. Reads the file. */
+    fun shownSize(f: File): Pair<Int, Int>? {
+        val s = size(f) ?: return null
+        val turned = f.extension.lowercase() in setOf("jpg", "jpeg", "webp", "heic") && runCatching {
+            android.media.ExifInterface(f.path).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1) in 5..8
+        }.getOrDefault(false)
+        return if (turned) s.h to s.w else s.w to s.h
     }
 
     /** Width over height of the picture at [f], from its header (remembered); null if it can't be read. */
@@ -249,7 +266,7 @@ fun rememberBackdrops(game: Game, bottom: Boolean): List<Backdrop> {
 
 /**
  * The picture to fill a [w] x [h] px screen behind [game]: known at once when it was worked out before, otherwise
- * null for the moment it takes to read the files.
+ * null for the moment it takes to read the files. When only the size changes, the picture for the old one stays until then, also in a card made anew.
  */
 @Composable
 fun rememberArtChoice(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = false): ArtPick.Choice? {
@@ -258,5 +275,7 @@ fun rememberArtChoice(cands: List<Backdrop>, w: Int, h: Int, strict: Boolean = f
     LaunchedEffect(state) {
         if (state.value == null) state.value = withContext(Dispatchers.IO) { ArtPick.choose(cands, w, h, strict) }
     }
-    return state.value
+    val last = remember(cands, strict) { arrayOf(ArtPick.recent(cands, strict)) }
+    state.value?.let { last[0] = it }
+    return last[0]
 }

@@ -82,7 +82,7 @@
     <string name="panels_quick_screensaver_start">立即开始</string>
     <string name="panels_quick_android">Android</string>
     <string name="panels_quick_android_settings">设置</string>
-    <string name="panels_quick_shizuku_note">有了 Shizuku，Wi-Fi、蓝牙和飞行模式都能直接在这里开关。</string>
+    <string name="panels_quick_shizuku_note">有了“设备权限”，Wi-Fi、蓝牙和飞行模式都能直接在这里开关。</string>
     <string name="panels_quick_allow_write">请允许 Tandem 修改系统设置，然后回到这里</string>
     <string name="panels_quick_saver_on">省电模式已开启：画面静止，音乐暂停</string>
     <string name="panels_quick_saver_off">省电模式已关闭</string>

@@ -12,7 +12,7 @@ Quatro coisas, e só as três primeiras são obrigatórias.
 - Opcional: o [Shizuku](https://shizuku.rikka.app/), se você quer [retomar](resume.md) os jogos de onde parou.
 
 > [!NOTE]
-> O Tandem não vem com jogos, arquivos de BIOS nem emuladores, e nunca baixa nenhum.
+> O Tandem não vem com jogos, arquivos de BIOS nem emuladores. Ele nunca baixa jogos nem arquivos de BIOS, e só busca um emulador quando você pede.
 
 ## Instalar o app
 
@@ -59,7 +59,7 @@ Você também pode atualizar na mão: baixe o novo `tandem-<version>.apk` na [p�
 
 ### Novidades depois de atualizar
 
-Na primeira vez que você abre uma versão nova (0.12, 0.13, 0.14…), o Pip mostra o que ela trouxe: alguns slides na tela superior, cada um com a novidade rodando ao vivo em sistemas de exemplo e uma ou duas linhas sobre ela. A tela inferior lista os slides, com o atual aceso.
+Na primeira vez que você abre uma versão nova (0.14, 0.15, 0.16…), o Pip mostra o que ela trouxe: alguns slides na tela superior, cada um com a novidade rodando ao vivo em sistemas de exemplo e uma ou duas linhas sobre ela. A tela inferior lista os slides, com o atual aceso.
 
 - <kbd>◀</kbd> <kbd>▶</kbd>, <kbd>L1</kbd> <kbd>R1</kbd> ou deslizar vão e voltam (em árabe, <kbd>◀</kbd> é o próximo slide); <kbd>A</kbd> é **Próximo** e, no último, **Bora jogar!**; <kbd>B</kbd> fecha. Um toque em um ponto ou em um nome na tela inferior vai direto até ele.
 - Aparece uma vez por versão. Uma atualização só de correções (0.9.1, 0.9.2) não mostra nada novo; se você pular versões, vê só a que tem agora. Uma instalação nova não mostra (as boas-vindas são o seu passeio).
@@ -112,7 +112,7 @@ O Pip recebe você com dois passos. Os dois são necessários uma vez, e o Tande
 
 Se o Shizuku estiver instalado e rodando, aparece um terceiro passo, opcional: **Retomar jogos**. Aperte <kbd>A</kbd> e permita o Tandem no aviso do Shizuku. Você também pode fazer isso depois; veja [Retomar e Shizuku](resume.md).
 
-Então o Tandem verifica as pastas. Na primeira vez, ele também procura gamelists do ES-DE e backups do Cocoon e traz o que encontrar: títulos, descrições, gêneros, favoritos, tempo de jogo e caminhos de arte. Uma mensagem do Pip diz quantos jogos foram atualizados. [Importar](importing.md) tem os detalhes.
+Então o Tandem verifica as pastas. Na primeira vez, ele também procura gamelists do ES-DE e backups do Cocoon e traz o que encontrar: títulos, descrições, gêneros, favoritos, tempo de jogo e caminhos de arte. A arte na pasta do ES-DE é usada onde está. Uma mensagem do Pip diz quantos jogos foram atualizados. [Importar](importing.md) tem os detalhes.
 
 ### As boas-vindas
 
@@ -128,9 +128,10 @@ Depois da primeira verificação, o Pip guia você por algumas escolhas. Todo pa
    **Configurações › Do seu jeito** tem os nove layouts a qualquer hora, e **Start › Layout** os experimenta ao vivo no seu próprio início.
 3. **Achei as suas coisas do Cocoon** (só quando há arquivos do Cocoon no dispositivo): **Trazer a minha configuração do Cocoon** copia o início, o dock e o tema do Cocoon do backup mais novo, ou **Vestir** o pacote de tema dele.
 4. **Arte e detalhes**: as fontes de arte, primeiro as que não pedem conta. **Obter o LaunchBox (105 MB, Wi-Fi)** baixa o índice do LaunchBox para ter arte sem conta; <kbd>A</kbd> em uma fonte mostra como configurá-la. Pode pular: veja [Buscar a arte](#get-artwork).
-5. **Continue de onde parou**: permita o Tandem no Shizuku para [retomar](resume.md), ou **Pular por ora**.
-6. **Tornar o Tandem a sua tela inicial?** Assim o <kbd>Home</kbd> sempre traz você de volta ao Tandem. O Android pede confirmação.
-7. **Tudo pronto. Vamos jogar!** Os quatro botões que vale conhecer: <kbd>Y</kbd> opções, <kbd>X</kbd> busca (ou troca as telas no início), <kbd>Start</kbd> o painel do Start (segure para as configurações rápidas), <kbd>Select</kbd> surpreenda-me (segure para o seletor de jogos).
+5. **Seus emuladores**: os sistemas dos quais você tem jogos, cada um com um emulador que combina com o seu portátil, já marcado se nada instalado os roda. <kbd>A</kbd> em um cartão mostra os outros. **Baixar** mostra primeiro as versões e os tamanhos; **Pular por ora** não baixa nada. Veja [Baixar emuladores](platforms.md#get-emulators).
+6. **Continue de onde parou**: permita o Tandem no Shizuku para [retomar](resume.md), ou **Pular por ora**.
+7. **Tornar o Tandem a sua tela inicial?** Assim o <kbd>Home</kbd> sempre traz você de volta ao Tandem. O Android pede confirmação.
+8. **Tudo pronto. Vamos jogar!** Os quatro botões que vale conhecer: <kbd>Y</kbd> opções, <kbd>X</kbd> busca (ou troca as telas no início), <kbd>Start</kbd> o painel do Start (segure para as configurações rápidas), <kbd>Select</kbd> surpreenda-me (segure para o seletor de jogos).
 
 ![As boas-vindas: escolher uma tela inicial, cada uma desenhada em miniatura.](../../site/assets/screenshots/guide/welcome-home.webp "As boas-vindas: escolher um início")
 ![O passo da arte nas boas-vindas: um bloco para cada fonte, com o que precisa, e Próximo.](../../site/assets/screenshots/guide/welcome-art.webp "As boas-vindas: fontes de arte")
@@ -166,8 +167,8 @@ A tela superior é a sua biblioteca. A aparência do início depende do layout e
 - **Sistemas**, um cartão por sistema com pelo menos um jogo.
 - **Coleções**: primeiro [Esta semana](library.md#this-week), depois Jogando, Na fila, Zerado, Favoritos, Mais jogados, Adicionados recentemente, Nunca jogados e Gêneros. Uma coleção aparece quando tem algo dentro.
 
-![A tela superior: o início do Tandem como grade de ícones de sistemas, com o Nintendo 3DS destacado, os botões redondos da barra do sistema no meio do alto e um dock de apps embaixo.](../../site/assets/screenshots/home-top.webp "Tela superior: o início, aqui no layout de grade de ícones")
-![A tela inferior no mesmo momento: um ícone grande do Nintendo 3DS com o número de jogos e o tempo de jogo.](../../site/assets/screenshots/home-bottom-system.webp "Tela inferior: detalhes do que está destacado")
+![A tela superior: o início do Tandem como grade de ícones, com um cartão de Última vez jogado para Coral Quest ao lado dos blocos de sistemas e apps, o Super Nintendo destacado, os botões redondos da barra do sistema no meio do alto e um dock de apps embaixo.](../../site/assets/screenshots/home-top.webp "Tela superior: o início, aqui no layout de grade de ícones")
+![A tela inferior no mesmo momento: um bloco grande do Super Nintendo com o número de jogos e o tempo de jogo.](../../site/assets/screenshots/home-bottom-system.webp "Tela inferior: detalhes do que está destacado")
 
 A tela inferior mostra detalhes do que estiver destacado. O básico:
 
@@ -184,7 +185,7 @@ A [referência dos botões](controls.md) lista todos.
 
 No alto da maioria das telas fica a **barra superior**: onde você está, um aviso **✦ Buscando…** enquanto uma busca roda, **● 2 abertos** enquanto há jogos abertos (o [seletor de jogos](controls.md#the-game-switcher)), o botão de visualização dentro de um sistema (e **★ Estatísticas** e **◐ Rápido**, se você ativar), a bateria e o relógio. Aperte <kbd>▲</kbd> para chegar até ela e <kbd>▼</kbd> para voltar à página. (A grade de ícones não tem barra superior: os ícones ficam com a tela inteira.) Na tela inicial, a **barra do sistema** fica no meio da barra superior, ou da faixa do título na grade de ícones: botões redondos para Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos, com uma prévia do destacado na outra tela (veja [A barra superior](controls.md#the-top-bar)).
 
-![O menu do Y em The Legend of Zelda: The Wind Waker HD: Jogar, Favoritar, Status, Adicionar aos Próximos, Notas, Editar jogo e Opções de exibição.](../../site/assets/screenshots/guide/game-menu.webp "Y em um jogo")
+![O menu do Y em Coral Quest: Jogar, Favoritar, Status, Sua nota, Adicionar aos Próximos, Notas, Editar jogo e Opções de exibição.](../../site/assets/screenshots/guide/game-menu.webp "Y em um jogo")
 
 Para jogar, destaque um jogo e aperte <kbd>A</kbd>. O Tandem o inicia no emulador do sistema. Quando você volta ao Tandem (com o <kbd>Home</kbd> ou fechando o emulador), o seu lugar na biblioteca está como você deixou.
 

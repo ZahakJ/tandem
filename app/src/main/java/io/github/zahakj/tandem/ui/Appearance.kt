@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -57,6 +58,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Bindings
@@ -67,6 +69,7 @@ import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.ControllerStore
+import io.github.zahakj.tandem.data.Ids
 import io.github.zahakj.tandem.data.Look
 import io.github.zahakj.tandem.data.icons
 import io.github.zahakj.tandem.data.withIcons
@@ -101,6 +104,7 @@ internal fun choice(
     look: (@Composable (String) -> Unit)? = null,
     details: Map<String, String>? = null,
     extra: Pair<String, () -> Unit>? = null,
+    adjust: ((String) -> Adjustable?)? = null,
     art: (@Composable (String, Color) -> Unit)? = null,
     en: String = label,
     alone: String? = help,
@@ -115,7 +119,7 @@ internal fun choice(
         label, options.firstOrNull { it.first == current }?.second ?: options.first().second, color, icon, help,
         onLeft = { move(-1) }, onRight = { move(1) },
         preview = preview ?: look?.let { l -> { ChoiceShowcase(options, current, color) { l(it) } } },
-        options = options, selected = current, pick = set, optionLook = look, optionArt = art, optionDetails = details, pickerExtra = extra, en = en,
+        options = options, selected = current, pick = set, optionLook = look, optionArt = art, optionDetails = details, pickerExtra = extra, adjust = adjust, en = en,
         onClick = { if (row.picker) ChoicePicker.open(row) else set(stepIn(ids, current, 1)) },
     )
     return row
@@ -247,31 +251,15 @@ private fun toggleRow(
 
 internal fun pct(v: Float) = Tx.s(R.string.common_percent, Math.round(v * 100))
 
-/** [Look]'s defaults for everything about how Tandem looks, keeping [old]'s buttons, screens, sounds and music. */
+/** What a new setup looks like (Look's defaults and the one-row view it gets), keeping [old]'s buttons, screens, sounds and music. */
 internal fun resetLook(old: Look): Look = Look().copy(
+    oneRow = io.github.zahakj.tandem.data.OneRow.SHOWCASE,
     prompts = old.prompts, hintStyle = old.hintStyle, swapAB = old.swapAB, swapXY = old.swapXY, xButton = old.xButton,
     singleScreen = old.singleScreen, swapScreens = old.swapScreens,
     sounds = old.sounds, soundVolume = old.soundVolume, soundPack = old.soundPack, soundFiles = old.soundFiles,
     music = old.music, musicVolume = old.musicVolume, myMusic = old.myMusic, soundtrack = old.soundtrack, soundtrackPicked = old.soundtrackPicked, musicShuffle = old.musicShuffle,
     pipVoice = old.pipVoice, packParts = old.packParts,
 )
-
-/** Home row orders on offer: ids in order, and a friendly name. */
-private val HomeRowOrders = listOf(
-    listOf("continue", "systems", "collections"),
-    listOf("systems", "continue", "collections"),
-    listOf("systems", "collections", "continue"),
-    listOf("continue", "systems"),
-    listOf("systems", "collections"),
-    listOf("systems"),
-)
-
-private fun homeLabel(ids: List<String>) = ids.joinToString(" · ") {
-    when (it) {
-        "continue" -> Tx.s(R.string.look_home_rows_continue); "systems" -> Tx.s(R.string.look_home_rows_systems)
-        "collections" -> Tx.s(R.string.look_home_rows_collections); else -> it
-    }
-}
 
 /** The icon grid home's settings (the "grid" layout). */
 private fun iconGridSettingRows(look: Look): List<SettingRow> {
@@ -280,27 +268,15 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
     val grid: @Composable (Look) -> Unit = { l ->
         LayoutPreview("grid", Modifier.fillMaxSize(), rounded = false, look = l, focusLabel = io.github.zahakj.tandem.data.ExtrasStore.settings.focusLabels)
     }
-    // One scale: the five sizes the grid fits by itself, then fewer rows of bigger icons. Fixed rows that look like a
-    // size are that size here, so no two options give the same grid.
-    val auto = IconGrid.bigRows.coerceIn(1, 6)
-    fun rowsId(n: Int) = "r" + n
-    val bigger = (1 until minOf(auto, 6)).map { rowsId(it) to Tx.p(R.plurals.look_grid_rows_n, it) }
-    val more = if (look.gridRows > auto) listOf(rowsId(look.gridRows) to Tx.p(R.plurals.look_grid_rows_n, look.gridRows)) else emptyList()
-    val sizeNow = when { look.gridRows <= 0 -> look.gridAcross.coerceIn(5, 9).toString(); look.gridRows == auto -> 5.toString(); else -> rowsId(look.gridRows) }
-    val sizeIds = bigger.map { it.first } + (5..9).map { it.toString() } + more.map { it.first }
-    val sizes = sizeIds.mapIndexed { i, id -> id to (sizeIds.size - i).toString() }
-    fun sized(l: Look, v: String) = if (v.startsWith("r")) l.copy(gridRows = v.drop(1).toInt()) else l.copy(gridAcross = v.toInt(), gridRows = 0)
     return listOfNotNull(
-        // One control for the size: the five sizes the grid fits by itself, and the rows L1 / R1 fixed when they did
-        // (shown as what is on; picking a size lets the rows follow it again, so every option changes the grid).
-        // One kind of name for every step: a number, the biggest icons the highest.
+        // The scale L1 / R1 step along: rows of icons, or columns where the grid goes up and down (GridScale).
         choice(
             Tx.s(R.string.look_grid_icon_size), Glyph.Grid, Palette.Sky, Tx.s(R.string.look_grid_icon_size_help),
-            sizes,
-            sizeNow,
-            look = { v -> grid(sized(look, v)) },
+            GridScale.options(look),
+            GridScale.now(look).toString(),
+            look = { v -> grid(GridScale.with(look, v.toInt())) },
             en = "Icon size",
-        ) { v -> updateLook { sized(it, v) } }
+        ) { v -> updateLook { GridScale.with(it, v.toInt()) } }
             .copy(keywords = "bigger smaller zoom columns across rows of icons ${Tx.s(R.string.look_grid_icon_size_words)}"),
         choice(
             Tx.s(R.string.look_grid_scrolling), Glyph.Motion, Palette.Sky, Tx.s(R.string.look_grid_scrolling_help),
@@ -317,7 +293,8 @@ private fun iconGridSettingRows(look: Look): List<SettingRow> {
         number(
             Tx.s(R.string.look_grid_roundness), Glyph.Corners, Palette.Sky, Tx.s(R.string.look_grid_roundness_help),
             look.gridRoundness, 0f, 0.5f, 0.05f, { cornerName(it) },
-            preview = { CornerPreview(look.gridRoundness, Modifier.fillMaxWidth().aspectRatio(1.6f)) }, en = "Icon roundness",
+            // On a stage, the home's own tiles on its wallpaper, as round as this makes them.
+            preview = { if (LocalStage.current) RoundTiles(look) else CornerPreview(look.gridRoundness, Modifier.fillMaxWidth().aspectRatio(1.6f)) }, en = "Icon roundness",
         ) { v -> updateLook { it.copy(gridRoundness = v ?: 0.2f) } },
         choice(
             Tx.s(R.string.look_game_counts), Glyph.Dots9, Palette.Sky, Tx.s(R.string.look_game_counts_help),
@@ -401,6 +378,15 @@ internal fun cornerWord(v: Float): Int? = when (Math.round(v * 100)) {
     else -> null
 }
 
+/** Three of the home's systems as the icon grid has them now, large. */
+@Composable
+private fun RoundTiles(look: Look) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp))) {
+        val tile = minOf(maxHeight * 0.66f, (maxWidth - 64.dp) / 3.4f, 150.dp).coerceAtLeast(24.dp)
+        ThemeMiniature(look, Modifier.fillMaxSize(), tile = tile)
+    }
+}
+
 /**
  * Icon roundness, live: a few tiles in the theme's colours (the middle one ringed, as the highlight draws it) whose
  * corners ease to each new value as Left and Right step it, with the name of the shape under them.
@@ -463,7 +449,7 @@ fun appearanceSections(): List<SettingSection> {
         (look.accent?.takeIf { a -> AccentSwatches.none { it.second.toHex() == a } }?.let { listOf(it to "\u200E$it") } ?: emptyList())
 
     return listOf(
-        SettingSection(Tx.s(R.string.look_group_colour), en = "Colour & highlight", rows = listOf(
+        SettingSection(Tx.s(R.string.look_group_colour), en = "Color & highlight", rows = listOf(
             choice(
                 Tx.s(R.string.look_accent), Glyph.Sparkle, Palette.Accent, Tx.s(R.string.look_accent_help),
                 accentOptions, look.accent ?: "",
@@ -478,7 +464,7 @@ fun appearanceSections(): List<SettingSection> {
                         preview = { c -> Box(Modifier.fillMaxSize().padding(10.dp).clip(RoundedCornerShape(10.dp))) { AccentScene(Themes.resolve(look.copy(accent = c.toHex())).accent) } },
                     ) { c -> updateLook { it.copy(accent = c.toHex(), highlightColor = "accent") } }
                 },
-                en = "Accent colour",
+                en = "Accent color",
             ) { id ->
                 if (id.isEmpty()) updateLook { it.copy(accent = null, highlightColor = "item") }
                 else updateLook { it.copy(accent = id, highlightColor = "accent") }
@@ -496,8 +482,8 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Surface",
             ) { v -> updateLook { it.copy(material = v.ifEmpty { null }) } },
         )),
-        SettingSection(Tx.s(R.string.look_group_icons), en = "System icons", rows = listOf(
-            IconArt.row(look, base),
+        SettingSection(Tx.s(R.string.look_group_icons), en = "System icons", rows = listOfNotNull(
+            IconArt.row(look, base), IconArt.tiles(look, base), IconArt.drawings(look, base),
         )),
         SettingSection(Tx.s(R.string.look_group_app_icons), en = "App icons", rows = listOfNotNull(
             choice(
@@ -539,16 +525,17 @@ fun appearanceSections(): List<SettingSection> {
                 Tx.s(R.string.look_travel), Glyph.Highlight, Palette.Mint, Tx.s(R.string.look_travel_help),
                 look.highlightTravel,
                 look = { on -> TravelScene(on) },
-                en = "Travelling highlight",
+                en = "Traveling highlight",
             ) { on -> updateLook { it.copy(highlightTravel = on) } }.copy(keywords = "highlight ring cursor focus travel glide spring slide move lift icon grid"),
         )),
         SettingSection(Tx.s(R.string.look_group_wallpaper), en = "Wallpaper", rows = listOf(
             choice(
-                Tx.s(R.string.look_wall_top), Glyph.Image, Palette.Peach, Tx.s(R.string.look_wall_top_help),
+                Tx.s(ScreenRoles.words(R.string.look_wall_top, R.string.look_group_wallpaper)), Glyph.Image, Palette.Peach, Tx.s(ScreenRoles.words(R.string.look_wall_top_help, R.string.look_wall_one_help)),
                 wallOptions, look.wallTop.takeIf { w -> wallOptions.any { it.first == w } } ?: "theme", // tx-ok: an option id
                 preview = { WallpaperPreview(look.wallTop, ScreenSlot.Top) },
                 look = { v -> WallpaperArt(v, ScreenSlot.Top, moving = false) },
                 extra = Tx.s(R.string.look_wall_own) to { pickWallpaper(ctx, ScreenSlot.Top) },
+                adjust = { v -> adjustableWall(ScreenSlot.Top, v) },
                 en = "Top screen",
             ) { v -> updateLook { it.copy(wallTop = v) } },
             choice(
@@ -557,6 +544,7 @@ fun appearanceSections(): List<SettingSection> {
                 preview = { WallpaperPreview(look.wallBottom, ScreenSlot.Bottom) },
                 look = { v -> WallpaperArt(v, ScreenSlot.Bottom, moving = false) },
                 extra = Tx.s(R.string.look_wall_own) to { pickWallpaper(ctx, ScreenSlot.Bottom) },
+                adjust = { v -> adjustableWall(ScreenSlot.Bottom, v) },
                 en = "Bottom screen",
             ) { v -> updateLook { it.copy(wallBottom = v) } },
             number(
@@ -625,12 +613,13 @@ fun appearanceSections(): List<SettingSection> {
                 look = { on -> GridPreview(whole = on) },
                 en = "Keep cover proportions",
             ) { on -> Store.updateSettings { it.copy(keepCoverRatio = on) } },
-            choice(
-                Tx.s(R.string.look_home_rows), Glyph.Home, Palette.Butter, Tx.s(R.string.look_home_rows_help),
-                HomeRowOrders.map { it.joinToString(",") to homeLabel(it) }, look.homeSections.joinToString(","),
-                look = { v -> HomeRowsScene(v.split(",")) },
-                en = "Home rows",
-            ) { v -> updateLook { it.copy(homeSections = v.split(",")) } },
+            // Which rows show and in what order: arranged on the home itself (RowPicker).
+            SettingRow(
+                Tx.s(R.string.look_home_rows), io.github.zahakj.tandem.data.HomeRows.shown(look).joinToString(" · ") { OwnRows.title(it) },
+                Palette.Butter, Glyph.Rows, Tx.s(R.string.look_home_rows_help),
+                preview = { HomeRowsScene(io.github.zahakj.tandem.data.HomeRows.shown(look)) },
+                opens = true, keywords = "order hide shelves tabs continue systems collections status backlog recently added rule own", en = RowPicker.ROW,
+            ) { Studio.show(spot = "tiles", knob = RowPicker.ROW) },
             choice(
                 Tx.s(R.string.look_home_open_folders), Glyph.Folder, Palette.Butter, Tx.s(R.string.look_home_open_folders_help),
                 listOf(
@@ -653,7 +642,7 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Corner hints",
             ) { on -> updateLook { it.copy(cornerHints = on) } },
         )),
-        SettingSection(Tx.s(R.string.look_group_icon_grid), iconGridSettingRows(look), en = "Icon grid"),
+        SettingSection(Tx.s(R.string.look_group_icon_grid), iconGridSettingRows(look) + oneRowSettingRows(look), en = "Icon grid"),
         SettingSection(Tx.s(R.string.look_group_dock), en = "Dock", rows = listOf(
             toggle(
                 Tx.s(R.string.look_dock_apps), Glyph.Grid, Palette.Lavender, Tx.s(R.string.look_dock_apps_help),
@@ -826,7 +815,7 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Swap screens",
             ) { on -> updateLook { it.copy(swapScreens = on) }; activity?.applyScreenRoles() },
             toggle(
-                Tx.s(R.string.look_screens_rotation), Glyph.Screens, Palette.Peach, Tx.s(R.string.look_screens_rotation_help),
+                Tx.s(R.string.look_screens_rotation), Glyph.Screens, Palette.Peach, Tx.s(ScreenRoles.words(R.string.look_screens_rotation_help, R.string.look_screens_rotation_help_one)),
                 // What is kept is whether Tandem holds it off; the switch reads the way round people ask for it.
                 !io.github.zahakj.tandem.data.SystemPrefs.data.keepRotationOff,
                 en = "Auto-rotate",
@@ -961,25 +950,28 @@ private fun WallpaperPreview(choice: String, slot: ScreenSlot) {
 @Composable
 internal fun WallpaperArt(choice: String, slot: ScreenSlot, moving: Boolean, theme: ThemeSpec = Themes.live) {
     val tint = theme.lavender
+    val frames = Store.settings.look.wallFrames
+    fun frameOf(f: File) = if (frames.isEmpty()) ArtFrames.themes(slot, f, theme) else ArtFrames.wall(slot, f, Store.allSettings.look, theme)
     Box(Modifier.fillMaxSize()) {
         when {
             choice == "theme" -> {
                 val f = if (slot == ScreenSlot.Top) theme.wallpaperTop else theme.wallpaperBottom
-                if (f != null) MediaThumb(f, moving) else Backdrop(theme.backdrop, tint, theme = theme, moving = moving)
+                if (f != null) MediaThumb(f, moving, frameOf(f)) else Backdrop(theme.backdrop, tint, theme = theme, moving = moving)
             }
             choice == "hero" -> MiniScreen { t, _ -> miniArt(t, 0f, 0f, size.width, size.height); drawRect(Color.Black.copy(alpha = 0.25f)) }
-            choice.startsWith("file:") -> MediaThumb(File(choice.removePrefix("file:")), moving)
+            choice.startsWith("file:") -> File(choice.removePrefix("file:")).let { MediaThumb(it, moving, frameOf(it)) }
             else -> Backdrop(BackdropStyle.of(choice) ?: theme.backdrop, tint, theme = theme, moving = moving)
         }
     }
 }
 
 @Composable
-private fun MediaThumb(file: File, moving: Boolean = true) {
+private fun MediaThumb(file: File, moving: Boolean = true, frame: io.github.zahakj.tandem.data.ArtFrame? = null) {
     val video = file.extension.lowercase() in ThemePacks.videoExtensions
     when {
         video && moving -> LoopingVideo(file, Modifier.fillMaxSize())
         video -> StillFrame(file)
+        frame != null -> FramedPicture(file, frame, 480, 420, Modifier.fillMaxSize())
         else -> AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
@@ -997,7 +989,7 @@ private fun IconsPreview() {
                     when {
                         lib != null -> SystemIcon(lib.platform, 72.dp)
                         pack != null -> AsyncImage(pack, null, Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
-                        else -> DrawnIcon(short, Devices.of(id), Palette.forName(id), 72.dp)
+                        else -> DrawnIcon(short, Devices.of(id), Palette.forName(id), 72.dp, system = id)
                     }
                 }
             }
@@ -1225,6 +1217,8 @@ fun LayoutPreview(
                 val dw = w * 0.3f
                 drawRoundRect(t.card.copy(alpha = 0.9f), Offset((w - dw) / 2, h - 17 * u), Size(dw, 10 * u), CornerRadius(5 * u))
                 for (i in 0 until 3) drawCircle(accents[(i + 2) % accents.size], 2.8f * u, Offset((w - dw) / 2 + dw * (i + 0.5f) / 3, h - 12 * u))
+            } else if (look.rowView() != null) {
+                drawOneRow(look.rowView()!!, t, look.gridRoundness, androidx.compose.ui.geometry.Rect(Offset.Zero, size))
             } else {
                 // The icon grid as it really lays out: square icons, a peek of the next column, a pill dock.
                 val split = if (look.gridHeroSplit <= 0f) 0f else h * look.gridHeroSplit.coerceIn(0.15f, 0.5f)
@@ -1259,7 +1253,7 @@ fun LayoutPreview(
                 val areaH = h - areaTop - dockH
                 var tw = (w - left - w * 0.072f) / (across + (across - 1) * g + if (peek > 0f) g + peek else 0f)
                 // A fixed number of rows: the icons grow until the rows fill the height, and the columns follow.
-                val fixedRows = look.gridRows.coerceIn(0, 6)
+                val fixedRows = if (downward) 0 else look.gridRows.coerceIn(0, GridScale.MAX_ROWS)
                 if (fixedRows > 0) tw = areaH / (fixedRows * (1 + labelShare) + (fixedRows - 1) * g)
                 val gap = tw * g
                 var label = tw * labelShare
@@ -1531,7 +1525,8 @@ fun LayoutPreview(
 @Composable
 fun CornerHints() {
     val look = Store.settings.look
-    val show = look.cornerHints && !isSettingsRoute(Nav.route) &&
+    // With one screen every page has its buttons along its foot (OneFoot.kt).
+    val show = look.cornerHints && !ScreenRoles.alone && !isSettingsRoute(Nav.route) &&
         Nav.menuFor == null && !Nav.search && !Nav.groupMenu && !LayoutSwitch.open && !((IconGrid.enabled || Orbit.enabled || SpotlightMode.enabled || StageMode.enabled) && Nav.route == Route.Home)
     val alpha by animateFloatAsState(if (show) 1f else 0f, Motion.fade(250), label = "hints")
     if (alpha == 0f) return
@@ -1625,6 +1620,59 @@ internal object IconArt {
             keywords = "system icons consoles drawn icon style icons from art set real art fetch download photos logos fanart pack pixel neon ${Tx.s(R.string.look_icon_art_words)}",
         )
     }
+
+    /** Nothing but Tandem's own tiles on the icon grid and the Spotlight: no set, no style and no pack. */
+    private fun plainTiles(look: Look, base: ThemeSpec): Boolean = look.iconStyle == null && current(look, base.iconStyle.id, ThemePacks.byId(look.theme)?.art?.let { it.iconCount > 0 } == true) == THEME
+
+    /** What a system's tile shows while no other art is on: letters, or its drawing. */
+    fun tiles(look: Look, base: ThemeSpec): SettingRow? {
+        if (!plainTiles(look, base)) return null
+        return choice(
+            Tx.s(R.string.look_tiles), Glyph.Grid, Palette.Peach, Tx.s(R.string.look_tiles_help),
+            listOf(Ids.LETTERS to Tx.s(R.string.look_tiles_letters), "machine" to Tx.s(R.string.look_tiles_picture), "named" to Tx.s(R.string.look_tiles_named)), look.tileArt ?: Ids.LETTERS, // tx-ok: option ids
+            look = { v -> ThreeSystems { id, short, side ->
+                Box(Modifier.size(side).clip(rounded(side * 0.2f))) { TileArtView(plainSystemArt(id, short, SystemColors.of(id), drawn = null, tiles = v.takeIf { it != Ids.LETTERS }), side) }
+            } },
+            en = "Tiles show",
+        ) { v -> updateLook { it.copy(tileArt = v.takeIf { x -> x != Ids.LETTERS }) } }.copy(keywords = "monogram letters names consoles machine picture tiles system")
+    }
+
+    /** What Tandem draws for a system, wherever it draws one. */
+    fun drawings(look: Look, base: ThemeSpec): SettingRow? {
+        val now = current(look, base.iconStyle.id, false)
+        // A pack's or the web's pictures show what they show, and letters have no drawing.
+        if (now.startsWith("web:") || now.startsWith("pack:") || (look.tileArt == null && look.homeLayout == "grid" && plainTiles(look, base))) return null
+        val set = look.artSet?.takeIf { now.startsWith("set:") }
+        return choice(
+            Tx.s(R.string.look_drawings), Glyph.Cartridge, Palette.Mint, Tx.s(R.string.look_drawings_help),
+            ArtSubject.entries.map { it.id to it.label }, look.artSubject ?: ArtSubject.Machine.id,
+            look = { v -> ThreeSystems { id, short, side ->
+                val subject = ArtSubject.of(v) ?: ArtSubject.Machine
+                Box(Modifier.size(side).clip(rounded(side * 0.2f))) {
+                    if (set != null) SetIconPreview(set, id, short, subject = subject)
+                    else TileArtView(plainSystemArt(id, short, SystemColors.of(id), tiles = Store.settings.look.tileArt ?: "named", subject = v, style = io.github.zahakj.tandem.data.FolderStyle.DEFAULT), side)
+                }
+            } },
+            en = "Drawings show",
+        ) { v ->
+            updateLook { it.copy(artSubject = v.takeIf { x -> x != ArtSubject.Machine.id }) }
+            SetArt.warmLibrary()
+        }.copy(keywords = "console machine games cartridge disc controller gamepad silhouette simple shape drawings")
+    }
+}
+
+/** Three of your systems, whole however low the picture. */
+@Composable
+private fun ThreeSystems(icon: @Composable (id: String, short: String, side: Dp) -> Unit) {
+    // Those with a controller of their own first, so every option looks different.
+    val systems = previewSystems(12).sortedByDescending { ConsoleArt.has(it.first, ArtSubject.Controller) }.take(3)
+    val stage = LocalStage.current
+    val thumb = LocalThumb.current
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().then(if (stage) Modifier else Modifier.background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep)))), contentAlignment = Alignment.Center) {
+        // On a stage as large as it has room for; in a strip, two of them.
+        val side = (if (thumb) minOf(maxHeight - 8.dp, (maxWidth - 14.dp) / 2) else minOf(if (stage) 132.dp else 76.dp, maxHeight - 12.dp, (maxWidth - 32.dp) / (if (stage) 3.5f else 3f))).coerceAtLeast(0.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(if (thumb) 6.dp else if (stage) side * 0.16f else 10.dp)) { systems.take(if (thumb) 2 else 3).forEach { (id, short) -> icon(id, short, side) } }
+    }
 }
 
 /** What Icon art's option [id] makes of a few of your systems. */
@@ -1636,14 +1684,45 @@ private fun IconArtScene(id: String, base: ThemeSpec, themeArt: PackArt?) {
         id.startsWith("set:") -> WholeArtScene { ArtSetScene(v, it) }
         id.startsWith("drawn:") -> IconStyleScene(IconStyle.of(v) ?: base.iconStyle)
         id.startsWith("pack:") -> PackIconsScene((ThemePacks.packs.firstOrNull { it.id == v }?.art ?: ThemePacks.assetPacks.firstOrNull { it.dir.name == v }?.art), base.iconStyle)
+        // Where the home shows its own tiles under the theme (the icon grid and the Spotlight), the card shows those.
+        themeArt == null && Store.allSettings.look.homeLayout in PlainTileLayouts -> PlainTilesScene(Store.allSettings.look.tileArt)
         else -> PackIconsScene(themeArt, base.iconStyle)
     }
+}
+
+/** The layouts whose systems are Tandem's own tiles while no other art is on. */
+private val PlainTileLayouts = setOf("grid", "spotlight")
+
+/** Three of your systems as their own tiles: letters, or what Tiles show says. */
+@Composable
+private fun PlainTilesScene(tiles: String?) = ThreeSystems { id, short, side ->
+    Box(Modifier.size(side).clip(rounded(side * 0.2f))) { TileArtView(plainSystemArt(id, short, SystemColors.of(id), drawn = null, tiles = tiles), side) }
 }
 
 /** A wide picture over a row of four square ones, narrowed until both fit; a low strip shows the four alone. */
 @Composable
 private fun WholeArtScene(scene: @Composable (Modifier) -> Unit) {
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
+        if (LocalThumb.current) {
+            // In a strip: two of its icons through a window, as large as the picture allows.
+            val s = minOf(maxHeight, (maxWidth - 8.dp) / 2)
+            Box(Modifier.size(s * 2 + 8.dp, s).clipToBounds()) { scene(Modifier.wrapContentSize(Alignment.BottomStart, unbounded = true).width(s * 4 + 24.dp)) }
+            return@BoxWithConstraints
+        }
+        if (LocalStage.current && maxWidth > maxHeight * 1.6f) {
+            // On a wide stage: the wide picture as tall as the stage, and the four icons two over two beside it, each
+            // through a window on the scene.
+            val h = minOf(maxHeight, (maxWidth - 12.dp) / 2.78f)
+            val s = (h - 8.dp) / 2
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(h * (16f / 9f), h).clipToBounds()) { scene(Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(h, s).clipToBounds()) { scene(Modifier.wrapContentSize(Alignment.BottomStart, unbounded = true).width(s * 4 + 24.dp)) }
+                    Box(Modifier.size(h, s).clipToBounds()) { scene(Modifier.wrapContentSize(Alignment.BottomEnd, unbounded = true).width(s * 4 + 24.dp)) }
+                }
+            }
+            return@BoxWithConstraints
+        }
         if (maxHeight < 60.dp) {
             // The scene at its own height, seen through a window on its last row.
             val wide = minOf(maxWidth, maxHeight * 4 + 24.dp)
@@ -1660,14 +1739,17 @@ private fun WholeArtScene(scene: @Composable (Modifier) -> Unit) {
 @Composable
 private fun PackIconsScene(art: PackArt?, style: IconStyle) {
     val systems = previewSystems(3).take(3)
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))), contentAlignment = Alignment.Center) {
+    val stage = LocalStage.current
+    val thumb = LocalThumb.current
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().then(if (stage) Modifier else Modifier.background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep)))), contentAlignment = Alignment.Center) {
         // Whole icons, however low the picture.
-        val side = minOf(64.dp, maxHeight - 12.dp, (maxWidth - 32.dp) / 3)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            systems.forEach { (sid, short) ->
+        // In a strip, two of them, as large as the picture allows.
+        val side = (if (thumb) minOf(maxHeight - 8.dp, (maxWidth - 14.dp) / 2) else minOf(if (stage) 132.dp else 64.dp, maxHeight - 12.dp, (maxWidth - 32.dp) / (if (stage) 3.5f else 3f))).coerceAtLeast(0.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(if (thumb) 6.dp else if (stage) side * 0.16f else 10.dp)) {
+            systems.take(if (thumb) 2 else 3).forEach { (sid, short) ->
                 val file = remember(art, sid) { art?.system(ThemePacks.systemIds(sid), "icon") }
-                if (file != null) AsyncImage(file, null, Modifier.size(side).clip(RoundedCornerShape(side * 0.19f)), contentScale = ContentScale.Crop)
-                else DrawnIcon(short, Devices.of(sid), Palette.forName(sid), side, style = style)
+                if (file != null) AsyncImage(file, null, Modifier.size(side).clip(rounded(side * 0.19f)), contentScale = ContentScale.Crop)
+                else DrawnIcon(short, Devices.of(sid), Palette.forName(sid), side, style = style, system = sid)
             }
         }
     }

@@ -59,8 +59,8 @@
     <string name="radios_wifi_open_panel">Ouvrir le panneau Wi-Fi</string>
     <string name="radios_wifi_none_title">Aucun réseau trouvé</string>
     <string name="radios_wifi_none_text">Rien à portée pour l’instant. Rapproche-toi du routeur, ou cherche encore.</string>
-    <string name="radios_wifi_shizuku_title">Se connecter avec Shizuku</string>
-    <string name="radios_wifi_shizuku_text">Avec Shizuku lancé, Tandem liste les réseaux ici et s’y connecte. Sans lui, c’est le panneau Wi-Fi d’Android qui s’en charge.</string>
+    <string name="radios_wifi_shizuku_title">Se connecter depuis ici</string>
+    <string name="radios_wifi_shizuku_text">Avec l’accès à l’appareil, Tandem liste les réseaux ici et s’y connecte. Sinon, c’est le panneau Wi-Fi d’Android qui s’en charge.</string>
 
     <string name="radios_wifi_bottom_title">Choisis un réseau</string>
     <string name="radios_wifi_bottom_text">Son signal, sa bande et sa sécurité s’affichent ici.</string>

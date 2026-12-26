@@ -105,6 +105,8 @@ import java.util.Date
 /** Details for whatever is highlighted, shown on the second (bottom) screen. */
 class BottomScreen(private val activity: ComponentActivity, display: Display) : Presentation(activity, display) {
     private var view: ComposeView? = null
+    /** Hidden ([park]), it asks for no frames; under Tandem's screensaver the activity is stopped and this still shows. */
+    private val gate = FrameGate()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -118,6 +120,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
                 setViewTreeLifecycleOwner(activity)
                 setViewTreeSavedStateRegistryOwner(activity)
                 setViewTreeOnBackPressedDispatcherOwner(activity)
+                gated(this, activity, gate)
                 setContent { BottomRoot(activity, this@BottomScreen, this) }
                 QuietSemantics.watch(this)
             }.also { view = it },
@@ -147,6 +150,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
         io.github.zahakj.tandem.SystemBars.hide(window)
         showing = this
         ScreenRoles.bottomShowing = true
+        ScreenRoles.bottomTaken = false
     }
 
     override fun onStop() {
@@ -154,7 +158,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
         guard = null
         parked = false
         // Showing the details again replaces this window with a new one, whose start can come before this stop.
-        forget(this)
+        if (released) { if (showing === this) showing = null } else forget(this)
         super.onStop()
     }
 
@@ -204,12 +208,22 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
         guard = null
         window?.addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
         hide()
+        gate.isOpen = false
+    }
+
+    private var released = false
+
+    /** Taken down while hidden, with nothing said to the screens: [ScreenRoles.bottomShowing] stays as Tandem left it. */
+    fun release() {
+        released = true
+        dismiss()
     }
 
     /** Shows the parked window again. False when there is nothing to show (it was taken down meanwhile). */
     fun unpark(): Boolean {
         if (!parked) return isShowing
         parked = false
+        gate.isOpen = true
         window?.clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
         drawn = 0
         // On a hidden (not dismissed) dialog, show() only makes its window visible again.
@@ -217,6 +231,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
         io.github.zahakj.tandem.SystemBars.hide(window)
         showing = this
         ScreenRoles.bottomShowing = true
+        ScreenRoles.bottomTaken = false
         return isShowing
     }
 
@@ -292,6 +307,9 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
             }
         }
 
+        /** Tandem is back, or gone, without a bottom screen of its own: nothing of [release]'s is left standing. */
+        fun noneUp() { if (showing == null) ScreenRoles.bottomShowing = false }
+
         /** Shows the bottom screen on the first secondary display, if the device has one. */
         fun showOn(activity: ComponentActivity): BottomScreen? {
             val display = LaunchDisplay.presentation(activity) ?: return null
@@ -305,6 +323,7 @@ class BottomScreen(private val activity: ComponentActivity, display: Display) : 
                 // screen showed the details and nothing anywhere took the controls.
                 android.util.Log.w("Tandem", "Couldn't show the bottom screen", t)
                 forget(screen)
+                ScreenRoles.bottomTaken = true
                 null
             }
         }
@@ -330,7 +349,8 @@ private fun BottomStageContent(activity: ComponentActivity, main: io.github.zaha
             androidx.activity.compose.LocalActivityResultRegistryOwner provides activity,
         ) { LibraryRoot(main) }
         androidx.compose.runtime.LaunchedEffect(Unit) {
-            view.requestFocus()
+            PageFocus.awaitItem(view)
+            PageFocus.give(view)
             // The startup splash has nothing to focus, so the check below waits for the library. Something must be
             // loading it: on a cold start the first scan may have belonged to the top screen's library, which this
             // screen just replaced (see ScanRunner).
@@ -368,35 +388,46 @@ object DetailsSkim {
 }
 
 /**
- * [selected] as the details show it: at once, or in a skim once it rests ([DetailsSkim]). A page opening moves the
+ * What [read] gives, as the details show it: at once, or in a skim once it rests ([DetailsSkim]). A page opening moves the
  * highlight too, more than once: that is no skim. Nor is the first highlight of a page whose content came late: it takes
  * the place of nothing, so what stood there before never shows in between.
+ *
+ * Until then the caller doesn't hear of the change: composed again for it, the whole screen was drawn in the very frame
+ * the other one shows its own details in.
  */
 @Composable
-private fun <T> skimSettled(selected: T): T {
-    var shown by remember { mutableStateOf(selected) }
-    val lastChange = remember { longArrayOf(-DetailsSkim.SKIM_MS) }
-    val opening = PageAlong.turning || Selection.unsaid
+internal fun <T> skimSettled(read: () -> T): T {
+    val shown = remember { mutableStateOf(androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation(read)) }
+    val opening = PageAlong.turning || Selection.unsaid || Selection.caught
     val before = remember { booleanArrayOf(opening) }
     val atOnce = opening || before[0]
     androidx.compose.runtime.SideEffect { before[0] = opening }
+    SkimFollow(read, atOnce, shown)
+    return if (atOnce) read() else shown.value
+}
+
+/** Brings [shown] after what [read] gives ([skimSettled]), in a scope of its own. */
+@Composable
+private fun <T> SkimFollow(read: () -> T, atOnce: Boolean, shown: androidx.compose.runtime.MutableState<T>) {
+    val selected = read()
+    val lastChange = remember { longArrayOf(-DetailsSkim.SKIM_MS) }
     androidx.compose.runtime.LaunchedEffect(selected, atOnce) {
-        if (shown == selected) return@LaunchedEffect
-        if (atOnce) { shown = selected; return@LaunchedEffect }
+        if (shown.value == selected) return@LaunchedEffect
+        if (atOnce) { shown.value = selected; return@LaunchedEffect }
         val now = android.os.SystemClock.uptimeMillis()
         val wait = DetailsSkim.wait(now - lastChange[0])
         lastChange[0] = now
-        if (wait > 0) kotlinx.coroutines.delay(wait)
-        shown = selected
+        // A frame after the screen with the highlight: both in one was more than a frame's work, at every press.
+        if (wait > 0) kotlinx.coroutines.delay(wait) else androidx.compose.runtime.withFrameNanos { }
+        shown.value = selected
     }
-    return if (atOnce) selected else shown
 }
 
 /** Everything on the details screen. Public so the swapped-screens mode can show it on the other display. */
 @Composable
 fun BottomContent() {
     // A game that was hidden (or rescanned away) while highlighted is never left on show.
-    val selected = when (val s = skimSettled(Selection.current)) {
+    val selected = when (val s = skimSettled { Selection.current }) {
         is Selected.GameItem -> if ((Libraries.of(s.game) == null && s.game.remote == null) || !Privacy.canShow(s.game)) Selected.Home else s
         else -> s
     }
@@ -413,7 +444,6 @@ fun BottomContent() {
     // A page change takes them along: they leave with the page, and what goes with the new one comes with it.
     val now = BottomView(
         bottomKind(mode), selected, mode, spotlight, Nav.route == Route.Home && Store.settings.look.homeLayout == "prism", Nav.inSettings,
-        skimSettled(JournalBottom.entry).takeIf { JournalBottom.active },
     )
     val showing = keptAlong(now)
     Box(Modifier.fillMaxSize().clearOfScrapeCard().awayWhileTrying().then(underDeck()).then(alongPage(now, showing))) {
@@ -431,9 +461,24 @@ fun BottomContent() {
         }
     }
 
-    // Make it yours: the Studio's deck takes this screen while the home is being dressed on the other.
-    androidx.compose.animation.AnimatedVisibility(Studio.showing, Modifier.fillMaxSize(), enter = fadeIn(Motion.timed(Motion.turnInMs, Motion.turnOutMs)), exit = fadeOut(Motion.fade(Motion.turnOutMs))) {
+    // Make it yours: the Studio's deck takes this screen while the home is being dressed on the other. A home row's
+    // rules have their own preview here (SmartPreview), and the deck comes back after them.
+    androidx.compose.animation.AnimatedVisibility(Studio.showing && !SmartFolderForm.isRow, Modifier.fillMaxSize(), enter = fadeIn(Motion.timed(Motion.turnInMs, Motion.turnOutMs)), exit = fadeOut(Motion.fade(Motion.turnOutMs))) {
         StudioDeck(Modifier.fillMaxSize())
+    }
+
+    // Play next: its choices take this screen while the idea is on the other.
+    PlaceTurn(PlayNextUi.showing, Modifier.fillMaxSize()) {
+        PlayNextDeck(Modifier.fillMaxSize())
+    }
+    PlaceTurn(TrophiesUi.showing, Modifier.fillMaxSize()) {
+        TrophiesDeck(Modifier.fillMaxSize())
+    }
+    PlaceTurn(JournalUi.showing, Modifier.fillMaxSize()) {
+        JournalDeck(Modifier.fillMaxSize())
+    }
+    PlaceTurn(StatsUi.showing, Modifier.fillMaxSize()) {
+        StatsDeck(Modifier.fillMaxSize())
     }
 
     // What's new on the other screen: the deck's slides, the one on show lit, so both screens say the same.
@@ -518,10 +563,10 @@ internal fun Modifier.awayUnderKeys(): Modifier {
 }
 
 /** What the details show, and how: all of it belongs to one page, so it is kept together while that leaves ([PageAlong]). */
-private data class BottomView(val kind: String, val selected: Selected, val mode: String, val spotlight: Boolean, val prism: Boolean, val inSettings: Boolean, val entry: JournalEntry? = null) {
+private data class BottomView(val kind: String, val selected: Selected, val mode: String, val spotlight: Boolean, val prism: Boolean, val inSettings: Boolean) {
     /** It looks as [o] does. */
     fun looksAs(o: BottomView): Boolean =
-        kind == o.kind && selected == o.selected && mode == o.mode && spotlight == o.spotlight && entry == o.entry && (inSettings == o.inSettings || selected != Selected.Home)
+        kind == o.kind && selected == o.selected && mode == o.mode && spotlight == o.spotlight && (inSettings == o.inSettings || selected != Selected.Home)
 }
 
 /** The new page has shown and says nothing yet: what the old one had is not brought back with it. */
@@ -584,7 +629,6 @@ private fun bottomKind(mode: String): String = when {
     HandbookBottom.active -> "handbook"
     RadioPanel.open != null -> "radio"
     GalleryBottom.active -> "gallery"
-    JournalBottom.active -> "journal"
     SystemBottom.active -> "system"
     mode == "clock" -> "clock"
     else -> "details"
@@ -592,7 +636,7 @@ private fun bottomKind(mode: String): String = when {
 
 /** The details' own change, or none while a page change has them away: they come in with the page then. */
 private fun alongPage(change: () -> ContentTransform): ContentTransform =
-    if (PageAlong.brings) EnterTransition.None togetherWith ExitTransition.None else change()
+    if (PageAlong.brings || Selection.caught) EnterTransition.None togetherWith ExitTransition.None else change()
 
 /**
  * What an [AnimatedContent] of the details left for something else ([leaves]) shows: what it had, never the new page's;
@@ -634,8 +678,6 @@ private fun Details(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> Unit
                 "radio" -> RadioBottomView()
                 // The Gallery's browser: the timeline or the albums, the date scrubber and its hints (GalleryApp.kt).
                 "gallery" -> GalleryBottomView()
-                // The Journal's highlighted entry, or all of it (JournalBottom.kt).
-                "journal" -> JournalBottomView(own.entry)
                 // System's highlighted app or file, or the breakdown of its tab (SystemApp.kt).
                 "system" -> SystemBottomView()
                 "clock" -> ClockFace()
@@ -649,11 +691,11 @@ private fun Details(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> Unit
 @Composable
 private fun DetailsView(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> Unit) {
     val prism = v.prism
-    AnimatedContent(
+    KeyedContent(
         v.spotlight to v.selected, contentKey = { it.first }, label = "bottom-kind",
         transitionSpec = { alongPage {
-            val from = initialState.second
-            val to = targetState.second
+            val from = initialState.value.second
+            val to = targetState.value.second
             if (prism && ((from is Selected.System && to is Selected.GameItem) ||
                     (from is Selected.GameItem && to is Selected.System))) {
                 // As long as the console's lift, one look gone before the other comes.
@@ -668,7 +710,7 @@ private fun DetailsView(v: BottomView, onPill: (androidx.compose.ui.unit.Dp) -> 
         val entering = prism && transition.currentState == EnterExitState.PreEnter
         Leaving(big != v.spotlight, v) { own ->
             if (big) SpotlightView(s, showNameWithIcon = entering && s is Selected.System, onStatusPill = onPill)
-            else LayoutDetails(s, own.mode, own.inSettings, logoDelayMs = if (entering) 0L else 140L)
+            else PassedBy { LayoutDetails(s, own.mode, own.inSettings, logoDelayMs = if (entering) 0L else 140L) }
         }
     }
 }
@@ -679,7 +721,7 @@ private fun LayoutDetails(selected: Selected, mode: String, inSettings: Boolean,
     run {
         SpotlightGround(mode != "art" && mode != "both" && selected is Selected.GameItem)
         // The same row or page with only its explanation changed (a count that goes up) is no other page: its words change in place.
-        AnimatedContent(selected, transitionSpec = { alongPage { Motion.turn() } }, contentKey = { (it as? Selected.Setting)?.copy(detail = null) ?: it }, label = "bottom") { s ->
+        KeyedContent(selected, transitionSpec = { alongPage { Motion.turn() } }, contentKey = { (it as? Selected.Setting)?.copy(detail = null) ?: it }, label = "bottom") { s ->
             Leaving(s != selected, inSettings) { settings -> when (s) {
                 is Selected.GameItem -> GameDetails(s.game, mode, logoDelayMs)
                 is Selected.Group -> GroupDetails(s.title, s.subtitle, s.games, s.color, s.target != null)
@@ -853,19 +895,29 @@ private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLine
     }
     if (pinHints && description != null) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(2.dp))
     // In the same place and look as every other item's hints (HintBar): the end corner, on a soft pill.
-    HintBar(Modifier.align(Alignment.End).awayUnderMenus()) {
-        ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (resumable) R.string.screens_hint_resume else R.string.screens_hint_play), Palette.Mint)
-        // A game still open: Y closes it (twice), as on the icon grid's Resume card.
-        val running = if (resumable) runningOf(game) else null
-        if (running != null) CloseHint(running, Tx.s(R.string.common_close)) else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
-        // On This week's board X re-rolls the row; on Spotlight X opens the whole story, unless the X button setting
-        // gave it away.
-        if (onBoard) ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
-        else if (SpotlightMode.enabled && SpotlightMode.ownsX) ButtonHint("X", Tx.s(R.string.screens_hint_more), Palette.Sky)
-        else homeX().let { x -> ButtonHint("X", Tx.s(x ?: R.string.screens_hint_search), Palette.Sky, glyph = if (x == null) Glyph.Search else null) }
-        // The board as a popup: L1 / R1 do nothing there.
-        if (!onBoard || !WeekBoardOn.popup) ListSwitchHint()
+    HintBar(Modifier.align(Alignment.End).awayUnderMenus()) { GameHints(game, resumable) }
+}
+
+/** What the buttons do for a game: in its details, and on the page itself where there is no other screen ([OneFoot]). */
+@Composable
+internal fun GameHints(game: Game, resumable: Boolean) {
+    ButtonHint("A", ShopWords.press(game) ?: Tx.s(if (resumable) R.string.screens_hint_resume else R.string.screens_hint_play), Palette.Mint)
+    val onBoard = WeekBoardOn.pickOf(game) != null
+    // A game still open: Y closes it (twice), as on the icon grid's Resume card.
+    val running = if (resumable) runningOf(game) else null
+    if (running != null) CloseHint(running, Tx.s(R.string.common_close)) else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
+    // On This week's board X re-rolls the row; on Spotlight X opens the whole story, unless the X button setting
+    // gave it away.
+    if (onBoard) ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
+    else if (SpotlightMode.enabled && SpotlightMode.ownsX) { ButtonHint("X", Tx.s(R.string.screens_hint_more), Palette.Sky); StickSearchHint() }
+    // X set to swap the screens says so; search is then on its own button, as wherever the layout has X for itself.
+    else if (xSwapHint()) { ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens); StickSearchHint() }
+    else homeX().let { x ->
+        ButtonHint("X", Tx.s(x ?: R.string.screens_hint_search), Palette.Sky, glyph = if (x == null) Glyph.Search else null)
+        if (x != null) StickSearchHint()
     }
+    // The board as a popup: L1 / R1 do nothing there.
+    if (!onBoard || !WeekBoardOn.popup) ListSwitchHint()
 }
 
 /** The line height of a story in a game's details. */
@@ -940,7 +992,8 @@ internal fun TrophyStatusLine(
  */
 @Composable
 fun Modifier.awayUnderMenus(): Modifier {
-    val covered = StartMenu.open || Nav.overlayOpen || IconGrid.menu != null
+    // The one row's offer hands its own hints down.
+    val covered = StartMenu.open || Nav.overlayOpen && !RowOffer.open || IconGrid.menu != null
     val a by androidx.compose.animation.core.animateFloatAsState(if (covered) 0f else 1f, Motion.fade(if (covered) 90 else 220), label = "away-menus")
     return graphicsLayer { alpha = a }
 }

@@ -119,8 +119,6 @@
     <string name="widgets_bottom_greeting">问候</string>
     <string name="widgets_bottom_help">选择下屏空闲时显示的内容。</string>
 
-    <string name="widgets_minutes">%1$d 分</string>
-    <string name="widgets_hours_minutes">%1$d 时 %2$d 分</string>
     <string name="widgets_under_minute">不到 1 分</string>
 
     <string name="widgets_storage_checking">正在检查存储空间…</string>
@@ -147,16 +145,14 @@
     <string name="widgets_battery_left">约剩 %1$s</string>
     <string name="widgets_battery_warm">%1$s · 偏热</string>
 
-    <string name="widgets_date_short">M\'月\'d\'日\' EEE</string>
-    <string name="widgets_date_day_month">M\'月\'d\'日\'</string>
     <string name="widgets_clock_style">时钟样式：%1$s</string>
 
     <string name="widgets_np_start">开一局游戏，它就会在这里等你</string>
-    <string name="widgets_np_shizuku">在 Shizuku 中授权 Tandem，才能看到运行中的游戏</string>
+    <string name="widgets_np_shizuku">打开“设备权限”查看运行中的游戏</string>
     <string name="widgets_np_nothing">没有在运行的</string>
     <string name="widgets_np_cant_see">看不到游戏</string>
     <string name="widgets_np_wait">你开着的游戏会在这里等你</string>
-    <string name="widgets_np_needs">需要 Shizuku</string>
+    <string name="widgets_np_needs">需要设备权限</string>
     <string name="widgets_np_running">● 运行中</string>
     <string name="widgets_np_this_time">%1$s · 本次 %2$s</string>
     <string name="widgets_np_in_app">%1$s · %2$s</string>
@@ -312,11 +308,11 @@
     <string name="widgets_volume_internal">内部存储</string>
     <string name="widgets_volume_sd">SD 卡</string>
     <string name="widgets_row_to_grid">把小组件行搬进网格</string>
-    <string name="widgets_row_to_grid_help">把小组件行变成网格上的磁贴。</string>
+    <string name="widgets_row_to_grid_help">把小组件行变成网格上的图块。</string>
     <plurals name="widgets_row_moved">
         <item quantity="other">已把 %1$d 个小组件搬进网格</item>
     </plurals>
     <string name="widgets_row_to_grid_ask">要把小组件移到网格吗？</string>
-    <string name="widgets_row_to_grid_detail">小组件行会变成网格上的磁贴。</string>
+    <string name="widgets_row_to_grid_detail">小组件行会变成网格上的图块。</string>
     <string name="widgets_row_to_grid_yes">移动</string>
 </resources>

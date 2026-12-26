@@ -91,6 +91,7 @@ object EmulatorPicker {
         Source.Cocoon -> R.string.menus_emu_src_cocoon
         Source.Yours -> R.string.menus_emu_src_yours
         Source.Other -> R.string.menus_emu_src_other
+        Source.EsDe -> R.string.menus_emu_src_esde
     })
 
     /** Makes [o] [g]'s emulator; the default one clears the game's own choice, so it follows the system again. */
@@ -131,6 +132,10 @@ fun EmulatorPickerOverlay() {
                             if (NupFiles.isSwitch2(game)) Tx.s(R.string.menus_emu_note_switch2) else Tx.s(R.string.menus_emu_note_default, game.platform.name),
                             style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
+                        // The emulator this game was set to, when ES-DE's lists no longer have it.
+                        EsDeText.gone(rows.map { it.spec }, game.meta.emulator, rows.firstOrNull { it.isDefault }?.spec)?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.Peach, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
                     }
                     Spacer(Modifier.width(12.dp))
                     ButtonHint("A", Tx.s(R.string.common_choose), color)

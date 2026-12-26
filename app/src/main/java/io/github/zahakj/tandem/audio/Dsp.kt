@@ -67,6 +67,15 @@ internal class Noise(seed: Int = 0x1234567) {
     fun unit(): Float = (next() + 1f) * 0.5f
 }
 
+/** For tests of the synthesizer's shortcuts. */
+internal object Synth {
+    /**
+     * Every note through the one general loop, and nothing remembered from one block to the next: the long way, which
+     * the shortcuts must match to the last bit (AirTest).
+     */
+    @Volatile var reference = false
+}
+
 /** Zavalishin/Simper state-variable filter. Call [set] at control rate, then [lp]/[bp]/[hp] per sample. */
 internal class Svf {
     private var ic1 = 0f
@@ -79,7 +88,14 @@ internal class Svf {
     var band = 0f; private set
     var high = 0f; private set
 
+    // What it was last set to: a filter that doesn't move isn't worked out again every block.
+    private var setCutoff = Double.NaN
+    private var setQ = Double.NaN
+    private var setRate = 0
+
     fun set(cutoff: Double, q: Double, rate: Int) {
+        if (cutoff == setCutoff && q == setQ && rate == setRate && !Synth.reference) return
+        setCutoff = cutoff; setQ = q; setRate = rate
         val fc = cutoff.coerceIn(20.0, rate * 0.45)
         val g = tan(PI * fc / rate)
         k = (1.0 / q.coerceAtLeast(0.3)).toFloat()
@@ -282,7 +298,9 @@ internal class Hall(private val rate: Int) {
     private val mask: Int
     private var w = 0
     private val lens = DoubleArray(8)
-    private val cur = DoubleArray(8)
+    /** Each line's delay for this block, as whole samples back from [w] and the share of the next one. */
+    private val back = IntArray(8)
+    private val frac = FloatArray(8)
     private val gains = FloatArray(8)
     private val damp = FloatArray(8)
     private val lfo = DoubleArray(8) { it * 0.137 }
@@ -316,7 +334,7 @@ internal class Hall(private val rate: Int) {
     /** [size] 0..1, [damping] 0..1 (bright to dark), [rt60] decay seconds, [preDelayMs] gap before the tail. */
     fun configure(size: Double, damping: Double, rt60: Double, preDelayMs: Double) {
         val scale = rate / 48000.0 * (0.7 + size * 1.5)
-        for (i in 0 until 8) { lens[i] = baseLens[i] * scale; cur[i] = lens[i] }
+        for (i in 0 until 8) { lens[i] = baseLens[i] * scale; reach(i, lens[i]) }
         for (i in 0 until 8) gains[i] = 10.0.pow(-3.0 * (lens[i] / rate) / rt60).toFloat()
         // Damping as a one-pole low-pass in the loop: from about 9 kHz (bright) down to 2.5 kHz (dark).
         val fc = 9000.0 * 0.28.pow(damping)
@@ -328,8 +346,14 @@ internal class Hall(private val rate: Int) {
     fun control(n: Int) {
         for (i in 0 until 8) {
             lfo[i] += lfoRate[i] * n / rate; if (lfo[i] >= 1) lfo[i] -= 1
-            cur[i] = lens[i] + modDepth * Wave.sin1(lfo[i])
+            reach(i, lens[i] + modDepth * Wave.sin1(lfo[i]))
         }
+    }
+
+    private fun reach(i: Int, delay: Double) {
+        val whole = kotlin.math.ceil(delay)
+        back[i] = whole.toInt()
+        frac[i] = (whole - delay).toFloat()
     }
 
     fun process(inL: Float, inR: Float) {
@@ -341,12 +365,10 @@ internal class Hall(private val rate: Int) {
         val a = diffL2.process(diffL1.process(loCutL.hp(mid + side * 0.5f)))
         val b = diffR2.process(diffR1.process(loCutR.hp(mid - side * 0.5f)))
         for (i in 0 until 8) {
-            val r = w - cur[i]
-            val ri = kotlin.math.floor(r).toInt()
-            val f = (r - ri).toFloat()
+            val ri = w - back[i]
             val l = lines[i]
             val s0 = l[ri and mask]
-            x[i] = s0 + (l[(ri + 1) and mask] - s0) * f
+            x[i] = s0 + (l[(ri + 1) and mask] - s0) * frac[i]
         }
         outL = (x[0] - x[2] + x[4] - x[6]) * 0.5f
         outR = (x[1] - x[3] + x[5] - x[7]) * 0.5f

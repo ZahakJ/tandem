@@ -42,7 +42,8 @@ import java.io.File
  * Every option of Make it yours tried on the top screen, on each home layout: each value of each choice is put on and
  * the screen is taken as a picture (the home, or the place the option changes, [StudioPlace]). A value that leaves the
  * picture as the one before it, and two values with the same picture, fail. Switches are pressed and compared the same
- * way. Rows that are heard, that only move, or that show on the other screen or in a game are listed as not looked at.
+ * way, and a number is taken to both its ends. Rows that are heard, that only move, or that show on the other screen or
+ * in a game are listed as not looked at, each with why ([unseen], [elsewhere]): a row skipped without a reason is a fault.
  * Writes `options/<layout>.tsv`, and pictures of the rows in [kept] and of every fault. Only with `-Ptandem.shots`.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -63,12 +64,11 @@ class OptionSweepShot {
         "Home layout" to "changes the whole home",
         "Sound volume" to "heard", "Music volume" to "heard", "Sounds" to "heard", "Music" to "heard", "Sound theme" to "heard",
         "Animation style" to "movement", "Motion intensity" to "movement", "Swap animation" to "movement", "Floating titles" to "movement",
-        "Spotlight motion" to "movement", "Travelling highlight" to "movement", "Scrolling" to "movement", "Auto-hide dock" to "movement",
-        "Choose dock apps" to "its own test", "Bar icons" to "its own test", "Game counts" to "its own test",
+        "Spotlight motion" to "movement", "Traveling highlight" to "movement", "Scrolling" to "movement", "Auto-hide dock" to "movement",
+        "Choose dock apps" to "its own test", "Bar icons" to "its own test", "Home rows" to "its own test", "Game counts" to "its own test",
         "Animated icons" to "movement", "UI sounds" to "heard",
         "Recently played strip" to "shows while L2 is held",
         "Widgets on the home screen" to "the test's home has no widgets", "Widgets on the grid" to "the test's home has no widgets",
-        "Icon art" to "the art sets' files are not in the test",
         "Reduce motion" to "movement",
         "Battery" to "the test's handheld reports no battery",
         // Steady with nothing pressed (shelvesDockIsSteady), but in these pictures the row of apps is drawn or left out in turn each time an option is tapped, the same value too.
@@ -77,12 +77,23 @@ class OptionSweepShot {
         "Continue row" to "seen by scrolling the row",
         "Systems open on" to "inside a system's world",
         "console/Games view" to "System world opens from the home's own tab; the page that stands in can't show it",
+        "Icon pack" to "a list of the packs installed, and the test has none",
+        "Move the widget row onto the grid" to "done at once, with no values",
+    )
+
+    /** Places this test's one picture of the top screen is not of, each with why. */
+    private val elsewhere = mapOf(
+        StudioPlan.Place.Other to "on the other screen: beside a system in drawingsBesideASystem and iconArtBesideASystem, the rest in OptionPicturesShot",
+        StudioPlan.Place.Folder to "how a folder opens: nothing stands in for the opening",
+        StudioPlan.Place.Resume to "on the page a running game brings, and no game runs in the test",
+        StudioPlan.Place.Playing to "on the card of a game being played, and none is in the test",
     )
 
     /** Rows where some values may look the same in a still picture, each with why. */
     private val alike = mapOf(
         "Highlight style" to "Pulse is Glow that moves",
-        "shelves/Home rows" to "a row below the screen's edge",
+        "Icon art/Console photos = Fanart backdrops" to "both put the photo on the icon; the backdrop beside a system on the other screen differs",
+        "prism/Card corners/Sharp = Crisp" to "one small step, on the one system icon that wears it there; it is seen on the cards of the other homes",
     )
 
     private fun png(name: String, bmp: Bitmap): String {
@@ -122,6 +133,13 @@ class OptionSweepShot {
             PlatformLibrary(p, games, ArtIndex(listOf(id), false, listOf(roms), roms))
         }
         Store.updateAll(updates)
+        // Real art of each system, as a fetch leaves it: a photo, a logo and a backdrop.
+        for ((i, lib) in Libraries.all.orEmpty().withIndex()) {
+            val to = io.github.zahakj.tandem.data.SystemArtFetch.dir(lib.platform.id).apply { mkdirs() }
+            fun give(name: String, w: Int, h: Int, a: Int, b: Int) { File(picture("web-$i-$name", w, h, a, b)).copyTo(File(to, "$name.png"), overwrite = true) }
+            give("wiki-photo", 800, 500, tints[i], 0xFF202020.toInt()); give("wiki-logo", 900, 300, 0xFFFFFFFF.toInt(), tints[i]); give("ss-fanart", 1280, 720, 0xFF103050.toInt(), tints[i])
+        }
+        io.github.zahakj.tandem.data.SystemArtFetch.forget()
         coil.Coil.setImageLoader(
             coil.ImageLoader.Builder(ctx).components { add(NoFadeOptions) }.eventListener(object : coil.EventListener {
                 override fun onStart(request: coil.request.ImageRequest) { loading.incrementAndGet() }
@@ -141,8 +159,14 @@ class OptionSweepShot {
             if (loading.get() != 0) Thread.sleep(60)
             spent += 250
             quiet = if (loading.get() == 0) quiet + 1 else 0
-            if (spent >= ms && quiet >= 2) break
+            // Which picture to show is worked out on another thread before it is asked for: a moment of real time.
+            if (quiet == 2) Thread.sleep(40)
+            if (spent >= ms && quiet >= 4) break
         }
+        // Drawn once unseen, as a screen would have been many times by now: here nothing is drawn until a picture is
+        // taken, and the first drawing after a card changed its size has no art in it yet.
+        shot().recycle()
+        rule.waitForIdle()
     }
 
     private fun shot(): Bitmap {
@@ -186,7 +210,11 @@ class OptionSweepShot {
         small.recycle()
     }
 
+    private var started = false
+
     private fun start() {
+        if (started) return
+        started = true
         library()
         Lang.choose("en")
         Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true) }
@@ -204,13 +232,57 @@ class OptionSweepShot {
     /** The least a value has to change, in sampled pixels (a quarter of the screen's): a few letters of a clock do. */
     private val least = 40
 
-    private fun sweep(layout: String) {
+    /** The pictures of the worn [set] in the drawings chosen are all there. */
+    private fun drawn(set: String?) {
+        if (set == null) return
+        val ids = Libraries.all.orEmpty().map { it.platform.id }
+        repeat(600) {
+            var all = false
+            rule.runOnUiThread { all = ids.map { id -> SetArt.file(set, id, SetArt.Kind.Icon) != null && SetArt.file(set, id, SetArt.Kind.Hero) != null }.all { it } }
+            if (all) return
+            Thread.sleep(50)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
+        org.junit.Assert.fail("the pictures of $set are not ready")
+    }
+
+    /** The pictures Icon art's option [id] puts on the systems are all there: a set is drawn, and a photo cut out, on another thread. */
+    private fun wornBy(id: String) {
+        if (id.startsWith("set:")) return drawn(id.removePrefix("set:"))
+        if (!id.startsWith("web:")) return
+        val slots = listOf(io.github.zahakj.tandem.data.ArtSlot.Icon, io.github.zahakj.tandem.data.ArtSlot.Hero)
+        repeat(600) {
+            var all = false
+            rule.runOnUiThread { all = Libraries.all.orEmpty().map { l -> slots.map { WebArt.pictureFor(l.platform.id, null, it) != null }.all { it } }.all { it } }
+            if (all) return
+            Thread.sleep(50)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
+        org.junit.Assert.fail("the pictures of $id are not ready")
+    }
+
+    /** Presses a number row's [step] (left or right) to its end. */
+    private fun toEnd(en: String, step: (SettingRow) -> (() -> Unit)?) {
+        repeat(60) {
+            rule.runOnUiThread { Studio.rows().firstOrNull { it.en == en }?.let(step)?.invoke() }
+            rule.mainClock.advanceTimeBy(16); rule.waitForIdle()
+        }
+        settle(2000)
+    }
+
+    /**
+     * [only] these rows, with one of Tandem's art sets worn: its pictures are drawn on the way, and waited for. [tag]
+     * names the files of a sweep of its own.
+     */
+    private fun sweep(layout: String, set: String? = null, only: Set<String>? = null, tag: String? = null) {
         start()
         if (Studio.open) { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }
         Panels.switcher = false; ConsoleWorld.reset(); FocusMemory.forget(Route.Home.key)
-        Store.updateSettings { it.copy(reduceMotion = false, look = it.look.copy(homeLayout = layout)) }
+        // Every bar icon is out: what another test put away would hide what is asked about here.
+        Store.updateSettings { it.copy(reduceMotion = false, look = it.look.copy(homeLayout = layout, barHidden = emptyList(), artSet = set)) }
         io.github.zahakj.tandem.data.HomeStore.updateSettings { it.copy(dock = BuiltInApps.all.take(8).map { a -> a.key }) }
         settle(2500)
+        val name = listOfNotNull(layout, set, tag).joinToString("-")
         val table = ArrayList<String>()
         val faults = ArrayList<String>()
         val done = HashSet<String>()
@@ -222,16 +294,18 @@ class OptionSweepShot {
             if (board != null) Studio.show(spot = board) else Studio.show(tab = Studio.Tab.Tune)
             settle()
             for (en in Studio.rows().map { it.en }) {
+                if (only != null && en !in only) continue
                 if (!done.add(en)) continue
                 val place = StudioPlan.place(en, Studio.state())
                 val why = unseen[en] ?: unseen["$layout/$en"] ?: when (place) {
                     StudioPlan.Place.Home, StudioPlan.Place.Pages -> null
-                    else -> "shows on $place"
+                    else -> elsewhere[place] ?: run { faults += "$layout\t$en\tskipped with no reason: shows on $place"; "shows on $place" }
                 }
                 if (why != null) { table += "$en\t-\t-\tnot looked at: $why"; continue }
                 val row = Studio.rows().firstOrNull { it.en == en } ?: continue
                 val options = row.options
-                if (options == null && row.toggle == null) { table += "$en\t-\t-\tnot looked at: no values to step"; continue }
+                val number = options == null && row.toggle == null && row.onLeft != null && row.onRight != null
+                if (options == null && row.toggle == null && !number) { table += "$en\t-\t-\tnot looked at"; faults += "$layout\t$en\tskipped with no reason: no values to step"; continue }
                 Studio.focusKnob(en)
                 // A home that brings the part into view scrolls to it first.
                 settle(2000)
@@ -247,15 +321,18 @@ class OptionSweepShot {
                     Studio.tapKnob(en)
                     // A home that brings the part into view scrolls to it first.
                     settle(2000)
-                    if (Studio.level != Studio.Level.Adjust) { table += "$en\t-\t-\tnot looked at: does not open a strip"; continue }
+                    if (Studio.level != Studio.Level.Adjust) { table += "$en\t-\t-\tnot looked at"; faults += "$layout\t$en\tskipped with no reason: does not open a strip"; continue }
                     // The first value twice, at the pace the values are tried at: what a highlight's own pulse changes.
-                    Studio.tapOption(0); settle()
+                    // It has gone on and its pictures are in before that: going on is a change, not a thing that moves by itself.
+                    Studio.tapOption(0); settle(2000); settle()
                     val one = shot().let { b -> sample(b).also { b.recycle() } }
                     Studio.tapOption(0); settle()
                     val two = shot().let { b -> sample(b).also { b.recycle() } }
                     noise = apart(one, two)
                     for (i in options.indices) {
                         Studio.tapOption(i)
+                        drawn(set)
+                        if (en == "Icon art") wornBy(options[i].first)
                         settle()
                         var b = shot()
                         // Still the picture before it: given longer once, in case the change is a slow fade.
@@ -264,6 +341,15 @@ class OptionSweepShot {
                         shots += b
                     }
                     Studio.tapB()
+                    settle()
+                } else if (number) {
+                    lateinit var before: io.github.zahakj.tandem.data.Look
+                    Store.updateSettings { before = it.look; it }
+                    toEnd(en) { it.onLeft }
+                    val b0 = shot(); pictures += "least" to sample(b0); shots += b0
+                    toEnd(en) { it.onRight }
+                    val b1 = shot(); pictures += "most" to sample(b1); shots += b1
+                    Store.updateSettings { it.copy(look = before) }
                     settle()
                 } else {
                     val b0 = shot(); pictures += "as it is" to sample(b0); shots += b0
@@ -282,21 +368,21 @@ class OptionSweepShot {
                     val follows = same && (a.substringAfter(" · ", "") == b || ((a == "Theme" || a == "Theme default" || a == "System") && pictures.indices.none { k -> k != i && k != j && apart(pictures[i].second, pictures[k].second) <= least + noise * 2 }))
                     // The test's screen says it is 1920 dp wide, so the sizes by name come to other counts than on the handheld, where Grid.sizes leaves out the counts they give.
                     val counted = same && en == "Grid size" && (a.endsWith("columns") != b.endsWith("columns"))
-                    val excused = if (same) alike[en] ?: alike["$layout/$en"] else null
+                    val excused = if (same) alike[en] ?: alike["$layout/$en"] ?: alike["$layout/$en/$a = $b"] ?: alike["$en/$a = $b"] else null
                     if (excused != null) { table += "$en\t$a / $b\t$d\tsame, as said: $excused"; continue }
                     if (follows || counted) { table += "$en\t$a / $b\t$d\tsame, as said: " + (if (follows) "the first follows and comes to the second" else "left out on the handheld"); continue }
                     if (same) { bad = true; faults += "$layout\t$en\t${pictures[i].first} = ${pictures[j].first}\t$d px (moving by itself: $noise)" }
                     table += "$en\t${pictures[i].first} / ${pictures[j].first}\t$d\t${if (same) "SAME" else "differs"}${if (onPage) " (system page)" else ""}"
                 }
-                if (bad || en in kept) shots.forEachIndexed { i, b -> save(b, "$layout-$en-${i + 1}-${pictures[i].first}") }
+                if (bad || en in kept) shots.forEachIndexed { i, b -> save(b, "$name-$en-${i + 1}-${pictures[i].first}") }
                 shots.forEach { it.recycle() }
             }
         }
         if (Studio.open) { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }
-        File(dir, "$layout.tsv").writeText("option\tvalues\tsampled pixels apart\tresult\n" + table.joinToString("\n") + "\n")
-        File(dir, "$layout-faults.tsv").writeText(faults.joinToString("\n") + "\n")
-        File(dir, "$layout-waited.txt").writeText(slow.joinToString("\n") + "\n")
-        assertTrue("${faults.size} values that show nothing, see ${File(dir, "$layout.tsv")}:\n" + faults.joinToString("\n"), faults.isEmpty())
+        File(dir, "$name.tsv").writeText("option\tvalues\tsampled pixels apart\tresult\n" + table.joinToString("\n") + "\n")
+        File(dir, "$name-faults.tsv").writeText(faults.joinToString("\n") + "\n")
+        File(dir, "$name-waited.txt").writeText(slow.joinToString("\n") + "\n")
+        assertTrue("${faults.size} values that show nothing, see ${File(dir, "$name.tsv")}:\n" + faults.joinToString("\n"), faults.isEmpty())
     }
 
     private fun put(layout: String, change: (io.github.zahakj.tandem.data.Look) -> io.github.zahakj.tandem.data.Look = { it }) {
@@ -606,6 +692,31 @@ class OptionSweepShot {
         assertTrue("the home changed by $worst sampled px with nothing pressed, see shelves-steady.tsv", worst < 2000)
     }
 
+    /** Ideas at once shows on Play next's page itself, is a change not saved, and goes back with Don't Save. */
+    @Test fun ideasAtOnce() {
+        val store = io.github.zahakj.tandem.data.PlayNextStore
+        val one = io.github.zahakj.tandem.data.PlayNextState.ONE
+        val three = io.github.zahakj.tandem.data.PlayNextState.THREE
+        start(); put("console"); settle(2500)
+        store.update { it.copy(view = one, notNow = mapOf("a/b" to 5L)) }
+        val home = shot()
+        Studio.show(spot = "feel"); settle()
+        Studio.focusKnob("Ideas at once"); settle(2000)
+        assertTrue("held", Studio.ideasHeld)
+        assertTrue("the page stands in", apart(sample(home), sample(shot())) > 10_000)
+        assertTrue("nothing is opened", !PlayNextUi.open)
+        val a = shot().also { save(it, "ideas-one") }
+        Studio.tapKnob("Ideas at once"); settle(); Studio.tapOption(1); settle(2000)
+        assertTrue("three look like three", apart(sample(a), sample(shot().also { save(it, "ideas-three") })) > 10_000)
+        Studio.tapA(); settle()
+        assertTrue(store.state.view == three && Studio.dirty)
+        Studio.close(); assertTrue("asks", Studio.leaving)
+        Studio.leaveWith(1); settle(2000)
+        assertTrue("back as it was", store.state.view == one)
+        assertTrue("and nothing else of it touched", store.state.notNow == mapOf("a/b" to 5L))
+        assertTrue("the home again", !Studio.ideasHeld)
+    }
+
     @Test fun grid() = sweep("grid")
     @Test fun shelves() = sweep("shelves")
     @Test fun carousel() = sweep("carousel")
@@ -615,6 +726,66 @@ class OptionSweepShot {
     @Test fun spotlight() = sweep("spotlight")
     @Test fun stage() = sweep("stage")
     @Test fun prism() = sweep("prism")
+
+    /** On the Console the drawing is beside the highlighted system, on the other screen: each value is another picture there. */
+    @Test fun drawingsBesideASystem() {
+        library()
+        Store.updateSettings { it.copy(welcomeDone = true, look = it.look.copy(homeLayout = "console", tileArt = "named")) }
+        rule.mainClock.autoAdvance = false
+        val lib = Libraries.all!!.first()
+        rule.setContent { SwapStage(ScreenSlot.Bottom) { TandemTheme { Box(Modifier.fillMaxSize()) { SpotlightView(io.github.zahakj.tandem.Selected.System(lib)) } } } }
+        val seen = ArtSubject.entries.map { s ->
+            Store.updateSettings { it.copy(look = it.look.copy(artSubject = s.id)) }
+            settle(1500)
+            shot().let { b -> save(b, "beside-${s.id}"); sample(b).also { b.recycle() } }
+        }
+        for (i in seen.indices) for (j in i + 1 until seen.size) assertTrue("${ArtSubject.entries[i]} and ${ArtSubject.entries[j]}", apart(seen[i], seen[j]) > least)
+    }
+
+    // A logo stands on the fanart there with either; the icons themselves differ, on the homes that have them.
+    private val besideAlike = setOf("Icon art/Logos = Fanart backdrops")
+
+    /** Icon art on the Console: beside the highlighted system, on the other screen, where every value is another picture. */
+    @Test fun iconArtBesideASystem() {
+        library()
+        Store.updateSettings { it.copy(welcomeDone = true, look = it.look.copy(homeLayout = "console")) }
+        lateinit var look: io.github.zahakj.tandem.data.Look
+        Store.updateSettings { look = it.look; it }
+        val base = Themes.byId(look.theme) ?: BuiltInThemes.PastelNight
+        rule.mainClock.autoAdvance = false
+        val lib = Libraries.all!!.first()
+        rule.setContent { Themes.Driver(); SwapStage(ScreenSlot.Bottom) { TandemTheme { Box(Modifier.fillMaxSize()) { SpotlightView(io.github.zahakj.tandem.Selected.System(lib)) } } } }
+        val options = IconArt.row(look, base).options!!
+        val seen = options.map { (id, name) ->
+            Store.updateSettings { it.copy(look = IconArt.put(it.look, id)) }
+            wornBy(id)
+            settle(1500)
+            shot().let { b -> save(b, "beside-icon-art-$name"); sample(b).also { b.recycle() } }
+        }
+        val same = ArrayList<String>()
+        for (i in seen.indices) for (j in i + 1 until seen.size) apart(seen[i], seen[j]).let { d -> if (d <= least && "Icon art/${options[i].second} = ${options[j].second}" !in besideAlike) same += "${options[i].second} = ${options[j].second}: $d px" }
+        assertTrue(same.joinToString("\n"), same.isEmpty())
+    }
+
+    /** Icon art on the homes of games: with folders as a panel the system's icon is on it, and every value is seen there. */
+    @Test fun iconArtOnTheFolderPanel() {
+        start()
+        val faults = ArrayList<String>()
+        try {
+            for (l in listOf("carousel", "list", "spotlight", "stage", "console")) {
+                Store.updateSettings { it.copy(look = it.look.copy(folderPopup = true)) }
+                runCatching { sweep(l, only = setOf("Icon art"), tag = "panel") }.exceptionOrNull()?.message?.let(faults::add)
+                if ("Icon art\t" !in File(dir, "$l-panel.tsv").readText()) faults += "$l: not offered with folders as a panel"
+            }
+        } finally { Store.updateSettings { it.copy(look = it.look.copy(folderPopup = false)) } }
+        assertTrue(faults.joinToString("\n"), faults.isEmpty())
+    }
+
+    /** What the drawings are of, with a set worn: seen on every home that says it shows there. */
+    @Test fun drawingsOfASet() {
+        val faults = StudioPlan.layouts.mapNotNull { l -> runCatching { sweep(l, io.github.zahakj.tandem.data.ArtSets.NEON, setOf("Drawings show")) }.exceptionOrNull()?.message }
+        assertTrue(faults.joinToString("\n"), faults.isEmpty())
+    }
 }
 
 private object NoFadeOptions : coil.intercept.Interceptor {

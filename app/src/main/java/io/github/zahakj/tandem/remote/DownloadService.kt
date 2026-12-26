@@ -14,6 +14,9 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.MainActivity
 import io.github.zahakj.tandem.Privacy
+import io.github.zahakj.tandem.EmulatorGets
+import io.github.zahakj.tandem.EmulatorPicks
+import io.github.zahakj.tandem.GetStage
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.ui.FocusMemory
@@ -36,7 +39,7 @@ class DownloadService : Service() {
         if (runCatching { startForeground(NOTE, note(this)) }.recoverCatching { startForeground(NOTE, note(this), type) }.isFailure) { stopSelf(); return START_NOT_STICKY }
         up = true
         // Done before Android got round to starting it.
-        if (intent != null && PcGames.jobs.none { it.open }) { stopSelf(); return START_NOT_STICKY }
+        if (intent != null && PcGames.jobs.none { it.open } && !Archiving.busy && !EmulatorGets.busy) { stopSelf(); return START_NOT_STICKY }
         // Started by Android itself, with nothing in memory.
         if (intent == null && !PcGames.revive(this)) { stopSelf(); return START_NOT_STICKY }
         return START_STICKY
@@ -62,7 +65,7 @@ class DownloadService : Service() {
         }
 
         /** Never before it is up: Android ends an app that stops a service it asked to be in the foreground first. */
-        fun stop(ctx: Context) { if (up) runCatching { ctx.stopService(Intent(ctx, DownloadService::class.java)) } }
+        fun stop(ctx: Context) { if (up && !Archiving.busy && !EmulatorGets.busy) runCatching { ctx.stopService(Intent(ctx, DownloadService::class.java)) } }
 
         /** The list changed: nothing left to do, nothing left to run. */
         internal fun changed(ctx: Context, jobs: List<Job>) { if (up && jobs.none { it.open }) stop(ctx) else if (up) progress(ctx, force = true) }
@@ -76,8 +79,10 @@ class DownloadService : Service() {
             say(ctx, j, Tx.s(R.string.shop_stopped, j.title), Toasts.Action(Tx.s(R.string.shop_see_why)) { FocusMemory.remember(Route.Tool(ShopUi.DOWNLOADS).key, j.id); ShopUi.downloads() })
 
         /** A message in Tandem; with Tandem out of sight (the screens off, a game in front) also a notification that stays. */
-        private fun say(ctx: Context, j: Job, text: String, action: Toasts.Action?) {
-            if (!Privacy.canShowKey(j.key)) return
+        private fun say(ctx: Context, j: Job, text: String, action: Toasts.Action?) = say(ctx, j.key, text, action)
+
+        internal fun say(ctx: Context, key: String, text: String, action: Toasts.Action?) {
+            if (!Privacy.canShowKey(key)) return
             Toasts.show(text, SAID_MS, action)
             if (MainActivity.live?.get()?.lifecycle?.currentState?.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) == true) return
             runCatching { manager(ctx).notify(SAID, Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome).setContentTitle(text).setContentIntent(open(ctx)).setAutoCancel(true).build()) }
@@ -103,6 +108,14 @@ class DownloadService : Service() {
         private fun note(ctx: Context): Notification {
             manager(ctx)
             val j = PcGames.jobs.firstOrNull { it.stage == Stage.Running } ?: PcGames.jobs.firstOrNull { it.stage == Stage.Waiting }
+            val put = Archiving.jobs.firstOrNull().takeIf { j == null }
+            if (put != null) return Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(Tx.s(R.string.archive_note)).setContentText(put.takeIf { Privacy.canShowKey(it.key) }?.title.orEmpty())
+                .setProgress(100, (Archiving.progressOf(put) * 100).toInt(), false).setContentIntent(open(ctx)).setOngoing(true).setOnlyAlertOnce(true).build()
+            val e = EmulatorGets.jobs.firstOrNull { it.stage == GetStage.Loading }.takeIf { j == null }
+            if (e != null) return Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
+                .setContentTitle(Tx.s(R.string.getemu_note)).setContentText(EmulatorPicks.load(ctx).app(e.id)?.name.orEmpty())
+                .setProgress(100, (EmulatorGets.progressOf(e) * 100).toInt(), false).setContentIntent(open(ctx)).setOngoing(true).setOnlyAlertOnce(true).build()
             // A hidden game's name stays out of the notification while private mode hides it.
             return Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(j?.takeIf(ShopWords::held)?.let(ShopWords::stage) ?: Tx.s(R.string.shop_note_title)).setContentText(j?.takeIf { Privacy.canShowKey(it.key) }?.title.orEmpty())

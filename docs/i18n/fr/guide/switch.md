@@ -62,7 +62,7 @@ Tandem se donne l’autorisation de piloter Eden Duo via Shizuku la première fo
 Peanuts Native compile un jeu Switch à partir de ta propre copie, une seule fois, sur la console (5 à 40 minutes sur la Thor), puis le fait tourner en natif. Configure-le d’abord dans sa propre appli ; Tandem se contente de lui demander ce qu’il a.
 
 > [!IMPORTANT]
-> **Il faut [Shizuku](resume.md).** Tandem lit la bibliothèque de Peanuts et lance les jeux compilés via la commande de contrôle de Peanuts, que seul le shell peut utiliser. Sans Shizuku, Tandem ne sait rien de Peanuts, et tous les jeux Switch tournent dans Eden Duo ou Eden comme avant.
+> **Il faut [l’accès à l’appareil](resume.md).** Tandem lit la bibliothèque de Peanuts et lance les jeux compilés via la commande de contrôle de Peanuts, que seul le shell peut utiliser. Sans lui, Tandem ne sait rien de Peanuts, et tous les jeux Switch tournent dans Eden Duo ou Eden comme avant.
 
 | Ce que tu vois | Où | Ce que ça veut dire |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Quand il copie, Pip dit **Reprise depuis ta sauvegarde Eden Duo** ou **Reprise d
 ### Ce qu’il faut
 
 - **Eden Duo** (pas Eden tout court) et l’appli Peanuts qui a compilé le jeu, installés tous les deux.
-- **Shizuku, sur une console rootée.** Sans root, Pip dit « Impossible de transférer la sauvegarde : le root n’est pas disponible. Les deux sauvegardes sont intactes ».
+- **L’[accès propre à la console](resume.md), ou Shizuku sur une console rootée.** Sans root, Pip dit « Impossible de transférer la sauvegarde : le root n’est pas disponible. Les deux sauvegardes sont intactes ».
 - **Le jeu lancé depuis Tandem.** Un jeu lancé depuis le menu d’Eden Duo ou de Peanuts n’est pas synchronisé ; le prochain lancement depuis Tandem rattrape le retard.
 
 > [!NOTE]

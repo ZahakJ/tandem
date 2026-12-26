@@ -55,7 +55,7 @@ Android brings an app that is already open back on the screen it is on, so movin
 Moving is a **swap**. An app moved up puts what was on top on the bottom screen: another app moves down, and Tandem's library shows down there, ready to use. Moved down, the app brings the library back on top.
 
 > [!IMPORTANT]
-> Moving needs Shizuku (see [Resume and Shizuku](resume.md)), and holding Back needs the Controller Home button service (**Settings › Controls › Connected controllers**).
+> Moving needs [device access](resume.md), and holding Back needs the Controller Home button service (**Settings › Controls › Connected controllers**).
 
 Games are never moved by holding Back unless **Settings › Two screens › Hold Back to move** is set to **Apps + games**; **Off** switches the shortcut off.
 

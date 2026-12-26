@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_view_days">日ごと</string>
+    <string name="journal_view_notes">ひとこと</string>
+    <string name="journal_day_none">プレイなし。</string>
+    <string name="journal_day_longest">今週いちばん長い日。</string>
+    <string name="journal_none_notes">ひとことはまだありません。</string>
+    <string name="journal_game_total">合計%1$s。</string>
+    <string name="journal_picture">画像</string>
+    <string name="journal_trail_more">+%1$d</string>
+    <string name="journal_hint_day">日</string>
+    <string name="journal_hint_open">ひらく</string>
+    <string name="journal_more_edit">このプレイを編集</string>
+    <string name="journal_more_help">このプレイ、そのゲーム、すべての履歴。</string>
+    <plurals name="journal_day_line">
+        <item quantity="other">%1$s、%2$d本。</item>
+    </plurals>
+    <string name="journal_logged_of">プレイ履歴%1$s · 合計%2$s</string>
+</resources>

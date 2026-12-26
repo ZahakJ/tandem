@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trophies_near">あと少し</string>
+    <string name="trophies_locked">まだ未獲得</string>
+    <string name="trophies_earned">獲得済み</string>
+    <string name="trophies_earned_on">%1$sに獲得</string>
+    <string name="trophies_view_closest">近い順</string>
+    <string name="trophies_view_all">すべて</string>
+    <string name="trophies_view_locked">未獲得</string>
+    <string name="trophies_view_missable">取り逃し注意</string>
+    <string name="trophies_from_everywhere">すべて</string>
+    <string name="trophies_to_go">あと%1$s</string>
+    <string name="trophies_best">最高：%1$s</string>
+    <string name="trophies_so_far">いま%1$s</string>
+    <string name="trophies_have_it">獲得率%1$d%%</string>
+    <string name="trophies_have_it_under">獲得率1%%未満</string>
+    <string name="trophies_players_have">プレイヤーの%1$d%%が獲得</string>
+    <string name="trophies_players_under">プレイヤーの1%%未満が獲得</string>
+    <string name="trophies_hint_next">次へ</string>
+    <string name="trophies_more">その他</string>
+    <string name="trophies_view_finished">クリア済み</string>
+    <string name="trophies_none_finished">クリアしたゲームはまだありません。</string>
+    <string name="trophies_shelf_first">最初のメダルはここに。</string>
+    <string name="trophies_softcore">ソフトコア%1$d</string>
+    <string name="trophies_none">ここにはありません。</string>
+    <string name="trophies_none_missable">取り逃すものはありません。</string>
+    <string name="trophies_none_locked">ぜんぶ獲得。おみごと！</string>
+    <plurals name="trophies_points">
+        <item quantity="other">%1$dポイント</item>
+    </plurals>
+    <plurals name="trophies_left">
+        <item quantity="other">残り%1$d</item>
+    </plurals>
+    <plurals name="trophies_left_in">
+        <item quantity="other">%2$sで残り%1$d</item>
+    </plurals>
+    <plurals name="trophies_count_to_go">
+        <item quantity="other">あと%1$d</item>
+    </plurals>
+</resources>

@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -72,14 +73,14 @@ class BuiltInApp(
 object BuiltInApps {
     val all: List<BuiltInApp> = listOf(
         BuiltInApp("gallery", R.string.apps_gallery_title, R.string.apps_gallery_blurb, TIcon.Gallery, Color(0xFFF07F62)) { Nav.go(Route.Tool("gallery")) },
-        BuiltInApp("journal", R.string.apps_journal_title, R.string.apps_journal_blurb, TIcon.Journal, Color(0xFFD9A03C)) { Nav.go(Route.Tool("journal")) },
+        BuiltInApp("journal", R.string.apps_journal_title, R.string.apps_journal_blurb, TIcon.Journal, Color(0xFFD9A03C)) { JournalUi.show() },
         BuiltInApp("notes", R.string.apps_notes_title, R.string.apps_notes_blurb, TIcon.Notes, Color(0xFF5FB58C)) {
             NotesUi.reset(); Nav.go(Route.Tool("notes"))
         },
         BuiltInApp("themes", R.string.apps_themes_title, R.string.apps_themes_blurb, TIcon.Themes, Color(0xFF9A6CF0)) { Studio.show(tab = Studio.Tab.Discover) },
-        BuiltInApp("stats", R.string.apps_stats_title, R.string.apps_stats_blurb, TIcon.Stats, Color(0xFF2EB5A6)) { StatsTabs.tab = StatsTabs.OVERVIEW; Nav.go(Route.Stats) },
+        BuiltInApp("stats", R.string.apps_stats_title, R.string.apps_stats_blurb, TIcon.Stats, Color(0xFF2EB5A6)) { StatsUi.show() },
         BuiltInApp("achievements", R.string.apps_achievements_title, R.string.apps_achievements_blurb, TIcon.Trophy, Color(0xFFE6B92E)) {
-            StatsTabs.tab = StatsTabs.TROPHIES; Nav.go(Route.Stats)
+            TrophiesUi.show()
         },
         BuiltInApp("upnext", R.string.apps_upnext_title, R.string.apps_upnext_blurb, TIcon.UpNext, Color(0xFF4F8CF2)) { Nav.go(Route.Tool("upnext")) },
         BuiltInApp("files", R.string.apps_files_title, R.string.apps_files_blurb, TIcon.Files, Color(0xFF7C8AA8)) { Nav.go(Route.Tool("files")) },
@@ -103,7 +104,6 @@ object BuiltInApps {
 fun ToolScreen(route: Route.Tool) {
     when (route.id) {
         "gallery" -> GalleryScreen()
-        "journal" -> JournalScreen()
         "notes" -> NotesScreen()
         "upnext" -> UpNextScreen()
         "files" -> FilesScreen()
@@ -113,6 +113,7 @@ fun ToolScreen(route: Route.Tool) {
         HandbookUi.ID -> HandbookScreen()
         ShopUi.ID -> ShopScreen()
         ShopUi.DOWNLOADS -> DownloadsScreen()
+        EmulatorsUi.ID -> EmulatorsScreen()
         MeEditor.ROUTE_ID -> MeEditorScreen()
         else -> PipNote(Tx.s(R.string.apps_gone_title), Tx.s(R.string.apps_gone), mood = 2)
     }
@@ -136,17 +137,20 @@ fun ToolScaffold(
 ) {
     Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 10.dp, bottom = 6.dp)) {
         Column(Modifier.width(sideWidth).fillMaxHeight().padding(top = 10.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(
-                Modifier.size(84.dp).floating(app.id.hashCode(), bob = 4.dp)
+            // On a low screen the words need the room more than the icon does: smaller, or none with large text.
+            val high = if (ScreenRoles.oneScreen) LocalConfiguration.current.screenHeightDp / textRoom else 999f
+            if (high > 360f) Box(
+                Modifier.size(if (high < 500f) 56.dp else 84.dp).floating(app.id.hashCode(), bob = 4.dp)
                     .graphicsLayer { shape = RoundedCornerShape(22.dp); clip = true; shadowElevation = 14f * density; spotShadowColor = app.color },
             ) { TandemIconTile(app.icon, app.color) }
-            Spacer(Modifier.height(6.dp))
+            if (high > 360f) Spacer(Modifier.height(6.dp))
             // The words and the hints sit on cards that read on any wallpaper (Legible.kt). The hints are measured
             // first and always whole; the words take what room is left, the blurb giving way (with an ellipsis).
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 LegibleSurface(Modifier.fillMaxWidth(), padding = 12.dp) { l ->
                     Text(app.title, Modifier.riseIn(app.id, 0, 12.dp), style = MaterialTheme.typography.headlineSmall, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(app.blurb, Modifier.weight(1f, fill = false).riseIn(app.id, 1, 12.dp), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    if (ScreenRoles.oneScreen) ShrinkText(app.blurb, MaterialTheme.typography.bodyMedium, Modifier.weight(1f, fill = false).riseIn(app.id, 1, 12.dp), maxLines = 8, minScale = 0.7f, color = l.muted)
+                    else Text(app.blurb, Modifier.weight(1f, fill = false).riseIn(app.id, 1, 12.dp), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     if (subtitle != null) { Spacer(Modifier.height(6.dp)); Pill(subtitle, app.color) }
                 }
             }
@@ -210,12 +214,14 @@ fun UpNextScreen() {
         }
     }
     ToolScaffold(app, Tx.p(R.plurals.apps_upnext_entries, entries.size), hints = {
+        if (ScreenRoles.alone && entries.isEmpty()) ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
         if (entries.isNotEmpty()) ButtonHint("A", Tx.s(R.string.apps_upnext_play), Palette.Mint)
         ButtonHint("X", Tx.s(R.string.apps_upnext_add), Palette.Sky)
         if (entries.isNotEmpty()) {
             ButtonHint("Y", Tx.s(R.string.apps_upnext_remove), Palette.Peach)
             ButtonHint("Select", Tx.s(R.string.apps_upnext_clear_played), Palette.Lavender)
         }
+        if (ScreenRoles.alone) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
     }) {
         if (entries.isEmpty()) {
             EmptyNote(

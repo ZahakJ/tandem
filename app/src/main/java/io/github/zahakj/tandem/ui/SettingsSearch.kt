@@ -90,7 +90,7 @@ internal class Hit(
 
 /** Things worth suggesting before anything is typed: what people look for most. */
 private val Suggested = listOf(
-    STUDIO_KEY, "Colour & highlight/Accent colour", "layout:grid", "Buttons/Swap A and B", "Screens/Swap screens",
+    STUDIO_KEY, "Color & highlight/Accent color", "layout:grid", "Buttons/Swap A and B", "Screens/Swap screens",
     "Music/Music", "Artwork & accounts/Scrape library", "More/Use Tandem as the Home screen",
 )
 
@@ -191,7 +191,7 @@ internal fun settingsHits(): List<Hit> {
         add(
             Hit(
                 STUDIO_KEY, studio, Tx.s(R.string.settings_search_where_settings), studioSummary(), Palette.Accent, Glyph.Sparkle, Tx.s(R.string.studio_blurb),
-                studio, "${englishWords("Make it yours", studio)} look feel home layout customize customise studio theme", Tx.s(R.string.studio_blurb),
+                studio, "${englishWords("Make it yours", studio)} look feel home layout customize studio theme", Tx.s(R.string.studio_blurb),
             ) { Studio.show() },
         )
         val seen = HashSet<String>()
@@ -276,8 +276,12 @@ private fun normalizeKept(s: String): String {
     return joined(normalize(s)).also { NormalizedHits[s] = it }
 }
 
-/** "Wi-Fi" and "wifi" are one word ([normalize] makes the first two), also while it is still being typed. */
-private fun joined(s: String) = if ("wi f" !in s) s else s.replace(WI_FI, "wif$1")
+/**
+ * "Wi-Fi" and "wifi" are one word ([normalize] makes the first two), and so are "colour" and "color", also while one
+ * is still being typed.
+ */
+private fun joined(s: String) = (if ("wi f" !in s) s else s.replace(WI_FI, "wif$1"))
+    .replace("colou", "colo").replace("favou", "favo").replace("behaviou", "behavio").replace("customis", "customiz").replace("grey", "gray").replace("centre", "center")
 
 private val WI_FI = Regex("\\bwi f(i?)\\b")
 
@@ -407,7 +411,7 @@ private fun ResultRow(h: Hit, modifier: Modifier, onClick: () -> Unit) {
                 Text(h.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 ShrinkText(h.where, MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1)
             }
-            if (h.value.isNotEmpty()) {
+            if (h.value.isNotEmpty() && !oneNarrow) {
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.weight(0.6f), contentAlignment = Alignment.CenterEnd) { ValuePill(h.value, h.color) }
             }
@@ -443,6 +447,7 @@ private fun elsewhereHits(): List<Hit> {
     // Each found by its name in the language and in English.
     fun named(@StringRes id: Int) = Tx.s(id).let { it to englishWords(Tx.en(id), it) }
     val (kinds, kindsEn) = named(R.string.settings_search_kinds)
+    val (shape, shapeEn) = named(R.string.scrape_shape_title)
     val (region, regionEn) = named(R.string.settings_search_region)
     val (language, languageEn) = named(R.string.settings_search_language)
     val (stats, statsEn) = named(R.string.settings_search_stats)
@@ -455,6 +460,11 @@ private fun elsewhereHits(): List<Hit> {
             "scrape:kinds", kinds, scrape, Tx.p(R.plurals.settings_search_kinds_value, cfg.kinds.size), Palette.Butter, Glyph.Image,
             Tx.s(R.string.settings_search_kinds_help),
             kinds, "media kinds box logo hero screenshot video scrape $kindsEn", "",
+        ) { open { ScrapeUi.open(now = true) } },
+        Hit(
+            "scrape:shape", shape, scrape, cfg.coverShape.label, Palette.Butter, Glyph.Image,
+            Tx.s(R.string.scrape_shape_note),
+            shape, "cover shape square tall 1:1 aspect ratio proportions box art scrape $shapeEn", "",
         ) { open { ScrapeUi.open(now = true) } },
         Hit(
             "scrape:region", region, scrape, cfg.regionPref.label, Palette.Butter, Glyph.Sort,
@@ -470,7 +480,7 @@ private fun elsewhereHits(): List<Hit> {
             "stats", stats, Tx.s(R.string.settings_search_where_stats), "", Palette.Butter, Glyph.Chart,
             Tx.s(R.string.settings_search_stats_help),
             stats, "statistics time history sessions trophies $statsEn", "",
-        ) { Nav.go(Route.Stats) },
+        ) { StatsUi.show() },
         Hit(
             "quick:brightness", bright, Tx.s(R.string.panels_quick_title), "", Palette.Butter, Glyph.Screens, null,
             bright, "dim dark light screen bright $brightEn", "",

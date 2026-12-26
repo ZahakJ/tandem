@@ -100,7 +100,7 @@ object ThisWeek {
     /** Where the Up next list sits in a [Memo]'s key. */
     private const val UP_NEXT = 4
 
-    private fun weekGame(g: Game): WeekGame {
+    internal fun weekGame(g: Game): WeekGame {
         val m = g.meta
         val ra = runCatching { RetroAchievements.cachedProgress(g) }.getOrNull()?.takeIf { it.total > 0 }
         val steam = if (ra == null) runCatching { SteamAchievements.cached(g) }.getOrNull()?.takeIf { !it.none } else null
@@ -111,7 +111,7 @@ object ThisWeek {
             developer = m.developer, rating = m.rating, favorite = m.favorite,
             hidden = Privacy.isHidden(g),
             status = m.status, statusAt = m.statusAt, finishedAt = m.finishedAt,
-            playSeconds = m.playSeconds, lastPlayed = m.lastPlayed, firstSeen = m.firstSeen,
+            playSeconds = m.playSeconds, lastPlayed = io.github.zahakj.tandem.ui.PlayFacts.lastPlayed(g), firstSeen = m.firstSeen,
             ttbMain = m.timeToBeat?.let { t -> t.main.takeIf { it > 0 } ?: t.extra } ?: 0,
             achEarned = ra?.earned ?: steam?.unlocked ?: -1, achTotal = ra?.total ?: steam?.total ?: 0,
         )

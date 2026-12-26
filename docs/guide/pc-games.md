@@ -119,7 +119,29 @@ Games on your PC also show in their systems, in collections and in search, in ev
 
 **Save games to** chooses which game folder new games go into: Tandem's `ROMs`, or one you added, such as on an SD card.
 
-To take a game off the device, <kbd>Y</kbd> › **Edit game** › **Remove from this device**. It stays on your PC, and shows with its cloud again.
+To take a game off the device, <kbd>Y</kbd> › **Edit game** › **Remove from this device**. It stays on your PC, and shows with its cloud again. To keep its tile, play time and folders as they are, [archive it](library.md#archiving-a-game) instead.
+
+## Keep your saves on your PC
+
+Your saves can stay the same on every device, through a folder on your own PC. It is off until you turn it on.
+
+1. Make an empty folder on your PC for saves. Don't use your games folder.
+2. Run the command Tandem shows, beside the one for your games:
+
+   ```
+   rclone serve webdav "Saves" --addr :8081 --user tandem --pass <the password Tandem shows>
+   ```
+
+3. Turn saves on in Tandem. It finds the folder on the same PC.
+
+This folder can be written to, so it has its own password. Your games stay read-only. Before a game starts, Tandem looks for a newer save for a moment; if your PC is off, the game just starts. If a newer save takes more than about three seconds to come, Tandem shows how far it is: wait, or press A to play with the save on this device. After you close it, the save goes to your PC. If both changed, Tandem asks which to keep, marks the newer one, and keeps the other too. Two devices with the same name are told apart by a short code; give each its own name in Android's settings to see that instead.
+
+| Covered | |
+|---|---|
+| RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. Not disc games, except PlayStation |
+| melonDS | Saves kept beside the game |
+
+Other emulators and save states aren't covered. Tandem says so on the game. RomM can't hold these saves yet.
 
 ## If something goes wrong
 

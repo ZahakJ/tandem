@@ -311,7 +311,7 @@ internal fun DockPreview(shape: String, count: Int, background: Boolean, close: 
         val cut = dockPreviewShape(shape, slot)
         Row(
             Modifier.align(if (close) Alignment.Center else Alignment.BottomCenter).padding(bottom = if (close) 0.dp else 8.dp)
-                .then(if (background) Modifier.background(Palette.Card.copy(alpha = if (close) 1f else 0.78f), RoundedCornerShape(slot * 0.6f)) else Modifier)
+                .then(if (background) Modifier.background(Palette.Card.copy(alpha = if (close) 1f else 0.78f), rounded(slot * 0.6f)) else Modifier)
                 .padding(5.dp),
             horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -329,6 +329,6 @@ internal fun DockPreview(shape: String, count: Int, background: Boolean, close: 
 /** [dockShapeOf] at the preview's size. */
 private fun dockPreviewShape(id: String, slot: androidx.compose.ui.unit.Dp): Shape = when (id) {
     "circle" -> CircleShape
-    "square" -> RoundedCornerShape(slot * 0.09f)
-    else -> RoundedCornerShape(slot * 0.32f)
+    "square" -> rounded(slot * 0.09f)
+    else -> rounded(slot * 0.32f)
 }

@@ -83,6 +83,12 @@ data class GameMeta(
      */
     val topArt: String? = null,
     val bottomArt: String? = null,
+    /**
+     * Which part of a picture shows on the top screen, and on the bottom one (ArtFrame.kt), by the picture's path, so
+     * each keeps its own when another is chosen. A picture not here is cropped by Tandem.
+     */
+    val topFrames: Map<String, ArtFrame>? = null,
+    val bottomFrames: Map<String, ArtFrame>? = null,
 )
 
 /** HowLongToBeat's averages, in seconds; 0 when nobody has logged that one yet. */
@@ -132,18 +138,27 @@ data class Settings(
     val cocoonSetupDone: Boolean = false,
     /** Themes, layout, wallpapers, prompts and sound; see Look.kt. */
     val look: Look = Look(),
+    /**
+     * This setup knows Cloud as the built-in music of whoever never chose one: it began with it, or was given the
+     * music it played before by name (Store.keepSoundtrack). False only in settings written by an older Tandem.
+     */
+    val calmDefault: Boolean = false,
     /** Folders and whole systems hidden like hidden games (see HiddenFolders.kt). */
     val hiddenFolders: List<HiddenFolder> = emptyList(),
     /** Battery saver is on: what it changed, to put back when it goes off (BatterySaver in QuickPanel.kt). */
     val batterySaver: BatteryBefore? = null,
     /** Notice games copied in (or an SD card put back) while Tandem is on screen, without a rescan (FolderWatch.kt). */
     val watchFolders: Boolean = true,
+    /** Games with no art show the picture in their own file (inside/GamePictures.kt). */
+    val gamePictures: Boolean = true,
     /** Look for a new Tandem on GitHub once a day (Updates.kt); only in builds with the updater (BuildConfig.SELF_UPDATE). */
     val checkUpdates: Boolean = true,
     /** The newest What's new deck seen ("0.9.0"; ui/whatsnew/WhatsNew.kt); null before the first. */
     val whatsNewSeen: String? = null,
     /** Show What's new by itself on the first start of a new version (Settings › Play & system › Show what's new). */
     val whatsNew: Boolean = true,
+    /** Showcase was offered to someone whose one row of icons is still Classic (OneRowOffer.kt), and they answered. */
+    val rowOffered: Boolean = false,
     /** How the quick panel's Wi-Fi list is sorted and filtered (RadioLists.kt), as last chosen in it. */
     val wifiList: io.github.zahakj.tandem.RadioListPrefs = io.github.zahakj.tandem.RadioListPrefs(),
     /** The same for the Bluetooth list. */
@@ -214,9 +229,22 @@ object Store {
     fun reload() {
         if (!::metaFile.isInitialized) return
         val m = SafeJson.read<Map<String, GameMeta>>(metaFile, json) { emptyMap() }
-        val loaded = SafeJson.load<Settings>(settingsFile, json)
-        val s = (loaded.value ?: fallbackSettings(settingsFile.parentFile, loaded.outcome)).let(::keepSoundtrack)
+        val (s, write) = readSettings(settingsFile)
         synchronized(this) { meta = m; allSettings = s }
+        if (write) writer.execute { atomicWrite(settingsFile) { json.encodeToString(s) } }
+    }
+
+    /**
+     * The settings in [file], and whether they should be written back now: what an update made explicit
+     * ([keepSoundtrack]) is written down at once, and so is a first start's beginning, so neither depends on a
+     * setting being changed before Tandem is closed. A file that couldn't be read is left as it is.
+     */
+    internal fun readSettings(file: File): Pair<Settings, Boolean> {
+        val loaded = SafeJson.load<Settings>(file, json)
+        val before = loaded.value ?: fallbackSettings(file.parentFile, loaded.outcome)
+        val s = keepSoundtrack(before)
+        val first = loaded.value == null && before.calmDefault
+        return s to (first || loaded.value != null && s != before)
     }
 
     /** Files only a Tandem that has run before has: any of them means this isn't a first start. */
@@ -229,17 +257,28 @@ object Store {
      */
     internal fun fallbackSettings(dir: File?, outcome: SafeJson.Outcome): Settings {
         val ranBefore = outcome == SafeJson.Outcome.Broken || dir != null && dataFiles.any { File(dir, it).isFile }
-        return if (!ranBefore) Settings() else Settings(autoImportDone = true, welcomeDone = true, cocoonSetupDone = true)
+        // A first start gets the one-row view Showcase; a Tandem from before it keeps its row as it was (null, Classic).
+        // A first start also begins with Cloud; a Tandem from before it is given its old music in keepSoundtrack.
+        return if (!ranBefore) Settings(look = Look(oneRow = OneRow.SHOWCASE, tileArt = "named"), calmDefault = true)
+        else Settings(autoImportDone = true, welcomeDone = true, cocoonSetupDone = true)
     }
 
     /**
-     * The built-in soundtracks are Plaza and its two sisters now; the older ones (Calm, Meadow Tales) are gone. A
-     * setup that names one of those, picked or not, or any id Tandem doesn't know, forgets it (and that it was picked),
-     * so it follows the default to Plaza. Plaza, Lagoon and Terrace stay as they are.
+     * Whoever had Tandem before Cloud became the default goes on hearing what they heard. Settings written by such a
+     * Tandem ([Settings.calmDefault] is not in them) that name Plaza, Lagoon or Terrace keep it; ones that never chose,
+     * or name a soundtrack gone longer ago (Calm, Meadow Tales), played Plaza, and now say so. This happens once.
+     *
+     * After that, and in a new setup, no soundtrack means the default, Cloud, and an id Tandem doesn't know is
+     * forgotten (with that it was picked).
      */
     internal fun keepSoundtrack(s: Settings): Settings {
-        val id = s.look.soundtrack ?: return s
-        return if (id in io.github.zahakj.tandem.audio.Tracks.ids) s else s.copy(look = s.look.copy(soundtrack = null, soundtrackPicked = false))
+        val tracks = io.github.zahakj.tandem.audio.Tracks
+        val id = s.look.soundtrack
+        return when {
+            !s.calmDefault -> s.copy(calmDefault = true, look = if (id in tracks.ids) s.look else s.look.copy(soundtrack = tracks.BEFORE_AIR, soundtrackPicked = false))
+            id == null || id in tracks.ids -> s
+            else -> s.copy(look = s.look.copy(soundtrack = null, soundtrackPicked = false))
+        }
     }
 
     /** Shared "nothing known" value, so looking up a game without details doesn't allocate. */

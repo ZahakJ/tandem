@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="archive_menu">归档…</string>
+    <string name="archive_menu_sub">删除文件，保留位置</string>
+    <string name="archive_stop">停止归档</string>
+    <string name="archive_ask">归档 %1$s？</string>
+    <string name="archive_frees">可腾出</string>
+    <string name="archive_files">文件</string>
+    <string name="archive_folder">文件夹</string>
+    <string name="archive_stay">游戏文件会从本机删除。图块、游玩时间和存档都会保留。</string>
+    <string name="archive_pc_note">会先读取电脑上的副本并比对，两份相同才会移除游戏。</string>
+    <string name="archive_own_note">Tandem 没有在电脑上找到副本。如果你自己也没有副本，游戏就再也找不回来了。</string>
+    <string name="archive_own_copy">我自己有副本</string>
+    <string name="archive_yes">归档</string>
+    <string name="archive_hold">归档</string>
+    <string name="archive_refused">无法归档：%1$s</string>
+    <string name="archive_started">正在将 %1$s 与电脑上的副本比对</string>
+    <string name="archive_note">正在与电脑上的副本比对</string>
+    <string name="archive_done">%1$s 已归档，腾出 %2$s。</string>
+    <string name="archive_stays_away">%1$s 保留：连不上你的电脑。</string>
+    <string name="archive_stays_private">%1$s 保留：隐私模式已开启。</string>
+    <string name="archive_stays_denied">%1$s 保留：电脑不允许读取。</string>
+    <string name="archive_stays_missing">%1$s 保留：电脑上的文件不全。</string>
+    <string name="archive_stays_different">%1$s 保留：电脑上的副本不一样。</string>
+    <string name="archive_stays_changed">%1$s 保留：期间文件有变化。</string>
+    <string name="archive_stays_open">%1$s 保留：游戏正在运行。</string>
+    <string name="archive_stays_same">%1$s 保留：那份副本也在本机上。</string>
+    <string name="archive_stays_stuck">%1$s 保留：Android 不允许删除它的文件。</string>
+    <string name="archive_stays_unsaved">%1$s 保留：没有空间记录归档。</string>
+    <string name="archive_state">已归档</string>
+    <string name="archive_back">取回</string>
+    <string name="archive_back_ask">取回 %1$s？</string>
+    <string name="archive_back_copy">把你的文件复制回原来的文件夹。</string>
+    <string name="archive_back_pc">连接存有该游戏的电脑，或把文件复制回原来的文件夹。</string>
+    <string name="archive_back_look">再找一次</string>
+    <string name="archive_back_missing">还没找到。</string>
+    <string name="archive_back_found">有个名称不同的文件可能就是这款游戏。</string>
+    <string name="archive_back_rename">会改回原来的名称。</string>
+    <string name="archive_back_use">就是它</string>
+    <string name="archive_back_done">%1$s 回来了</string>
+    <string name="archive_forget">从 Tandem 移除…</string>
+    <string name="archive_forget_ask">移除 %1$s？</string>
+    <string name="archive_forget_detail">图块、状态、评分和游玩时间会移除。存档和别处的副本会保留。</string>
+    <string name="archive_forget_yes">移除</string>
+</resources>

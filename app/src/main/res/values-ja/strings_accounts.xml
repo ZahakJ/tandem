@@ -112,25 +112,15 @@
     <plurals name="accounts_ra_unlock_line_hardcore">
         <item quantity="other">%1$dポイント · ハードコア · %2$s</item>
     </plurals>
-    <string name="accounts_achievements_bring">実績をここに集めよう</string>
-    <string name="accounts_achievements_bring_text">ユーザー名とWeb APIキーでRetroAchievementsにログインするか、自分のWeb APIキーとアカウントでSteamをつないでください。\nTandemが通信するのはこれがオンのときだけで、非表示のゲームについては一切送りません。</string>
     <string name="accounts_ra_turn_on">RetroAchievementsをオンにする</string>
     <string name="accounts_ra_unreachable">RetroAchievementsにつながりませんでした。Aでもう一度</string>
     <string name="accounts_ra_loading">プロフィールを読みこみ中…</string>
     <string name="accounts_ra_member_since">%1$sからのメンバー</string>
-    <plurals name="accounts_ra_points">
-        <item quantity="other">🏆 %1$dポイント</item>
-    </plurals>
-    <plurals name="accounts_ra_softcore">
-        <item quantity="other">ソフトコア%1$d</item>
-    </plurals>
     <string name="accounts_achievements_recent">この30日間に獲得</string>
     <string name="accounts_achievements_failed">トロフィーを取得できませんでした</string>
-    <string name="accounts_achievements_failed_text">接続を確認して、プロフィールでAを押すともう一度試せます。</string>
     <string name="accounts_achievements_loading">トロフィーを取得中…</string>
     <string name="accounts_achievements_loading_text">少々お待ちください。</string>
     <string name="accounts_achievements_none">今月は新しい実績なし</string>
-    <string name="accounts_achievements_none_text">次の実績は、ここでキラリと光ります。</string>
     <string name="accounts_steam_games">Steamのゲーム</string>
     <string name="accounts_achievements_mastered">マスター ✨</string>
     <string name="accounts_steam_key">Steam APIキー</string>
@@ -194,16 +184,6 @@
     <string name="accounts_steam_looking_games">ゲームを調べています…</string>
     <string name="accounts_steam_no_achievements">実績のあるSteamゲームはまだありません。Aで調べます</string>
     <string name="accounts_steam_across">%3$sで実績%2$d個中%1$d個。Aでもう一度調べます</string>
-    <string name="accounts_steam_across_perfect">%3$sで実績%2$d個中%1$d個 · 100%%達成%4$s。Aでもう一度調べます</string>
-    <plurals name="accounts_steam_unlocked_pill">
-        <item quantity="other">🏆 %1$d個解除</item>
-    </plurals>
-    <plurals name="accounts_steam_perfect_pill">
-        <item quantity="other">%1$d本が100%%</item>
-    </plurals>
-    <string name="accounts_steam_not_in_library">そのゲームはもうライブラリにありません</string>
-    <string name="accounts_steam_card_progress">%1$d/%2$d · %3$d%%</string>
-    <string name="accounts_steam_card_done">%1$d/%2$d · コンプリート ✨</string>
     <string name="accounts_steam_connect">Steamをつなぐ</string>
     <string name="accounts_steam_under_1">1%未満</string>
     <string name="accounts_steam_percent">%1$s%%</string>

@@ -30,6 +30,17 @@ object IdleBudget {
     /** True while decorative motion should leave the frames to what the input moves ([BUSY_AFTER_INPUT_MS]). */
     fun busy(sinceInputMs: Long, dpadHeld: Boolean): Boolean = dpadHeld || sinceInputMs < BUSY_AFTER_INPUT_MS
 
+    /**
+     * How long after a single press decorative motion stands still. The highlight, and the frame after it with the
+     * details, come first: the screens share one render thread, so a logo floating on the other one in that frame had
+     * the main thread wait about as long as the frame's own work took. The motion then goes on from where it would be.
+     */
+    const val QUIET_AFTER_INPUT_MS = 70L
+
+    /** How long until decorative motion steps again while [busy]: [pace], but not within the first frames of a press. */
+    fun busyTickMs(sinceInputMs: Long, dpadHeld: Boolean, pace: Long): Long =
+        if (dpadHeld) pace else maxOf(pace, QUIET_AFTER_INPUT_MS - sinceInputMs.coerceAtLeast(0L))
+
     /** While a screensaver shows, how often to look again (it ends with input, which wakes everything anyway). */
     const val SCREENSAVER_RECHECK_MS = 60_000L
 

@@ -64,6 +64,8 @@ object Theory {
         // Open (orchestral) voicing: a major seventh chord leaves its root to the bass, so the root never sits a
         // semitone above the seventh inside the chord.
         if (open && 11 in c.intervals && pcsList.size > 3) pcsList = pcsList.drop(1)
+        // Nor does a raised eleventh sit under the fifth: the fifth goes.
+        if (open && 18 in c.intervals) pcsList = pcsList.filter { it != (c.root + 7) % 12 }
         if (pcsList.size > maxNotes) {
             // Keep the colour: drop the root first, then the fifth.
             pcsList = pcsList.drop(1)
@@ -86,7 +88,7 @@ object Theory {
                     v.sort()
                     var cost = cost(v, target)
                     // Open voicing also avoids minor seconds between neighbouring voices.
-                    if (open) for (k in 1 until n) if (v[k] - v[k - 1] == 1) cost += 40
+                    if (open) for (k in 1 until n) if (v[k] - v[k - 1] == 1) cost += 400
                     if (cost < bestCost) { bestCost = cost; best = v }
                 }
                 base += 12

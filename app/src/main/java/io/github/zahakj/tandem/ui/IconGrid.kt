@@ -97,7 +97,9 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.boundsInRoot
@@ -196,6 +198,9 @@ class GridItem(
     val widgetId: String? = null,
 )
 
+/** What the other screen shows of a tile the held D-pad passes. */
+internal fun GridItem.passing() = if (key == EmptySpotItem.key) Selection.Passing(title, "", null, color) else Selection.Passing(title, type, art, color)
+
 /** Tile menu target: [key] on the home grid ([folder] null) or inside a folder. */
 data class TileMenuTarget(val key: String, val folder: String?)
 
@@ -239,8 +244,27 @@ object IconGrid {
     /** The icon grid is what Home shows: the chosen layout, or a grid on screen right now. */
     val isHome: Boolean get() = enabled || composed > 0
 
+    /** The one-row view on screen now (OneRow.kt), or null. */
+    internal var row: RowGlide? = null
+
+    /**
+     * What the one-row view tells about: the highlighted tile as it is now (its words follow the language and the
+     * library), or the game on the Continue card, which is no tile.
+     */
+    internal fun told(items: List<GridItem>): GridItem? {
+        val s = spot
+        if (s != null) return if (s.kind == TileKind.Empty) s else items.firstOrNull { it.key == s.key } ?: s
+        val g = (Selection.current as? io.github.zahakj.tandem.Selected.GameItem)?.game ?: return items.firstOrNull()
+        return GridItem(
+            "card:" + g.key, TileKind.Game, g.title, Tx.s(R.string.home_spot_game), g.platform.name, SystemColors.of(g.platform.id), TileArt.GameBox(g), listOf(g),
+            io.github.zahakj.tandem.Selected.GameItem(g), default = false, open = {}, game = g,
+        )
+    }
+
     /** The tile shown on the other screen: the last grid tile that had focus (see [Spotlight]). */
     var spot by mutableStateOf<GridItem?>(null)
+    /** The rows change (L1 / R1) and the icons are still far from their new places. */
+    var zooming by mutableStateOf(false)
     var menu by mutableStateOf<TileMenuTarget?>(null)
     /** The tile menu's second page: picking a folder. */
     var choosingFolder by mutableStateOf(false)
@@ -299,11 +323,13 @@ object IconGrid {
     const val ADD_ROUTE = "gridadd"
     const val MENU_ROUTE = "gridmenu"
 
+    /** A system, list or folder tile's lift would only offer Open (which A does) and Edit: Y goes straight to Edit. */
+    internal fun straightToEdit(key: String, folder: String?): Boolean =
+        !isGapKey(key) && !GridSelect.on(folder) && menuData?.first?.item(key)?.let { it.kind in STRAIGHT_TO_EDIT } == true
+
     /** Opens the tile menu for [key]. */
     fun openMenu(key: String, folder: String?) {
-        // A system, list or folder tile's lift would only offer Open (which A does) and Edit: Y goes straight to Edit.
-        val item = menuData?.first?.item(key)
-        if (item != null && item.kind in STRAIGHT_TO_EDIT && !GridSelect.on(folder) && !isGapKey(key)) {
+        if (straightToEdit(key, folder)) {
             TileEditor.open(key, folder)
             return
         }
@@ -318,14 +344,10 @@ object IconGrid {
     /** Opens page [page] of the tile menu ("move", "add", "delete", "sort"). */
     fun menuPage(page: String) { FocusMemory.forget(MENU_ROUTE + ":page"); folderPage = page; choosingFolder = true }
 
-    /** How many rows the grid shows now, so L1 / R1 can step on from the automatic size to fixed rows. */
-    internal var autoRows = 2
-    /** How many rows the biggest automatic size (5 across) has on the top screen. */
-    internal var bigRows by androidx.compose.runtime.mutableIntStateOf(3)
     /** A tile and the gap between tiles as the home grid draws them now, for fitting an Android widget's size to cells. */
     internal var tileDp: Dp = 96.dp
     internal var gapDp: Dp = 10.dp
-    /** The grid is on the bottom screen (screens swapped), where at most 3 rows fit. */
+    /** The grid is on the bottom screen (screens swapped). */
     internal var onBottom by mutableStateOf(false)
     /** Lines (columns of a sideways grid, rows of an up-and-down one) on one screen of the home grid. */
     internal var screenLines = 4
@@ -345,62 +367,61 @@ object IconGrid {
 
     /** How many tiles across an open folder fits on its own (its size before any L1 / R1). */
     internal var folderAutoAcross = 7
+    /** And how many of the smallest ([GridScale.LEAST]). */
+    internal var folderMost = 12
 
     /** L1 / R1 in a folder: bigger tiles, fewer across (L1), or smaller, more across (R1); kept per folder. */
     fun zoomFolder(id: String, by: Int) {
         val f = IconGridStore.folder(id) ?: return
         val now = f.across.takeIf { it > 0 } ?: folderAutoAcross
-        val next = (now + by).coerceIn(3, 12)
-        if (next == now) return
+        val next = now + by
+        if (next !in 3..maxOf(folderMost, now)) return end(by)
         IconGridStore.setFolderAcross(id, if (next == folderAutoAcross) 0 else next)
         Sounds.page()
         Toasts.show(Tx.s(R.string.grid_zoom_folder, f.name, next))
     }
 
-    /** L1 / R1 in a system or collection opened from the grid: bigger or smaller game cards. */
+    /** L1 / R1 in a system or collection opened from the grid: bigger or smaller game cards, one column fewer or more. */
     fun zoomGames(by: Int) {
-        val sizes = listOf("small", "medium", "large", "huge")
-        val now = sizes.indexOf(Store.settings.look.gridSize).takeIf { it >= 0 } ?: 1
-        val next = (now - by).coerceIn(0, sizes.size - 1)
-        if (next == now) return
-        Store.updateSettings { it.copy(look = it.look.copy(gridSize = sizes[next])) }
+        val now = Grid.shownColumns(Store.settings.look.gridSize)
+        val next = now + by
+        if (next !in Grid.zoomRange(now)) return end(by)
+        zooms++
+        Store.updateSettings { it.copy(look = it.look.copy(gridSize = Grid.sized(next))) }
         Sounds.page()
-        Toasts.show(Tx.s(R.string.grid_zoom_games, Grid.label(Grid.sizes, sizes[next])))
+        Toasts.show(Tx.s(R.string.grid_zoom_games, Tx.p(R.plurals.home_grid_size_columns, next)))
     }
 
-    /** L1 / R1: bigger or smaller icons, like the 3DS HOME menu's zoom. */
+    /** L1 / R1: one row fewer of bigger icons or one more of smaller ones (columns, up and down), like the 3DS HOME menu's zoom. */
     fun zoom(by: Int) {
-        val look = Store.settings.look
-        val sideways = look.gridScroll != "vertical"
-        // Fixed rows: R1 makes the icons smaller, so one more row fits; L1 goes down to a single row
-        // of big icons (the 3DS HOME menu's biggest zoom). L1 on the biggest automatic size steps into fixed rows.
-        // The bottom screen's grid always has fixed rows (3 when automatic, at most 3).
-        val fromAuto = sideways && look.gridRows <= 0 && (onBottom || by < 0 && look.gridAcross <= 5)
-        if (sideways && (look.gridRows > 0 || fromAuto)) {
-            val most = if (onBottom) 3 else 5
-            val now = if (fromAuto) autoRows else look.gridRows.coerceAtMost(most)
-            val rows = (now + by).coerceIn(1, most)
-            if (rows == now) return
-            Store.updateSettings { it.copy(look = it.look.copy(gridRows = rows)) }
-            Toasts.show(Tx.p(R.plurals.grid_zoom_rows, rows))
-            return
-        }
-        val now = look.gridAcross
-        val next = (now + by).coerceIn(5, 9)
-        if (next == now) return
-        Store.updateSettings { it.copy(look = it.look.copy(gridAcross = next)) }
-        Toasts.show(Tx.s(R.string.grid_zoom_icons, sizeName(next)))
+        val look = Store.allSettings.look
+        val next = GridScale.now(look) + by
+        if (next !in GridScale.range(look)) return end(by)
+        zooms++
+        Store.updateSettings { it.copy(look = GridScale.with(it.look, next)) }
+        Sounds.page()
+        Toasts.show(if (GridScale.vertical(look)) Tx.s(R.string.grid_zoom_icons, GridScale.name(look, next)) else Tx.p(R.plurals.grid_zoom_rows, next))
     }
 
-    fun sizeName(across: Int): String = Tx.s(
-        when {
-            across <= 5 -> R.string.grid_size_large
-            across <= 6 -> R.string.grid_size_largeish
-            across == 7 -> R.string.grid_size_medium
-            across == 8 -> R.string.grid_size_smallish
-            else -> R.string.grid_size_small
-        },
-    )
+    /** The icons get no bigger, or no smaller: a sound and a small give, never silence; once for a button that stays held. */
+    private fun end(by: Int) {
+        val now = android.os.SystemClock.uptimeMillis()
+        val again = Buttons.repeat && now - endedAt < io.github.zahakj.tandem.ChordEngine.REPEAT_EVERY_MS * 2
+        endedAt = now
+        if (again) return
+        Sounds.error()
+        Feel.page()
+        nudged = nudged.first + 1 to by
+    }
+
+    private var endedAt = 0L
+
+    /** Counts the steps, for what waits until the tiles are at rest ([CatalogSource]). */
+    internal var zooms by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+
+    /** Counts the presses past the scale's ends, with the way of the last one ([zoomNudge]). */
+    internal var nudged by mutableStateOf(0 to 0)
 }
 
 // --- What the tiles are ---------------------------------------------------------------------------------------
@@ -753,18 +774,65 @@ val FocusLabelReach = 28.dp
 
 private fun Dp.roundToPxIn(d: androidx.compose.ui.unit.Density): Int = with(d) { roundToPx() }
 
-/** Room over and under the sideways grid's own for a tile picked up. */
+/** Room beyond the grid's own for a tile picked up: it rises, grows and tilts, and has a ring and a glow. */
 private val LiftedRoom = 28.dp
+
+/** Laid out this much taller, over what is above it, and [side] wider at both sides, with its place kept as it was. */
+private fun Modifier.reachUp(room: Dp, side: Dp = 0.dp): Modifier = layout { m, c ->
+    val r = room.roundToPx()
+    val w = side.roundToPx()
+    val p = m.measure(c.copy(maxWidth = c.maxWidth + w * 2, maxHeight = c.maxHeight + r))
+    layout(p.width - w * 2, p.height - r) { p.place(-w, -r) }
+}
+
+/**
+ * How far a grid that scrolls down reaches up while a tile is [held] in its first row, and until it is down again:
+ * a list cuts what it draws at its own edge. Nothing once it is scrolled, where rows end under what is above.
+ */
+@Composable
+private fun rememberLiftReach(state: LazyGridState, held: Boolean): Dp {
+    val up = rememberInHand(held)
+    val first by remember(state) { androidx.compose.runtime.derivedStateOf { !state.canScrollBackward } }
+    return if (up && first) LiftedRoom else 0.dp
+}
+
+/** How far a tile lifted beside the screen's edge moves in, so that all of it, grown and tilted, stays on the screen. */
+internal object LiftLean {
+    /** The ring and its gap at their widest, and a little air. */
+    private val Ring = 12.dp
+
+    /** [inset]: the tile's distance from the edge at rest; [focusScale]: the theme's growth of a highlighted tile. */
+    fun of(tile: Dp, inset: Dp, focusScale: Float): Dp =
+        (tile * ((focusScale.coerceIn(1f, 1.12f) + 0.12f - 1f) / 2f + 0.025f) + Ring - inset).coerceAtLeast(0.dp)
+}
+
+/** [held], and for the moment a tile let go takes to come down. */
+@Composable
+private fun rememberInHand(held: Boolean): Boolean {
+    var up by remember { mutableStateOf(false) }
+    LaunchedEffect(held) { if (held) up = true else { kotlinx.coroutines.delay(500); up = false } }
+    return held || up
+}
+
+/** Room above and below the grid while its icons are on their way from the old rows (GridGlide.kt): as much as a screen's. */
+private val ZoomRoom = 400.dp
 
 /** A single row's icons take this share of the height; the rest is the details above the row and the focus room. */
 private const val SingleRowShare = 0.52f
 
 /** Icon size, gap and how many fit, worked out from the space there is. */
-class GridMetrics(val tile: Dp, val gap: Dp, val rows: Int, val cols: Int, val label: Dp, val margin: Dp, val pad: Dp) {
+class GridMetrics internal constructor(
+    val tile: Dp, val gap: Dp, val rows: Int, val cols: Int, val label: Dp, val margin: Dp, val pad: Dp,
+    /** The one-row view's plan (OneRow.kt): [tile] is then the chosen tile and [slot] what the grid gives each. */
+    internal val row: RowPlan? = null,
+) {
+    /** What one tile takes on the grid, and the space between two. */
+    val slot: Dp get() = row?.slot ?: tile
+    val slotGap: Dp get() = row?.gap ?: gap
     val cell: Dp get() = tile + label
 }
 
-private fun gridMetrics(w: Dp, h: Dp, mode: String, across: Int, gapShare: Float, labels: Boolean, focusLabels: Boolean = false, rows: Int = 0): GridMetrics {
+internal fun gridMetrics(w: Dp, h: Dp, mode: String, across: Int, gapShare: Float, labels: Boolean, focusLabels: Boolean = false, rows: Int = 0): GridMetrics {
     val margin = 30.dp
     val a = across.coerceIn(4, 10)
     val g = gapShare.coerceIn(0.08f, 0.6f)
@@ -782,7 +850,7 @@ private fun gridMetrics(w: Dp, h: Dp, mode: String, across: Int, gapShare: Float
     if (rows > 0) {
         // Fixed rows: the icons grow to fill the height, but never so big that fewer than about
         // three and a half fit across (the bottom screen is narrow).
-        val r = rows.coerceIn(1, 6)
+        val r = rows.coerceIn(1, GridScale.MAX_ROWS)
         val basePad = if (focusLabels) FocusLabelReach + 4.dp else FocusRoom
         val lab = if (labels) 18.dp else 0.dp
         var t = (h - basePad * 2 - lab * r) / (r + g * (r - 1))
@@ -806,6 +874,13 @@ private fun gridMetrics(w: Dp, h: Dp, mode: String, across: Int, gapShare: Float
     return GridMetrics(tile, gap, rows, a, label, margin, pad)
 }
 
+/** The one-row view's sizes. A wide tile or widget is laid out at the chosen tile's scale, so its gap grows with it. */
+private fun rowMetrics(w: Dp, h: Dp, r: io.github.zahakj.tandem.data.OneRow): GridMetrics {
+    val p = RowPlan.of(w, h, r)
+    val cols = ceil((w / (p.slot + p.gap)).toDouble()).toInt().coerceAtLeast(1)
+    return GridMetrics(p.chosen, p.gap * (p.chosen / p.slot), 1, cols, 0.dp, 30.dp, p.pad, p)
+}
+
 // --- The home screen -------------------------------------------------------------------------------------------
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -814,7 +889,7 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
     IconPacksDriver()
     androidx.compose.runtime.DisposableEffect(Unit) { IconGrid.composed++; onDispose { IconGrid.composed-- } }
     // Holding Y picks a tile up while the grid is on screen (gridCanGrab says when, press by press).
-    remember { io.github.zahakj.tandem.GrabCharge.armed = ::gridCanGrab }
+    remember { io.github.zahakj.tandem.GrabCharge.armed = ::gridCanGrab; io.github.zahakj.tandem.GrabCharge.menuFirst = ::menuOnPress }
     val ctx = LocalContext.current
     val look = Store.settings.look
     val route = Route.Home.key
@@ -869,6 +944,8 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
                 true
             }
             !free -> false
+            // A tile carried, or tiles marked: search would open over a job half done, so its button waits.
+            b == Button.Search && (mv != null || GridSelect.on(null)) -> true
             (b == Button.Select || b == Button.X) && GridSelect.on(null) -> {
                 at?.takeIf { it in view[1] }?.let { GridSelect.toggle(null, it) }
                 true
@@ -897,9 +974,9 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
                 if (mv == null || isGapKey(key)) IconGrid.openMenu(key, null)
                 true
             }
-            // The grid is laid out by hand, so it has no groups to page through: the shoulders zoom, one step a press
-            // (a held shoulder's repeats would lay the whole grid out again four times a second).
-            b == Button.L1 || b == Button.R1 -> { if (!Buttons.repeat) IconGrid.zoomTap(if (b == Button.R1) 1 else -1); true }
+            // The grid is laid out by hand, so it has no groups to page through: the shoulders zoom, one step a press,
+            // and on step by step while held.
+            b == Button.L1 || b == Button.R1 -> { IconGrid.zoomTap(if (b == Button.R1) 1 else -1); true }
             b == Button.L2 -> { HomeExtras.toggleRecent(); true }
             // The side panel (Pip, quick settings, notifications), as L2 brings the Recently played strip. On R2 by
             // default, where it shares the press with Page down (which has nothing to page here).
@@ -947,7 +1024,10 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
     BackHandler(enabled = homeSelect != null && anyMove == null && Nav.route == Route.Home && !Nav.overlayOpen) { GridSelect.clear() }
     BackHandler(enabled = anyMove == null && homeSelect == null && Nav.route == Route.Home && !Nav.overlayOpen) {
         if (HomeExtras.recentOpen && FocusMemory.get(route)?.startsWith("recent:") == true) HomeExtras.toggleRecent()
-        else view[1].firstOrNull()?.let { FocusMemory.remember(route, it) }
+        else view[1].firstOrNull()?.let {
+            if (FocusMemory.get(route) == it) HomeBump.bump()
+            FocusMemory.remember(route, it)
+        }
         Nav.focusTick++
     }
 
@@ -961,12 +1041,14 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
     Box(Modifier.fillMaxSize().gridDragHost()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val split = if (onBottom || look.gridHeroSplit <= 0f) 0.dp else maxHeight * look.gridHeroSplit.coerceIn(0.15f, 0.55f)
-            val mode = look.gridScroll
-            val rows = if (onBottom) look.gridRows.takeIf { it > 0 }?.coerceAtMost(3) ?: 3 else look.gridRows
+            // One row its own way (OneRow.kt): it always glides, as a page of one row could not keep a tile in its place.
+            val oneRow = oneRowOf(look)
+            val mode = if (oneRow != null) "horizontal" else look.gridScroll
+            val rows = if (onBottom) GridScale.below(look.gridRows, look.gridRowsBelow) else look.gridRows
             // One row of big icons: the highlighted item's details move into the room above the row (RowDetails), so the
             // bottom screen's header steps aside for them.
             val single = rows == 1 && mode != "vertical"
-            val headerH = if (onBottom && !single) 86.dp else 0.dp
+            val headerH = if (onBottom && !single) BottomHeaderHeight else 0.dp
             // Pip and the highlighted item's name get their own strip on top; the grid (and its focus room) starts below it.
             val captionH = if (onBottom) 0.dp else CaptionHeight
             // The strip's words take their ink from the wallpaper behind them; where neither ink reads, one soft
@@ -981,20 +1063,25 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             val areaH = maxHeight - split - dockH - stripH - headerH - captionH
             val focusLabels = false // the highlighted name now sits beside Pip, not under the tile
             // Remembered: a new GridMetrics object on every recomposition made the whole grid recompose on each move.
-            val labels = Titles.under(TitleSpot.IconGridHome)
-            val m = remember(maxWidth, areaH, mode, look.gridAcross, look.gridGap, labels, rows) {
-                gridMetrics(maxWidth, areaH, mode, look.gridAcross, look.gridGap, labels, focusLabels, rows)
+            val labels = Titles.under(TitleSpot.IconGridHome) && oneRow == null
+            val m = remember(maxWidth, areaH, mode, look.gridAcross, look.gridGap, labels, rows, oneRow) {
+                if (oneRow != null) rowMetrics(maxWidth, areaH, oneRow) else gridMetrics(maxWidth, areaH, mode, look.gridAcross, look.gridGap, labels, focusLabels, rows)
             }
             // A page shows whole columns only, centred: the next page starts just off the screen, never peeking in.
             val pageSide = if (mode == "paged") ((maxWidth - (m.tile * m.cols + m.gap * (m.cols - 1))) / 2).coerceAtLeast(m.margin) else m.margin
-            // The rows the biggest automatic size has here: fixed rows of that many look the same as it (Icon size).
-            val biggest = remember(maxWidth, areaH, mode, look.gridGap, labels) { gridMetrics(maxWidth, areaH, mode, 5, look.gridGap, labels, focusLabels, 0).rows }
+            // How far the scale goes here, with the header the bottom screen has over more than one row.
+            val manyH = areaH + headerH - if (onBottom) BottomHeaderHeight else 0.dp
+            val names = Titles.under(TitleSpot.IconGridHome)
+            val most = remember(maxWidth, manyH, look.gridScroll, look.gridGap, names) {
+                GridScale.mostRows(maxWidth, manyH, look.gridScroll, look.gridGap, names) to GridScale.mostColumns(maxWidth, manyH, look.gridGap, names)
+            }
             androidx.compose.runtime.SideEffect {
-                IconGrid.autoRows = m.rows; IconGrid.onBottom = onBottom; IconGrid.tileDp = m.tile; IconGrid.gapDp = m.gap
-                if (!onBottom && mode != "vertical") IconGrid.bigRows = biggest
+                IconGrid.onBottom = onBottom; IconGrid.tileDp = m.slot; IconGrid.gapDp = m.slotGap
+                if (mode != "vertical") GridScale.shown = m.rows
+                GridScale.most = most.first; GridScale.mostAcross = most.second
             }
             // Room left above the (vertically centred) single row, for the details.
-            val detailsH = if (single && split == 0.dp) ((areaH - m.cell - m.pad * 2) / 2).coerceAtLeast(0.dp) else 0.dp
+            val detailsH = if (single && oneRow == null && split == 0.dp) ((areaH - m.cell - m.pad * 2) / 2).coerceAtLeast(0.dp) else 0.dp
             SwapFx.tileCorner = with(LocalDensity.current) { (m.tile * look.gridRoundness.coerceIn(0f, 0.5f)).toPx() }
             val corner = m.tile * look.gridRoundness.coerceIn(0f, 0.5f)
             // The slots: a lane per row (sideways) or per column (up and down). Each tile sits in its saved slot, kept
@@ -1030,6 +1117,16 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             val focusKeys = remember(keys) { keys.filter { !isCoveredKey(it) } }
             val items = remember(cells) { cells.filterNotNull() }
             val gridKeys = remember(items) { items.map { it.key } }
+            // A highlighted empty spot stays the one it is on the screen when the rows change, not the one with its number.
+            val spot = remember { arrayOfNulls<Pair<String, Int>>(1) }
+            val laneCount = remember { intArrayOf(lanes) }
+            if (laneCount[0] != lanes) {
+                val old = view[0]
+                val i = FocusMemory.get(route)?.takeIf(::isGapKey)?.let(old::indexOf) ?: -1
+                spot[0] = if (i < 0) null else GridScale.spotAfter(i, laneCount[0], lanes, old, keys)?.let { n -> keys[n] to i }
+                spot[0]?.let { FocusMemory.remember(route, it.first) }
+                laneCount[0] = lanes
+            }
             view[0] = keys
             view[1] = gridKeys
             IconGrid.home = remember(slots, presentSet, lanes, ext, page) { GridShown(GridSlots.trim(slots), presentSet, lanes, ext, page) }
@@ -1060,21 +1157,24 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             val closeStrip: () -> Unit = { if (stripOver) HomeExtras.recentOpen = false }
             Column(Modifier.fillMaxSize()) {
                 if (captionH > 0.dp) Spacer(Modifier.height(captionH))
-                if (onBottom) BottomGridHeader(Modifier.fillMaxWidth().height(headerH).swapArrive(slot, 180f, 0f, -flow * 24f * px))
+                if (headerH > 0.dp) Spacer(Modifier.height(headerH))
                 if (split > 0.dp) GridHeroBanner(items, Modifier.fillMaxWidth().height(split))
                 if (stripAlways) RecentStrip(route, target, if (moving == null) recent else emptyList())
                 Box(Modifier.fillMaxWidth().weight(1f)) {
-                    Box(Modifier.fillMaxSize().padding(bottom = dockH).graphicsLayer { alpha = gridAlpha * (if (GridDrag.drag != null) 0.9f else 1f) }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().padding(bottom = dockH).zoomNudge(IconGrid.openFolder == null && FolderPopup.route == null).graphicsLayer { alpha = gridAlpha * (if (GridDrag.drag != null) 0.9f else 1f) }, contentAlignment = if (oneRow != null) Alignment.TopCenter else Alignment.Center) {
                         if (items.isEmpty() && cardGame == null) {
                             EmptyGrid(libs.isNotEmpty())
                         } else {
                             val card: (@Composable (Modifier) -> Unit)? = cardGame?.let { g -> { mod -> ResumePage(g, cardRunning, deck, route, target, mod) } }
                             TileGrid(
-                                cells, keys, owners, widgetSpans, route, target, m, corner, mode, labels, moving, card, pageSide,
-                                onFocus = { item -> closeStrip(); Panels.focusedApp = null; Selection.follow { IconGrid.spot = item; Selection.current = item.selected } },
-                                onResumeFocus = closeStrip,
+                                cells, keys, owners, widgetSpans, route, target, m, corner, mode, look.gridScroll, labels, moving, card, pageSide,
+                                onFocus = { item -> closeStrip(); Panels.focusedApp = null; Selection.follow(later = true, pass = item::passing) { IconGrid.spot = item; Selection.current = item.selected } },
+                                onResumeFocus = closeStrip, spot = spot[0],
                             )
                         }
+                        if (oneRow != null && items.isNotEmpty()) m.row?.let { p -> OneRowDetails(
+                            items, oneRow, p, Modifier.fillMaxSize().padding(top = p.textTop).swapArrive(slot, 160f, 0f, flow * 20f * px),
+                        ) }
                         if (detailsH > 28.dp && items.isNotEmpty()) RowDetails(
                             items, onBottom,
                             Modifier.align(Alignment.TopCenter).fillMaxWidth().height(detailsH).swapArrive(slot, 160f, 0f, -flow * 20f * px),
@@ -1082,6 +1182,11 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
                     }
                     if (!stripAlways) RecentStrip(route, target, if (moving == null) recent else emptyList(), overlay = true, modifier = Modifier.align(Alignment.TopCenter))
                 }
+            }
+            // Over the grid's own place, so that it comes and goes with one row while the icons are on their way.
+            if (onBottom) {
+                val header by animateFloatAsState(if (headerH > 0.dp) 1f else 0f, Motion.fade(if (headerH > 0.dp) 200 else 120), label = "grid-header")
+                if (header > 0f) BottomGridHeader(Modifier.fillMaxWidth().height(BottomHeaderHeight).graphicsLayer { alpha = header }.swapArrive(slot, 180f, 0f, -flow * 24f * px))
             }
             if (showDock) PillDock(dock, target, Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).swapArrive(slot, 300f, 0f, 64f * px, 0.92f, 200f, damping = 0.7f).onPlaced { SwapFx.dock = it }.onFocusChanged { if (it.hasFocus) closeStrip() })
             GridCornerHints(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(dockH).swapArrive(slot, 340f, 0f, 20f * px))
@@ -1130,7 +1235,8 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
 private fun GridLogo(inks: StripInks, nameAllowed: Boolean, bar: Pair<String, String>?, modifier: Modifier) {
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
     val showName = io.github.zahakj.tandem.data.ExtrasStore.settings.focusLabels // titles-ok: the name beside Pip, not under a tile
-    val name = bar?.second ?: when (val s = io.github.zahakj.tandem.Selection.current) {
+    val passing = io.github.zahakj.tandem.Selection.passing
+    val name = bar?.second ?: passing?.title ?: when (val s = io.github.zahakj.tandem.Selection.current) {
         is io.github.zahakj.tandem.Selected.GameItem -> s.game.title
         is io.github.zahakj.tandem.Selected.System -> s.library.platform.name
         is io.github.zahakj.tandem.Selected.Group -> s.title
@@ -1141,31 +1247,40 @@ private fun GridLogo(inks: StripInks, nameAllowed: Boolean, bar: Pair<String, St
     val popup = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || IconGrid.menu != null ||
         IconGrid.openFolder != null || IconGrid.adding || FolderPopup.route != null || StartMenu.open
     val covered = popup || (bar == null && !nameAllowed) || IconGrid.selecting != null
-    val logoAlpha by animateFloatAsState(if (popup) 0f else 1f, Motion.fade(if (popup) 90 else 220), label = "grid-logo-alpha")
-    val nameAlpha by animateFloatAsState(if (covered) 0f else 1f, Motion.fade(if (covered) 90 else 220), label = "grid-name-alpha")
+    val logoAlpha by animateFloatAsState(if (popup) 0f else 1f, Motion.timed(90, easing = Motion.Prompt), label = "grid-logo-alpha")
+    val nameAlpha by animateFloatAsState(if (covered) 0f else 1f, Motion.timed(90, easing = Motion.Prompt), label = "grid-name-alpha")
+    // Covered, it keeps what it said: a folder's first game isn't written over the folder's name on the way in, and the
+    // name needn't change on the way out. Changed before it is all there again, it is simply the new one.
+    val said = remember { arrayOf(name to (bar?.first ?: name)) }
+    if (!covered) said[0] = name to (bar?.first ?: name)
     Row(modifier.graphicsLayer { alpha = logoAlpha }, verticalAlignment = Alignment.CenterVertically) {
         Pip(30.dp, mood = if (hour in 0..5) 2 else 0)
         if (showName || bar != null) {
             AnimatedContent(
-                name to (bar?.first ?: name), Modifier.weight(1f).graphicsLayer { alpha = nameAlpha },
+                said[0], Modifier.weight(1f).graphicsLayer { alpha = nameAlpha },
                 // No size change of its own: growing out of no name at all, it cut the new one at both ends.
-                transitionSpec = { (fadeIn(Motion.fade(200)) + slideInVertically { it / 3 }) togetherWith fadeOut(Motion.fade(120)) using null },
+                // Nor any change at all while the held D-pad runs past, or as a popup hands the highlight back: the name
+                // is there with the highlight.
+                transitionSpec = { if (io.github.zahakj.tandem.Selection.passing != null || Layers.handedBack || androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { nameAlpha } < 1f) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None using null else (fadeIn(Motion.fade(200)) + slideInVertically { it / 3 }) togetherWith fadeOut(Motion.fade(120)) using null },
                 contentAlignment = Alignment.CenterStart,
                 label = "grid-name",
             ) { (n, short) ->
                 // In the ink that reads on the wallpaper behind it (StripInk).
-                val said: @Composable (String) -> Unit = {
+                val text: @Composable (String) -> Unit = {
                     Text(
                         it, Modifier.padding(start = 10.dp), style = inks.style(MaterialTheme.typography.titleMedium.forNames(), atEnd = false),
                         color = inks.start, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
                     )
                 }
                 // A bar button's line goes before a word of it would be cut.
-                if (n != short) FirstThatFits(Modifier, { said(n) }, { said(short) }) else if (n.isNotEmpty()) said(n)
+                if (n != short) FirstThatFits(Modifier, { text(n) }, { text(short) }) else if (n.isNotEmpty()) text(n)
             }
         }
     }
 }
+
+/** The line over the grid on the bottom screen: what is highlighted. */
+private val BottomHeaderHeight = 86.dp
 
 /** The strip above the icon grid for Pip and the highlighted item's name. */
 private val CaptionHeight = 36.dp
@@ -1180,7 +1295,7 @@ private fun GridEnd(inks: StripInks, modifier: Modifier) {
     val covered = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || IconGrid.menu != null ||
         IconGrid.openFolder != null || IconGrid.adding || FolderPopup.route != null || StartMenu.open ||
         IconGrid.moving != null || IconGrid.selecting != null || LayoutSwitch.open
-    val alpha by animateFloatAsState(if (covered) 0f else 0.85f, Motion.fade(if (covered) 90 else 220), label = "grid-status")
+    val alpha by animateFloatAsState(if (covered) 0f else 0.85f, Motion.timed(90, easing = Motion.Prompt), label = "grid-status")
     val words = Store.settings.look.hintStyle == "words"
     val hints = if (!Store.settings.look.zoomHint) emptyList() else buildList<@Composable () -> Unit> {
         if (words) add { ZoomHint(inks, Modifier, words = true) }
@@ -1207,7 +1322,7 @@ private fun ZoomHint(inks: StripInks, modifier: Modifier, words: Boolean) {
     val covered = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || IconGrid.menu != null || IconGrid.openFolder != null ||
         IconGrid.adding || FolderPopup.route != null || StartMenu.open || IconGrid.moving != null || IconGrid.selecting != null ||
         LayoutSwitch.open
-    val alpha by animateFloatAsState(if (covered) 0f else 0.85f, Motion.fade(if (covered) 90 else 220), label = "grid-zoom-hint")
+    val alpha by animateFloatAsState(if (covered) 0f else 0.85f, Motion.timed(90, easing = Motion.Prompt), label = "grid-zoom-hint")
     // A magnifier between L1 and R1 (Button hints: icons), or the word.
     if (!words) return Box(modifier.graphicsLayer { this.alpha = alpha }) { ZoomGlyphHint(tappable = !covered, color = inks.end) }
     Row(modifier.graphicsLayer { this.alpha = alpha }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1224,10 +1339,12 @@ private fun ZoomHint(inks: StripInks, modifier: Modifier, words: Boolean) {
 @Composable
 private fun TileGrid(
     cells: List<GridItem?>, keys: List<String>, owners: IntArray, spans: Map<String, io.github.zahakj.tandem.data.GridSpan>,
-    route: String, target: String?, m: GridMetrics, corner: Dp, mode: String, labels: Boolean,
+    route: String, target: String?, m: GridMetrics, corner: Dp, mode: String, scroll: String, labels: Boolean,
     moving: MovingTile?, card: (@Composable (Modifier) -> Unit)?, pageSide: Dp, onFocus: (GridItem) -> Unit, onResumeFocus: () -> Unit = {},
+    /** An empty spot highlighted as the rows changed: its key now, and the slot it had. */
+    spot: Pair<String, Int>? = null,
 ) {
-    val state = rememberRouteGridState("home:icons:$mode")
+    val state = rememberRouteGridState("home:icons:$scroll")
     val vertical = mode == "vertical"
     val paged = mode == "paged"
     // Lazy indices of tiles are shifted by one while the Resume page sits first.
@@ -1242,12 +1359,66 @@ private fun TileGrid(
     }
     // Pages keep themselves in view (below): a scroll from here would leave the grid between two pages.
     KeepScrollOnReorder(state, keys, off)
-    KeepTileInView(state, if (paged) -1 else keep, vertical, follow = movingIndex >= 0)
-    val zoom = rememberTileZoom(m.tile)
+    // Where the highlight is, or is headed (SlotFocus.want): the pages, the z order and the scrolling follow it.
+    val nav = remember { SlotFocus().also { it.want = targetIndex } }
+    val lanes = if (vertical) m.cols else m.rows.coerceAtLeast(1)
+    val cellH = if (labels) m.cell else m.tile
+    val labelRoom = if (labels) m.label else 0.dp
+    // A widget taller than the grid (two rows high with one row of icons) is drawn as tall as the grid, at the size
+    // that fits, instead of running past the row and being cut.
+    fun fitSpan(span: io.github.zahakj.tandem.data.GridSpan) =
+        if (vertical) span.copy(w = span.w.coerceAtMost(lanes)) else span.copy(h = span.h.coerceAtMost(lanes))
+    val density = LocalDensity.current
+    val reach = rememberLiftReach(state, held = vertical && movingIndex >= 0)
+    val wide = remember(spans, vertical, lanes) { spans.mapValues { fitSpan(it.value) } }
+    val laid = remember(keys, m, vertical, paged, pageSide, wide, off, density, reach) {
+        with(density) {
+            ZoomSpec(
+                keys, lanes, vertical, m.slot.toPx(), (if (vertical) m.gap else m.slotGap).roundToPx(), m.gap.roundToPx(),
+                (if (vertical) cellH else m.slot).roundToPx(), (if (vertical) m.pad + reach else m.row?.lead ?: if (paged) pageSide else m.margin).roundToPx(),
+                page = if (paged) m.cols else 0, room = (m.margin + m.tile * 0.25f).toPx(), row = m.row != null, off = off, spans = wide,
+            )
+        }
+    }
+    // The highlighted tile may have another slot now, though it never lost the highlight.
+    val rows = remember { intArrayOf(lanes) }
+    if (rows[0] != lanes) {
+        rows[0] = lanes
+        if (targetIndex >= 0) nav.want = targetIndex
+        // An empty spot goes by its number, and that is another one now: the focus moves on to it (FollowSlots).
+        if (spot != null && spot.first == target && spot.first != gapKey(spot.second)) nav.pending = spot.first
+    }
+    val glide = remember { RowGlide() }
+    val zoom = rememberTileZoom(state, laid, targetIndex, { nav.want }, spot, main = true, aside = glide::asideNow)
+    // One row its own way: the same tiles, each drawn by its distance from the highlight (OneRow.kt). One size while a
+    // tile is moved or dragged: places are then as the grid has them.
+    val rowShape = rememberRowForm(m)
+    fun wideOf(i: Int): Int = keys.getOrNull(i)?.let { spans[it] }?.w ?: 1
+    glide.width = ::wideOf
+    val dragged by remember { androidx.compose.runtime.derivedStateOf { GridDrag.drag != null } }
+    RowDriver(glide, rowShape, flat = moving?.carried == false || dragged, keys) { i -> wideOf(i).toFloat() }
+    if (rowShape != null) KeepRow(
+        state, nav, glide,
+        // Where the highlight really is: the D-pad moves it without this being composed again.
+        { keys.indexOf(FocusMemory.get(route)).let { i -> if (i >= 0) i + off else if (FocusMemory.get(route) == HomeExtras.RESUME && off == 1) 0 else keep } },
+        off, keys, held = movingIndex >= 0 || dragged,
+    )
+    KeepTileInView(state, if (paged || rowShape != null && movingIndex < 0) -1 else keep, vertical, follow = movingIndex >= 0, clear = if (vertical) m.pad + LiftedRoom else 0.dp)
     // One ring for the whole grid that travels from tile to tile (TravelRing.kt); not while a tile is being moved.
     val travel = rememberTravelRing(moving == null)
+    // While the rows change the ring stays round its tile, which is on its way from its old place and size.
+    glide.box = { glide.ring(state, off)?.let { r ->
+        val by = if (!zoom.gliding) null else FocusMemory.get(route)?.let(zoom::shift)
+        if (by == null) r else {
+            val s = zoom.scale
+            val at = r.center + by
+            androidx.compose.ui.geometry.Rect(at.x - r.width * s / 2f, at.y - r.height * s / 2f, at.x + r.width * s / 2f, at.y + r.height * s / 2f)
+        }
+    } }
+    travel?.rail = glide.box.takeIf { rowShape != null }
+    travel?.along = { if (zoom.gliding) zoom.scale }
+    IconGrid.row = glide.takeIf { rowShape != null }
     val ringGap = with(LocalDensity.current) { 3.5.dp.toPx() }
-    KeepZoomAnchor(state, m, keep, enabled = !vertical && !paged)
     // Every tile's picture is decoded ahead into the image memory cache, at the size tiles draw it, nearest the
     // highlighted tile first. Columns scrolling in then show their art in their first frame (a memory hit draws at
     // once, with no crossfade) instead of popping in one by one.
@@ -1269,8 +1440,6 @@ private fun TileGrid(
     // (one emphasized 220 ms tween, a plain scroll: every tile stays drawn, nothing fades). The distance is worked out
     // from tiles that are laid out now, instead of animateScrollToItem towards a tile that isn't laid out yet (which
     // estimates the way and can jump there).
-    // Where the highlight is, or is headed (SlotFocus.want): the pages, the z order and the scrolling follow it.
-    val nav = remember { SlotFocus().also { it.want = targetIndex } }
     if (paged) {
         val perPage = (m.rows * m.cols).coerceAtLeast(1)
         val at = if (movingIndex >= 0) movingIndex else nav.want
@@ -1299,13 +1468,6 @@ private fun TileGrid(
     val fi = targetIndex.coerceAtLeast(0)
     fun cell(i: Int): Pair<Int, Int> = if (vertical) (i % m.cols) to (i / m.cols) else (i / m.rows.coerceAtLeast(1)) to (i % m.rows.coerceAtLeast(1))
     val (fc, fr) = cell(fi)
-    val lanes = if (vertical) m.cols else m.rows.coerceAtLeast(1)
-    val cellH = if (labels) m.cell else m.tile
-    val labelRoom = if (labels) m.label else 0.dp
-    // A widget taller than the grid (two rows high with one row of icons) is drawn as tall as the grid, at the size
-    // that fits, instead of running past the row and being cut.
-    fun fitSpan(span: io.github.zahakj.tandem.data.GridSpan) =
-        if (vertical) span.copy(w = span.w.coerceAtMost(lanes)) else span.copy(h = span.h.coerceAtMost(lanes))
     // Widgets whose first cell is composed now. When it scrolls out at the start edge while the widget's second
     // column (or row) still shows, that cell draws the widget instead (GridWidgetStandIn), so it never half vanishes.
     val anchorsOn = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
@@ -1344,10 +1506,12 @@ private fun TileGrid(
             val dropHere by remember(key) { androidx.compose.runtime.derivedStateOf { GridDrag.hover(null, key) > 0 } }
             EmptySlot(
                 m.tile, corner, labelRoom,
-                arrive.graphicsLayer { val s = zoom.scale; scaleX = s; scaleY = s }.takesFocus(route, key, key == target),
+                arrive.onTheWay(zoom, glide, key).takesFocus(route, key, key == target),
                 onFocus = { onFocus(EmptySpotItem) },
                 onClick = { IconGrid.openMenu(key, null) },
                 hovered = dropHere,
+                here = zoom.gliding && key == target,
+                left = zoom.gliding && spot != null && key != target && key == gapKey(spot.second),
             )
         } else if (item.kind == TileKind.Widget) {
             val w = item.widgetId?.let { Widgets.byId(it) }
@@ -1359,7 +1523,7 @@ private fun TileGrid(
             val lifted by remember(item.key) { androidx.compose.runtime.derivedStateOf { GridDrag.lifted(item.key) } }
             if (w != null) GridWidgetCell(
                 w, fitSpan(span), m.tile, cellH, m.gap, labelRoom,
-                arrive.graphicsLayer { val s = zoom.scale; scaleX = s; scaleY = s }.onPlaced { SwapFx.tiles[item.key] = it }.studioAnchor("widgets").takesFocus(route, item.key, item.key == target),
+                arrive.onTheWay(zoom, glide, key).onPlaced { SwapFx.tiles[item.key] = it }.studioAnchor("widgets").takesFocus(route, item.key, item.key == target),
                 moving = moving?.key == item.key,
                 onFocus = { onFocus(item) },
                 // Held and moved by touch, it is dragged whole (it keeps its own taps and long press).
@@ -1377,7 +1541,7 @@ private fun TileGrid(
             }
             IconTile(
                 item, m.tile, corner, TitleSpot.IconGridHome,
-                arrive.graphicsLayer { val s = zoom.scale; scaleX = s; scaleY = s }.onPlaced { SwapFx.tiles[item.key] = it }.takesFocus(route, item.key, item.key == target),
+                arrive.onTheWay(zoom, glide, key).onPlaced { SwapFx.tiles[item.key] = it }.takesFocus(route, item.key, item.key == target),
                 moving = moving?.key == item.key,
                 marked = marked,
                 onFocus = { onFocus(item) },
@@ -1390,21 +1554,29 @@ private fun TileGrid(
                 onLongClick = { if (GridSelect.on(null)) GridSelect.toggle(null, item.key) else if (IconGrid.moving == null) holdLift(item.key, null, homeShown().slots) },
                 dragGrid = "".takeIf { item.kind != TileKind.Now },
                 travel = travel,
+                named = labels,
                 span = tileSpan, cellH = cellH, gap = m.gap, labelRoom = labelRoom,
             )
         }
     }
+    // A cell a wide item covers goes along with it.
+    fun ownerOf(i: Int): String = owners.getOrElse(i) { -1 }.takeIf { it >= 0 && cells.getOrNull(it) != null }?.let { keys[it] } ?: keys[i]
+    // A tile's own layer in the one-row view: its item's first cell and width, for a wide one's other cells too.
+    fun rowSlotOf(i: Int): Modifier {
+        val s = rowShape ?: return Modifier
+        val o = owners.getOrElse(i) { -1 }.takeIf { it >= 0 && cells.getOrNull(it) != null } ?: i
+        return Modifier.rowSlot(glide, s, i, o, wideOf(o))
+    }
     // This grid takes drops (GridDrag.kt): the finger is mapped to its slots through the lazy grid's layout.
     val zone = rememberDropZone(null, state)
-    val density = LocalDensity.current
     androidx.compose.runtime.SideEffect {
         zone.off = off
         zone.vertical = vertical
         zone.lanes = lanes
         zone.keys = keys
         zone.owners = owners
-        zone.tilePx = with(density) { m.tile.toPx() }
-        zone.gapPx = with(density) { m.gap.toPx() }
+        zone.tilePx = with(density) { m.slot.toPx() }
+        zone.gapPx = with(density) { m.slotGap.toPx() }
         zone.turnPage = if (!paged) null else { dir ->
             val perPage = (m.rows * m.cols).coerceAtLeast(1)
             val pageNow = nav.want.coerceAtLeast(0) / perPage
@@ -1419,7 +1591,9 @@ private fun TileGrid(
     val cardGone = remember { intArrayOf(0, 0) }
     if (card == null && cardGone[0] == 1) cardGone[1]++
     cardGone[0] = off
-    val place = reorderPlacement(keys, lanes, cardGone[1])
+    val place = reorderPlacement(keys, cardGone[1], still = zoom.gliding)
+    // A row put in its place at once (KeepRow) starts the grid's animator over: its icons are there, not fading in.
+    val tileIn: androidx.compose.animation.core.FiniteAnimationSpec<Float>? = if (rowShape != null) null else androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow)
     val cardItem: @Composable androidx.compose.foundation.lazy.grid.LazyGridItemScope.() -> Modifier = {
         Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = Motion.fade(240))
     }
@@ -1427,7 +1601,7 @@ private fun TileGrid(
     val scrolling: @Composable (@Composable () -> Unit) -> Unit = { content -> NoAutoScrolling(content) }
     val widgetsAt = off + cells.size
     FollowSlots(
-        state, nav, vertical, lanes, first = off, slots = cells.size, pad = m.margin + m.tile * 0.25f, follow = !paged && movingIndex < 0,
+        state, nav, vertical, lanes, first = off, slots = cells.size, pad = m.margin + m.tile * 0.25f, follow = !paged && movingIndex < 0, row = glide.takeIf { rowShape != null },
     ) { want ->
         when {
             want >= 0 -> want + off
@@ -1447,22 +1621,23 @@ private fun TileGrid(
     }
     scrolling {
         if (vertical) Box(Modifier.fillMaxSize()) {
+            val (overStart, overEnd) = zoom.over
             LazyVerticalGrid(
                 GridCells.Fixed(m.cols),
-                Modifier.fillMaxSize().then(moveKeys).then(dropArea).fadingEdges(state, dpad = false),
+                Modifier.reachUp(reach).fillMaxSize().then(moveKeys).then(dropArea).fadingEdges(state, dpad = false).zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Vertical),
                 state = state,
-                contentPadding = PaddingValues(start = m.margin, end = m.margin, top = m.pad, bottom = m.pad + 8.dp),
+                contentPadding = with(density) { PaddingValues(start = m.margin, end = m.margin, top = m.pad + reach + overStart.toDp(), bottom = m.pad + 8.dp + overEnd.toDp()) },
                 horizontalArrangement = Arrangement.spacedBy(m.gap),
                 verticalArrangement = Arrangement.spacedBy(m.gap),
             ) {
                 if (card != null) item(HomeExtras.RESUME, span = { GridItemSpan(maxLineSpan) }) {
-                    card(cardItem().fillMaxWidth().height(m.tile * 1.9f).then(resumeFocus))
+                    card(cardItem().fillMaxWidth().height(m.tile * 1.9f).then(zoom.glidesCard()).then(resumeFocus))
                 }
                 itemsIndexed(cells, key = { i, _ -> keys[i] }, contentType = { i, it -> cellType(keys[i], it) }) { i, item ->
                     // Only the tiles gaining or losing focus recompose for their z order, not every visible tile.
                     val front by remember(i) { androidx.compose.runtime.derivedStateOf { i == nav.want } }
                     val land = rememberLanding(keys[i])
-                    Box((if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = if (land != null) null else place).landed(land)).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
+                    Box((if (isGapKey(keys[i])) Modifier else if (zoom.gliding) Modifier else Modifier.animateItem(fadeInSpec = if (zoom.landing) null else tileIn, placementSpec = if (land != null) null else place).landed(land)).then(zoom.glides(keys[i], ownerOf(i))).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
                 }
                 if (Widgets.homeVisible()) item("widgets", span = { GridItemSpan(maxLineSpan) }) {
                     // Its own row scrolls by focus as before; the grid glides to it (FollowSlots).
@@ -1477,29 +1652,39 @@ private fun TileGrid(
             val perPage = (m.rows * m.cols).coerceAtLeast(1)
             val usedCols = ceil(cells.size / m.rows.coerceAtLeast(1).toFloat()).toInt()
             val pageCols = ceil(cells.size / perPage.toFloat()).toInt().coerceAtLeast(1) * m.cols
-            val endPad = if (paged) pageSide + (m.tile + m.gap) * (pageCols - usedCols).coerceAtLeast(0) else m.margin + m.tile * 0.6f
-            Box(Modifier.fillMaxWidth().height(height).then(dropArea)) {
+            val endPad = m.row?.tail ?: if (paged) pageSide + (m.tile + m.gap) * (pageCols - usedCols).coerceAtLeast(0) else m.margin + m.tile * 0.6f
+            // The same while the rows change: the icons come from places above and below the new ones.
+            val room = if (zoom.gliding) ZoomRoom else LiftedRoom
+            val (overStart, overEnd) = zoom.over
+            glide.over = overStart + overEnd
+            Box(Modifier.fillMaxWidth().padding(top = m.row?.top ?: 0.dp).height(height).then(dropArea)) {
                 LazyHorizontalGrid(
                     GridCells.Fixed(m.rows),
                     // Pages need no soft edges: nothing sits at an edge between slides.
                     // Taller than its place, evenly: a tile picked up rises, grows and tilts, and its glow would end in a
                     // straight line at the edge of a list no taller than its rows.
-                    Modifier.fillMaxWidth().wrapContentHeight(unbounded = true).height(height + LiftedRoom * 2)
-                        .then(moveKeys).then(if (paged) Modifier else Modifier.fadingEdges(state, horizontal = true, dpad = false)),
+                    Modifier.fillMaxWidth().wrapContentHeight(unbounded = true).height(height + room * 2)
+                        .then(moveKeys).then(if (paged) Modifier else Modifier.fadingEdges(state, horizontal = true, dpad = false)).zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Horizontal),
                     state = state,
-                    contentPadding = PaddingValues(start = if (paged) pageSide else m.margin, end = endPad, top = m.pad + LiftedRoom, bottom = m.pad + LiftedRoom),
-                    horizontalArrangement = Arrangement.spacedBy(m.gap),
+                    contentPadding = with(density) { PaddingValues(start = (m.row?.lead ?: if (paged) pageSide else m.margin) + overStart.toDp(), end = endPad + overEnd.toDp(), top = m.pad + room, bottom = m.pad + room) },
+                    horizontalArrangement = Arrangement.spacedBy(m.slotGap),
                     verticalArrangement = Arrangement.spacedBy(m.gap),
                 ) {
                     if (card != null) item(HomeExtras.RESUME, span = { GridItemSpan(maxLineSpan) }) {
                         val wide = (m.tile + m.gap) * minOf(4, m.cols - 1).coerceAtLeast(2) - m.gap
-                        card(cardItem().width(wide).fillMaxHeight().then(resumeFocus))
+                        if (rowShape != null) {
+                            // As tall as the row lets it, and no wider than reads as one of its tiles.
+                            val cardW = m.slot * 2.2f
+                            Box(cardItem().rowCard(glide, rowShape, with(density) { cardW.roundToPx() }), contentAlignment = Alignment.Center) {
+                                card(Modifier.fillMaxWidth().height(m.tile).then(zoom.glidesCard()).then(resumeFocus))
+                            }
+                        } else card(cardItem().width(wide).fillMaxHeight().then(zoom.glidesCard()).then(resumeFocus))
                     }
                     itemsIndexed(cells, key = { i, _ -> keys[i] }, contentType = { i, it -> cellType(keys[i], it) }) { i, item ->
                         // Only the tiles gaining or losing focus recompose for their z order, not every visible tile.
                         val front by remember(i) { androidx.compose.runtime.derivedStateOf { i == nav.want } }
                         val land = rememberLanding(keys[i])
-                        Box((if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = if (land != null) null else place).landed(land)).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
+                        Box((if (isGapKey(keys[i])) Modifier else if (zoom.gliding) Modifier else Modifier.animateItem(fadeInSpec = if (zoom.landing) null else tileIn, placementSpec = if (land != null) null else place).landed(land)).then(zoom.glides(keys[i], ownerOf(i))).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i).then(rowSlotOf(i)), contentAlignment = Alignment.Center) { tileContent(i, item) }
                     }
                 }
                 ringLayer()
@@ -1526,67 +1711,15 @@ private fun tilePlacement(): androidx.compose.animation.core.FiniteAnimationSpec
 }
 
 /**
- * [tilePlacement] for a moment after the tiles' order or the number across changes ([order]), and no glide the rest
- * of the time. Scrolling a new line in, the grid can lay a tile out beside its slot for a frame before it lands; with
+ * [tilePlacement] for a moment after the tiles' order changes ([order]), and no glide the rest of the time, nor for a
+ * change that comes while the zoom has them all on their way ([still]). Scrolling a new line in, the grid can lay a tile out beside its slot for a frame before it lands; with
  * the glide always on, that tile slid sideways into its column (Down past the bottom of a folder).
  */
 @Composable
-private fun reorderPlacement(vararg order: Any?): androidx.compose.animation.core.FiniteAnimationSpec<androidx.compose.ui.unit.IntOffset>? {
-    val gliding = remember(*order) { mutableStateOf(true) }
+private fun reorderPlacement(vararg order: Any?, still: Boolean = false): androidx.compose.animation.core.FiniteAnimationSpec<androidx.compose.ui.unit.IntOffset>? {
+    val gliding = remember(*order) { mutableStateOf(!still) }
     LaunchedEffect(gliding) { kotlinx.coroutines.delay(800); gliding.value = false }
     return if (gliding.value) tilePlacement() else null
-}
-
-/**
- * L1 / R1 zoom: the grid lays out at the new size at once and each tile grows or shrinks from its old size into it
- * (one clock, read only in the tiles' graphics layers, so nothing recomposes or re-measures while it plays).
- */
-private class TileZoom(var tile: Dp) {
-    var from by androidx.compose.runtime.mutableFloatStateOf(1f)
-    /** Set in composition until the animation picks it up, so the first frame at the new size still shows the old one. */
-    var armed by mutableStateOf(false)
-    val anim = androidx.compose.animation.core.Animatable(1f)
-    val scale: Float get() = if (armed) from else anim.value
-}
-
-@Composable
-private fun rememberTileZoom(tile: Dp): TileZoom {
-    val z = remember { TileZoom(tile) }
-    val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
-    if (z.tile != tile) {
-        val visual = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { z.scale } * (z.tile / tile)
-        z.tile = tile
-        if (!still && visual in 0.25f..4f && kotlin.math.abs(visual - 1f) > 0.01f) { z.from = visual; z.armed = true }
-    }
-    LaunchedEffect(tile) {
-        if (!z.armed) return@LaunchedEffect
-        z.anim.snapTo(z.from)
-        z.armed = false
-        z.anim.animateTo(1f, Motion.move())
-    }
-    return z
-}
-
-/**
- * When L1 / R1 changes the number of rows, the highlighted tile keeps its place on screen: the grid is told, before it
- * lays out the new rows, to put that tile's column where the tile's centre was. Nothing jumps; the other tiles glide
- * to their new places (animateItem) and every tile eases to its new size ([TileZoom]).
- */
-@Composable
-private fun KeepZoomAnchor(state: LazyGridState, m: GridMetrics, index: Int, enabled: Boolean) {
-    val last = remember { intArrayOf(m.rows) }
-    val rows = m.rows
-    val tilePx = with(LocalDensity.current) { m.tile.roundToPx() }
-    // After the change is applied and before the grid measures it, while its layout info still describes the old rows.
-    androidx.compose.runtime.SideEffect {
-        if (last[0] == rows) return@SideEffect
-        last[0] = rows
-        if (!enabled || index < 0) return@SideEffect
-        val info = state.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index } ?: return@SideEffect
-        // Same centre as before; near the start of the list the grid clamps it, so the first column never drifts right.
-        val start = info.offset.x + (info.size.width - tilePx) / 2
-        state.requestScrollToItem(index, -start)
-    }
 }
 
 /**
@@ -1607,8 +1740,10 @@ private suspend fun LazyGridState.slideToColumn(col: Int, off: Int, rows: Int, i
 
 /** Keeps the target tile on screen when the grid opens or focus is handed back (sideways grids check x, not y). */
 @Composable
-private fun KeepTileInView(state: LazyGridState, index: Int, vertical: Boolean, follow: Boolean = false, lanes: Int = 0) {
+private fun KeepTileInView(state: LazyGridState, index: Int, vertical: Boolean, follow: Boolean = false, lanes: Int = 0, clear: Dp = 0.dp) {
     val roomPx = with(LocalDensity.current) { KeepRoom.toPx() }
+    // Room a tile in hand needs before the edge the rows end at, past which its rise and ring would be cut.
+    val clearPx = with(LocalDensity.current) { (if (follow) clear else 0.dp).toPx() }
     val latest by androidx.compose.runtime.rememberUpdatedState(index)
     // Only when the grid opens, when focus is handed back (focusTick) or while a tile is being moved ([follow]).
     // Not on every D-pad move: the focused tile is already being scrolled into view smoothly by focus itself, and
@@ -1631,13 +1766,13 @@ private fun KeepTileInView(state: LazyGridState, index: Int, vertical: Boolean, 
                     val refStart = if (vertical) ref.offset.y else ref.offset.x
                     val refSize = if (vertical) ref.size.height else ref.size.width
                     val at = refStart + (index / lanes - ref.index / lanes) * (refSize + info.mainAxisItemSpacing)
-                    if (at < info.viewportStartOffset) state.scrollBy((at - info.viewportStartOffset - roomPx).toFloat())
+                    if (at < info.viewportStartOffset) state.scrollBy(at - info.viewportStartOffset - maxOf(roomPx, clearPx))
                     else state.scrollBy((at + refSize - info.viewportEndOffset + roomPx).toFloat())
                 }
                 // Off screen: bring it in, clear of the faded edge.
                 it == null -> { state.scrollToItem(index); if (index > 0) state.scrollBy(-roomPx) }
                 // Partly hidden: move just enough to show it whole, not a page.
-                start < info.viewportStartOffset -> state.scrollBy(start - info.viewportStartOffset - roomPx)
+                start < info.viewportStartOffset + clearPx -> state.scrollBy(start - info.viewportStartOffset - maxOf(roomPx, clearPx))
                 start + size > info.viewportEndOffset -> state.scrollBy(start + size - info.viewportEndOffset + roomPx)
             }
         }
@@ -1669,7 +1804,7 @@ private fun PageDots(pages: Int, current: Int) {
 private fun GridHeroBanner(items: List<GridItem>, modifier: Modifier) {
     // Read here, not by the caller, so a move recomposes only this banner.
     val item = IconGrid.spot?.takeIf { s -> s.kind == TileKind.Empty || items.any { it.key == s.key } } ?: items.firstOrNull() ?: return
-    AnimatedContent(item, modifier, contentKey = { it.key }, transitionSpec = { fadeIn(Motion.fade(320)) togetherWith fadeOut(Motion.fade(220)) }, label = "grid-hero") { it ->
+    KeyedContent(item, modifier, contentKey = { it.key }, transitionSpec = { fadeIn(Motion.fade(320)) togetherWith fadeOut(Motion.fade(220)) }, label = "grid-hero") { it ->
         val key = it.key
         val hero = remember(key) { heroFor(it) }
         // A console photo for a hero: the console at the end side, clear of the name at the start, on its colour.
@@ -1717,7 +1852,7 @@ private fun RowDetails(items: List<GridItem>, pip: Boolean, modifier: Modifier) 
         val big = maxHeight >= 60.dp
         // The hero strip only where there is width to spare beside the name (not on the narrow bottom screen).
         val wide = maxWidth > 560.dp
-        AnimatedContent(
+        KeyedContent(
             item, Modifier.fillMaxSize(), contentKey = { it.key },
             transitionSpec = { fadeIn(Motion.fade(260)) togetherWith fadeOut(Motion.fade(140)) },
             label = "row-details",
@@ -1837,10 +1972,14 @@ fun IconTile(
     labelLines: Int = 1,
     /** The grid's travelling highlight (TravelRing.kt), drawing this tile's ring when it has the highlight; null: its own. */
     travel: TravelRing? = null,
+    /** Off: no name under it even where names show (the one-row view says the chosen one's itself). */
+    named: Boolean = true,
     /** Cells it covers on the home grid (GridSizes): bigger than one, it draws over the cells beside it as a big tile. */
     span: io.github.zahakj.tandem.data.GridSpan = io.github.zahakj.tandem.data.GridSpan.ONE,
     /** One cell's height (the tile and its label room), the gap between cells and the label room under the last row. */
     cellH: Dp = tile, gap: Dp = 0.dp, labelRoom: Dp = 0.dp,
+    /** How far it moves over while it is in hand, to the right when positive ([LiftLean]). */
+    lean: Dp = 0.dp,
 ) {
     val big = bigTile(item, span)
     val bigW = tile * span.w + gap * (span.w - 1)
@@ -1868,9 +2007,9 @@ fun IconTile(
             focused -> grow * shrink
             else -> shrink
         },
-        Motion.focus(), label = "tile-scale",
+        Motion.lit(focused && !moving && !pressed && dropHere == 0, Motion.focus()), label = "tile-scale",
     )
-    val lift = animateFloatAsState(if (focused || moving || dropHere > 0) 1f else 0f, Motion.soft(), label = "tile-lift")
+    val lift = animateFloatAsState(if (focused || moving || dropHere > 0) 1f else 0f, Motion.lit(focused && !moving, Motion.soft()), label = "tile-lift")
     val ghost by animateFloatAsState(if (lifted) 0.28f else 1f, Motion.fade(140), label = "tile-ghost")
     // Being moved, it rises off the grid (bigger, higher, a deeper shadow) and glides from slot to slot.
     val raise = animateFloatAsState(if (moving) 1f else 0f, Motion.move(), label = "tile-raise")
@@ -1885,7 +2024,7 @@ fun IconTile(
     val glow = Palette.highlightFor(item.color)
     val ring = ringFor(glow, Themes.live, 0.62f)
     // A designed folder may be a rounded square or a circle instead of the theme's shape (FolderLooks.kt).
-    val shape = if (big) RoundedCornerShape(corner) else FolderLooks.shape(item.style, tile, corner)
+    val shape = if (big) rounded(corner) else FolderLooks.shape(item.style, tile, corner)
     val density = LocalDensity.current
     // The theme's highlight thickness (4 by default gives 3 dp; a thickness below 1 gives a finer ring).
     val ringW = with(density) { (theme.highlightThickness * 0.75f).coerceIn(1.2f, 6f).dp.toPx() }
@@ -1927,6 +2066,7 @@ fun IconTile(
                 .graphicsLayer {
                     scaleX = scale.value; scaleY = scale.value
                     translationY = -risePx * raise.value - (if (travelRing != null) hopPx * lift.value else 0f) - stepPx * lift.value
+                    translationX = lean.toPx() * raise.value
                     rotationZ = wobble.value * 2.4f
                 }
                 .drawWithCache {
@@ -1972,7 +2112,7 @@ fun IconTile(
             // Inside the tile's own corner, so nothing around it can clip it.
             if (marked) CheckBadge((tile * 0.3f).coerceIn(18.dp, 30.dp), Modifier.align(Alignment.TopEnd).padding(tile * 0.04f))
         }
-        if (!big && Titles.under(titles)) {
+        if (!big && named && Titles.under(titles)) {
             Text(
                 item.title, Modifier.width(tile + 12.dp).padding(top = 4.dp), style = MaterialTheme.typography.labelMedium.forNames(),
                 color = Palette.Text, maxLines = labelLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
@@ -2093,20 +2233,32 @@ internal fun grabbable(key: String): Boolean =
  * (sorted folders keep their own order), with nothing open over it. Read on each press of the button (Chords): only
  * then does Y wait for its release instead of acting on the way down.
  */
-internal fun gridCanGrab(): Boolean {
-    if (IconGrid.composed == 0 || IconGrid.menu != null || IconGrid.moving != null || IconGrid.selecting != null) return false
-    if (IconGrid.adding || IconGrid.pickingGames != null || TileEditor.target != null || FolderDesign.key != null) return false
-    if (Nav.route != Route.Home || Nav.overlayOpen || TextEntry.request != null || StartMenu.open) return false
+internal fun gridCanGrab(): Boolean = grabTarget() != null
+
+/**
+ * The tile Y would pick up shows its menu on the way down: a card beside it, that the pick-up can take back. A whole
+ * screen (a system's or a folder's Edit) waits for the release.
+ */
+internal fun menuOnPress(): Boolean = grabTarget()?.let { !IconGrid.straightToEdit(it, IconGrid.openFolder) } == true
+
+/** The highlighted tile, where holding Y picks it up; null anywhere else. */
+private fun grabTarget(): String? {
+    if (IconGrid.composed == 0 || IconGrid.menu != null || IconGrid.moving != null || IconGrid.selecting != null) return null
+    if (IconGrid.adding || IconGrid.pickingGames != null || TileEditor.target != null || FolderDesign.key != null) return null
+    // A page over the home has Y to itself.
+    if (Places.open) return null
     val folder = IconGrid.openFolder
+    // An open folder is a panel itself.
+    if (Nav.route != Route.Home || Nav.hasOverlay(ignoredPanels = if (folder != null) 1 else 0) || TextEntry.request != null || StartMenu.open) return null
     if (folder != null) {
-        val f = IconGridStore.folder(folder) ?: return false
-        if (f.sort != FolderSort.MANUAL || f.shownView() != FolderViews.GRID) return false
-        val at = FocusMemory.get(IconGrid.folderRoute(folder)) ?: return false
-        return grabbable(at) && IconGrid.folderShown?.present?.contains(at) == true
+        val f = IconGridStore.folder(folder) ?: return null
+        if (f.sort != FolderSort.MANUAL || f.shownView() != FolderViews.GRID) return null
+        val at = FocusMemory.get(IconGrid.folderRoute(folder)) ?: return null
+        return at.takeIf { grabbable(at) && IconGrid.folderShown?.present?.contains(at) == true }
     }
-    if (FolderPopup.route != null || Layers.top != null || Panels.focusedApp != null) return false
-    val at = FocusMemory.get(Route.Home.key) ?: return false
-    return grabbable(at) && at in IconGrid.homeTiles
+    if (FolderPopup.route != null || Layers.top != null || Panels.focusedApp != null) return null
+    val at = FocusMemory.get(Route.Home.key) ?: return null
+    return at.takeIf { grabbable(at) && at in IconGrid.homeTiles }
 }
 
 /** A tile being moved sways a little, like an app icon waiting to be put down. 0 when still (or motion is reduced). */
@@ -2522,7 +2674,10 @@ private fun DockIcon(
         // On the icon grid a long press never opens a menu (Y does); a hold here just highlights.
         onLongPress = {},
         // An app (or All apps, "app:*") shows its own details on the other screen.
-        onFocus = { onFocus(); IconGrid.lastDock = key; IconGrid.spot = null; Selection.current = if (key.startsWith("app:")) Selected.App(key.removePrefix("app:")) else Selected.Home },
+        onFocus = {
+            onFocus(); IconGrid.lastDock = key
+            Selection.followNext { IconGrid.spot = null; Selection.current = if (key.startsWith("app:")) Selected.App(key.removePrefix("app:")) else Selected.Home }
+        },
         entry = key != "app:*",
         onClick = onClick,
     ) { content() }
@@ -2544,8 +2699,12 @@ private fun GridCornerHints(modifier: Modifier) {
     if (!Store.settings.look.cornerButtons) return
     val ctx = LocalContext.current
     val swaps = ScreenRoles.xSwaps()
+    // A tile in hand (or tiles marked): X and Y are the move's, and its pill over the grid says what they do.
+    val busy = IconGrid.moving != null || GridSelect.on(null)
+    val alpha by animateFloatAsState(if (busy) 0f else 1f, Motion.fade(140), label = "corner-hints")
+    if (busy && alpha == 0f) return
     // Trying layouts X and Y do nothing (the try-on pill says what does).
-    Box(modifier.awayWhileTrying().padding(horizontal = 18.dp)) {
+    Box(modifier.awayWhileTrying().graphicsLayer { this.alpha = alpha }.padding(horizontal = 18.dp)) {
         // The screens are stacked, so they trade places up and down; Y opens a menu (equal lines, not Sort's).
         CornerButton("X", if (swaps) Glyph.SwapScreens else Glyph.Search, Modifier.align(Alignment.CenterStart),
             Tx.s(if (swaps) R.string.home_spot_hint_swap else R.string.screens_hint_search)) {
@@ -2584,7 +2743,18 @@ private fun TileMenuPanel(catalog: GridCatalog, arranged: List<String>) {
     val about = rememberLatest(IconGrid.menu)
     PanelGuard(open)
     // Y again puts the tile back, as B does (on a group's level, it closes the whole card).
-    InterceptButtons(open) { b -> if (b == Button.Y || b == Button.Grab) IconGrid.closeMenu(); true }
+    InterceptButtons(open) { b ->
+        when (b) {
+            Button.Y -> IconGrid.closeMenu()
+            // The press that opened the card stays down: the tile it lifted is picked up from there.
+            Button.Grab -> IconGrid.menu?.let { t ->
+                IconGrid.closeMenu()
+                pickUp(t.key, t.folder, if (t.folder == null) homeShown().slots else IconGrid.folderShown?.takeIf { IconGrid.openFolder == t.folder }?.slots ?: IconGridStore.folder(t.folder)?.items.orEmpty())
+            }
+            else -> Unit
+        }
+        true
+    }
     ActionMenuHost(open, onClose = { IconGrid.closeMenu() }) spec@{
         val t = about ?: return@spec null
         // Tiles marked on this grid: what to do with them (GridSelect.kt), on a tile or an empty spot alike.
@@ -2603,6 +2773,12 @@ private fun TileMenuPanel(catalog: GridCatalog, arranged: List<String>) {
  * (TileEditor.kt); holding Y picks the tile up to move it.
  */
 private fun liftRoute(t: TileMenuTarget) = IconGrid.MENU_ROUTE + ":lift:" + (t.folder ?: "") + ":" + t.key
+
+/** Whether the system has games and not one of them a cover. */
+internal fun artless(platformId: String): Boolean {
+    val lib = io.github.zahakj.tandem.Libraries.all.orEmpty().firstOrNull { it.platform.id == platformId } ?: return false
+    return lib.games.isNotEmpty() && lib.games.none { lib.box(it) != null }
+}
 
 internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec {
     val widget = item.kind == TileKind.Widget
@@ -2656,6 +2832,7 @@ private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget)
         IconGrid.openMenu(t.key, t.folder)
         FocusMemory.remember(liftRoute(t) + ":main", "myrating")
     }) { IconGrid.closeMenu() })
+    if (SaveUi.offered) add(SaveUi.action(g) { IconGrid.closeMenu() })
     val queued = UpNext.contains(g)
     add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g); IconGrid.closeMenu() })
     emulatorAction(g, quick = true)?.let(::add)
@@ -2676,7 +2853,9 @@ private fun openAction(t: TileMenuTarget, item: GridItem): MenuAction = MenuActi
 private fun GrabChargeRing() {
     val span = io.github.zahakj.tandem.GrabCharge.span ?: return
     val coords = ActionMenu.origin?.takeIf { it.isAttached } ?: return
-    val bounds = remember(span) { coords.boundsInRoot() }
+    // Round the lifted tile while its card is open.
+    val lifted = ActionMenu.lifted?.takeIf { IconGrid.menu != null }
+    val bounds = lifted ?: remember(span) { coords.boundsInRoot() }
     var self by remember { mutableStateOf(Offset.Zero) }
     val progress = remember(span) { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(span) {
@@ -2741,6 +2920,7 @@ internal fun tileMenuSpec(t: TileMenuTarget, item: GridItem, catalog: GridCatalo
         runningOf(item.game?.takeIf { item.kind == TileKind.Game || item.kind == TileKind.Now })?.let { r -> add(closeGameAction(ctx, r) { IconGrid.closeMenu() }) }
         item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> add(StatusUi.action(g) { IconGrid.menuPage("status"); StatusUi.focusPage(IconGrid.MENU_ROUTE + ":" + t.key, g) }) }
         item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> add(RatingUi.action(g) { IconGrid.closeMenu() }) }
+        item.game?.takeIf { item.kind == TileKind.Game && SaveUi.offered }?.let { g -> add(SaveUi.action(g) { IconGrid.closeMenu() }) }
         if (item.kind != TileKind.Now) {
             // Folders hold shortcuts: a tile can go into another folder and stay here too. A folder has one place.
             if (canMake || folderChoices(listOf(t.key), inFolder, move = true) {}.isNotEmpty()) {
@@ -2756,6 +2936,13 @@ internal fun tileMenuSpec(t: TileMenuTarget, item: GridItem, catalog: GridCatalo
                     IconGridStore.takeOut(t.key, inFolder, homeShown(), item.default)
                 }
                 IconGrid.closeMenu()
+            })
+        }
+        // A system none of whose games has a cover yet: getting the art is the thing to do, so it is on the edit screen's first page.
+        item.platformId?.takeIf { item.kind == TileKind.System && artless(it) }?.let { id ->
+            add(MenuAction("scrape", Tx.s(R.string.menus_group_scrape), Glyph.Download, Palette.Butter) {
+                IconGrid.menu = null
+                ScrapeUi.open(io.github.zahakj.tandem.data.ScrapeScope.System(id))
             })
         }
         // A game's own options are its edit screen's (GameEdit.kt), which a game tile's Edit opens.
@@ -3087,7 +3274,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                 // L1 / R1: bigger or smaller tiles in a grid, as on the home grid; a long jump in the other views (ShoulderJump.kt).
                 b == Button.L1 || b == Button.R1 -> {
                     val by = if (b == Button.R1) 1 else -1
-                    if (!ShoulderJump.run(ctx, shownView, by) && !Buttons.repeat) IconGrid.zoomTap(by)
+                    if (!ShoulderJump.run(ctx, shownView, by)) IconGrid.zoomTap(by)
                 }
             }
             true
@@ -3098,7 +3285,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
             listOf(Tx.s(R.string.grid_trail_home)) + io.github.zahakj.tandem.data.GridTree.trail(config, fid).dropLast(1).map { it.name }
         }
         val subtitle = if (sorted) Tx.p(R.plurals.grid_items_sorted, tiles, tiles, io.github.zahakj.tandem.data.FolderSort.label(folder.sort)) else Tx.p(R.plurals.grid_items, tiles)
-        FolderSheet(folder.name, subtitle, folderColor(folder.color), onBack = close, art = catalog.item("folder:$fid")?.art, trail = trail, fullscreen = full, actions = {
+        FolderSheet(folder.name, subtitle, folderColor(folder.color), onBack = close, art = catalog.item("folder:$fid")?.art, trail = trail, fullscreen = full, clips = !rememberInHand(moving != null && !moving.carried), actions = {
             // Marking tiles keeps its pill (it is a button) in the header.
             if (selecting) SelectPill(fid, compact = true)
         }) {
@@ -3153,6 +3340,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                 // taller than the panel). Big tiles get two lines for their names.
                 val auto = ((maxWidth - 40.dp + gap) / (84.dp + gap)).toInt().coerceAtLeast(1)
                 IconGrid.folderAutoAcross = auto
+                IconGrid.folderMost = ((maxWidth - 40.dp + gap) / (GridScale.LEAST + gap)).toInt().coerceIn(3, 12)
                 val cols = folder.across.takeIf { it > 0 } ?: auto
                 val wide = if (cols == auto) 84.dp else (maxWidth - 40.dp - gap * (cols - 1)) / cols
                 val tile = wide.coerceIn(44.dp, (maxHeight - FocusRoom * 2 - 44.dp).coerceAtLeast(44.dp))
@@ -3186,30 +3374,54 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                     zone.tilePx = with(density) { tile.toPx() }; zone.gapPx = with(density) { gap.toPx() }
                 }
                 KeepScrollOnReorder(state, keys, 0)
-                KeepTileInView(state, keys.indexOf(moving?.takeIf { !it.carried }?.key ?: target), vertical = true, follow = moving != null && !moving.carried, lanes = cols)
-                val place = reorderPlacement(keys, cols)
+                KeepTileInView(state, keys.indexOf(moving?.takeIf { !it.carried }?.key ?: target), vertical = true, follow = moving != null && !moving.carried, lanes = cols, clear = FocusRoom + LiftedRoom)
+                val corner = tile * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)
+                val held = moving != null && !moving.carried
+                val reach = rememberLiftReach(state, held)
+                // L1 / R1: the tiles glide to their new places and size, as on the home grid (GridGlide.kt).
+                val at = keys.indexOf(target)
+                val laid = remember(keys, cols, tile, labelH, density, reach) {
+                    with(density) {
+                        ZoomSpec(keys, cols, true, tile.toPx(), gap.roundToPx(), gap.roundToPx(), (tile + labelH).roundToPx(), (FocusRoom + reach).roundToPx(), room = 40.dp.toPx())
+                    }
+                }
+                val columns = remember { intArrayOf(cols) }
+                if (columns[0] != cols) { columns[0] = cols; if (at >= 0) nav.want = at }
+                val zoom = rememberTileZoom(state, laid, at, { nav.want })
+                val (overStart, overEnd) = zoom.over
+                val place = reorderPlacement(keys, still = zoom.gliding)
                 // What's inside rises in one after another as the panel opens (not when scrolled to later).
                 val openedAt = remember(fid) { android.os.SystemClock.uptimeMillis() }
-                val corner = tile * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)
                 // Held Up / Down: the rows glide after the highlight, as on the home grid (FollowSlots).
                 FollowSlots(state, nav, vertical = true, lanes = cols, first = 0, slots = cells.size, pad = 40.dp, follow = moving == null || moving.carried) { it }
+                // A big tile reaches past the panel's side; the fading edges would cut it there.
+                val inHand = rememberInHand(held)
+                val side = if (inHand) PanelMargin else 0.dp
+                // The tile in hand stays over the others until it is down again.
+                val lastHeld = remember(fid) { arrayOfNulls<String>(1) }
+                if (held) lastHeld[0] = moving?.key
+                val front = if (inHand) lastHeld[0] else moving?.key
+                // Full page, there is no room past the side: a tile there leans in as it is lifted.
+                val slack = ((maxWidth - 40.dp - gap * (cols - 1)) / cols - tile).coerceAtLeast(0.dp) / 2
+                val lean = if (full) LiftLean.of(tile, 20.dp + slack, Themes.live.focusScale) else 0.dp
+                val mirror = if (isRtl) -1f else 1f
                 NoAutoScrolling {
                     LazyVerticalGrid(
                         GridCells.Fixed(cols),
-                        Modifier.fillMaxSize().onGloballyPositioned { zone.coords = it }.fadingEdges(state, dpad = false).onPreviewKeyEvent { e ->
+                        Modifier.reachUp(reach, side).fillMaxSize().zoomNudge(!standIn).onGloballyPositioned { zone.coords = it }.fadingEdges(state, dpad = false).onPreviewKeyEvent { e ->
                             LiftRelease.take(e) || moving != null && handleMoveKey(e, cols, vertical = true) || slotKey(e, nav, route, keys, IntArray(0), cols, vertical = true, state::places)
-                        },
+                        }.zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Vertical),
                         state = state,
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = FocusRoom),
+                        contentPadding = with(density) { PaddingValues(start = 20.dp + side, end = 20.dp + side, top = FocusRoom + reach + overStart.toDp(), bottom = FocusRoom + overEnd.toDp()) },
                         horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
                         verticalArrangement = Arrangement.spacedBy(gap),
                     ) {
                         itemsIndexed(cells, key = { i, _ -> keys[i] }, contentType = { i, it -> cellType(keys[i], it) }) { i, item ->
                             val land = rememberLanding(keys[i])
-                            val fresh = remember { android.os.SystemClock.uptimeMillis() - openedAt < 450 }
+                            val fresh = remember { android.os.SystemClock.uptimeMillis() - openedAt < 200 }
                             Box(
                                 // Tiles glide to new places on the same spring as on the home grid (a bulk move, a sort).
-                                (if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = if (land != null) null else place).landed(land)).zIndex(if (land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i).then(if (fresh) Modifier.riseIn(fid, 0, 18.dp, 0.82f, delayMs = 70L + minOf(i, 11) * 24L) else Modifier),
+                                (if (isGapKey(keys[i])) Modifier else if (zoom.gliding) Modifier else Modifier.animateItem(fadeInSpec = if (zoom.landing) null else androidx.compose.animation.core.spring(stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), placementSpec = if (land != null) null else place).landed(land)).then(zoom.glides(keys[i], sized = true)).zIndex(if (land != null || keys[i] == front || zoom.gliding && i == nav.want) 1f else 0f).slotFocus(nav, keys[i], i).then(if (fresh) Modifier.riseIn(fid, 0, 18.dp, 0.82f, delayMs = 10L + minOf(i, 6) * 8L, spec = Flair.quick) else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (item == null) {
@@ -3217,7 +3429,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                                     val dropHere by remember(key, fid) { androidx.compose.runtime.derivedStateOf { GridDrag.hover(fid, key) > 0 } }
                                     EmptySlot(
                                         tile, corner, labelH, Modifier.takesFocus(route, key, key == target),
-                                        onFocus = { Selection.follow { IconGrid.spot = EmptySpotItem; Selection.current = EmptySpotItem.selected } },
+                                        onFocus = { Selection.follow(pass = EmptySpotItem::passing) { IconGrid.spot = EmptySpotItem; Selection.current = EmptySpotItem.selected } },
                                         onClick = { IconGrid.openMenu(key, fid) },
                                         hovered = dropHere,
                                     )
@@ -3234,6 +3446,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                                     val marked by remember(item.key, fid) { androidx.compose.runtime.derivedStateOf { GridSelect.marked(fid, item.key) } }
                                     IconTile(
                                         item, tile, corner, TitleSpot.IconGridFolder, labelLines = lines,
+                                        lean = if (cols < 2) 0.dp else when (i % cols) { 0 -> lean * mirror; cols - 1 -> lean * -mirror; else -> 0.dp },
                                         modifier = Modifier.takesFocus(route, item.key, item.key == target),
                                         moving = moving?.key == item.key,
                                         marked = marked,
@@ -3278,6 +3491,8 @@ fun FolderSheet(
     header: HeaderFocus? = null,
     /** Full page (FolderOpen): square to the screen edges, opaque, no shadow, the header clear of the status corners. */
     fullscreen: Boolean = false,
+    /** Off while a tile is in hand: a big one at the side reaches a little past the panel, ring and all. */
+    clips: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val layer = LocalLayer.current
@@ -3287,8 +3502,8 @@ fun FolderSheet(
     }
     Column(
         Modifier.fillMaxSize()
-            .then(if (fullscreen) Modifier else Modifier.graphicsLayer { shape = RoundedCornerShape(30.dp); clip = true; shadowElevation = 24f * density })
-            .background(if (fullscreen) Palette.Night.copy(alpha = 1f) else Palette.Card.copy(alpha = 0.97f)).swallowTaps(),
+            .then(if (fullscreen) Modifier else Modifier.graphicsLayer { shape = SheetShape; clip = clips; shadowElevation = 24f * density })
+            .background(if (fullscreen) Palette.Night.copy(alpha = 1f) else Palette.Card.copy(alpha = 0.97f), if (fullscreen) RectangleShape else SheetShape).swallowTaps(),
     ) {
         val edge = if (fullscreen) 28.dp else 14.dp
         Row(Modifier.fillMaxWidth().padding(start = edge, end = edge + 2.dp, top = if (fullscreen) FocusRoom + 8.dp else FocusRoom, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -3307,7 +3522,7 @@ fun FolderSheet(
                 val roundness = Store.settings.look.gridRoundness.coerceIn(0f, 0.5f)
                 val artShape = remember(roundness) { RoundedCornerShape(androidx.compose.foundation.shape.CornerSize(roundness * 100f)) }
                 Box(
-                    Modifier.size(38.dp).riseIn(title, 0, 10.dp).floating(title.hashCode(), bob = 2.5.dp)
+                    Modifier.size(38.dp).riseIn(title, 0, 10.dp, spec = Flair.quick).floating(title.hashCode(), bob = 2.5.dp)
                         .graphicsLayer { shape = artShape; clip = true; shadowElevation = 8f * density; spotShadowColor = color },
                 ) { TileArtView(art, 38.dp) }
                 Spacer(Modifier.width(10.dp))
@@ -3333,8 +3548,12 @@ fun FolderSheet(
             if (header != null) Row(Modifier.headerFocus(header), verticalAlignment = Alignment.CenterVertically) { actions() } else actions()
         }
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+        // With no other screen its buttons are along its foot.
+        if (ScreenRoles.alone) OneFootRow(true, Modifier.fillMaxWidth().padding(bottom = 4.dp).height(OneFoot.room).awayUnderMenus())
     }
 }
+
+private val SheetShape = RoundedCornerShape(30.dp)
 
 @Composable
 private fun BackArrow(color: Color, modifier: Modifier) {
@@ -3494,9 +3713,9 @@ fun homeTileKey(r: Route): String? = when (r) {
     else -> null
 }
 
-/** The icon a folder popup shows in its header: the same art as its tile on the icon grid. */
+/** The icon a folder popup shows in its header: the same art as its tile on the icon grid. Left behind, the grid no longer follows the look: other homes don't ask it. */
 fun folderArtFor(r: Route): TileArt? {
-    homeTileKey(r)?.let { k -> IconGrid.menuData?.first?.item(k)?.art?.let { return it } }
+    homeTileKey(r)?.takeIf { IconGrid.enabled }?.let { k -> IconGrid.menuData?.first?.item(k)?.art?.let { return it } }
     return when (r) {
         is Route.System -> IconPacks.systemIcon(r.platformId)?.let { TileArt.Picture(it) }
             ?: Libraries.byId(r.platformId)?.platform?.let { plainSystemArt(it.id, it.shortName, SystemColors.of(it.id)) }
@@ -3515,7 +3734,7 @@ private fun BottomGridHeader(modifier: Modifier) {
     Row(modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Pip(40.dp)
         Spacer(Modifier.width(12.dp))
-        AnimatedContent(
+        KeyedContent(
             item, Modifier.weight(1f), contentKey = { it?.key },
             transitionSpec = { (fadeIn(Motion.fade(220)) + slideInVertically { it / 4 }) togetherWith fadeOut(Motion.fade(120)) using null },
             label = "bottom-grid-name",

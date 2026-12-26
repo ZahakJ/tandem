@@ -50,7 +50,7 @@
     <td width="33%" align="center"><img src="site/assets/screenshots/guide/scrape-library.webp" alt="The scrape screen: Fill in what's missing or Redo everything, the art kinds as tiles, and Start scraping."><br><b>All your art in one go</b></td>
   </tr>
   <tr>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/game-edit-art.webp" alt="Super Mario 3D Land's edit screen on Art: Find art, and the picture each screen shows, Tandem's pick."><br><b>Pick what each screen shows</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/game-edit-art.webp" alt="The edit screen of Coral Quest on Art: On the screens, with the top and the bottom screen both showing the hero as Tandem's pick, and Its art below with the box art, the hero and the logo."><br><b>Pick what each screen shows</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with Captain Toad and its other games fanned out above."><br><b>Orbit, a ring of systems</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/plaza.webp" alt="The Plaza: Duos on a deck above a sea of clouds at dusk, with string lights, the Beacon and a constellation of friends in the sky."><br><b>Bump into other Tandems</b></td>
   </tr>
@@ -64,12 +64,13 @@
   read the back, Orbit spins your systems on a ring, Library puts every game in one list. Try them live from
   **Start › Layout**.
 - **Dress it all the way down.** Themes and theme packs, Android icon packs, drawn art sets, nine UI sound packs, three
-  original grooves or your own music, and 15 widgets. Share the whole look as one file.
+  airy songs and three grooves, all original, or your own music, and 15 widgets. Share the whole look as one file.
 - **The bottom screen keeps working.** Mid-game it holds Pip's companion, your notes, the manual, achievements, a guide
   or map app of your choosing, or [Tandem Monitor](docs/guide/monitor.md) with the frame rate that really reached the
   screen. Only one screen? Everything else works the same.
-- **Back where you were, not at the title screen.** Leave a game, pick it again, carry on (with Shizuku).
-- **104 systems.** The emulators you have, found and offered for each.
+- **Back where you were, not at the title screen.** Leave a game, pick it again, carry on (AYN and Retroid: nothing to install; elsewhere with Shizuku).
+- **104 systems.** The emulators you have, found and offered for each, and **Get your emulators** for the ones you're missing.
+- **Room for more.** [Archive a game](docs/guide/library.md#archiving-a-game) to free its space and keep its tile, art and play time. Keep [your saves on your own PC](docs/guide/pc-games.md#keep-your-saves-on-your-pc).
 - **Bump into people.** Pass another Tandem with Bump on, and their Duo comes to live in your Plaza.
 - **Yours.** No ads, no account, no tracking. Free and open source.
 
@@ -85,7 +86,7 @@ Tandem updates itself after that. Bring your own games: no games, BIOS files or 
 1. Put your games in any folder, one subfolder per system. `ROMs/` in internal storage is the default.
 2. Open Tandem and allow **All files access**.
 3. Pick your games folder when asked, so emulators that need it can open your games.
-4. Optional: allow Tandem in Shizuku for resume.
+4. Optional: turn on device access for resume (elsewhere than AYN and Retroid, through Shizuku).
 5. Art with no account: **Settings › Library & art › Set up sources › LaunchBox › Download**, then **Scrape library**.
 
 More in [Getting started](docs/guide/getting-started.md), and [Setting up on the AYN Thor](docs/guide/ayn-thor.md).
@@ -107,9 +108,12 @@ What Tandem picks up by itself:
   Subfolders become folders.
 - **Your emulators.** Installed ones are found and offered for each system. Cocoon and Daijisho platform files in
   `ROMs/platforms/` are read too, so what they could launch, Tandem can.
-- **Your artwork.** Art in `ROMs/downloaded_media/` (ES-DE's layout) is used as it is.
+- **Your artwork.** ES-DE's pictures, clips and manuals are used where ES-DE keeps them (`ES-DE/downloaded_media`, or
+  the folder you set there). Nothing is copied or changed. Art in `ROMs/downloaded_media/` works too.
+- **Your emulators.** The emulators and systems in your own ES-DE lists (`ES-DE/custom_systems`) are offered beside
+  Tandem's, and follow the files when you update them ([how](docs/guide/platforms.md#emulators-from-es-de)).
 - **Your details.** The first scan reads ES-DE `gamelist.xml` files and Cocoon backups: titles, descriptions,
-  genres, favourites, play time and art paths. It only fills gaps.
+  genres, favorites, play time and art paths. It only fills gaps.
 - **Cocoon looks.** Cocoon theme packs show up in Settings, and **Import Cocoon setup** brings over your home grid,
   folders and theme (you can undo it).
 - **PC games.** Games installed in DroidDeck and GameNative join the Windows system, with their art (needs Shizuku
@@ -146,7 +150,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   Because you finished, Almost there and more. X re-rolls just the row you're on. Worked out on the handheld.
 - **Surprise me** (Select) spins a reel of covers and stops on a game for you.
 - Folders as a grid, list, bookshelf, cartridge case or carousel, each layout opening them its own way; smart folders with rules (rating, developer, play
-  time…); collections, favourites and Up next. Multi-disc games are one tile.
+  time…); collections, favorites and Up next. Multi-disc games are one tile.
 - Search with filters by system, genre, year, rating, status and more.
 - A story too long for its box scrolls by itself when you rest on a game; **R3** reads it whole, on every layout.
 - Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB, SteamGridDB (your keys),
@@ -176,7 +180,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   video on each screen, your own pictures and GIFs as tile art, 15 widgets, picked from a gallery of live previews.
 - Real system art from the web, or Tandem's own drawn art sets.
 - Android icon packs (the ones made for Nova, Lawnchair and other launchers) on every app icon.
-- Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music. With iiDB,
+- Six original soundtracks, from the calm, airy Cloud to Plaza's marimba, nine UI sound packs, or your own music. With iiDB,
   **Game soundbites** play a short clip of the game you rest on, and the music steps back under it.
 - Share your look, or get one from the community gallery.
 - English, العربية (every screen mirrors), 日本語, 简体中文, Français, Español and Português (Brasil); Gregorian, Hijri or Chinese calendars.
@@ -184,14 +188,14 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 **Everyday**
 
 - Home-screen mode with an apps drawer, a dock and a screensaver.
-- **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Up next as coloured buttons in the middle of the
+- **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Up next as colored buttons in the middle of the
   top bar, on every layout. The other screen shows a live card of the one you highlight (your week, latest
-  trophies, newest pictures, what is up next), and a tap on anything there opens it. Colourful, or one quiet grey.
+  trophies, newest pictures, what is up next), and a tap on anything there opens it. Colorful, or one quiet gray.
   **Start › Tools** holds every one of Tandem's own apps, Files, Notes and the Handbook too, bar or no bar
   ([The top bar](docs/guide/controls.md#the-top-bar)).
 - A **Gallery** of your screenshots and clips, sorted by game: share one, or select several and delete them at once.
 - Quick settings (hold Start), a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
-  A/B per controller. Wi-Fi and Bluetooth show green when connected and grey when not, on the tiles and the status
+  A/B per controller. Wi-Fi and Bluetooth show green when connected and gray when not, on the tiles and the status
   pill on both screens. Hold A on either tile for what's nearby, strongest first, with a search and Sort & filter;
   join a network or pair a device from the pad.
 - **System** shows what's running and what fills your storage: close apps, browse folders, delete files
@@ -214,7 +218,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Make your own **Duo** in **Me**: Tandem's icon come alive, two rounded screens on a hinge, a Top with a glowing
   glass face and a Bottom with a belly screen. Shapes, finishes, faces, crests, bezels, decals and charms, with a live
   preview that moves in on what you change.
-  L1 and R1 switch tabs, X picks a random look; the Card tab holds your name, a greeting and a favourite game.
+  L1 and R1 switch tabs, X picks a random look; the Card tab holds your name, a greeting and a favorite game.
 - Turn on Bump and carry your handheld around. When another Tandem with Bump on comes within Bluetooth range, a
   phone included, you swap a small card.
 - Everyone you met walks around your Plaza, a deck above a sea of clouds whose sky follows the clock, under a
@@ -306,5 +310,6 @@ Bugs to [Issues](https://github.com/ZahakJ/tandem/issues), ideas and setups to
 ## License
 
 GPL-3.0-or-later ([LICENSE](LICENSE)), with a permission to ship Discord's Social SDK
-([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)). Nunito typeface under the SIL Open Font License. Not affiliated
+([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)). Nunito typeface under the SIL Open Font License. Arcade titles from
+BSD-licensed files of MAME ([notice](app/src/main/assets/licenses/BSD-3-Clause-MAME.txt)). Not affiliated
 with AYN or any emulator project. Game titles and artwork in the screenshots belong to their owners.

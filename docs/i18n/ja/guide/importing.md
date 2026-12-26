@@ -18,13 +18,21 @@ Tandemに乗りかえても、ほかの場所で積み上げてきたタイト�
 | 読みこみ元 | 場所 |
 | --- | --- |
 | ゲームの横にあるgamelist | `ROMs/<system folder>/gamelist.xml` |
-| ES-DE | 内部ストレージの`ES-DE/gamelists/<system>/gamelist.xml` |
+| ES-DE | 内部ストレージかSDカードの`ES-DE/gamelists/<system>/gamelist.xml` |
 | Cocoon | いちばん新しい`ROMs/backups/cocoon_backup_*`フォルダの、`categories/metadata/<system>/gamelist.xml` |
 
 `<system>`は、[`platforms.json`](platforms.md)にある機種の`id`か、`art`の名前のどれかです。たとえば3DSなら、`n3ds`でも`3ds`でもかまいません。
 
 > [!TIP]
 > Cocoonからインポートするときは、先にCocoonでバックアップを作り、それが`ROMs/backups/`に保存されているか確かめてください。
+
+## ES-DEのアートワークはそのままの場所で
+
+ES-DEが取得した画像・動画・説明書を、TandemはES-DEのフォルダから直接表示します。コピーは作りません。そのフォルダに書きこんだり、名前を変えたり、消したりすることも一切ありません。
+
+- **場所：** 内部ストレージかSDカードのいちばん上にある`ES-DE/downloaded_media`、またはES-DEの**Game media directory**で選んだフォルダ。
+- **ES-DEで新しく取得したもの**は、次のスキャンのあとに表示されます。インポートはいりません。
+- **自分で選んだものが先：** Tandemで選んだアート、ゲームのフォルダと`ROMs/downloaded_media`のアート、ES-DEのアートの順に使います。
 
 ## 引き継がれるもの
 

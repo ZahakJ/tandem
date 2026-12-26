@@ -293,7 +293,7 @@ It prints how late packets arrived, compared with the fastest one. Measured here
 - **PCIe power saving.** `options mt7921e disable_aspm=Y` in `/etc/modprobe.d/mt7921e.conf`, then a reboot. Before it, pings to the router averaged 70 to 110 ms under load; after, 15 to 18 ms.
 - **Wi-Fi power saving.** `nmcli connection modify "<network>" 802-11-wireless.powersave 2`.
 
-A crowded channel (many neighbours' networks on yours) adds 30 to 60 ms of jitter for every device and is not something the PC can fix; a cable takes the PC out of it.
+A crowded channel (many neighbors' networks on yours) adds 30 to 60 ms of jitter for every device and is not something the PC can fix; a cable takes the PC out of it.
 
 </details>
 

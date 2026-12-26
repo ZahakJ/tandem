@@ -3,14 +3,18 @@ package io.github.zahakj.tandem
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
+import android.os.MessageQueue.OnFileDescriptorEventListener.EVENT_INPUT
+import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.view.Display
+import io.github.zahakj.tandem.access.Access
+import io.github.zahakj.tandem.access.Handheld
 
 /**
  * Back to Tandem when the game ends. When the game Tandem started crashes or quits, Android shows whatever task was
  * underneath it: often Tandem, but sometimes an app opened earlier (a browser, Discord, Android's own launcher). The
- * companion ([CompanionActivity]) is up for the whole game, so while it is, it looks every few seconds (one Shizuku
- * `dumpsys`) at whether the game still plays (its emulator's game activity, see [step]); once it is gone, Tandem comes forward ([GameCompanion.backToTandem])
+ * companion ([CompanionActivity]) is up for the whole game, so while it is, it looks every few seconds (one
+ * `dumpsys`; with the handheld's own access only when something happened, see [Pace]) at whether the game still plays (its emulator's game activity, see [step]); once it is gone, Tandem comes forward ([GameCompanion.backToTandem])
  * and puts both screens back the way they were.
  *
  * Only when the game was the app in front the last time it looked: when the user switched to another app on purpose
@@ -24,6 +28,12 @@ import android.view.Display
  */
 object GameExit {
     const val INTERVAL_MS = 2_500L
+    /** With a watch over the game: the next look when nothing at all happens, should a word have been missed. */
+    const val SAFETY_MS = 5 * 60_000L
+    /** From a word that something happened to the look, so that Android is through with it. */
+    private const val SOON_MS = 300L
+    /** So many watches are started for one game, should they end by themselves. */
+    private const val WATCHES = 3
     private const val SCREEN_OFF_INTERVAL_MS = 10_000L
 
     /**
@@ -78,6 +88,25 @@ object GameExit {
         return Step(seen = false, back = back, had = had, close = had && !back && !handover)
     }
 
+    /**
+     * When to look next. The handheld's own access costs some fifty megabytes while it is up, so with a watch over the
+     * game (src/access/watch.c), which costs next to nothing, it is only used when something may have happened: then
+     * every [INTERVAL_MS] until two looks in a row found the same. Without one, every [INTERVAL_MS]. Plain, for tests.
+     */
+    class Pace {
+        private var last: Any? = null
+
+        /** Something may have happened: what was found before says nothing any more. */
+        fun changed() { last = null }
+
+        /** After a look that [found] this (null: it couldn't tell): the time to the next. */
+        fun next(found: Any?, watched: Boolean): Long {
+            val same = found != null && found == last
+            last = found
+            return if (watched && same) SAFETY_MS else INTERVAL_MS
+        }
+    }
+
     /** Watches [game] for [companion]; [start] when it shows, [stop] when it goes. */
     class Watch(
         private val companion: CompanionActivity,
@@ -93,6 +122,11 @@ object GameExit {
         private var thread: HandlerThread? = null
         private var seen = false
         private var menu = 0
+        private val pace = Pace()
+        /** What the last look found, for [pace]. */
+        private var found: Any? = null
+        /** Closes the watch over the game and ends the thread. */
+        private var end: () -> Unit = {}
 
         fun start() {
             if (thread != null) return
@@ -100,6 +134,45 @@ object GameExit {
             thread = t
             val handler = Handler(t.looper)
             val look = object : Runnable {
+                /** Tandem's end of the watch over the game. Only this thread has to do with it. */
+                private var watch: ParcelFileDescriptor? = null
+                private var watches = 0
+                /** It said something, so it can read Android's log: only then is it relied on. */
+                private var heard = false
+                /** The game is gone: nothing that still happens to it brings another look. */
+                private var over = false
+                private val off: () -> Unit = { handler.post { drop() } }
+
+                init { end = { handler.post { drop(); t.quitSafely() } } }
+
+                private fun drop() {
+                    val w = watch ?: return
+                    watch = null; heard = false
+                    Handheld.watches -= off
+                    t.looper.queue.removeOnFileDescriptorEventListener(w.fileDescriptor)
+                    runCatching { w.close() }
+                    pace.changed()
+                    again(INTERVAL_MS)
+                }
+
+                private fun again(ms: Long) { handler.removeCallbacks(this); if (thread === t && !over) handler.postDelayed(this, ms) }
+
+                /** A look just had the helper up: the moment to have the game watched. */
+                private fun watch() {
+                    if (watch != null || watches >= WATCHES || thread !== t || !Access.rests()) return
+                    watches++
+                    val w = Access.watch(game, off) ?: return
+                    watch = w
+                    // Whatever happened before it was there is found by two more looks.
+                    pace.changed()
+                    val said = ByteArray(64)
+                    t.looper.queue.addOnFileDescriptorEventListener(w.fileDescriptor, EVENT_INPUT) { fd, events ->
+                        val n = if (events and EVENT_INPUT != 0) runCatching { android.system.Os.read(fd, said, 0, said.size) }.getOrDefault(0) else 0
+                        // It ended by itself: back to looking all the time, or to another one.
+                        if (n <= 0) { handler.post { if (watch === w) drop() }; 0 } else { heard = true; pace.changed(); again(SOON_MS); EVENT_INPUT }
+                    }
+                }
+
                 override fun run() {
                     if (thread !== t) return
                     // Screen off: nobody can see what is in front, so no Shizuku call; look again once it is on.
@@ -107,16 +180,19 @@ object GameExit {
                         handler.postDelayed(this, SCREEN_OFF_INTERVAL_MS)
                         return
                     }
-                    if (lookOnce()) return
-                    handler.postDelayed(this, INTERVAL_MS)
+                    found = null
+                    if (lookOnce()) { over = true; drop(); return }
+                    if (found != null) watch()
+                    again(pace.next(found, heard))
                 }
             }
             handler.postDelayed(look, INTERVAL_MS)
         }
 
         fun stop() {
-            thread?.quitSafely()
+            if (thread == null) return
             thread = null
+            end()
         }
 
         /** True when the watch is over (Tandem is being brought back, or the companion closes). */
@@ -128,6 +204,7 @@ object GameExit {
             val r = step(seen, game, tasks, front, own, front != null && isGame(front), had, menu)
             seen = r.seen
             menu = r.menu
+            if (tasks != null) found = r to front
             if (r.had && !had) onHad()
             had = r.had
             // Gone (quit, crashed, killed, or back to its menu), whether or not Tandem comes back for it: no more

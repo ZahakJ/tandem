@@ -232,11 +232,11 @@ internal object KeyHints {
     private val shown = mutableStateListOf<Pair<Any, @Composable RowScope.() -> Unit>>()
     val row: (@Composable RowScope.() -> Unit)? get() = shown.lastOrNull()?.second
 
-    /** [hints] on the details screen while the popup they are for is [open]; with one screen, right here under the keys. */
+    /** [hints] on the details screen while the popup they are for is [open]; with one screen right here. */
     @Composable
     fun Show(modifier: Modifier = Modifier, open: Boolean = true, hints: @Composable RowScope.() -> Unit) {
-        if (SystemPrefs.data.singleScreen || !Facts.hasSecondScreen) {
-            Row(modifier, horizontalArrangement = Arrangement.spacedBy(14.dp), content = hints)
+        if (ScreenRoles.alone) {
+            FitHints(modifier, hints)
             return
         }
         val token = remember { Any() }
@@ -323,7 +323,8 @@ internal class Walk {
 }
 
 /** The search keyboards' width: keys a finger can hit, and room for the results beside them. */
-internal val SearchKeysWidth = 350.dp
+internal val SearchKeysWidth: Dp
+    @Composable get() = if (oneNarrow) 282.dp else 350.dp
 
 /** [query] with a space after it: never a leading or a second one, they'd only make "no matches" look odd. */
 internal fun spaced(query: String) = if (query.isBlank() || query.endsWith(" ")) query else "$query "

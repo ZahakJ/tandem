@@ -32,6 +32,33 @@
         <item quantity="other">%1$d sistemas</item>
     </plurals>
     <string name="library_settings_systems_help">Ative ou desative sistemas e escolha os emuladores.</string>
+    <string name="library_settings_esde">Emuladores do ES-DE</string>
+    <string name="library_settings_esde_help">Oferece também os emuladores instalados das listas do ES-DE.</string>
+    <string name="library_settings_esde_again">Ler o ES-DE de novo</string>
+    <string name="library_settings_esde_again_help">Lê as listas do ES-DE de novo agora.</string>
+    <string name="library_settings_esde_off">Primeiro ative Emuladores do ES-DE</string>
+    <string name="library_settings_esde_none">Nenhuma lista encontrada</string>
+    <string name="library_settings_esde_broken">Não dá para ler tudo de %1$s</string>
+    <string name="library_esde_left">Não usados do ES-DE</string>
+    <string name="library_esde_left_line">%1$s: %2$s</string>
+    <string name="library_esde_no_rule">as listas não dizem qual é o app</string>
+    <string name="library_esde_unknown">%1$s não é compatível</string>
+    <string name="library_esde_no_screen">a versão instalada não abre desse jeito</string>
+    <string name="library_esde_closed">outros apps não podem abri-lo</string>
+    <string name="library_esde_android">abre apps Android, não arquivos de jogo</string>
+    <string name="library_esde_unclear">não dá para ler o comando</string>
+    <string name="library_esde_gone">%1$s não está mais disponível.</string>
+    <string name="library_esde_gone_instead">%1$s não está mais disponível. %2$s entra no lugar.</string>
+    <plurals name="library_settings_esde_found">
+        <item quantity="one">%1$d emulador</item>
+        <item quantity="many">%1$d emuladores</item>
+        <item quantity="other">%1$d emuladores</item>
+    </plurals>
+    <plurals name="library_esde_left_more">
+        <item quantity="one">mais %1$d</item>
+        <item quantity="many">mais %1$d</item>
+        <item quantity="other">mais %1$d</item>
+    </plurals>
     <string name="library_settings_apps">Apps Android</string>
     <string name="library_settings_apps_value">Jogos e apps</string>
     <string name="library_settings_apps_help">Escolha quais apps contam como jogos.</string>
@@ -46,9 +73,9 @@
     <string name="library_settings_apps_open_one">Superior · uma tela</string>
     <string name="library_settings_apps_open_only_one">Só uma tela encontrada, então os apps abrem nela</string>
     <string name="library_settings_move">Segurar Voltar para mover</string>
-    <string name="library_settings_move_needs_shizuku">Requer Shizuku</string>
+    <string name="library_settings_move_needs_shizuku">Requer acesso ao dispositivo</string>
     <string name="library_settings_move_needs_home">Requer o serviço do botão Home</string>
-    <string name="library_settings_move_shizuku_toast">Isso requer o Shizuku</string>
+    <string name="library_settings_move_shizuku_toast">Primeiro ative o acesso ao dispositivo nas Configurações</string>
     <string name="library_settings_move_home_toast">Isso requer o serviço do botão Home</string>
     <string name="library_settings_move_off">Desativado</string>
     <string name="library_settings_move_apps">Apps</string>
@@ -557,11 +584,13 @@
     <string name="library_art_kind_front">Scan da caixa</string>
     <string name="library_art_kind_spine">Lombada</string>
     <string name="library_art_kind_logo">Logo</string>
+    <string name="library_art_kind_icon">Ícone</string>
     <string name="library_art_kind_yours">Sua imagem</string>
     <string name="library_art_kind_other">Imagem</string>
     <string name="library_art_origin_yours">Seu arquivo</string>
     <string name="library_art_origin_download">Baixada</string>
     <string name="library_art_origin_folder">Pasta de arte</string>
+    <string name="library_art_origin_game">Do jogo</string>
     <string name="library_screenart_preview">Prévia</string>
     <string name="library_screenart_top">Tela superior</string>
     <string name="library_screenart_bottom">Tela inferior</string>
@@ -578,6 +607,7 @@
     <string name="library_screenart_file_sub">Uma imagem do portátil, mostrada nesta tela</string>
     <string name="library_screenart_small">Pequena demais para preencher a tela inferior: aparece inteira e menor, sobre um desfoque dela mesma</string>
     <string name="library_gedit_on_screens">Nas telas</string>
+    <string name="library_gedit_on_screen">Na tela</string>
     <string name="library_gedit_its_pictures">A arte do jogo</string>
     <string name="library_gedit_on_top">Na tela superior agora</string>
     <string name="library_gedit_on_bottom">Na tela inferior agora</string>

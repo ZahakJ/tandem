@@ -538,7 +538,7 @@ fun AppWidgetPicker() {
                     is AppWidgetTarget.GridAt -> Tx.s(R.string.widgets_place_grid) to Palette.Butter
                     is AppWidgetTarget.FolderAt -> Tx.s(R.string.widgets_app_in_folder) to Palette.Butter
                 }
-                Pill(where, color)
+                if (t !is AppWidgetTarget.Area || !ScreenRoles.oneScreen) Pill(where, color)
                 Spacer(Modifier.weight(1f))
                 ButtonHint("A", Tx.s(R.string.widgets_ed_add_hint), Palette.Mint)
                 Spacer(Modifier.width(12.dp))

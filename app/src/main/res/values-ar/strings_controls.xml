@@ -46,7 +46,9 @@
     <string name="controls_command_options">خيارات اللعبة</string>
     <string name="controls_command_options_help">يفتح خيارات العنصر المحدّد.</string>
     <string name="controls_command_action">تبديل الشاشتين / بحث</string>
+    <string name="controls_command_action_one">بحث / حذف حرف</string>
     <string name="controls_command_action_help">بحث، أو تبديل الشاشتين على شبكة الأيقونات. ويحذف حرفًا على لوحة المفاتيح.</string>
+    <string name="controls_command_action_help_one">بحث. ويحذف حرفًا على لوحة المفاتيح.</string>
     <string name="controls_command_start">قائمة Start</string>
     <string name="controls_command_start_help">لوحة Start؛ في الإعدادات يُغلقها، وفي النماذج يؤكّد.</string>
     <string name="controls_command_quick">الإعدادات السريعة</string>
@@ -56,7 +58,7 @@
     <string name="controls_command_switcher_chord">الألعاب الجارية، بأزرار معًا</string>
     <string name="controls_command_switcher_chord_help">يفتح مبدّل الألعاب بزرين يُضغطان معًا.</string>
     <string name="controls_command_surprise">فاجئني</string>
-    <string name="controls_command_surprise_help">يقفز إلى لعبة عشوائية لم تلعبها بعد. وهو أيضًا «تراجع» على الرسائل.</string>
+    <string name="controls_command_surprise_help">يفتح «لعبتك التالية». اضغطه هناك مرة أخرى لفكرة عشوائية. وهو أيضًا «تراجع» على الرسائل.</string>
     <string name="controls_command_hidden">الألعاب المخفية</string>
     <string name="controls_command_hidden_help">يفعّل الوضع الخاص، ثم يُظهر ألعابك المخفية أو يخفيها.</string>
     <string name="controls_command_previous">التبويب أو الصفحة السابقة</string>
@@ -77,6 +79,8 @@
     <string name="controls_command_clip_help">يسجّل 15 ثانية من اللعبة التي على الشاشة الأخرى. اضغط مجددًا للإيقاف.</string>
     <string name="controls_command_story">اقرأ الحكاية</string>
     <string name="controls_command_story_help">يفتح حكاية اللعبة المحدّدة كاملةً.</string>
+    <string name="controls_command_search">بحث</string>
+    <string name="controls_command_search_help">يبحث في ألعابك، من الرئيسية ومن أي قائمة ألعاب.</string>
     <string name="controls_command_home">Home في ذراع التحكّم</string>
     <string name="controls_command_home_help">الضغطة القصيرة Home، والمطوّلة حسب إعداد «الضغط مطوّلًا على Home».</string>
 
@@ -133,12 +137,12 @@
     <string name="controls_deck_layout_game">مفاتيح اللعب</string>
     <string name="controls_deck_direct">مباشر</string>
     <string name="controls_deck_shell">Shell</string>
-    <string name="controls_deck_no_shizuku">يحتاج Shizuku</string>
+    <string name="controls_deck_no_shizuku">يحتاج صلاحيات الجهاز</string>
     <string name="controls_deck_connecting">جارٍ الاتصال…</string>
     <string name="controls_deck_direct_said">المفاتيح والمؤشر تذهب مباشرة إلى خدمة الإدخال في Android، في أجزاء من الثانية</string>
     <string name="controls_deck_shell_said">منع Android وصول Tandem إلى خدمة الإدخال، فكل مفتاح ينفّذ أمر إدخال: يستغرق لحظة، والنقرات تقع حيث يشير مؤشر اللوحة</string>
-    <string name="controls_deck_no_shizuku_said">شغّل Shizuku واسمح لـ Tandem، ثم افتح لوحة اللمس من جديد</string>
-    <string name="controls_deck_connecting_said">أسأل Shizuku…</string>
+    <string name="controls_deck_no_shizuku_said">فعّل «صلاحيات الجهاز»، ثم افتح لوحة اللمس من جديد</string>
+    <string name="controls_deck_connecting_said">لحظة…</string>
     <string name="controls_deck_trackpad_hint">اسحب للتأشير · المس للنقر · إصبعان للنقر الأيمن أو التمرير</string>
     <string name="controls_deck_sensitivity">حساسية لوحة التتبّع</string>
     <string name="controls_deck_sensitivity_help">اضبط سرعة حركة المؤشّر.</string>
@@ -157,7 +161,7 @@
     <string name="controls_padlink_no_pads">صِل ذراع تحكّم أولًا</string>
     <string name="controls_padlink_no_helper">هذه النسخة من Tandem بلا أداة مساعدة لذراع التحكّم.</string>
     <string name="controls_padlink_no_builtin">لا يوجد في هذا الجهاز ذراع تحكّم مدمج ليحلّ محلّه.</string>
-    <string name="controls_padlink_needs_shizuku">شغّل Shizuku لاستخدام ذراع تحكّم آخر في الألعاب.</string>
+    <string name="controls_padlink_needs_shizuku">فعّل «صلاحيات الجهاز» لاستخدام ذراع تحكّم آخر في الألعاب.</string>
     <string name="controls_padlink_builtin">عدت إلى الأزرار المدمجة</string>
     <string name="controls_padlink_playing">تلعب بـ %1$s</string>
     <string name="controls_padlink_failed">تعذّر استخدام %1$s</string>

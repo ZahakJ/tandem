@@ -84,11 +84,11 @@ Starting it, Tandem hands the emulator the playlist, so DuckStation, RetroArch a
 
 **Make playlists (.m3u)** in **Settings › Library & art › Sorting & discs** writes a playlist next to the discs of every game grouped by names, for emulators that change discs only with one. It first shows what it will write ("Metal Gear Solid: 2 discs → `Metal Gear Solid (USA).m3u`") and moves or renames nothing. Its toast has **Undo**; later, delete the `.m3u` it made (each starts with `# Made by Tandem`).
 
-Play time, favourites and details stay with the game: it keeps the playlist's key, or disc 1's. What other discs had as tiles of their own before (play time, sessions, a favourite) joins it once, at the next scan. Art scraped for disc 1 shows for the playlist too.
+Play time, favorites and details stay with the game: it keeps the playlist's key, or disc 1's. What other discs had as tiles of their own before (play time, sessions, a favorite) joins it once, at the next scan. Art scraped for disc 1 shows for the playlist too.
 
 ## Artwork
 
-Tandem uses the artwork you already have, laid out the way ES-DE and similar frontends do it, and can download the rest for you.
+Tandem uses the artwork you already have, laid out the way ES-DE and similar frontends do it, and can download the rest for you. ES-DE's own folder is read where it is, with nothing copied: see [Importing](importing.md).
 
 ```text
 ROMs/downloaded_media/<system>/<kind>/<game file name>.png
@@ -101,6 +101,23 @@ A picture belongs to a game when its name is the game's file name without the ex
 | Cover (grid tiles) | `icon`, `covers`, `box2dfront`, `boxart` |
 | Hero (bottom screen) | `hero`, `fanart`, `screenshot_title`, `titlescreens`, `screenshot_gameplay`, `screenshots` |
 | Logo (bottom screen) | `logo`, `marquees`, `wheel` |
+
+**Pictures from the games.** Many games carry a picture in their own file. A game with no art of yours and none downloaded shows it by itself, without the internet: the icon of a DS, 3DS or PSP game, a GameCube banner, a PlayStation 3 or Wii U background. A small icon is set whole in a tile, never blown up. Any other art takes its place as soon as there is some, and the game keeps its name.
+
+| System | Files it reads |
+| --- | --- |
+| Nintendo DS | `.nds`, `.dsi`, `.ids`, and one of these in a `.zip` |
+| Nintendo 3DS | `.cia`, `.3dsx`; `.3ds`, `.cci`, `.cxi`, `.app` that aren't encrypted |
+| PSP | `.iso`, `.cso`, `.pbp` |
+| PlayStation | `.pbp` |
+| PlayStation 3 | game folders, `.iso` that aren't encrypted |
+| GameCube | `.iso`, `.gcm`, `.ciso`, `.gcz`, `.rvz` |
+| Dreamcast | `.gdi`, `.cue`, for the discs that have a picture |
+| Wii U | games kept as folders |
+| Switch homebrew | `.nro` |
+| Java phones, PICO-8 | `.jar`, `.p8`, `.p8.png` |
+
+Tandem reads each file once, never while a game runs, and never changes it. Encrypted games are left alone. In **Edit game** › **Art**, the picture is one more choice, marked **From the game**. To turn it off: **Settings › Library & art › Pictures from games**.
 
 **Downloading art.** With no account, through LaunchBox and libretro: **Settings › Library & art › Scrape library**, **Scrape these games** on a system, or **Find art** in a game's edit screen (<kbd>Y</kbd> › **Edit game**). [Artwork and scraping](scraping.md) walks through it, and [Privacy and scraping](privacy.md#what-is-sent-and-to-whom) says what each source receives. Tandem never changes or deletes artwork you put there yourself; **Clear downloaded media** removes only what it downloaded.
 
@@ -213,7 +230,7 @@ Games you install in [DroidDeck](https://github.com/Droid-Deck/DroidDeck/release
 
 - **When Tandem looks.** When it starts, when you come back to it, and on **Rescan games**. It's cheap: if neither app's library changed since last time, nothing is read again.
 - **One tile per game.** A game both apps have is one tile, matched by the store's own id (the Steam app id, Epic's app name, GOG's or Amazon's product id; by name, within the same store, only when an app doesn't say). It starts in the app you last played it in, in either app, else in DroidDeck. <kbd>Y</kbd> › **Edit game** › **Play** › **Emulator** switches to the other one for that game, and offers only the apps that have it (a Steam game can go to any of them).
-- **Uninstalled in the app, gone from Tandem** on the next look. Its play time, favourite, status and last played stay, and come back with it if you install it again. A game in both apps keeps its tile, and everything on it, while either still has it.
+- **Uninstalled in the app, gone from Tandem** on the next look. Its play time, favorite, status and last played stay, and come back with it if you install it again. A game in both apps keeps its tile, and everything on it, while either still has it.
 - **Your own shortcut wins.** If a file in your folders is for the same game (a `.steam` or `.steamappid` file with its app id, or a store's file from **Export for frontend** such as `Some Game.epic`), you get one tile, yours: its name, art and records. If it has no box art, hero or logo of its own, it gets the apps' pictures. Started in an app that has the game, it is given that app's own id, so a GameNative export for Epic starts in DroidDeck too.
 - **Playing.** Continue, resume, close and play time work as for any game. The game menu has no **Delete** for these: uninstall the game in its app.
 - **Settings › Library & art › DroidDeck** and **› GameNative** say how many games Tandem found there (every store counted), or why it found none ("isn't installed", "Needs root"), and each has a switch to leave that app's games out. <kbd>A</kbd> on the status looks again.
@@ -285,15 +302,28 @@ Hidden games are left out of everything unless **Show hidden games** is on.
 | Hidden gems | Among the best-rated games you own, not started, and outside the three genres you play most. |
 | From the shelf | Shelved or in the backlog for two months, then games in your library half a year and never started. |
 | New in your library | Added in the last two weeks and not played yet (not right after the first scan, when everything is new). |
-| More … for you, Something different | Your favourite genre, and a genre you rarely play. |
+| More … for you, Something different | Your favorite genre, and a genre you rarely play. |
 
 A row shows only when something fits it. The bottom screen says why the highlighted game is there in a sentence ("About 2 h left by HowLongToBeat.", "Same studio as Hades, which you finished: Supergiant Games."), with the facts behind it as chips (time left, achievements, your time in its genre, up to three). While the board is open (a page, or a popup on the icon grid) the reason shows in large type (on the icon grid, in place of the game's story) with a **This week** chip and the row's name, and the button hints are the board's own: <kbd>X</kbd> Re-roll, <kbd>Y</kbd> Options. As a page or a popup the board fits its height: the banner and two whole rows always show, the cards growing into the room there is, and the highlighted row always shows whole.
 
 - **It stays put all week.** The picks are drawn with the week (Monday to Sunday) and a number made once on your handheld, so the board is the same every time you open it, and different from anyone else's. A game you start leaves its row (another takes its place); a new week brings a new board. Games shown in the last four weeks stay out while there is anything else to show, and no one system or genre fills the board.
 - <kbd>X</kbd> on a row draws it again, a little further down its list: as many games as it had, all different, and none it just showed while it has others. Once a row has shown everything it has this week, it fills up again with the ones it showed longest ago. Nothing else on the board moves: the highlight stays on the same card, now with the new game in it. <kbd>Y</kbd> on a pick has **Other picks for this row** and **Don't suggest this** (it is never suggested again, until **Settings › Playing › Reset suggestions**), each with Undo. Played it elsewhere? **Status › Finished** marks it without a play session and the board moves on; **Add to Up next** puts it at the top of the board.
-- <kbd>Select</kbd> (Surprise me) lands on a game from this week's board first, each once, then on a game you've never played.
+- <kbd>Select</kbd> opens [Play next](#play-next), which works from the same knowledge. A game you said isn't for you stays out of it too.
 - **Settings › Playing › Between games › Weekly picks** switches the collection off; **Reset suggestions** forgets the games you said aren't for you, what the board showed lately and this week's re-rolls.
-- It is worked out on the handheld from what Tandem already knows: play time and sessions, statuses, favourites, genres, studios, ratings, HowLongToBeat times you scraped, achievements already fetched, and when each game was added. Nothing is sent anywhere, and your taste is counted afresh each time, never stored. Hidden games never take part, even while they are showing. What it keeps (the not-for-me list, what it showed lately, this week's re-rolls) is in `week.json`, backed up with your game data and never in a shared look.
+- It is worked out on the handheld from what Tandem already knows: play time and sessions, statuses, favorites, genres, studios, ratings, HowLongToBeat times you scraped, achievements already fetched, and when each game was added. Nothing is sent anywhere, and your taste is counted afresh each time, never stored. Hidden games never take part, even while they are showing. What it keeps (the not-for-me list, what it showed lately, this week's re-rolls) is in `week.json`, backed up with your game data and never in a shared look.
+
+## Play next
+
+![Play next on the top screen: one idea in full art, Tiny Tactics under Carry on, with the reason "Last played yesterday. Sessions run about 28 min." and four more ideas in a row below.](../../site/assets/screenshots/guide/play-next.webp "Play next")
+![The bottom screen of Play next: How long do you have? with 20 min, 1 to 2 h and All evening, What kind? with Carry on, Something new and Quick to finish, then the Journal, Trophies and Stats, and Your list.](../../site/assets/screenshots/guide/play-next-bottom.webp "The choices on the bottom screen")
+
+<kbd>Select</kbd> opens **Play next**: one idea for what to play now, in full art, with the reason beside it ("Last played 3 days ago. About 2 h left."). <kbd>A</kbd> plays it.
+
+- **Left** and **Right** turn to another idea. <kbd>X</kbd> sets one aside for a few days (**Not now**). <kbd>Select</kbd> again is Surprise me: the reel of covers lands on another idea.
+- **Down** goes to the choices on the other screen: how long you have (20 min, 1 to 2 h, all evening) and what kind (carry on, something new, quick to finish). <kbd>X</kbd> there clears them.
+- Every reason is one Tandem can prove on the handheld: no time left without a known length, no "fits 20 minutes" before a game has had three sittings. Hidden games never appear.
+- <kbd>Y</kbd> › **Ideas at once** shows three ideas side by side in place of one.
+- <kbd>L1</kbd> and <kbd>R1</kbd> go on to the Journal, Trophies and Stats, and <kbd>B</kbd> in any of them goes back to where you opened them.
 
 ## Home folders
 
@@ -310,7 +340,7 @@ Make your own folders on the icon grid to group games, apps and systems however 
 | View | What it looks like |
 | --- | --- |
 | Grid | Tiles, as on the home grid |
-| Shelf | Spines on shelves, each in its cover's colour with the game's logo and status; the highlighted one swings round to show its cover in the cover's own proportions. Folders inside get shelves of their own. **Settings › Make it yours › Games › Shelf look** picks a wood, matte or open bookcase |
+| Shelf | Spines on shelves, each in its cover's color with the game's logo and status; the highlighted one swings round to show its cover in the cover's own proportions. Folders inside get shelves of their own. **Settings › Make it yours › Games › Shelf look** picks a wood, matte or open bookcase |
 | Case | Each game as the real thing for its system (a Switch card, a red Switch 2 card, a cartridge, a disc in a sleeve) in a foam-lined case, lifting out when highlighted |
 | Carousel | One cover at a time, the others turning away, with the name, status and play time under it |
 
@@ -386,7 +416,7 @@ For a quick look without making a folder, [search](controls.md#search)'s filters
 
 Everything you can change about one game is on one screen: <kbd>Y</kbd> on the game › **Edit game** (on the icon grid, <kbd>Y</kbd> › **Edit** on its tile). The game's box art sits big on the left with Pip beside it, and under it a small copy of the bottom screen as it shows the game (its picture with the logo), which follows every change. On the right are five sections. <kbd>L1</kbd> / <kbd>R1</kbd> step between them, or tap one.
 
-![The edit screen of a game with no art yet: the Art section open, Find art highlighted and saying Box art, Hero and Logo are missing, and six empty picture tiles under it.](../../site/assets/screenshots/guide/game-edit-no-art.webp "A new game's edit screen (an illustration with a made-up game)")
+![The edit screen of a game with no art yet: the Art section open, Find art highlighted and saying Box art, Hero and Logo are missing, and under On the screens the top and the bottom screen still empty.](../../site/assets/screenshots/guide/game-edit-no-art.webp "A new game's edit screen (an illustration with a made-up game)")
 
 | Section | What's in it |
 | --- | --- |
@@ -394,7 +424,7 @@ Everything you can change about one game is on one screen: <kbd>Y</kbd> on the g
 | **Details** | Title, year, genres, developer, publisher, players, rating and description; **Unlock everything**; the game's **Manual** and its **Achievements** match |
 | **Play** | **Emulator**, **Custom launch**, **Build native version** (Switch games Peanuts Native can build), **Start on**, **Bottom screen while playing**, **Companion app** and **Close it with the game**, and on AYN handhelds **Performance mode**, **Fan mode** and **Refresh rate** |
 | **Organize** | Favorite, Status, Up next, Notes, Pin to home, Hide this game, Play sessions…. On a home-grid tile: Move to folder…, Also add to folder…, Take out of the folder, Sort this folder…, Remove from home |
-| **Reset & delete** | **Reset details**, **Reset play history**, **Delete game…** (Uninstall app… for an Android game) |
+| **Reset & delete** | **Reset details**, **Reset play history**, **Archive…**, **Delete game…** (Uninstall app… for an Android game) |
 
 <kbd>B</kbd> steps back one level (a choice, a picture's page, a folder list) and closes the screen from a section; <kbd>Y</kbd> closes it at once. A choice (Start on…) lists its options with <kbd>A</kbd>, the one in use ticked; <kbd>◀</kbd> / <kbd>▶</kbd> step through them too. **Emulator** opens the [emulator picker](#choosing-an-emulator) instead. A long press on a row says what it means.
 
@@ -412,7 +442,7 @@ Offline, the card says only what is on the handheld was searched. In private mod
 
 ![Find art after a search that found nothing: the card says Nothing found in LaunchBox, with Another name…, Choose from results, Pick a picture and Set up SteamGridDB under it, and a line naming the sources still waiting for a key.](../../site/assets/screenshots/guide/game-edit-find-nothing.webp "When nothing is found (an illustration with a made-up game)")
 
-![The edit screen of Super Mario 3D Land on Art: Find art (All there), then On the screens: the top and the bottom screen both showing the hero, as Tandem's pick, and Its art below.](../../site/assets/screenshots/guide/game-edit-art.webp "Art, with every picture")
+![The edit screen of Coral Quest on Art: On the screens, with the top and the bottom screen both showing the hero as Tandem's pick, and Its art below with the box art, the hero and the logo.](../../site/assets/screenshots/guide/game-edit-art.webp "Art, with every picture")
 
 **One picture.** <kbd>A</kbd> on a tile shows it big, says where it came from (you chose it, a scrape found it, or it is the game's art folder's) and which screen shows it now (**On the top screen now**), and offers:
 
@@ -439,12 +469,13 @@ A game has pictures (box art, a hero, a logo, screenshots…), and each screen s
 
 <kbd>A</kbd> on a screen opens its page.
 
-![The top screen's page for Mario Kart 7: the screen big showing the hero (Tandem's pick, 1920×1080 from LaunchBox), then All art: Let Tandem choose ticked and every picture as a tile with its kind, size and where it came from.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page")
+![The top screen's page for Coral Quest: the screen big showing the hero (Tandem's pick, 1920×1080 from the art folder), then All art: Let Tandem choose ticked and every picture as a tile with its kind, size and where it came from.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page")
 
 - At the top, that screen big, cropped the way it really is (the bottom one shows a picture too small to fill it whole and smaller, over a blur of itself). It shows the highlighted picture as you move, with **Preview** and what <kbd>A</kbd> will do.
 - **Let Tandem choose** comes first, showing the picture Tandem would pick. It is ticked while Tandem chooses; <kbd>A</kbd> hands the screen back to it.
 - Then **All art**: everything the game has, from its details and from every art folder (several versions of one kind too), each with its kind (Hero, Banner, Fan art, Title screen, Screenshot, Box art, Box scan, Logo, Your picture), its size in pixels and where it came from (SteamGridDB, ScreenScraper, LaunchBox, IGDB, libretro, Steam, **Your file**, **Downloaded** by an older Tandem, or **Art folder** for pictures you or another front end put there). The one on the screen is ticked, with **Tandem's pick** or **Your pick**; Pip's mark sits on the one Tandem would choose. A size in orange is too small to fill the bottom screen. The ones that can fill a screen come first, the biggest first.
 - <kbd>A</kbd> on a picture shows it on this screen at once. Undo puts back what was there. For both screens, choose it on each.
+- <kbd>R2</kbd> on a picture is **Adjust**: choose which part of it this screen shows. The other screen has the whole picture with a frame round that part, and this one shows the result as you go. The D-pad or stick moves the frame, <kbd>L1</kbd> / <kbd>R1</kbd> go further out or closer in (they stop for a moment where the picture just fills the screen), and a finger drags and pinches on either screen. <kbd>A</kbd> keeps it, <kbd>Y</kbd> goes back to **Automatic**, <kbd>B</kbd> leaves it as it was. Each picture remembers its own, for each screen.
 - **Get more art**: **Find art** (as above), **Choose from the sources** (what SteamGridDB, ScreenScraper, IGDB and LaunchBox have, as you set them up), **Set up SteamGridDB** while it has no key (a free key brings big heroes, logos and tall Switch covers), and **Add from a file**: a picture on the handheld, kept in `ROMs/tandem/art/games/<system>/` and shown on this screen. Tandem also shows any picture you put in `ROMs/downloaded_media/<system>/fanart/` (named like the game's file).
 
 Changing a picture on its own page (a new hero, say) shows at once everywhere: the tiles, the screens here, and the home behind.
@@ -466,7 +497,7 @@ A few things per game live in their sections too:
 | Companion app (**Play**) | An Android app (a guide, a map, a music player) started on the bottom screen with the game, in place of Tandem's companion. **Close it with the game** closes it when you are back in Tandem (this needs Shizuku), or leaves it running. |
 | Achievements (**Details**) | The RetroAchievements game this one is matched to. Its page lists the closest games from RetroAchievements when you are signed in, **Type ID** takes the number from the game's page address, and **No achievements** turns them off for this game. **Automatic** goes back to Tandem's own match by file and title. |
 | Manual (**Details**) | The game's manual or guide: the one found by name in `ROMs/manuals`, or a file you pick (**Choose file**), which is copied in and remembered for this game. **Read** opens it. See [Manuals and guides](#manuals-and-guides). |
-| Logo size and place (**Art**) | The logo's **Size** (50–150 %), its **Place** (Auto, Left, Centre, Right, Top or Bottom) and a nudge each way, each stepped with <kbd>◀</kbd> / <kbd>▶</kbd>, over the game's art. The other screen and the small copy on the left show each change as you make it. |
+| Logo size and place (**Art**) | The logo's **Size** (50–150 %), its **Place** (Auto, Left, Center, Right, Top or Bottom) and a nudge each way, each stepped with <kbd>◀</kbd> / <kbd>▶</kbd>, over the game's art. The other screen and the small copy on the left show each change as you make it. |
 
 A companion app starts only with two screens, when the game starts on the top screen and its system doesn't leave the bottom screen to the emulator. The bottom screen shows a small badge for a game with one.
 
@@ -491,15 +522,20 @@ The status shows on the other screen with the game, beside its play time against
 
 ### Your own statuses
 
-**New status**, at the end of the list, makes one of your own: a name (up to 24 characters), an icon and a colour. <kbd>Start</kbd> saves it and gives it to the game. You can have twelve. **Edit statuses** changes or deletes them; Tandem asks once and says how many games will be left without a status.
+**New status**, at the end of the list, makes one of your own: a name (up to 24 characters), an icon and a color. <kbd>Start</kbd> saves it and gives it to the game. You can have twelve. **Edit statuses** changes or deletes them; Tandem asks once and says how many games will be left without a status.
 
 They show up everywhere the others do: on the game, in search, in smart folders, as collections and in Stats. They count as neither finished nor backlog, and Tandem never changes one by itself.
 
 ### Trophies
 
+![The Trophies page: Week on, a silver trophy within reach, "Play 7 days in a row" with a bar at 6 of 7, its medal large beside it and a row of medals below.](../../site/assets/screenshots/guide/trophies.webp "Trophies")
+![The bottom screen of Trophies: the filters Closest, All, Locked, Can be missed and Finished, the sources, and the list with Week on highlighted and what is left for each.](../../site/assets/screenshots/guide/trophies-bottom.webp "The list on the bottom screen")
+
 Tandem gives its own trophies, earned from your play and your games' statuses on every system, Switch and PC games included: 25 of them in bronze, silver and gold (play an hour, finish five games, play seven days in a row, start a game before 7 in the morning…) and a platinum **Tandem master** for earning all the others. Each one is celebrated as you earn it.
 
 They're worked out from your play history each time, so they never disagree with it; only the day each was first earned is kept.
+
+The **Trophies** page shows one at a time, the closest first, with how far along you are: "3 h 30 min to go", or "2 left in" a game. Each of Tandem's trophies has a symbol of its own on a medal in its metal: a ring that fills while it is still to earn, solid once it is yours. An achievement shows its own badge, over its game's picture. The shelf under it holds the ones in view, the medals you earned lately and, crowned, the games with every achievement earned. The other screen has the list and two filters: **Closest**, **All**, **Locked**, **Can be missed** or **Finished** (the games you finished, the latest first, each with its day), and where from (Tandem, RetroAchievements, Steam). **Left** and **Right** go through them and <kbd>A</kbd> starts the game. <kbd>Y</kbd> (**More**) has your accounts (Tandem's count by metal, your RetroAchievements profile, your Steam account; <kbd>A</kbd> signs in or looks again) and everything earned in the last 30 days in one list, where <kbd>A</kbd> goes to that trophy. <kbd>L1</kbd> and <kbd>R1</kbd> go on to the Journal and Stats.
 
 ### RetroAchievements
 
@@ -511,7 +547,7 @@ Sign in with your RetroAchievements username and Web API key in **Settings › L
 Then:
 
 - **The bottom screen** shows your progress under the highlighted game's play time.
-- **<kbd>Y</kbd> › Achievements** on the game lists the whole set: how many you have and your points (and how many in hardcore and softcore), then each achievement with its badge (grey while locked), description, points, how rare it is (the share of the game's players who have it), when you got it and in which mode, and a **Missable** tag on the ones you can miss for good. The other screen shows the highlighted one with its whole description.
+- **<kbd>Y</kbd> › Achievements** on the game lists the whole set: how many you have and your points (and how many in hardcore and softcore), then each achievement with its badge (gray while locked), description, points, how rare it is (the share of the game's players who have it), when you got it and in which mode, and a **Missable** tag on the ones you can miss for good. The other screen shows the highlighted one with its whole description.
 
   | Button | What it does |
   | --- | --- |
@@ -539,16 +575,16 @@ A Steam game (a `.steam` shortcut, see [Windows and Steam games](#windows-and-st
 
 Then:
 
-- **The bottom screen** shows a **Steam** pill, how many you have unlocked, and the latest unlocks with the next few to get in grey, under the game's play time.
-- **<kbd>Y</kbd> › Achievements** on the game lists every one: its icon (grey while locked), name, description (a hidden one says so until you unlock it), when you unlocked it, and how rare it is as the share of players who have it. <kbd>A</kbd> says the description; <kbd>X</kbd> asks Steam again.
-- **Stats › Achievements** has your Steam account beside your RetroAchievements profile, puts both services' unlocks from the last 30 days in one list (Steam's with a **Steam** pill), and lists every Steam game with achievements under them. <kbd>A</kbd> on a game opens its list.
+- **The bottom screen** shows a **Steam** pill, how many you have unlocked, and the latest unlocks with the next few to get in gray, under the game's play time.
+- **<kbd>Y</kbd> › Achievements** on the game lists every one: its icon (gray while locked), name, description (a hidden one says so until you unlock it), when you unlocked it, and how rare it is as the share of players who have it. <kbd>A</kbd> says the description; <kbd>X</kbd> asks Steam again.
+- **Trophies** lists Steam's achievements with everything else: the **Steam** filter shows only them, and <kbd>Y</kbd> (**More**) has your Steam account beside your RetroAchievements profile, with both services' unlocks from the last 30 days in one list.
 - **When you come back** from a Steam game, Tandem looks it up in the background and Pip tells you what you unlocked: one message per achievement, with its icon and how rare it is, for the first three, then one for the rest. Nothing is said the first time a game is looked up, so signing in with a hundred achievements already earned stays quiet.
 
 A streamed Steam game ([a `.moonlight` file](streaming.md#a-tile-for-each-streamed-game)) joins in once its file has a `[steam] <app id>` line. Hidden games are never looked up, and nothing is sent in private mode. What Steam receives is in [Privacy](privacy.md#what-is-sent-and-to-whom).
 
 ## Your rating
 
-<kbd>Y</kbd> › **Your rating** gives a game half a star to five. <kbd>◀</kbd> <kbd>▶</kbd> move by half a star, or slide a finger over the stars. <kbd>A</kbd> saves, <kbd>X</kbd> clears it, <kbd>B</kbd> leaves it as it was. In the Journal, <kbd>X</kbd> rates the highlighted game.
+<kbd>Y</kbd> › **Your rating** gives a game half a star to five. <kbd>◀</kbd> <kbd>▶</kbd> move by half a star, or slide a finger over the stars. <kbd>A</kbd> saves, <kbd>X</kbd> clears it, <kbd>B</kbd> leaves it as it was. In the Journal, <kbd>Y</kbd> › **Rate** rates the highlighted game.
 
 It is yours alone: scraping never touches it, and the downloaded rating keeps its own place. Sort and filter by it, use it in smart folders, and find your best under **Top rated** in Stats.
 
@@ -558,50 +594,54 @@ Your statuses and ratings stay on the handheld and in your [backups](#back-up-an
 
 Tandem records how long you play each game, from the moment it starts a game until it's back on screen.
 
-For each game you get the total time played, the number of times you started it, and when you last played. The bottom screen shows them, and folders show the total for everything inside. To clear a game's history, <kbd>Y</kbd> › **Edit game** › **Reset & delete** › **Reset play history**. The **Journal** keeps a timeline of sessions with your own notes.
+For each game you get the total time played, the number of times you started it, and when you last played. The bottom screen shows them, and folders show the total for everything inside. To clear a game's history, <kbd>Y</kbd> › **Edit game** › **Reset & delete** › **Reset play history**. The **Journal** keeps every day you played as a page, with your own notes.
 
 > [!NOTE]
 > A session shorter than ten seconds is treated as a false start and not counted (the game still becomes your last played, so Continue shows it), and a single session counts for at most six hours, in case the device went to sleep with a game open.
 
 ### Stats
 
-The **Stats** screen opens from the **Stats** button in the system bar, <kbd>Start</kbd> › **Tools** › **Stats**, the **Stats** or **Trophies** app on the icon grid, or the **★ Stats** chip in the top bar when it is turned on. <kbd>L1</kbd> / <kbd>R1</kbd> switch its tabs:
+![Stats on the top screen: Your week, "6 h 20 min across 4 games. Coral Quest most of all.", and four hills with their names and times, the tallest for Coral Quest at 3 h.](../../site/assets/screenshots/guide/stats-hills.webp "Stats")
+![The bottom screen of Stats: the tabs This week, This month, This year and Library, the four games with a bar, their time and sessions, and the cards Longest sitting and You play most.](../../site/assets/screenshots/guide/stats-hills-bottom.webp "The games on the bottom screen")
+
+The **Stats** screen opens from the **Stats** button in the system bar, <kbd>Start</kbd> › **Tools** › **Stats**, the **Stats** app on the icon grid, or the **★ Stats** chip in the top bar when it is turned on. Your play stands as a range of hills, one for each game and as tall as its hours, under a sentence that says only what is true: "most of it" in a game only when that game has more than half. The other screen lists them all; the picture names six, and the rest stand low in front.
 
 | Tab | What it shows |
 | --- | --- |
-| Overview | Total play time, sessions and streaks, a 30-day chart, your most played games, and play time by system as a mosaic (a box per system, sized by its share). <kbd>A</kbd> on a system lists the games you have played on it, most played first; the box the smallest systems share ("6 more") lists the games played on all of them |
-| Library | Your played games by status: Playing, Backlog, Finished and completed, Shelved, Endless and your own statuses, with **Top rated** first once you have rated a game. **Sort your played games** goes through the ones without a status one at a time, most played first |
-| Trophies | The cabinet of games you finished, and every trophy, the ones still locked with a ring showing how far along you are |
-| Sessions | Every play session (below) |
-| Achievements | Your RetroAchievements, when signed in |
+| This week, This month, This year | The games you played, most played first, each with its time and sessions; the longest sitting, and the part of the day you play most, or the busiest month, when one is ahead. <kbd>A</kbd> on a game opens it in the Journal |
+| Library | Your games by status: Playing, Backlog, Finished and completed, Shelved, Endless and your own statuses, and **Top rated** once you have rated a game. <kbd>A</kbd> on one lists its games, and <kbd>A</kbd> there plays. **Played, no status** goes through the played games without a status one at a time, most played first |
+
+<kbd>Y</kbd> › **More** has **All time** (imported play time too), **By system**, **Last 30 days** (<kbd>A</kbd> on a day opens it in the Journal) and **Save picture**, which saves the top screen to `ROMs/screenshots` for the Gallery. <kbd>L1</kbd> and <kbd>R1</kbd> go on to Trophies and Play next, and <kbd>B</kbd> in any of them goes back to where you opened them.
 
 **Export play stats** (**Settings › Tandem › Your data**) writes each game's play time, play count and last played to `ROMs/tandem/play-stats.csv`.
 
 ### Editing sessions
 
-Fix a session that ran long or merge two halves of one evening. **Stats › Sessions** lists every session, newest first and grouped by day, with the game's cover, title, start time and length. <kbd>Y</kbd> on a game › **Edit game** › **Organize** › **Play sessions…** opens the same list with only that game's sessions; **Show all** goes back to all of them.
+![The Journal on the top screen: Thursday, December 24, "1 h 20 min, 3 games.", and the day's three sessions in a row with their times.](../../site/assets/screenshots/guide/journal.webp "The Journal")
+![The bottom screen of the Journal: December as a calendar whose played days wear their games' art, the 24th highlighted, and that day's three sessions below.](../../site/assets/screenshots/guide/journal-bottom.webp "The month on the bottom screen")
 
-<kbd>Y</kbd> on a session (or a long press) opens its menu:
+Fix a session that ran long or merge two halves of one evening. Sessions are in the **Journal**: on their day, or under their game in its list of games. <kbd>Y</kbd> on a game › **Edit game** › **Organize** › **Play sessions…** opens the Journal on that game.
+
+<kbd>Y</kbd> on a session › **Edit this session** opens its menu:
 
 | Option | What it does |
 | --- | --- |
 | Edit length | <kbd>◀</kbd> / <kbd>▶</kbd> changes it by a minute, <kbd>L1</kbd> / <kbd>R1</kbd> by ten minutes. From one minute to 24 hours. |
 | Change date and time | <kbd>◀</kbd> / <kbd>▶</kbd> moves the day by one, or the time by a minute; <kbd>L1</kbd> / <kbd>R1</kbd> by a week or an hour. A session can't end in the future. |
 | Merge with next | Shown when the next session is the same game and starts within 10 minutes of this one's end. The two become one session with both lengths added. |
-| Only this game | Shows only this game's sessions. |
 | Delete | Removes the session. Hold <kbd>A</kbd> until its ring fills. |
 
-**Clear all sessions** at the top of the list removes every session shown (only the game's, when the list shows one game): hold **Clear** in the popup until its ring fills.
+**Clear all sessions**, in the Journal's <kbd>Y</kbd> menu, removes every session: hold **Clear** in the popup until its ring fills. **Export play stats** is there too.
 
 > [!WARNING]
 > Deleting and clearing sessions can't be undone.
 
-After any change, the game's play time, play count and last played are worked out again from its sessions, and the totals, streaks and chart in Stats follow.
+After any change, the game's play time, play count and last played are worked out again from its sessions, and Stats follows.
 
 <details>
 <summary>Imported play time, Journal notes, deleted and hidden games</summary>
 
-- Play time imported from another frontend has no sessions, so it can't be edited here and stays as it was; **Reset play history** clears it.
+- Play time imported from another frontend has no sessions, so it can't be edited here and stays as it was; **Reset play history** clears it. The Journal then says both: the time in sessions, and the time in all.
 - Journal notes move with their session, are joined when two sessions merge, and go when a session is deleted.
 - Sessions of a game you deleted with **Keep stats, status and rating** stay in the list under its old title, with its stored cover when there is one.
 - Sessions of hidden games show only while hidden games are shown, and in private mode only while they are revealed.
@@ -614,7 +654,7 @@ Free up space from the couch: <kbd>Y</kbd> on a game › **Edit game** › **Res
 
 - **The game's files,** with all their parts (below).
 - **Its downloaded art** (on by default): every picture and clip named after the game in `ROMs/downloaded_media/<system>/<kind>/`. If another game of the same system has the same file name, it shows the same art, so the art stays.
-- **Tandem's own record**: its details, favourite, Up next entry, home grid tile, collections and hidden-folder memory. **Keep stats, status and rating** (on for games the Shop has, off for the others) keeps its play time, sessions, Journal notes, status and your rating for the Stats app.
+- **Tandem's own record**: its details, favorite, Up next entry, home grid tile, collections and hidden-folder memory. **Keep stats, status and rating** (on for games the Shop has, off for the others) keeps its play time, sessions, Journal notes, status and your rating for the Stats app.
 - **Saves stay in the emulator.** Tandem doesn't know where each emulator keeps them, so it never touches them.
 
 Hold **Delete** (<kbd>A</kbd>, or a finger) until its ring fills; letting go sooner cancels. A toast says how much space was freed.
@@ -636,6 +676,20 @@ Some games aren't really in your games folder:
 
 </details>
 
+## Archiving a game
+
+<kbd>Y</kbd> on a game › **Edit game** › **Reset & delete** › **Archive…** deletes its files to free the space and keeps its place: its tile stays where it is, greyed with a small box, with its art, status, play time and folders. <kbd>A</kbd> on it is **Get back**.
+
+![The edit screen of Coral Quest on Reset & delete: Reset details, Reset play history with 14h beside it, Archive… highlighted with "Deletes its files, keeps its place", and Delete game….](../../site/assets/screenshots/guide/archive.webp "Archive, under Reset & delete")
+
+- **With your games on your PC,** Tandem reads your PC's copy from beginning to end and compares it with the game's files. That takes about as long as downloading it. The game goes only if every byte is the same. If your PC goes away, a file changes or anything differs, the game stays and Tandem says why. **Get back** downloads it again.
+- **Without a PC,** Tandem asks whether you have a copy of your own, and you hold **Archive**. Without one, the game is lost for good. To get the game back, copy its file to the same folder. If the file has another name by then, Tandem asks whether it is the one and gives it its old name.
+
+Saves are never touched. **Play next** and other suggestions leave archived games out. **Remove from Tandem…** in the game's <kbd>Y</kbd> menu forgets it for good. Android games, shortcuts and games that are a whole folder can't be archived.
+
+> [!CAUTION]
+> If a sync app keeps your games folder and your PC's the same, it may delete the PC's copy too when a game goes from here.
+
 ## Where your data lives
 
 Tandem keeps everything it knows as plain JSON files in its private app storage.
@@ -654,14 +708,14 @@ Tandem keeps everything it knows as plain JSON files in its private app storage.
 
 ## Back up and restore
 
-Save your favourites, play time, layout and settings to a folder you can copy anywhere, and put them back later.
+Save your favorites, play time, layout and settings to a folder you can copy anywhere, and put them back later.
 
 **Backing up.** **Settings › Tandem › Your data › Back up** saves a new backup in `ROMs/tandem/backup/<date_time>/`; older backups stay. You choose what goes in, as four cards that <kbd>A</kbd> ticks or unticks:
 
 | Part | Holds |
 |---|---|
-| Game data | Favourites, details, statuses, your ratings, play time, play sessions, journal, hidden folders, RetroAchievements matches |
-| Look | Theme, colours, wallpapers, sounds, motion |
+| Game data | Favorites, details, statuses, your ratings, play time, play sessions, journal, hidden folders, RetroAchievements matches |
+| Look | Theme, colors, wallpapers, sounds, motion |
 | Layout & folders | Icon grid, folders, dock, widgets |
 | Systems & emulators | Emulator choices, system folders, app choices (screen, name, icon), controllers, scraping settings |
 

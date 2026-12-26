@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -174,7 +175,8 @@ private fun androidx.compose.foundation.layout.RowScope.ActionTile(
         Modifier.weight(1f).height(68.dp).takesFocus(route, key, key == target), glow = color, shape = RoundedCornerShape(16.dp),
         onFocus = { FocusMemory.remember(route, key); onFocus(null) }, onClick = onClick,
     ) {
-        Row(Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (oneNarrow) NarrowAction(label, icon, color)
+        else Row(Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphChip(icon, color, size = 36.dp, round = true)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -182,6 +184,19 @@ private fun androidx.compose.foundation.layout.RowScope.ActionTile(
                 Text(detail, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 2)
             }
         }
+    }
+}
+
+/** The same on a narrow screen: the icon over the name, on two lines if it needs them; the panel beside says the rest. */
+@Composable
+internal fun NarrowAction(label: String, icon: Glyph, color: androidx.compose.ui.graphics.Color) {
+    Column(
+        Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        GlyphIcon(icon, color, Modifier.size(18.dp))
+        Spacer(Modifier.height(4.dp))
+        ShrinkText(label, MaterialTheme.typography.labelLarge, maxLines = 2, minScale = 0.7f, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

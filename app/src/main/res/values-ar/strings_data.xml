@@ -18,7 +18,7 @@
     <string name="data_status_completed">مكتملة</string>
     <string name="data_status_completed_blurb">أنجزت كل شيء، 100%</string>
     <string name="data_status_shelved">مؤجّلة</string>
-    <string name="data_status_shelved_blurb">على الرف حاليًا</string>
+    <string name="data_status_shelved_blurb">وضعتها جانبًا الآن</string>
     <string name="data_status_endless">بلا نهاية</string>
     <string name="data_status_endless_blurb">لا خاتمة لها: للمتعة فقط</string>
 
@@ -30,8 +30,8 @@
     <string name="data_sort_my_rating">تقييمك</string>
     <string name="data_sort_added">أُضيفت مؤخرًا</string>
 
-    <string name="data_time_minutes">%1$dد</string>
-    <string name="data_time_hours">%1$sس</string>
+    <string name="data_time_minutes">%1$d\u00A0د</string>
+    <string name="data_time_hours">%1$s\u00A0س</string>
 
     <string name="data_screen_auto">تلقائي</string>
     <string name="data_screen_top">العلوية</string>

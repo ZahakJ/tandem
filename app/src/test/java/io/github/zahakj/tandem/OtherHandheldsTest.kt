@@ -10,6 +10,8 @@ import io.github.zahakj.tandem.monitor.MonitorSettings
 import io.github.zahakj.tandem.monitor.ShortcutSource
 import io.github.zahakj.tandem.monitor.Shortcuts
 import io.github.zahakj.tandem.ui.ScreenArtUi
+import io.github.zahakj.tandem.ui.ScreenRoles
+import io.github.zahakj.tandem.ui.SettingsPlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -69,6 +71,32 @@ class OtherHandheldsTest {
     @Test fun oneDisplayChoosesArtForOneScreen() {
         assertEquals(listOf(ArtScreen.Top), ScreenArtUi.screens(twoScreens = false))
         assertEquals(listOf(ArtScreen.Top, ArtScreen.Bottom), ScreenArtUi.screens(twoScreens = true))
+    }
+
+    @Test fun oneScreenIsOfferedNoRowForAnother() {
+        fun rows(oneScreen: Boolean, second: Boolean, single: Boolean) =
+            SettingsPlan.pages.values.flatten().flatMap { it.main }.map { it.label }.filter { SettingsPlan.offered(it, oneScreen, second, single) }.toSet()
+        val all = rows(oneScreen = false, second = true, single = false)
+        assertTrue(all.containsAll(SettingsPlan.twoScreens + "Single screen"))
+        assertEquals(all - SettingsPlan.twoScreens - "Single screen", rows(oneScreen = true, second = false, single = false))
+        // A display that takes only apps: where they start is still a question.
+        assertEquals(all - SettingsPlan.twoScreens + SettingsPlan.startsOn, rows(oneScreen = true, second = true, single = false))
+        // Single screen mode can be turned off again.
+        assertEquals(all - SettingsPlan.twoScreens, rows(oneScreen = true, second = true, single = true))
+    }
+
+    @Test fun whatIsOfferedAndWhereTheButtonsGo() {
+        try {
+            ScreenRoles.hasBottom = true
+            assertFalse(ScreenRoles.oneScreen); assertFalse(ScreenRoles.alone)
+            assertEquals(2, ScreenRoles.words(2, 1))
+            // An app has the other screen: its settings stay, the buttons come here.
+            ScreenRoles.bottomTaken = true
+            assertFalse(ScreenRoles.oneScreen); assertTrue(ScreenRoles.alone)
+            ScreenRoles.bottomTaken = false; ScreenRoles.hasBottom = false
+            assertTrue(ScreenRoles.oneScreen); assertTrue(ScreenRoles.alone)
+            assertEquals(1, ScreenRoles.words(2, 1))
+        } finally { ScreenRoles.hasBottom = true; ScreenRoles.bottomTaken = false }
     }
 
     // ---- a second display that isn't 4 ----

@@ -66,9 +66,9 @@ object DeviceLink {
      * it the same way, as the system). Its brightness calls are hidden from apps, so they are found by name.
      */
     private fun displayManager(): Any? = runCatching {
-        val raw = rikka.shizuku.SystemServiceHelper.getSystemService("display") ?: return null
+        val raw = io.github.zahakj.tandem.access.Access.service("display") ?: return null
         val stub = Class.forName("android.hardware.display.IDisplayManager\$Stub")
-        methods(stub).first { it.name == "asInterface" }.invoke(null, rikka.shizuku.ShizukuBinderWrapper(raw))
+        methods(stub).first { it.name == "asInterface" }.invoke(null, raw)
     }.getOrNull()
 
     private fun dmCall(name: String): java.lang.reflect.Method? =

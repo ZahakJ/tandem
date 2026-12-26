@@ -62,7 +62,7 @@ Tandem 会自己为每款游戏挑选应用；你也可以按游戏单独指定�
 Peanuts Native 会用你自己的游戏副本，在掌机上把 Switch 游戏构建一次（在 Thor 上要 5 到 40 分钟），之后就能原生运行。先在它自己的应用里设置好；Tandem 只是向它打听构建好了哪些游戏。
 
 > [!IMPORTANT]
-> **它需要 [Shizuku](resume.md)**。Tandem 通过 Peanuts 的控制命令读取它的游戏库、启动构建，而这个命令只有 shell 能用。没有 Shizuku 时，Tandem 对 Peanuts 一无所知，所有 Switch 游戏都像以前一样在 Eden Duo 或 Eden 里运行。
+> **它需要[设备权限](resume.md)**。Tandem 通过 Peanuts 的控制命令读取它的游戏库、启动构建，而这个命令只有 shell 能用。没有它时，Tandem 对 Peanuts 一无所知，所有 Switch 游戏都像以前一样在 Eden Duo 或 Eden 里运行。
 
 | 你看到的 | 在哪里 | 意思 |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Peanuts Native 构建的游戏有自己的存档，和 Eden Duo 的分开。Tand
 ### 需要什么
 
 - **Eden Duo**（不是普通的 Eden）和构建了这款游戏的 Peanuts 应用，两个都要装。
-- **Shizuku，而且掌机已 root**。没有 root 时，Pip 会说“没能把存档带过去：没有 root 权限。两边的存档都保持原样”。
+- **掌机自带的[设备权限](resume.md)，或已 root 掌机上的 Shizuku**。没有 root 时，Pip 会说“没能把存档带过去：没有 root 权限。两边的存档都保持原样”。
 - **从 Tandem 启动游戏**。从 Eden Duo 或 Peanuts 自己的菜单启动的游戏不会同步；下次从 Tandem 启动时会补上。
 
 > [!NOTE]

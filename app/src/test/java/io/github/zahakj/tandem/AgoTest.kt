@@ -100,7 +100,7 @@ class AgoTest {
         assertEquals("il y a 3 jours", said("values-fr", "fr", 3 * 24 * 60))
     }
 
-    /** DateKind.Added and Installed: Tandem's own patterns (stats_date_day_month, stats_date_earned) in Lang.locale. */
+    /** Dates are written in Lang.locale with Western digits, whatever Android's own locale is. */
     @Test fun datesInTheLanguageWithWesternDigits() {
         val day = LocalDate.of(2026, 11, 28)
         fun fmt(pattern: String, tag: String) = day.format(DateTimeFormatter.ofPattern(pattern, Lang.westernDigits(Locale.forLanguageTag(tag))))

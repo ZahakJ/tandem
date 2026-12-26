@@ -22,6 +22,21 @@ object CoverShapeCache {
         }
     }
 
+    /**
+     * The shapes to put right after a scrape: of the pictures in [known] (by any id, with the game's key), those saved over
+     * in the same place, measured again. One that is gone or can't be read keeps the shape it had.
+     */
+    fun replaced(known: Map<String, Pair<String, Stamp>>, measure: (File) -> Float?): Map<String, Pair<Float, Stamp>> {
+        val out = LinkedHashMap<String, Pair<Float, Stamp>>()
+        for ((id, kept) in known) {
+            val file = File(kept.second.path)
+            if (kept.second.matches(file) || !file.isFile) continue
+            val stamp = Stamp.of(file)
+            measure(file)?.let { out[id] = it to stamp }
+        }
+        return out
+    }
+
     fun line(key: String, ratio: Float, stamp: Stamp): String = "$key\t$ratio\t${stamp.path}\t${stamp.size}\t${stamp.modified}"
 
     fun text(lines: List<String>): String = (listOf(HEADER) + lines).joinToString("\n")

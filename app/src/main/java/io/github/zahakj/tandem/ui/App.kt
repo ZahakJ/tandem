@@ -121,7 +121,6 @@ sealed interface Route {
     /** Settings › Library & art › Game folders (GameFoldersScreen.kt). */
     data object GameFolders : Route { override val key = "gamefolders"; override val depth = 3 }
     data object Scrape : Route { override val key = "scrape"; override val depth = 2 }
-    data object Stats : Route { override val key = "stats"; override val depth = 1 }
     data object Widgets : Route { override val key = "widgets"; override val depth = 1 }
     /** A page of Settings (see SettingsCatalog.kt); Look & feel is [Appearance]. */
     data class SettingsPage(val id: String) : Route { override val key = "settings:$id"; override val depth = 2 }
@@ -172,6 +171,7 @@ object Nav {
         // its highlight (maybe a system bar button, a few frames later) says it again.
         if (route == Route.Home && r != Route.Home) homeSelection = io.github.zahakj.tandem.Selection.keep()
         if (r != route) io.github.zahakj.tandem.Selection.pageOpens()
+        if (r != route) Places.routeChanges()
         if (r == Route.Home && route != Route.Home) homeSelection?.let { io.github.zahakj.tandem.Selection.restore(it) }
         route = r
     }
@@ -245,7 +245,7 @@ object Nav {
 
     fun hasOverlay(ignoredPanels: Int = 0): Boolean =
         menuFor != null || groupMenu || search || TextEntry.request != null || GameEditor.isOpen ||
-            Confirm.request != null || DeleteGame.request != null || Panels.anyOpen || openPanels > ignoredPanels || LaunchFx.busy || SettingsSearch.open || Welcome.open ||
+            Confirm.request != null || RowOffer.open || DeleteGame.request != null || ArchiveGame.open || Panels.anyOpen || openPanels > ignoredPanels || LaunchFx.busy || SettingsSearch.open || Welcome.open ||
             io.github.zahakj.tandem.ui.whatsnew.WhatsNew.open
 }
 
@@ -424,7 +424,7 @@ object LibraryScan {
         val app = ctx.applicationContext
         val main = android.os.Handler(android.os.Looper.getMainLooper())
         // Beside the scan, on a thread of its own: the library shows with the covers it had.
-        val covers = Thread({ CoverArts.load(app) }, "tandem-covers").apply { start() }
+        val covers = Thread({ io.github.zahakj.tandem.inside.GamePictures.load(app); CoverArts.load(app) }, "tandem-covers").apply { start() }
         val task = java.util.concurrent.FutureTask {
             io.github.zahakj.tandem.FileChecks.load(app)
             val platforms = io.github.zahakj.tandem.Platforms.load(app)
@@ -477,7 +477,7 @@ suspend fun reloadLibrary(ctx: Context, announce: Boolean = false, onlyIfChanged
 
 private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boolean) {
     if (announce) Toasts.show(Tx.s(R.string.home_scan_looking))
-    withContext(Dispatchers.IO) { CoverArts.load(ctx) }
+    withContext(Dispatchers.IO) { io.github.zahakj.tandem.inside.GamePictures.load(ctx); CoverArts.load(ctx) }
     // The systems list, loaded once for both passes at startup.
     var platforms: List<io.github.zahakj.tandem.Platform>? = null
     var shown: List<io.github.zahakj.tandem.PlatformLibrary>? = null
@@ -511,13 +511,18 @@ private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boo
     }
     // How long a scan takes (tools/perf.sh reads it).
     android.util.Log.i("TandemPerf", "scan ${SystemClock.uptimeMillis() - began} ms, changed=${ScanCache.generation != before}")
-    if (onlyIfChanged && Libraries.all != null && ScanCache.generation == before) return
+    if (onlyIfChanged && Libraries.all != null && ScanCache.generation == before) {
+        // Back from a game: the ones it stopped short of.
+        io.github.zahakj.tandem.inside.GamePictures.request()
+        return
+    }
     if (shown != null && Libraries.all === shown && ScanCache.generation == before) {
         // No folder changed since the cached library went up: it is the same library, so the home isn't rebuilt.
         io.github.zahakj.tandem.FileChecks.clear()
         io.github.zahakj.tandem.data.DetailsFill.request()
         io.github.zahakj.tandem.AppLibraries.fillShortcutArt()
         io.github.zahakj.tandem.data.SteamArt.request()
+        io.github.zahakj.tandem.inside.GamePictures.request()
         if (announce) Toasts.show(Tx.p(R.plurals.home_scan_found, Collections.visible(shown.flatMap { it.games }).size))
         return
     }
@@ -537,6 +542,7 @@ private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boo
     io.github.zahakj.tandem.data.DetailsFill.request()
     io.github.zahakj.tandem.AppLibraries.fillShortcutArt()
     io.github.zahakj.tandem.data.SteamArt.request()
+    io.github.zahakj.tandem.inside.GamePictures.request()
     if (announce) Toasts.show(Tx.p(R.plurals.home_scan_found, Collections.visible(libs.flatMap { it.games }).size))
 }
 
@@ -587,6 +593,9 @@ internal fun Main(resumes: Int) {
                 CoverShapes.load(ctx)
             }
     }
+    // A finished scrape may have put covers of another shape where the old ones were.
+    val scraped = io.github.zahakj.tandem.data.Scraper.run?.finished == true
+    if (!guest) LaunchedEffect(scraped) { if (scraped) CoverShapes.recheck(ctx) }
     // Games copied in while Tandem is on screen show up by themselves (FolderWatch.kt); the guest copy watches nothing.
     if (!guest) io.github.zahakj.tandem.FolderWatchHost()
     // The first start that finds a Cocoon backup brings that backup's setup over by itself (undo in Settings).
@@ -604,7 +613,7 @@ internal fun Main(resumes: Int) {
 
     HomeBackGuard()
     // Back on Home never leaves Tandem, whatever the layout. Layouts with their own Home Back action (scroll to top) win.
-    BackHandler(enabled = Nav.route == Route.Home && !Nav.overlayOpen) { }
+    BackHandler(enabled = Nav.route == Route.Home && !Nav.overlayOpen) { HomeBump.bump() }
     BackHandler(enabled = Nav.route != Route.Home && !Nav.overlayOpen) { Nav.back() }
     LaunchedEffect(Unit) {
         Buttons.events.collect { b ->
@@ -627,7 +636,8 @@ internal fun Main(resumes: Int) {
                 Button.X -> if (isSettingsRoute(Nav.route)) SettingsSearch.show() else if (!ScreenRoles.onX(ctx) && Nav.route != Route.Apps) Nav.search = true
                 // Start: the Start panel (StartPanel.kt), or inside Settings back to its first screen and out.
                 Button.Start -> if (Nav.inSettings) Nav.toggleSettings() else StartMenu.show()
-                Button.Select -> surpriseMe()
+                // Select: Play next, where Select again is Surprise me (the reel of covers).
+                Button.Select -> PlayNextUi.show()
                 // Inside a system, collection or genre, as a popup or a page: bigger or smaller cards in the grid view, a
                 // long jump in the others (ShoulderJump.kt), the same wherever it was opened from. In Settings the page
                 // before or after. On Home itself each layout steps through its own pages or sections (GroupPaging.kt), so
@@ -636,7 +646,7 @@ internal fun Main(resumes: Int) {
                     val by = if (b == Button.R1) 1 else -1
                     val inGames = (Nav.route == Route.Home && FolderPopup.route != null) || Nav.route is Route.System || (Nav.route as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }
                     if (inGames) {
-                        if (!ShoulderJump.run(ctx, Store.settings.look.openView, by) && !Buttons.repeat) {
+                        if (!ShoulderJump.run(ctx, Store.settings.look.openView, by)) {
                             if (Nav.route == Route.Home) IconGrid.zoomTap(by) else IconGrid.zoomGames(by)
                         }
                     } else cycle(by)
@@ -650,6 +660,9 @@ internal fun Main(resumes: Int) {
                     (ctx as? MainActivity)?.pageJump(android.view.KeyEvent.KEYCODE_DPAD_UP, 5)
                 }
                 Button.Favourite, Button.Screenshot, Button.Clip, Button.Story -> itemCommand(b)
+                // Search on a button of its own (the left stick's click unless rebound): what X opens wherever X searches,
+                // and the same where X is the screens' or the layout's.
+                Button.Search -> if (isSettingsRoute(Nav.route)) SettingsSearch.show() else if (Nav.route != Route.Apps) Nav.search = true
             }
         }
     }
@@ -720,7 +733,7 @@ internal fun Main(resumes: Int) {
                     val leaving = remember(route) { { shownRoute() != route } }
                     CompositionLocalProvider(LocalScreenLeaving provides leaving) {
                         Box(Modifier.fillMaxSize().then(remember(turn, route) { turn.layer(route) }).padding(top = if (isFullscreen(route, iconGrid)) 0.dp else TopBarHeight)) {
-                            RouteContent(route, libs)
+                            OneFootPage(OneFoot.hasOwn(route), { Nav.route == route }) { RouteContent(route, libs) }
                         }
                     }
                 }
@@ -741,8 +754,17 @@ internal fun Main(resumes: Int) {
         SmartFolderFormHost()
         // Start › Layout: the home layouts along the bottom, tried live behind it.
         LayoutSwitchHost()
+        PlayNextPreview()
         // Make it yours: the parts of the home marked on it, the deck on the other screen.
         StudioHost()
+        // Play next: one idea for what to play now, its choices on the other screen (PlayNextUi.kt).
+        PlayNextHost()
+        // Trophies: one thing to earn at a time, the list on the other screen (TrophiesUi.kt).
+        TrophiesHost()
+        // Journal: a day a page, the month on the other screen (JournalUi.kt).
+        JournalHost()
+        // Stats: play as a range of hills, the list on the other screen (StatsUi.kt).
+        StatsHost()
         StartPanelHost()
         // Search sits below the menus, so Y on a result opens the game menu on top of it.
         SearchOverlay()
@@ -787,11 +809,16 @@ internal fun Main(resumes: Int) {
         ShopConnectOverlay()
         DownloadMenu()
         ShopGetOverlay()
+        ArchiveOverlays()
         // A game's own status and rating, from any menu (StatusEditor.kt, RatingUi.kt).
         StatusEditorOverlay()
         RatingOverlay()
+        SaveOverlay()
         // Custom colour, from every place a colour is picked (ColourPicker.kt): over them, under the keyboard.
         ColourPickerOverlay()
+        RowOfferOverlay()
+        // Adjust, for a screen's picture (ArtFraming.kt): its buttons; each screen draws its own share (SwapStage).
+        ArtFramingHost()
         ConfirmOverlay()
         TextEntryOverlay()
         // Over everything that can ask for it, the keyboard too.
@@ -924,7 +951,7 @@ private fun KeptScreen(
     ) {
         androidx.compose.ui.layout.Layout(
             content = {
-                Box(Modifier.fillMaxSize().then(remember(turn) { turn.layer(route) }).padding(top = topRoom)) { content() }
+                Box(Modifier.fillMaxSize().then(remember(turn) { turn.layer(route) }).padding(top = topRoom)) { if (route == Route.Home) content() else OneFootPage(OneFoot.hasOwn(route), { Nav.route == route }, content) }
             },
             modifier = Modifier.fillMaxSize(),
         ) { measurables, c ->
@@ -943,7 +970,7 @@ private fun KeptScreen(
 @Composable
 private fun RouteContent(route: Route, libs: List<io.github.zahakj.tandem.PlatformLibrary>) {
     when (route) {
-        Route.Home -> HomeScreen(libs)
+        Route.Home -> Box(Modifier.fillMaxSize().homeBump()) { HomeScreen(libs) }
         is Route.System -> SystemScreen(route)
         is Route.Collection -> CollectionScreen(route)
         Route.Genres -> GenresScreen()
@@ -958,7 +985,6 @@ private fun RouteContent(route: Route, libs: List<io.github.zahakj.tandem.Platfo
         Route.GetLook -> GetLookScreen()
         Route.GameFolders -> GameFoldersScreen()
         Route.Scrape -> ScrapeScreen()
-        Route.Stats -> StatsScreen()
         Route.Widgets -> WidgetsScreen()
         Route.Rebind -> RebindScreen()
         is Route.Tool -> ToolScreen(route)
@@ -1002,23 +1028,6 @@ private fun cycle(by: Int) {
 /** Settings and its pages (where X searches settings and the corner hints stay away). */
 fun isSettingsRoute(r: Route): Boolean = r == Route.Settings || SettingsCategories.idOf(r) != null
 
-/** Select: jump to a random game from this week's board, then one you haven't touched (WeekPicks.kt). */
-private fun surpriseMe() {
-    val pick = io.github.zahakj.tandem.ThisWeek.surprise() ?: return
-    // The covers the reel spins past (SlotSpin.kt); the pick itself comes from the board.
-    val pool = Collections.visibleGames()
-    val route = Route.System(pick.platform.id, pick.group)
-    FocusMemory.remember(route.key, pick.key)
-    when {
-        // Already there: the grid scrolls to the pick and highlights it.
-        Nav.route == route -> Nav.focusTick++
-        // Another grid (often the last surprise): swap it, so Back still goes where you came from.
-        Nav.route is Route.System -> Nav.replace(route)
-        else -> Nav.go(route)
-    }
-    SlotSpin.roll(pick, pool)
-}
-
 @Composable
 internal fun TopBar() {
     // Page names joined with " › " (the arrow needs no translating: it mirrors itself in a right-to-left line).
@@ -1045,10 +1054,9 @@ internal fun TopBar() {
         Route.GetLook -> path(Tx.s(R.string.studio_title), Tx.s(R.string.share_get_title))
         Route.GameFolders -> path(Tx.s(R.string.home_crumb_library), Tx.s(R.string.home_crumb_game_folders))
         Route.Scrape -> Tx.s(R.string.home_crumb_scrape)
-        Route.Stats -> Tx.s(R.string.home_crumb_stats)
         Route.Widgets -> Tx.s(R.string.home_crumb_widgets)
         Route.Rebind -> path(Tx.s(R.string.home_crumb_controls), Tx.s(R.string.home_crumb_rebind))
-        is Route.Tool -> BuiltInApps.byId(r.id)?.title ?: ShopUi.crumb(r.id) ?: PlazaUi.crumb(r.id)
+        is Route.Tool -> BuiltInApps.byId(r.id)?.title ?: ShopUi.crumb(r.id) ?: EmulatorsUi.crumb(r.id) ?: PlazaUi.crumb(r.id)
         is Route.Manual -> Libraries.byKey(r.gameKey)?.title?.let { path(it, Tx.s(R.string.home_crumb_manual)) } ?: Tx.s(R.string.home_crumb_manual)
     }
     // On the home screen the bar's buttons sit on the art: a soft shade from the top edge keeps them (and the clock) legible.
@@ -1204,7 +1212,9 @@ private fun SetupScreen(hasFiles: Boolean, hasTree: Boolean, onTree: () -> Unit)
     val start = remember { if (Library.romsDir.isDirectory) DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:ROMs") else null }
     val pickTree = rememberGameFolderPicker(start) { onTree() }
     val shizukuAlive = remember { runCatching { Shizuku.pingBinder() }.getOrDefault(false) }
-    val keys = listOfNotNull("files", "tree", "shizuku".takeIf { shizukuAlive })
+    LaunchedEffect(Unit) { io.github.zahakj.tandem.access.Handheld.look() }
+    val own = remember(ShizukuWatch.version) { io.github.zahakj.tandem.access.Handheld.offered == true }
+    val keys = listOfNotNull("files", "tree", "shizuku".takeIf { shizukuAlive || own })
     // Start on the first step that still needs doing.
     LaunchedEffect(hasFiles, hasTree) {
         FocusMemory.remember("setup", if (!hasFiles) "files" else if (!hasTree) "tree" else "files")
@@ -1226,10 +1236,10 @@ private fun SetupScreen(hasFiles: Boolean, hasTree: Boolean, onTree: () -> Unit)
                 if (!hasFiles) Toasts.show(Tx.s(R.string.home_setup_step_one_first))
                 else pickTree()
             }
-            if (shizukuAlive) {
+            if (shizukuAlive || own) {
                 val ready = remember(ShizukuWatch.version) { Shell.ready() }
-                SetupStep(ready, "✦  " + Tx.s(R.string.home_setup_shizuku), Tx.s(R.string.home_setup_shizuku_detail), "shizuku", target) {
-                    if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) Shizuku.requestPermission(1)
+                SetupStep(ready, "✦  " + Tx.s(R.string.home_setup_shizuku), Tx.s(if (own) R.string.settings_access_help else R.string.home_setup_shizuku_detail), "shizuku", target) {
+                    if (!ready) askAccess(ctx)
                 }
             }
         }

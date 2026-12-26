@@ -46,10 +46,20 @@ object Selection {
     /** What the page under the top bar has highlighted: [current], kept through a visit to the system bar. */
     private var pageState by mutableStateOf<Selected>(Selected.Home)
 
+    /**
+     * What a panel about one thing is about (a game's saves), while it is open: the other screen shows that and nothing
+     * else, whatever the page beneath highlights meanwhile. The page's own highlight is there again as the panel closes.
+     */
+    var about by mutableStateOf<Selected?>(null)
+
     var current: Selected
-        get() = state
+        get() = about ?: state
         set(value) {
             if (value != returned) returned = null
+            // Something else took the highlight before the one waiting for its frame was said: that one is past.
+            if (late != null && waiting === late) { waiting = null; late = null }
+            passing = null
+            caught = false
             state = value; pageState = pageSelection(pageState, value); setAt = SystemClock.uptimeMillis(); said = saying; unsaid = false
         }
 
@@ -121,11 +131,13 @@ object Selection {
      * screen changes with this one.
      */
     fun popup(who: String, open: Boolean) {
+        if (open && !held) runWaiting()
         if (open) { if (over.isEmpty()) beneath = keep(); over += who; return }
         if (!over.remove(who) || over.isNotEmpty()) return
         val was = beneath ?: return
         beneath = null
         waiting = null
+        passing = null
         main.removeCallbacks(flush)
         returned = was.current.takeIf { it != state }
         restore(was)
@@ -146,7 +158,20 @@ object Selection {
     /** True while a D-pad direction is held down (key repeats arriving). */
     var held by mutableStateOf(false)
         private set
+    /** What the highlight passes while the D-pad is held: its name and its small picture, both at hand already. */
+    class Passing(val title: String, val kind: String, val art: io.github.zahakj.tandem.ui.TileArt?, val color: Color)
+
+    /** The item under the highlight while the details wait for it to rest; null when [current] is it. */
+    var passing by mutableStateOf<Passing?>(null)
+        private set
+
+    /** [current] just caught up with the one [passing]: its details stand in for that, with no way out and in of their own. */
+    var caught by mutableStateOf(false)
+        private set
+
     private var waiting: (() -> Unit)? = null
+    /** [waiting], when it waits for the next frame only ([follow] with later). */
+    private var late: (() -> Unit)? = null
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val flush = Runnable { runWaiting() }
 
@@ -156,18 +181,39 @@ object Selection {
      * other screen's Spotlight, the name by Pip, a hero wallpaper) wait until the highlight rests ([SETTLE_MS], or
      * the D-pad is let go) and then show the item it stopped on, instead of starting a transition for every item
      * passed on the way (each one is a crossfade, a new picture and a logo popping in, on both screens' main thread).
+     * [pass] says what to show of each item meanwhile ([passing]).
+     * [later]: a single press too lets the highlight have its frame alone, and the details start on the next one.
      */
-    fun follow(update: () -> Unit) {
+    fun follow(later: Boolean = false, pass: (() -> Passing)? = null, update: () -> Unit) {
+        caught = false
         val say = saying
-        if (!held) {
+        if (!held && !later) {
             main.removeCallbacks(flush)
             waiting = null
+            passing = null
             update()
             return
         }
         waiting = { if (say == null) update() else { saying = say; try { update() } finally { saying = null } } }
         main.removeCallbacks(flush)
-        main.postDelayed(flush, SETTLE_MS)
+        if (held) { if (pass != null) passing = pass(); main.postDelayed(flush, SETTLE_MS) } else nextFrame()
+    }
+
+    /** As [follow] with later, for what has nothing to show in passing: with the D-pad held its details come at once. */
+    fun followNext(update: () -> Unit) {
+        if (!held) { follow(later = true, update = update); return }
+        // What the highlight passed on its way here is past, and never takes this one's place once it rests.
+        main.removeCallbacks(flush)
+        waiting = null
+        update()
+    }
+
+    /** Runs what waits once a frame with the highlight in it has been drawn: the first callback can still be that frame's own. */
+    private fun nextFrame() {
+        val soon = waiting
+        late = soon
+        val frames = android.view.Choreographer.getInstance()
+        frames.postFrameCallback { frames.postFrameCallback { if (soon != null && soon === waiting) runWaiting() } }
     }
 
     /** The D-pad is held down (key repeats arrive), or was let go: then the details catch up at once. */
@@ -181,7 +227,10 @@ object Selection {
         main.removeCallbacks(flush)
         val w = waiting ?: return
         waiting = null
+        val card = passing != null
+        passing = null
         w()
+        caught = card
     }
 }
 
@@ -196,6 +245,9 @@ enum class Button {
 
     /** The highlighted game's whole story (StoryReader), wherever a story is shown clipped. */
     Story,
+
+    /** Search (the left stick's click unless rebound), where a screen has games to search. */
+    Search,
 
     /** Options held on the icon grid: pick the highlighted tile up (Command.Grab). */
     Grab;
@@ -215,6 +267,7 @@ enum class Button {
         Screenshot -> Command.Screenshot
         Clip -> Command.Clip
         Story -> Command.Story
+        Search -> Command.Search
         Grab -> Command.Grab
     }
 }

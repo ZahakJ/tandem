@@ -19,6 +19,7 @@
     <string name="share_save">Guardar en mis looks</string>
     <string name="share_save_as">Guardar en otro lugar…</string>
     <string name="share_qr_show">Mostrar QR en la otra pantalla</string>
+    <string name="share_qr_show_one">Mostrar QR</string>
     <string name="share_qr_hide">Ocultar el QR</string>
     <string name="share_gallery">Compartir en la galería</string>
     <string name="share_making">Empaquetando tu look…</string>
@@ -27,6 +28,7 @@
     <string name="share_video_left_out">Guardado. Los fondos de video se quedan en esta consola, así que esa pantalla usa el fondo del tema.</string>
     <string name="share_heroes_left_out">Guardado. Las imágenes destacadas hacían el archivo demasiado grande, así que se quedaron fuera.</string>
     <string name="share_qr_help">Muestra un código QR en la otra pantalla. Escanéalo con la cámara de un teléfono para abrir el look.</string>
+    <string name="share_qr_help_one">Muestra un código QR. Escanéalo con la cámara de un teléfono para abrir el look.</string>
     <string name="share_gallery_help">Abre el formulario para compartir de GitHub en el navegador con el nombre de tu look ya escrito. Ahí adjuntas el archivo; solo necesitas una cuenta de GitHub para compartir.</string>
     <string name="share_privacy">Solo se incluye cómo se ve Tandem. Nunca tus juegos, tiempo de juego, partidas guardadas, juegos ocultos, PIN, cuentas, claves ni carpetas.</string>
     <string name="share_goes_in">Qué se incluye</string>
@@ -45,6 +47,7 @@
     <string name="share_gallery_go">Abrir el formulario</string>
     <string name="share_form_attach">Adjunta %1$s al formulario</string>
     <string name="share_no_browser">No hay navegador aquí: escanea el código de la otra pantalla para abrir el formulario</string>
+    <string name="share_no_browser_one">No hay navegador aquí: escanea el código para abrir el formulario</string>
     <string name="share_error_cant_save">No se pudo guardar el look</string>
     <string name="share_from_file">Desde un archivo</string>
     <string name="share_from_file_detail">Un archivo .tandem que tengas</string>

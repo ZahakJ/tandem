@@ -4,19 +4,23 @@ How to change Tandem's look: themes, home layouts, the icon grid, theme packs, s
 
 ## Built-in themes
 
-Tandem comes with five themes of its own; everything else comes from [theme packs](#theme-packs).
+Tandem comes with six themes of its own; everything else comes from [theme packs](#theme-packs).
 
 - **Pastel Night**, the default
+- **Coral**, a lake after sunset that runs over both screens
 - **Paper**, a warm light theme
 - **Mist**, a cool light theme
 - **OLED Black**
 - **Hearth**, a warm dark theme
 
+![The icon grid home wearing Coral: a mountain lake after sunset behind the Last played card and the system tiles.](../../site/assets/screenshots/guide/coral.webp "Coral, on the icon grid")
+![The bottom screen with Coral: the clock, the date and the last played game on a card over the same lake.](../../site/assets/screenshots/guide/coral-bottom.webp "The lake on the bottom screen")
+
 Any theme can wear Tandem's extras: its animated backdrops (pixels, an LCD, cubes, a marquee, a road into the sun, a farm, torchlight and more) are all there as wallpapers, and its drawn system icon styles (pixel, neon, LCD, chrome, plastic, sticker, rune…) are under **Icon art**. With a built-in theme, system tiles show Tandem's own drawn icons, unless **Settings › Make it yours › Layout & icons › Icon art** picks something else: real art, an [art set](#art-sets), a pack's art or a drawn style.
 
 **Adjusting a theme.** Anything a theme sets can be changed on top of it in **Settings › Make it yours**:
 
-- the **accent colour**, which the highlight glows in too
+- the **accent color**, which the highlight glows in too
 - the **highlight style**: glow, outline, lift or pulse
 - the **surface**: solid, frosted or outlined
 - the **wallpaper** for each screen
@@ -27,7 +31,7 @@ Any theme can wear Tandem's extras: its animated backdrops (pixels, an LCD, cube
 <details>
 <summary>Why a pale accent still shows on Paper</summary>
 
-When the accent you pick would be hard to see on the theme, Tandem nudges it towards the theme's text colour, so a pale accent still shows on a light theme like Paper.
+When the accent you pick would be hard to see on the theme, Tandem nudges it towards the theme's text color, so a pale accent still shows on a light theme like Paper.
 
 </details>
 
@@ -40,14 +44,15 @@ No pack needed for good-looking systems: Tandem draws a matching **icon**, **her
 
 | Set | Looks like |
 | --- | --- |
-| **Pastel Pop** | A soft colour block with confetti and the device as a white sticker; the name as a fat outlined sticker. Softer on a light theme, deeper on a dark one |
-| **Neon Arcade** | An arcade night: scanlines, a striped sunset over a glowing grid floor, the device in light tubes and the name in neon |
-| **Paper Cartridge** | A cartridge with a paper label in the system's colours; the hero is a printed box with stripes, halftone and an ink stamp, the name on a paper plate |
-| **Minimal Mono** | A thin outline of the device in your accent colour on the theme's own background, the name spaced out in capitals. It follows the theme and the accent |
+| **Pastel Pop** | A soft color block with confetti and the machine as a sticker; the name as a fat outlined sticker. Softer on a light theme, deeper on a dark one |
+| **Neon Arcade** | An arcade night: scanlines, stars, the machine and its place in light tubes, the name in neon |
+| **Paper Cartridge** | A cartridge with a paper label in the system's colors; the hero is a print in a few inks with halftone and a border, the name on a paper plate |
+| **Minimal Mono** | A thin outline of the machine in your accent color on the theme's own background, the name spaced out in capitals. It follows the theme and the accent |
 
-Every picture is Tandem's own drawing: a silhouette of the *kind* of device (a clamshell, a console, a disc, a cabinet…), colours from the system's family, and its plain name. No logos, box art or console photos are copied, so the sets are safe in screenshots you share.
+Every picture is Tandem's own drawing: each system's own machine, simplified, in the colors of the hardware, with its plain name; behind it on the hero, a place from its time (a wood-paneled den, an arcade, a train window, a desk with tapes) and what its games came on. No logos, box art or console photos are copied, so the sets are safe in screenshots you share.
 
 - **One system, another set.** <kbd>Y</kbd> on a system › **Edit** › **Look** › **Artwork**: the studio lists **Tandem sets** for that system on its Icon, Hero and Title pages. A system's own set wins over the one for every system, and **Pack art** keeps the pack's art (or Tandem's drawn icon) for just that system. **Theme** follows the set for every system again.
+- **Console, games or controller.** **Drawings show**, under **Icon art**, picks what the drawings are of, for every system; **Tandem's drawings** on a system's Icon page picks it for that one. A system without a famous controller shows its machine. A pack's own art stays as it is.
 - **Your own pictures come first.** A picture you upload as a system's icon, hero or logo shows instead of any set, for that part only.
 - **Everywhere.** The grid, Spotlight, the bottom screen, the Systems page, search and the other menus all show the set.
 - **Or real art.** For real console photos, logos and backdrops instead of drawings, choose **Console photos**, **Logos** or **Fanart backdrops** in **Icon art** (or one picture per system under **From the web** in its studio). Real art comes before the set for every system where a system has a fitting picture; a system's own set still wins. It stays on the handheld and never goes in a shared look. See [System art](scraping.md#system-art).
@@ -110,9 +115,9 @@ The game's art covers the whole screen: key art if it has some, else a title scr
 
 Orbit is Tandem's own home: your systems, then your collections, then Tandem's apps ride a ring of round icons in the lower part of the top screen, like planets seen from a little above.
 
-- **The orbit.** The orbs ride a softly glowing ring seen in perspective. The highlighted orb sits at the front, lowest and biggest, with its name and a line about it underneath ("132 games · 3 playing"); the others get smaller and darker as they go round towards the back, and the ring takes the highlighted orb's colour. Holding <kbd>◀</kbd> or <kbd>▶</kbd> spins it in one smooth glide.
+- **The orbit.** The orbs ride a softly glowing ring seen in perspective. The highlighted orb sits at the front, lowest and biggest, with its name and a line about it underneath ("132 games · 3 playing"); the others get smaller and darker as they go round towards the back, and the ring takes the highlighted orb's color. Holding <kbd>◀</kbd> or <kbd>▶</kbd> spins it in one smooth glide.
 - **The covers.** Inside the ring, the highlighted system's or collection's games stand as a row of covers on a lit floor: the one you played last in the middle and biggest, then the most recently and most played, smaller and turned slightly away. The name under the orbit follows the highlight, so on a cover it names that game. The **All apps** orb shows your dock apps, and Tandem's own apps (Gallery, Journal…) show what they are.
-- **The Continue card**, apart to the left of the covers, holds the game running right now, labelled **Resume** (it changes as soon as a game starts or closes), or else the last game you played anywhere.
+- **The Continue card**, apart to the left of the covers, holds the game running right now, labeled **Resume** (it changes as soon as a game starts or closes), or else the last game you played anywhere.
 - **The dock**, a quiet row of round app icons under the orbit, lights up when you go down to it; the highlighted icon shows its name.
 
 | Press | On the orbit | On the covers, the Continue card or the dock |
@@ -150,7 +155,7 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 
 ![Spotlight on Blue Prince, in the PC group: the rail of covers on the left with the highlighted one big and named, the art behind, and on the art itself its logo, two screenshots, a line of facts, story, details and play time.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
 
-<kbd>L1</kbd> / <kbd>R1</kbd> go through the groups: each system with games, then the collections (Recently played, with the last game you played at the top, Favourites, Most played and your own), then Apps, Tandem's and your dock's. A game that is still open has a mint dot on its cover and says Resume.
+<kbd>L1</kbd> / <kbd>R1</kbd> go through the groups: each system with games, then the collections (Recently played, with the last game you played at the top, Favorites, Most played and your own), then Apps, Tandem's and your dock's. A game that is still open has a mint dot on its cover and says Resume.
 
 | Press | Does |
 | --- | --- |
@@ -166,7 +171,7 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 **Settings for Spotlight.** Three rows in **Settings › Make it yours** shape it while Spotlight is in use:
 
 - **Spotlight rail:** left or right; the whole layout mirrors.
-- **Spotlight backdrop:** the art, the cover blurred, or just the theme's colour.
+- **Spotlight backdrop:** the art, the cover blurred, or just the theme's color.
 - **Spotlight motion:** the art drifts and zooms in very slowly (never with **Reduce motion**).
 
 <details>
@@ -183,7 +188,7 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 Stage is horizontal both ways: each group is a page of its own, and each page is a row of covers.
 
 - **The pages:** Continue (the game running now and the last ones you played) first, then each system with games, each collection, and the apps. <kbd>L1</kbd> / <kbd>R1</kbd> slide the whole page out the way you pressed and the next one in, landing on the game you last had there (else the one you played last, else the first).
-- **The row** of covers runs along the bottom: the highlighted one is bigger and ringed in the highlight's colour, a running game carries a mint dot, and once you're a third of the way along the row scrolls so the highlight stays put. A system's or collection's row ends with **See all**, which opens it.
+- **The row** of covers runs along the bottom: the highlighted one is bigger and ringed in the highlight's color, a running game carries a mint dot, and once you're a third of the way along the row scrolls so the highlight stays put. A system's or collection's row ends with **See all**, which opens it.
 - **The game** takes over the backdrop (its key art, slowly moving if **Moving art** is on, reaching up under the top bar), with its logo, a line of facts, its story and its play time above the row. When the room is short (large covers) the story gives way first, then the logo shrinks; the play time always shows. A story longer than its lines scrolls by itself once you rest on the game, and <kbd>R3</kbd> or a tap on it reads it all (see [Long stories](controls.md#long-stories)).
 - **The strip** of short names along the top shows where you are among the pages; the group's name and size sit bottom left, what <kbd>A</kbd> and <kbd>Y</kbd> do bottom right.
 - **The bottom screen** shows the game as on every layout; on a page turn it shows the group's own card for a moment first.
@@ -202,10 +207,10 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 | <kbd>A</kbd> | Play (or Resume), open **See all** or the app |
 | <kbd>Y</kbd> | The game menu; on a running game, press it twice to close it |
 | <kbd>B</kbd> | Back to the first cover; from there, to Continue |
-| <kbd>Select</kbd> | Surprise me: slides to the game's page and lands on it |
+| <kbd>Select</kbd> | Play next: one idea for what to play now |
 | <kbd>X</kbd> | **Find** on this page: the search keyboard and filters over this page's games only; <kbd>A</kbd> on a result lands on it here instead of starting it (with **Settings › Controls › X button** on **Swap everywhere**, it swaps the screens) |
 
-**Settings for Stage.** Three rows in **Settings › Make it yours** shape it while Stage is in use: **Stage holds** (systems, collections and apps; systems and collections; or systems only), **Cover size** (small, medium, large; <kbd>L2</kbd> / <kbd>R2</kbd> while trying layouts from <kbd>Start</kbd>) and **Stage backdrop** (the art, the cover blurred, or the theme's colour). By touch, drag sideways to turn the page, tap a cover to highlight it and again to play, tap a name on the strip to go there. With **Reduce motion** pages cross-fade instead of sliding.
+**Settings for Stage.** Three rows in **Settings › Make it yours** shape it while Stage is in use: **Stage holds** (systems, collections and apps; systems and collections; or systems only), **Cover size** (small, medium, large; <kbd>L2</kbd> / <kbd>R2</kbd> while trying layouts from <kbd>Start</kbd>) and **Stage backdrop** (the art, the cover blurred, or the theme's color). By touch, drag sideways to turn the page, tap a cover to highlight it and again to play, tap a name on the strip to go there. With **Reduce motion** pages cross-fade instead of sliding.
 
 ### Carousel
 
@@ -223,7 +228,7 @@ Carousel is the cinema: one game at a time. Its key art fills the screen, its bo
 
 Library is the power view, for big collections: every game in one list, cut down and ordered your way. (This home layout used to be called List; **List** is still one of the views inside a system or collection.)
 
-- **Filters** along the top: system, genre, decade, rating, status, played and favourites. <kbd>▲</kbd> from the first game reaches them; <kbd>A</kbd> on one lists its values. They are search's own filters, so what you set here is set there too.
+- **Filters** along the top: system, genre, decade, rating, status, played and favorites. <kbd>▲</kbd> from the first game reaches them; <kbd>A</kbd> on one lists its values. They are search's own filters, so what you set here is set there too.
 - **Orders**: <kbd>L1</kbd> / <kbd>R1</kbd> go through name, recently played, most played, year, rating, recently added and system. The value at the end of each row follows the order: play time, when you last played, the year or the rating.
 - <kbd>L2</kbd> / <kbd>R2</kbd> jump to the letter before or after (by name; by ten games in the other orders). <kbd>X</kbd> types to find a game among those shown, and <kbd>A</kbd> on a result lands on it in the list.
 - **The pane** beside the list shows the highlighted game: its art and logo, its system, year, maker, genres and players, its story (scrolling by itself when it is long; <kbd>R3</kbd> or a tap reads it all) and what you've played of it.
@@ -232,9 +237,9 @@ Library is the power view, for big collections: every game in one list, cut down
 
 ### Console
 
-Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, a game's system sits beside the tabs with a dot in its colour (Super Nintendo), and its logo or name stands large over one line of facts. No story: <kbd>R3</kbd> reads it, and on two screens the details on the other screen tell it.
+Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, a game's system sits beside the tabs with a dot in its color (Super Nintendo), and its logo or name stands large over one line of facts. No story: <kbd>R3</kbd> reads it, and on two screens the details on the other screen tell it.
 
-- **One row per tab** runs along the bottom. On Continue the last games you played, newest first, every cover the same size (only the highlighted one grows); on Systems and Collections each one is a tile in its colour with a fan of its covers.
+- **One row per tab** runs along the bottom. On Continue the last games you played, newest first, every cover the same size (only the highlighted one grows); on Systems and Collections each one is a tile in its color with a fan of its covers.
 - <kbd>L1</kbd> / <kbd>R1</kbd> go to the tab before or after, from anywhere on the home. <kbd>◀</kbd> / <kbd>▶</kbd> move along the row and carry on into the next tab past its end, so the D-pad alone reaches everything.
 - Tap a tab to go there; a game that is still open has a mint dot.
 
@@ -242,7 +247,7 @@ Console is a dashboard. Tabs along the top name the home's sections: **Continue*
 
 ![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, a dot beside Continue, and ▶ 1 open in the top bar.](../../site/assets/screenshots/guide/console-running.webp "A game still running")
 
-**System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. A world opens on **Recent** once you've played something there; **Settings › Make it yours › Games › Systems open on** makes it **All games**, or **Where I left off** (the tab you were on last time). Continue stays on the Console itself, across every system. To open systems as a page instead, set **Games view** to another view while Console is your layout.
+**System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's color, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. A world opens on **Recent** once you've played something there; **Settings › Make it yours › Games › Systems open on** makes it **All games**, or **Where I left off** (the tab you were on last time). Continue stays on the Console itself, across every system. To open systems as a page instead, set **Games view** to another view while Console is your layout.
 
 ![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Captain Toad: Treasure Tracker's logo and facts over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
 
@@ -250,17 +255,17 @@ Console is a dashboard. Tabs along the top name the home's sections: **Continue*
 
 ### Folder design
 
-Give any folder, system, collection or genre on the icon grid a look of its own: <kbd>Y</kbd> on it › **Edit** › **Look**, then **Artwork**, **Colour**, **Hero** or **Logo**. Each opens the artwork studio straight on that page; **Name card**, **Shape**, **Corners** and **Cover frame** change right there on the edit screen (see [Controls](controls.md#the-edit-screen)).
+Give any folder, system, collection or genre on the icon grid a look of its own: <kbd>Y</kbd> on it › **Edit** › **Look**, then **Artwork**, **Color**, **Hero** or **Logo**. Each opens the artwork studio straight on that page; **Name card**, **Shape**, **Corners** and **Cover frame** change right there on the edit screen (see [Controls](controls.md#the-edit-screen)).
 
-1. The studio's pages (**Icon**, **Colour**, **Hero**, **Title**) sit as tabs at the top; <kbd>L1</kbd> / <kbd>R1</kbd> slide from one to the next.
+1. The studio's pages (**Icon**, **Color**, **Hero**, **Title**) sit as tabs at the top; <kbd>L1</kbd> / <kbd>R1</kbd> slide from one to the next.
 2. **Upload your own** comes first, a card across the page with every kind of picture it takes and how big; then the choices in groups: what's made from the folder's own contents, covers and icons (or game art), Tandem's glyphs, emoji and your pictures.
 3. Highlight a choice to preview it beside the grid and on the other screen; <kbd>A</kbd> keeps it and takes you back to the edit screen, <kbd>B</kbd> goes back without changing anything. Each choice is saved as you make it.
 
 | Part | Choices |
 | --- | --- |
-| Icon | **Theme** (the pack's art, else Tandem's drawn art), for a system one of the [Tandem sets](#art-sets), a picture fetched **From the web** ([System art](scraping.md#system-art)), a game's cover or an app's icon from inside, a cover **Mosaic** of four, a **Fan** of three, a **Genre** look (its glyph on a badge over a fan of covers), one of Tandem's glyphs or an emoji on the folder colour, or a picture |
-| Colour | **Theme**, **From the art** (the main colour of the icon's picture), or a swatch. It colours the tile, its highlight ring and the sweep on the other screen |
-| Hero | **Theme** (the pack's hero; a folder of games uses the hero of its favourite or most played game), for a system a Tandem set's hero or a fetched backdrop or photo, a game's hero, a picture, a **Colour sweep**, or a **Cover wall** (rows of the covers inside drifting past) |
+| Icon | **Theme** (the pack's art, else Tandem's drawn art), for a system one of the [Tandem sets](#art-sets), a picture fetched **From the web** ([System art](scraping.md#system-art)), a game's cover or an app's icon from inside, a cover **Mosaic** of four, a **Fan** of three, a **Genre** look (its glyph on a badge over a fan of covers), one of Tandem's glyphs or an emoji on the folder color, or a picture |
+| Color | **Theme**, **From the art** (the main color of the icon's picture), or a swatch. It colors the tile, its highlight ring and the sweep on the other screen |
+| Hero | **Theme** (the pack's hero; a folder of games uses the hero of its favorite or most played game), for a system a Tandem set's hero or a fetched backdrop or photo, a game's hero, a picture, a **Color sweep**, or a **Cover wall** (rows of the covers inside drifting past) |
 | Title | **Theme** (the pack's logo, else the icon), for a system a Tandem set's logo or a fetched logo, the name as text in three weights and three sizes, a game's logo, or a picture |
 | Shape | The grid's, a rounded square or a circle |
 | Corners | **Grid** (Icon roundness), or this tile's own, from square to round. See [Corners](controls.md#corners) |
@@ -273,14 +278,14 @@ Give any folder, system, collection or genre on the icon grid a look of its own:
 - PNG, JPEG, WebP and HEIC up to 24 MB. They are scaled down as they come in (768 pixels on the longest side for an icon or a logo, 1920 for a hero) and saved as PNG (icons, logos) or JPEG (heroes).
 - **GIF and animated WebP move.** Up to 8 MB and 1024 pixels on the longest side, kept as they are. They play on the tile only while it is on screen and Tandem is in front, never while a game runs, never with Reduce motion, and hold their frame once nobody has touched Tandem for half a minute. **Settings › Make it yours › Layout & icons › GIF icons**: **Always**, **While highlighted** (only the tile the highlight is on) or **Off**. A moving picture as a hero or logo shows its first frame.
 
-Covers, mosaics and pictures always show whole inside the tile, on the folder colour, and a circle leaves room so nothing is cut off.
+Covers, mosaics and pictures always show whole inside the tile, on the folder color, and a circle leaves room so nothing is cut off.
 
 <details>
 <summary>Where a design is kept, and folders without one</summary>
 
 - The look is kept with the folder in Tandem's icon grid settings, so it stays when you rename the folder; deleting a folder deletes its look.
-- A new folder made from a game starts with that game's cover (a favourite or the most played, if you made it from a system) and the cover's colour.
-- Without a design, folders follow the theme. When the theme pack has no art for the built-in folders (**Apps**, **Android Games**, **Emulators**, or any folder that holds only apps), Tandem draws them itself in the theme's colours: a glyph on a two-tone tile, and on the other screen a colour sweep with the glyph and the name card. A pack's own art for them always comes first, and switching themes repaints them at once.
+- A new folder made from a game starts with that game's cover (a favorite or the most played, if you made it from a system) and the cover's color.
+- Without a design, folders follow the theme. When the theme pack has no art for the built-in folders (**Apps**, **Android Games**, **Emulators**, or any folder that holds only apps), Tandem draws them itself in the theme's colors: a glyph on a two-tone tile, and on the other screen a color sweep with the glyph and the name card. A pack's own art for them always comes first, and switching themes repaints them at once.
 
 </details>
 
@@ -295,9 +300,9 @@ A theme pack is a folder with a `theme.json` and, if it likes, wallpapers and ar
 
 **Using a pack.** <kbd>A</kbd> on a pack offers:
 
-- **Use this theme:** its colours, wallpapers, icons, heroes and logos, and its music and sounds if it has any.
+- **Use this theme:** its colors, wallpapers, icons, heroes and logos, and its music and sounds if it has any.
 - **Use its icons with my theme:** keep your theme and borrow the pack's art.
-- **What it brings:** a chip for each part (its **colours**, **wallpaper**, **system icons**, **heroes and logos**, **cover frames**, **music** and **sounds**), ticked while it is on; <kbd>A</kbd> switches one.
+- **What it brings:** a chip for each part (its **colors**, **wallpaper**, **system icons**, **heroes and logos**, **cover frames**, **music** and **sounds**), ticked while it is on; <kbd>A</kbd> switches one.
 
 A Cocoon theme brings the music and sound packs it links to in `ROMs/assets/music` and `ROMs/assets/sounds` (its `asset_refs`), so those play with it too.
 
@@ -336,7 +341,7 @@ name.
 
 ## Sharing looks
 
-Your look is everything above together: the theme and its colours, your accent and highlight, the wallpaper pictures,
+Your look is everything above together: the theme and its colors, your accent and highlight, the wallpaper pictures,
 the system and collection icons, the home layout, motion and the sound pack. **Settings › Make it yours › Share › Get a look** gets other people's; **Share my look**, beside it, packs yours into one `.tandem` file anyone can use.
 
 **Share my look.** Give it a **Name** and, if you like, **Made by** and a **Description**. Then:
@@ -355,7 +360,7 @@ taken). Video wallpapers stay on your handheld, and so do your own music and rec
 
 **Get a look.** Three tiles come first: **From a file** (a `.tandem` file you have), **From a link** (a web address)
 and **Search**. Below them is the **Community gallery**: looks shared by other players, as cards with tags to filter
-by. <kbd>A</kbd> on a look shows a preview card: its picture, name, who made it, its colours and what it changes.
+by. <kbd>A</kbd> on a look shows a preview card: its picture, name, who made it, its colors and what it changes.
 Nothing changes until **Use this look**. Then:
 
 - the look installs as a theme pack (it shows up in **Manage packs**) and its settings go on; your games, buttons,
@@ -367,7 +372,7 @@ Nothing changes until **Use this look**. Then:
 
 **Tandem's own looks.** While the community gallery is empty (or Tandem is offline), Get a look shows six looks put
 together from what ships with Tandem: **Candy Night**, **Neon Arcade**, **Paper Afternoon**, **Midnight Mono**,
-**Pixel Picnic** and **Starry Glass**, each a live miniature in its own colours. <kbd>A</kbd> wears one at once on both
+**Pixel Picnic** and **Starry Glass**, each a live miniature in its own colors. <kbd>A</kbd> wears one at once on both
 screens (theme, accent, wallpapers, art set, icon style, highlight and surface); <kbd>A</kbd> on it again takes it off and
 puts back what you had. Nothing is downloaded.
 
@@ -397,6 +402,8 @@ Each screen can have a wallpaper of your own: a picture, a GIF or a video. In **
 
 Files you copy into `ROMs/tandem/wallpapers/` yourself appear in the same list, next to the animated backdrops and **Game art (blurred)**.
 
+<kbd>R2</kbd> on a picture or a GIF in that list is **Adjust**: choose which part of it shows, as for [a game's pictures](library.md#the-pictures-on-the-screens). Videos always fill the screen from their middle.
+
 Videos and GIFs play silent and looping. They hold still under a menu, in Settings and with **Reduce motion**, and stop whenever Tandem isn't on screen, so they never run while you play.
 
 ## Sounds and music
@@ -406,11 +413,14 @@ Videos and GIFs play silent and looping. They hold still under a menu, in Settin
 - **Theme pack:** when your theme pack brings music or recorded sounds of its own (Cocoon themes link theirs from `ROMs/assets/music` and `ROMs/assets/sounds`), **Theme pack music** and **Theme pack sounds** switch them on or off. The same switches are on the pack in **Manage packs**. While they're on, they play instead of the choices below.
 - **Sounds:** **UI sounds** is Off, one of Tandem's nine packs (Modern, Playful, Chiptune, Bubbly, Minimal, Studio, Glass, Air, and **Thock**: deep, muted keyboard thocks with a thud under every sound), or **Custom**, which picks among every recorded pack you have (Cocoon's in `ROMs/assets/sounds`, or a theme pack's own). Sounds a recorded pack doesn't have come from Tandem's pack. With **Pip's voice** on (and UI sounds on), Pip hums a few soft notes when it has something to tell you.
 - **Music:** **Music** is Off, **My music** (your own MP3, OGG, Opus, FLAC, M4A or WAV files from `ROMs/tandem/music/`), or one of Tandem's own soundtracks:
-  - **Plaza** (the default): soft marimba chords on a swinging two-bar "took took" figure, a plucked bass and brushes, in B-flat at 104 BPM.
+  - **Cloud** (what a new Tandem starts with): soft pads that swell into each other, a deep bass and a glassy note now and then, in D, a chord every eight seconds and no beat at all.
+  - **Lamp**: a soft electric piano, a low chord left to ring and two notes that answer it, over a round bass, in A-flat at 63 BPM.
+  - **Shore**: long glassy notes that grow and fade like breath, a low pad and a distant wave from one side, then the other, in E, in three at 66 BPM.
   - **Lagoon**: a kalimba picking the chords on a slow, dreamy bossa figure, a plucked bass, a rim clicking a clave and a shaker, in E-flat at 96 BPM.
+  - **Plaza**: soft marimba chords on a swinging two-bar "took took" figure, a plucked bass and brushes, in B-flat at 104 BPM.
   - **Terrace**: a fingerpicked nylon guitar letting each chord ring, a round bass, a shaker and a soft rim, in G at 100 BPM.
 
-  All three are rhythm beds, like a console menu's idle music: the same small rhythm every bar on a few slowly changing chords, with no tune, no ornaments and no fills, looping without a seam. The one you pick plays everywhere: on the home screen, in Settings and under the screensaver (quieter there). **Passby**, a short jingle, cuts in for good news (new games found, a new trophy or achievement) at most once a minute, whichever you pick.
+  Cloud, Lamp and Shore are calm and airy: slow, wide chords in a long hall, with hardly a rhythm and no tune. Lagoon, Plaza and Terrace are rhythm beds, like a console menu's idle music: the same small rhythm every bar on a few slowly changing chords, with no tune, no ornaments and no fills. All six loop without a seam. A Tandem set up before Cloud keeps playing Plaza until you pick another. The one you pick plays everywhere: on the home screen, in Settings and under the screensaver (quieter there). **Passby**, a short jingle, cuts in for good news (new games found, a new trophy or achievement) at most once a minute, whichever you pick.
 
   **Music volume** and **Next song** sit below it. **Next song** moves on to the next groove for a while; picking a soundtrack again goes back to it. **Shuffle my music** mixes up your own. Music fades out when a game starts and back in when you return.
 

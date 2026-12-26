@@ -15,7 +15,7 @@ A useful report says what you did, what happened, and how to reproduce it. You c
 Tandem is an Android app with broad file access, so these matter most:
 
 - Anything that lets another app, a file in `ROMs/`, a `platforms.json`, a `gamelist.xml` or a theme make Tandem read or write outside what the user intended, or start something other than an emulator.
-- Ways the permissions Tandem holds (all files access, the shared `ROMs` folder, Shizuku) could be used by someone other than the user.
+- Ways the permissions Tandem holds (all files access, the shared `ROMs` folder, Shizuku, [device access](docs/DEVICE-ACCESS.md)) could be used by someone other than the user.
 - Anything that sends data the user didn't ask to send, such as a hidden game, or leaks a stored key or login.
 - Problems with how release APKs are built and signed.
 

@@ -30,6 +30,8 @@ data class Platform(
     val source: ((Platform) -> List<Game>)? = null,
     /** Art to use when a game has none of its own (Android games use their app icon). */
     val fallbackArt: ((Game) -> File?)? = null,
+    /** Where this system came from when it isn't Tandem's or an imported one's: "ES-DE" (EsDeEmulators.kt). */
+    val origin: String? = null,
 ) {
     /** True for the Android Games system, whose games are installed apps. */
     val isApps: Boolean get() = id == AndroidApps.PLATFORM_ID
@@ -63,12 +65,15 @@ data class Platform(
             if (isApps) return allPlayers
             val installed = listed.filter { it.component == LaunchSpec.ANY_APP || (Emulators.isInstalled(it.packageName) && !RetroArchCores.missing(it)) }
             val preferred = SystemPrefs.config(id).player
-            return PlayerChoices.oneEdenDuo(installed).sortedBy { if (it.name == preferred) 0 else 1 }
+            return PlayerChoices.oneEdenDuo(installed).let { ps ->
+                val first = EsDeEmulators.match(ps, preferred) ?: return@let ps
+                listOf(first) + ps.filter { it !== first }
+            }
         }
 
     /** [allPlayers] and the app the system was set to play in, when it is one of the user's ([OtherApps]). */
     val listed: List<LaunchSpec>
-        get() = if (isApps) allPlayers else OtherApps.with(allPlayers, SystemPrefs.config(id).player)
+        get() = if (isApps) allPlayers else OtherApps.with(allPlayers.filter { !EsDeEmulators.isFrom(it) || Emulators.isInstalled(it.packageName) }, SystemPrefs.config(id).player)
 
     /**
      * The emulator for [game]: its own choice if that is installed (and takes this file), else [defaultPlayerFor]. A
@@ -78,7 +83,7 @@ data class Platform(
         // The game's own launch line comes before any emulator (CustomLaunch.kt).
         CustomLaunch.specFor(game)?.let { return it }
         val ps = playersFor(game, players)
-        return game.meta.emulator?.let { name -> ps.firstOrNull { it.name == name } } ?: defaultPlayerFor(game, ps)
+        return EsDeEmulators.match(ps, game.meta.emulator) ?: defaultPlayerFor(game, ps)
     }
 
     /**
@@ -87,6 +92,14 @@ data class Platform(
      * GameNative's library, else the system's default. A Switch game Peanuts hasn't built never goes there unasked.
      */
     fun defaultPlayerFor(game: Game, ps: List<LaunchSpec> = playersFor(game, players)): LaunchSpec? {
+        // One from ES-DE's lists plays unasked only when it leads (the system was set to it) or nothing else can.
+        if (ps.firstOrNull()?.let(EsDeEmulators::isFrom) == false && ps.any(EsDeEmulators::isFrom)) {
+            standing(game, ps.filterNot(EsDeEmulators::isFrom))?.let { return it }
+        }
+        return standing(game, ps)
+    }
+
+    private fun standing(game: Game, ps: List<LaunchSpec>): LaunchSpec? {
         PeanutsNative.playerFor(game, ps, chosen = null)?.let { return it }
         AppLibraries.playerFor(game, ps, chosen = null)?.let { return it }
         if (id == "switch") return PlayerChoices.switchDefault(ps, NupFiles.isSwitch2(game)) { PeanutsNative.plays(game, it.packageName) }
@@ -171,6 +184,8 @@ data class LaunchSpec(
     val owns: Boolean = false,
     /** It can't open a multi-disc game's .m3u (as a shared document): it is handed disc 1 instead ("firstDisc": true; Discs.kt). */
     val firstDisc: Boolean = false,
+    /** The name to show when [name] is only how a choice is kept: from ES-DE's lists, or an emulator that changed its name ("title"). */
+    val title: String? = null,
 ) {
     val packageName: String get() = component.substringBefore('/')
 
@@ -189,6 +204,9 @@ data class LaunchSpec(
 
     companion object {
         const val ANY_APP = "*"
+
+        /** In [store]: there is no place Tandem would send anyone to. */
+        const val NO_STORE = "none"
     }
 }
 
@@ -204,12 +222,13 @@ object Platforms {
 
     /**
      * Every known system, enabled or not: Tandem's own list (or the user's copy), plus systems and emulators from
-     * Cocoon/Daijisho platform files in ROMs/platforms, plus Android Games, with the user's extra folders added.
+     * Cocoon/Daijisho platform files in ROMs/platforms and from the person's ES-DE lists, plus Android Games, with the user's extra folders added.
      * Call off the main thread.
      */
     fun all(ctx: Context): List<Platform> {
         SystemPrefs.init(ctx)
         ScanCache.init(ctx)
+        io.github.zahakj.tandem.data.EsDe.init(ctx)
         AppLibraries.init(ctx)
         Emulators.refresh(ctx)
         OtherApps.init(ctx)
@@ -219,7 +238,8 @@ object Platforms {
         val isShim = { pkg: String ->
             shims.getOrPut(pkg) { Emulators.isInstalled(pkg) && !AndroidApps.isLaunchable(ctx, pkg) }
         }
-        val merged = CocoonPlatforms.merge(builtIn(ctx), CocoonPlatforms.read(), isShim)
+        // What the person's own ES-DE lists add comes last, so nothing of Tandem's moves (EsDeEmulators.kt).
+        val merged = EsDeEmulators.merge(ctx, CocoonPlatforms.merge(builtIn(ctx), CocoonPlatforms.read(), isShim))
         RetroArchCores.refresh(merged.flatMap { it.allPlayers })
         val emulators = merged.flatMap { p -> p.allPlayers.map { it.packageName } }.toSet()
         return (merged + AndroidApps.platform(ctx, emulators)).distinctBy { it.id }.map { p ->
@@ -328,6 +348,7 @@ object Platforms {
                 ?.let { exts -> Regex(".*\\.(" + exts.joinToString("|") { Regex.escape(it.lowercase()) } + ")", RegexOption.IGNORE_CASE) },
             owns = l.optBoolean("own"),
             firstDisc = l.optBoolean("firstDisc"),
+            title = l.optString("title").takeIf { it.isNotEmpty() },
         )
     }
 

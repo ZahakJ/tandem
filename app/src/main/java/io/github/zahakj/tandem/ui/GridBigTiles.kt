@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,7 +100,7 @@ internal fun BigTileArt(item: GridItem, w: Dp, h: Dp) {
         } else if (art != null) {
             // No wide art: the tile's own picture, big, on its colour. Its number of games is written out below.
             val s = min(w, h) * 0.78f
-            Box(Modifier.align(Alignment.Center).size(s).clip(RoundedCornerShape(s * 0.18f))) { TileArtView(item.art.bare, s) }
+            Box(Modifier.align(Alignment.Center).size(s).clip(rounded(s * 0.18f))) { TileArtView(item.art.bare, s) }
         }
         // The words sit on a fall into the tile's own deep colour, never a grey band.
         Box(
@@ -140,6 +139,6 @@ internal fun GridBigStandIn(item: GridItem, span: GridSpan, tile: Dp, cell: Dp, 
     val w = tile * span.w + gap * (span.w - 1)
     val h = cell * span.h + gap * (span.h - 1) - label
     Box(Modifier.spill(tile, cell, w, h, -dx, -dy)) {
-        Box(Modifier.size(w, h).clip(RoundedCornerShape(corner))) { BigTileArt(item, w, h) }
+        Box(Modifier.size(w, h).clip(rounded(corner))) { BigTileArt(item, w, h) }
     }
 }

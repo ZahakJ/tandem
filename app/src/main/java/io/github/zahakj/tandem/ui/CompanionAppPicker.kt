@@ -165,7 +165,7 @@ internal fun CompanionAppPicker(activity: CompanionActivity) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    Tx.s(if (edit) R.string.screens_comp_choose_apps else R.string.home_dock_all_apps),
+                    Tx.s(if (edit) R.string.screens_comp_choose_apps else R.string.home_apps_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -21,6 +21,9 @@ internal class ArtSearch(
 ) {
     class Found(val source: ScrapeSource, val art: RankedUrl, val file: File)
 
+    /** The sources asked. */
+    val asked = LinkedHashSet<ScrapeSource>()
+
     /** True once any source listed a picture, saved or not. */
     var offered = false
         private set
@@ -35,6 +38,7 @@ internal class ArtSearch(
             return file?.let { Found(s, art, it) }
         }
         for (s in sources) {
+            asked += s
             val arts = offer(s).take(PER_SOURCE)
             if (arts.isNotEmpty()) offered = true
             trace.line("$label: asked ${s.name}, " + if (arts.isEmpty()) "it offered nothing" else "it offered ${arts.joinToString { describe(it) }}")

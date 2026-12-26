@@ -47,6 +47,11 @@ import kotlin.math.sin
  */
 
 object Flair {
+    /** How things rise in by themselves ([riseIn]): with time to be looked at. */
+    val rise: androidx.compose.animation.core.AnimationSpec<Float> = spring(dampingRatio = 0.6f, stiffness = 240f)
+    /** The same for what a press brings up (a folder's tiles, a menu's rows): at rest in under a fifth of a second. */
+    val quick: androidx.compose.animation.core.AnimationSpec<Float> = spring(dampingRatio = 0.75f, stiffness = 2000f)
+
     /** Floating and drifting may run. */
     val floating: Boolean get() = ExtrasStore.settings.floating && !Store.settings.reduceMotion && !Themes.still
 
@@ -212,15 +217,15 @@ fun Modifier.redealt(redeal: Redeal, row: Any, index: Int, reach: Dp = 28.dp): M
  * and what lies under the card show through it as hard-edged patches.
  */
 @Composable
-fun Modifier.riseIn(key: Any?, index: Int = 0, distance: Dp = 22.dp, fromScale: Float = 0.9f, delayMs: Long? = null, room: Dp = 0.dp): Modifier {
+fun Modifier.riseIn(key: Any?, index: Int = 0, distance: Dp = 22.dp, fromScale: Float = 0.9f, delayMs: Long? = null, room: Dp = 0.dp, spec: androidx.compose.animation.core.AnimationSpec<Float> = Flair.rise): Modifier {
     if (!Flair.entering) return this
     // Composed during a screen swap: the swap's own choreography brings it in (SwapFx.kt), so no second entrance.
     // The same on the other screen beside a page that opens (PageAlong).
     val along = LocalAlongPage.current
-    val p = remember(key) { Animatable(if (SwapFx.busy || along && PageAlong.settled) 1f else 0f) }
+    val p = remember(key) { Animatable(if (SwapFx.busy || along && PageAlong.settled || io.github.zahakj.tandem.Selection.caught) 1f else 0f) }
     LaunchedEffect(key) {
         delay(delayMs ?: (index * 75L))
-        p.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = 240f))
+        p.animateTo(1f, spec)
     }
     val px = with(LocalDensity.current) { distance.toPx() } * Flair.amount.coerceAtMost(1.3f)
     return roomFor(room).graphicsLayer {

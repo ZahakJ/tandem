@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_view_days">按日</string>
+    <string name="journal_view_notes">笔记</string>
+    <string name="journal_day_none">没有游玩。</string>
+    <string name="journal_day_longest">本周玩得最久的一天。</string>
+    <string name="journal_none_notes">还没有笔记。</string>
+    <string name="journal_game_total">共 %1$s。</string>
+    <string name="journal_picture">图片</string>
+    <string name="journal_trail_more">+%1$d</string>
+    <string name="journal_hint_day">日期</string>
+    <string name="journal_hint_open">打开</string>
+    <string name="journal_more_edit">编辑这次游玩</string>
+    <string name="journal_more_help">这次游玩、它的游戏和全部记录。</string>
+    <plurals name="journal_day_line">
+        <item quantity="other">%1$s，%2$d 款游戏。</item>
+    </plurals>
+    <string name="journal_logged_of">记录 %1$s · 共 %2$s</string>
+</resources>

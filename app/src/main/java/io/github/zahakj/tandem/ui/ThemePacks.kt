@@ -366,7 +366,7 @@ object ThemePacks {
      * art set's (SetArt.kt, when the system or Look.artSet picks one), else the pack's, or
      * null to draw Tandem's own. [style] is the system tile's style to decide by (a preview's draft); null reads the saved one.
      */
-    fun systemIcon(platformId: String, style: io.github.zahakj.tandem.data.FolderStyle? = null): File? = iconFile(platformId, wear(platformId, style))
+    fun systemIcon(platformId: String, style: io.github.zahakj.tandem.data.FolderStyle? = null): File? = iconFile(platformId, wear(platformId, style), style = style)
 
     /** The look in use, as far as system icons go. */
     fun liveIcons(): io.github.zahakj.tandem.data.IconLook =
@@ -390,9 +390,9 @@ object ThemePacks {
     }
 
     /** The picture [wear] is for system [platformId], or null: one drawn by Tandem, or one still being made. */
-    fun iconFile(platformId: String, wear: io.github.zahakj.tandem.data.IconWear, look: io.github.zahakj.tandem.data.IconLook = liveIcons()): File? = when (wear) {
+    fun iconFile(platformId: String, wear: io.github.zahakj.tandem.data.IconWear, look: io.github.zahakj.tandem.data.IconLook = liveIcons(), style: io.github.zahakj.tandem.data.FolderStyle? = null): File? = when (wear) {
         is io.github.zahakj.tandem.data.IconWear.Web -> WebArt.file(platformId, wear.option, io.github.zahakj.tandem.data.ArtSlot.Icon)
-        is io.github.zahakj.tandem.data.IconWear.Set -> SetArt.file(wear.id, platformId, SetArt.Kind.Icon)
+        is io.github.zahakj.tandem.data.IconWear.Set -> SetArt.file(wear.id, platformId, SetArt.Kind.Icon, ArtSubjects.of(platformId, style))
         is io.github.zahakj.tandem.data.IconWear.Pack -> packIconOf(look, platformId)
         else -> null
     }
@@ -403,7 +403,7 @@ object ThemePacks {
     /** A 16:9 hero picture for a system: its art set's, else the pack's. */
     fun systemHero(id: String, style: io.github.zahakj.tandem.data.FolderStyle? = null): File? {
         WebArt.choice(id, style, io.github.zahakj.tandem.data.ArtSlot.Hero)?.let { return WebArt.file(id, it, io.github.zahakj.tandem.data.ArtSlot.Hero) }
-        SetArt.setOf(id, style)?.let { return SetArt.file(it, id, SetArt.Kind.Hero) }
+        SetArt.setOf(id, style)?.let { return SetArt.file(it, id, SetArt.Kind.Hero, ArtSubjects.of(id, style)) }
         return art { it.heroes }?.system(systemIds(id), "hero")
     }
 
@@ -427,6 +427,9 @@ object ThemePacks {
         val overlay = a.overlay(ids, "overlay") ?: return null
         return a.overlay(ids, "mask") to overlay
     }
+
+    /** Some installed pack's frames are switched on: choosing where the icons come from can put them over covers. */
+    val framesOn: Boolean get() = packs.any { parts(it.id).frames && it.art.overlayCount > 0 }
 
     const val ICONS_DRAWN = "none"
 
@@ -652,7 +655,14 @@ object ThemePacks {
             heroGradient = o.optString("hero_gradient").takeIf { it in setOf("fade", "strong", "vignette", "none") } ?: b.heroGradient,
             wallpaperTop = media(dir, wall.optString("top")),
             wallpaperBottom = media(dir, wall.optString("bottom")),
+            frameTop = frame(wall.optJSONObject("top_frame")),
+            frameBottom = frame(wall.optJSONObject("bottom_frame")),
         )
+    }
+
+    /** The part of a wallpaper that shows, as theme.json writes it: `{ "x": 0.5, "y": 0.4, "zoom": 1.2 }`. */
+    internal fun frame(o: JSONObject?): io.github.zahakj.tandem.data.ArtFrame? = o?.let {
+        io.github.zahakj.tandem.data.ArtFrame(it.optDouble("x", 0.5).toFloat(), it.optDouble("y", 0.5).toFloat(), it.optDouble("zoom", 1.0).toFloat()).tidy()
     }
 
     /**

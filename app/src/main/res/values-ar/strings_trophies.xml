@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trophies_near">في متناولك</string>
+    <string name="trophies_locked">لم تحصل عليها بعد</string>
+    <string name="trophies_earned">حصلت عليها</string>
+    <string name="trophies_earned_on">حصلت عليها في %1$s</string>
+    <string name="trophies_view_closest">الأقرب</string>
+    <string name="trophies_view_all">الكل</string>
+    <string name="trophies_view_locked">المقفلة</string>
+    <string name="trophies_view_missable">قد تفوتك</string>
+    <string name="trophies_from_everywhere">كل المصادر</string>
+    <string name="trophies_to_go">المتبقي: %1$s</string>
+    <string name="trophies_best">أفضل رقم لك: %1$s</string>
+    <string name="trophies_so_far">%1$s حتى الآن</string>
+    <string name="trophies_have_it">%1$d%% حصلوا عليها</string>
+    <string name="trophies_have_it_under">أقل من 1%% حصلوا عليها</string>
+    <string name="trophies_players_have">%1$d%% من اللاعبين حصلوا عليها</string>
+    <string name="trophies_players_under">أقل من 1%% من اللاعبين حصلوا عليها</string>
+    <string name="trophies_hint_next">التالي</string>
+    <string name="trophies_more">المزيد</string>
+    <string name="trophies_view_finished">أنهيتها</string>
+    <string name="trophies_none_finished">لم تُنهِ أي لعبة بعد.</string>
+    <string name="trophies_shelf_first">هنا مكان ميداليتك الأولى.</string>
+    <string name="trophies_softcore">%1$d softcore</string>
+    <string name="trophies_none">لا شيء هنا.</string>
+    <string name="trophies_none_missable">لا شيء قد يفوتك هنا.</string>
+    <string name="trophies_none_locked">حصلت عليها كلها. أحسنت!</string>
+    <plurals name="trophies_points">
+        <item quantity="zero">%1$d نقطة</item>
+        <item quantity="one">نقطة واحدة</item>
+        <item quantity="two">نقطتان</item>
+        <item quantity="few">%1$d نقاط</item>
+        <item quantity="many">%1$d نقطة</item>
+        <item quantity="other">%1$d نقطة</item>
+    </plurals>
+    <plurals name="trophies_left">
+        <item quantity="zero">لم يبقَ شيء</item>
+        <item quantity="one">بقي إنجاز واحد</item>
+        <item quantity="two">بقي إنجازان</item>
+        <item quantity="few">بقيت %1$d إنجازات</item>
+        <item quantity="many">بقي %1$d إنجازًا</item>
+        <item quantity="other">بقي %1$d إنجاز</item>
+    </plurals>
+    <plurals name="trophies_left_in">
+        <item quantity="zero">لم يبقَ شيء في %2$s</item>
+        <item quantity="one">بقي إنجاز واحد في %2$s</item>
+        <item quantity="two">بقي إنجازان في %2$s</item>
+        <item quantity="few">بقيت %1$d إنجازات في %2$s</item>
+        <item quantity="many">بقي %1$d إنجازًا في %2$s</item>
+        <item quantity="other">بقي %1$d إنجاز في %2$s</item>
+    </plurals>
+    <plurals name="trophies_count_to_go">
+        <item quantity="zero">لم يبقَ شيء</item>
+        <item quantity="one">المتبقي: %1$d</item>
+        <item quantity="two">المتبقي: %1$d</item>
+        <item quantity="few">المتبقي: %1$d</item>
+        <item quantity="many">المتبقي: %1$d</item>
+        <item quantity="other">المتبقي: %1$d</item>
+    </plurals>
+</resources>

@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -341,6 +342,18 @@ fun AppHints(pkg: String) {
     // In the All apps drawer X searches its apps.
     if (Panels.apps) ButtonHint("X", Tx.s(R.string.home_apps_hint_search), Palette.Sky, glyph = Glyph.Search)
     else if (xSwapHint()) ButtonHint("X", Tx.s(R.string.library_app_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
+    if (!Panels.apps && ScreenRoles.xSwaps()) StickSearchHint()
+}
+
+/**
+ * Search on its own button (the left stick's click unless rebound), beside a screen's other hints: only where X does
+ * something else here (it swaps the screens, turns the box, finds in the page), so search is never said twice, and
+ * never while the command has no button.
+ */
+@Composable
+fun StickSearchHint() {
+    if (io.github.zahakj.tandem.data.ControllerStore.binding(io.github.zahakj.tandem.Command.Search) == null) return
+    Box(Modifier.testTag("search-hint")) { ButtonHint("Search", Tx.s(R.string.screens_hint_search), Palette.Sky, glyph = Glyph.Search) }
 }
 
 /**
@@ -400,7 +413,7 @@ private fun AppBackdrop(wash: ImageBitmap?, icon: ImageBitmap?, builtIn: BuiltIn
             Modifier.align(Alignment.BottomEnd).size(mark).graphicsLayer {
                 translationX = size.width * 0.22f; translationY = size.height * 0.2f
                 rotationZ = -14f; alpha = if (dark) 0.08f else 0.1f
-                shape = RoundedCornerShape(mark * 0.24f); clip = true
+                shape = rounded(mark * 0.24f); clip = true
             },
         ) {
             when {
@@ -415,7 +428,7 @@ private fun AppBackdrop(wash: ImageBitmap?, icon: ImageBitmap?, builtIn: BuiltIn
 @Composable
 private fun AppBigIcon(pkg: String, icon: ImageBitmap?, tint: Color, size: Dp) {
     val builtIn = Dock.builtIn(pkg)
-    val shape = RoundedCornerShape(size * 0.24f)
+    val shape = rounded(size * 0.24f)
     Box(
         Modifier.size(size).graphicsLayer {
             // An adaptive icon is masked already (its circle sits inside this shape); a legacy one can bring square corners.
@@ -459,10 +472,10 @@ private fun AppPeek(apps: List<AppEntry>) {
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             for (row in shown.chunked(across).take(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    row.forEach { a -> AppIcon(a.pkg, Modifier.size(icon).clip(RoundedCornerShape(icon * 0.24f))) }
+                    row.forEach { a -> AppIcon(a.pkg, Modifier.size(icon).clip(rounded(icon * 0.24f))) }
                     if (more > 0 && row.size < across) {
                         Box(
-                            Modifier.size(icon).background(Palette.Card.copy(alpha = 0.62f), RoundedCornerShape(icon * 0.3f)),
+                            Modifier.size(icon).background(Palette.Card.copy(alpha = 0.62f), rounded(icon * 0.3f)),
                             contentAlignment = Alignment.Center,
                         ) { Text("+${more + 1}", style = MaterialTheme.typography.titleSmall, color = Palette.Text) }
                     }
@@ -487,7 +500,7 @@ private fun PlayedWith(games: List<Game>, app: String, cover: Dp) {
                 for (g in shown) {
                     Column(Modifier.width(cover)) {
                         Box(Modifier.size(cover).graphicsLayer { shape = RoundedCornerShape(12.dp); clip = true }) {
-                            val box = remember(g.key, Store.meta) { Libraries.of(g)?.box(g) }
+                            val box = remember(g.key, Store.meta, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(g)?.box(g) }
                             if (box != null) AsyncImage(rememberSizedRequest(box, px), g.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             else GameArt(g)
                         }

@@ -65,6 +65,7 @@
     <string name="scrape_tile_physical">Caixa física</string>
     <string name="scrape_tile_box_detail">A capa em cada cartão</string>
     <string name="scrape_tile_hero_detail">Arte larga para a tela inferior</string>
+    <string name="scrape_tile_hero_detail_one">Arte larga atrás de um jogo</string>
     <string name="scrape_tile_logo_detail">O nome, sobre o banner</string>
     <string name="scrape_tile_title_detail">A tela de título do jogo</string>
     <string name="scrape_tile_gameplay_detail">Um momento do jogo</string>
@@ -75,11 +76,17 @@
     <string name="scrape_tile_always_toast">Sempre buscado: todo layout usa isso</string>
     <string name="scrape_where_box">Capa: a capa em cada cartão de jogo, nas estantes e com os detalhes do jogo. A única imagem que todos os layouts usam.</string>
     <string name="scrape_where_hero">Banner: arte larga principal. Preenche a tela inferior atrás dos detalhes de um jogo, o fundo do Destaque e a arte atrás de um jogo selecionado.</string>
+    <string name="scrape_where_hero_one">Banner: arte larga principal. Preenche a tela atrás de um jogo selecionado e o fundo do Destaque.</string>
     <string name="scrape_where_logo">Logo: o nome do jogo desenhado como arte, sobre o banner na tela inferior e no Destaque, no lugar do texto simples.</string>
+    <string name="scrape_where_logo_one">Logo: o nome do jogo desenhado como arte, sobre o banner no lugar do texto simples.</string>
     <string name="scrape_where_title">Tela de título: aparece atrás de um jogo quando ele não tem banner, e é uma das imagens entre as quais a tela inferior escolhe.</string>
+    <string name="scrape_where_title_one">Tela de título: aparece atrás de um jogo quando ele não tem banner.</string>
     <string name="scrape_where_gameplay">Jogo: uma imagem parada do jogo. Aparece atrás de um jogo quando ele não tem banner nem tela de título, e é uma das imagens entre as quais a tela inferior escolhe. Ela não se mexe: clipes são Vídeo.</string>
+    <string name="scrape_where_gameplay_one">Jogo: uma imagem parada do jogo. Aparece atrás de um jogo quando ele não tem banner nem tela de título. Ela não se mexe: clipes são Vídeo.</string>
     <string name="scrape_where_video">Vídeo: um clipe curto que toca sobre o banner um instante depois de você selecionar um jogo, quando Duas telas › Arte e vídeo › Vídeos está ativado.</string>
+    <string name="scrape_where_video_one">Vídeo: um clipe curto que toca sobre o banner um instante depois de você selecionar um jogo, quando Tela › Arte e vídeo › Vídeos está ativado.</string>
     <string name="scrape_where_video_off">Vídeo: um clipe curto que toca sobre o banner um instante depois de você selecionar um jogo, quando Duas telas › Arte e vídeo › Vídeos está ativado (agora está desativado).</string>
+    <string name="scrape_where_video_off_one">Vídeo: um clipe curto que toca sobre o banner um instante depois de você selecionar um jogo, quando Tela › Arte e vídeo › Vídeos está ativado (agora está desativado).</string>
     <string name="scrape_where_physical">Caixa física: scans reais da frente e da lombada da caixa, para a exibição Estante e capas em formato de caixa.</string>
     <string name="scrape_setup_what">O que buscar</string>
     <string name="scrape_setup_games">Jogos</string>
@@ -233,6 +240,8 @@
     <string name="scrape_settings_scrape_help">Baixe arte e descrições para os seus jogos.</string>
     <string name="scrape_settings_sources_value">%1$d de %2$d ativadas</string>
     <string name="scrape_settings_sources_help">Escolha de onde vêm a arte e os detalhes.</string>
+    <string name="scrape_settings_from_games">Imagens dos jogos</string>
+    <string name="scrape_settings_from_games_help">Jogos sem arte mostram a imagem do próprio arquivo.</string>
     <string name="scrape_settings_clear">Limpar mídia baixada</string>
     <string name="scrape_settings_clear_none">Nada ainda</string>
     <plurals name="scrape_settings_clear_files">
@@ -280,6 +289,7 @@
     <string name="scrape_guide_libretro_sends">Nomes de imagens feitos a partir do nome do arquivo ou do título de cada jogo.</string>
     <string name="scrape_guide_hltb_1">Usa a busca do howlongtobeat.com. Pode parar de funcionar se o site mudar.</string>
     <string name="scrape_guide_hltb_2">Os tempos aparecem na tela inferior.</string>
+    <string name="scrape_guide_hltb_2_one">Os tempos aparecem com os detalhes do jogo.</string>
     <string name="scrape_guide_hltb_sends">O título de cada jogo.</string>
     <string name="scrape_status_testing">Testando…</string>
     <string name="scrape_status_downloading">Baixando %1$d%%</string>
@@ -357,6 +367,7 @@
     <string name="scrape_note_lb_needs">O LaunchBox precisa do banco de dados dele: Configurações › Biblioteca e arte › Configurar fontes › LaunchBox</string>
     <string name="scrape_note_lb_missing_systems">Alguns sistemas ainda não estão no download do LaunchBox; baixe de novo para adicioná-los</string>
     <string name="scrape_now_lb_looking">Procurando jogos no LaunchBox…</string>
+    <string name="scrape_now_lists">Lendo a lista de imagens…</string>
     <string name="scrape_note_lb_unreadable">Não foi possível ler o banco de dados do LaunchBox</string>
     <string name="scrape_note_igdb_short">Não foi possível acessar o IGDB</string>
     <string name="scrape_note_ss_short">Não foi possível acessar o ScreenScraper</string>
@@ -439,4 +450,19 @@
     <string name="scrape_iidb_credit">%1$s Arte do iiDB, do iiSU: iidb.iisu.network</string>
     <string name="scrape_guide_ss_note">Precisa de um ID de desenvolvedor do ScreenScraper além de um login. LaunchBox e libretro funcionam sem conta.</string>
     <string name="scrape_key_after_dev">Por último</string>
+
+    <string name="scrape_shape_title">Formato da capa</string>
+    <string name="scrape_shape_box">Como a caixa</string>
+    <string name="scrape_shape_square">Quadrada</string>
+    <string name="scrape_shape_tall">Vertical</string>
+    <string name="scrape_shape_rest">Como o resto</string>
+    <string name="scrape_shape_note">Se nenhuma fonte tiver, usa a melhor que houver, nunca esticada.</string>
+    <string name="scrape_shape_only">Só para %1$s</string>
+    <string name="scrape_shape_redo">Refazer capas neste formato</string>
+    <string name="scrape_shape_redo_detail">As suas e as bloqueadas ficam</string>
+    <string name="scrape_shape_redo_none">Nada para refazer</string>
+    <plurals name="scrape_shape_redo_count">
+        <item quantity="one">%1$d capa</item>
+        <item quantity="other">%1$d capas</item>
+    </plurals>
 </resources>

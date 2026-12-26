@@ -62,7 +62,7 @@ Na primeira vez, o Tandem dá a si mesmo a permissão de controle do Eden Duo pe
 O Peanuts Native constrói um jogo de Switch a partir da sua cópia, uma vez, no próprio portátil (de 5 a 40 minutos no Thor), e depois o roda de forma nativa. Configure-o primeiro no app dele; o Tandem só pergunta o que ele tem.
 
 > [!IMPORTANT]
-> **Precisa do [Shizuku](resume.md).** O Tandem lê a biblioteca do Peanuts e inicia compilações pelo comando de controle dele, que só o shell pode usar. Sem o Shizuku, o Tandem não sabe nada do Peanuts, e todo jogo de Switch roda no Eden Duo ou no Eden como antes.
+> **Precisa de [acesso ao dispositivo](resume.md).** O Tandem lê a biblioteca do Peanuts e inicia compilações pelo comando de controle dele, que só o shell pode usar. Sem ele, o Tandem não sabe nada do Peanuts, e todo jogo de Switch roda no Eden Duo ou no Eden como antes.
 
 | O que você vê | Onde | O que significa |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Quando copia, o Pip diz **Continuado a partir do seu save do Eden Duo** ou **Con
 ### O que é preciso
 
 - **Eden Duo** (não o Eden comum) e o app Peanuts que compilou o jogo, os dois instalados.
-- **Shizuku, em um portátil com root.** Sem root, o Pip diz "Não foi possível passar o save: o root não está disponível. Os dois saves continuam como estavam".
+- **O [acesso do próprio portátil](resume.md), ou o Shizuku em um portátil com root.** Sem root, o Pip diz "Não foi possível passar o save: o root não está disponível. Os dois saves continuam como estavam".
 - **O jogo iniciado pelo Tandem.** Um jogo iniciado pelo menu do Eden Duo ou do Peanuts não é sincronizado; o próximo início pelo Tandem acerta tudo.
 
 > [!NOTE]

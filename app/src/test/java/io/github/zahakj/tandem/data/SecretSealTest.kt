@@ -43,7 +43,9 @@ class SecretSealTest {
         assertNotEquals(token, SecretSeal.seal("hunter2", "steam.json/key"))
         // Moved to another field or file, tampered with, or under another key: it won't open.
         assertNull(SecretSeal.open(token, "achievements.json/key"))
-        val flipped = token.dropLast(2) + (if (token.last() == 'A') "BB" else "AA")
+        // Not the last character: some of its bits mean nothing, and a change of only those opens as before.
+        val at = token.length - 6
+        val flipped = token.replaceRange(at, at + 1, if (token[at] == 'A') "B" else "A")
         assertNull(SecretSeal.open(flipped, "steam.json/key"))
         key = newKey()
         assertNull(SecretSeal.open(token, "steam.json/key"))

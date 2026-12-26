@@ -26,9 +26,9 @@ class BindingsTest {
 
     @Test fun onlyChangesAreStoredAndBadEntriesFallBack() {
         assertEquals(emptyMap<String, String>(), Bindings.stored(defaults))
-        val changed = defaults + (Command.Favourite to Binding.of(Pad.L3)) + (Command.Surprise to null)
+        val changed = defaults + (Command.Favourite to Binding.hold(Pad.L3)) + (Command.Surprise to null)
         val stored = Bindings.stored(changed)
-        assertEquals(mapOf("Favourite" to "L3", "Surprise" to ""), stored)
+        assertEquals(mapOf("Favourite" to "hold:L3", "Surprise" to ""), stored)
         assertEquals(changed, Bindings.resolve(stored))
         // Something unreadable, or a command that no longer exists, leaves the defaults.
         assertEquals(defaults, Bindings.resolve(mapOf("Options" to "Nonsense", "Gone" to "A")))
@@ -43,8 +43,9 @@ class BindingsTest {
     }
 
     @Test fun aFreeButtonIsSimplyTaken() {
-        val plan = Bindings.plan(defaults, Command.Favourite, Binding.of(Pad.L3))
-        assertEquals(Binding.of(Pad.L3), (plan as Bindings.Plan.Done).map[Command.Favourite])
+        // Every button has a tap of its own by default; a hold nothing uses is free.
+        val plan = Bindings.plan(defaults, Command.Favourite, Binding.hold(Pad.L3))
+        assertEquals(Binding.hold(Pad.L3), (plan as Bindings.Plan.Done).map[Command.Favourite])
     }
 
     @Test fun aTakenButtonIsOfferedAsASwap() {
@@ -204,6 +205,23 @@ class BindingsTest {
         for (p in listOf(Pad.Select, Pad.R1, Pad.L1)) assertEquals(emptyList<Out>(), e.up(p, 700))
     }
 
+    @Test fun theHiddenChordPressedSlowlyNeverPages() {
+        val e = engine()
+        assertEquals(emptyList<Out>(), e.down(Pad.L1, 0))
+        assertEquals(emptyList<Out>(), e.down(Pad.R1, 300))
+        for (t in 300L..2000L step 50) assertEquals(emptyList<Out>(), e.tick(t))
+        assertEquals(listOf(fire(Command.Hidden)), e.down(Pad.Select, 2000))
+        for (p in listOf(Pad.L1, Pad.Select, Pad.R1)) assertEquals(emptyList<Out>(), e.up(p, 2200))
+    }
+
+    @Test fun aHeldShoulderStopsAsItIsLetGo() {
+        val e = engine()
+        e.down(Pad.L1, 0)
+        e.tick(ChordEngine.REPEAT_DELAY_MS)
+        assertEquals(emptyList<Out>(), e.up(Pad.L1, ChordEngine.REPEAT_DELAY_MS + 10))
+        for (t in 460L..2000L step 50) assertEquals(emptyList<Out>(), e.tick(t))
+    }
+
     @Test fun onlyPagingRepeats() {
         // Select waits for its release too (the switcher), but holding it is the switcher, not a repeat.
         val e = engine()
@@ -216,7 +234,7 @@ class BindingsTest {
     }
 
     @Test fun anUnboundButtonGoesOnAsItIs() {
-        val e = engine()
+        val e = engine(defaults + (Command.Search to null))
         assertEquals(listOf(Out.Unbound(Pad.L3, true)), e.down(Pad.L3, 0))
         assertEquals(listOf(Out.Unbound(Pad.L3, false)), e.up(Pad.L3, 20))
     }
@@ -228,9 +246,61 @@ class BindingsTest {
         assertEquals(listOf(fire(Command.Favourite)), e.down(Pad.R3, 10))
         assertEquals(emptyList<Out>(), e.up(Pad.L3, 50))
         assertEquals(emptyList<Out>(), e.up(Pad.R3, 60))
-        // L3 alone, now part of a chord, waits for its release, and is unbound on its own.
+        // L3 alone, now part of a chord, waits for its release: only then is it Search, its own tap.
         assertEquals(emptyList<Out>(), e.down(Pad.L3, 100))
-        assertEquals(emptyList<Out>(), e.up(Pad.L3, 150))
+        assertEquals(listOf(fire(Command.Search)), e.up(Pad.L3, 150))
+    }
+
+    // Search on the left stick's click, and everything that goes before it.
+
+    @Test fun searchIsOnTheLeftStickClick() {
+        assertEquals(Binding.of(Pad.L3), defaults[Command.Search])
+        assertEquals(Button.Search, Command.Search.carrier)
+        val e = engine()
+        assertEquals(listOf(fire(Command.Search)), e.down(Pad.L3, 0))
+        assertEquals(emptyList<Out>(), e.up(Pad.L3, 20))
+    }
+
+    @Test fun aButtonSomebodyChoseWinsOverADefaultAddedLater() {
+        // L3 was given to Favourite before Search had a default there: it stays Favourite's alone, and Search has no button.
+        val map = Bindings.resolve(mapOf("Favourite" to "L3"))
+        assertEquals(Binding.of(Pad.L3), map[Command.Favourite])
+        assertNull(map[Command.Search])
+        assertEquals(listOf(Command.Favourite), Bindings.commands(map, Binding.of(Pad.L3)))
+        assertEquals(listOf(fire(Command.Favourite)), engine(map).down(Pad.L3, 0))
+        // The same for a default command moved there (Options on L3), and for R3, which Read the story has by default.
+        assertNull(Bindings.resolve(mapOf("Options" to "L3"))[Command.Search])
+        assertNull(Bindings.resolve(mapOf("Clip" to "R3"))[Command.Story])
+        // Search is still there to be given another button, and stays where it is put.
+        val moved = (Bindings.plan(map, Command.Search, Binding.of(Pad.L1, Pad.L3)) as Bindings.Plan.Done).map
+        assertEquals(moved, Bindings.resolve(Bindings.stored(moved)))
+        // Nothing chosen on L3: the default stands, whatever else was changed; buttons that share by design still share.
+        val other = Bindings.resolve(mapOf("Favourite" to "hold:Select", "Switcher" to ""))
+        assertEquals(Binding.of(Pad.L3), other[Command.Search])
+        assertEquals(listOf(Command.PageDown, Command.SidePanel), Bindings.commands(other, Binding.of(Pad.R2)))
+    }
+
+    @Test fun aChordOrAHoldWithL3GoesBeforeSearch() {
+        // A chord with L3: pressed together it is the chord, and Search never fires.
+        val chord = (Bindings.plan(defaults, Command.Screenshot, Binding.of(Pad.L3, Pad.R1)) as Bindings.Plan.Done).map
+        var e = engine(chord)
+        assertEquals(emptyList<Out>(), e.down(Pad.L3, 0))
+        assertEquals(listOf(fire(Command.Screenshot)), e.down(Pad.R1, 30))
+        assertEquals(emptyList<Out>(), e.up(Pad.R1, 60))
+        assertEquals(emptyList<Out>(), e.up(Pad.L3, 70))
+        // A hold on L3: held it is the hold, tapped it is Search, on the release.
+        val hold = (Bindings.plan(defaults, Command.Clip, Binding.hold(Pad.L3)) as Bindings.Plan.Done).map
+        e = engine(hold)
+        assertEquals(emptyList<Out>(), e.down(Pad.L3, 0))
+        assertEquals(listOf(fire(Command.Clip)), e.tick(500))
+        assertEquals(emptyList<Out>(), e.up(Pad.L3, 600))
+        assertEquals(emptyList<Out>(), e.down(Pad.L3, 1000))
+        assertEquals(listOf(fire(Command.Search)), e.up(Pad.L3, 1100))
+        // L3 given to another command on its own: the two trade, so Search moves off it (here to no button at all).
+        val swap = Bindings.plan(defaults, Command.Favourite, Binding.of(Pad.L3)) as Bindings.Plan.Swap
+        assertEquals(listOf(Command.Search), swap.others)
+        assertNull(swap.map[Command.Search])
+        assertEquals(listOf(fire(Command.Favourite)), engine(swap.map).down(Pad.L3, 0))
     }
 
     @Test fun theControllerHomeButtonPassesThrough() {

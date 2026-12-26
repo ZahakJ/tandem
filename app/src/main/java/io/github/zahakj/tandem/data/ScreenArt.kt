@@ -6,6 +6,7 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Library
 import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.inside.GamePictures
 import java.io.File
 
 /*
@@ -27,6 +28,8 @@ enum class ArtKind(@StringRes val label: Int) {
     Front(R.string.library_art_kind_front),
     Spine(R.string.library_art_kind_spine),
     Logo(R.string.library_art_kind_logo),
+    /** The icon in the game's own file, on its tile. */
+    Icon(R.string.library_art_kind_icon),
     Yours(R.string.library_art_kind_yours),
     Other(R.string.library_art_kind_other);
 
@@ -36,7 +39,7 @@ enum class ArtKind(@StringRes val label: Int) {
             Hero, Banner, Fanart, Yours -> Backdrop.Kind.Key
             Title -> Backdrop.Kind.Title
             Shot, Other -> Backdrop.Kind.Play
-            Box, Front, Spine, Logo -> Backdrop.Kind.Box
+            Box, Front, Spine, Logo, Icon -> Backdrop.Kind.Box
         }
 }
 
@@ -47,8 +50,10 @@ sealed class ArtOrigin {
     data object Yours : ArtOrigin()
     /** Downloaded by a Tandem from before it noted the source. */
     data object Download : ArtOrigin()
-    /** Put in ROMs/downloaded_media by the user or another front end (ES-DE, Skraper). */
+    /** Put in ROMs/downloaded_media by the user or another front end (Skraper), or in ES-DE's own folder. */
     data object Folder : ArtOrigin()
+    /** Out of the game's own file (inside/GamePictures.kt). */
+    data object Game : ArtOrigin()
 }
 
 /** One picture the game has: the file, its kind, its size in px (0 when unreadable) and where it came from. */
@@ -82,7 +87,7 @@ object ScreenArt {
             "fanart" -> ArtKind.Fanart
             "screenshot_title", "titlescreens" -> ArtKind.Title
             "screenshot_gameplay", "screenshots", "snap", "snaps" -> ArtKind.Shot
-            "icon", "covers", "boxart" -> ArtKind.Box
+            "icon", "covers", "boxart", "3dboxes", "backcovers" -> ArtKind.Box
             "box2dfront" -> ArtKind.Front
             "box2dside" -> ArtKind.Spine
             "logo", "marquees", "wheel" -> ArtKind.Logo
@@ -113,7 +118,7 @@ object ScreenArt {
      */
     fun sorted(options: List<ArtOption>): List<ArtOption> {
         val order = listOf(ArtKind.Yours, ArtKind.Hero, ArtKind.Fanart, ArtKind.Banner, ArtKind.Title, ArtKind.Shot, ArtKind.Other,
-            ArtKind.Box, ArtKind.Front, ArtKind.Logo, ArtKind.Spine)
+            ArtKind.Box, ArtKind.Front, ArtKind.Icon, ArtKind.Logo, ArtKind.Spine)
         return options.sortedWith(compareBy<ArtOption> { order.indexOf(it.kind) }.thenByDescending { it.width.toLong() * it.height })
     }
 
@@ -128,6 +133,7 @@ object ScreenArt {
         val lib = Libraries.of(game)
         val files = LinkedHashSet<File>()
         files += userFiles(game)
+        GamePictures.lookNow(game)
         lib?.everyPicture(game)?.let(files::addAll)
         val downloaded = Media.downloaded().map { it.path }.toHashSet()
         val mine = userDir(game).path
@@ -139,13 +145,14 @@ object ScreenArt {
             val h = o.outHeight.coerceAtLeast(0)
             val yours = f.parentFile?.path == mine
             // A picture the details point at with no folder of its own (a pick from an older Tandem) is named by the field.
-            val dir = f.parentFile?.name.orEmpty()
+            val dir = EsDe.artFolder(f)
             val kind = kindOf(dir, if (h > 0) w.toFloat() / h else null, yours).let { k ->
                 if (k != ArtKind.Other) k else when (f.path) {
                     m.hero -> ArtKind.Hero; m.titleScreen -> ArtKind.Title; m.screenshot -> ArtKind.Shot; m.box -> ArtKind.Box; m.logo -> ArtKind.Logo
                     else -> k
                 }
             }
+            GamePictures.isWide(f)?.let { wide -> return@map ArtOption(f, if (wide) ArtKind.Hero else ArtKind.Icon, w, h, ArtOrigin.Game) }
             ArtOption(f, kind, w, h, originOf(Media.sourceOf(f.path), yours, f.path in downloaded))
         }
         return sorted(out)
@@ -164,5 +171,22 @@ object ScreenArt {
                 bottomArt = if (ArtScreen.Bottom in screens) path else m.bottomArt,
             )
         }
+    }
+
+    /** The frames chosen for [m]'s pictures on [screen] (ArtFrame.kt), by path. */
+    fun framesOf(m: GameMeta, screen: ArtScreen): Map<String, ArtFrame> = (if (screen == ArtScreen.Top) m.topFrames else m.bottomFrames).orEmpty()
+
+    /** [m] with [path] shown through [frame] on [screen]; null: Tandem's own crop. */
+    fun framed(m: GameMeta, screen: ArtScreen, path: String, frame: ArtFrame?): GameMeta {
+        val now = framesOf(m, screen)
+        val next = (if (frame == null) now - path else now + (path to frame)).ifEmpty { null }
+        return if (screen == ArtScreen.Top) m.copy(topFrames = next) else m.copy(bottomFrames = next)
+    }
+
+    /** [m] with every frame of the picture at [from] at [to] as well: the picture was copied there. */
+    fun reframed(m: GameMeta, from: String, to: String): GameMeta {
+        var out = m
+        for (s in ArtScreen.entries) framesOf(m, s)[from]?.let { out = framed(out, s, to, it) }
+        return out
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.data.Store
@@ -146,9 +147,13 @@ class PageTurnShot {
             }
             log.append("$name $side: ").append(seen.joinToString(" ") { p -> p?.let { "%.2f/%.2f".format(it.first, it.second) } ?: "alike" }).append('\n')
             if (!strict || then.isNotEmpty()) continue
-            // Half gone, and half there.
+            // Half gone, and half there: half of what shows of it by the end of the change. A page may still bring small
+            // things after that (the Start panel's top screen ends at 0.6), and half of the whole would be its last step.
+            val end = seen.lastOrNull()?.second ?: 1.0
+            if (end < 0.5 && side == "top") wrong += "$name $side: the page is only %.2f there at the end".format(end)
             val from = seen.indexOfFirst { it != null && it.first < 0.5 }
-            val to = seen.indexOfFirst { it != null && it.second > 0.5 }
+            // The bottom screen may show nearly the same for both, then there is nothing to time.
+            val to = if (end < 0.5) -1 else seen.indexOfFirst { it != null && it.second > end / 2 }
             if (from >= 0 && to >= 0) spans[side] = from..to
             var blank = 0
             seen.forEachIndexed { i, p ->
@@ -189,6 +194,7 @@ class PageTurnShot {
         Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true, look = it.look.copy(homeLayout = layout)) }
         more()
         // Nothing left open by the test before.
+        closeOwn()
         StartMenu.close(); FolderPopup.close(); GameEditor.close(); SettingsSearch.close(); IconGrid.openFolder = null; TextEntry.request = null; TopBarFocus.returnTo = null
         while (Nav.back()) Unit
         Nav.route = Route.Home
@@ -215,10 +221,18 @@ class PageTurnShot {
         settle(6000)
     }
 
+    /** Play next, the Journal, Trophies and Stats aren't routes: each closes itself. Whether one was open. */
+    private fun closeOwn(): Boolean {
+        val was = Places.open
+        Places.closeAll()
+        return was
+    }
+
     private fun visit(r: Route) { Nav.goNow(r); settle(); Nav.back(); settle() }
 
     private fun done(name: String) {
         File(dir, "$name.txt").writeText(log.toString() + wrong.joinToString("\n", "\nWRONG\n"))
+        closeOwn()
         while (Nav.back()) Unit
         if (Studio.open) Studio.close()
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
@@ -251,7 +265,7 @@ class PageTurnShot {
         open("carousel")
         val pages = listOf(
             "system" to Route.System("snes"), "collection" to Route.Collection("fav"), "genres" to Route.Genres, "apps" to Route.Apps,
-            "stats" to Route.Stats, "widgets" to Route.Widgets, "gallery" to Route.Tool("gallery"), "plaza" to Route.Tool("plaza"),
+            "widgets" to Route.Widgets, "gallery" to Route.Tool("gallery"), "plaza" to Route.Tool("plaza"),
             "system-app" to Route.Tool(SystemUi.ID),
             "handbook" to HandbookUi.route,
         )
@@ -363,7 +377,9 @@ class PageTurnShot {
             val edges = name.endsWith("gallery") && i > 0 && i + 1 < list.size && comes < 0.2 && most in 0.2..0.7
             if (comes < most - moves && !edges) wrong += "$name frame $i: the new view goes (%.2f after %.2f)".format(comes, most)
             least = minOf(least, was); most = maxOf(most, comes)
-            other(now, old, new)?.let { if (!edges && it > (if (moves > 0.2 && "plaza" in name) 0.8 else 0.6) && dot(now, now) > 0.15 * minOf(aa, bb)) wrong += "$name frame $i: something else (%.2f)".format(it) }
+            // Between two pages the other screen is dark but for its hints, which stay: with a quarter of a page's light or
+            // less on it, a frame is that and not a third view.
+            other(now, old, new)?.let { if (!edges && it > (if (moves > 0.2 && "plaza" in name) 0.8 else 0.6) && dot(now, now) > 0.25 * minOf(aa, bb)) wrong += "$name frame $i: something else (%.2f)".format(it) }
         }
         if (by != null) {
             if (same) wrong += "$name: nothing to see change"
@@ -423,12 +439,70 @@ class PageTurnShot {
                     TopBarFocus.returnTo = button
                     if (id == io.github.zahakj.tandem.ThisWeek.ID) Nav.go(Route.Collection(id)) else SystemBar.open(rule.activity, id)
                 }
-                assertTrue("$id did not open", Nav.route != Route.Home)
-                once("bar-$layout-$id-back", moves = 0.5) { Nav.back() }
+                assertTrue("$id did not open", Nav.route != Route.Home || Places.open)
+                once("bar-$layout-$id-back", moves = 0.5) { if (!closeOwn()) Nav.back() }
                 org.junit.Assert.assertEquals(card, io.github.zahakj.tandem.Selection.current)
             }
             done("bar-$layout")
         } finally { shop.over() }
+    }
+
+    /**
+     * Play next, the Journal, Trophies and Stats: each opened over the home and closed again, then round the strip with
+     * R1 and back round with L1. In every frame only the page left and the page opened show, never both and never neither.
+     */
+    @Test fun places() {
+        open("grid") { played(); atOnce() }
+        class Place(val name: String, val show: () -> Unit, val back: () -> Unit, val button: (Button) -> Boolean, val isOpen: () -> Boolean)
+        val four = listOf(
+            Place("play-next", { PlayNextUi.show() }, { PlayNextUi.back() }, { PlayNextUi.onButton(it) }, { PlayNextUi.showing }),
+            Place("journal", { JournalUi.show() }, { JournalUi.back() }, { JournalUi.onButton(it) }, { JournalUi.showing }),
+            Place("trophies", { TrophiesUi.show() }, { TrophiesUi.back() }, { TrophiesUi.onButton(it) }, { TrophiesUi.showing }),
+            Place("stats", { StatsUi.show() }, { StatsUi.back() }, { StatsUi.onButton(it) }, { StatsUi.showing }),
+        )
+        val both = listOf("top", "bottom")
+        // Once each first: what is filmed is the change, not the first gathering.
+        for (p in four) { p.show(); settle(2500); Places.closeAll(); settle() }
+        for (p in four) {
+            change("place-${p.name}", only = both) { p.show() }
+            assertTrue("${p.name} did not open", p.isOpen())
+            change("place-${p.name}-back", only = both) { p.back() }
+            assertTrue("${p.name} did not close", !Places.open)
+        }
+        four[0].show(); settle(2500)
+        var at = 0
+        for (step in listOf(1, 1, 1, 1, -1, -1, -1, -1)) {
+            val to = (at + step + 4) % 4
+            change("place-${four[at].name}-${if (step > 0) "r1" else "l1"}", only = both) { four[at].button(if (step > 0) Button.R1 else Button.L1) }
+            assertTrue("${four[to].name} is not the one open", four.indices.all { four[it].isOpen() == (it == to) })
+            at = to
+        }
+        Places.closeAll(); settle()
+        done("places")
+    }
+
+    /** The Home button leaves them for the grid, as it leaves any other page. */
+    @Test fun homeButtonClosesPages() {
+        open("grid")
+        val pages = listOf("Play next" to { PlayNextUi.show() }, "Journal" to { JournalUi.show() }, "Trophies" to { TrophiesUi.show() }, "Stats" to { StatsUi.show() })
+        for ((name, show) in pages) {
+            show(); settle()
+            assertTrue("$name did not open", Places.open)
+            Host.onNewIntent(android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME)); settle()
+            assertTrue("$name is still open", !Places.open && Nav.route == Route.Home)
+        }
+    }
+
+    /** B closes a popup and is let go while the highlight is still on its way back: that is no new press. */
+    @Test fun lettingGoIsNoPress() {
+        fun key(action: Int) = io.github.zahakj.tandem.Chords.wakeScreensaver(android.view.KeyEvent(action, android.view.KeyEvent.KEYCODE_BUTTON_B))
+        val popup = Any()
+        Layers.push(popup); key(android.view.KeyEvent.ACTION_DOWN)
+        assertTrue("a press is new", !Layers.handedBack)
+        Layers.pop(popup); key(android.view.KeyEvent.ACTION_UP)
+        assertTrue("letting go counted as a press", Layers.handedBack)
+        key(android.view.KeyEvent.ACTION_DOWN)
+        assertTrue(!Layers.handedBack)
     }
 
     @Test fun barPagesGrid() = fromTheBar("grid")
@@ -630,7 +704,7 @@ class PageTurnShot {
             turn = androidx.compose.runtime.remember { PageTurn(Route.Home) }
             androidx.compose.runtime.LaunchedEffect(on) { turn.turn(on, side) }
             Box(Modifier.fillMaxSize().background(Color.Black)) {
-                for ((r, c) in listOf(Route.Home to Color.Red, Route.Settings to Color.Blue, Route.Stats to Color.Green)) Box(Modifier.fillMaxSize().then(turn.layer(r)).background(c))
+                for ((r, c) in listOf(Route.Home to Color.Red, Route.Settings to Color.Blue, Route.Widgets to Color.Green)) Box(Modifier.fillMaxSize().then(turn.layer(r)).background(c))
             }
         }
         fun check(what: String) {
@@ -657,7 +731,7 @@ class PageTurnShot {
                 on = Route.Settings; Snapshot.sendApplyNotifications()
                 repeat(if (stop == 0) 16 else stop) { rule.mainClock.advanceTimeByFrame(); check("$name there $stop/$it") }
                 if (stop == 0 && turn.fade < 1f) wrong += "$name: not done after 16 frames"
-                on = if (stop % 2 == 1) Route.Stats else Route.Home; Snapshot.sendApplyNotifications()
+                on = if (stop % 2 == 1) Route.Widgets else Route.Home; Snapshot.sendApplyNotifications()
                 repeat(4) { rule.mainClock.advanceTimeByFrame(); check("$name on $stop/$it") }
                 on = Route.Home; Snapshot.sendApplyNotifications()
                 repeat(16) { rule.mainClock.advanceTimeByFrame(); check("$name back $stop/$it") }
@@ -677,7 +751,7 @@ class PageTurnShot {
             androidx.compose.runtime.LaunchedEffect(on) { turn.turn(on, 1f) }
             TurningPages(turn, on, setOf(Route.Home)) { r -> androidx.compose.runtime.remember { built += r } }
         }
-        for (r in listOf(Route.Stats, Route.Genres, Route.Home)) { on = r; settle(600) }
-        org.junit.Assert.assertEquals(listOf<Route>(Route.Stats, Route.Genres), built)
+        for (r in listOf(Route.Widgets, Route.Genres, Route.Home)) { on = r; settle(600) }
+        org.junit.Assert.assertEquals(listOf<Route>(Route.Widgets, Route.Genres), built)
     }
 }

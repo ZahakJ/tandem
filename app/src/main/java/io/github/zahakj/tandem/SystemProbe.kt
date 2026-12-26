@@ -270,15 +270,7 @@ object StorageProbe {
         if (!Shell.ready()) return null
         val base = "${root.path}/Android"
         val emus = emulatorPackages().filter { it.matches(Regex("[A-Za-z0-9_.]+")) }
-        val each = emus.flatMap { p -> listOf("data/$p", "obb/$p", "media/$p") }.joinToString(" ")
-        val dataDirs = emus.joinToString(" ") { "data/$it" }
-        // Cache folders: their size, when they last changed and their path; nested caches are pruned.
-        val find = if (emus.isEmpty()) "" else
-            "find $dataDirs -maxdepth 6 -type d \\( -iname '*cache' -o -iname 'caches' -o -iname '*shader*' \\) -prune 2>/dev/null | " +
-                "while read -r d; do echo \"\$(du -sk \"\$d\" 2>/dev/null | cut -f1) \$(stat -c %Y \"\$d\" 2>/dev/null) $base/\$d\"; done"
-        val script = "cd '$base' 2>/dev/null || exit 0; du -sk data obb media 2>/dev/null; echo $SPLIT; " +
-            (if (each.isEmpty()) "" else "du -sk $each 2>/dev/null; ") + "echo $SPLIT; $find; echo $SPLIT; dumpsys diskstats"
-        val out = Shell.run("sh", "-c", script) ?: return null
+        val out = Shell.run("sh", "-c", io.github.zahakj.tandem.access.Rules.STORAGE, "sh", base, *emus.toTypedArray()) ?: return null
         if (!alive()) return null
         val parts = out.split(SPLIT)
         val totals = StorageText.parseDu(parts.getOrNull(0).orEmpty())
@@ -286,6 +278,8 @@ object StorageProbe {
         val caches = StorageText.parseCaches(parts.getOrNull(2).orEmpty()).mapNotNull { c ->
             val pkg = c.pkg ?: return@mapNotNull null
             if (!StorageText.isCacheDir(pkg, c.path.substringAfterLast('/'))) return@mapNotNull null
+            // The handheld's own access clears those of the players Tandem knows only: one it can't clear isn't offered.
+            if (io.github.zahakj.tandem.access.Access.rests() && pkg !in io.github.zahakj.tandem.access.Rules.known) return@mapNotNull null
             CacheFolder(c.path, pkg, c.bytes, c.modified)
         }
         val disk = StorageText.parseDiskStats(parts.getOrNull(3).orEmpty())

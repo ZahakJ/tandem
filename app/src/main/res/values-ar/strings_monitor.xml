@@ -22,7 +22,7 @@
     <string name="monitor_fg_graph">ما ظهر على الشاشة، والمولَّدة معه</string>
 
     <string name="monitor_verdict">الخلاصة</string>
-    <string name="monitor_v_no_access">لا بيانات إطارات لهذا التطبيق: شغّل Shizuku أو اسمح لـ Tandem بالروت</string>
+    <string name="monitor_v_no_access">لا بيانات إطارات لهذا التطبيق: فعّل «صلاحيات الجهاز»</string>
     <string name="monitor_v_waiting">جارٍ قياس الإطارات…</string>
     <string name="monitor_v_paused">لا إطارات جديدة: إيقاف مؤقت أو شاشة ثابتة</string>
     <string name="monitor_v_thermal">اختناق حراري</string>
@@ -68,9 +68,9 @@
     <string name="monitor_pressure">انتظار الذاكرة %1$d%%</string>
 
     <string name="monitor_timing">التطبيق المقيس: %1$s</string>
-    <string name="monitor_no_shizuku">الإطارات ومعالج الرسوم والمعالج تحتاج Shizuku أو الروت. الحرارة والطاقة والذاكرة تظهر بدونهما.</string>
+    <string name="monitor_no_shizuku">الإطارات ومعالج الرسوم والمعالج تحتاج «صلاحيات الجهاز». الحرارة والطاقة والذاكرة تظهر بدونها.</string>
     <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
-    <string name="monitor_no_shell_game">الإطارات تصل من اللعبة نفسها. حِمل معالج الرسوم والمعالج يحتاج Shizuku أو الروت.</string>
+    <string name="monitor_no_shell_game">الإطارات تصل من اللعبة نفسها. حِمل معالج الرسوم والمعالج يحتاج «صلاحيات الجهاز».</string>
     <string name="monitor_cost">كلفة المراقب: القياس ‏%1$s%%، والمراقب مع رسمه ‏%2$s%%، وسطر الأوامر %3$s%% من نواة واحدة</string>
     <string name="monitor_cost_in_app">كلفة المراقب: القياس ‏%1$s%%، وTandem مع هذه الشاشة ‏%2$s%%، وسطر الأوامر %3$s%% من نواة واحدة</string>
     <string name="monitor_last_press">آخر ضغطة للزر الأوسط: %1$s</string>
@@ -78,7 +78,8 @@
     <string name="monitor_close">إغلاق</string>
 
     <string name="monitor_show_bottom">اعرضه على الشاشة السفلية</string>
-    <string name="monitor_no_overlay">لم يُسمح لـ Tandem بالظهور فوق التطبيقات بعد. اسمح بذلك من إعدادات Android، أو شغّل Shizuku.</string>
+    <string name="monitor_show_one">اعرض اللوحة</string>
+    <string name="monitor_no_overlay">لم يُسمح لـ Tandem بالظهور فوق التطبيقات بعد. اسمح بذلك من إعدادات Android، أو فعّل «صلاحيات الجهاز».</string>
     <string name="monitor_process_ok">المراقب يعمل ويستجيب</string>
     <string name="monitor_process_down">المراقب لا يستجيب: لوحة AYN تتولّى الزر</string>
     <string name="monitor_key_learned">عرف Tandem الزر (المفتاح %1$d)، وتبقى لوحة AYN مغلقة</string>
@@ -91,15 +92,12 @@
     <string name="monitor_explain_verdict">ما يعيق اللعبة، مما قيس فعلًا: الحرارة أولًا، ثم الذاكرة ومعالج الرسوم والمعالج، ثم عدم انتظام الإيقاع.</string>
 
     <string name="monitor_sub_help">اختر ما يعرضه المراقب.</string>
-    <string name="monitor_middle_sub_help">اختر ما يفعله الزر الأوسط.</string>
-    <string name="monitor_middle">الزر الأوسط يفتح</string>
     <string name="monitor_middle_words">الزر الأوسط</string>
-    <string name="monitor_middle_help">اختر اللوحة التي يفتحها الزر الأوسط.</string>
     <string name="monitor_middle_away">يعمل مع شاشات رئيسية أخرى</string>
     <string name="monitor_middle_away_help">أبقِ الزر الأوسط لـ Tandem حين يكون تطبيق آخر هو الشاشة الرئيسية.</string>
     <string name="monitor_middle_away_words">خارج Tandem</string>
     <string name="monitor_ayn_off">إخفاء لوحة AYN</string>
-    <string name="monitor_ayn_off_help">امنع لوحة AYN من الظهور، باستخدام Shizuku.</string>
+    <string name="monitor_ayn_off_help">امنع لوحة AYN من الظهور.</string>
     <string name="monitor_ayn_restore">أعد لوحة AYN</string>
     <string name="monitor_ayn_restore_help">اجعل الزر الأوسط يفتح لوحة AYN من جديد.</string>
     <string name="monitor_ayn_restore_value">مطفأة</string>
@@ -212,8 +210,6 @@
     <string name="monitor_overlay">الظهور فوق التطبيقات</string>
     <string name="monitor_overlay_off">لا يظهر فوق التطبيقات · اسمح به</string>
     <string name="monitor_overlay_help">اسمح لـ Tandem بالظهور فوق التطبيقات لاستخدام هذا الزر.</string>
-    <string name="monitor_preset_value">ضغطتان على الزر أسفل اليسار</string>
-    <string name="monitor_preset_help">اضغط الزر السفلي الأيسر مرتين.</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
     <string name="monitor_pick_title">اضغط زرًا</string>
     <string name="monitor_pick_detail">أول زر تضغطه الآن سيفتح مراقب Tandem. اختر زرًا تستغني عنه ألعابك، أو اختر بعدها «ضغطتان» أو «ضغطة مطوّلة» لتبقى ضغطته العادية للعبة.</string>
@@ -225,4 +221,17 @@
     <string name="monitor_ayn_off_ask">هل تخفي لوحة AYN؟</string>
     <string name="monitor_ayn_off_ask_detail">عطّل هذا قبل إزالة Tandem لتعود اللوحة.</string>
     <string name="monitor_ayn_off_yes">إخفاء</string>
+    <string name="monitor_panel">لوحة المراقب</string>
+    <string name="monitor_panel_sub_help">اختر اللوحة التي تُفتح وطريقة فتحها.</string>
+    <string name="monitor_panel_help">اختر اللوحة التي تُفتح.</string>
+    <string name="monitor_panel_of">لوحة %1$s</string>
+    <string name="monitor_panel_both">كلتاهما</string>
+    <string name="monitor_panel_press_hold">ضغطة: %1$s. ضغطة مطوّلة: %2$s.</string>
+    <string name="monitor_panel_press_double">ضغطة: %1$s. ضغطتان: %2$s.</string>
+    <string name="monitor_panel_flash">قد تومض لوحة %1$s للحظة.</string>
+    <string name="monitor_panel_keeps">يظل زر %1$s يفتح لوحته الخاصة.</string>
+    <string name="monitor_screen">تُفتح على</string>
+    <string name="monitor_screen_help">اختر الشاشة التي تُفتح عليها لوحة Tandem.</string>
+    <string name="monitor_pick_detail_own">اضغط زر المراقب، أو أي زر آخر لا تحتاجه ألعابك.</string>
+    <string name="monitor_own_button">زر %1$s</string>
 </resources>

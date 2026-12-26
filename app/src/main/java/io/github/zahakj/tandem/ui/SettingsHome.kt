@@ -64,7 +64,8 @@ fun SettingsScreen() {
     // to a row.
     val rows = listOf(listOf(STUDIO_KEY, SEARCH_KEY)) + cats.map { it.id }.chunked(3)
     val shape = RoundedCornerShape(Themes.live.corner.coerceIn(8f, 26f).dp + 4.dp)
-    val gap = 14.dp
+    val narrow = oneNarrow
+    val gap = if (narrow) 10.dp else 14.dp
     Row(settingsPane) {
         // The grid and the panel share their top and bottom edges. Every tile is one column wide and one row tall
         // (Make it yours two columns and the gap between), so the edges line up down and across with equal gutters.
@@ -74,7 +75,7 @@ fun SettingsScreen() {
             val col = (maxWidth - gap * 2) / 3
             val rowH = (maxHeight - gap * (rows.size - 1)) / rows.size
             // Every name in one size, the size the set fits in.
-            val nameStyle = tileNameStyle(cats.map { it.title } + Tx.s(R.string.settings_hint_search) + Tx.s(R.string.studio_title), col - TileNameInset)
+            val nameStyle = tileNameStyle(cats.map { it.title } + Tx.s(R.string.settings_hint_search) + Tx.s(R.string.studio_title), col - if (narrow) NarrowTileInset else TileNameInset)
             Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 rows.forEach { row ->
                     Row(Modifier.focusRow(), horizontalArrangement = Arrangement.spacedBy(gap)) {

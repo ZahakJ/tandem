@@ -19,13 +19,29 @@ package io.github.zahakj.tandem.ui
  * The rules are plain Kotlin, tested in GroupPagingTest.
  */
 object GroupPaging {
-    const val CONTINUE = 0
-    const val SYSTEMS = 1
-    const val COLLECTIONS = 2
-    const val APPS = 3
+    const val CONTINUE = "continue"
+    const val SYSTEMS = "systems"
+    const val COLLECTIONS = "collections"
+    const val APPS = "apps"
 
-    /** Which part of the home a home key is in: Continue, the systems, the collections (genres too) or the apps. */
-    fun section(key: String): Int = when {
+    private const val OWN = "r:"
+
+    /**
+     * The key of [item] (a game's own key) in the row [row] of the player's own. The row is part of it: the same game
+     * can stand in several rows, and the highlight, its memory and L1 / R1 go by the key alone. Continue, the systems
+     * and the collections keep the keys they always had.
+     */
+    fun keyIn(row: String, item: String): String = "$OWN$row|$item"
+
+    /** What [key] is without its row: the item [keyIn] was given; any other key as it is. */
+    fun itemOf(key: String): String = if (key.startsWith(OWN) && '|' in key) key.substringAfter('|') else key
+
+    /**
+     * Which part of the home a home key is in: a row of the player's own (its id), Continue, the systems, the
+     * collections (genres too) or the apps.
+     */
+    fun section(key: String): String = when {
+        key.startsWith(OWN) && '|' in key -> key.substring(OWN.length).substringBefore('|')
         key.startsWith("c:") || key.startsWith("recent:") || key == "continue" || key == "col:continue" -> CONTINUE
         key.startsWith("s:") -> SYSTEMS
         key.startsWith("col:") || key == "genres" || key.startsWith("genre:") -> COLLECTIONS

@@ -81,4 +81,12 @@ class IdleBudgetTest {
         // Busy is always well inside the active stage: it only ever slows full-speed motion, never wakes idle motion.
         assertEquals(Stage.Active, IdleBudget.stage(IdleBudget.BUSY_AFTER_INPUT_MS))
     }
+
+    @Test
+    fun decorativeMotionLeavesAPressItsFirstFrames() {
+        assertEquals(IdleBudget.QUIET_AFTER_INPUT_MS, IdleBudget.busyTickMs(0L, dpadHeld = false, pace = 28L))
+        assertEquals(IdleBudget.QUIET_AFTER_INPUT_MS - 8L, IdleBudget.busyTickMs(8L, dpadHeld = false, pace = 28L))
+        assertEquals("then at its usual pace", 28L, IdleBudget.busyTickMs(IdleBudget.QUIET_AFTER_INPUT_MS, dpadHeld = false, pace = 28L))
+        assertEquals("held, every repeat is input: it would never move", 28L, IdleBudget.busyTickMs(0L, dpadHeld = true, pace = 28L))
+    }
 }

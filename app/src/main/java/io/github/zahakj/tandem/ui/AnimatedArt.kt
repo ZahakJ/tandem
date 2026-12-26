@@ -184,7 +184,7 @@ fun AnimatedTileArt(file: File, color: Color, size: Dp) {
         }
         onDispose { anim?.stop(); anim?.callback = null }
     }
-    LaunchedEffect(anim, play) { if (play) anim?.start() else anim?.stop() }
+    WhileShown(anim, play) { if (play) anim?.start(); { anim?.stop() } }
     Canvas(Modifier.fillMaxSize()) {
         @Suppress("UNUSED_VARIABLE") val tick = frame.intValue
         val iw = d.intrinsicWidth.coerceAtLeast(1).toFloat()

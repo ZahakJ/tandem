@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -160,6 +159,7 @@ object FolderLooks {
                 a is TileArt.Folder -> a.copy(color = color)
                 a is TileArt.Tandem -> a.copy(color = color)
                 a is TileArt.Monogram -> a.copy(color = color)
+                a is TileArt.Machine -> a.copy(color = color)
                 a is TileArt.Symbol -> a.copy(color = color)
                 else -> a
             }
@@ -299,7 +299,7 @@ object FolderLooks {
      */
     fun shape(style: FolderStyle?, size: Dp, corner: Dp): Shape = when (style?.shape) {
         FolderStyle.SHAPE_CIRCLE -> CircleShape
-        else -> RoundedCornerShape(cornerOf(style, size, corner))
+        else -> rounded(cornerOf(style, size, corner))
     }
 
     /** The same as a corner radius, for rings drawn around the tile. */

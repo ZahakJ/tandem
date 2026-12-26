@@ -182,7 +182,7 @@ object Probe {
     }
 
     fun command(names: List<String>): String =
-        "for l in ${names.joinToString(" ") { "'$it'" }}; do echo \"$MARK\$l\"; dumpsys SurfaceFlinger --latency \"\$l\"; done"
+        "for l in ${names.joinToString(" ") { "'$it'" }}; do print -r -- \"$MARK\$l\"; dumpsys SurfaceFlinger --latency \"\$l\"; done"
 
     /** The probe's output: each layer's dump (null where nothing readable came back for it). */
     fun split(text: String?): Map<String, LatencyDump?> {

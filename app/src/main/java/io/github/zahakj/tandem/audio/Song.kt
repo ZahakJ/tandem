@@ -134,11 +134,12 @@ class ArpGen(val part: String, val pattern: String, val unit: Double, val lo: In
  * Accompaniment figures (piano, harp, guitar): one token per [unit] steps, repeated over the section. "B" plays the
  * chord's bass note at or above [bassLo], "F" the fifth above it and "O" its octave; digits pick notes of the chord
  * voiced smoothly between [lo] and [hi] (higher digits go on into the next octave); "0+1+2" plays them together;
- * "." rests and "-" holds. A trailing "!" or "?" makes a token louder or softer.
+ * "." rests and "-" holds. A trailing "!" or "?" makes a token louder or softer. [chance] is how often a note plays
+ * at all, drawn afresh on every pass.
  */
 class BrokenGen(
     val part: String, val pattern: String, val unit: Double, val lo: Int, val hi: Int, val bassLo: Int,
-    val vel: Float, val maxNotes: Int, val minLoop: Int,
+    val vel: Float, val maxNotes: Int, val minLoop: Int, val chance: Float = 1f,
 ) : Gen
 
 /** NES-style arpeggio: one note that cycles through the chord tones, on a 16-step rhythm. */
@@ -192,8 +193,8 @@ class SectionBuilder {
         gens += ArpGen(part, pattern, unit, lo, vel, minLoop)
     }
     fun chipChords(part: String, rhythm: String, lo: Int = 60, vel: Float = 0.6f) { gens += ChipChordGen(part, rhythm, lo, vel) }
-    fun broken(part: String, pattern: String, unit: Double = 2.0, lo: Int = 55, hi: Int = 72, bassLo: Int = 36, vel: Float = 0.6f, maxNotes: Int = 4, minLoop: Int = 0) {
-        gens += BrokenGen(part, pattern, unit, lo, hi, bassLo, vel, maxNotes, minLoop)
+    fun broken(part: String, pattern: String, unit: Double = 2.0, lo: Int = 55, hi: Int = 72, bassLo: Int = 36, vel: Float = 0.6f, maxNotes: Int = 4, minLoop: Int = 0, chance: Float = 1f) {
+        gens += BrokenGen(part, pattern, unit, lo, hi, bassLo, vel, maxNotes, minLoop, chance)
     }
     fun drums(
         part: String = "drums",
@@ -355,7 +356,7 @@ object Compiler {
                                     }
                                     // A pianist leans on the bass and keeps the inner notes of a figure lighter.
                                     val weight = if (x == "B") 1.12f else if (x == "F" || x == "O") 0.95f else 0.88f
-                                    evs += Ev(base + t, minOf(len, total - t), p, m, minOf(1f, vv * weight), minLoop = g.minLoop)
+                                    evs += Ev(base + t, minOf(len, total - t), p, m, minOf(1f, vv * weight), g.chance, minLoop = g.minLoop)
                                 }
                             }
                             t += g.unit; i++

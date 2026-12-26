@@ -156,14 +156,16 @@ class PlazaTest {
 
     @Test fun threeGroovesThatPlayEverywhere() {
         assertEquals(listOf("plaza", "lagoon", "terrace"), Plaza.all.map { it.id })
-        assertEquals(Tracks.ids, Plaza.all.map { it.id })
-        assertEquals(Tracks.DEFAULT, Tracks.ids.first())
-        for (s in Plaza.all) assertEquals(s, Tracks.of(s.id))
-        // A removed soundtrack, or nonsense, is Plaza.
-        for (id in listOf("calm", "meadow", "shop", "lounge", "nonsense")) assertEquals("plaza", Tracks.of(id).id)
+        assertEquals(listOf("cloud", "lamp", "shore", "lagoon", "plaza", "terrace"), Tracks.ids)
+        assertEquals(Tracks.ids, Tracks.songs.map { it.id })
+        assertEquals(Tracks.ids, Tracks.soundtracks.map { it.first })
+        assertEquals("cloud", Tracks.DEFAULT)
+        for (s in Plaza.all + Air.all) assertEquals(s, Tracks.of(s.id))
+        // A removed soundtrack, or nonsense, is the default.
+        for (id in listOf("calm", "meadow", "shop", "lounge", "nonsense")) assertEquals("cloud", Tracks.of(id).id)
         assertTrue(Tracks.jingle.oneShot)
         assertEquals(Plaza.passby, Tracks.jingle)
-        assertEquals(Plaza.all + Plaza.passby, Tracks.all)
+        assertEquals(Tracks.songs + Plaza.passby, Tracks.all)
         // Each its own: different keys (the first chord) and tempos.
         assertEquals(3, Plaza.all.map { it.bpm }.toSet().size)
         assertEquals(3, Plaza.all.map { it.sections.getValue(it.form[it.loopFrom]).chords.substringBefore(' ') }.toSet().size)
@@ -197,28 +199,6 @@ class PlazaTest {
                 assertEquals("${s.id}: ${s.parts[part].name} skips a bar", bars / 2, rhythms.size)
                 assertEquals("${s.id}: ${s.parts[part].name} changes its rhythm", 1, rhythms.values.toSet().size)
             }
-        }
-    }
-
-    @Test fun removedSoundtracksMoveToPlaza() {
-        fun after(look: io.github.zahakj.tandem.data.Look) =
-            io.github.zahakj.tandem.data.Store.keepSoundtrack(io.github.zahakj.tandem.data.Settings(welcomeDone = true, look = look)).look
-        // New setups, and ones that never chose, play Plaza.
-        assertEquals("plaza", after(io.github.zahakj.tandem.data.Look()).soundtrackId)
-        // Calm and Meadow Tales are gone: picked or not, a setup that named one follows the default to Plaza.
-        for (old in listOf("calm", "meadow", "something-else")) for (picked in listOf(false, true)) {
-            val look = after(io.github.zahakj.tandem.data.Look(soundtrack = old, soundtrackPicked = picked))
-            assertEquals(null, look.soundtrack)
-            assertEquals(false, look.soundtrackPicked)
-            assertEquals("plaza", look.soundtrackId)
-        }
-        // An old id read without the migration still reads as Plaza.
-        assertEquals("plaza", io.github.zahakj.tandem.data.Look(soundtrack = "meadow").soundtrackId)
-        // The three grooves, picked, stay.
-        for (id in Tracks.ids) {
-            val look = after(io.github.zahakj.tandem.data.Look(soundtrack = id, soundtrackPicked = true))
-            assertEquals(id, look.soundtrackId)
-            assertTrue(look.soundtrackPicked)
         }
     }
 

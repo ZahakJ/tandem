@@ -655,7 +655,7 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
             when (id) {
                 PlazaUi.ID -> plazaStartRow()
                 "stats" -> MenuAction("stats", Tx.s(R.string.apps_stats_title), null, Palette.Mint, icon = TIcon.Stats) {
-                    StartMenu.goTool("stats") { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }
+                    StartMenu.goTool("stats") { StatsUi.show() }
                 }
                 else -> BuiltInApps.byId(id)?.let { app -> MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.goTool(app.id) { app.open(ctx) } } }
             }
@@ -828,7 +828,7 @@ private fun hiddenGlyph(item: HiddenItem): Glyph = when (item) {
 /** A game's cover or a system's icon; folders keep their glyph. */
 private fun hiddenArt(item: HiddenItem): (@Composable () -> Unit)? = when {
     item is HiddenItem.GameItem -> ({
-        val box = remember(item.game.key) { Libraries.of(item.game)?.box(item.game) }
+        val box = remember(item.game.key, io.github.zahakj.tandem.inside.GamePictures.revision) { Libraries.of(item.game)?.box(item.game) }
         if (box != null) GameCover(item.game, 40.dp)
         else Box(Modifier.size(20.dp)) { GlyphIcon(Glyph.Gamepad, Palette.Lavender) }
     })
@@ -985,7 +985,15 @@ private fun LabelAndDetail(label: String, detail: String, modifier: Modifier) {
             val dw = measurer.measure(detail, detailStyle, maxLines = 1).size.width
             with(density) { dw <= DetailMax.roundToPx() && lw + 8.dp.roundToPx() + dw <= room }
         }
-        if (inline) Row(verticalAlignment = Alignment.CenterVertically) {
+        // Two lines need the height for both: with large text in short rows they share the one line instead, smaller.
+        // Some letters (Arabic) stand taller than their line, so on the one screen, where rows are shortest, it is measured.
+        val tall = with(density) { 32.sp.roundToPx() } > constraints.maxHeight || ScreenRoles.oneScreen && remember(label, detail, labelStyle, room) {
+            measurer.measure(label, labelStyle.copy(lineHeight = 18.sp), maxLines = 1).size.height + measurer.measure(detail, detailStyle.copy(lineHeight = 14.sp), maxLines = 1).size.height
+        } > constraints.maxHeight
+        if (!inline && tall) Row(verticalAlignment = Alignment.CenterVertically) {
+            ShrinkText(label, labelStyle, Modifier.weight(1f), maxLines = 1, minScale = 0.6f)
+            ShrinkText(detail, detailStyle, Modifier.padding(start = 8.dp).widthIn(max = with(density) { (room * 0.42f).toDp() }), maxLines = 1, minScale = 0.55f, color = Palette.Muted)
+        } else if (inline) Row(verticalAlignment = Alignment.CenterVertically) {
             ShrinkText(label, labelStyle, Modifier.weight(1f), maxLines = 1)
             Text(detail, Modifier.padding(start = 8.dp).widthIn(max = DetailMax), style = detailStyle, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center) {

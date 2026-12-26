@@ -144,30 +144,17 @@
         <item quantity="one">%1$d pts · hardcore · %2$s</item>
         <item quantity="other">%1$d pts · hardcore · %2$s</item>
     </plurals>
-    <!-- Stats › Achievements, nobody signed in. -->
-    <string name="accounts_achievements_bring">Bring your achievements</string>
-    <string name="accounts_achievements_bring_text">Sign in to RetroAchievements with your username and Web API key, or connect Steam with your own Web API key and account.\nTandem only talks to them when this is on, and never about hidden games.</string>
     <string name="accounts_ra_turn_on">Turn RetroAchievements on</string>
     <!-- The profile card. -->
     <string name="accounts_ra_unreachable">Couldn\'t reach RetroAchievements. A tries again</string>
     <string name="accounts_ra_loading">Loading your profile…</string>
     <!-- %1$s a date. -->
     <string name="accounts_ra_member_since">Member since %1$s</string>
-    <plurals name="accounts_ra_points">
-        <item quantity="one">🏆 %1$d point</item>
-        <item quantity="other">🏆 %1$d points</item>
-    </plurals>
-    <plurals name="accounts_ra_softcore">
-        <item quantity="one">%1$d softcore</item>
-        <item quantity="other">%1$d softcore</item>
-    </plurals>
     <string name="accounts_achievements_recent">Earned in the last 30 days</string>
     <string name="accounts_achievements_failed">Couldn\'t fetch your trophies</string>
-    <string name="accounts_achievements_failed_text">Check the connection, then press A on your profile to try again.</string>
     <string name="accounts_achievements_loading">Fetching your trophies…</string>
     <string name="accounts_achievements_loading_text">One moment.</string>
     <string name="accounts_achievements_none">Nothing new this month</string>
-    <string name="accounts_achievements_none_text">Your next achievement will shine right here.</string>
     <string name="accounts_steam_games">Steam games</string>
     <!-- A game's achievements: all earned. Short. -->
     <string name="accounts_achievements_mastered">Mastered ✨</string>
@@ -256,21 +243,6 @@
     <string name="accounts_steam_no_achievements">No Steam games with achievements yet. A looks them up</string>
     <!-- "40 of 120 achievements across 6 games". %1$d unlocked, %2$d in all, %3$s the games ("6 games"). -->
     <string name="accounts_steam_across">%1$d of %2$d achievements across %3$s. A looks again</string>
-    <!-- The same with the games at 100%: %4$s like "2 games". -->
-    <string name="accounts_steam_across_perfect">%1$d of %2$d achievements across %3$s · %4$s at 100%%. A looks again</string>
-    <plurals name="accounts_steam_unlocked_pill">
-        <item quantity="one">🏆 %1$d unlocked</item>
-        <item quantity="other">🏆 %1$d unlocked</item>
-    </plurals>
-    <!-- Games with every achievement. -->
-    <plurals name="accounts_steam_perfect_pill">
-        <item quantity="one">%1$d at 100%%</item>
-        <item quantity="other">%1$d at 100%%</item>
-    </plurals>
-    <string name="accounts_steam_not_in_library">That game isn\'t in your library any more</string>
-    <!-- A game card: "12 of 40 · 30%" or "40 of 40 · All done ✨". -->
-    <string name="accounts_steam_card_progress">%1$d of %2$d · %3$d%%</string>
-    <string name="accounts_steam_card_done">%1$d of %2$d · All done ✨</string>
     <string name="accounts_steam_connect">Connect Steam</string>
     <!-- How many players have an achievement: under 1 %, or "2.3 %" (%1$s the number). -->
     <string name="accounts_steam_under_1">under 1 %</string>

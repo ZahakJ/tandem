@@ -62,6 +62,9 @@ import io.github.zahakj.tandem.remote.PcConfig
 import io.github.zahakj.tandem.remote.PcGames
 import io.github.zahakj.tandem.ui.ShopConnect.Page
 import kotlinx.coroutines.Dispatchers
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
@@ -218,13 +221,14 @@ private fun Looks() {
     val ctx = LocalContext.current
     val front = rememberResumed()
     val private = NetGate.closed
-    DisposableEffect(front, private) {
-        if (front) ShopConnect.look(ctx)
-        onDispose { ShopConnect.stop() }
+    WhileShown(private) {
+        ShopConnect.look(ctx);
+        { ShopConnect.stop() }
     }
     val off = ShopConnect.looking == ShopConnect.Looking.NoWifi
     // Wi-Fi turned on meanwhile: it goes on by itself.
-    LaunchedEffect(off, front) { while (off && front) { delay(2_000); ShopConnect.look(ctx) } }
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(off, front) { if (off && front) owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { while (true) { delay(2_000); ShopConnect.look(ctx) } } }
 }
 
 @Composable

@@ -73,14 +73,14 @@ class GameEditPlanTest {
     }
 
     @Test fun rowsSortIntoSectionsInOrder() {
-        val rows = listOf("delete", "f:year", "fav", "emu", "results", "f:title", "resetdetails", "hide", "status", "nonsense")
+        val rows = listOf("delete", "archive", "f:year", "fav", "emu", "results", "f:title", "resetdetails", "hide", "status", "nonsense")
         val s = GameEditPlan.arrange(rows) { it }
         assertEquals(GameEditSection.entries.toList(), s.keys.toList())
         assertEquals(listOf("results"), s[GameEditSection.Art])
         assertEquals(listOf("f:title", "f:year"), s[GameEditSection.Details])
         assertEquals(listOf("emu"), s[GameEditSection.Play])
         assertEquals(listOf("fav", "status", "hide"), s[GameEditSection.Organize])
-        assertEquals(listOf("resetdetails", "delete"), s[GameEditSection.Danger])
+        assertEquals(listOf("resetdetails", "archive", "delete"), s[GameEditSection.Danger])
     }
 
     @Test fun artIsAlwaysThereAndEmptySectionsAreLeftOut() {

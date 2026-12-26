@@ -8,26 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -46,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -277,7 +264,8 @@ internal fun FolderScene(mode: String) {
                 }
                 Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Name()
-                    Covers(6, 2, 5.dp)
+                    // A page runs on past the picture: covers taller than the room left go under its end, never up over the name.
+                    Column(Modifier.weight(1f).clipToBounds().wrapContentHeight(Alignment.Top, unbounded = true), verticalArrangement = Arrangement.spacedBy(5.dp)) { Covers(6, 2, 5.dp) }
                 }
             }
         }
@@ -335,10 +323,11 @@ internal fun FolderLogoScene(scale: Float) {
 
 /** A picture or a video wallpaper as one still frame filling its box (Stills): a video never shows as an empty box. */
 @Composable
-internal fun StillFrame(file: java.io.File) {
+internal fun StillFrame(file: java.io.File, part: io.github.zahakj.tandem.data.ArtFrame? = null) {
     val frame by produceState(Stills.cached(file, false), file) { value = Stills.load(file, false) ?: value }
     Box(Modifier.fillMaxSize().background(Palette.NightDeep)) {
-        frame?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        if (part != null && part.zoom < 1f) FramedPicture(file, part, 480, 270, Modifier.fillMaxSize())
+        else frame?.let { androidx.compose.foundation.Image(it, null, Modifier.fillMaxSize(), alignment = part?.let(::FrameAlign) ?: Alignment.Center, contentScale = part?.let(::FrameScale) ?: ContentScale.Crop) }
     }
 }
 
@@ -349,7 +338,7 @@ internal fun SceneWallpaper(look: io.github.zahakj.tandem.data.Look, spec: Theme
     val own = if (choice.startsWith("file:")) java.io.File(choice.removePrefix("file:")) else if (choice == "theme") spec.wallpaperTop else null
     Box(Modifier.fillMaxSize().background(spec.background)) {
         when {
-            own != null -> StillFrame(own)
+            own != null -> StillFrame(own, remember(own, look.wallFrames, spec) { ArtFrames.wall(ScreenSlot.Top, own, look, spec).takeIf { ArtFraming.can(own) } })
             choice == "hero" -> Unit
             else -> Backdrop(BackdropStyle.of(choice) ?: spec.backdrop, Palette.Lavender, theme = spec, moving = false)
         }

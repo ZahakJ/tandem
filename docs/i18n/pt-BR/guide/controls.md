@@ -15,12 +15,13 @@ Estes funcionam em quase todas as telas.
 | <kbd>B</kbd> | Voltar, ou fechar um menu. No início, <kbd>B</kbd> nunca sai do Tandem: volta para o primeiro bloco. |
 | <kbd>X</kbd> | Buscar em todos os jogos. Alguns inícios o usam para outra coisa: a grade de ícones e a Órbita trocam as duas telas, o Destaque abre a história, o Carrossel vira a caixa, o Palco e a Biblioteca procuram um jogo ali (veja [Layouts do início](themes.md#home-layouts)) |
 | <kbd>Y</kbd> | Opções do que está destacado (veja [Menus do Y](#y-menus)) |
+| <kbd>L3</kbd> (clique no analógico esquerdo) | Buscar em todos os jogos, em cada início e em cada lista de jogos, também onde <kbd>X</kbd> faz outra coisa. Ele espera enquanto você move um bloco, marca blocos ou está com uma pasta aberta. Outro botão para **Buscar**: [Remapear botões](#rebinding-buttons) |
 | <kbd>R3</kbd> (clique no analógico direito) | Ler a história inteira do jogo destacado, onde só parte dela aparece (veja [Histórias longas](#long-stories)). Seu portátil não tem R3? Toque na história, ou dê a **Ler a história** outro botão em [Remapear botões](#rebinding-buttons) |
 | <kbd>Start</kbd> (toque) | O painel do Start (veja [O painel do Start](#the-start-panel)); nas Configurações, fecha as Configurações |
 | <kbd>Start</kbd> (segurar) | Configurações rápidas: brilho, volume, Wi-Fi, Economia de bateria e afins |
-| <kbd>Select</kbd> (toque) | Surpreenda-me: um rolo de capas gira por um segundo e para em um jogo do quadro de [Esta semana](library.md#this-week), depois em um que você nunca jogou, que a lista então mostra. Qualquer botão para o rolo; com **Reduzir animações** ele só pula para lá |
+| <kbd>Select</kbd> (toque) | [Próximo jogo](library.md#play-next): uma ideia do que jogar agora, com o motivo. Aperte de novo lá para Surpreenda-me: um rolo de capas gira por um segundo e para em outra ideia. Com **Reduzir movimento**, ele pula direto |
 | <kbd>Select</kbd> (segurar), ou <kbd>Select</kbd> + <kbd>Start</kbd> | [Seletor de jogos](#the-game-switcher): todos os jogos em execução, para retomar ou fechar |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | O próximo movimento maior que o do direcional. No Início, as páginas, abas ou seções de cada layout (veja [L1 e R1 no Início](#l1-and-r1-on-home)); dentro de um sistema, coleção ou gênero, cartões maiores ou menores na grade e um salto longo nas outras exibições (veja [L1 e R1 nas pastas](#l1-and-r1-in-folders)); nas Configurações, a página anterior ou a próxima; nas Estatísticas, as abas. Na grade de ícones: ícones maiores ou menores. Segurado sozinho por um momento, continua andando, quatro passos por segundo |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | O próximo movimento maior que o do direcional. No Início, as páginas, abas ou seções de cada layout (veja [L1 e R1 no Início](#l1-and-r1-on-home)); dentro de um sistema, coleção ou gênero, cartões maiores ou menores na grade e um salto longo nas outras exibições (veja [L1 e R1 nas pastas](#l1-and-r1-in-folders)); nas Configurações, a página anterior ou a próxima. Na grade de ícones: ícones maiores ou menores. Segurado sozinho por um momento, continua andando, quatro passos por segundo |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Em uma lista de jogos, a letra anterior ou a próxima (ou ano, nota); em outras listas e grades longas, uma página acima ou abaixo (no início, <kbd>R2</kbd> abre o painel lateral; na grade de ícones <kbd>L2</kbd> mostra a faixa Jogados recentemente, e no cartão Continuar dela os dois passam pelos seus últimos jogos; no anel da Órbita, na linha do Palco e na lista da Biblioteca eles dão o salto maior, veja [L1 e R1 no Início](#l1-and-r1-on-home)) |
 | <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> | Modo privado desativado: ativa na hora. Modo privado ativado: mostra os jogos ocultos (depois do seu PIN), ou os guarda de novo. Veja [Modo privado](privacy.md#private-mode) |
 
@@ -91,11 +92,11 @@ No Destaque, <kbd>X</kbd> continua abrindo a história ali mesmo, como antes.
 
 Coloque qualquer comando do Tandem no botão que quiser, em uma combinação de botões ou em um botão segurado.
 
-**Configurações › Controles › Botões › Remapear botões** lista todos os comandos que o Tandem tem em um botão, com o botão em que cada um está: Abrir / Selecionar, Voltar, Opções do jogo, Trocar telas / Buscar, Menu Start, Configurações rápidas, Jogos em execução (segurando, e apertando juntos), Surpreenda-me, Jogos ocultos, Aba ou página anterior e Próxima aba ou página, Página acima e Página abaixo, Painel lateral, Favorito, Captura de tela, Clipe, Ler a história e Home do controle.
+**Configurações › Controles › Botões › Remapear botões** lista todos os comandos que o Tandem tem em um botão, com o botão em que cada um está: Abrir / Selecionar, Voltar, Opções do jogo, Trocar telas / Buscar, Menu Start, Configurações rápidas, Jogos em execução (segurando, e apertando juntos), Surpreenda-me, Jogos ocultos, Aba ou página anterior e Próxima aba ou página, Página acima e Página abaixo, Painel lateral, Favorito, Captura de tela, Clipe, Ler a história, Buscar e Home do controle. Um botão que você mesmo deu a um comando vem sempre primeiro: se o clique do analógico esquerdo já era seu, continua assim, e Buscar fica sem botão até você dar um. Em um portátil de uma tela só não há o que trocar, e essa linha se chama Buscar / Apagar letra.
 
 Favorito, Captura de tela e Clipe não têm botão até você dar um. Captura de tela e Clipe capturam o jogo na outra tela, como os botões do companheiro fazem, enquanto o Tandem está na frente.
 
-Pegar um bloco na grade de ícones não tem uma linha própria: é segurar o botão em que **Opções do jogo** estiver (<kbd>Y</kbd>, se você não mudou, <kbd>X</kbd> com Trocar X e Y). Só na grade, e só com um bloco destacado, esse botão espera ser solto; em todo o resto ele age assim que desce, como antes. Se Opções do jogo for uma combinação ou um botão segurado, segurá-lo não pega nada.
+Pegar um bloco na grade de ícones não tem uma linha própria: é segurar o botão em que **Opções do jogo** estiver (<kbd>Y</kbd>, se você não mudou, <kbd>X</kbd> com Trocar X e Y). O menu abre assim que você aperta; continue segurando e ele dá lugar ao bloco. Em um sistema, uma lista ou uma pasta, a página Editar abre quando você solta. Se Opções do jogo for uma combinação ou um botão segurado, segurá-lo não pega nada.
 
 | Botão | O que faz |
 | --- | --- |
@@ -117,7 +118,7 @@ Alguns mapeamentos não têm como funcionar e são recusados com o motivo:
 
 **Trocar A e B** e **Trocar X e Y** são a mesma coisa que mapeamentos: trocam Abrir com Voltar e Opções do jogo com Trocar telas / Buscar (as trocas de uma configuração antiga viram mapeamentos na primeira abertura). As dicas usam + e − para Start e Select no estilo Nintendo.
 
-Um botão que um comando de segurar ou uma combinação usa espera ser solto antes de fazer o toque: com os padrões, são <kbd>Select</kbd>, <kbd>Start</kbd> (segurar), <kbd>L1</kbd> e <kbd>R1</kbd> (parte de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), então <kbd>L1</kbd> e <kbd>R1</kbd> viram páginas quando você solta. Segurado sozinho por meio segundo, um botão de ombro começa a virá-las, quatro por segundo, até você soltar ou apertar outro botão (a combinação do modo privado continua funcionando, e nada mais vira depois que ela dispara). O zoom da grade de ícones dá um passo por aperto.
+Um botão que um comando de segurar ou uma combinação usa espera ser solto antes de fazer o toque: com os padrões, são <kbd>Select</kbd>, <kbd>Start</kbd> (segurar), <kbd>L1</kbd> e <kbd>R1</kbd> (parte de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), então <kbd>L1</kbd> e <kbd>R1</kbd> viram páginas quando você solta. Segurado sozinho por meio segundo, um botão de ombro começa a virá-las, quatro por segundo, até você soltar ou apertar outro botão (a combinação do modo privado continua funcionando, e nada mais vira depois que ela dispara). O zoom da grade de ícones continua passo a passo do mesmo jeito, até os ícones maiores ou menores.
 
 A chave de **rótulos de botões da Nintendo** do próprio controle é aplicada primeiro; os mapeamentos nomeiam os botões como estão impressos no controle. Os mapeamentos funcionam com o Tandem na frente; fora dele, o serviço do **Botão Home do controle** continua usando o botão guia, seja qual for o botão de Home do controle.
 
@@ -206,7 +207,7 @@ Uma barra no alto de todas as telas, menos o início em grade de ícones (e past
 | **✦ Buscando 12/40** | Enquanto uma busca de arte roda (**⏸ Busca pausada** enquanto espera) | Nada; o andamento está na outra tela |
 | **● 2 abertos** | Enquanto há jogos em execução | [O seletor de jogos](#the-game-switcher) |
 | **▦ Grade** (a exibição dos jogos) | Dentro de um sistema ou coleção | A próxima exibição: Grade, Lista, Carrossel, Estante, Estojo (e Mundo do sistema no Console) |
-| **★ Estatísticas** | Só com **Botões Estatísticas e Rápido** ativado, em todo lugar menos nas Estatísticas | A tela de Estatísticas |
+| **★ Estatísticas** | Só com **Botões Estatísticas e Rápido** ativado | Estatísticas |
 | **◐ Rápido** | Só com **Botões Estatísticas e Rápido** ativado | Configurações rápidas |
 | Bateria, relógio | Como definido em **Configurações › Do seu jeito › Barra superior › Relógio** e **Bateria** | |
 
@@ -265,7 +266,7 @@ Os blocos mostram a situação num relance: tingidos de cor, com um visto e o no
 
 ![A lista de Bluetooth: a contagem de dispositivos conectados, pareados e por perto ao lado da lista, um campo de busca e o botão de ordenação acima dela; um controle conectado (bateria 80%) e fones (55%), depois um controle pareado.](../../site/assets/screenshots/guide/bluetooth-list.webp "Segure A em Bluetooth (uma ilustração: os dispositivos são inventados)")
 
-> A lista de Wi-Fi precisa do **Shizuku**: o Android não deixa um app comum buscar redes nem se conectar a elas (não sem acesso à localização, que o Tandem nunca pede). Sem o Shizuku, a lista mostra a rede em que você está e abre o painel de Wi-Fi do Android para escolher outra. O Bluetooth funciona sem o Shizuku, mas, na maioria dos portáteis, o Android reserva para si conectar, desconectar e esquecer um dispositivo pareado: quando isso acontece, o Tandem abre as configurações de Bluetooth do Android.
+> A lista de Wi-Fi precisa de [acesso ao dispositivo](resume.md): o Android não deixa um app comum buscar redes nem se conectar a elas (não sem acesso à localização, que o Tandem nunca pede). Sem ele, a lista mostra a rede em que você está e abre o painel de Wi-Fi do Android para escolher outra. O Bluetooth funciona sem o Shizuku, mas, na maioria dos portáteis, o Android reserva para si conectar, desconectar e esquecer um dispositivo pareado: quando isso acontece, o Tandem abre as configurações de Bluetooth do Android.
 
 ### Wi-Fi e Bluetooth nas pílulas de status
 
@@ -291,6 +292,8 @@ O que o <kbd>Home</kbd> faz quando o Tandem é o seu app de Início no Android (
 - **De um jogo ou de outro app**, o <kbd>Home</kbd> leva você de volta ao início do Tandem, com todas as janelas fechadas e a tela inferior restaurada. Se um jogo ainda está rodando, você cai nele: a **Página Retomar** dele na grade de ícones, o cartão dele no Console (primeiro em Continuar, ou em Recentes no mundo do sistema dele), onde <kbd>A</kbd> retoma e <kbd>Y</kbd> duas vezes o fecha (**Configurações › Do seu jeito › Continuar jogando › Página Retomar**: Abre primeiro).
 - **Com um jogo rodando e outro app por cima** (o Discord na tela inferior sobre o companheiro, ou um navegador na tela superior sobre o jogo), o primeiro <kbd>Home</kbd> traz o jogo de volta com o companheiro na tela inferior, e o jogo fica com o controle. <kbd>Home</kbd> de novo em poucos segundos vai para o Tandem como de costume.
 - **Já no início**, o <kbd>Home</kbd> volta ao começo: a Página Retomar ou o primeiro bloco.
+
+**O botão Voltar do próprio portátil** (o de um Retroid, ou o do Android) faz o mesmo que <kbd>B</kbd> em todo o Tandem, em qualquer uma das telas. Na primeira página do início não há mais para onde voltar, então o início dá um pulinho. Segurar o botão em um app ainda leva o app para a outra tela.
 
 Tocar no ícone do Tandem enquanto ele está rodando faz o mesmo que o <kbd>Home</kbd>. O Tandem só roda uma vez (uma tarefa), então os Recentes o mostram uma vez e o <kbd>Home</kbd> nunca empilha uma segunda cópia.
 
@@ -321,14 +324,14 @@ No Monitor (no companheiro, ou na janela própria fora de um jogo):
 | <kbd>L1</kbd> / <kbd>R1</kbd> | A página do monitor ou os Controles |
 | <kbd>Y</kbd> | Devolver o controle ao jogo, com o painel ainda aberto |
 
-A barra do Monitor: **Companheiro** (durante um jogo), **Telas** (cada aperto passa por ambas, só a inferior, só a superior) e **Controles**. **Configurações › Controles › Botão do meio › Mostrar primeiro no jogo** faz cair no Monitor em vez do companheiro; **Configurações › Controles › Botão do meio › O botão do meio abre** devolve o botão ao painel da AYN.
+A barra do Monitor: **Companheiro** (durante um jogo), **Telas** (cada aperto passa por ambas, só a inferior, só a superior) e **Controles**. **Configurações › Jogando › Painel do Monitor › Mostrar primeiro no jogo** faz cair no Monitor em vez do companheiro; **Configurações › Jogando › Painel do Monitor** devolve o botão ao painel da AYN.
 
 **Botões de volume.** Eles aumentam ou diminuem as duas telas juntas: o jogo em cima e tudo o que toca na tela de baixo, o companheiro e o Monitor inclusive. Para deixar uma tela mais alta que a outra, ajuste os dois controles de volume em **Controles** no Monitor; os botões mantêm essa diferença. A tela de baixo acompanha pelo [Shizuku](resume.md) e, durante um jogo, pelo serviço de acessibilidade do Tandem.
 
 ## Um botão para o Monitor
 
 Portáteis sem botão do meio (um Retroid Pocket, por exemplo) podem abrir o mesmo painel com qualquer botão (em duas telas, o companheiro, como acima):
-**Configurações › Controles › Botão do meio › Botão do Monitor › Escolher um botão…**, e então aperte-o. Escolha como ele
+**Configurações › Jogando › Painel do Monitor › Painel do Tandem**, e então aperte-o. Escolha como ele
 abre o painel: **Um toque** (o botão passa a ser do Monitor), **Dois toques** (o padrão: o primeiro aperto
 ainda chega ao jogo na hora, o segundo, rápido, abre o painel) ou **Segurar** (o aperto chega ao jogo,
 segurá-lo abre o painel). Funciona durante os jogos pelo serviço de acessibilidade do Tandem (a linha **Botão** o abre enquanto estiver desativado). Veja
@@ -396,7 +399,7 @@ Os emuladores prendem o jogador 1 aos controles embutidos (o Eden pelo GUID do c
 - Os controles embutidos continuam funcionando junto: os dois comandam o jogador 1.
 
 > [!IMPORTANT]
-> O passthrough precisa do **Shizuku** (ou root): um jogo só lê o controle embutido, e só eles podem alimentá-lo. Sem nenhum dos dois, a configuração avisa e o bloco das Configurações rápidas fica oculto. Com root e sem Shizuku, o app de root pergunta uma vez.
+> O passthrough precisa de [acesso ao dispositivo](resume.md) (ou root): um jogo só lê o controle embutido, e só eles podem alimentá-lo. Sem nenhum dos dois, a configuração avisa e o bloco das Configurações rápidas fica oculto. Com root e sem Shizuku, o app de root pergunta uma vez.
 
 **Dois jogadores.** Deixe **Trocar automaticamente** desativado e responda **Agora não** (ou só deixe a oferta passar): o controle então continua sendo um controle próprio, e o emulador precisa tê-lo mapeado como **Player 2** nas configurações de controle.
 
@@ -417,7 +420,7 @@ A vibração fica no portátil. Enquanto um controle joga como o embutido, o And
 
 ## Menus do Y
 
-<kbd>Y</kbd> em qualquer coisa a levanta da tela, um pouco maior, sobre um fundo desfocado (também na Busca, em Todos os apps e nas pastas), com uma lista curta de ações ao lado. As primeiras são as que você mais usa; em um sistema ou app, o resto fica em **Mais…**. <kbd>B</kbd> volta do Mais e, na primeira página, fecha o menu; o item se assenta de volta no lugar. Na grade de ícones o <kbd>Y</kbd> é ainda mais curto: veja [o bloco levantado](#y-on-the-icon-grid-the-lift).
+<kbd>Y</kbd> em qualquer coisa a levanta da tela, um pouco maior, sobre um fundo desfocado (também na Busca, em Todos os apps e nas pastas), com uma lista curta de ações ao lado. As primeiras são as que você mais usa; em um sistema ou app, o resto fica em **Mais…**. <kbd>B</kbd> volta do Mais e, na primeira página, fecha o menu; o item se assenta de volta no lugar. Na grade de ícones o <kbd>Y</kbd> é ainda mais curto: veja [o bloco levantado](#y-on-the-icon-grid-the-lift). A lista dá a volta: <kbd>▲</kbd> na primeira linha vai para a última e <kbd>▼</kbd> na última para a primeira, então **Editar jogo** fica a <kbd>Y</kbd>, <kbd>▲</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> (<kbd>Y</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> na grade de ícones), e abre na arte do jogo. Com o direcional segurado, o destaque para nas pontas.
 
 **Em um jogo:** o que você faz com ele, e **Editar jogo** para tudo o que você muda nele. Sem página Mais.
 
@@ -479,14 +482,17 @@ O início no estilo 3DS: uma grade de ícones, pastas e widgets que você mesmo 
 | Direcional | Mover entre ícones e espaços vazios, um espaço por vez; <kbd>◀</kbd> / <kbd>▶</kbd> mantêm a linha, <kbd>▲</kbd> / <kbd>▼</kbd> a coluna, passando por buracos e widgets. <kbd>◀</kbd> na primeira coluna chega à Página Retomar quando há um jogo rodando |
 | <kbd>A</kbd> | Abrir o ícone (uma pasta salta sobre a grade). Em um espaço vazio: o cartão dele (Novo, Ordenar…). Segure <kbd>A</kbd> para marcar o ícone |
 | <kbd>Y</kbd> (toque) | O bloco levantado: Abrir e Editar ao lado do bloco; em um espaço vazio, o cartão dele (veja [o bloco levantado](#y-on-the-icon-grid-the-lift)) |
-| <kbd>Y</kbd> (segurar) | Pegar o bloco para movê-lo (abaixo). Um anel corre em volta do bloco enquanto você segura; quando ele completa (0,4 s), o bloco se solta com uma vibração. Solte antes e vale como um toque |
+| <kbd>Y</kbd> (segurar) | Pegar o bloco para movê-lo (abaixo). Um anel corre em volta do bloco enquanto você segura; quando ele completa (0,4 s), o bloco se solta com uma vibração. Solte antes e você fica no menu |
 | <kbd>X</kbd> | Trocar as telas. Dentro de uma pasta: a próxima exibição (Grade, Estante, Estojo, Carrossel; veja [Pastas do início](library.md#home-folders)) |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Ícones maiores ou menores. Com linhas fixas, <kbd>L1</kbd> significa menos linhas e <kbd>R1</kbd> mais, de 1 a 5 (1 a 3 na tela inferior); <kbd>L1</kbd> no maior tamanho automático passa para as linhas fixas; escolher um **Tamanho dos ícones** volta ao automático. Os blocos vão suavemente para o novo tamanho e o destacado fica onde está. |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Ícones maiores ou menores: <kbd>L1</kbd> é uma linha a menos e <kbd>R1</kbd> uma a mais, até ícones que ainda são fáceis de tocar (4 a 6 linhas na maioria das telas). Com rolagem para cima e para baixo, são colunas. No fim da escala a grade cede um pouco e para. **Tamanho dos ícones** segue os mesmos passos. Os blocos vão suavemente para o novo tamanho e o destacado fica onde está. |
 | <kbd>L2</kbd> | Mostrar ou ocultar a faixa Jogados recentemente (ou deixá-la sempre visível). No cartão Continuar: o jogo anterior (a menos que **Passar jogos recentes** esteja desativado) |
 | <kbd>R2</kbd> | O painel lateral (veja [O painel lateral](#the-side-panel)). No cartão Continuar: o jogo seguinte (a menos que **Passar jogos recentes** esteja desativado) |
 | <kbd>B</kbd> | Voltar ao primeiro ícone |
 
-Com **1 linha** a grade fica como o menu HOME do 3DS com o zoom no máximo: uma linha de ícones grandes no meio da tela e, acima, o tipo do item destacado, o nome, a contagem ou o tempo de jogo e uma faixa da arte dele.
+Com **1 linha**, o ícone destacado fica grande no meio da tela enquanto a linha desliza por baixo; o nome, os dados e o que tem dentro aparecem embaixo, e em um jogo a arte dele preenche a tela. A opção **Uma linha** tem outros visuais, inclusive a linha simples de antes (**Clássica**). Se você já usava uma linha, o Tandem oferece uma única vez e deixa a sua como estava.
+
+<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
+<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
 
 **Na Página Retomar:** <kbd>A</kbd> retoma o jogo, <kbd>Y</kbd> o fecha (aperte duas vezes: fechar perde o progresso não salvo), <kbd>X</kbd> abre o seletor de jogos quando há mais de um jogo rodando. O primeiro <kbd>Y</kbd> transforma o Fechar em **De novo para fechar** por quatro segundos; o segundo fecha. Um toque longo ali abre as opções do jogo, nunca o Fechar.
 
@@ -591,14 +597,14 @@ Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Tr
 | App | Botões |
 | --- | --- |
 | Galeria | A tela de cima mostra em tamanho grande a captura ou o clipe destacado; a outra tela é o navegador, uma linha do tempo agrupada por dia e por jogo. O direcional move, <kbd>L1</kbd> / <kbd>R1</kbd> pulam entre grupos e <kbd>L2</kbd> / <kbd>R2</kbd> entre dias (ou arraste a barra de datas). <kbd>A</kbd> amplia (o direcional explora a imagem) ou toca um clipe com som. <kbd>X</kbd> abre os álbuns: Tudo, Neste dia, Favoritos, Capturas, Clipes, um por jogo e um por sistema. <kbd>Y</kbd> tem Favoritar, Compartilhar, Apresentação, Usar como papel de parede, Usar como arte do jogo, Selecionar várias e Excluir. <kbd>Select</kbd> (ou segurar <kbd>A</kbd>) seleciona várias: <kbd>A</kbd> marca uma, <kbd>X</kbd> o grupo todo, <kbd>Y</kbd> compartilha, favorita ou exclui, <kbd>B</kbd> termina |
-| Diário | <kbd>A</kbd> escreve uma nota sobre uma sessão, <kbd>Y</kbd> uma nota sobre o jogo, <kbd>X</kbd> dá estrelas a ele; os selos alternam entre Linha do tempo, Jogos e Com notas. A outra tela mostra a sessão destacada por inteiro: quando foi, quanto durou e suas notas |
+| Diário | Cada dia é uma página: a data, quanto você jogou, sua nota e o que aconteceu em ordem (sessões, imagens que você tirou, troféus que ganhou). A outra tela tem o mês como calendário, e cada dia jogado leva o seu jogo: <kbd>◀</kbd> <kbd>▶</kbd> mudam o dia e <kbd>A</kbd> entra nele, onde <kbd>A</kbd> escreve a nota de uma sessão. **Jogos** lista seus jogos por tempo jogado (<kbd>A</kbd> escreve a nota do jogo) e **Notas**, as sessões com nota. <kbd>Y</kbd> (**Mais**) tem **Editar esta sessão** (a duração, o dia e a hora, juntar, excluir), **Nota do jogo**, **Dar nota**, **Exportar estatísticas de jogo** (dois arquivos CSV em ROMs/tandem) e **Limpar todas as sessões**. <kbd>L1</kbd> e <kbd>R1</kbd> levam a Próximo jogo e Troféus |
 | Notas | <kbd>A</kbd> abre um caderno, uma nota ou a parte destacada de uma nota, <kbd>X</kbd> adiciona, <kbd>Y</kbd> tem as opções, <kbd>Select</kbd> busca; o desenho tem botões próprios (veja [Notas](notes.md)) |
 | Próximos | <kbd>A</kbd> joga (ou edita uma nota), <kbd>X</kbd> adiciona um jogo ou uma nota, <kbd>Y</kbd> remove, <kbd>Select</kbd> limpa os jogos já jogados |
 | Arquivos | <kbd>A</kbd> abre uma pasta, <kbd>Y</kbd> exclui o arquivo ou a pasta depois de confirmar, <kbd>B</kbd> sobe uma pasta |
 | Sistema | <kbd>L1</kbd> / <kbd>R1</kbd> Memória ou Armazenamento. Memória: <kbd>A</kbd> traz um app de volta, <kbd>Y</kbd> o fecha (duas vezes), <kbd>X</kbd> fecha os apps em segundo plano. Armazenamento: <kbd>A</kbd> abre, <kbd>X</kbd> ordena, <kbd>Y</kbd> tem Excluir, <kbd>Select</kbd> mede de novo (veja [Sistema](system.md)) |
 | Teste de controle | Cada botão e analógico se acende quando você o aperta; segure <kbd>B</kbd> para sair |
 | Plaza | Todo mundo em quem você esbarrou: <kbd>L1</kbd> / <kbd>R1</kbd> Novos ou Todos, <kbd>A</kbd> ou <kbd>Y</kbd> em alguém para Acenar de volta, Ocultar e Bloquear, <kbd>X</kbd> edita o Eu (veja [Esbarrão e a Plaza](plaza.md)) |
-| Temas, Estatísticas, Troféus | Abrem as próprias telas (Troféus abre as Estatísticas na aba Troféus; <kbd>L1</kbd> e <kbd>R1</kbd> trocam de aba ali) |
+| Temas, Estatísticas, Troféus | Abrem as próprias telas (Troféus abre a própria página: um troféu por vez, e a lista na outra tela) |
 
 ## Ler um manual
 
@@ -626,7 +632,7 @@ Dentro de um sistema, os botões de ombro e os gatilhos levam você depressa pel
 
 ## Busca
 
-Ache qualquer jogo digitando algumas letras. <kbd>X</kbd> abre a busca de quase qualquer lugar; nos inícios em grade de ícones e Órbita <kbd>X</kbd> troca as telas, no Destaque abre a história do jogo destacado e no Carrossel vira a caixa, então ali use <kbd>Start</kbd> › **Buscar** (ou <kbd>Y</kbd> › **Buscar** na grade). No Palco e na Biblioteca <kbd>X</kbd> é **Buscar**: uma busca só nos jogos daquela página ou lista, em que <kbd>A</kbd> em um resultado leva até ele em vez de jogá-lo.
+Ache qualquer jogo digitando algumas letras. <kbd>X</kbd> abre a busca de quase qualquer lugar; nos inícios em grade de ícones e Órbita <kbd>X</kbd> troca as telas, no Destaque abre a história do jogo destacado e no Carrossel vira a caixa, então ali use <kbd>Start</kbd> › **Buscar** (ou <kbd>Y</kbd> › **Buscar** na grade). No Palco e na Biblioteca <kbd>X</kbd> é **Buscar**: uma busca só nos jogos daquela página ou lista, em que <kbd>A</kbd> em um resultado leva até ele em vez de jogá-lo. Ou clique no analógico esquerdo: <kbd>L3</kbd> abre a busca em cada início, faça <kbd>X</kbd> o que fizer ali.
 
 | Botão | O que faz |
 | --- | --- |
@@ -687,6 +693,15 @@ O Estúdio veste a sua própria tela inicial (veja [Todas as configurações](se
 
 ![Do seu jeito: a tela inicial em cima e, abaixo dela, uma barra com as partes, com a de layout e ícones escolhida.](../../../../site/assets/screenshots/guide/studio.webp "Do seu jeito")
 ![A tela de baixo do Do seu jeito: cinco abas no alto e os ajustes da parte escolhida em cartões.](../../../../site/assets/screenshots/guide/studio-bottom.webp "As opções, na outra tela")
+![Do seu jeito na tela superior: o seu próprio início, aqui o carrossel com Coral Quest na frente, como vai ficar.](../../../../site/assets/screenshots/guide/studio-discover.webp "Do seu jeito: seu início continua na tela superior")
+![Descobrir na tela inferior: as abas Descobrir, Partes, Meus setups, Ajuste fino e Compartilhar, depois Temas com Coral grande no palco e a descrição, e embaixo uma faixa de temas com Coral destacado.](../../../../site/assets/screenshots/guide/studio-discover-bottom.webp "Descobrir, na tela inferior")
+![Partes, em layout e ícones: Layout inicial no palco com um pequeno desenho do carrossel, e embaixo Layout inicial, Abrir pastas e Pacote de ícones, cada um com o seu valor.](../../../../site/assets/screenshots/guide/studio-part-bottom.webp "Partes")
+![Meus setups: Salvar este setup no palco, que guarda o seu início como está com um nome, e embaixo os setups prontos.](../../../../site/assets/screenshots/guide/studio-setups-bottom.webp "Meus setups")
+![Ajuste fino: Grossura do cursor no palco com três blocos, o do meio com o cursor, e embaixo seis ajustes, cada um com o seu valor.](../../../../site/assets/screenshots/guide/studio-tune-bottom.webp "Ajuste fino")
+![Compartilhar: Compartilhar meu visual no palco, que salva o seu visual em um só arquivo, nunca seus jogos nem suas contas, e embaixo Compartilhar meu visual, Obter um visual, Pacotes de tema e Redefinir aparência.](../../../../site/assets/screenshots/guide/studio-share-bottom.webp "Compartilhar")
+![A tela superior enquanto se ajusta Arredondamento dos ícones: o início em grade com os blocos no arredondamento em teste.](../../../../site/assets/screenshots/guide/studio-number.webp "Um ajuste numérico, testado no início")
+![Arredondamento dos ícones na tela inferior: três blocos do próprio início em tamanho grande com esse arredondamento, uma escala fina embaixo e o valor, 20%, com a descrição: de cantos quadrados a círculos.](../../../../site/assets/screenshots/guide/studio-number-bottom.webp "Arredondamento dos ícones")
+![Do seu jeito em um portátil de uma tela só: o início à esquerda com Coral e o aviso de que você está testando, e o painel à direita com as abas, Temas e Coral destacado.](../../../../site/assets/screenshots/guide/studio-one-screen.webp "Do seu jeito em uma tela só (ilustração em 1280×720)")
 
 | Botão | O que faz |
 | --- | --- |

@@ -59,7 +59,7 @@ object GameEditPlan {
     private val DETAILS = setOf("unlock", "manualfile", "ramatch")
     private val PLAY = setOf("emu", "launch", "screen", "companion", "app", "appclose", "perfmode", "perffan", "perfhz", "native", "native-progress")
     private val ORGANIZE = setOf("fav", "status", "myrating", "upnext", "home", "hide", "notes", "sessions", "folder", "also", "out", "remove", "sortfolder")
-    private val DANGER = setOf("resetdetails", "reset", "delete")
+    private val DANGER = setOf("resetdetails", "reset", "archive", "delete")
 
     /** The section a row (by [MenuAction.id]) belongs in; a field ("f:title") is a detail. Null: not a row of this screen. */
     fun of(id: String): GameEditSection? = when {
@@ -101,6 +101,6 @@ object GameEditPlan {
         // Organize
         "fav", "status", "myrating", "upnext", "notes", "home", "folder", "also", "out", "sortfolder", "hide", "sessions", "remove",
         // Danger
-        "resetdetails", "reset", "delete",
+        "resetdetails", "reset", "archive", "delete",
     )
 }

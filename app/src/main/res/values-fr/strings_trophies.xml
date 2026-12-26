@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trophies_near">À portée</string>
+    <string name="trophies_locked">Pas encore gagné</string>
+    <string name="trophies_earned">Gagné</string>
+    <string name="trophies_earned_on">Gagné le %1$s</string>
+    <string name="trophies_view_closest">Les plus proches</string>
+    <string name="trophies_view_all">Tous</string>
+    <string name="trophies_view_locked">Verrouillés</string>
+    <string name="trophies_view_missable">Peut se rater</string>
+    <string name="trophies_from_everywhere">Partout</string>
+    <string name="trophies_to_go">Encore %1$s</string>
+    <string name="trophies_best">Record : %1$s</string>
+    <string name="trophies_so_far">%1$s pour l’instant</string>
+    <string name="trophies_have_it">%1$d %% l’ont</string>
+    <string name="trophies_have_it_under">Moins de 1 %% l’ont</string>
+    <string name="trophies_players_have">%1$d %% des joueurs l’ont</string>
+    <string name="trophies_players_under">Moins de 1 %% des joueurs l’ont</string>
+    <string name="trophies_hint_next">Suivant</string>
+    <string name="trophies_more">Plus</string>
+    <string name="trophies_view_finished">Terminés</string>
+    <string name="trophies_none_finished">Pas encore de jeu terminé.</string>
+    <string name="trophies_shelf_first">Ta première médaille ira ici.</string>
+    <string name="trophies_softcore">%1$d en softcore</string>
+    <string name="trophies_none">Rien ici.</string>
+    <string name="trophies_none_missable">Rien ne peut se rater ici.</string>
+    <string name="trophies_none_locked">Tout est gagné. Bien joué !</string>
+    <plurals name="trophies_points">
+        <item quantity="one">%1$d point</item>
+        <item quantity="many">%1$d points</item>
+        <item quantity="other">%1$d points</item>
+    </plurals>
+    <plurals name="trophies_left">
+        <item quantity="one">Encore %1$d</item>
+        <item quantity="many">Encore %1$d</item>
+        <item quantity="other">Encore %1$d</item>
+    </plurals>
+    <plurals name="trophies_left_in">
+        <item quantity="one">Encore %1$d dans %2$s</item>
+        <item quantity="many">Encore %1$d dans %2$s</item>
+        <item quantity="other">Encore %1$d dans %2$s</item>
+    </plurals>
+    <plurals name="trophies_count_to_go">
+        <item quantity="one">Encore %1$d</item>
+        <item quantity="many">Encore %1$d</item>
+        <item quantity="other">Encore %1$d</item>
+    </plurals>
+</resources>

@@ -65,6 +65,7 @@
     <string name="scrape_tile_physical">Caja física</string>
     <string name="scrape_tile_box_detail">La portada en cada tarjeta</string>
     <string name="scrape_tile_hero_detail">Arte ancho para la pantalla de abajo</string>
+    <string name="scrape_tile_hero_detail_one">Arte ancho detrás de un juego</string>
     <string name="scrape_tile_logo_detail">El nombre, sobre la imagen destacada</string>
     <string name="scrape_tile_title_detail">La pantalla de título del juego</string>
     <string name="scrape_tile_gameplay_detail">Un momento de juego</string>
@@ -75,11 +76,17 @@
     <string name="scrape_tile_always_toast">Siempre se trae: todos los diseños lo usan</string>
     <string name="scrape_where_box">Portada: la imagen de cada tarjeta de juego, en los estantes y con los detalles del juego. La única imagen que usan todos los diseños.</string>
     <string name="scrape_where_hero">Imagen destacada: arte principal ancho. Llena la pantalla de abajo detrás de los detalles de un juego, el fondo de Spotlight y el arte detrás de un juego resaltado.</string>
+    <string name="scrape_where_hero_one">Imagen destacada: arte principal ancho. Llena la pantalla detrás de un juego resaltado y el fondo de Spotlight.</string>
     <string name="scrape_where_logo">Logo: el nombre del juego dibujado como arte, sobre la imagen destacada en la pantalla de abajo y en Spotlight en lugar de texto simple.</string>
+    <string name="scrape_where_logo_one">Logo: el nombre del juego dibujado como arte, sobre la imagen destacada en lugar de texto simple.</string>
     <string name="scrape_where_title">Pantalla de título: aparece detrás de un juego cuando no tiene imagen destacada, y es una de las imágenes que elige la pantalla de abajo.</string>
+    <string name="scrape_where_title_one">Pantalla de título: aparece detrás de un juego cuando no tiene imagen destacada.</string>
     <string name="scrape_where_gameplay">Juego: una imagen fija del juego. Aparece detrás de un juego cuando no tiene imagen destacada ni pantalla de título, y es una de las imágenes que elige la pantalla de abajo. No se mueve: los clips son Video.</string>
+    <string name="scrape_where_gameplay_one">Juego: una imagen fija del juego. Aparece detrás de un juego cuando no tiene imagen destacada ni pantalla de título. No se mueve: los clips son Video.</string>
     <string name="scrape_where_video">Video: un clip corto que se reproduce sobre la imagen destacada un momento después de resaltar un juego, cuando Dos pantallas › Arte y video › Videos está activado.</string>
+    <string name="scrape_where_video_one">Video: un clip corto que se reproduce sobre la imagen destacada un momento después de resaltar un juego, cuando Pantalla › Arte y video › Videos está activado.</string>
     <string name="scrape_where_video_off">Video: un clip corto que se reproduce sobre la imagen destacada un momento después de resaltar un juego, cuando Dos pantallas › Arte y video › Videos está activado (ahora está desactivado).</string>
+    <string name="scrape_where_video_off_one">Video: un clip corto que se reproduce sobre la imagen destacada un momento después de resaltar un juego, cuando Pantalla › Arte y video › Videos está activado (ahora está desactivado).</string>
     <string name="scrape_where_physical">Caja física: escaneos reales del frente y el lomo de la caja, para la vista Estante y las portadas con forma de caja.</string>
     <string name="scrape_setup_what">Qué escrapear</string>
     <string name="scrape_setup_games">Juegos</string>
@@ -233,6 +240,8 @@
     <string name="scrape_settings_scrape_help">Descarga arte y descripciones para tus juegos.</string>
     <string name="scrape_settings_sources_value">%1$d de %2$d activas</string>
     <string name="scrape_settings_sources_help">Elige de dónde vienen el arte y los detalles.</string>
+    <string name="scrape_settings_from_games">Imágenes de los juegos</string>
+    <string name="scrape_settings_from_games_help">Los juegos sin arte muestran la imagen de su propio archivo.</string>
     <string name="scrape_settings_clear">Borrar medios descargados</string>
     <string name="scrape_settings_clear_none">Nada todavía</string>
     <plurals name="scrape_settings_clear_files">
@@ -280,6 +289,7 @@
     <string name="scrape_guide_libretro_sends">Nombres de imágenes armados con el nombre de archivo o el título de cada juego.</string>
     <string name="scrape_guide_hltb_1">Usa la búsqueda de howlongtobeat.com. Puede dejar de funcionar si el sitio cambia.</string>
     <string name="scrape_guide_hltb_2">Los tiempos aparecen en la pantalla de abajo.</string>
+    <string name="scrape_guide_hltb_2_one">Los tiempos aparecen con los detalles del juego.</string>
     <string name="scrape_guide_hltb_sends">El título de cada juego.</string>
     <string name="scrape_status_testing">Probando…</string>
     <string name="scrape_status_downloading">Descargando %1$d%%</string>
@@ -357,6 +367,7 @@
     <string name="scrape_note_lb_needs">LaunchBox necesita su base de datos: Ajustes › Biblioteca y arte › Configurar fuentes › LaunchBox</string>
     <string name="scrape_note_lb_missing_systems">Algunos sistemas aún no están en la descarga de LaunchBox; descárgala de nuevo para agregarlos</string>
     <string name="scrape_now_lb_looking">Buscando juegos en LaunchBox…</string>
+    <string name="scrape_now_lists">Leyendo la lista de imágenes…</string>
     <string name="scrape_note_lb_unreadable">No se pudo leer la base de datos de LaunchBox</string>
     <string name="scrape_note_igdb_short">No se pudo conectar con IGDB</string>
     <string name="scrape_note_ss_short">No se pudo conectar con ScreenScraper</string>
@@ -439,4 +450,19 @@
     <string name="scrape_iidb_credit">%1$s Arte de iiDB, de iiSU: iidb.iisu.network</string>
     <string name="scrape_guide_ss_note">Necesita un ID de desarrollador de ScreenScraper además de un usuario. LaunchBox y libretro funcionan sin cuenta.</string>
     <string name="scrape_key_after_dev">Al final</string>
+
+    <string name="scrape_shape_title">Forma de la portada</string>
+    <string name="scrape_shape_box">Como la caja</string>
+    <string name="scrape_shape_square">Cuadrada</string>
+    <string name="scrape_shape_tall">Vertical</string>
+    <string name="scrape_shape_rest">Como el resto</string>
+    <string name="scrape_shape_note">Si ninguna fuente la tiene, se usa la mejor que haya, nunca estirada.</string>
+    <string name="scrape_shape_only">Solo para %1$s</string>
+    <string name="scrape_shape_redo">Rehacer portadas con esta forma</string>
+    <string name="scrape_shape_redo_detail">Las tuyas y las bloqueadas se quedan</string>
+    <string name="scrape_shape_redo_none">Nada que rehacer</string>
+    <plurals name="scrape_shape_redo_count">
+        <item quantity="one">%1$d portada</item>
+        <item quantity="other">%1$d portadas</item>
+    </plurals>
 </resources>

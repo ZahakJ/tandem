@@ -74,6 +74,7 @@
     <string name="scrape_tile_physical">実物パッケージ</string>
     <string name="scrape_tile_box_detail">すべてのカードの表紙</string>
     <string name="scrape_tile_hero_detail">下画面用の横長アート</string>
+    <string name="scrape_tile_hero_detail_one">ゲームの後ろの横長アート</string>
     <string name="scrape_tile_logo_detail">キービジュアルに重ねる名前</string>
     <string name="scrape_tile_title_detail">ゲームのタイトル画面</string>
     <string name="scrape_tile_gameplay_detail">プレイ中のひとコマ</string>
@@ -85,11 +86,17 @@
 
     <string name="scrape_where_box">パッケージ：すべてのゲームカード、棚、ゲームの詳細に出る表紙。どのレイアウトでも使う唯一の画像です。</string>
     <string name="scrape_where_hero">キービジュアル：横長のメインアート。下画面のゲーム詳細の後ろ、スポットライトの背景、選択中のゲームの後ろいっぱいに広がります。</string>
+    <string name="scrape_where_hero_one">キービジュアル：横長のメインアート。選択中のゲームの後ろやスポットライトの背景いっぱいに広がります。</string>
     <string name="scrape_where_logo">ロゴ：ゲームの名前をデザインした画像。下画面やスポットライトで、ただの文字の代わりにキービジュアルの上に重なります。</string>
+    <string name="scrape_where_logo_one">ロゴ：ゲームの名前をデザインした画像。ただの文字の代わりにキービジュアルの上に重なります。</string>
     <string name="scrape_where_title">タイトル画面：キービジュアルがないゲームの後ろに出ます。下画面が選ぶ画像の一つでもあります。</string>
+    <string name="scrape_where_title_one">タイトル画面：キービジュアルがないゲームの後ろに出ます。</string>
     <string name="scrape_where_gameplay">プレイ画面：プレイ中の静止画。キービジュアルもタイトル画面もないゲームの後ろに出ます。下画面が選ぶ画像の一つでもあります。動きません。動くのは「動画」です。</string>
+    <string name="scrape_where_gameplay_one">プレイ画面：プレイ中の静止画。キービジュアルもタイトル画面もないゲームの後ろに出ます。動きません。動くのは「動画」です。</string>
     <string name="scrape_where_video">動画：2画面 › アートと動画 › プレビュー動画 がオンのとき、ゲームを選んで少しするとキービジュアルの上で流れる短い動画です。</string>
+    <string name="scrape_where_video_one">動画：画面 › アートと動画 › プレビュー動画 がオンのとき、ゲームを選んで少しするとキービジュアルの上で流れる短い動画です。</string>
     <string name="scrape_where_video_off">動画：2画面 › アートと動画 › プレビュー動画 がオンのとき、ゲームを選んで少しするとキービジュアルの上で流れる短い動画です（今はオフです）。</string>
+    <string name="scrape_where_video_off_one">動画：画面 › アートと動画 › プレビュー動画 がオンのとき、ゲームを選んで少しするとキービジュアルの上で流れる短い動画です（今はオフです）。</string>
     <string name="scrape_where_physical">実物パッケージ：パッケージの表面と背の実物スキャン。本棚表示とパッケージ型のカードに使います。</string>
 
     <string name="scrape_setup_what">取得するもの</string>
@@ -226,6 +233,8 @@
     <string name="scrape_settings_scrape_help">ゲームのアートワークと説明をダウンロードします。</string>
     <string name="scrape_settings_sources_value">%2$d個中%1$d個オン</string>
     <string name="scrape_settings_sources_help">アートワークと情報の取得元を選びます。</string>
+    <string name="scrape_settings_from_games">ゲーム内の画像</string>
+    <string name="scrape_settings_from_games_help">アートワークがないゲームは、ゲームのファイルに入っている画像を表示します。</string>
     <string name="scrape_settings_clear">ダウンロードしたメディアを消去</string>
     <string name="scrape_settings_clear_none">まだなし</string>
     <plurals name="scrape_settings_clear_files">
@@ -272,6 +281,7 @@
     <string name="scrape_guide_libretro_sends">各ゲームのファイル名かタイトルから作った画像名。</string>
     <string name="scrape_guide_hltb_1">howlongtobeat.comの検索を使います。サイトが変わると使えなくなることがあります。</string>
     <string name="scrape_guide_hltb_2">時間は下画面に出ます。</string>
+    <string name="scrape_guide_hltb_2_one">時間はゲームの詳細に出ます。</string>
     <string name="scrape_guide_hltb_sends">各ゲームのタイトル。</string>
 
     <string name="scrape_status_testing">テスト中…</string>
@@ -352,6 +362,7 @@
     <string name="scrape_note_lb_needs">LaunchBoxにはデータベースが必要です：設定 › ライブラリとアート › 取得元の設定 › LaunchBox</string>
     <string name="scrape_note_lb_missing_systems">LaunchBoxのダウンロードにまだ入っていない機種があります。もう一度ダウンロードすると追加されます</string>
     <string name="scrape_now_lb_looking">LaunchBoxでゲームを調べています…</string>
+    <string name="scrape_now_lists">画像の一覧を読み込み中…</string>
     <string name="scrape_note_lb_unreadable">LaunchBoxのデータベースを読めませんでした</string>
     <string name="scrape_note_igdb_short">IGDBにつながりませんでした</string>
     <string name="scrape_note_ss_short">ScreenScraperにつながりませんでした</string>
@@ -430,4 +441,18 @@
     <string name="scrape_iidb_credit">%1$sアートワーク提供：iiSUのiiDB（iidb.iisu.network）</string>
     <string name="scrape_guide_ss_note">ログインのほかに、ScreenScraperの開発者IDが必要です。LaunchBoxとlibretroはアカウントなしで使えます。</string>
     <string name="scrape_key_after_dev">最後に入力</string>
+
+    <string name="scrape_shape_title">パッケージの形</string>
+    <string name="scrape_shape_box">箱のまま</string>
+    <string name="scrape_shape_square">正方形</string>
+    <string name="scrape_shape_tall">縦長</string>
+    <string name="scrape_shape_rest">ほかと同じ</string>
+    <string name="scrape_shape_note">どこにもなければ、いちばん合う画像を使います。引き伸ばしません。</string>
+    <string name="scrape_shape_only">%1$sだけ</string>
+    <string name="scrape_shape_redo">この形でパッケージを取り直す</string>
+    <string name="scrape_shape_redo_detail">自分で選んだ画像とロック中の画像はそのまま</string>
+    <string name="scrape_shape_redo_none">取り直すものはありません</string>
+    <plurals name="scrape_shape_redo_count">
+        <item quantity="other">%1$d枚</item>
+    </plurals>
 </resources>

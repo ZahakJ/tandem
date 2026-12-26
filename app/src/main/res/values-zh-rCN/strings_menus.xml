@@ -58,6 +58,7 @@
     <string name="menus_emu_does_port">原生运行，会先打开移植版自己的界面</string>
     <string name="menus_emu_src_builtin">内置</string>
     <string name="menus_emu_src_cocoon">来自 Cocoon</string>
+    <string name="menus_emu_src_esde">来自 ES-DE</string>
     <string name="menus_emu_src_yours">你的 platforms.json</string>
     <string name="menus_emu_default">默认</string>
     <string name="menus_emu_chosen">本游戏专用</string>
@@ -66,7 +67,7 @@
     <string name="menus_emu_peanuts_custom">Peanuts Native（定制版）</string>
     <string name="menus_emu_now">%1$s 将用 %2$s 启动</string>
     <string name="menus_emu_other">其他应用…</string>
-    <string name="menus_emu_other_does">移植版，或列表里没有的模拟器</string>
+    <string name="menus_emu_other_does">从已装的应用里选</string>
     <string name="menus_emu_other_title">用其他应用玩</string>
     <string name="menus_emu_other_note">能打开文件的应用会收到游戏，否则直接打开</string>
     <string name="menus_emu_src_other">你的应用</string>
@@ -172,6 +173,9 @@
     </plurals>
     <plurals name="menus_time_short_hours">
         <item quantity="other">%1$d 时 %2$d 分</item>
+    </plurals>
+    <plurals name="menus_time_short_whole_hours">
+        <item quantity="other">%1$d 时</item>
     </plurals>
     <string name="menus_time_long_under">不到一分钟</string>
     <plurals name="menus_time_long_minutes">

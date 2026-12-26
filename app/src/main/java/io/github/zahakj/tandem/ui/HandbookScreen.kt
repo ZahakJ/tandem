@@ -884,7 +884,7 @@ private fun PairHint(a: String, b: String, label: String, color: Color) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MoreButtons(modifier: Modifier = Modifier) {
-    val dual = LaunchDisplay.dualScreen(LocalContext.current)
+    val dual = !ScreenRoles.oneScreen
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ButtonHint("▲▼", Tx.s(R.string.handbook_scroll), Palette.Sky)
         PairHint("L2", "R2", Tx.s(R.string.handbook_screen_jump), Palette.Butter)
@@ -1282,7 +1282,7 @@ private fun KeyCap(name: String) {
         val ink = p.onColor ?: Palette.OnAccent
         val fontSize = with(LocalDensity.current) { (h * 0.56f).toSp() }
         Box(
-            Modifier.height(h).let { if (face) it.width(h) else it.fillMaxWidth() }.clip(if (face && !p.square) CircleShape else RoundedCornerShape(h / 2)).background(bg),
+            Modifier.height(h).let { if (face) it.width(h) else it.fillMaxWidth() }.clip(if (face && !p.square) CircleShape else rounded(h / 2)).background(bg),
             contentAlignment = Alignment.Center,
         ) {
             Text(p.glyph, style = TextStyle(fontSize = fontSize, fontWeight = FontWeight.ExtraBold, color = ink, fontFamily = Nunito), maxLines = 1, softWrap = false)

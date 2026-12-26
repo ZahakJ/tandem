@@ -150,7 +150,7 @@ object DeleteGame {
     private val mediaRoot: File get() = File(Library.romsDir, "downloaded_media")
 
     /** Every folder a game may be deleted from: every game folder tree and each system's folders (some live elsewhere). */
-    private fun roots(): List<File> =
+    internal fun roots(): List<File> =
         (Library.roots() + systemFolders()).distinct()
 
     /** Folders that never go as a whole: the systems' folders and Tandem's own ones. */
@@ -161,10 +161,11 @@ object DeleteGame {
         Library.roots().flatMap { root -> Libraries.all.orEmpty().flatMap { lib -> lib.platform.folders.map { Library.folder(it, root) } } } +
             Libraries.all.orEmpty().flatMap { it.folders }
 
-    /** Blocking. */
-    private fun plan(g: Game): DeleteRequest {
-        val others = Libraries.games.filter { it.key != g.key }
-        val files = DeletePlanner.gameFiles(g.file, roots(), guarded(), others.map { it.file }).let { plan ->
+    /** The files [g] is made of, for archiving it. Blocking. */
+    internal fun filesOf(g: Game): FilePlan = filesOf(g, Libraries.games.filter { it.key != g.key && it.remote == null })
+
+    private fun filesOf(g: Game, others: List<Game>): FilePlan =
+        DeletePlanner.gameFiles(g.file, roots(), guarded(), others.map { it.file }).let { plan ->
             // Discs grouped by name (no playlist to follow, Discs.kt) go with disc 1.
             val more = g.discs.filter { it != g.file && plan.files.none { f -> f.file.absoluteFile == it.absoluteFile } }
             if (!plan.ok || more.isEmpty() || g.file.extension.equals(io.github.zahakj.tandem.Discs.PLAYLIST, ignoreCase = true)) plan
@@ -175,6 +176,11 @@ object DeleteGame {
                 }
             }
         }
+
+    /** Blocking. */
+    private fun plan(g: Game): DeleteRequest {
+        val others = Libraries.games.filter { it.key != g.key }
+        val files = filesOf(g, others)
         val artIds = g.platform.artIds.toSet()
         val shared = others.filter { o -> o.platform.artIds.any { it in artIds } }.mapTo(HashSet()) { it.stem.lowercase() }
         val artDirs = g.platform.artIds.map { File(mediaRoot, it) }
@@ -251,7 +257,7 @@ object DeleteGame {
      * achievements match, Journal notes and play history (unless [keepStats]), and takes it out of the library in
      * memory so focus moves to its neighbour now; the rescan after confirms it.
      */
-    private fun forget(g: Game, keepStats: Boolean) {
+    internal fun forget(g: Game, keepStats: Boolean) {
         val key = g.key
         val meta = g.meta
         if (keepStats && (meta.playCount > 0 || meta.playSeconds > 0 || meta.lastPlayed > 0 || meta.status != null || meta.finishedAt > 0)) {

@@ -268,11 +268,6 @@
         <item quantity="other">Ícones: %1$d linhas</item>
     </plurals>
     <string name="grid_zoom_icons">Ícones: %1$s</string>
-    <string name="grid_size_large">Grande</string>
-    <string name="grid_size_largeish">Meio grande</string>
-    <string name="grid_size_medium">Médio</string>
-    <string name="grid_size_smallish">Meio pequeno</string>
-    <string name="grid_size_small">Pequeno</string>
     <string name="grid_blurb_fav">Jogos que você marcou com coração. Y › Favoritar em qualquer jogo</string>
     <string name="grid_blurb_most">Os seus jogos mais jogados, por tempo de jogo</string>
     <string name="grid_blurb_added">Os jogos mais novos da sua biblioteca</string>
@@ -290,6 +285,8 @@
     <string name="grid_folder_empty_blurb">Uma pasta vazia. Y › Mover para a pasta em qualquer bloco</string>
     <string name="grid_played_time">%1$s jogados</string>
     <string name="grid_played_for">Jogado por %1$s</string>
+    <!-- Under the chosen icon with one row: %1$s is "yesterday", "3 days ago" or a date. -->
+    <string name="grid_row_last_played">Última partida: %1$s</string>
     <string name="grid_empty_title">A sua grade do início está vazia</string>
     <string name="grid_empty_help">Aperte o Y e escolha Adicionar ao início, ou ative Mostrar jogos ocultos nas Configurações.</string>
     <string name="grid_no_games_help">Escolha a pasta onde estão os seus jogos, organizada como quiser.</string>
@@ -470,12 +467,13 @@
     <string name="grid_edit_section_organize">Organizar</string>
     <string name="grid_edit_section_organize_blurb">Onde fica, ocultá-lo, tirá-lo</string>
     <string name="grid_edit_tip_look">Toda alteração aparece na hora: aqui, na grade e na outra tela.</string>
+    <string name="grid_edit_tip_look_one">Toda alteração aparece na hora, aqui e na grade.</string>
     <string name="grid_edit_tip_options">Onde um valor mostra ◂ ▸, Esquerda e Direita o mudam ali mesmo.</string>
     <string name="grid_edit_tip_organize">As coisas ocultas esperam em Start › Ocultos, prontas para voltar.</string>
     <string name="grid_edit_heading">Editar · %1$s</string>
     <string name="grid_edit_done">Concluir</string>
     <string name="grid_edit_artwork">Arte</string>
-    <string name="grid_edit_artwork_sub">Ícones, símbolos, capas ou a sua própria imagem</string>
+    <string name="grid_edit_artwork_sub">Ícones, capas ou sua imagem</string>
     <string name="grid_edit_hero_sub">A imagem grande na outra tela</string>
     <string name="grid_edit_logo">Logo</string>
     <string name="grid_edit_logo_sub">O título sobre o banner</string>
@@ -502,6 +500,7 @@
     <string name="grid_design_group_emoji">Emoji</string>
     <string name="grid_design_group_yours">Suas imagens</string>
     <string name="grid_design_group_sets">Conjuntos do Tandem</string>
+    <string name="grid_design_group_drawings">Desenhos do Tandem</string>
     <string name="grid_design_set_none">Arte do pacote</string>
     <string name="grid_design_group_web">Da web</string>
     <string name="grid_design_web_fetch">Buscar na web</string>

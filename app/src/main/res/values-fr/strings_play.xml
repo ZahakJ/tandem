@@ -23,15 +23,16 @@
     <string name="play_perf_ayn_only">Consoles AYN uniquement</string>
     <string name="play_perf_ayn_only_help">Ces paramètres nécessitent un appareil AYN.</string>
     <string name="play_perf_ayn_only_toast">Cet appareil n’a pas les modes performance d’AYN</string>
-    <string name="play_perf_needs_shizuku">Shizuku requis</string>
-    <string name="play_perf_needs_shizuku_help">Lance Shizuku pour régler les performances, le ventilateur et la fréquence.</string>
-    <string name="play_perf_needs_shizuku_toast">Il faut Shizuku en marche, avec Tandem autorisé</string>
+    <string name="play_perf_needs_shizuku">Accès à l’appareil requis</string>
+    <string name="play_perf_needs_shizuku_help">Active l’accès à l’appareil pour régler les performances, le ventilateur et la fréquence.</string>
+    <string name="play_perf_needs_shizuku_toast">Active d’abord l’accès à l’appareil dans les Paramètres</string>
     <string name="play_perf_mode">Mode performance</string>
     <string name="play_perf_mode_help">Choisis le mode performance en jeu.</string>
     <string name="play_perf_fan">Mode du ventilateur</string>
     <string name="play_perf_fan_help">Choisis comment tourne le ventilateur en jeu.</string>
     <string name="play_perf_refresh">Fréquence d’actualisation</string>
     <string name="play_perf_refresh_help">Choisis la fréquence d’actualisation de l’écran du haut en jeu.</string>
+    <string name="play_perf_refresh_help_one">Choisis la fréquence d’actualisation en jeu.</string>
     <!-- Y on a game › More…: the game's own profile. "Default" follows Settings. -->
     <string name="play_perf_default">Par défaut</string>
     <!-- %1$s what Settings has, like "Sport" or "Keep". -->
@@ -41,11 +42,11 @@
     <string name="play_perf_game_help">Pour ce jeu seulement ; Par défaut suit Paramètres › En jeu › Performances et veille.</string>
     <!-- Screenshots and clips of the game on the other screen (the companion's buttons, or a button bound to them). -->
     <string name="play_shot_saved">Capture enregistrée et copiée : colle-la où tu veux</string>
-    <string name="play_shot_needs_shizuku">Les captures d’écran nécessitent Shizuku</string>
+    <string name="play_shot_needs_shizuku">Les captures d’écran demandent l’accès à l’appareil</string>
     <string name="play_shot_no_screen">Impossible de trouver l’écran du jeu</string>
     <string name="play_shot_failed">Impossible de prendre la capture</string>
     <string name="play_no_game">Lance d’abord un jeu : c’est le jeu de l’autre écran qui est capturé</string>
-    <string name="play_clip_needs_shizuku">Les clips nécessitent Shizuku</string>
+    <string name="play_clip_needs_shizuku">Les clips demandent l’accès à l’appareil</string>
     <string name="play_clip_busy">Un clip est déjà en cours d’enregistrement</string>
     <string name="play_clip_failed">Impossible d’enregistrer le clip</string>
     <string name="play_clip_not_saved">Impossible de sauvegarder le clip</string>
@@ -92,7 +93,7 @@
     <string name="play_problem_app_missing">%1$s n’est plus installé</string>
     <string name="play_problem_app_missing_text">Réinstalle-le depuis sa boutique, ou masque-le des Jeux Android.</string>
     <string name="play_problem_not_offline">Impossible de passer hors ligne, jeu non lancé</string>
-    <string name="play_problem_not_offline_text">Le mode Avion ne s’est pas activé, donc rien n’a été lancé. Vérifie que Shizuku tourne, ou lance quand même.</string>
+    <string name="play_problem_not_offline_text">Le mode Avion ne s’est pas activé, donc rien n’a été lancé. Vérifie que l’accès à l’appareil est activé, ou lance quand même.</string>
 
     <!-- Starting a game while another is still running. %1$s an emulator's (app's) name. -->
     <string name="play_close_outside">%1$s · ouvert hors de Tandem</string>
@@ -128,7 +129,7 @@
     <string name="play_close_resume_it">Le reprendre</string>
     <string name="play_close_resume">Reprendre %1$s</string>
     <!-- Moving an app between the two screens (hold Back, or Move here on the bottom screen). %1$s an app's name. -->
-    <string name="play_move_needs_shizuku">Déplacer des applis d’un écran à l’autre nécessite Shizuku</string>
+    <string name="play_move_needs_shizuku">Déplacer des applis d’un écran à l’autre demande l’accès à l’appareil</string>
     <string name="play_move_refused">Android a refusé de déplacer cette appli</string>
     <string name="play_move_back">Remise en place. %1$s s’ouvre comme avant</string>
     <string name="play_move_to_bottom">Déplacée sur l’écran du bas. %1$s s’ouvrira désormais là (maintiens Retour pour annuler)</string>
@@ -148,7 +149,7 @@
     <string name="play_save_why_user">Eden Duo n\'a pas encore d\'utilisateur</string>
     <string name="play_save_from_eden">Reprise depuis ta sauvegarde Eden Duo</string>
     <string name="play_save_from_native">Reprise depuis ta sauvegarde native</string>
-    <string name="play_cant_see_running">Impossible de repérer les jeux lancés sans Shizuku</string>
+    <string name="play_cant_see_running">Impossible de repérer les jeux lancés sans l’accès à l’appareil</string>
     <!-- What is wrong with a shortcut file, after its name in the problem above ("game.dpt: game.dpt is empty."). -->
     <!-- %1$s a template key, like file.id. -->
     <string name="play_shortcut_key_empty">« %1$s » est vide</string>
@@ -176,6 +177,7 @@
     <string name="play_player_kicker">● NOUVEL ÉMULATEUR</string>
     <string name="play_player_title">Lancer %1$s avec %2$s ?</string>
     <string name="play_player_body">%1$s vient d’un fichier de plateforme dans ton dossier ROMs, pas de Tandem, et recevra le fichier de ce jeu. Ne dis oui que si c’est toi qui as mis ce fichier là.</string>
+    <string name="play_player_body_esde">%1$s vient des listes d’ES-DE, pas de Tandem. Il recevra le fichier de ce jeu. Dis oui seulement si c’est toi qui as mis ces listes.</string>
     <string name="play_player_body_custom">Cette ligne de lancement est la tienne, pas un émulateur de Tandem, et elle lance exactement ce qu’elle dit. Ne dis oui que si c’est toi qui l’as écrite.</string>
     <string name="play_player_allow">Oui, l’utiliser</string>
 </resources>

@@ -22,7 +22,7 @@
     <string name="monitor_fg_graph">Images affichées, générées comprises</string>
 
     <string name="monitor_verdict">Le verdict</string>
-    <string name="monitor_v_no_access">Pas d’images pour cette app : lance Shizuku, ou donne le root à Tandem</string>
+    <string name="monitor_v_no_access">Pas d’images pour cette appli : active l’accès à l’appareil</string>
     <string name="monitor_v_waiting">Chronométrage des images…</string>
     <string name="monitor_v_paused">Plus de nouvelles images : pause ou écran figé</string>
     <string name="monitor_v_thermal">Bridage thermique</string>
@@ -68,9 +68,9 @@
     <string name="monitor_pressure">Attente mémoire %1$d %%</string>
 
     <string name="monitor_timing">Chronomètre %1$s</string>
-    <string name="monitor_no_shizuku">Images, GPU et CPU demandent Shizuku ou le root. Chaleur, énergie et mémoire s’affichent sans.</string>
+    <string name="monitor_no_shizuku">Images, GPU et CPU demandent l’accès à l’appareil. Chaleur, énergie et mémoire s’affichent sans.</string>
     <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
-    <string name="monitor_no_shell_game">Les images viennent du jeu lui-même. La charge GPU et CPU demande Shizuku ou le root.</string>
+    <string name="monitor_no_shell_game">Les images viennent du jeu lui-même. La charge GPU et CPU demande l’accès à l’appareil.</string>
     <string name="monitor_cost">Coût du moniteur : relevés %1$s %%, le moniteur et son affichage %2$s %%, shell %3$s %% d’un cœur</string>
     <string name="monitor_cost_in_app">Coût du moniteur : relevés %1$s %%, Tandem avec cet écran %2$s %%, shell %3$s %% d’un cœur</string>
     <string name="monitor_last_press">Dernier appui du bouton central : %1$s</string>
@@ -78,7 +78,8 @@
     <string name="monitor_close">Fermer</string>
 
     <string name="monitor_show_bottom">Afficher sur l’écran du bas</string>
-    <string name="monitor_no_overlay">Tandem n’a pas encore le droit de s’afficher par-dessus les applis. Autorise-le dans les réglages d’Android, ou lance Shizuku.</string>
+    <string name="monitor_show_one">Afficher le panneau</string>
+    <string name="monitor_no_overlay">Tandem n’a pas encore le droit de s’afficher par-dessus les applis. Autorise-le dans les paramètres d’Android, ou active l’accès à l’appareil.</string>
     <string name="monitor_process_ok">Le moniteur tourne et répond</string>
     <string name="monitor_process_down">Le moniteur ne répond pas : le panneau d’AYN reprend le bouton</string>
     <string name="monitor_key_learned">Tandem connaît le bouton (touche %1$d) et garde le panneau d’AYN fermé</string>
@@ -91,15 +92,12 @@
     <string name="monitor_explain_verdict">Ce qui freine le jeu, d’après ce qui a été mesuré : la chaleur d’abord, puis la mémoire, le GPU et le CPU, puis un rythme irrégulier.</string>
 
     <string name="monitor_sub_help">Choisis ce qu’affiche le moniteur.</string>
-    <string name="monitor_middle_sub_help">Choisis ce que fait le bouton central.</string>
-    <string name="monitor_middle">Le bouton central ouvre</string>
     <string name="monitor_middle_words">Bouton central</string>
-    <string name="monitor_middle_help">Choisis le panneau qu’ouvre le bouton central.</string>
     <string name="monitor_middle_away">Actif avec un autre accueil</string>
     <string name="monitor_middle_away_help">Garde le bouton central pour Tandem quand une autre appli est l’accueil.</string>
     <string name="monitor_middle_away_words">Hors de Tandem</string>
     <string name="monitor_ayn_off">Masquer le panneau d’AYN</string>
-    <string name="monitor_ayn_off_help">Empêche le panneau d’AYN de s’ouvrir, grâce à Shizuku.</string>
+    <string name="monitor_ayn_off_help">Empêche le panneau d’AYN de s’ouvrir.</string>
     <string name="monitor_ayn_restore">Rétablir le panneau d’AYN</string>
     <string name="monitor_ayn_restore_help">Permet au bouton central de rouvrir le panneau d’AYN.</string>
     <string name="monitor_ayn_restore_value">Coupé</string>
@@ -212,8 +210,6 @@
     <string name="monitor_overlay">Affichage par-dessus les applis</string>
     <string name="monitor_overlay_off">Ne peut pas s’afficher · autorise-le</string>
     <string name="monitor_overlay_help">Autorise Tandem à s’afficher par-dessus les applis pour utiliser ce bouton.</string>
-    <string name="monitor_preset_value">Double appui, en bas à gauche</string>
-    <string name="monitor_preset_help">Appuie deux fois sur le bouton en bas à gauche.</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
     <string name="monitor_pick_title">Appuie sur un bouton</string>
     <string name="monitor_pick_detail">Le prochain bouton pressé ouvrira le Moniteur Tandem. Prends-en un dont tes jeux peuvent se passer, ou choisis ensuite Double appui ou Maintien : son appui normal arrivera toujours au jeu.</string>
@@ -225,4 +221,17 @@
     <string name="monitor_ayn_off_ask">Masquer le panneau d’AYN ?</string>
     <string name="monitor_ayn_off_ask_detail">Désactive cette option avant de désinstaller Tandem pour retrouver le panneau.</string>
     <string name="monitor_ayn_off_yes">Masquer</string>
+    <string name="monitor_panel">Panneau du moniteur</string>
+    <string name="monitor_panel_sub_help">Choisis le panneau qui s’ouvre, et comment.</string>
+    <string name="monitor_panel_help">Choisis le panneau qui s’ouvre.</string>
+    <string name="monitor_panel_of">Panneau de %1$s</string>
+    <string name="monitor_panel_both">Les deux</string>
+    <string name="monitor_panel_press_hold">Appui : %1$s. Maintien : %2$s.</string>
+    <string name="monitor_panel_press_double">Appui : %1$s. Double appui : %2$s.</string>
+    <string name="monitor_panel_flash">Le panneau de %1$s peut apparaître un instant.</string>
+    <string name="monitor_panel_keeps">Le bouton de %1$s ouvre toujours son panneau.</string>
+    <string name="monitor_screen">S’ouvre sur</string>
+    <string name="monitor_screen_help">Choisis l’écran où s’ouvre le panneau de Tandem.</string>
+    <string name="monitor_pick_detail_own">Appuie sur le bouton du moniteur, ou sur un autre dont tes jeux peuvent se passer.</string>
+    <string name="monitor_own_button">Bouton de %1$s</string>
 </resources>

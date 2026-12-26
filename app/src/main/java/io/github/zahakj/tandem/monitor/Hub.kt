@@ -104,7 +104,10 @@ class Hub(ctx: Context, private val host: HubHost) {
 
     /** Controls' rows: the switches that aren't round toggles. */
     fun settings(d: DeviceState = device): List<HubSetting> =
-        if (d.ayn) listOf(HubSetting.Focus, HubSetting.Style, HubSetting.Landscape) else emptyList()
+        if (d.ayn) listOfNotNull(
+            // Which screen has the buttons: nothing to choose with one.
+            HubSetting.Focus.takeIf { io.github.zahakj.tandem.ui.ScreenRoles.hasBottom }, HubSetting.Style, HubSetting.Landscape,
+        ) else emptyList()
 
     /** Home's chips: the refresh rate (AYN's "60 FPS mode"), the performance mode and the fan. */
     fun chips(d: DeviceState = device): List<HubItem> = buildList {

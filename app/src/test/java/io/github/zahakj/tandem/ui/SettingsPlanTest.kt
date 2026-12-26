@@ -55,6 +55,16 @@ class SettingsPlanTest {
         assertTrue("Rows no page places (add them to SettingsPlan or StudioPlan, or drop them): $missing", missing.isEmpty())
     }
 
+    /** A button that leads to a row names the group the row is shown in; any other key opens the page with the wrong row lit. */
+    @Test fun buttonsLeadToTheirRow() {
+        val shown = SettingsPlan.pages.values.flatten().flatMap { g -> g.main.map { "${g.title}/${it.label}" } }.toSet()
+        val named = Regex("""rowKey\("([^"]+)", "([^"]+)"\)""")
+        val dir = listOf("src/main/java/io/github/zahakj/tandem", "app/src/main/java/io/github/zahakj/tandem").map(::File).first { it.isDirectory }
+        val keys = dir.walkTopDown().filter { it.extension == "kt" }.flatMap { f -> named.findAll(f.readText()).map { "${it.groupValues[1]}/${it.groupValues[2]}" } }.toSet() + ShowHiddenKey
+        assertTrue("none found", WeekOnKey in keys)
+        assertEquals("Buttons that lead nowhere", emptySet<String>(), keys - shown)
+    }
+
     @Test fun everyPickNamesAGroupThatExists() {
         val groups = features.flatMap { f -> groupsIn(ui(f)) }.toSet() +
             setOf(HomeButtonGroup, ControllersGroup, PadLinkGroup)
@@ -95,8 +105,9 @@ class SettingsPlanTest {
                 // About Tandem stands in for Updates in builds without the updater, so never both.
                 groups.flatMap { it.main }.filter { it.label != "About Tandem" }.count { pk -> SettingsPlan.shows(pk.layout, layout) }
             }
-            // Library & art has one more: where games come from is five rows of links (PC games, DroidDeck, GameNative…).
-            val limit = if (id == "library") 13 else 12
+            // Library & art has four more: where games come from is six rows of links (PC games, DroidDeck, GameNative, ES-DE…),
+            // the pictures in the games' own files are a switch beside the sources, and getting emulators opens a page.
+            val limit = if (id == "library") 16 else 12
             assertTrue("$id shows $most rows; keep pages to twelve at most", most <= limit)
         }
     }

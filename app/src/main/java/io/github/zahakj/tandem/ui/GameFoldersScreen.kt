@@ -352,9 +352,9 @@ private fun FolderCard(name: String, detail: String, games: String, color: Color
 private fun MiniSystemArt(s: FolderSystem, size: Dp) {
     val icon = s.icon
     if (icon != null) {
-        AsyncImage(rememberSizedRequest(icon, tilePx(size)), s.platform.name, Modifier.size(size).clip(RoundedCornerShape(size * 0.22f)), contentScale = ContentScale.Crop)
+        AsyncImage(rememberSizedRequest(icon, tilePx(size)), s.platform.name, Modifier.size(size).clip(rounded(size * 0.22f)), contentScale = ContentScale.Crop)
     } else {
-        DrawnIcon(s.platform.shortName.ifBlank { s.platform.name }, Devices.of(s.platform.id), SystemColors.of(s.platform.id), size)
+        DrawnIcon(s.platform.shortName.ifBlank { s.platform.name }, Devices.of(s.platform.id), SystemColors.of(s.platform.id), size, system = s.platform.id)
     }
 }
 

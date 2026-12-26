@@ -70,6 +70,10 @@ jobs:
       - name: Build
         run: ./gradlew --no-daemon --stacktrace assembleDebug
 
+      # A Java call newer than the oldest Android we support passes every test above, then crashes on the device.
+      - name: No Java calls newer than the oldest Android
+        run: python3 tools/api-check.py app/build/outputs/apk/debug/app-debug.apk
+
       - name: Name the APK after the commit
         id: apk
         run: |

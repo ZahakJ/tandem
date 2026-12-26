@@ -28,6 +28,13 @@ class SettingsMatchTest {
     }
 
     @Test
+    fun eitherSpellingFinds() {
+        val accent = hit("accent", "Accent color"); val center = hit("logo", "Gray logo in the center")
+        for (q in listOf("color", "colour", "colou", "accent colour")) assertEquals(q, listOf("accent"), matchHits(listOf(accent, center), normalize(q), 5).map { it.key })
+        for (q in listOf("grey", "gray", "centre")) assertEquals(q, listOf("logo"), matchHits(listOf(accent, center), normalize(q), 5).map { it.key })
+    }
+
+    @Test
     fun homeFindsStillMatchLabelsAndSynonyms() {
         assertEquals(listOf("rescan"), matchHits(listOf(rescan, sort), normalize("resc"), 3, help = false).map { it.key })
         assertEquals(listOf("sort"), matchHits(listOf(rescan, sort), normalize("order"), 3, help = false).map { it.key })
@@ -90,7 +97,7 @@ class SettingsMatchTest {
             "-pt-rBR" to listOf("Abrir Monitor com", "Botão do meio", "O seu botão abre", "Fora do Tandem", "Rotação automática desligada"),
             "-zh-rCN" to listOf("打开监控的按键", "中间键", "你的按键打开", "在 Tandem 之外", "关闭自动旋转"),
         )
-        val rows = listOf("monitor_button", "monitor_middle", "monitor_opens_first", "monitor_middle_away", "look_screens_rotation")
+        val rows = listOf("monitor_button", "monitor_panel", "monitor_opens_first", "monitor_middle_away", "look_screens_rotation")
         val words = listOf("monitor_button_words", "monitor_middle_words", "monitor_opens_words", "monitor_middle_away_words", "look_screens_rotation_words")
         for ((lang, names) in old) names.forEachIndexed { i, n ->
             val file = if (i < 4) "strings_monitor.xml" else "strings_look.xml"

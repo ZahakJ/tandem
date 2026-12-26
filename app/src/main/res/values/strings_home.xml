@@ -22,7 +22,7 @@
     <string name="home_card_shape_landscape">Wide</string>
     <!-- How a system's tile is painted. -->
     <string name="home_tile_style_pastel">Pastel</string>
-    <string name="home_tile_style_solid">Solid colour</string>
+    <string name="home_tile_style_solid">Solid color</string>
     <string name="home_tile_style_glass">Glass</string>
     <string name="home_tile_style_mono">Minimal</string>
 
@@ -42,7 +42,6 @@
     <string name="home_clock_all_apps">All apps</string>
     <!-- The bottom screen's clock style: the date under the clock, a date pattern (java SimpleDateFormat):
          EEEE the weekday, d the day, MMMM the month. Reorder them as your language writes a date. -->
-    <string name="home_clock_date">EEEE, d MMMM</string>
 
     <!-- The Resume card (the home page of a running game). Shown in capitals on purpose. -->
     <string name="home_resume_continue">CONTINUE</string>
@@ -283,7 +282,7 @@
     <string name="home_spotlight_rail_left">Left</string>
     <string name="home_spotlight_rail_right">Right</string>
     <string name="home_spotlight_backdrop">Spotlight backdrop</string>
-    <string name="home_spotlight_backdrop_help">What fills the screen behind the highlighted game: its key art, its cover blurred, or just the theme\'s colour.</string>
+    <string name="home_spotlight_backdrop_help">What fills the screen behind the highlighted game: its key art, its cover blurred, or just the theme\'s color.</string>
     <string name="home_spotlight_backdrop_art">Art</string>
     <string name="home_spotlight_backdrop_blur">Blurred cover</string>
     <string name="home_spotlight_backdrop_dim">Dim</string>
@@ -304,12 +303,12 @@
     <string name="home_running_app">%1$s · %2$s</string>
     <!-- %1$s is a game's name. -->
     <string name="home_running_closed">Closed %1$s</string>
-    <string name="home_running_close_failed">Couldn\'t close it. Is Shizuku running?</string>
+    <string name="home_running_close_failed">Couldn\'t close it. Is Device access on?</string>
     <plurals name="home_running_closed_all">
         <item quantity="one">Closed %1$d game. All tidy!</item>
         <item quantity="other">Closed %1$d games. All tidy!</item>
     </plurals>
-    <string name="home_running_close_all_failed">Couldn\'t close them. Is Shizuku running?</string>
+    <string name="home_running_close_all_failed">Couldn\'t close them. Is Device access on?</string>
     <string name="home_running_title">Running now</string>
     <!-- How many games are open, in a small pill. -->
     <plurals name="home_running_open">
@@ -317,7 +316,7 @@
         <item quantity="other">%1$d open</item>
     </plurals>
     <string name="home_running_no_access">I can\'t see other apps yet</string>
-    <string name="home_running_no_access_detail">Start Shizuku and allow Tandem in it, and I\'ll show every running game here.</string>
+    <string name="home_running_no_access_detail">Turn on Device access, and I\'ll show every running game here.</string>
     <string name="home_running_nothing">Nothing running</string>
     <string name="home_running_nothing_detail">Start a game and it\'ll wait for you here.</string>
     <!-- The switcher's Close all button after Y once, one line after the Y button glyph: press it again to close every game. -->
@@ -366,7 +365,7 @@
         <item quantity="one">Brought over details for %1$d game ✨</item>
         <item quantity="other">Brought over details for %1$d games ✨</item>
     </plurals>
-    <string name="home_favourite_needs_game">Highlight a game to favourite it</string>
+    <string name="home_favourite_needs_game">Highlight a game to favorite it</string>
     <!-- Surprise me: a game picked at random, %1$s is its name. -->
     <string name="home_surprise">How about %1$s?</string>
 
@@ -381,7 +380,6 @@
     <string name="home_crumb_library">Library &amp; art</string>
     <string name="home_crumb_game_folders">Game folders</string>
     <string name="home_crumb_scrape">Artwork &amp; details</string>
-    <string name="home_crumb_stats">Play stats</string>
     <string name="home_crumb_widgets">Widgets</string>
     <string name="home_crumb_controls">Controls</string>
     <string name="home_crumb_rebind">Rebind buttons</string>
@@ -448,9 +446,9 @@
     <string name="home_play_title">Home &amp; play</string>
     <string name="home_play_use_home">Home screen app</string>
     <string name="home_play_use_home_help">Open Tandem with the Home button.</string>
-    <!-- A row's value while the setting can't work without the Shizuku app. -->
-    <string name="home_play_needs_shizuku">Needs Shizuku</string>
-    <string name="home_play_needs_shizuku_toast">This needs Shizuku running, with Tandem allowed</string>
+    <!-- A row's value while the setting can't work without device access. -->
+    <string name="home_play_needs_shizuku">Needs device access</string>
+    <string name="home_play_needs_shizuku_toast">Turn on Device access in Settings first</string>
     <string name="home_play_close_previous">Close previous game</string>
     <string name="home_play_close_previous_help">Close the running game when you start another.</string>
     <string name="home_play_ask_closing">Ask before closing</string>
@@ -478,7 +476,7 @@
     </plurals>
     <string name="home_play_freeze">Pause in sleep</string>
     <string name="home_play_needs_root">Needs root Shizuku</string>
-    <string name="home_play_freeze_help">Pause open games while the screen is off.</string>
+    <string name="home_play_freeze_help">Pause open games while the screen is off. Needs Controller Home button on.</string>
     <string name="home_play_needs_root_toast">This needs Shizuku running as root</string>
     <string name="home_play_private">Private mode</string>
     <string name="home_play_private_help">Lock away hidden games and keep Tandem offline.</string>
@@ -576,5 +574,5 @@
     <string name="home_stage_covers_m">Medium</string>
     <string name="home_stage_covers_l">Large</string>
     <string name="home_stage_backdrop">Stage backdrop</string>
-    <string name="home_stage_backdrop_help">What fills the screen behind the highlighted game: its key art, its cover blurred, or just the theme\'s colour.</string>
+    <string name="home_stage_backdrop_help">What fills the screen behind the highlighted game: its key art, its cover blurred, or just the theme\'s color.</string>
 </resources>

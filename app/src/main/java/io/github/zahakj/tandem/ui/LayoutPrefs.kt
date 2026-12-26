@@ -35,6 +35,33 @@ object Grid {
      */
     fun columns(size: String, widthDp: Float = pageWidth, scale: Float = Themes.live.iconScale): Int =
         size.removePrefix("cols:").toIntOrNull()?.coerceIn(2, 12) ?: (((widthDp - 44f + 14f) / (cellOf(size) * scale + 14f)).toInt()).coerceAtLeast(1)
+
+    /** The width in dp of the page of games last laid out ([counted]); 0 before the first. */
+    @Volatile private var laidOut = 0f
+    private val width: Float get() = laidOut.takeIf { it > 0f } ?: pageWidth
+
+    /** The columns the size [size] has on the page of games on screen. */
+    fun shownColumns(size: String): Int = columns(size, width)
+
+    /** A card's width there with [n] columns. */
+    fun cardWidth(n: Int): Dp = ((width - 44f + 14f) / n - 14f).dp
+
+    /** The columns L1 and R1 go through there, with cards no narrower than 64 dp. */
+    fun zoomRange(now: Int): IntRange = minOf(3, now)..maxOf(columns("", width, 64f / cellOf("")).coerceIn(3, 12), now)
+
+    /** The size with [n] columns there: one by its name where that fits as many, so other screens keep to it. */
+    fun sized(n: Int): String = listOf("medium", "large", "small", "huge").firstOrNull { shownColumns(it) == n } ?: "cols:$n"
+
+    /** [cells] for the page of games, noting how wide it is. */
+    fun counted(): GridCells = Counted(cells())
+
+    private data class Counted(val of: GridCells) : GridCells {
+        override fun androidx.compose.ui.unit.Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+            laidOut = availableSize / density + 44f
+            return with(of) { calculateCrossAxisCellSizes(availableSize, spacing) }
+        }
+    }
+
     val shapes: List<Pair<String, String>>
         get() = listOf(
             "rounded" to Tx.s(R.string.home_card_shape_rounded), "square" to Tx.s(R.string.home_card_shape_square),
@@ -72,6 +99,14 @@ object Grid {
             else -> Palette.cardShape
         }
 
+    /** The player chose a card shape of its own (wide, round): every cover fills it, whatever shape of cover they like. */
+    val fixedShape: Boolean get() = look.cardShape == "landscape" || look.cardShape == "circle"
+
+    /** [card] in a row for a game whose cover is [own], in the shape the player chose: as tall as the others, as wide as it is. */
+    fun rowCard(card: DpSize, own: CoverArts.Art?): DpSize =
+        if (own == null || fixedShape || io.github.zahakj.tandem.data.CoverRule.near(own.ratio, card.width / card.height)) card
+        else DpSize(card.height * own.ratio, card.height)
+
     /** A game card in a horizontal row on the home screen. */
     val homeCard: DpSize
         get() {
@@ -97,7 +132,7 @@ object Grid {
 
     fun homeCard(game: io.github.zahakj.tandem.Game): DpSize {
         val card = homeCard
-        if (!io.github.zahakj.tandem.data.Packaging.casesFirst(game.platform.id) || look.cardShape in listOf("landscape", "circle")) return card
+        if (!io.github.zahakj.tandem.data.Packaging.casesFirst(game.platform.id) || fixedShape) return card
         val ratio = io.github.zahakj.tandem.data.Packaging.frontRatio(Cases.spec(game), null, null)
         return DpSize(card.height * ratio, card.height)
     }

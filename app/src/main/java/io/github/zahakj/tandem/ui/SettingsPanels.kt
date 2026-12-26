@@ -240,6 +240,7 @@ private val SwitchScenes: Map<String, @Composable (Boolean) -> Unit> = mapOf(
     "Bump while playing" to { on -> OverGame { if (on) Notice(Glyph.Bump, Modifier.align(Alignment.TopCenter)) } },
     "Show DroidDeck games" to { on -> AddedGames(on) },
     "Show GameNative games" to { on -> AddedGames(on) },
+    "Pictures from games" to { on -> TilesScene(List(8) { Tile(it, mark = Glyph.Image.takeIf { _ -> on && it % 3 == 1 }, bare = !on && it % 3 == 1) }) },
     "Show what's new" to { on -> TilesOr(on, Glyph.Gift) },
     "Switch off AYN's panel" to { on -> OverGame { if (!on) SidePanelSketch() } },
 )
@@ -339,8 +340,8 @@ private fun BoxScope.Question() {
 @Composable
 private fun Line(part: Float, color: Color) = Box(Modifier.fillMaxWidth(part).height(5.dp).clip(RoundedCornerShape(50)).background(color))
 
-/** A game in [TilesScene]: its colour, whether it is a favourite, whether it is a hidden one, and a mark of its own. */
-private class Tile(val hue: Int, val heart: Boolean = false, val faint: Boolean = false, val mark: Glyph? = null)
+/** A game in [TilesScene]: its colour, whether it is a favourite, whether it is a hidden one, a mark of its own, and whether it has no picture. */
+private class Tile(val hue: Int, val heart: Boolean = false, val faint: Boolean = false, val mark: Glyph? = null, val bare: Boolean = false)
 
 private val HiddenTiles = List(8) { Tile(it, faint = it == 2 || it == 5) }
 
@@ -354,7 +355,7 @@ private fun TilesScene(tiles: List<Tile>) {
                 for (col in 0 until 4) {
                     val tile = tiles.getOrNull(row * 4 + col)
                     if (tile == null) { Spacer(Modifier.weight(1f)); continue }
-                    val c = t.accents[tile.hue % t.accents.size]
+                    val c = if (tile.bare) t.cardHigh else t.accents[tile.hue % t.accents.size]
                     Box(
                         Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = if (tile.faint) 0.4f else 1f }
                             .clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(c, lerp(c, t.background, 0.4f)))),
@@ -362,6 +363,7 @@ private fun TilesScene(tiles: List<Tile>) {
                     ) {
                         if (tile.heart) GlyphChip(Glyph.Heart, Palette.Peach, 30.dp, Modifier.background(t.card, CircleShape), round = true)
                         if (tile.mark != null) GlyphIcon(tile.mark, t.onAccent, Modifier.size(24.dp))
+                        if (tile.bare) Box(Modifier.padding(horizontal = 9.dp)) { Line(1f, t.muted) }
                         if (tile.faint) GlyphIcon(Glyph.EyeOff, t.onAccent, Modifier.size(20.dp))
                     }
                 }

@@ -49,8 +49,6 @@ class LegibleShot {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    @Test fun achievementsSignIn() = shoot("en", "legible-achievements-en") { AchievementsTab() }
-    @Test fun achievementsSignInArabic() = shoot("ar", "legible-achievements-ar") { AchievementsTab() }
     @Test fun emptyPage() = shoot("en", "legible-empty-en") {
         EmptyNote(io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.stats_sessions_empty), io.github.zahakj.tandem.Tx.s(io.github.zahakj.tandem.R.string.stats_sessions_see_overview), Modifier, modifier = Modifier.fillMaxSize()) {}
     }

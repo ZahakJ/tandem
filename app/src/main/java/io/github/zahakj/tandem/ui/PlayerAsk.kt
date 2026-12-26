@@ -25,6 +25,8 @@ import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.LaunchSpec
 import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.PlayerTrust
+import io.github.zahakj.tandem.EsDeEmulators
+import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 
@@ -55,12 +57,12 @@ internal fun PlayerAskPanel() {
                 Spacer(Modifier.width(14.dp))
                 Column {
                     Text(Tx.s(R.string.play_player_kicker), style = MaterialTheme.typography.labelMedium, color = Palette.Peach, maxLines = 1)
-                    Text(Tx.s(R.string.play_player_title, a.game.title, a.spec.name), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(Tx.s(R.string.play_player_title, a.game.title, PlayerChoices.label(a.spec)), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.height(10.dp))
             val custom = a.spec.origin == io.github.zahakj.tandem.CustomLaunch.ORIGIN
-            Text(if (custom) Tx.s(R.string.play_player_body_custom) else Tx.s(R.string.play_player_body, a.spec.name), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(if (custom) Tx.s(R.string.play_player_body_custom) else Tx.s(if (EsDeEmulators.isFrom(a.spec)) R.string.play_player_body_esde else R.string.play_player_body, PlayerChoices.label(a.spec)), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 4, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
             Text(a.spec.component, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(14.dp))

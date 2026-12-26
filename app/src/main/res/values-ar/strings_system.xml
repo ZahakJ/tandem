@@ -89,8 +89,8 @@
         <item quantity="other">أُغلق %1$d تطبيق، تحرّر %2$s</item>
     </plurals>
     <string name="system_mem_bulk_failed">تعذّر إغلاقها</string>
-    <string name="system_mem_shizuku_button">اضبط Shizuku</string>
-    <string name="system_mem_only_tandem">بلا Shizuku لا يرى Tandem إلا نفسه. اضبطه لترى كل التطبيقات، حتى المفتوحة خارج Tandem، وتغلقها.</string>
+    <string name="system_mem_shizuku_button">فعّل الصلاحيات</string>
+    <string name="system_mem_only_tandem">بلا «صلاحيات الجهاز» لا يرى Tandem إلا نفسه. فعّلها لترى كل التطبيقات، حتى المفتوحة خارج Tandem، وتغلقها.</string>
     <string name="system_mem_breakdown">أين تذهب ذاكرتك</string>
     <string name="system_mem_part_apps">التطبيقات</string>
     <string name="system_mem_part_android">Android</string>
@@ -111,7 +111,7 @@
     <string name="system_disk_measuring">نقيس ما يملأ التخزين…</string>
     <string name="system_disk_measuring_update">نقيس من جديد…</string>
     <string name="system_disk_measured">قيس %1$s. Select يقيس من جديد.</string>
-    <string name="system_disk_without_shizuku">قياس التطبيقات وبيانات المحاكيات يحتاج إلى Shizuku؛ وحتى ذلك تُحسب ضمن «غير ذلك».</string>
+    <string name="system_disk_without_shizuku">قياس التطبيقات وبيانات المحاكيات يحتاج إلى «صلاحيات الجهاز»؛ وحتى ذلك تُحسب ضمن «غير ذلك».</string>
     <string name="system_disk_measuring_again">نقيس من جديد</string>
     <string name="system_disk_kind_games">الألعاب</string>
     <string name="system_disk_kind_pc">ألعاب الكمبيوتر</string>
@@ -122,8 +122,8 @@
     <string name="system_disk_kind_other">غير ذلك</string>
     <string name="system_disk_free_part">متاحة</string>
     <string name="system_disk_free_short">متاحة</string>
-    <string name="system_disk_needs_shizuku_short">Shizuku</string>
-    <string name="system_disk_needs_shizuku">يحتاج Shizuku</string>
+    <string name="system_disk_needs_shizuku_short">بلا صلاحية</string>
+    <string name="system_disk_needs_shizuku">يحتاج صلاحيات الجهاز</string>
     <string name="system_disk_places">الأماكن</string>
     <string name="system_disk_internal">التخزين الداخلي</string>
     <string name="system_disk_place_storage">كل المجلدات، الأكبر أولًا</string>
@@ -161,7 +161,7 @@
     <string name="system_disk_cache_changed">تغيّر %1$s</string>
     <string name="system_disk_caches_note">تبني المحاكيات هذه الذاكرة المؤقتة أثناء اللعب وتعيد بناءها عند الحاجة: قد تتقطع الألعاب قليلًا في المرة الأولى بعدها.</string>
     <string name="system_disk_caches_none">لا ذاكرة مؤقتة للمحاكيات لمسحها.</string>
-    <string name="system_disk_caches_need_shizuku">تحفظ المحاكيات ذاكرتها المؤقتة في مجلداتها الخاصة: يحتاج Tandem إلى Shizuku ليراها.</string>
+    <string name="system_disk_caches_need_shizuku">تحفظ المحاكيات ذاكرتها المؤقتة في مجلداتها الخاصة: يحتاج Tandem إلى «صلاحيات الجهاز» ليراها.</string>
     <string name="system_disk_largest_none">لم يُعثر على شيء كبير بعد.</string>
     <string name="system_disk_folder_empty">هذا المجلد فارغ.</string>
     <string name="system_disk_go_back">رجوع</string>

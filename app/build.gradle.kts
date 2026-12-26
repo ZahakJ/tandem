@@ -35,6 +35,8 @@ val shots = providers.gradleProperty("tandem.shots").isPresent
 // Tandem for the guide's pictures (`-Ptandem.pictures`, scripts/pictures.mjs): a debug build with a made-up library of its
 // own and a door for adb to open each page. No other build has any of it.
 val pictures = providers.gradleProperty("tandem.pictures").isPresent
+// The dev app shrunk and optimized like a release (`-Ptandem.fast`), for measuring beside the owner's own Tandem.
+val fast = providers.gradleProperty("tandem.fast").isPresent
 
 val discordNdk = if (discordAar != null) newestInSdk("ndk") else null
 val withDiscord = discordAar != null && discordAppId != null && discordNdk != null
@@ -54,27 +56,30 @@ if (!withDiscord && !noDiscord) gradle.taskGraph.whenReady {
     )
 }
 
-// Controller passthrough helper (src/padlink/padlink.c, PadLink.kt): a small arm64 executable built with the NDK's
-// clang. It goes into the APK as a native library (lib*.so, so the installer unpacks it, executable, into Tandem's
-// library folder, where Shizuku or su can run it). Without an NDK the app builds without it and the feature stays
-// hidden.
+// Two small arm64 executables built with the NDK's clang: the controller passthrough helper (src/padlink, PadLink.kt)
+// and the start of device access (src/access, access/Helper.kt). They go into the APK as native libraries (lib*.so, so
+// the installer unpacks them, executable, into Tandem's library folder). Without an NDK the app builds without them and
+// both features stay hidden.
 val padlinkClang: File? = newestInSdk("ndk")?.let { v ->
     val os = System.getProperty("os.name").lowercase()
     val host = when { "linux" in os -> "linux-x86_64"; "mac" in os -> "darwin-x86_64"; else -> "windows-x86_64" }
     File(sdkDir, "ndk/$v/toolchains/llvm/prebuilt/$host/bin/aarch64-linux-android30-clang" + if ("windows" in os) ".cmd" else "")
 }?.takeIf { it.isFile }
 val padlinkLibs = layout.buildDirectory.dir("padlink/jniLibs")
-val buildPadLink = padlinkClang?.let { clang ->
-    tasks.register<Exec>("buildPadLink") {
-        val src = file("src/padlink/padlink.c")
-        val out = padlinkLibs.map { it.file("arm64-v8a/libpadlink.so") }
-        inputs.file(src)
-        outputs.file(out)
-        doFirst { out.get().asFile.parentFile.mkdirs() }
-        commandLine(clang.path, "-O2", "-Wall", "-Wextra", "-fPIE", "-pie", "-s", "-o", out.get().asFile.path, src.path)
+val buildPrograms = padlinkClang?.let { clang ->
+    listOf(Triple("buildPadLink", "padlink/padlink.c", "libpadlink.so"), Triple("buildAccess", "access/letgo.c", "libaccess.so"),
+        Triple("buildWatch", "access/watch.c", "libwatch.so")).map { (task, from, to) ->
+        tasks.register<Exec>(task) {
+            val src = file("src/$from")
+            val out = padlinkLibs.map { it.file("arm64-v8a/$to") }
+            inputs.file(src)
+            outputs.file(out)
+            doFirst { out.get().asFile.parentFile.mkdirs() }
+            commandLine(clang.path, "-O2", "-Wall", "-Wextra", "-fPIE", "-pie", "-s", "-o", out.get().asFile.path, src.path)
+        }
     }
 }
-if (buildPadLink == null) logger.warn("No NDK found: building without the controller passthrough helper")
+if (buildPrograms == null) logger.warn("No NDK found: building without the controller passthrough helper and the handheld's own device access")
 
 // The built-in updater (Updates.kt): checks GitHub for a new release and installs it when asked. F-Droid doesn't allow
 // apps that update themselves, so a build for it passes -PselfUpdate=false: BuildConfig.SELF_UPDATE is off and the
@@ -83,6 +88,11 @@ val selfUpdate = providers.gradleProperty("selfUpdate").orNull?.trim()?.lowercas
 // For screenshots and trying the updater: -PupdateFrom=0.6.0 builds a Tandem that checks for updates as if it were that
 // version, so the latest release shows up as new (installing it then fails the signing check on a debug build).
 val updateFrom = providers.gradleProperty("updateFrom").orNull?.trim().orEmpty()
+// Saves on the player's PC (saves/SaveLink.kt) for Switch games, Animal Crossing's islands among them, need root and are
+// still being tried on a handheld: off, and said to be not covered, unless a build passes -PswitchSaves.
+val switchSaves = providers.gradleProperty("switchSaves").orNull?.let { it.trim().lowercase() != "false" } ?: false
+// -PsaveCheck: a debug app of its own that tries save sync with made-up saves, and can reach no other (src/savecheck).
+val saveCheck = providers.gradleProperty("saveCheck").isPresent
 
 android {
     namespace = "io.github.zahakj.tandem"
@@ -93,11 +103,12 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 39
-        versionName = "0.15.0"
+        versionCode = 40
+        versionName = "0.16.0"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("boolean", "PICTURES", "false")
+        buildConfigField("boolean", "SWITCH_SAVES", switchSaves.toString())
         buildConfigField("String", "UPDATE_FROM", "\"$updateFrom\"")
         manifestPlaceholders["selfUpdate"] = selfUpdate.toString()
         if (withDiscord) {
@@ -135,8 +146,12 @@ android {
                 getByName("main").assets.srcDir(out)
             }
         }
-        if (buildPadLink != null) getByName("main").jniLibs.srcDir(padlinkLibs)
-        if (shots) getByName("test").java.srcDir("src/shots/java")
+        if (buildPrograms != null) getByName("main").jniLibs.srcDir(padlinkLibs)
+        if (shots) {
+            getByName("test").java.srcDir("src/shots/java")
+            // As below: the pictures say Tandem.
+            getByName("debug").res.setSrcDirs(emptyList<Any>())
+        }
         if (pictures) getByName("debug").apply {
             java.srcDir("src/pictures/java")
             manifest.srcFile("src/pictures/AndroidManifest.xml")
@@ -144,8 +159,11 @@ android {
             res.setSrcDirs(emptyList<Any>())
         }
         else if (shots) getByName("test").java.srcDir("src/pictures/java")
+        if (saveCheck) getByName("debug").apply { java.srcDir("src/savecheck/java"); manifest.srcFile("src/savecheck/AndroidManifest.xml") }
+        else if (shots) getByName("test").java.srcDir("src/savecheck/java")
     }
-    if (shots) testOptions.unitTests.isIncludeAndroidResources = true
+    // For the tests that need more of Android than its names (Robolectric), in every run.
+    testOptions.unitTests.isIncludeAndroidResources = true
 
     // Local release signing. CI (the release workflow) builds unsigned and signs with apksigner, so nothing here
     // applies there. Locally, a keystore.properties in the project root (storeFile, storePassword, keyAlias,
@@ -172,8 +190,13 @@ android {
         debug {
             isPseudoLocalesEnabled = true
             // Installs beside the release, with its own data; src/debug/res names it "Tandem (Dev)".
-            applicationIdSuffix = ".dev"
+            applicationIdSuffix = if (saveCheck) ".savecheck" else ".dev"
             if (pictures) buildConfigField("boolean", "PICTURES", "true")
+            if (fast) {
+                isDebuggable = false
+                isMinifyEnabled = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            }
         }
         release {
             // R8 shrinks and optimizes (inlining, removing Compose's debug-only paths). That matters a lot for
@@ -248,16 +271,17 @@ dependencies {
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     // A real SQLite for GameNativeLibraryTest: GameNative's database read with the same queries as on the device.
     testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.5.0")
     if (shots) {
-        testImplementation("org.robolectric:robolectric:4.14.1")
         testImplementation(composeBom)
         testImplementation("androidx.compose.ui:ui-test-junit4")
         debugImplementation("androidx.compose.ui:ui-test-manifest")
     }
 }
 
-if (buildPadLink != null) {
-    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(buildPadLink) }
+if (buildPrograms != null) {
+    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(buildPrograms) }
 }
 
 /**

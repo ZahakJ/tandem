@@ -145,12 +145,15 @@ private fun SystemHeader(app: BuiltInApp) {
     Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
         // The icon and name on one soft pill, so the name reads on any wallpaper (Legible.kt).
         val l = legible()
-        Row(Modifier.background(l.surface, RoundedCornerShape(50)).padding(start = 4.dp, end = 14.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.background(l.surface, RoundedCornerShape(50)).padding(start = 4.dp, end = if (oneNarrow) 4.dp else 14.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(32.dp).clip(RoundedCornerShape(50))) { TandemIconTile(app.icon, app.color) }
-            Spacer(Modifier.width(10.dp))
-            Text(app.title, style = MaterialTheme.typography.titleLarge, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // On a small handheld the name over the page says it already, and the tabs need the room.
+            if (!oneNarrow) {
+                Spacer(Modifier.width(10.dp))
+                Text(app.title, style = MaterialTheme.typography.titleLarge, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(if (oneNarrow) 8.dp else 16.dp))
         val tabs = listOf(
             Triple(SystemUi.MEMORY, Tx.s(R.string.system_tab_memory), Glyph.Memory),
             Triple(SystemUi.STORAGE, Tx.s(R.string.system_tab_storage), Glyph.Drive),
@@ -176,7 +179,7 @@ private fun SystemHeader(app: BuiltInApp) {
             }
         }
         Spacer(Modifier.weight(1f))
-        TabSwitchHint(Tx.s(R.string.system_hint_tabs))
+        TabSwitchHint(if (oneNarrow) "" else Tx.s(R.string.system_hint_tabs))
     }
 }
 

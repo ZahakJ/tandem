@@ -17,26 +17,27 @@
     <string name="play_perf_ayn_only">仅限 AYN 设备</string>
     <string name="play_perf_ayn_only_help">这些设置需要 AYN 设备。</string>
     <string name="play_perf_ayn_only_toast">这台设备没有 AYN 的性能模式</string>
-    <string name="play_perf_needs_shizuku">需要 Shizuku</string>
-    <string name="play_perf_needs_shizuku_help">启动 Shizuku 才能更改性能、风扇和刷新率。</string>
-    <string name="play_perf_needs_shizuku_toast">这需要 Shizuku 正在运行，并已授权 Tandem</string>
+    <string name="play_perf_needs_shizuku">需要设备权限</string>
+    <string name="play_perf_needs_shizuku_help">打开“设备权限”才能调整性能、风扇和刷新率。</string>
+    <string name="play_perf_needs_shizuku_toast">请先在设置里打开“设备权限”</string>
     <string name="play_perf_mode">性能模式</string>
     <string name="play_perf_mode_help">选择游戏时的性能模式。</string>
     <string name="play_perf_fan">风扇模式</string>
     <string name="play_perf_fan_help">选择游戏时风扇的运行方式。</string>
     <string name="play_perf_refresh">刷新率</string>
     <string name="play_perf_refresh_help">选择游戏时上屏的刷新率。</string>
+    <string name="play_perf_refresh_help_one">选择游戏时的刷新率。</string>
     <string name="play_perf_default">默认</string>
     <string name="play_perf_default_is">默认 · %1$s</string>
     <string name="play_perf_as_in_settings">与设置相同：%1$s</string>
     <string name="play_perf_keep_sub">保持原样</string>
     <string name="play_perf_game_help">只对这款游戏生效；“默认”跟随 设置 › 游玩 › 性能与休眠。</string>
     <string name="play_shot_saved">截图已保存并复制：随处粘贴吧</string>
-    <string name="play_shot_needs_shizuku">截图需要 Shizuku</string>
+    <string name="play_shot_needs_shizuku">截图需要“设备权限”</string>
     <string name="play_shot_no_screen">找不到游戏所在的屏幕</string>
     <string name="play_shot_failed">截图失败</string>
     <string name="play_no_game">请先开始一款游戏：这里截取的是另一块屏幕上的游戏</string>
-    <string name="play_clip_needs_shizuku">录屏片段需要 Shizuku</string>
+    <string name="play_clip_needs_shizuku">录制片段需要“设备权限”</string>
     <string name="play_clip_busy">已经在录片段了</string>
     <string name="play_clip_failed">片段录制失败</string>
     <string name="play_clip_not_saved">片段保存失败</string>
@@ -72,7 +73,7 @@
     <string name="play_problem_app_missing">%1$s 已经卸载了</string>
     <string name="play_problem_app_missing_text">从它的应用商店重新安装，或者把它从 Android 游戏中隐藏。</string>
     <string name="play_problem_not_offline">没能断网，游戏没有启动</string>
-    <string name="play_problem_not_offline_text">飞行模式没有开启，所以什么都没启动。检查一下 Shizuku 有没有在运行，或者仍然启动。</string>
+    <string name="play_problem_not_offline_text">飞行模式没有打开，所以什么都没启动。请确认“设备权限”已打开，或者仍然启动。</string>
 
     <string name="play_close_outside">%1$s · 在 Tandem 之外打开</string>
     <string name="play_close_played">%1$s · 本次已玩 %2$s</string>
@@ -97,7 +98,7 @@
     <string name="play_close_many_text">启动 %1$s 会把它们全部关闭。它们里面没保存的进度都会丢失。</string>
     <string name="play_close_resume_it">继续玩它</string>
     <string name="play_close_resume">继续 %1$s</string>
-    <string name="play_move_needs_shizuku">在两块屏幕之间移动应用需要 Shizuku</string>
+    <string name="play_move_needs_shizuku">在屏幕间移动应用需要“设备权限”</string>
     <string name="play_move_refused">Android 不肯移动这个应用</string>
     <string name="play_move_back">已移回。%1$s 恢复原来的打开位置</string>
     <string name="play_move_to_bottom">已移到下屏。%1$s 以后都在那里打开（再长按返回键可撤销）</string>
@@ -114,7 +115,7 @@
     <string name="play_save_why_user">Eden Duo 里还没有用户</string>
     <string name="play_save_from_eden">已从你的 Eden Duo 存档接着玩</string>
     <string name="play_save_from_native">已从你的原生存档接着玩</string>
-    <string name="play_cant_see_running">没有 Shizuku，无法检查运行中的游戏</string>
+    <string name="play_cant_see_running">没有“设备权限”就无法检查运行中的游戏</string>
     <string name="play_shortcut_key_empty">“%1$s”是空的</string>
     <string name="play_shortcut_empty">%1$s 是空的</string>
     <string name="play_shortcut_no_id">%1$s 里没有游戏 ID</string>
@@ -136,6 +137,7 @@
     <string name="play_player_kicker">● 新的模拟器</string>
     <string name="play_player_title">用 %2$s 启动%1$s？</string>
     <string name="play_player_body">%1$s 不是 Tandem 自带的，而是来自你 ROMs 文件夹里的平台文件，它会拿到这个游戏的文件。只有那个文件是你自己放进去的，才选“是”。</string>
+    <string name="play_player_body_esde">%1$s 来自 ES-DE 的清单，不是 Tandem 自带的。它会拿到这个游戏的文件。清单是你自己放的，才选“是”。</string>
     <string name="play_player_body_custom">这行启动命令是你自己写的，不是 Tandem 的模拟器，它会照原样启动写的东西。只有确定是你写的才选「是」。</string>
     <string name="play_player_allow">是，就用它</string>
 </resources>

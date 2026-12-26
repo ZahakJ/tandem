@@ -70,10 +70,11 @@ fun rememberMonitor(target: String?, on: Boolean): Snapshot {
     // From the last sample of the same app, if there is a recent one: the page opens as it was, never on "no game".
     var snap by remember { mutableStateOf(Sampler.recentFor(target) ?: Snapshot(pkg = target)) }
     val sampler = remember { Sampler(ctx) { snap = it; Sampler.keep(it) } }
-    DisposableEffect(on, target) {
+    // Told by the lifecycle: the state behind [on] is only composed again once the screen is back (WhileShown).
+    WhileShown(on, target) {
         sampler.target = target
-        if (on) sampler.start() else sampler.stop()
-        onDispose { sampler.stop() }
+        if (on) sampler.start()
+        sampler::stop
     }
     DisposableEffect(Unit) { onDispose { sampler.shutdown() } }
     return snap
@@ -92,9 +93,10 @@ internal fun MonitorTab() {
         }
         Column(Modifier.width(230.dp).fillMaxHeight().padding(vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val route = "system-monitor"
-            val target = rememberFocusTarget(route, listOf("show", "size"))
-            MonitorAction(Tx.s(R.string.monitor_show_bottom), Palette.Mint, Modifier.takesFocus(route, "show", target == "show")) { showOnBottom(ctx as Activity, null) }
-            MonitorAction(Tx.s(R.string.monitor_size) + " · " + Tx.s(if (settings.fpsPill) R.string.common_on else R.string.common_off), Palette.Sky, Modifier.takesFocus(route, "size", target == "size")) {
+            val target = rememberFocusTarget(route, listOfNotNull("show", "size".takeIf { !ScreenRoles.oneScreen }))
+            MonitorAction(Tx.s(ScreenRoles.words(R.string.monitor_show_bottom, R.string.monitor_show_one)), Palette.Mint, Modifier.takesFocus(route, "show", target == "show")) { showOnBottom(ctx as Activity, null) }
+            // The number sits on the companion, on the other screen.
+            if (!ScreenRoles.oneScreen) MonitorAction(Tx.s(R.string.monitor_size) + " · " + Tx.s(if (settings.fpsPill) R.string.common_on else R.string.common_off), Palette.Sky, Modifier.takesFocus(route, "size", target == "size")) {
                 MonitorLink.update(ctx) { it.copy(fpsPill = !it.fpsPill) }
                 Sounds.toggle(!settings.fpsPill)
             }
@@ -128,14 +130,14 @@ private fun MonitorFacts() {
     LegibleSurface(Modifier.fillMaxWidth(), padding = 14.dp) { l ->
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(Tx.s(R.string.monitor_open_with), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(shortcutLabel(sc, middleLabel(mode)), style = MaterialTheme.typography.titleSmall, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(shortcutLabel(sc, mode, kind), style = MaterialTheme.typography.titleSmall, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (waits) {
                 Text(
                     Tx.s(if (MonitorLink.healthy()) R.string.monitor_process_ok else if (mode != MiddleMode.Ayn) R.string.monitor_process_down else R.string.monitor_process_down_key),
                     style = MaterialTheme.typography.labelMedium, color = l.accent(if (MonitorLink.healthy()) Palette.Mint else Palette.Peach), maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (mode != MiddleMode.Ayn) {
+            if (mode != MiddleMode.Ayn && kind == io.github.zahakj.tandem.monitor.DeviceKind.Thor) {
                 Text(
                     if (key != null) Tx.s(R.string.monitor_key_learned, key) else Tx.s(R.string.monitor_key_unknown),
                     style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -281,11 +283,12 @@ internal fun rememberCompanionReadings(pkg: String?, fps: Boolean, mood: Boolean
             CompanionLast.pkg = target.value; CompanionLast.readout = readout; CompanionLast.face = face
         }.apply { mini = true } }
     val on = fps || mood
-    DisposableEffect(on, pkg) {
+    // Told by the lifecycle, so no figure is read asleep (WhileShown).
+    WhileShown(on, pkg) {
         sampler.target = pkg
         // Off, the last figure and face stay (hidden by the takeIfs below) for when it comes back on.
-        if (on) sampler.start() else { sampler.stop(); hold.reset() }
-        onDispose { sampler.stop() }
+        if (on) sampler.start() else hold.reset()
+        sampler::stop
     }
     DisposableEffect(Unit) { onDispose { sampler.shutdown() } }
     return CompanionReadings(readout.takeIf { fps }, face.takeIf { mood }, readout, face)

@@ -33,7 +33,7 @@ object PlayerChoices {
     }
 
     /** Where a player came from: [Other] is an app the user picked from their apps ([OtherApps]). */
-    enum class Source { BuiltIn, Cocoon, Yours, Other }
+    enum class Source { BuiltIn, Cocoon, Yours, Other, EsDe }
 
     data class Option(
         val spec: LaunchSpec,
@@ -69,6 +69,7 @@ object PlayerChoices {
      */
     fun label(spec: LaunchSpec): String = when {
         OtherApps.isOther(spec) -> OtherApps.label(spec.packageName)
+        spec.title != null -> spec.title
         spec.packageName == PeanutsNative.PLUS && spec.name.trim() == CUSTOM_PEANUTS -> customPeanuts()
         VitaPorts.isPort(spec.packageName) -> nativePort()
         BananaNative.isVariant(spec.packageName) -> OtherApps.label(spec.packageName)
@@ -85,13 +86,14 @@ object PlayerChoices {
     fun displayName(spec: LaunchSpec): String {
         var n = label(spec).trim()
         repeat(2) { n = n.replace(FRONTEND, "").replace(MODE, "").trim() }
-        return n.ifEmpty { spec.name }
+        return n.ifEmpty { label(spec) }
     }
 
     fun source(spec: LaunchSpec): Source = when {
         OtherApps.isOther(spec) -> Source.Other
         spec.origin == CocoonPlatforms.ORIGIN -> Source.Cocoon
         spec.origin == YOURS -> Source.Yours
+        spec.origin == EsDeEmulators.ORIGIN -> Source.EsDe
         else -> Source.BuiltIn
     }
 
@@ -116,10 +118,10 @@ object PlayerChoices {
         if (VitaPorts.isPort(spec.packageName)) return Does.NativePort
         if (throughCocoon(spec)) return Does.CocoonOnly
         val activity = spec.component.substringAfter('/', "")
-        if (target(spec) != null || activity.contains("resume", ignoreCase = true) || MODE.containsMatchIn(spec.name)) return Does.Resume
+        if (target(spec) != null || activity.contains("resume", ignoreCase = true) || MODE.containsMatchIn(label(spec))) return Does.Resume
         if (spec.component == LaunchSpec.ANY_APP) return Does.Start
         val handsGame = spec.game != "none" || spec.data?.contains("{") == true ||
-            spec.extras.values.any { e -> e.values.any { it.contains("{file") || it.contains("{tags") } } ||
+            spec.extras.values.any { e -> e.values.any { it.contains("{file") || it.contains("{tags") || it.contains("{inject") } } ||
             spec.byExtension.isNotEmpty()
         return if (handsGame) Does.Start else Does.OwnMenu
     }
@@ -130,8 +132,9 @@ object PlayerChoices {
      * that only work inside Cocoon are left out. Rows of one app follow each other, in the order the apps first appear.
      */
     fun options(players: List<LaunchSpec>, default: LaunchSpec?, chosen: String?, plays: (LaunchSpec) -> Boolean): List<Option> {
+        val own = EsDeEmulators.match(players, chosen)
         val rows = players.map { p ->
-            Option(p, displayName(p), does(p, plays(p)), source(p), app(p), p == default, chosen != null && p.name == chosen)
+            Option(p, displayName(p), does(p, plays(p)), source(p), app(p), p == default, p == own)
         }.filter { it.does != Does.CocoonOnly }
         val order = rows.map { it.app }.distinct()
         return rows.sortedBy { order.indexOf(it.app) }
@@ -139,12 +142,18 @@ object PlayerChoices {
 
     /**
      * [all] with one of the two "Eden Duo" entries, one per build: the installed build's (the first of
-     * [GameScreens.PACKAGES] when both are), so a system never shows the same name twice.
+     * [GameScreens.PACKAGES] when both are, the one there is to get when neither is), so a system never shows the same name twice.
      */
     fun oneEdenDuo(all: List<LaunchSpec>, installed: (String) -> Boolean = Emulators::isInstalled): List<LaunchSpec> {
-        val keep = GameScreens.installed(installed) ?: GameScreens.PACKAGES.first()
+        val keep = GameScreens.installed(installed) ?: GameScreens.PACKAGES.last()
         return all.filter { it.name != "Eden Duo" || it.packageName !in GameScreens.PACKAGES || it.packageName == keep }
     }
+
+    /**
+     * [all] as a system's page lists them: [suggested] first, whatever is installed, then the installed ones ([there]).
+     */
+    fun onPage(all: List<LaunchSpec>, suggested: LaunchSpec?, there: (LaunchSpec) -> Boolean): List<LaunchSpec> =
+        all.sortedBy { if (it === suggested) 0 else if (there(it)) 1 else 2 }
 
     /**
      * The players a Switch game may list, out of [all] (the system's, installed, in order). A Switch 2 game plays in

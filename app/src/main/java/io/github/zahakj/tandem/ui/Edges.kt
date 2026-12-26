@@ -81,7 +81,7 @@ fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, le
     // (LazyDpad.kt); [dpad] false for one that moves its focus itself (the icon grid's slots).
     // Beside the Studio the home is drawn smaller, and a row ends inside the screen: it fades out over a longer
     // stretch there, as it would run on past the screen's edge.
-    val long = if (horizontal && StudioStep.of[LocalScreenSlot.current.ordinal].moving && !io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen) maxOf(length, StudioRowFade) else length
+    val long = if (horizontal && StudioStep.of[LocalScreenSlot.current.ordinal].moving) maxOf(length, StudioRowFade) else length
     // At its very start nothing is behind it, but a highlighted card's glow still ends where the row does: a short fade.
     val stepping = long != length && state is LazyListState
     return edgeFade(horizontal, long, { if (stepping && !state.canScrollBackward) 1f else start.value }, { end.value }, if (stepping && !state.canScrollBackward) StudioRowLead else long)
@@ -185,6 +185,49 @@ fun ShrinkToFit(modifier: Modifier = Modifier, alignment: Alignment = Alignment.
                 p.placeWithLayer(at.x, at.y) { scaleX = scale; scaleY = scale; transformOrigin = TransformOrigin(0f, 0f) }
             }
         }
+    }
+}
+
+/**
+ * A name on a tile: it may run over [maxLines] lines, but never breaks inside a word. When its longest word is wider
+ * than the tile, or the name needs more lines, the whole name shrinks (down to [minScale] of [style]'s size) until
+ * it fits; only then is it cut.
+ */
+@Composable
+fun NameText(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    maxLines: Int = 2,
+    minScale: Float = 0.7f,
+    onTextLayout: (androidx.compose.ui.text.TextLayoutResult) -> Unit = {},
+) {
+    val measurer = rememberTextMeasurer()
+    // Measured as Text draws it: with what the place it stands in adds to the style (its font).
+    val whole = androidx.compose.material3.LocalTextStyle.current.merge(style)
+    BoxWithConstraints(modifier) {
+        val room = constraints.maxWidth
+        val bounded = constraints.hasBoundedWidth
+        val fitted = remember(text, whole, room, bounded, maxLines) {
+            fun at(scale: Float) = if (scale >= 1f) whole else whole.copy(
+                fontSize = whole.fontSize * scale,
+                lineHeight = if (whole.lineHeight.type == androidx.compose.ui.unit.TextUnitType.Sp) whole.lineHeight * scale else whole.lineHeight,
+                letterSpacing = if (whole.letterSpacing.type == androidx.compose.ui.unit.TextUnitType.Sp) whole.letterSpacing * scale else whole.letterSpacing,
+            )
+            val words = text.split(' ')
+            fun widest(scale: Float) = words.maxOf { measurer.measure(it, at(scale), maxLines = 1, softWrap = false).size.width }
+            var scale = 1f
+            // Measured again at each size: type does not shrink in exact step with its size.
+            if (bounded) repeat(4) {
+                val w = widest(scale)
+                if (w > room && w > 0 && scale > minScale) scale = maxOf(minScale, scale * room / w * 0.98f)
+            }
+            // Then a little smaller still while the name runs past its lines.
+            if (bounded) while (scale > minScale && measurer.measure(text, at(scale), maxLines = maxLines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).hasVisualOverflow) scale = maxOf(minScale, scale - 0.05f)
+            at(scale)
+        }
+        Text(text, style = fitted, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis, onTextLayout = onTextLayout)
     }
 }
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journal_view_days">Dias</string>
+    <string name="journal_view_notes">Notas</string>
+    <string name="journal_day_none">Nada jogado.</string>
+    <string name="journal_day_longest">Seu dia mais longo da semana.</string>
+    <string name="journal_none_notes">Nenhuma nota ainda.</string>
+    <string name="journal_game_total">%1$s no total.</string>
+    <string name="journal_picture">Imagem</string>
+    <string name="journal_trail_more">+%1$d</string>
+    <string name="journal_hint_day">Dia</string>
+    <string name="journal_hint_open">Abrir</string>
+    <string name="journal_more_edit">Editar esta sessão</string>
+    <string name="journal_more_help">A sessão, o jogo dela e todo o seu histórico.</string>
+    <plurals name="journal_day_line">
+        <item quantity="one">%1$s, %2$d jogo.</item>
+        <item quantity="many">%1$s, %2$d jogos.</item>
+        <item quantity="other">%1$s, %2$d jogos.</item>
+    </plurals>
+    <string name="journal_logged_of">%1$s em sessões · %2$s no total</string>
+</resources>

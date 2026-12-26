@@ -30,23 +30,23 @@
     <!-- Me's tabs (L1 / R1). Nine across a narrow strip: one short word each. -->
     <string name="plaza_tab_face">Face</string>
     <string name="plaza_tab_extras">Extras</string>
-    <string name="plaza_tab_colour">Colour</string>
+    <string name="plaza_tab_colour">Color</string>
     <string name="plaza_tab_card">Card</string>
     <!-- Section titles above each part's choices. -->
     <string name="plaza_part_shape">Top shape</string>
-    <string name="plaza_part_skin">Shell colour</string>
+    <string name="plaza_part_skin">Shell color</string>
     <string name="plaza_part_eyes">Eyes</string>
-    <string name="plaza_part_eye_color">Glow colour</string>
+    <string name="plaza_part_eye_color">Glow color</string>
     <string name="plaza_part_brows">Brows</string>
     <string name="plaza_part_mouth">Mouth</string>
     <string name="plaza_part_cheeks">Cheeks</string>
     <string name="plaza_part_hair">Crest</string>
-    <string name="plaza_part_hair_color">Crest colour</string>
+    <string name="plaza_part_hair_color">Crest color</string>
     <string name="plaza_part_headwear">Finish</string>
-    <string name="plaza_part_top_color">Bottom colour</string>
+    <string name="plaza_part_top_color">Bottom color</string>
     <string name="plaza_part_glasses">Screen bezel</string>
     <string name="plaza_part_earrings">Charm</string>
-    <string name="plaza_part_theme">Card colour</string>
+    <string name="plaza_part_theme">Card color</string>
     <!-- Me: a decal on the shell (spots, a heart, a plaster, a star, stripes, a flower, a bolt); the charm hanging from the hinge; how the belly screen's picture moves. -->
     <string name="plaza_part_face_extra">Decal</string>
     <string name="plaza_part_beard">Belly motion</string>
@@ -64,10 +64,10 @@
     <string name="plaza_card_name_empty">Not set</string>
     <string name="plaza_card_greeting">Greeting</string>
     <string name="plaza_card_greeting_pick">Pick a greeting</string>
-    <string name="plaza_card_favorite">Favourite game</string>
+    <string name="plaza_card_favorite">Favorite game</string>
     <string name="plaza_card_favorite_none">None</string>
-    <string name="plaza_card_favorite_pick">Pick your favourite</string>
-    <string name="plaza_card_favorite_clear">No favourite</string>
+    <string name="plaza_card_favorite_pick">Pick your favorite</string>
+    <string name="plaza_card_favorite_clear">No favorite</string>
     <string name="plaza_card_recent">Share what I played last</string>
     <string name="plaza_card_note">Your card shows game titles only, never your library, play time or hidden games. The last-played one only if you turn it on.</string>
     <!-- Above your own card on the bottom screen and in What others see. -->
@@ -149,7 +149,7 @@
         <item quantity="one">You\'ve bumped into %1$d Tandem</item>
         <item quantity="other">You\'ve bumped into %1$d Tandems</item>
     </plurals>
-    <string name="plaza_fav_label">Favourite</string>
+    <string name="plaza_fav_label">Favorite</string>
     <string name="plaza_recent_label">Played lately</string>
     <string name="plaza_waved_at_you">Waved at you!</string>
     <string name="plaza_you_waved">You\'re waving back</string>
@@ -242,7 +242,7 @@
     <!-- %1$s is your greeting. -->
     <string name="plaza_privacy_item_greeting">Greeting: %1$s</string>
     <!-- %1$s is a game title. -->
-    <string name="plaza_privacy_item_fav">Favourite: %1$s</string>
+    <string name="plaza_privacy_item_fav">Favorite: %1$s</string>
     <string name="plaza_privacy_item_recent">Played lately: %1$s</string>
     <plurals name="plaza_privacy_item_passes">
         <item quantity="one">Your count: bumped into %1$d Tandem</item>
@@ -288,6 +288,6 @@
     <!-- A on the Plaza waves at the highlighted Duo; once waved, the hint says so (A again takes it back). -->
     <string name="plaza_hint_wave">Wave</string>
     <string name="plaza_hint_waved">Waved</string>
-    <string name="plaza_part_finish_hint">Two-tone uses the crest colour</string>
+    <string name="plaza_part_finish_hint">Two-tone uses the crest color</string>
     <string name="plaza_id_reset_detail">People you\'ve met will see you as someone new.</string>
 </resources>

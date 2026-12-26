@@ -43,6 +43,39 @@
         <item quantity="other">%1$d منصّة</item>
     </plurals>
     <string name="library_settings_systems_help">فعّل المنصّات أو عطّلها واختر محاكياتها.</string>
+    <string name="library_settings_esde">محاكيات من ES-DE</string>
+    <string name="library_settings_esde_help">اعرض أيضًا المحاكيات المثبّتة المذكورة في قوائم ES-DE.</string>
+    <string name="library_settings_esde_again">أعِد قراءة ES-DE</string>
+    <string name="library_settings_esde_again_help">يقرأ قوائم ES-DE من جديد الآن.</string>
+    <string name="library_settings_esde_off">فعّل «محاكيات من ES-DE» أولًا</string>
+    <string name="library_settings_esde_none">لا توجد قوائم</string>
+    <string name="library_settings_esde_broken">تعذّرت قراءة %1$s كاملًا</string>
+    <string name="library_esde_left">لم يُؤخذ من ES-DE</string>
+    <string name="library_esde_left_line">%1$s: %2$s</string>
+    <string name="library_esde_no_rule">القوائم لا تذكر أي تطبيق هو</string>
+    <string name="library_esde_unknown">%1$s غير مدعوم</string>
+    <string name="library_esde_no_screen">النسخة المثبّتة لا تعمل بهذه الطريقة</string>
+    <string name="library_esde_closed">لا تستطيع التطبيقات الأخرى فتحه</string>
+    <string name="library_esde_android">يفتح تطبيقات Android لا ملفات ألعاب</string>
+    <string name="library_esde_unclear">تعذّر فهم أمر تشغيله</string>
+    <string name="library_esde_gone">لم يعد %1$s متاحًا.</string>
+    <string name="library_esde_gone_instead">لم يعد %1$s متاحًا. سيعمل %2$s بدلًا منه.</string>
+    <plurals name="library_settings_esde_found">
+        <item quantity="zero">لا محاكيات</item>
+        <item quantity="one">محاكٍ واحد</item>
+        <item quantity="two">محاكيان</item>
+        <item quantity="few">%1$d محاكيات</item>
+        <item quantity="many">%1$d محاكيًا</item>
+        <item quantity="other">%1$d محاكٍ</item>
+    </plurals>
+    <plurals name="library_esde_left_more">
+        <item quantity="zero">لا مزيد</item>
+        <item quantity="one">وواحد آخر</item>
+        <item quantity="two">واثنان آخران</item>
+        <item quantity="few">و%1$d أخرى</item>
+        <item quantity="many">و%1$d أخرى</item>
+        <item quantity="other">و%1$d أخرى</item>
+    </plurals>
     <string name="library_settings_apps">تطبيقات Android</string>
     <string name="library_settings_apps_value">الألعاب والتطبيقات</string>
     <string name="library_settings_apps_help">اختر التطبيقات التي تُعدّ ألعابًا.</string>
@@ -57,9 +90,9 @@
     <string name="library_settings_apps_open_one">العلوية · شاشة واحدة</string>
     <string name="library_settings_apps_open_only_one">وجدت شاشة واحدة فقط، فالتطبيقات تُفتح عليها</string>
     <string name="library_settings_move">اضغط رجوع مطوّلًا للنقل</string>
-    <string name="library_settings_move_needs_shizuku">يحتاج Shizuku</string>
+    <string name="library_settings_move_needs_shizuku">يحتاج صلاحيات الجهاز</string>
     <string name="library_settings_move_needs_home">يحتاج خدمة زر Home</string>
-    <string name="library_settings_move_shizuku_toast">هذا يحتاج Shizuku</string>
+    <string name="library_settings_move_shizuku_toast">فعّل «صلاحيات الجهاز» من الإعدادات أولًا</string>
     <string name="library_settings_move_home_toast">هذا يحتاج خدمة زر Home</string>
     <string name="library_settings_move_off">معطّل</string>
     <string name="library_settings_move_apps">التطبيقات</string>
@@ -664,11 +697,13 @@
     <string name="library_art_kind_front">العلبة الحقيقية</string>
     <string name="library_art_kind_spine">كعب العلبة</string>
     <string name="library_art_kind_logo">الشعار</string>
+    <string name="library_art_kind_icon">الأيقونة</string>
     <string name="library_art_kind_yours">صورتك</string>
     <string name="library_art_kind_other">صورة</string>
     <string name="library_art_origin_yours">ملفك</string>
     <string name="library_art_origin_download">تنزيل سابق</string>
     <string name="library_art_origin_folder">مجلد الصور</string>
+    <string name="library_art_origin_game">من اللعبة</string>
     <string name="library_screenart_preview">معاينة</string>
     <string name="library_screenart_top">الشاشة العلوية</string>
     <string name="library_screenart_bottom">الشاشة السفلية</string>
@@ -685,6 +720,7 @@
     <string name="library_screenart_file_sub">صورة من الجهاز تظهر على هذه الشاشة</string>
     <string name="library_screenart_small">أصغر من أن تملأ الشاشة السفلية: تظهر كاملة وأصغر، فوق نسخة مموّهة منها</string>
     <string name="library_gedit_on_screens">على الشاشتين</string>
+    <string name="library_gedit_on_screen">على الشاشة</string>
     <string name="library_gedit_its_pictures">صورها</string>
     <string name="library_gedit_on_top">معروضة الآن على الشاشة العلوية</string>
     <string name="library_gedit_on_bottom">معروضة الآن على الشاشة السفلية</string>

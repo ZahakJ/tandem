@@ -14,6 +14,8 @@
     <string name="look_theme_mist_tagline">Jour frais, couleurs limpides</string>
     <string name="look_theme_hearth">Coin du feu</string>
     <string name="look_theme_hearth_tagline">Braises douces, lueur d\'ambre</string>
+    <string name="look_theme_coral">Corail</string>
+    <string name="look_theme_coral_tagline">Le lac après le coucher du soleil</string>
     <!-- Where a theme comes from, beside it: a built-in one. -->
     <string name="look_theme_built_in">Intégré</string>
 
@@ -165,6 +167,7 @@
     <string name="look_wall_hero">Visuel du jeu (flouté)</string>
     <string name="look_wall_top">Écran du haut</string>
     <string name="look_wall_top_help">Choisis un fond, une image ou une vidéo pour l’écran du haut.</string>
+    <string name="look_wall_one_help">Choisis un fond, une image ou une vidéo.</string>
     <string name="look_wall_bottom">Écran du bas</string>
     <string name="look_wall_bottom_help">Choisis un fond, une image ou une vidéo pour l’écran du bas.</string>
     <string name="look_wall_dim">Assombrir l’image</string>
@@ -187,6 +190,20 @@
     <string name="look_home_system_tiles_help">L’apparence des vignettes de systèmes sur l’accueil.</string>
     <string name="look_home_rows">Rayons de l’accueil</string>
     <string name="look_home_rows_help">Quels rayons l’accueil affiche, et dans quel ordre.</string>
+    <string name="look_homerow_own">Mon rayon</string>
+    <string name="look_homerow_system">Un système…</string>
+    <string name="look_homerow_collection">Une collection…</string>
+    <string name="look_homerow_rule">Règle perso…</string>
+    <string name="look_homerow_rules">Règles</string>
+    <string name="look_homerow_sort">Trier par</string>
+    <string name="look_homerow_sort_own">Tel quel</string>
+    <string name="look_homerow_most">Afficher</string>
+    <string name="look_homerow_name">Nom</string>
+    <string name="look_homerow_remove">Retirer le rayon</string>
+    <string name="look_homerow_full">12 rayons au maximum.</string>
+    <string name="look_homerow_add">Ajouter un rayon</string>
+    <string name="look_homerow_rule_note">Règle perso : par genre, année, temps de jeu et plus.</string>
+    <string name="look_homerow_change">Modifier</string>
     <string name="look_home_open_folders">Ouvrir les dossiers</string>
     <string name="look_home_open_folders_help">Choisis comment s’ouvrent les dossiers.</string>
     <string name="look_home_open_folders_page">Page</string>
@@ -265,6 +282,7 @@
     <string name="look_screens_swap_help">Déplace la bibliothèque sur l\'écran du bas.</string>
     <string name="look_screens_rotation">Rotation automatique</string>
     <string name="look_screens_rotation_help">Désactive-la pour que les écrans ne pivotent pas.</string>
+    <string name="look_screens_rotation_help_one">Désactive-la pour que l’écran ne pivote pas.</string>
     <string name="look_screens_rotation_words">Rotation auto désactivée</string>
 
     <string name="look_reset">Réinitialiser le look</string>
@@ -279,8 +297,6 @@
     <string name="look_grid_icon_size">Taille des icônes</string>
     <string name="look_grid_icon_size_help">Règle la taille des icônes.</string>
     <string name="look_grid_icon_size_words">Rangées d’icônes</string>
-    <!-- An Icon size option: a size name and how many icons fit across, "Medium · 7 across". -->
-    <string name="look_grid_icon_size_option">%1$s · %2$d par ligne</string>
     <!-- Icon size when L1 or R1 fixed the rows: how many rows of icons the grid has. -->
     <plurals name="look_grid_rows_n">
         <item quantity="one">%1$d rangée</item>
@@ -359,7 +375,7 @@
     <string name="look_layout_grid_help">Tout en icônes sur une seule grille.</string>
     <string name="look_layout_carousel_help">Les boîtes de jeux en carrousel.</string>
     <string name="look_layout_list_help">Tous les jeux dans une liste rapide.</string>
-    <string name="look_layout_console_help">Une grande illustration et une rangée de tuiles.</string>
+    <string name="look_layout_console_help">Une grande illustration et une rangée de vignettes.</string>
     <string name="look_layout_orbit_help">Systèmes et applis sur un anneau lumineux.</string>
     <string name="look_layout_spotlight_help">L\'illustration du jeu en surbrillance remplit l\'écran.</string>
 
@@ -490,11 +506,12 @@
     <string name="look_welcome_skip_all">Tout passer</string>
     <!-- Buttons that move on to the next step. Short. -->
     <string name="look_welcome_next">Suivant</string>
-    <string name="look_welcome_skip_now">Passer pour l’instant</string>
+    <string name="look_welcome_skip_now">Plus tard</string>
     <string name="look_welcome_not_now">Pas maintenant</string>
     <!-- The first step: the language. The cards under it show each language's own name. -->
     <string name="look_welcome_language">Quelle langue préfères-tu ?</string>
     <string name="look_welcome_language_detail">Tandem la parle sur les deux écrans. Paramètres › Tandem › Langue la change quand tu veux.</string>
+    <string name="look_welcome_language_detail_one">Paramètres › Tandem › Langue la change quand tu veux.</string>
     <!-- Step: pick a home. -->
     <string name="look_welcome_home">Salut ! Quel accueil te ressemble ?</string>
     <string name="look_welcome_home_cocoon">J’ai trouvé des fichiers Cocoon sur cet appareil, alors la grille d’icônes passe en premier. Tu peux changer ça quand tu veux dans les Paramètres.</string>
@@ -665,6 +682,75 @@
     <string name="look_icon_art_set">Créé par Tandem.</string>
     <string name="look_icon_art_pack">D\'un pack de thèmes.</string>
     <string name="look_icon_art_drawn">Dessiné sur ta console.</string>
+    <string name="look_tiles">Sur les vignettes</string>
+    <string name="look_tiles_help">Choisis ce que montrent les vignettes des systèmes.</string>
+    <string name="look_tiles_letters">Lettres</string>
+    <string name="look_tiles_picture">Dessin</string>
+    <string name="look_tiles_named">Dessin et nom</string>
+    <string name="look_drawings">Sujet des dessins</string>
+    <string name="look_drawings_help">Choisis ce que Tandem dessine pour un système.</string>
+    <string name="look_drawings_machine">Console</string>
+    <string name="look_drawings_games">Jeux</string>
+    <string name="look_drawings_controller">Manette</string>
+    <string name="look_drawings_simple">Forme simple</string>
     <string name="look_app_icon_pack_none_detail">Installe une appli de pack d’icônes pour la voir ici.</string>
     <string name="look_controls_hints_help">Affiche les aides courantes en icônes ou en mots.</string>
+
+    <!-- The icon grid with one row of icons (Icon size at its biggest). -->
+    <string name="look_row">Une rangée</string>
+    <string name="look_row_help">Choisis l’allure d’une seule rangée d’icônes.</string>
+    <string name="look_row_showcase">Vitrine</string>
+    <string name="look_row_lineup">Défilé</string>
+    <string name="look_row_classic">Classique</string>
+    <string name="look_row_own">À ta façon</string>
+    <string name="look_row_place">Icône choisie</string>
+    <string name="look_row_place_help">Où elle reste pendant que la rangée glisse.</string>
+    <string name="look_row_place_middle">Au milieu</string>
+    <string name="look_row_place_start">Au début</string>
+    <string name="look_row_size">Taille de l’icône choisie</string>
+    <string name="look_row_size_help">Jusqu’où l’icône choisie grandit.</string>
+    <string name="look_row_beside">Icônes voisines</string>
+    <string name="look_row_beside_help">Comment le reste de la rangée s’efface.</string>
+    <string name="look_row_beside_same">Même taille</string>
+    <string name="look_row_beside_smaller">Plus petites</string>
+    <string name="look_row_beside_dimmed">Plus petites et estompées</string>
+    <string name="look_row_gap">Espacement de la rangée</string>
+    <string name="look_row_gap_help">L’espace entre les icônes de la rangée.</string>
+    <string name="look_row_gap_close">Serré</string>
+    <string name="look_row_gap_normal">Normal</string>
+    <string name="look_row_gap_wide">Large</string>
+    <string name="look_row_name">Nom sous la rangée</string>
+    <string name="look_row_name_help">Le nom de l’icône choisie, sous la rangée.</string>
+    <string name="look_row_name_large">Grand</string>
+    <string name="look_row_name_small">Petit</string>
+    <string name="look_row_name_logo">Logo</string>
+    <string name="look_row_none">Rien</string>
+    <string name="look_row_facts">Infos sous la rangée</string>
+    <string name="look_row_facts_help">Affiche les jeux, le temps joué et la dernière partie.</string>
+    <string name="look_row_under">Sous la rangée</string>
+    <string name="look_row_under_help">Choisis ce qui s’affiche sous le nom.</string>
+    <string name="look_row_under_inside">Ce qu’il y a dedans</string>
+    <string name="look_row_under_facts">Infos en grand</string>
+    <string name="look_row_covers">Jaquettes sous la rangée</string>
+    <string name="look_row_covers_help">La taille des jaquettes sous la rangée.</string>
+    <string name="look_row_art">Image derrière la rangée</string>
+    <string name="look_row_art_help">L’image du jeu remplit l’écran.</string>
+    <string name="look_row_glow_here">Couleur sur l’écran de la grille</string>
+    <string name="look_row_glow_here_help">La couleur de l’icône choisie éclaire le fond d’écran.</string>
+    <string name="look_row_glow_other">Couleur sur l’autre écran</string>
+    <string name="look_row_glow_other_help">La même couleur derrière la bannière.</string>
+    <string name="look_row_glow_soft">Doux</string>
+    <string name="look_row_glow_full">Vif</string>
+    <string name="look_row_other">Avec une rangée</string>
+    <string name="look_row_other_help">Choisis ce que montre l’autre écran avec une rangée.</string>
+    <string name="look_row_other_continue">Bannière et Reprendre</string>
+    <string name="look_row_other_banner">Bannière</string>
+    <string name="look_row_other_details">Détails</string>
+    <string name="look_row_offer_title">Une rangée, nouvelle allure</string>
+    <string name="look_row_offer_text">Vitrine met ton choix au premier plan.</string>
+    <string name="look_row_offer_try">Essayer Vitrine</string>
+    <string name="look_row_offer_keep">Garder la mienne</string>
+    <string name="look_welcome_panel">Choisis ton panneau</string>
+    <string name="look_welcome_panel_detail">Vitesse, chaleur et réglages rapides pendant que tu joues. À changer quand tu veux dans les Paramètres.</string>
+    <string name="look_welcome_use_shizuku">Utiliser Shizuku</string>
 </resources>

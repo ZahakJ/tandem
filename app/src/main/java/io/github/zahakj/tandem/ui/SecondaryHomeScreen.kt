@@ -149,6 +149,10 @@ private fun StillWallpaper(dimmed: Boolean = true) {
     Box(Modifier.fillMaxSize()) {
         when {
             key.startsWith("file:") && isVideoKey(key) -> WallpaperStill(File(key.removePrefix("file:")), soft = false)
+            key.startsWith("file:") && rememberWallFrame(File(key.removePrefix("file:")), ScreenSlot.Bottom) != null -> File(key.removePrefix("file:")).let { f ->
+                val (w, h) = screenPx(ScreenSlot.Bottom)
+                rememberWallFrame(f, ScreenSlot.Bottom)?.let { FramedPicture(f, it, w, h, Modifier.fillMaxSize()) }
+            }
             key.startsWith("file:") -> AsyncImage(File(key.removePrefix("file:")), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             // Undimmed (startup), the tint the library's bottom screen opens with.
             else -> Backdrop(BackdropStyle.of(key) ?: theme.backdrop, if (dimmed) Palette.Accent else Palette.Lavender, moving = false)
@@ -169,18 +173,16 @@ private const val BOOT_QUIET_MS = 4_000L
 
 /** Now, once a minute (on the minute), still while the screen isn't showing. */
 @Composable
-private fun rememberMinute(resumed: Boolean) = produceState(System.currentTimeMillis(), resumed) {
-    value = System.currentTimeMillis()
-    if (!resumed) return@produceState
-    while (true) {
-        delay(60_000L - System.currentTimeMillis() % 60_000L + 50)
-        value = System.currentTimeMillis()
+private fun rememberMinuteMs(): androidx.compose.runtime.State<Long> {
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    return produceState(System.currentTimeMillis(), owner) {
+        owner.everyWhileShown({ 60_000L - System.currentTimeMillis() % 60_000L + 50 }, now = true) { value = System.currentTimeMillis() }
     }
 }
 
 @Composable
 private fun Face(activity: SecondaryHomeActivity, dim: Boolean, resumed: Boolean) {
-    val now by rememberMinute(resumed)
+    val now by rememberMinuteMs()
     val app = (SecondaryHome.front as? SecondaryHome.Front.App)?.pkg
     val label = remember(app) { app?.let { RunningGames.appLabel(activity, it) } }
     var moving by remember(app) { mutableStateOf(false) }
@@ -271,10 +273,14 @@ private fun GuestLibrary(activity: SecondaryHomeActivity, main: io.github.zahakj
         LibraryGuest.attach(activity, scope.coroutineContext[androidx.compose.runtime.MonotonicFrameClock])
         onDispose { LibraryGuest.detach(activity) }
     }
+    val view = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(Unit) {
         // Already holding the controller (the user touched down here first): the library takes the focus now.
+        PageFocus.awaitItem(view)
         if (activity.hasWindowFocus()) activity.takeLibraryFocus()
     }
+    // The top screen's own rests with it ([FrameGate]): a theme chosen down here is put on from here.
+    Themes.Driver()
     SwapStage(ScreenSlot.Bottom) {
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalContext provides main,

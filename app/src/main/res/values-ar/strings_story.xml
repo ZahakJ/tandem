@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="story_week">أسبوعك</string>
+    <string name="story_month">شهرك</string>
+    <string name="story_year">عامك %1$d</string>
+    <string name="story_library">مكتبتك</string>
+    <string name="story_all">منذ البداية</string>
+    <string name="story_days">آخر 30 يومًا</string>
+    <string name="story_tab_week">هذا الأسبوع</string>
+    <string name="story_tab_month">هذا الشهر</string>
+    <string name="story_tab_year">هذا العام</string>
+    <string name="story_tab_library">المكتبة</string>
+    <string name="story_none_week">لم تلعب هذا الأسبوع بعد.</string>
+    <string name="story_none_month">لم تلعب هذا الشهر بعد.</string>
+    <string name="story_none_year">لم تلعب هذا العام بعد.</string>
+    <string name="story_none_days">لم تلعب في آخر 30 يومًا.</string>
+    <string name="story_all_in">%1$s، كلها في %2$s.</string>
+    <string name="story_all_on">%1$s، كلها على %2$s.</string>
+    <string name="story_most">أكثرها في %1$s.</string>
+    <string name="story_most_on">أكثرها على %1$s.</string>
+    <string name="story_ahead">%1$s في المقدّمة.</string>
+    <string name="story_pair">%1$s، %2$s</string>
+    <string name="story_sentence">%1$s.</string>
+    <string name="story_longest">أطول جلسة</string>
+    <string name="story_daypart">أكثر ما تلعب</string>
+    <string name="story_daypart_morning">في الصباح</string>
+    <string name="story_daypart_afternoon">بعد الظهر</string>
+    <string name="story_daypart_evening">في المساء</string>
+    <string name="story_daypart_night">في الليل</string>
+    <string name="story_busiest">أكثر الشهور لعبًا</string>
+    <string name="story_days_played">أيام اللعب</string>
+    <string name="story_average">متوسط الجلسة</string>
+    <string name="story_backlog_about">قائمة الانتظار: %1$s تقريبًا</string>
+    <string name="story_backlog_least">قائمة الانتظار: %1$s على الأقل</string>
+    <string name="story_unsorted">لُعبت بلا حالة</string>
+    <string name="story_unsorted_sub">رتّبها بالزر A</string>
+    <string name="story_hint_sort">ترتيب</string>
+    <string name="story_finished_year">أنهيتها هذا العام</string>
+    <string name="story_completed_of">%1$d من %2$d أنهيتها</string>
+    <string name="story_more_help">إحصاءات بطرق أخرى، وحفظ الصورة في ملف.</string>
+    <string name="story_save">حفظ الصورة</string>
+    <string name="story_saved">حُفظت في ROMs/screenshots</string>
+    <string name="story_save_failed">تعذّر حفظ الصورة</string>
+    <plurals name="story_across">
+        <item quantity="zero">%1$s في %2$d لعبة.</item>
+        <item quantity="one">%1$s في لعبة واحدة.</item>
+        <item quantity="two">%1$s في لعبتين.</item>
+        <item quantity="few">%1$s في %2$d ألعاب.</item>
+        <item quantity="many">%1$s في %2$d لعبة.</item>
+        <item quantity="other">%1$s في %2$d لعبة.</item>
+    </plurals>
+    <plurals name="story_across_systems">
+        <item quantity="zero">%1$s على %2$d منصّة.</item>
+        <item quantity="one">%1$s على منصّة واحدة.</item>
+        <item quantity="two">%1$s على منصّتين.</item>
+        <item quantity="few">%1$s على %2$d منصّات.</item>
+        <item quantity="many">%1$s على %2$d منصّة.</item>
+        <item quantity="other">%1$s على %2$d منصّة.</item>
+    </plurals>
+    <plurals name="story_on_days">
+        <item quantity="zero">%1$s في %2$d يوم.</item>
+        <item quantity="one">%1$s في يوم واحد.</item>
+        <item quantity="two">%1$s في يومين.</item>
+        <item quantity="few">%1$s في %2$d أيام.</item>
+        <item quantity="many">%1$s في %2$d يومًا.</item>
+        <item quantity="other">%1$s في %2$d يومًا.</item>
+    </plurals>
+    <plurals name="story_games">
+        <item quantity="zero">%1$d لعبة</item>
+        <item quantity="one">لعبة واحدة</item>
+        <item quantity="two">لعبتان</item>
+        <item quantity="few">%1$d ألعاب</item>
+        <item quantity="many">%1$d لعبة</item>
+        <item quantity="other">%1$d لعبة</item>
+    </plurals>
+    <plurals name="story_library_line">
+        <item quantity="zero">%1$d لعبة لها حالة.</item>
+        <item quantity="one">لعبة واحدة لها حالة.</item>
+        <item quantity="two">لعبتان لهما حالة.</item>
+        <item quantity="few">%1$d ألعاب لها حالة.</item>
+        <item quantity="many">%1$d لعبة لها حالة.</item>
+        <item quantity="other">%1$d لعبة لها حالة.</item>
+    </plurals>
+</resources>

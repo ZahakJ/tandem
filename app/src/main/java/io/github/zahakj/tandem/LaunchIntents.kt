@@ -30,6 +30,13 @@ sealed interface LaunchProblem {
     data class AppMissing(override val game: Game) : LaunchProblem
     /** A hidden game that should play offline, and the handheld couldn't be confirmed offline (Offline.kt). */
     class NotOffline(override val game: Game, val plan: Launcher.Plan) : LaunchProblem
+    /**
+     * Its save was left half moved. [access]: only because Tandem may not reach it any more. [sure]: the player wants to
+     * start it all the same, and is told what that means first.
+     */
+    data class HalfSave(override val game: Game, val plan: Launcher.Plan, val access: Boolean, val sure: Boolean = false) : LaunchProblem
+    /** The player went back while the game waited for its save: nothing to explain. */
+    data class Left(override val game: Game) : LaunchProblem
 }
 
 /** Thrown while building an intent when the game file can't be turned into what the emulator needs. */
@@ -42,6 +49,8 @@ class BadShortcutException(message: String) : Exception(message)
  * - {file.fileuri} always file://
  * - {file.id} the id inside a small shortcut file, e.g. "PCSA00011" from "[vita_game_id] PCSA00011" or a GameNative app id
  * - {file.text} the shortcut file's first line, as written
+ * - {file.winpath} the path with backslashes
+ * - {inject.file} all the small file says, {inject.stem.ext} what the file beside it with that extension says (ES-DE's %INJECT%)
  * - {storage} internal storage (/storage/emulated/0), {roms} the ROMs folder, {package} the emulator's package
  */
 object LaunchIntents {
@@ -120,16 +129,20 @@ object LaunchIntents {
                 "file.name" -> file.name
                 "file.stem" -> file.nameWithoutExtension
                 "file.ext" -> file.extension
+                "file.winpath" -> file.path.replace('/', '\\')
                 "file.dir" -> file.parent.orEmpty()
                 "file.uri" -> sharedUri.toString()
                 "file.fileuri" -> Uri.fromFile(file).toString()
                 "file.text" -> text ?: throw BadShortcutException(Tx.s(R.string.play_shortcut_empty, file.name))
                 "file.id" -> GameFiles.idIn(text) ?: throw BadShortcutException(Tx.s(R.string.play_shortcut_no_id, file.name))
                 "file.mime" -> GameFiles.mime(file)
+                "inject.file" -> GameFiles.whole(file)
                 "storage" -> Environment.getExternalStorageDirectory().path
                 "roms" -> Library.romsDir.path
                 "package" -> spec.packageName
-                else -> if (name.startsWith("tags.")) {
+                else -> if (name.startsWith("inject.stem.")) {
+                    GameFiles.whole(File(file.parentFile, file.nameWithoutExtension + "." + name.removePrefix("inject.stem.")))
+                } else if (name.startsWith("tags.")) {
                     // A "[name] value" line in a Daijisho-style template file; a plain id file works too.
                     tags[name.removePrefix("tags.").lowercase()] ?: (if (strict) null else GameFiles.idIn(text))
                         ?: throw BadShortcutException(Tx.s(R.string.play_shortcut_no_tag, file.name, name.removePrefix("tags.")))
@@ -149,6 +162,12 @@ object GameFiles {
         return runCatching {
             file.bufferedReader().useLines { lines -> lines.map { it.trim().removePrefix("﻿") }.firstOrNull { it.isNotEmpty() && !it.startsWith("#") } }
         }.getOrNull()
+    }
+
+    /** All of a small [file], as one line's worth: what ES-DE hands over for %INJECT% (4096 bytes at most). */
+    fun whole(file: File): String {
+        val text = if (!file.isFile || file.length() > 4096) null else runCatching { file.readText() }.getOrNull()
+        return text?.removePrefix("\uFEFF")?.trim()?.takeIf { it.isNotEmpty() } ?: throw BadShortcutException(Tx.s(R.string.play_shortcut_empty, file.name))
     }
 
     /** "[name] value" lines (Daijisho player template files), keyed by lowercase name. */

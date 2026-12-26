@@ -120,13 +120,14 @@ internal fun SettingsHomeTile(
                 )
             },
         )
-        Column(Modifier.fillMaxSize().padding(12.dp)) {
+        val narrow = oneNarrow
+        Column(Modifier.fillMaxSize().padding(if (narrow) 9.dp else 12.dp)) {
             // The header: the medallion and the page's name on one line, the same height on every tile, so names
             // line up across a row whether they take one line or two.
-            Row(Modifier.fillMaxWidth().height(TileHeader), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().height(if (narrow) TileHeader * textRoom.coerceAtMost(1.1f) else TileHeader), verticalAlignment = Alignment.CenterVertically) {
                 // The medallion: a soft accent disc at rest, filled with the accent while highlighted. It drifts a touch
                 // against the sketch's sway, and rises a little.
-                Box(
+                if (!narrow) Box(
                     Modifier.size(30.dp)
                         .graphicsLayer {
                             val s = sway()
@@ -145,7 +146,7 @@ internal fun SettingsHomeTile(
                         },
                     contentAlignment = Alignment.Center,
                 ) { GlyphIcon(glyph, lerp(ink, t.onAccent, f.value), Modifier.padding(7.dp)) }
-                Spacer(Modifier.width(8.dp))
+                if (!narrow) Spacer(Modifier.width(8.dp))
                 TileName(name, nameStyle, Modifier.weight(1f).fillMaxHeight())
             }
             // The sketch: one box of one size under every header, the drawing centred in it.
@@ -180,6 +181,9 @@ private val SketchHeight = 44.dp
 /** The room for a name in a one-column tile: the tile's width less its padding, the medallion and the gap after it. */
 internal val TileNameInset = 12.dp * 2 + 30.dp + 8.dp
 
+/** The same on a small one-screen handheld, whose tiles are too narrow for the medallion: the name has the line. */
+internal val NarrowTileInset = 9.dp * 2
+
 /**
  * The one size of every tile's name: titleMedium, shrunk (to 84 % at most) until every name that can be one line
  * fits [width] on one line. A name too long even then (French, Arabic) takes two lines in that size.
@@ -192,7 +196,11 @@ internal fun tileNameStyle(names: List<String>, width: Dp): TextStyle {
     return remember(names, base, room) {
         val scale = names.map { room / measurer.measure(it, base, maxLines = 1, softWrap = false).size.width }
             .filter { it >= 0.84f }.minOrNull()?.coerceAtMost(1f) ?: 1f
-        base.copy(fontSize = base.fontSize * scale, lineHeight = base.fontSize * scale * 1.1f)
+        // Two lines break between words, never inside one: the longest single word always fits.
+        val word = names.flatMap { it.split(' ') }.filter { it.isNotEmpty() }
+            .minOfOrNull { room / measurer.measure(it, base, maxLines = 1, softWrap = false).size.width } ?: 1f
+        val size = minOf(scale, (word * 0.98f).coerceAtLeast(0.6f))
+        base.copy(fontSize = base.fontSize * size, lineHeight = base.fontSize * size * 1.1f)
     }
 }
 
@@ -206,7 +214,7 @@ private fun TileName(name: String, style: TextStyle, modifier: Modifier) {
             maxW == Constraints.Infinity || measurer.measure(name, style, maxLines = 1, softWrap = false).size.width <= maxW
         }
         if (oneLine) FitText(name, style, minScale = 0.95f)
-        else ShrinkText(name, style, maxLines = 2, minScale = 0.8f)
+        else ShrinkText(name, style, maxLines = 2, minScale = if (oneNarrow) 0.6f else 0.8f)
     } }
 }
 
@@ -287,7 +295,8 @@ private fun ScreensHint() {
     val accent = Palette.Accent
     val look = Store.settings.look
     val single = SystemPrefs.data.singleScreen
-    val swapped = look.swapScreens && !single
+    val one = !ScreenRoles.hasBottom
+    val swapped = look.swapScreens && !single && !one
     Canvas(Modifier.fillMaxHeight().aspectRatio(1.15f)) {
         val h = size.height
         val w = size.width
@@ -313,6 +322,12 @@ private fun ScreensHint() {
         }
         val topS = Size(topW, topH)
         val botS = Size(botW, botH)
+        // A handheld with one screen: just that, in the middle.
+        if (one) {
+            val s = Size(w, w * 9f / 16f)
+            lit(Offset(0f, (h - s.height) / 2f), s)
+            return@Canvas
+        }
         if (swapped) plain(tl, topS) else lit(tl, topS)
         when {
             single -> drawRoundRect(

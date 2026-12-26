@@ -33,7 +33,7 @@ Storage can't measure apps and emulator data; both say so.
 
 ## Storage
 
-![System on the Storage tab: 238 GB free with a coloured bar and a list of what fills it (Games, PC games, Art & videos, Emulator data, Tandem); on the right the Places: Internal storage, ROMs, Largest files, Emulator caches and Old shader caches, each with its size.](../../site/assets/screenshots/guide/system-storage.webp "Storage")
+![System on the Storage tab: 238 GB free with a colored bar and a list of what fills it (Games, PC games, Art & videos, Emulator data, Tandem); on the right the Places: Internal storage, ROMs, Largest files, Emulator caches and Old shader caches, each with its size.](../../site/assets/screenshots/guide/system-storage.webp "Storage")
 
 - **Free space** and a bar of what fills the rest: **Games** (your game folders, by system), **PC games**, **Art &
   videos** (what Tandem downloaded), **Emulator data**, **Tandem**, **Apps** and **Other**. <kbd>A</kbd> on one goes

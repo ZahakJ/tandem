@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="frame_adjust">調整</string>
+    <string name="frame_move">移動</string>
+    <string name="frame_zoom">ズーム</string>
+    <string name="frame_auto">おまかせ</string>
+    <string name="frame_soft">この大きさでは少しぼやけます</string>
+    <string name="frame_kept_toast">画像を調整しました</string>
+    <string name="frame_auto_toast">おまかせに戻しました</string>
+    <string name="frame_unreadable">この画像を開けません</string>
+</resources>

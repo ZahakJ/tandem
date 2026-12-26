@@ -80,7 +80,7 @@
     <string name="panels_quick_screensaver_start">Iniciar ahora</string>
     <string name="panels_quick_android">Android</string>
     <string name="panels_quick_android_settings">Ajustes</string>
-    <string name="panels_quick_shizuku_note">Con Shizuku, el Wi-Fi, el Bluetooth y el modo avión se cambian aquí mismo.</string>
+    <string name="panels_quick_shizuku_note">Con el acceso al dispositivo, el Wi-Fi, el Bluetooth y el modo avión se cambian aquí mismo.</string>
     <string name="panels_quick_allow_write">Permite que Tandem cambie ajustes del sistema y luego vuelve</string>
     <string name="panels_quick_saver_on">Ahorro de batería activado: pantallas quietas, sin música</string>
     <string name="panels_quick_saver_off">Ahorro de batería desactivado</string>

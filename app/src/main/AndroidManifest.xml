@@ -18,7 +18,8 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Delete game on an Android game opens the system uninstall dialog. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Installs a Tandem update the user asked for, after checking it (Updates.kt). Android asks once to allow it. -->
+    <!-- Installs a Tandem update the user asked for, after checking it (Updates.kt), or an emulator they
+         asked for (EmulatorGets.kt). Android asks once to allow it, and again for each emulator. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Scraping (when you start it), RetroAchievements, Steam and Discord (when you sign in), the look gallery (when you open
          it), Steam shortcuts' store pictures and the update check. Every address is in docs/PRIVACY.md. -->
@@ -182,6 +183,11 @@
             android:enabled="${selfUpdate}"
             android:exported="false" />
 
+        <!-- Android installer's answers while an emulator installs (EmulatorGets.kt). -->
+        <receiver
+            android:name=".EmulatorInstallReceiver"
+            android:exported="false" />
+
         <!-- Bound by a game (Peanuts' game process, BIND_IMPORTANT) so Tandem is ranked with it and lmkd doesn't kill
              Tandem mid-game (GameKeepAlive.kt). Inert: no data, no work. No permission on purpose: binding it only
              keeps Tandem alive. In Tandem's main process, the one with the bottom-screen activities. -->
@@ -280,6 +286,14 @@
             android:authorities="${applicationId}.shizuku"
             android:multiprocess="false"
             android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- Where Tandem's own helper hands itself over (access/AccessProvider.kt). Only Android's shell and root hold this
+             permission; no other app can call it, and a helper Tandem didn't start itself is turned away. -->
+        <provider
+            android:name=".access.AccessProvider"
+            android:authorities="${applicationId}.access"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 

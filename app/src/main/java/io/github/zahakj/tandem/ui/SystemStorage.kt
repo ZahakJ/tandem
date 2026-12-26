@@ -595,7 +595,7 @@ private fun StorageList() {
                 ),
                 Tx.s(if (noShizuku) R.string.system_mem_shizuku_button else R.string.system_disk_go_back),
                 Modifier.takesFocus(route, "empty", StoragePage.listSide),
-            ) { if (noShizuku) askShizuku() else StoragePage.pop() }
+            ) { if (noShizuku) askAccess(ctx) else StoragePage.pop() }
         }
         else -> {
             val keys = entries.map { "e:${it.key}" }

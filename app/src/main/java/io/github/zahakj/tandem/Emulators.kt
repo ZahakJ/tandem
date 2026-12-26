@@ -57,6 +57,7 @@ object Emulators {
                 worker.execute {
                     installed = read(ctx)
                     changes++
+                    EmulatorGets.noticed(ctx)
                 }
             }
         }
@@ -92,6 +93,8 @@ object Emulators {
      */
     fun openStore(ctx: Context, spec: LaunchSpec): Boolean {
         val page = spec.store
+        // One that Tandem knows no place for.
+        if (page == LaunchSpec.NO_STORE) return false
         val tries = buildList {
             if (page != null) {
                 val obtainium = OBTAINIUM.firstOrNull { isInstalled(it) }

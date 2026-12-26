@@ -62,6 +62,7 @@ import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import io.github.zahakj.tandem.inside.GamePictures
 import java.io.File
 
 /**
@@ -149,8 +150,8 @@ object GameEditor {
     private fun quickArt(g: Game): Set<MediaKind> {
         val lib = Libraries.of(g) ?: return emptySet()
         return buildSet {
-            if (lib.box(g) != null) add(MediaKind.Box)
-            if (lib.hero(g) != null) add(MediaKind.Hero)
+            if (lib.ownBox(g) != null) add(MediaKind.Box)
+            if (lib.ownHero(g) != null) add(MediaKind.Hero)
             if (FileChecks.file(g.meta.logo) != null || lib.art.find(io.github.zahakj.tandem.ArtIndex.Kind.Logo, g) != null) add(MediaKind.Logo)
         }
     }
@@ -330,6 +331,13 @@ private fun ArtChooserPanel() {
             val candidates = gal?.byKind?.get(kind).orEmpty()
             val minSize = when (kind) { MediaKind.Hero -> 200.dp; MediaKind.Logo -> 170.dp; else -> 112.dp }
             val tiles = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+            // The picture in the game's own file, whatever art it has now.
+            val inside by androidx.compose.runtime.produceState<File?>(null, g.key, kind, Libraries.all) {
+                value = withContext(Dispatchers.IO) {
+                    GamePictures.lookNow(g)
+                    when (kind) { MediaKind.Box -> GamePictures.cover(g); MediaKind.Hero -> GamePictures.wide(g); else -> null }
+                }
+            }
             LazyVerticalGrid(
                 GridCells.Adaptive(minSize),
                 Modifier.weight(1f).fillMaxWidth().fadingEdges(tiles),
@@ -350,6 +358,19 @@ private fun ArtChooserPanel() {
                         FocusMemory.remember(routeKey, "device")
                         Scraper.resetArt(g, kind)
                         Toasts.show(Tx.s(R.string.library_art_automatic_again, kind.label))
+                    }
+                }
+                inside?.let { f ->
+                    item(key = "game:${kind.name}") {
+                        CandidateTile(Candidate(kind, Tx.s(R.string.library_art_origin_game), f.path, f.path), Modifier.remembersFocus(routeKey, "game", false)) {
+                            if (saving) return@CandidateTile
+                            saving = true
+                            scope.launch {
+                                val ok = runCatching { Scraper.useLocal(g, kind, withContext(Dispatchers.IO) { f.readBytes() }) }.getOrDefault(false)
+                                saving = false
+                                Toasts.show(if (ok) Tx.s(R.string.library_art_updated, kind.label) else Tx.s(R.string.library_art_bad_picture))
+                            }
+                        }
                     }
                 }
                 items(candidates, key = { "${kind.name}:${it.url}" }) { c ->
@@ -388,6 +409,10 @@ private fun ArtChooserPanel() {
                         style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+            if (ScreenRoles.alone) FitHints(Modifier.padding(start = 18.dp, end = 18.dp, bottom = 10.dp)) {
+                ButtonHint("A", Tx.s(R.string.common_choose), Palette.Mint)
+                ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender, onClick = { GameEditor.closeChooser() })
             }
         }
     }

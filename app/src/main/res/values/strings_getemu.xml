@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Get your emulators": a step of the first setup, and a page in Settings. -->
+    <string name="getemu_title">Get your emulators</string>
+    <string name="getemu_detail">Your games need these apps. Each one comes from its own maker.</string>
+    <!-- No games yet. -->
+    <string name="getemu_title_pick">What do you want to play?</string>
+    <string name="getemu_detail_pick">Pick your systems, and Tandem gets an emulator for each.</string>
+    <string name="getemu_title_ready">Your emulators are ready</string>
+    <string name="getemu_detail_ready">There is nothing to get.</string>
+    <!-- The button. %1$d emulators, %2$s their size: "433 MB". -->
+    <plurals name="getemu_get">
+        <item quantity="one">Get %1$d emulator · %2$s</item>
+        <item quantity="other">Get %1$d emulators · %2$s</item>
+    </plurals>
+    <!-- The same when they all come from the Play Store. -->
+    <plurals name="getemu_get_store">
+        <item quantity="one">Get %1$d emulator</item>
+        <item quantity="other">Get %1$d emulators</item>
+    </plurals>
+    <!-- Before the small icons of the systems that can play already. -->
+    <string name="getemu_ready">Ready to play</string>
+    <!-- Before the small icons of systems without a good emulator for Android. -->
+    <string name="getemu_none">No good emulator yet</string>
+    <string name="getemu_files">Emulators may ask for files from your own console.</string>
+    <string name="getemu_heavy">May be too heavy</string>
+    <!-- %1$d GB of memory. -->
+    <string name="getemu_slow">Best with %1$d GB of RAM</string>
+    <string name="getemu_skip_one">Don\'t get one</string>
+    <!-- The title over the choices for one system: "Nintendo DS". -->
+    <string name="getemu_choose">An emulator for %1$s</string>
+    <string name="getemu_suggested">Suggested</string>
+    <!-- Over small system icons, each opens its own choices. -->
+    <string name="getemu_other_for">Another one for</string>
+    <!-- One line on what an emulator is good for. -->
+    <string name="getemu_why_most">Runs most games well</string>
+    <string name="getemu_why_one_app">One app for many systems</string>
+    <string name="getemu_why_two_screens">Made for two screens</string>
+    <string name="getemu_why_steady">Simple and steady</string>
+    <string name="getemu_why_early">Still early: some games won\'t run</string>
+    <string name="getemu_why_native">Turns each game into its own app</string>
+    <string name="getemu_why_pc_stores">Your Steam, Epic and GOG games</string>
+    <string name="getemu_why_pc_files">Runs Windows games you copied over</string>
+    <!-- While the makers are asked what is newest. -->
+    <string name="getemu_looking">Looking for the newest versions…</string>
+    <!-- The title over the list to say yes to. -->
+    <string name="getemu_list">Get these?</string>
+    <string name="getemu_list_detail">Android asks you before it installs each one.</string>
+    <!-- The button that says yes. %1$s: the size, "433 MB". -->
+    <string name="getemu_download">Download · %1$s</string>
+    <!-- The same when nothing is downloaded: they open in the Play Store. -->
+    <string name="getemu_go">Go on</string>
+    <!-- Where an emulator comes from. -->
+    <string name="getemu_play">Play Store</string>
+    <!-- The same: the website of the people who make it. -->
+    <string name="getemu_page">Its own website</string>
+    <!-- Obtainium is an app that keeps other apps updated. -->
+    <string name="getemu_use_obtainium">Use Obtainium</string>
+    <!-- Tandem downloads them itself again. -->
+    <string name="getemu_use_here">Download here</string>
+    <!-- %1$s: a size, "1.2 GB". -->
+    <string name="getemu_room">Make %1$s of room first</string>
+    <string name="getemu_offline">There is no internet</string>
+    <string name="getemu_private">Private mode is on</string>
+    <string name="getemu_mobile">You are not on Wi-Fi</string>
+    <!-- Downloads over mobile data, this once. -->
+    <string name="getemu_mobile_yes">Use mobile data</string>
+    <!-- Pressed: the downloads start once there is Wi-Fi. -->
+    <string name="getemu_wait_wifi">Wait for Wi-Fi</string>
+    <string name="getemu_waits_wifi">Waiting for Wi-Fi</string>
+    <string name="getemu_waits_net">Waiting for the internet</string>
+    <!-- The title while they come. -->
+    <string name="getemu_coming">Your emulators are coming</string>
+    <string name="getemu_coming_detail">You can go on meanwhile.</string>
+    <!-- The title once nothing is left to come. -->
+    <string name="getemu_over">That is all of them</string>
+    <string name="getemu_over_some">Some didn\'t come</string>
+    <string name="getemu_over_some_detail">Choose one to try it again.</string>
+    <string name="getemu_st_waiting">Waiting</string>
+    <string name="getemu_st_paused">Paused</string>
+    <!-- The downloaded file is looked at: is it whole, and from its maker? -->
+    <string name="getemu_st_checking">Checking</string>
+    <string name="getemu_st_ready">Ready to install</string>
+    <!-- Android's own question is on the screen. -->
+    <string name="getemu_st_asking">Android is asking</string>
+    <string name="getemu_st_done">Installed</string>
+    <string name="getemu_no_away">Its server doesn\'t answer</string>
+    <string name="getemu_no_gone">The file isn\'t there any more</string>
+    <string name="getemu_no_room">Not enough room</string>
+    <string name="getemu_no_damaged">The file came damaged</string>
+    <!-- The file carries another signature than its maker's, so it may be a fake. -->
+    <string name="getemu_no_key">Not signed by its maker</string>
+    <string name="getemu_no_other">It is a different app</string>
+    <string name="getemu_no_android">Needs a newer Android</string>
+    <!-- The person said no to Android's question. -->
+    <string name="getemu_no_declined">Not installed</string>
+    <string name="getemu_no_refused">Android didn\'t install it</string>
+    <string name="getemu_allow">Android wants to know if Tandem may install apps</string>
+    <!-- Opens Android's page for it. -->
+    <string name="getemu_allow_yes">Allow</string>
+    <string name="getemu_open_play">Open the Play Store</string>
+    <!-- Opens its maker's website. -->
+    <string name="getemu_open_page">Open its website</string>
+    <string name="getemu_open_obtainium">Open Obtainium</string>
+    <!-- %1$s: names of RetroArch cores, "mGBA, Snes9x". RetroArch downloads them itself, in its own menu. -->
+    <string name="getemu_cores">In RetroArch, load these cores: %1$s</string>
+    <!-- In Android's notification. -->
+    <string name="getemu_note">Getting an emulator</string>
+    <string name="getemu_all_here">Your emulators are ready to install</string>
+    <!-- The row in Settings, and the button when a game can't start. -->
+    <string name="getemu_row">Get emulators</string>
+    <string name="getemu_row_help">The right app for each of your systems.</string>
+    <string name="getemu_row_ready">All set</string>
+    <!-- The button when a game has nothing to play it. -->
+    <string name="getemu_problem">Get an emulator</string>
+    <string name="getemu_problem_text">Get one, then press A on %1$s again.</string>
+    <!-- Of the emulators to get, how many open in the Play Store. -->
+    <plurals name="getemu_in_play">
+        <item quantity="one">%1$d opens in the Play Store</item>
+        <item quantity="other">%1$d open in the Play Store</item>
+    </plurals>
+    <!-- The same where there is no Play Store: on their makers' websites. -->
+    <plurals name="getemu_on_page">
+        <item quantity="one">%1$d opens on its website</item>
+        <item quantity="other">%1$d open on their websites</item>
+    </plurals>
+    <!-- The row in Settings: systems without anything to play them. -->
+    <plurals name="getemu_row_value">
+        <item quantity="one">%1$d system needs one</item>
+        <item quantity="other">%1$d systems need one</item>
+    </plurals>
+</resources>

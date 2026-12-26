@@ -12,6 +12,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -38,6 +39,8 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import coil.request.SuccessResult
 import coil.transform.Transformation
+import io.github.zahakj.tandem.data.ArtFrame
+import io.github.zahakj.tandem.data.Framing
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Game
 import java.io.File
@@ -78,9 +81,13 @@ internal fun prismBackdropSize(w: Dp, h: Dp): IntSize {
     return IntSize((w.value * scale).roundToInt().coerceAtLeast(1), (h.value * scale).roundToInt().coerceAtLeast(1))
 }
 
-internal fun prismBackdropRequest(context: Context, file: File, size: IntSize, rtl: Boolean, stamp: Int) =
-    ImageRequest.Builder(context).data(file).size(size.width, size.height)
-        .allowHardware(false).transformations(PrismBackdrop(size.width, size.height, rtl, stamp)).build()
+internal fun prismBackdropRequest(context: Context, file: File, size: IntSize, rtl: Boolean, stamp: Int, frame: ArtFrame? = null) =
+    ImageRequest.Builder(context).data(file).apply {
+        if (frame == null) size(size.width, size.height) else size(FramedSize(file, size.width, size.height, frame.zoom))
+    }.allowHardware(false).transformations(PrismBackdrop(size.width, size.height, rtl, stamp, frame)).build()
+
+/** The frame Prism's backdrop [file] shows through on [slot]. */
+internal fun prismFrame(file: File, slot: ScreenSlot): ArtFrame? = ArtFrames.of(file, slot.art)
 
 @Composable
 private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
@@ -100,12 +107,13 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
     }
     val stamp = file?.let { Images.stampOf(it.path) } ?: 0
     val size = prismBackdropSize(w, h)
+    val frame = remember(file, stamp, game?.meta, slot) { file?.let { prismFrame(it, slot) } }
     // Changing selection cancels only the pending decode. Keep the last result on screen
     // while scrolling, and start the first load as soon as the console opens.
-    val ready by produceState<Bitmap?>(null, game?.key, file, stamp, size, rtl, still, showGame) {
+    val ready by produceState<Bitmap?>(null, game?.key, file, stamp, size, rtl, still, showGame, frame) {
         if (!still && value != null && showGame) delay(85)
         value = file?.let {
-            val request = prismBackdropRequest(context, it, size, rtl, stamp)
+            val request = prismBackdropRequest(context, it, size, rtl, stamp, frame)
             val result = context.imageLoader.execute(request) as? SuccessResult
             (result?.drawable as? BitmapDrawable)?.bitmap
         }
@@ -151,7 +159,7 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
     WallpaperCover.Cover(slot, home && opaque && base != null)
     // Both textures are opaque. Only the one on top fades during a game-to-game swap.
     // Measured once (ArtLights) for the band under the lists, which deepens over bright art (PrismHome).
-    val report = rememberArtReport(file)
+    val report = rememberArtReport(file, remember(frame) { frame?.let(::FrameAlign) ?: Alignment.Center })
     base?.let {
         Image(remember(it) { it.asImageBitmap() }, null, Modifier.fillMaxSize().then(report).graphicsLayer {
             compositingStrategy = CompositingStrategy.ModulateAlpha
@@ -169,9 +177,9 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
 // Bake the crop and contrast into one opaque texture on Coil's worker. Keep the upper
 // artwork bright, with a darker strip under the titles and a soft shadow behind the icons.
 private class PrismBackdrop(
-    private val width: Int, private val height: Int, private val rtl: Boolean, stamp: Int,
+    private val width: Int, private val height: Int, private val rtl: Boolean, stamp: Int, private val frame: ArtFrame?,
 ) : Transformation {
-    override val cacheKey = "prism-backdrop:$width:$height:$rtl:$stamp"
+    override val cacheKey = "prism-backdrop:$width:$height:$rtl:$stamp" + (frame?.let { ":${it.x}:${it.y}:${it.zoom}" } ?: "")
 
     override suspend fun transform(input: Bitmap, size: coil.size.Size): Bitmap {
         val result = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -183,7 +191,19 @@ private class PrismBackdrop(
         val y = (h - input.height * zoom) / 2
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         canvas.drawColor(0xff10121c.toInt())
-        canvas.drawBitmap(input, null, android.graphics.RectF(x, y, w - x, h - y), paint)
+        if (frame == null) canvas.drawBitmap(input, null, android.graphics.RectF(x, y, w - x, h - y), paint)
+        else {
+            val at = Framing.place(frame, input.width.toFloat(), input.height.toFloat(), w, h)
+            if (!at.covers(w, h)) {
+                // Whole: over a copy of itself shrunk to a few px and stretched, which blurs it.
+                val tiny = Bitmap.createScaledBitmap(input, 24, (24f * input.height / input.width).roundToInt().coerceIn(1, 64), true)
+                paint.alpha = 190
+                canvas.drawBitmap(tiny, null, android.graphics.RectF(x, y, w - x, h - y), paint)
+                paint.alpha = 255
+                if (tiny !== input) tiny.recycle()
+            }
+            canvas.drawBitmap(input, null, android.graphics.RectF(at.left, at.top, at.left + at.width, at.top + at.height), paint)
+        }
         paint.shader = LinearGradient(0f, 0f, 0f, h,
             intArrayOf(0x4B050812, 0x0C050812, 0x32050812, 0x9E050812.toInt(),
                 0xA3050812.toInt(), 0x66050812, 0x8B050812.toInt()),

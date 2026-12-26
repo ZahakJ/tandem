@@ -22,7 +22,7 @@
     <string name="monitor_fg_graph">屏幕显示的帧，含补帧</string>
 
     <string name="monitor_verdict">结论</string>
-    <string name="monitor_v_no_access">这个应用没有帧数据：请启动 Shizuku，或允许 Tandem 使用 root</string>
+    <string name="monitor_v_no_access">这个应用没有帧数据：请打开“设备权限”</string>
     <string name="monitor_v_waiting">正在测帧…</string>
     <string name="monitor_v_paused">没有新帧：暂停了，或是静止画面</string>
     <string name="monitor_v_thermal">过热降频</string>
@@ -68,9 +68,9 @@
     <string name="monitor_pressure">等内存 %1$d%%</string>
 
     <string name="monitor_timing">正在测：%1$s</string>
-    <string name="monitor_no_shizuku">帧、GPU 和 CPU 需要 Shizuku 或 root。温度、功耗和内存不用它们也能显示。</string>
+    <string name="monitor_no_shizuku">帧、GPU 和 CPU 需要“设备权限”。温度、功耗和内存不用它也能显示。</string>
     <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
-    <string name="monitor_no_shell_game">帧数据来自游戏本身。GPU 和 CPU 负载需要 Shizuku 或 root。</string>
+    <string name="monitor_no_shell_game">帧数据来自游戏本身。GPU 和 CPU 负载需要“设备权限”。</string>
     <string name="monitor_cost">监控自身开销：采样 %1$s%%，含绘制的监控 %2$s%%，Shell %3$s%%（单核）</string>
     <string name="monitor_cost_in_app">监控自身开销：采样 %1$s%%，含本界面的 Tandem %2$s%%，Shell %3$s%%（单核）</string>
     <string name="monitor_last_press">中间键上一次按下：%1$s</string>
@@ -78,7 +78,8 @@
     <string name="monitor_close">关闭</string>
 
     <string name="monitor_show_bottom">在下屏显示</string>
-    <string name="monitor_no_overlay">Tandem 还不能显示在其他应用上层。请在 Android 设置里允许，或启动 Shizuku。</string>
+    <string name="monitor_show_one">显示面板</string>
+    <string name="monitor_no_overlay">Tandem 还不能显示在其他应用上层。请在 Android 设置里允许，或打开“设备权限”。</string>
     <string name="monitor_process_ok">监控正在运行，响应正常</string>
     <string name="monitor_process_down">监控没有响应：这个键交还给 AYN 的面板</string>
     <string name="monitor_key_learned">Tandem 已认得这个键（键码 %1$d），AYN 的面板不会再弹出</string>
@@ -91,15 +92,12 @@
     <string name="monitor_explain_verdict">根据实测，是什么拖慢了游戏：先看温度，再看内存、GPU 和 CPU，最后看节奏是否均匀。</string>
 
     <string name="monitor_sub_help">选择监控显示的内容。</string>
-    <string name="monitor_middle_sub_help">选择中间键的功能。</string>
-    <string name="monitor_middle">中间键打开</string>
     <string name="monitor_middle_words">中间键</string>
-    <string name="monitor_middle_help">选择中间键打开哪个面板。</string>
     <string name="monitor_middle_away">其他主屏幕下也可用</string>
     <string name="monitor_middle_away_help">主屏幕是其他应用时，中间键仍归 Tandem 使用。</string>
     <string name="monitor_middle_away_words">在 Tandem 之外</string>
     <string name="monitor_ayn_off">隐藏 AYN 面板</string>
-    <string name="monitor_ayn_off_help">通过 Shizuku 阻止 AYN 自带面板打开。</string>
+    <string name="monitor_ayn_off_help">阻止 AYN 自带面板打开。</string>
     <string name="monitor_ayn_restore">恢复 AYN 面板</string>
     <string name="monitor_ayn_restore_help">让中间键重新打开 AYN 面板。</string>
     <string name="monitor_ayn_restore_value">已停用</string>
@@ -212,8 +210,6 @@
     <string name="monitor_overlay">显示在其他应用上层</string>
     <string name="monitor_overlay_off">不能显示在其他应用上层 · 去允许</string>
     <string name="monitor_overlay_help">允许 Tandem 显示在其他应用上层，才能使用此按键。</string>
-    <string name="monitor_preset_value">双击左下键</string>
-    <string name="monitor_preset_help">双击左下角的按键。</string>
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
     <string name="monitor_pick_title">请按一个键</string>
     <string name="monitor_pick_detail">接下来按下的键会用来打开 Tandem 监控。选一个游戏用不到的键；或者之后改成“双击”或“长按”，这样平时按它仍会传给游戏。</string>
@@ -225,4 +221,17 @@
     <string name="monitor_ayn_off_ask">隐藏 AYN 面板？</string>
     <string name="monitor_ayn_off_ask_detail">卸载 Tandem 前请先关闭此项，以恢复面板。</string>
     <string name="monitor_ayn_off_yes">隐藏</string>
+    <string name="monitor_panel">监控面板</string>
+    <string name="monitor_panel_sub_help">选择打开哪个面板，以及如何打开。</string>
+    <string name="monitor_panel_help">选择打开哪个面板。</string>
+    <string name="monitor_panel_of">%1$s 的面板</string>
+    <string name="monitor_panel_both">两者都用</string>
+    <string name="monitor_panel_press_hold">短按：%1$s，长按：%2$s</string>
+    <string name="monitor_panel_press_double">短按：%1$s，双击：%2$s</string>
+    <string name="monitor_panel_flash">%1$s 的面板可能会闪现一下。</string>
+    <string name="monitor_panel_keeps">%1$s 自带的按键仍会打开它的面板。</string>
+    <string name="monitor_screen">显示在</string>
+    <string name="monitor_screen_help">选择 Tandem 面板在哪个屏幕打开。</string>
+    <string name="monitor_pick_detail_own">按下监控按键，或游戏中用不到的任意按键。</string>
+    <string name="monitor_own_button">%1$s 的按键</string>
 </resources>

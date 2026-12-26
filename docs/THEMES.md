@@ -1,6 +1,6 @@
 # Themes
 
-Tandem ships with five themes (Pastel Night, Paper, Mist, OLED Black and Hearth) and reads theme packs from your ROMs folder: its own, and packs in the Cocoon theme format. Pick one in **Settings › Make it yours**; it applies instantly with a short cross-fade. Everything a theme sets (accent, corners, highlight, surface, motion, wallpapers, icon style) can be overridden there too.
+Tandem ships with six themes (Pastel Night, Coral, Paper, Mist, OLED Black and Hearth) and reads theme packs from your ROMs folder: its own, and packs in the Cocoon theme format. Pick one in **Settings › Make it yours**; it applies instantly with a short cross-fade. Everything a theme sets (accent, corners, highlight, surface, motion, wallpapers, icon style) can be overridden there too.
 
 ## Built-in themes
 
@@ -8,10 +8,11 @@ Five themes are built in. All their art is original and drawn by Tandem.
 
 | Theme | Look | Backdrop | Icon style |
 | --- | --- | --- | --- |
-| Pastel Night (`pastel-night`) | The default: soft night sky, candy colours | Blobs | Glossy bubble |
-| Paper (`paper`) | Light and warm: ivory paper, deep pigment colours | Blobs | Flat |
-| Mist (`mist`) | Light and cool: blue-grey daylight, outline highlight | Waves | Flat |
+| Pastel Night (`pastel-night`) | The default: soft night sky, candy colors | Blobs | Glossy bubble |
+| Paper (`paper`) | Light and warm: ivory paper, deep pigment colors | Blobs | Flat |
+| Mist (`mist`) | Light and cool: blue-gray daylight, outline highlight | Waves | Flat |
 | OLED Black (`oled`) | True black, cyan accent, outline highlight | Plain | Flat |
+| Coral (`coral`) | Dark: a lake after sunset over both screens, coral accent | Its own pictures | Glossy bubble |
 | Hearth (`hearth`) | Warm dark: brown-black, amber accent | Fireflies | Glossy bubble |
 
 Tandem used to ship 21 more (Cartridge, Neon Arcade, Cozy Farm and the rest). Their backdrops are all still there as
@@ -19,12 +20,12 @@ wallpapers (`backdrop` below, and **Make it yours › Wallpaper**), and their ic
 theme or a pack's `base` that names one of them becomes the built-in theme closest to it (`BuiltInThemes.renamed`):
 light ones Paper, the darkest OLED Black, the rest Pastel Night.
 
-A chosen accent colour is shifted towards the theme's text colour until it stands out from the background (a contrast
+A chosen accent color is shifted towards the theme's text color until it stands out from the background (a contrast
 of 3:1, `Themes.readableOn`), so an accent picked on a dark theme still shows on Paper, and a dark one on OLED Black.
 
 ### System icons
 
-Without a pack, every system tile shows a little original drawing of its kind of device (clamshell, landscape or brick handheld, hybrid, console, controller, disc, cartridge, computer, phone, arcade cabinet, screen, book) with the system's short name, in the theme's icon style: glossy bubble, neon outline, pixel, flat, clear plastic, chrome, LCD, sticker or carved. **Make it yours › Layout & icons › Icon art** picks a drawn style, one pack's icons, an art set or real art, with any theme. On **Theme**, a theme pack shows its own art and a built-in theme shows Tandem's drawn icons; a pack's art (a theme pack, or a Cocoon smart-folder pack in `ROMs/assets/smart_folders`) shows with a built-in theme only when you pick it there. The art sets (Tandem's own drawn sets: Pastel Pop, Neon Arcade, Paper Cartridge, Minimal Mono; see the [guide](guide/themes.md#art-sets)) come before any pack's system art, and a system can pick its own set or keep the pack's art in its artwork studio. A shared look carries the set ids in `look.json` (`artSet`, `systemArtSets`), never pictures. Real art (`Look.systemArt`) and a system's **From the web** picks use system art fetched from the web ([guide](guide/scraping.md#system-art)); it comes before the art set for every system and never travel in a shared look.
+Without a pack, every system tile shows a little original drawing of that system's own machine (or, with **Drawings show**, what its games come on, its controller or a simple shape) with the system's short name, in the theme's icon style: glossy bubble, neon outline, pixel, flat, clear plastic, chrome, LCD, sticker or carved. **Make it yours › Layout & icons › Icon art** picks a drawn style, one pack's icons, an art set or real art, with any theme. On **Theme**, a theme pack shows its own art and a built-in theme shows Tandem's drawn icons; a pack's art (a theme pack, or a Cocoon smart-folder pack in `ROMs/assets/smart_folders`) shows with a built-in theme only when you pick it there. The art sets (Tandem's own drawn sets: Pastel Pop, Neon Arcade, Paper Cartridge, Minimal Mono; see the [guide](guide/themes.md#art-sets)) come before any pack's system art, and a system can pick its own set or keep the pack's art in its artwork studio. A shared look carries the set ids in `look.json` (`artSet`, `systemArtSets`), never pictures. Real art (`Look.systemArt`) and a system's **From the web** picks use system art fetched from the web ([guide](guide/scraping.md#system-art)); it comes before the art set for every system and never travel in a shared look.
 
 ## Theme packs
 
@@ -37,9 +38,9 @@ Without a pack, every system tile shows a little original drawing of its kind of
 
 **Make it yours › Theme packs › Manage packs** lists every pack with a live preview, its author and what it brings. Press A on a pack to:
 
-- **Use this theme**: its colours, wallpapers, icons, heroes and logos.
+- **Use this theme**: its colors, wallpapers, icons, heroes and logos.
 - **Use its icons with my theme**: keep your theme, borrow the pack's art.
-- Switch **Colours**, **Wallpaper**, **System icons**, **Heroes & logos**, **Cover frames**, **Music** and **Sounds** on or off independently (the last two only for a pack that has them; they are `PackParts.music` and `sounds`, also switched in **Sound & music › Theme pack**). With colours off the pack sits on top of the theme it builds on.
+- Switch **Colors**, **Wallpaper**, **System icons**, **Heroes & logos**, **Cover frames**, **Music** and **Sounds** on or off independently (the last two only for a pack that has them; they are `PackParts.music` and `sounds`, also switched in **Sound & music › Theme pack**). With colors off the pack sits on top of the theme it builds on.
 - **Remove pack** (only packs in `ROMs/tandem/themes`; Cocoon's own are left alone).
 
 ### Importing Cocoon packs
@@ -50,7 +51,7 @@ Packs you already downloaded in Cocoon show up by themselves, with their art, mu
 
 To keep a pack (or bring one from another device), use **Import a folder** or **Import a .zip** in Manage packs and pick the pack folder, or a zip of it. Tandem copies it into `ROMs/tandem/themes/<name>/`. A zip may hold the theme folder itself or put it one or two levels down; it can also include the asset packs (`smart_folders/...`, `icon_overlays/...`) next to `theme.json`. An icon pack on its own (a `smart_folders` pack without a theme) imports too and shows up under **Icon art**.
 
-Tandem never downloads packs and never talks to Cocoon's catalogue. Packs belong to their authors: keep their names and credits, and share them the way the author asks.
+Tandem never downloads packs and never talks to Cocoon's catalog. Packs belong to their authors: keep their names and credits, and share them the way the author asks.
 
 What Tandem reads from a Cocoon theme (see `docs/example-cocoon-theme.json`):
 
@@ -58,10 +59,10 @@ What Tandem reads from a Cocoon theme (see `docs/example-cocoon-theme.json`):
 | --- | --- |
 | `theme_mode` (`dark`, `oled`, `light`) | The base theme (Pastel Night, OLED Black or Paper) |
 | `background_gradient_start` / `_end` | Background and deep background |
-| `card_gradient_start` (or `tile_background`) | Card colour; the raised card is a touch lighter |
+| `card_gradient_start` (or `tile_background`) | Card color; the raised card is a touch lighter |
 | `text_primary`, `text_secondary` | Text and muted text |
 | `accent_gradient_start` / `_end` | Accent (and lavender) / sky |
-| `accent_glow` | Highlight glow colour (made opaque) |
+| `accent_glow` | Highlight glow color (made opaque) |
 | `success`, `warning` | Mint, butter |
 | `settings.icon_roundness` | Corner radius (a share of a 104 dp card) |
 | `settings.hover_scale` | Focus zoom |
@@ -139,9 +140,9 @@ my-pack/
 
 | Key | Values |
 | --- | --- |
-| `base` | `pastel-night`, `paper`, `mist`, `oled` or `hearth` (an old theme id still works, as above) |
+| `base` | `pastel-night`, `coral`, `paper`, `mist`, `oled` or `hearth` (an old theme id still works, as above) |
 | `mode` | `dark`, `oled` or `light` (used when there is no `base`) |
-| colours | `#RRGGBB`, `#AARRGGBB` or `rgba(r,g,b,a)`. `mint`, `peach`, `lavender`, `sky` and `butter` are the five colours Tandem uses for systems and collections; `on_accent` is text drawn on top of them |
+| colors | `#RRGGBB`, `#AARRGGBB` or `rgba(r,g,b,a)`. `mint`, `peach`, `lavender`, `sky` and `butter` are the five colors Tandem uses for systems and collections; `on_accent` is text drawn on top of them |
 | `shape.corner` | Card corner radius in dp (0 to 60) |
 | `shape.focus_scale` | How much the highlighted card grows, 1.0 to 1.3 (large items always grow less) |
 | `shape.highlight` | `glow`, `outline`, `lift` or `pulse` |
@@ -152,12 +153,13 @@ my-pack/
 | `overlay` | `none`, `scanlines` or `dot_matrix` |
 | `icon_style` | `bubble`, `neon`, `pixel`, `flat`, `plastic`, `chrome`, `lcd`, `sticker` or `rune` (carved) |
 | `wallpaper.top` / `wallpaper.bottom` | A picture (PNG, JPG, WebP) or video (MP4, WebM, MKV) in the pack folder |
+| `wallpaper.top_frame` / `wallpaper.bottom_frame` | Optional, for a picture: which part of it shows, as `{ "x": 0.5, "y": 0.4, "zoom": 1.2 }`. `x` and `y` are the point of the picture at the middle of the screen (0 to 1), `zoom` how close it is: 1 just fills the screen, less shows more of the picture, 4 is the closest. Without it the middle shows. **Adjust** in Tandem writes the same numbers when you share a look |
 | `music` | Optional list of audio files in the pack, in play order. Without it, every file in `music/` plays, by name |
 | `icon_scale` | Grid size multiplier, 0.6 to 1.6 (1 by default) |
 | `hero_logo_scale` | Logo width over a system's hero, as a share of it (0.2 to 1) |
 | `hero_gradient` | `fade`, `strong`, `vignette` or `none` |
 
-A bright or busy wallpaper is fine: help lines, empty pages and prompts sit on a card of the pack's `card` colour,
+A bright or busy wallpaper is fine: help lines, empty pages and prompts sit on a card of the pack's `card` color,
 made opaque enough (whatever its alpha) that `text` reaches a contrast of 4.5:1 over any picture, and `muted` is
 shifted towards `text` where it would read less than that.
 
@@ -199,9 +201,10 @@ Videos play muted, looping and hardware decoded. The player is released whenever
 
 ## Sounds and music
 
-Tandem's UI sounds (nine packs: Modern, Playful, Chiptune, Bubbly, Minimal, Studio, Glass, Air and Thock) and its three
-built-in soundtracks, three rhythm beds of calm background music with no tune at all (Plaza, the default:
-marimba and brushes; Lagoon: a kalimba bossa at dusk; Terrace: fingerpicked guitar for the morning; the
+Tandem's UI sounds (nine packs: Modern, Playful, Chiptune, Bubbly, Minimal, Studio, Glass, Air and Thock) and its six
+built-in soundtracks, background music with no tune at all (three calm and airy: Cloud, the default of a new
+setup: slow pads and no beat; Lamp: a soft electric piano; Shore: glassy notes over a far sea; and three rhythm
+beds: Lagoon: a kalimba bossa at dusk; Plaza: marimba and brushes; Terrace: fingerpicked guitar for the morning; the
 chosen one plays everywhere, with a short jingle, Passby, for good news), are synthesized by Tandem as it runs, so there are no sound files. Pip's voice is synthesized too: two to four soft, hummed notes with Pip's messages. Your own
 music goes in `ROMs/tandem/music/` (MP3, OGG, Opus, FLAC, M4A, WAV), picked with **Sound & music › Music** (My music).
 There are no system or game jingles: a game starts with the launch sound of whatever sound pack is playing.

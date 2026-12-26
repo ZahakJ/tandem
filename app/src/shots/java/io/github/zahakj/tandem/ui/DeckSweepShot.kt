@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -58,6 +59,9 @@ class DeckSweepShot {
     private val px = 369f / 160f
     private val deckW = 537
     private val deckH = 468
+    /** The room the deck gets when it isn't the usual one, and whether it is the one that shares a screen with the home. */
+    private var room by mutableStateOf<Pair<Int, Int>?>(null)
+    private var slim by mutableStateOf(false)
     private var font by mutableFloatStateOf(1f)
     private val faults = ArrayList<String>()
     private val sheet = ArrayList<Pair<String, Bitmap>>()
@@ -190,7 +194,7 @@ class DeckSweepShot {
             }
             if (!held) return
             for (r in rows) {
-                if (r.en != DockPicker.ROW && r.en != BarPicker.ROW && (r.toggle != null || (r.options == null && r.slider == null))) continue
+                if (r.en != DockPicker.ROW && r.en != BarPicker.ROW && r.en != RowPicker.ROW && (r.toggle != null || (r.options == null && r.slider == null))) continue
                 Studio.tapKnob(r.en)
                 settle()
                 if (Studio.level != Studio.Level.Adjust) continue
@@ -231,7 +235,7 @@ class DeckSweepShot {
                 TandemTheme {
                     Themes.Driver()
                     settingsCatalog()
-                    Box(Modifier.fillMaxSize().background(Palette.NightDeep)) { StudioDeck(Modifier.size(deckW.dp, deckH.dp)) }
+                    Box(Modifier.fillMaxSize().background(Palette.NightDeep)) { StudioDeck(Modifier.size((room?.first ?: deckW).dp, (room?.second ?: deckH).dp), slim = slim) }
                 }
             }
         }
@@ -295,5 +299,60 @@ class DeckSweepShot {
             if (picture) sheetOut("sheet-$layout-$lang-large")
         }
         report("sweep-languages")
+    }
+
+    /**
+     * With next to no room, as the deck has for a moment while it opens: every tab and part of [layout] is laid out
+     * without an error (Android checks a shape's corners as it is placed, so nothing needs to be drawn).
+     */
+    private fun tight(layout: String) {
+        start()
+        Store.updateSettings { it.copy(look = it.look.copy(homeLayout = layout)) }
+        fun all(what: String) {
+            for (beside in listOf(true, false)) for ((w, h) in listOf(833 to 0, 833 to 60, 833 to 150, 833 to 175, 833 to 190, 833 to 232, 60 to 232, 0 to 0)) {
+                slim = beside; room = w to h
+                runCatching { rule.mainClock.advanceTimeBy(64); rule.waitForIdle() }.onFailure { throw AssertionError("$what, $w x $h, beside the home: $beside", it) }
+            }
+        }
+        for (tab in Studio.Tab.entries) {
+            Studio.show(tab = tab); settle(); all("$tab")
+            if (tab == Studio.Tab.Parts) for (spot in Studio.spots()) {
+                Studio.show(spot = spot.id); settle()
+                Studio.rows().chunked(StudioPlan.COLUMNS).forEach { Studio.focusKnob(it.first().en); settle(); all("${spot.id}, ${it.first().en}") }
+            }
+        }
+    }
+
+    @Test fun noRoomCarousel() = tight("carousel")
+    @Test fun noRoomGrid() = tight("grid")
+    @Test fun noRoomStage() = tight("stage")
+
+    /** The pictures that size themselves by the room they get, in boxes down to nothing. */
+    @Test fun picturesWithoutRoom() {
+        Store.init(ApplicationProvider.getApplicationContext())
+        Lang.choose("en")
+        library()
+        var box by mutableStateOf(120 to 90)
+        var which by mutableStateOf(0)
+        val roms = java.nio.file.Files.createTempDirectory("roms").toFile()
+        val p = Libraries.all!!.first().platform
+        val game = Game(p, File(roms, "${p.id}/Made up.rom"), "Made up", null)
+        val cover = File(roms, "downloaded_media/${p.id}/covers/Made up.png").apply { parentFile!!.mkdirs() }
+        cover.outputStream().use { Bitmap.createBitmap(30, 40, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        Libraries.all = listOf(PlatformLibrary(p, listOf(game), ArtIndex(listOf(p.id), false, listOf(roms), roms)))
+        assertTrue("the made-up cover is found", Libraries.of(game)?.box(game) != null)
+        val pictures: List<Pair<String, @androidx.compose.runtime.Composable () -> Unit>> = listOf(
+            "icon style" to { IconStyleScene(Themes.live.iconStyle) },
+            "drawn icon" to { DrawnIcon("GBA", Devices.of("gba"), Palette.Mint, (box.first - 32).dp / 3) },
+            "theme" to { ThemeMiniature(Store.allSettings.look, Modifier.fillMaxSize(), tile = (box.second - 12).dp) },
+            "glyph" to { GlyphChip(Glyph.Play, Palette.Mint, (box.second - 12).dp) },
+            "covers" to { CoverWall(listOf(game), Palette.Mint, Modifier.fillMaxSize()) },
+        )
+        rule.mainClock.autoAdvance = false
+        rule.setContent { TandemTheme { Box(Modifier.size(box.first.dp, box.second.dp)) { pictures[which].second() } } }
+        for (i in pictures.indices) for ((w, h) in listOf(120 to 90, 60 to 20, 40 to 12, 20 to 8, 8 to 40, 40 to 1, 40 to 0, 0 to 0)) {
+            which = i; box = w to h
+            runCatching { rule.mainClock.advanceTimeBy(64); rule.waitForIdle() }.onFailure { throw AssertionError("${pictures[i].first}, $w x $h", it) }
+        }
     }
 }

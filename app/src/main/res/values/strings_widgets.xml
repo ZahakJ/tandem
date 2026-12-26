@@ -138,9 +138,6 @@
     <string name="widgets_bottom_greeting">Greeting</string>
     <string name="widgets_bottom_help">Choose what the bottom screen shows when idle.</string>
 
-    <!-- Lengths of time in widgets: "45m", "2h 5m". -->
-    <string name="widgets_minutes">%1$dm</string>
-    <string name="widgets_hours_minutes">%1$dh %2$dm</string>
     <string name="widgets_under_minute">under 1m</string>
 
     <!-- The storage widget. -->
@@ -177,18 +174,16 @@
     <string name="widgets_battery_warm">%1$s · warm</string>
 
     <!-- The clock widget. Date patterns use java.time DateTimeFormatter letters: reorder them as your language writes dates. -->
-    <string name="widgets_date_short">EEE d MMM</string>
-    <string name="widgets_date_day_month">d MMMM</string>
     <!-- %1$s is the style's name. -->
     <string name="widgets_clock_style">Clock style: %1$s</string>
 
     <!-- The Now playing widget. -->
     <string name="widgets_np_start">Start a game and it\'ll wait here</string>
-    <string name="widgets_np_shizuku">Allow Tandem in Shizuku to see running games</string>
+    <string name="widgets_np_shizuku">Turn on Device access to see running games</string>
     <string name="widgets_np_nothing">Nothing running</string>
     <string name="widgets_np_cant_see">Can\'t see games</string>
     <string name="widgets_np_wait">Games you leave open wait here</string>
-    <string name="widgets_np_needs">Needs Shizuku</string>
+    <string name="widgets_np_needs">Needs device access</string>
     <string name="widgets_np_running">● Running</string>
     <!-- "SNES · 25m this time". -->
     <string name="widgets_np_this_time">%1$s · %2$s this time</string>
@@ -247,7 +242,7 @@
     <string name="widgets_pip_bed">One more level, then bed?</string>
     <string name="widgets_pip_morning">Good morning! Quick game before the day?</string>
     <string name="widgets_pip_afternoon">Afternoon break? I\'ll keep your seat warm.</string>
-    <string name="widgets_pip_evening">Cosy evening. What are we playing?</string>
+    <string name="widgets_pip_evening">Cozy evening. What are we playing?</string>
     <plurals name="widgets_pip_streak">
         <item quantity="one">%1$d day in a row! Look at you go.</item>
         <item quantity="other">%1$d days in a row! Look at you go.</item>

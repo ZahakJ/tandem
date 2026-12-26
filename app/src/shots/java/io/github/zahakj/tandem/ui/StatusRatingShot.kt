@@ -137,9 +137,10 @@ class StatusRatingShot {
         while (StatusEditor.open) StatusEditor.back()
         settle()
 
-        StatsTabs.tab = StatsTabs.LIBRARY; Nav.goNow(Route.Stats); settle(3500); save("stats-library")
-        FocusMemory.remember("stats:library", "top:${games[1].key}"); Nav.focusTick++; settle(3000); save("stats-top")
+        StatsUi.show(StatsUi.Tab.Library); settle(3500); save("stats-library")
+        StatsUi.stepIn(StatsUi.Step.Status(StatsUi.TOP)); settle(3000); save("stats-top")
         StatusSorter.open(); settle(); save("stats-sorter"); StatusSorter.close(); settle()
+        StatsUi.close(); settle()
     }
 
     private fun ratings(tag: String) {
@@ -159,8 +160,8 @@ class StatusRatingShot {
         assertEquals("the downloaded one is as it was", 0.82f, g.meta.rating)
 
         menu(games[4]); Nav.closeMenus(); settle(); save("details")
-        Nav.goNow(Route.Tool("journal")); settle(2500); save("journal")
-        Nav.back(); settle()
+        JournalUi.show(); settle(2500); save("journal")
+        JournalUi.close(); settle()
         Nav.search = true; settle(); SearchState.filter = SearchFilter(myRating = 0.8f, status = "own:b"); settle(); save("search")
     }
 

@@ -32,7 +32,7 @@ The words Tandem uses in Arabic, chosen once and used everywhere. Read this befo
 Tandem, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB, SteamGridDB,
 ScreenScraper, HowLongToBeat, Sunshine, Moonlight, Eden Duo, Peanuts Native, the emulators, system and console
 names (Switch, PlayStation, Game Boy…: Nintendo and Sony market them in Latin letters in the Arab world), game
-titles, song titles and soundtrack names (Plaza, Lagoon, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG),
+titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG),
 button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD", "USB", "Wi-Fi", "GPL-3.0".
 
 ## Android's own words (match the device)
@@ -84,7 +84,7 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Side panel | اللوحة الجانبية | |
 | Theme | سمة (سمات) | Android's Arabic word |
 | Theme pack | حزمة سمة (حزم السمات) | |
-| Accent colour | لون التمييز | Android's Arabic |
+| Accent color | لون التمييز | Android's Arabic |
 | Highlight / highlighted | التحديد / المحدّد | What the cursor is on |
 | Surface | الملمس | What cards are "made of": texture reads better than "سطح" |
 | Reduce motion | تقليل الحركة | iOS/Android accessibility wording |
@@ -130,7 +130,7 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Tuck away | خبّئها | Playful, a little conspiratorial |
 | Private mode | الوضع الخاص | Samsung's Arabic name for the same idea |
 | PIN | رمز PIN | Android |
-| Favourite | المفضّلة | |
+| Favorite | المفضّلة | |
 | Button prompts | رموز الأزرار | |
 | Rebind buttons | إعادة تعيين الأزرار | |
 | Swap screens | تبديل الشاشتين | |
@@ -167,6 +167,8 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Shuffle | تشغيل عشوائي | Android music apps |
 | Soundtrack (built-in) | الموسيقى المدمجة | |
 | Tile (on the grid or home) | مربع (مربعات) | |
+| Tiles show / Drawings show (Icon art rows) | ما تعرضه المربعات / موضوع الرسوم | |
+| Drawings show: Console / Games / Controller / Simple shape | الكونسول / الألعاب / ذراع التحكّم / شكل بسيط | Never الجهاز here: that is the handheld itself |
 | Hold (a button) | مطوّلًا: "Select مطوّلًا" | Button first, then the hold |
 | Y › Move to folder | Y › نقل إلى مجلد | Menu item, quoted in other strings |
 | Y › Edit details › Manual | Y › تعديل التفاصيل › الكتيّب | Menu path, quoted in other strings |
@@ -189,7 +191,7 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Immersion mode | وضع الانغماس | |
 | Do Not Disturb | عدم الإزعاج | Android |
 | Root (Shizuku as root) | بصلاحيات الجذر | Android |
-| Play time units, short | 45د، 2س 5د | |
+| Play time units, short | 45 د، 2 س 5 د | With a space that does not break (`\u00A0`) |
 | Wait units (PIN pad) | 25 ث، 4 د، 23 س | |
 | Statuses: Backlog, Playing, Finished, Completed, Shelved, Endless | قائمة الانتظار، قيد اللعب، أنهيتها، مكتملة، مؤجّلة، بلا نهاية | |
 | Clip / Screenshot | مقطع / لقطة شاشة | |
@@ -204,7 +206,15 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Downloaded media | الوسائط المنزّلة | |
 | Scrape modes: Fill in what's missing, Redo everything | أكمِل الناقص، أعِد الكل | |
 | Fanart | فن المعجبين | |
-| Play time units, long | 45 دقيقة، ساعتان، 3 ساعات و5 د | |
+| Play time units, long | 45 دقيقة، ساعتان، 3 ساعات و5 د | Always in this form, so never after نحو, بـ or a verb («نحو ساعتان» is wrong): «المتبقي: %1$s تقريبًا» |
+| Save, saves (a game's data) | ملف الحفظ، ملفات الحفظ | Never حفظات |
+| Look again | ابحث مجددًا | |
+| Get (an emulator) | نزّل | Never أحضر; احصل على is for a key or a code |
+| Everything so far (All time) | منذ البداية | |
+| Earned (trophy, achievement) | حصلت عليها | Not yet: لم تحصل عليها بعد |
+| Archive / Archived / Get back (a game) | أرشفة / مؤرشفة / استرجاع | Say تُحذف ملفاتها and what stays. Never for Shelved (مؤجّلة) |
+| Space freed | تحرّر | |
+| To go, left | المتبقي: … | The colon keeps any number or time right |
 | In use (theme, controller) | قيد الاستخدام | Not مستخدم, which reads as "used / second-hand" |
 | Just now | للتو | |
 | Last played (label next to a date) | آخر مرة | Widget heading: آخر ما لعبته |
@@ -213,6 +223,7 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Drop / Carry (grid move hints) | ضعه / احمله | Bare وضع / حمل read as "mode" / "pregnancy" |
 | Move left / Move right (dock order) | قدّمه خطوة / أخّره خطوة | Order, not side: right in a mirrored layout |
 | Keys (B on the search keyboard) | لوحة المفاتيح | |
+| Device access / Needs device access | صلاحيات الجهاز / يحتاج صلاحيات الجهاز | In a sentence: «صلاحيات الجهاز». Built in (the choice): مدمجة في الجهاز |
 | Needs Shizuku running | يحتاج إلى تشغيل Shizuku (والسماح فيه لـ Tandem) | Short tag stays يحتاج Shizuku |
 | Any (filter value) | الكل | |
 | Dual screen assistant (AYN's app) | مساعد الشاشة المزدوجة | Check against AYN's own Arabic name if it has one |

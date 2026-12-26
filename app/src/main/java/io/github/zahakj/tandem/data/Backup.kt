@@ -41,8 +41,8 @@ enum class BackupCategory(
     @androidx.annotation.StringRes private val labelRes: Int, private val labelEn: String,
     @androidx.annotation.StringRes private val blurbRes: Int, private val blurbEn: String,
 ) {
-    Games("games", R.string.data_backup_games, "Game data", R.string.data_backup_games_blurb, "Favourites, details, play time, sessions, journal and hidden folders"),
-    Look("look", R.string.data_backup_look, "Look", R.string.data_backup_look_blurb, "Theme, colours, wallpapers, sounds and motion"),
+    Games("games", R.string.data_backup_games, "Game data", R.string.data_backup_games_blurb, "Favorites, details, play time, sessions, journal and hidden folders"),
+    Look("look", R.string.data_backup_look, "Look", R.string.data_backup_look_blurb, "Theme, colors, wallpapers, sounds and motion"),
     Layout("layout", R.string.data_backup_layout, "Layout & folders", R.string.data_backup_layout_blurb, "Icon grid, folders, dock and widgets"),
     Systems("systems", R.string.data_backup_systems, "Systems & emulators", R.string.data_backup_systems_blurb, "Emulator choices, system folders, controllers and scraping"),
     ;
@@ -126,7 +126,7 @@ object BackupFiles {
     val parts: Map<BackupCategory, List<Part>> = mapOf(
         BackupCategory.Games to listOf(
             Part("library.json"), Part("sessions.json"), Part("journal.json"), Part("achievements.json"), Part("steam.json"), Part("settings.json", gameFields),
-            Part(WeekStore.FILE), Part(PlazaStore.FILE), Part(OwnStore.FILE),
+            Part(WeekStore.FILE), Part(PlayNextStore.FILE), Part(PlazaStore.FILE), Part(OwnStore.FILE), Part(ArchiveStore.FILE),
         ),
         BackupCategory.Look to listOf(Part("settings.json", lookFields), Part("extras.json")),
         BackupCategory.Layout to listOf(Part("icon-grid.json"), Part("home.json"), Part("widgets.json")),
@@ -395,8 +395,10 @@ object Backups {
         val scrape = ScrapeConfig.settings
         val appPrefs = AppPrefs.data
         val week = WeekStore.state
+        val playNext = PlayNextStore.state
         val plaza = PlazaStore.data
         val own = OwnStore.data
+        val archive = ArchiveStore.data
         return mapOf(
             "library.json" to { json.encodeToString(meta) },
             "settings.json" to { json.encodeToString(settings) },
@@ -413,14 +415,16 @@ object Backups {
             "scraping.json" to { json.encodeToString(scrape) },
             BackupFiles.APP_PREFS to { AppPrefs.encode(appPrefs) },
             WeekStore.FILE to { WeekStore.encode(week) },
+            PlayNextStore.FILE to { PlayNextStore.encode(playNext) },
             PlazaStore.FILE to { PlazaStore.encode(plaza) },
             OwnStore.FILE to { OwnStore.encode(own) },
+            ArchiveStore.FILE to { ArchiveStore.encode(archive) },
         )
     }
 
     private fun initAll(ctx: Context) {
         Store.init(ctx); HomeStore.init(ctx); WidgetStore.init(ctx); IconGridStore.init(ctx); SystemPrefs.init(ctx)
-        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlazaStore.init(ctx); OwnStore.init(ctx)
+        ControllerStore.init(ctx); ExtrasStore.init(ctx); ScrapeConfig.init(ctx); AppPrefs.init(ctx); SteamStore.init(ctx); WeekStore.init(ctx); PlayNextStore.init(ctx); PlazaStore.init(ctx); OwnStore.init(ctx); ArchiveStore.init(ctx)
     }
 
     fun appVersion(ctx: Context): String =
@@ -454,7 +458,7 @@ object Backups {
         initAll(ctx)
         return BackupFiles.restore(s, ctx.applicationContext.filesDir, categories, ::check) { cat ->
             when (cat) {
-                BackupCategory.Games -> { Store.reload(); HomeStore.reload(); ExtrasStore.reload(); SteamStore.reload(); WeekStore.reload(); PlazaStore.reload(); OwnStore.reload() }
+                BackupCategory.Games -> { Store.reload(); HomeStore.reload(); ExtrasStore.reload(); SteamStore.reload(); WeekStore.reload(); PlayNextStore.reload(); PlazaStore.reload(); OwnStore.reload(); ArchiveStore.restored() }
                 BackupCategory.Look -> { Store.reload(); ExtrasStore.reload() }
                 BackupCategory.Layout -> { IconGridStore.reload(); HomeStore.reload(); WidgetStore.reload() }
                 BackupCategory.Systems -> { SystemPrefs.reload(); AppPrefs.reload(); ControllerStore.reload(); ScrapeConfig.reload() }
@@ -480,8 +484,10 @@ object Backups {
             "scraping.json" -> Json { ignoreUnknownKeys = true; coerceInputValues = true }.decodeFromString<ScrapeSettings>(text)
             BackupFiles.APP_PREFS -> json.decodeFromString<AppsData>(text)
             WeekStore.FILE -> WeekStore.decode(text)
+            PlayNextStore.FILE -> PlayNextStore.decode(text)
             PlazaStore.FILE -> PlazaStore.decode(text)
             OwnStore.FILE -> OwnStore.decode(text)
+            ArchiveStore.FILE -> json.decodeFromString<ArchiveData>(text)
             else -> json.parseToJsonElement(text)
         }
     }

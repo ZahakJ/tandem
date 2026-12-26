@@ -114,10 +114,12 @@ object BugReport {
         line("Show hidden", s.showHidden)
         line("Close previous game", home.closePrevious)
         line("Companion screen", home.companion)
-        line("Shizuku", runCatching { Shell.ready() }.getOrDefault(false))
+        line("Device access", "${io.github.zahakj.tandem.access.Access.way(ctx)?.id ?: "not chosen"}, ${if (runCatching { Shell.ready() }.getOrDefault(false)) "works" else "doesn't work"}" +
+            " (the handheld's own: ${if (io.github.zahakj.tandem.access.Handheld.offered == true) "there" else "not there"}, ${io.github.zahakj.tandem.access.Handheld.state})")
         line("Own platforms.json", File(Library.romsDir, "tandem/platforms.json").isFile)
         line("Extra game folders", SystemPrefs.data.roots.size)
         line("Watch folders", s.watchFolders)
+        line("Pictures from games", s.gamePictures)
         line("RetroAchievements", if (HomeStore.ra.user.isNotBlank()) "signed in, ${if (HomeStore.ra.enabled) "on" else "off"}" else "no")
         line("Steam", if (SteamStore.account.signedIn) "signed in" else "no")
         line("Scraping sources", ScrapeConfig.settings.order.filter { it !in ScrapeConfig.settings.off }.joinToString())
@@ -125,7 +127,7 @@ object BugReport {
         appendLine("Systems (games, emulator):")
         for (lib in Libraries.all.orEmpty().sortedBy { it.platform.id }) {
             val visible = lib.games.count { !Privacy.isHidden(it) }
-            val player = runCatching { lib.platform.players.firstOrNull()?.name }.getOrNull() ?: "none installed"
+            val player = runCatching { lib.platform.players.firstOrNull()?.let { it.title ?: it.name } }.getOrNull() ?: "none installed"
             appendLine("  ${lib.platform.id}: $visible, $player")
         }
     }

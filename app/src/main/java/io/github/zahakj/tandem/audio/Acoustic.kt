@@ -22,7 +22,7 @@ internal object Tables {
     private var rate = 0
     private var cache = arrayOfNulls<FloatArray>(Osc.entries.size * 128)
 
-    fun isTable(o: Osc) = o == Osc.Strings || o == Osc.Clarinet || o == Osc.Oboe || o == Osc.Accordion || o == Osc.Horn || o == Osc.ConcertFlute
+    fun isTable(o: Osc) = o == Osc.Strings || o == Osc.Clarinet || o == Osc.Oboe || o == Osc.Accordion || o == Osc.Horn || o == Osc.ConcertFlute || o == Osc.Warm
 
     @Synchronized
     fun get(o: Osc, midi: Int, rate: Int): FloatArray {
@@ -50,6 +50,8 @@ internal object Tables {
         Osc.Accordion -> h.toDouble().pow(-0.75) * (0.6 + 0.8 * bump(f, 1300.0, 0.6)) * lp(f, 3800.0, 3)
         Osc.Horn -> h.toDouble().pow(-1.3) * (1 + 0.6 * bump(f, 400.0, 0.6)) * lp(f, 1700.0, 3)
         Osc.ConcertFlute -> when (h) { 1 -> 1.0; 2 -> 0.3; 3 -> 0.11; 4 -> 0.045; 5 -> 0.02; else -> 0.0 }
+        // Like a saw behind a thick curtain: a strong fundamental, a little octave, next to nothing over 3 kHz.
+        Osc.Warm -> h.toDouble().pow(-1.25) * lp(f, 1500.0, 2)
         else -> if (h == 1) 1.0 else 0.0
     }
 
@@ -83,10 +85,10 @@ internal object Modes {
 
     /**
      * Fills [freq], [amp], [t60] and returns how many partials there are. [vel] is the raw key velocity (0..1), which
-     * sets brightness as well as loudness. [seed] gives each note its own tiny detuning of the string unisons.
+     * sets brightness as well as loudness; nothing over [top] Hz is made. [seed] gives each note its own tiny detuning of the string unisons.
      */
-    fun fill(o: Osc, midi: Int, f0: Double, vel: Float, rate: Int, seed: Float, freq: DoubleArray, amp: DoubleArray, t60: DoubleArray): Int {
-        val limit = minOf(rate * 0.42, if (o == Osc.Piano) 12000.0 else 9500.0)
+    fun fill(o: Osc, midi: Int, f0: Double, vel: Float, rate: Int, seed: Float, freq: DoubleArray, amp: DoubleArray, t60: DoubleArray, top: Double = Double.MAX_VALUE): Int {
+        val limit = minOf(rate * 0.42, if (o == Osc.Piano) 12000.0 else 9500.0, top)
         var n = 0
         fun add(f: Double, a: Double, t: Double) {
             if (f >= limit || n >= freq.size || a < 1e-4) return

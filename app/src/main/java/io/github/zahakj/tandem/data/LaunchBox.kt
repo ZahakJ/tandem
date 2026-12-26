@@ -63,9 +63,16 @@ data class LbGame(
     val images: List<LbImage>,
 )
 
-/** What to look up: [key] identifies the caller's game, [platform] is a LaunchBox platform name. */
-/** A game to find on LaunchBox [platform] by any of [titles]; when it isn't there, on [fallback] (a Switch 2 game on Switch). */
-data class LbQuery(val key: String, val platform: String, val titles: List<String>, val fallback: String? = null)
+/**
+ * A game to find: [key] identifies the caller's, by any of [titles] on LaunchBox [platform]; when it isn't there, on
+ * [fallbacks] in turn (a Switch 2 game on Switch). [parents] are names of the game it is a version of, asked only when
+ * no list has its own. With [numbers] a name that is only close must have the same numbers: arcade games come in long
+ * rows of sequels ("Metal Slug 5" is not Metal Slug).
+ */
+data class LbQuery(
+    val key: String, val platform: String, val titles: List<String>, val fallbacks: List<String> = emptyList(),
+    val parents: List<String> = emptyList(), val numbers: Boolean = false,
+)
 
 /**
  * Title matching keys: "The Legend of Zelda: Breath of the Wild (USA) [v1.6]" -> "legend of zelda breath of wild".
@@ -304,16 +311,13 @@ class LbIndex(private val dir: File) {
 
     private class Name(val id: Int, val tokens: Set<String>, val main: Boolean)
 
-    /** Finds the best game for each query. Queries on platforms the index doesn't have are skipped. */
-    fun find(queries: List<LbQuery>): Map<String, LbGame> {
-        val out = HashMap<String, LbGame>()
-        for ((platform, qs) in queries.groupBy { it.platform }) {
-            val pdir = File(dir, LbIndexBuilder.dirName(platform))
-            val namesFile = File(pdir, "names.tsv")
-            if (!namesFile.isFile) continue
-            val byKey = HashMap<String, MutableList<Name>>()
-            val all = ArrayList<Name>()
-            namesFile.forEachLine { line ->
+    /** One platform's names, read once for all the ways they are looked through. */
+    private class Names(file: File) {
+        val byKey = HashMap<String, MutableList<Name>>()
+        private val all = ArrayList<Name>()
+
+        init {
+            file.forEachLine { line ->
                 val c = Tsv.split(line)
                 if (c.size < 3) return@forEachLine
                 val id = c[0].toIntOrNull() ?: return@forEachLine
@@ -322,40 +326,64 @@ class LbIndex(private val dir: File) {
                 byKey.getOrPut(key) { mutableListOf() } += n
                 all += n
             }
-            var byWord: HashMap<String, MutableList<Name>>? = null
-            var byLoose: HashMap<String, MutableList<Name>>? = null
-            val matched = HashMap<String, Int>()
-            for (q in qs) {
-                val keys = q.titles.map(LbNames::key).filter { it.isNotEmpty() }.distinct()
-                val exact = keys.flatMap { byKey[it].orEmpty() }
-                val pick = exact.firstOrNull { it.main } ?: exact.firstOrNull() ?: run {
-                    // The same name give or take edition words ("Deluxe", "Definitive Edition").
-                    val loose = byLoose ?: HashMap<String, MutableList<Name>>().also { m ->
-                        for ((k, ns) in byKey) LbNames.loose(k)?.let { l -> m.getOrPut(l) { mutableListOf() } += ns }
-                        byLoose = m
-                    }
-                    val near = keys.mapNotNull(LbNames::loose).flatMap { loose[it].orEmpty() }
-                    near.firstOrNull { it.main } ?: near.firstOrNull()
-                } ?: run {
-                    // No exact name: the closest title by shared words, if it's close enough.
-                    val words = byWord ?: HashMap<String, MutableList<Name>>().also { m ->
-                        for (n in all) for (t in n.tokens) m.getOrPut(t) { mutableListOf() } += n
-                        byWord = m
-                    }
-                    var best: Name? = null
-                    var bestScore = 0f
-                    for (k in keys) {
-                        val t = k.split(' ').toSet()
-                        for (n in t.flatMap { words[it].orEmpty() }.distinct()) {
-                            val s = LbNames.dice(t, n.tokens) + if (n.main) 0.001f else 0f
-                            if (s > bestScore) { bestScore = s; best = n }
-                        }
-                    }
-                    best?.takeIf { bestScore >= 0.8f }
+        }
+
+        private val byLoose: Map<String, List<Name>> by lazy {
+            HashMap<String, MutableList<Name>>().also { m -> for ((k, ns) in byKey) LbNames.loose(k)?.let { l -> m.getOrPut(l) { mutableListOf() } += ns } }
+        }
+        private val byWord: Map<String, List<Name>> by lazy {
+            HashMap<String, MutableList<Name>>().also { m -> for (n in all) for (t in n.tokens) m.getOrPut(t) { mutableListOf() } += n }
+        }
+
+        private fun best(names: List<Name>) = names.firstOrNull { it.main } ?: names.firstOrNull()
+
+        fun exact(keys: List<String>): Name? = best(keys.flatMap { byKey[it].orEmpty() })
+
+        /** The same name give or take edition words ("Deluxe", "Definitive Edition"), else the closest by shared words, if it's close enough. */
+        fun near(keys: List<String>, numbers: Boolean): Name? {
+            best(keys.mapNotNull(LbNames::loose).flatMap { byLoose[it].orEmpty() })?.let { return it }
+            var best: Name? = null
+            var bestScore = 0f
+            for (k in keys) {
+                val t = k.split(' ').toSet()
+                for (n in t.flatMap { byWord[it].orEmpty() }.distinct()) {
+                    if (numbers && digits(t) != digits(n.tokens)) continue
+                    val s = LbNames.dice(t, n.tokens) + if (n.main) 0.001f else 0f
+                    if (s > bestScore) { bestScore = s; best = n }
                 }
-                if (pick != null) matched[q.key] = pick.id
             }
-            if (matched.isEmpty()) continue
+            return best?.takeIf { bestScore >= 0.8f }
+        }
+
+        private fun digits(words: Set<String>) = words.filterTo(HashSet()) { w -> w.any(Char::isDigit) }
+    }
+
+    /**
+     * Finds the best game for each query: the very name on any of its platforms first, then its parent's, then a close
+     * one. Platforms the index doesn't have are skipped.
+     */
+    fun find(queries: List<LbQuery>): Map<String, LbGame> {
+        val out = HashMap<String, LbGame>()
+        // One platform's names in memory at a time: the queries go round by round, each round platform by platform.
+        val found = HashMap<String, Pair<String, Int>>()
+        fun round(titles: (LbQuery) -> List<String>, look: Names.(List<String>, LbQuery) -> Name?) {
+            val depth = queries.maxOfOrNull { it.fallbacks.size + 1 } ?: return
+            for (step in 0 until depth) {
+                val left = queries.filter { it.key !in found && titles(it).isNotEmpty() }
+                for ((platform, qs) in left.groupBy { q -> if (step == 0) q.platform else q.fallbacks.getOrNull(step - 1) }) {
+                    val file = File(dir, "${LbIndexBuilder.dirName(platform ?: continue)}/names.tsv")
+                    if (!file.isFile) continue
+                    val names = Names(file)
+                    for (q in qs) names.look(titles(q).map(LbNames::key).filter { it.isNotEmpty() }.distinct(), q)?.let { found[q.key] = platform to it.id }
+                }
+            }
+        }
+        round({ it.titles }) { keys, _ -> exact(keys) }
+        round({ it.parents }) { keys, _ -> exact(keys) }
+        round({ it.titles }) { keys, q -> near(keys, q.numbers) }
+        for ((platform, of) in found.entries.groupBy { it.value.first }) {
+            val pdir = File(dir, LbIndexBuilder.dirName(platform))
+            val matched = of.associate { it.key to it.value.second }
             val ids = matched.values.toHashSet()
             val rows = HashMap<Int, List<String>>()
             File(pdir, "games.tsv").takeIf { it.isFile }?.forEachLine { line ->
@@ -394,9 +422,6 @@ class LbIndex(private val dir: File) {
                 )
             }
         }
-        // Not found on its own platform: try its fallback (a Switch 2 game LaunchBox lists only under Switch).
-        val again = queries.filter { it.key !in out && it.fallback != null }.map { it.copy(platform = it.fallback!!, fallback = null) }
-        if (again.isNotEmpty()) find(again).forEach { (k, v) -> out.putIfAbsent(k, v) }
         return out
     }
 

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Get your emulators": a step of the first setup, and a page in Settings. -->
+    <string name="getemu_title">Seus emuladores</string>
+    <string name="getemu_detail">Os seus jogos precisam destes apps. Cada um vem dos próprios criadores.</string>
+    <!-- No games yet. -->
+    <string name="getemu_title_pick">O que você quer jogar?</string>
+    <string name="getemu_detail_pick">Escolha os sistemas, e o Tandem consegue um emulador para cada um.</string>
+    <string name="getemu_title_ready">Os seus emuladores estão prontos</string>
+    <string name="getemu_detail_ready">Não falta baixar nada.</string>
+    <!-- The button. %1$d emulators, %2$s their size: "433 MB". -->
+    <plurals name="getemu_get">
+        <item quantity="one">Baixar %1$d emulador · %2$s</item>
+        <item quantity="other">Baixar %1$d emuladores · %2$s</item>
+    </plurals>
+    <!-- The same when they all come from the Play Store. -->
+    <plurals name="getemu_get_store">
+        <item quantity="one">Baixar %1$d emulador</item>
+        <item quantity="other">Baixar %1$d emuladores</item>
+    </plurals>
+    <!-- Before the small icons of the systems that can play already. -->
+    <string name="getemu_ready">Prontos para jogar</string>
+    <!-- Before the small icons of systems without a good emulator for Android. -->
+    <string name="getemu_none">Ainda sem um bom emulador</string>
+    <string name="getemu_files">Os emuladores podem pedir arquivos do seu próprio console.</string>
+    <string name="getemu_heavy">Pode ser pesado demais</string>
+    <!-- %1$d GB of memory. -->
+    <string name="getemu_slow">Melhor com %1$d GB de RAM</string>
+    <string name="getemu_skip_one">Não baixar</string>
+    <!-- The title over the choices for one system: "Nintendo DS". -->
+    <string name="getemu_choose">Um emulador para %1$s</string>
+    <string name="getemu_suggested">Sugerido</string>
+    <!-- Over small system icons, each opens its own choices. -->
+    <string name="getemu_other_for">Outro para</string>
+    <!-- One line on what an emulator is good for. -->
+    <string name="getemu_why_most">Roda bem a maioria dos jogos</string>
+    <string name="getemu_why_one_app">Um só app para muitos sistemas</string>
+    <string name="getemu_why_two_screens">Feito para duas telas</string>
+    <string name="getemu_why_steady">Simples e estável</string>
+    <string name="getemu_why_early">Ainda no começo: alguns jogos não rodam</string>
+    <string name="getemu_why_native">Transforma cada jogo em um app próprio</string>
+    <string name="getemu_why_pc_stores">Os seus jogos da Steam, Epic e GOG</string>
+    <string name="getemu_why_pc_files">Roda jogos de Windows que você copiou</string>
+    <string name="getemu_looking">Procurando as versões mais novas…</string>
+    <string name="getemu_list">Baixar estes?</string>
+    <string name="getemu_list_detail">O Android pergunta antes de instalar cada um.</string>
+    <string name="getemu_download">Baixar · %1$s</string>
+    <string name="getemu_go">Continuar</string>
+    <string name="getemu_play">Play Store</string>
+    <string name="getemu_page">O próprio site</string>
+    <string name="getemu_use_obtainium">Usar o Obtainium</string>
+    <string name="getemu_use_here">Baixar aqui</string>
+    <string name="getemu_room">Libere %1$s primeiro</string>
+    <string name="getemu_offline">Sem internet</string>
+    <string name="getemu_private">O modo privado está ativado</string>
+    <string name="getemu_mobile">Você não está no Wi-Fi</string>
+    <string name="getemu_mobile_yes">Usar dados móveis</string>
+    <string name="getemu_wait_wifi">Esperar o Wi-Fi</string>
+    <string name="getemu_waits_wifi">Esperando o Wi-Fi</string>
+    <string name="getemu_waits_net">Esperando a internet</string>
+    <string name="getemu_coming">Os seus emuladores estão chegando</string>
+    <string name="getemu_coming_detail">Você pode continuar enquanto isso.</string>
+    <string name="getemu_over">Pronto, são todos</string>
+    <string name="getemu_over_some">Alguns não vieram</string>
+    <string name="getemu_over_some_detail">Escolha um para tentar de novo.</string>
+    <string name="getemu_st_waiting">Na fila</string>
+    <string name="getemu_st_paused">Pausado</string>
+    <string name="getemu_st_checking">Verificando</string>
+    <string name="getemu_st_ready">Pronto para instalar</string>
+    <string name="getemu_st_asking">O Android está perguntando</string>
+    <string name="getemu_st_done">Instalado</string>
+    <string name="getemu_no_away">O servidor não responde</string>
+    <string name="getemu_no_gone">O arquivo não existe mais</string>
+    <string name="getemu_no_room">Não há espaço suficiente</string>
+    <string name="getemu_no_damaged">O arquivo veio danificado</string>
+    <string name="getemu_no_key">Sem a assinatura dos criadores</string>
+    <string name="getemu_no_other">É outro app</string>
+    <string name="getemu_no_android">Precisa de um Android mais novo</string>
+    <string name="getemu_no_declined">Não instalado</string>
+    <string name="getemu_no_refused">O Android não instalou</string>
+    <string name="getemu_allow">O Android quer saber se o Tandem pode instalar apps</string>
+    <string name="getemu_allow_yes">Permitir</string>
+    <string name="getemu_open_play">Abrir a Play Store</string>
+    <string name="getemu_open_page">Abrir o site</string>
+    <string name="getemu_open_obtainium">Abrir o Obtainium</string>
+    <string name="getemu_cores">No RetroArch, baixe estes núcleos: %1$s</string>
+    <string name="getemu_note">Baixando um emulador</string>
+    <string name="getemu_all_here">Os seus emuladores estão prontos para instalar</string>
+    <string name="getemu_row">Baixar emuladores</string>
+    <string name="getemu_row_help">O app certo para cada um dos seus sistemas.</string>
+    <string name="getemu_row_ready">Tudo pronto</string>
+    <string name="getemu_problem">Baixar um emulador</string>
+    <string name="getemu_problem_text">Baixe um e aperte A em %1$s de novo.</string>
+    <plurals name="getemu_in_play">
+        <item quantity="one">%1$d abre na Play Store</item>
+        <item quantity="other">%1$d abrem na Play Store</item>
+    </plurals>
+    <plurals name="getemu_on_page">
+        <item quantity="one">%1$d abre no próprio site</item>
+        <item quantity="other">%1$d abrem nos próprios sites</item>
+    </plurals>
+    <plurals name="getemu_row_value">
+        <item quantity="one">%1$d sistema precisa</item>
+        <item quantity="other">%1$d sistemas precisam</item>
+    </plurals>
+</resources>

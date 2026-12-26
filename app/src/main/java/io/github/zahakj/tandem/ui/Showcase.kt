@@ -567,7 +567,7 @@ private fun DrawScope.thorShell(t: ThemeSpec) {
     for (bx in listOf(0.4f, 0.5f, 0.6f)) drawRoundRect(part, Offset(b.at.x + bx * s - 0.022f * s, by), Size(0.044f * s, 0.014f * s), CornerRadius(0.007f * s))
 }
 
-private fun DrawScope.device(t: ThemeSpec, top: Shows, bottom: Shows, alpha: Float) {
+internal fun DrawScope.device(t: ThemeSpec, top: Shows, bottom: Shows, alpha: Float) {
     val (a, b) = screens()
     thorShell(t)
     screen(t, a.first, a.second, top, alpha)
@@ -926,11 +926,14 @@ internal fun DeckScene(layout: String) {
 @Composable
 internal fun IconStyleScene(style: IconStyle) {
     val systems = previewSystems(3).take(3)
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep))), contentAlignment = Alignment.Center) {
+    val stage = LocalStage.current
+    val thumb = LocalThumb.current
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().then(if (stage) Modifier else Modifier.background(Brush.verticalGradient(listOf(Palette.Night, Palette.NightDeep)))), contentAlignment = Alignment.Center) {
         // Whole icons, however low the picture.
-        val side = minOf(64.dp, maxHeight - 12.dp, (maxWidth - 32.dp) / 3)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            systems.forEach { (id, short) -> DrawnIcon(short, Devices.of(id), Palette.forName(id), side, style = style) }
+        // In a strip, two of them, as large as the picture allows.
+        val side = (if (thumb) minOf(maxHeight - 8.dp, (maxWidth - 14.dp) / 2) else minOf(if (stage) 132.dp else 64.dp, maxHeight - 12.dp, (maxWidth - 32.dp) / (if (stage) 3.5f else 3f))).coerceAtLeast(0.dp)
+        Row(horizontalArrangement = Arrangement.spacedBy(if (thumb) 6.dp else if (stage) side * 0.16f else 10.dp)) {
+            systems.take(if (thumb) 2 else 3).forEach { (id, short) -> DrawnIcon(short, Devices.of(id), Palette.forName(id), side, style = style, system = id) }
         }
     }
 }
@@ -969,28 +972,31 @@ internal fun SystemTilesScene(style: String) {
     }
 }
 
-/** The shelves home with its rows in [order] ("continue", "systems", "collections"), each named. */
+/** The home's [rows] in their order, the first four, each named. */
 @Composable
-internal fun HomeRowsScene(order: List<String>) {
+internal fun HomeRowsScene(rows: List<io.github.zahakj.tandem.data.RowSpec>) {
+    val order = rows.take(4)
     val t = Themes.live
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(t.background, t.backgroundDeep)))) {
     // A low picture has no room for the names: every row is there, marked by its colour and its own shape of card.
     val low = maxHeight < 110.dp
     Column(Modifier.fillMaxSize().padding(if (low) 6.dp else 10.dp), verticalArrangement = Arrangement.spacedBy(if (low) 4.dp else 6.dp)) {
-        order.forEach { id ->
-            val (name, c) = when (id) {
-                "continue" -> R.string.settings_showcase_continue to t.mint
-                "systems" -> R.string.settings_showcase_systems to t.lavender
-                else -> R.string.settings_showcase_collections to t.peach
+        order.forEachIndexed { at, row ->
+            val id = row.id
+            val c = when (id) {
+                "continue" -> t.mint
+                "systems" -> t.lavender
+                "collections" -> t.peach
+                else -> OwnRows.color(row)
             }
-            if (!low) Text(Tx.s(name), style = MaterialTheme.typography.labelMedium, color = c, maxLines = 1)
+            if (!low) Text(OwnRows.title(row), style = MaterialTheme.typography.labelMedium, color = c, maxLines = 1)
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 if (low) Box(Modifier.width(4.dp).fillMaxHeight().clip(CircleShape).background(c))
-                val n = when (id) { "continue" -> 3; "systems" -> 7; else -> 5 }
+                val n = when (id) { "continue" -> 3; "systems" -> 7; "collections" -> 5; else -> 6 }
                 repeat(n) { i ->
                     Box(
                         Modifier.weight(1f).fillMaxSize().clip(if (id == "collections") CircleShape else RoundedCornerShape(5.dp))
-                            .background(Brush.linearGradient(listOf(t.accents[(i + order.indexOf(id)) % t.accents.size], t.cardHigh))),
+                            .background(Brush.linearGradient(listOf(t.accents[(i + at) % t.accents.size], t.cardHigh))),
                     )
                 }
             }

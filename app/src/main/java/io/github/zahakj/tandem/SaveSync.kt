@@ -19,8 +19,8 @@ import java.io.File
  */
 object SaveSync {
     private const val DATA = "/data/media/0/Android/data"
-    private fun edenRoot(pkg: String) = "$DATA/$pkg/files/nand/user/save/0000000000000000"
-    private fun peanutsRoot(pkg: String) = "$DATA/$pkg/files/saves"
+    internal fun edenRoot(pkg: String) = "$DATA/$pkg/files/nand/user/save/0000000000000000"
+    internal fun peanutsRoot(pkg: String) = "$DATA/$pkg/files/saves"
     private const val BACKUPS = "/data/media/0/ROMs/tandem/save-sync/backups"
     /** Eden's device saves sit in the all-zero user. */
     private const val DEVICE = "00000000000000000000000000000000"
@@ -38,6 +38,7 @@ object SaveSync {
      * Brings [game]'s save up to date in [pkg] (Eden Duo or Peanuts) before it starts. Blocking (shell calls and a
      * copy): call off the main thread. Returns what it did for the user to see, or null when nothing changed.
      */
+    @Synchronized
     fun beforeLaunch(ctx: Context, game: Game, pkg: String): String? {
         if (game.platform.id != "switch" || (!GameScreens.isFor(pkg) && !PeanutsNative.isPeanuts(pkg))) return null
         // The Peanuts app the game plays in: the one starting it, or the one that has built it.
@@ -66,7 +67,8 @@ object SaveSync {
         val other = PeanutsNative.PACKAGES.firstOrNull { it != pkg && Emulators.isInstalled(it) } ?: return null
         val script = Shell.script(ctx, "save-sync.sh")
         fun sh(vararg args: String): String = Shell.su(script, *args) ?: error(Tx.s(R.string.play_save_why_root))
-        fun age(dir: String) = sh("age", dir).trim().toLongOrNull() ?: 0L
+        // An age that can't be told is no age: taken for "no save", the other one would be copied over it.
+        fun age(dir: String) = sh("age", dir).trim().toLongOrNull() ?: error(Tx.s(R.string.play_save_why_read))
         val stageRoot = File(ctx.cacheDir, "save-sync").apply { mkdirs() }
         var copied = false
         try {
@@ -76,10 +78,10 @@ object SaveSync {
                 val srcAge = age(src)
                 if (srcAge == 0L || srcAge - age(dst) < SAME_S) continue
                 val stage = File(stageRoot, "$part-peanuts")
-                sh("stage", src, stage.path, ctx.cacheDir.path)
-                check(stage.isDirectory) { Tx.s(R.string.play_save_why_read) }
-                val said = sh("install", stage.path, dst, "$BACKUPS/$title/peanuts", "work")
-                check("synced" in said) { said.trim().ifEmpty { Tx.s(R.string.play_save_why_copy) } }
+                val whole = sh("stage", src, stage.path, ctx.cacheDir.path)
+                check("staged" in whole && stage.isDirectory) { Tx.s(R.string.play_save_why_read) }
+                val said = sh(*install(stage.path, dst, title, true))
+                check("synced" in said) { Tx.s(R.string.play_save_why_copy) }
                 copied = true
             }
         } finally {
@@ -89,6 +91,10 @@ object SaveSync {
         Log.i("Tandem", "Save of ${LogSafe.game(title)} brought from $other to $pkg")
         return Tx.s(R.string.play_save_from_native)
     }
+
+    /** save-sync.sh's words for putting [stage] in [dst]'s place: Peanuts has a working copy, which gets the same, and Eden none. Plain, for tests. */
+    internal fun install(stage: String, dst: String, title: String, toPeanuts: Boolean): Array<String> =
+        arrayOf("install", stage, dst, "$BACKUPS/$title/${if (toPeanuts) "peanuts" else "eden"}", if (toPeanuts) "work" else "none")
 
     private fun sync(ctx: Context, title: String, edenRoot: String, peanutsRoot: String, toPeanuts: Boolean): String? {
         val script = Shell.script(ctx, "save-sync.sh")
@@ -105,7 +111,8 @@ object SaveSync {
                 listOf(Part("$edenRoot/${if (title == AcnhSave.TITLE) DEVICE else own}/$title", "$peanutsRoot/$title"))
             }
         }
-        fun age(dir: String) = sh("age", dir).trim().toLongOrNull() ?: 0L
+        // An age that can't be told is no age: taken for "no save", the other one would be copied over it.
+        fun age(dir: String) = sh("age", dir).trim().toLongOrNull() ?: error(Tx.s(R.string.play_save_why_read))
         val edenAge = parts.maxOf { age(it.eden) }
         val peanutsAge = parts.maxOf { age(it.peanuts) }
         val newer = if (toPeanuts) edenAge - peanutsAge else peanutsAge - edenAge
@@ -119,8 +126,8 @@ object SaveSync {
                 val stage = File(stageRoot, "$title-$i")
                 val src = if (toPeanuts) p.eden else p.peanuts
                 if (age(src) == 0L) return@mapIndexed null
-                sh("stage", src, stage.path, ctx.cacheDir.path)
-                check(stage.isDirectory) { Tx.s(R.string.play_save_why_read) }
+                val whole = sh("stage", src, stage.path, ctx.cacheDir.path)
+                check("staged" in whole && stage.isDirectory) { Tx.s(R.string.play_save_why_read) }
                 if (title == AcnhSave.TITLE && File(stage, "main.dat").isFile) {
                     val eden = edenUser ?: error(Tx.s(R.string.play_save_why_user))
                     if (toPeanuts) AcnhSave.swapUser(stage, eden, PEANUTS_USER) else AcnhSave.swapUser(stage, PEANUTS_USER, eden)
@@ -129,9 +136,8 @@ object SaveSync {
             }.filterNotNull()
             for ((p, stage) in staged) {
                 val dst = if (toPeanuts) p.peanuts else p.eden
-                val app = if (toPeanuts) "peanuts" else "eden"
-                val said = sh("install", stage.path, dst, "$BACKUPS/$title/$app", if (toPeanuts) "work" else "-")
-                check("synced" in said) { said.trim().ifEmpty { Tx.s(R.string.play_save_why_copy) } }
+                val said = sh(*install(stage.path, dst, title, toPeanuts))
+                check("synced" in said) { Tx.s(R.string.play_save_why_copy) }
             }
         } finally {
             stageRoot.listFiles()?.filter { it.name.startsWith(title) }?.forEach { it.deleteRecursively() }

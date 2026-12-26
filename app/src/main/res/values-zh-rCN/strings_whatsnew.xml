@@ -234,4 +234,25 @@
     <string name="whatsnew_0150_colour_title">颜色随心，键盘顺手</string>
     <string name="whatsnew_0150_colour_body">在色轮上选任意颜色，或直接输入色号。键盘字母也换成了熟悉的排列。</string>
     <string name="whatsnew_0150_colour_short">颜色和键盘</string>
+
+    <!-- 0.16 -->
+    <string name="whatsnew_0160_tagline">更合你心意，也更安静</string>
+    <string name="whatsnew_0160_beside_title">装扮成你的，左右并排</string>
+    <string name="whatsnew_0160_beside_body">单屏也可以：主页和选项左右并排，正在挑选的会放大显示。试试新主题“珊瑚”。</string>
+    <string name="whatsnew_0160_beside_short">装扮成你的</string>
+    <string name="whatsnew_0160_art_title">每台主机都有自己的画</string>
+    <string name="whatsnew_0160_art_body">Tandem 的图画现在会画出每个系统自己的主机、游戏或手柄。</string>
+    <string name="whatsnew_0160_art_short">主机图画</string>
+    <string name="whatsnew_0160_emu_title">准备好模拟器</string>
+    <string name="whatsnew_0160_emu_body">Tandem 为每个系统推荐一个模拟器。在 设置 › 游戏库与图片 里。</string>
+    <string name="whatsnew_0160_emu_short">模拟器</string>
+    <string name="whatsnew_0160_keep_title">归档游戏，留住存档</string>
+    <string name="whatsnew_0160_keep_body">归档游戏可腾出空间，它的磁贴和游玩时间都会保留。存档可以放到你自己电脑的文件夹里。</string>
+    <string name="whatsnew_0160_keep_short">归档与存档</string>
+    <string name="whatsnew_0160_places_title">四个地方焕然一新</string>
+    <string name="whatsnew_0160_places_body">奖杯、日记、统计和接下来玩都重新设计了。统计把每周画成小山。</string>
+    <string name="whatsnew_0160_places_short">奖杯等</string>
+    <string name="whatsnew_0160_quiet_title">休眠时安安静静</string>
+    <string name="whatsnew_0160_quiet_body">掌机休眠时，音乐、时钟和视频都会停下。还有三首新曲：Cloud、Lamp 和 Shore。</string>
+    <string name="whatsnew_0160_quiet_short">休眠与音乐</string>
 </resources>

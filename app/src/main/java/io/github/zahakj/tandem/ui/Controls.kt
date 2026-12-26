@@ -139,13 +139,12 @@ object Clock {
  * recomposes its reader once a minute, not on every check.
  */
 @androidx.compose.runtime.Composable
-fun rememberMinute(): androidx.compose.runtime.State<Date> =
-    androidx.compose.runtime.produceState(minuteNow()) {
-        while (true) {
-            kotlinx.coroutines.delay(60_000L - WallClock.now() % 60_000L + 20L)
-            value = minuteNow()
-        }
+fun rememberMinute(): androidx.compose.runtime.State<Date> {
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    return androidx.compose.runtime.produceState(minuteNow(), owner) {
+        owner.everyWhileShown({ 60_000L - WallClock.now() % 60_000L + 20L }, now = true) { value = minuteNow() }
     }
+}
 
 private fun minuteNow(): Date = WallClock.now().let { Date(it - it % 60_000L) }
 

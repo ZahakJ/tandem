@@ -1,6 +1,7 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -77,13 +78,25 @@ object LaunchFx {
         private set
 
     /** Something that stopped the last launch, explained by Pip. */
-    var problem by mutableStateOf<LaunchProblem?>(null)
+    var problem: LaunchProblem?
+        get() = stopped
+        set(p) {
+            // Asked anew each time: never with "Start anyway" highlighted because it was the answer last time.
+            if (p is LaunchProblem.HalfSave) FocusMemory.forget(spot(p))
+            stopped = p.takeIf { it !is LaunchProblem.Left }
+        }
+    /** Where the highlight of [p]'s panel is kept. A second question starts on its first answer, not where the first one was pressed. */
+    internal fun spot(p: LaunchProblem): String = "problem:${p.game.key}" + if ((p as? LaunchProblem.HalfSave)?.sure == true) ":sure" else ""
+    private var stopped by mutableStateOf<LaunchProblem?>(null)
 
     private var serial = 0
     private var hosts = 0
 
     /** True while a launch is under way; a second press waits for it instead of starting twice. */
     val busy: Boolean get() = playing != null
+
+    /** Whether the overlay is there to show something while a game starts. */
+    val shown: Boolean get() = hosts > 0
 
     /** Animate only when the overlay is on screen and the user hasn't turned motion down. */
     fun canAnimate(): Boolean = hosts > 0 && !Store.settings.reduceMotion && SystemPrefs.data.launchAnimation
@@ -147,6 +160,7 @@ fun LaunchOverlay() {
         reloadLibrary(ctx)
     }
     LaunchFx.playing?.let { LaunchAnimation(it) }
+    SaveHoldPanel()
     CloseAskPanel()
     PlayerAskPanel()
     ProblemPanel()
@@ -282,7 +296,7 @@ private fun ProblemPanel() {
     OverlayPanel(current != null, onClose = close) {
         val p = shown ?: return@OverlayPanel
         val game = p.game
-        val text = describe(p)
+        val text = if (p.getOne(ctx)) Tx.s(R.string.play_problem_no_emulator, game.platform.name) to Tx.s(R.string.getemu_problem_text, game.title) else describe(p)
         Row(
             Modifier.width(600.dp).clip(RoundedCornerShape(26.dp)).background(Palette.Card).padding(18.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -293,20 +307,22 @@ private fun ProblemPanel() {
                 Text(text.first, style = MaterialTheme.typography.titleLarge)
                 Text(text.second, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
                 Spacer(Modifier.height(4.dp))
+                val spot = LaunchFx.spot(p)
                 // Each with a key for focus (never the label, which is in the language of the moment).
                 val actions = buildList<Triple<String, String, () -> Unit>> {
                     fun add(key: String, label: String, action: () -> Unit) = add(Triple(key, label, action))
                     when (p) {
                         is LaunchProblem.NoEmulator -> {
-                            p.suggested?.let { s ->
-                                if (RetroArchCores.needsDownload(s)) {
-                                    add("open", Tx.s(R.string.play_problem_open_retroarch)) {
-                                        close(); if (!Emulators.openApp(ctx, s.packageName)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
-                                    }
-                                } else {
-                                    add("get", Tx.s(R.string.play_problem_get, s.name)) {
-                                        close(); if (!Emulators.openStore(ctx, s)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
-                                    }
+                            val s = p.suggested
+                            if (s != null && RetroArchCores.needsDownload(s)) {
+                                add("open", Tx.s(R.string.play_problem_open_retroarch)) {
+                                    close(); if (!Emulators.openApp(ctx, s.packageName)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
+                                }
+                            } else if (p.getOne(ctx)) {
+                                add("emulators", Tx.s(R.string.getemu_problem)) { close(); EmulatorsUi.open(ctx, game.platform) }
+                            } else if (s != null) {
+                                add("get", Tx.s(R.string.play_problem_get, s.name)) {
+                                    close(); if (!Emulators.openStore(ctx, s)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
                                 }
                             }
                             add("systems", Tx.s(R.string.play_problem_systems)) { close(); Nav.go(Route.Systems) }
@@ -319,22 +335,30 @@ private fun ProblemPanel() {
                         is LaunchProblem.AppMissing -> add("hide", Tx.s(R.string.play_problem_hide)) {
                             close(); Store.update(game.key) { it.copy(hidden = true) }; Toasts.show(Tx.s(R.string.play_problem_hidden))
                         }
-                        is LaunchProblem.BadShortcut -> {}
+                        is LaunchProblem.BadShortcut, is LaunchProblem.Left -> {}
                         is LaunchProblem.NotOffline -> add("anyway", Tx.s(R.string.play_problem_start_anyway)) {
                             close(); io.github.zahakj.tandem.Offline.allowOnce(game); LaunchFx.play(ctx, p.plan)
                         }
+                        is LaunchProblem.HalfSave -> if (p.sure) {
+                            add("not", Tx.s(R.string.home_explainer_not_now), close)
+                            add("start", Tx.s(R.string.play_problem_start_anyway)) { close(); LaunchFx.play(ctx, p.plan.onHalfSave()) }
+                        } else {
+                            if (p.access) add("access", Tx.s(R.string.settings_access)) { close(); openSetting("play", rowKey("Playing", "Device access")) }
+                            else add("again", Tx.s(R.string.shop_try_again)) { close(); LaunchFx.play(ctx, p.plan) }
+                            add("anyway", Tx.s(R.string.play_problem_start_anyway)) { LaunchFx.problem = p.copy(sure = true) }
+                        }
                     }
-                    add("ok", Tx.s(R.string.play_problem_ok), close)
+                    if ((p as? LaunchProblem.HalfSave)?.sure != true) add("ok", Tx.s(R.string.play_problem_ok), close)
                 }
                 // Wraps onto a second line rather than running off the panel with long emulator names.
                 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     actions.forEachIndexed { i, (key, label, action) ->
-                        FocusCard(
-                            Modifier.takesFocus("problem:${game.key}", key, i == 0),
-                            glow = if (i == 0) Palette.Mint else Palette.Lavender, shape = RoundedCornerShape(14.dp), onClick = action,
-                        ) {
-                            Text(label, Modifier.padding(horizontal = 14.dp, vertical = 9.dp), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                        val color = if (i == 0) Palette.Mint else Palette.Lavender
+                        FocusCard(Modifier.takesFocus(spot, key, i == 0), glow = color, shape = RoundedCornerShape(24.dp), lifts = false, onClick = action) {
+                            Box(Modifier.heightIn(min = 48.dp).background(if (i == 0) color else color.copy(alpha = 0.22f)).padding(horizontal = 20.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                Text(label, style = MaterialTheme.typography.titleMedium, color = if (i == 0) Palette.OnAccent else color, textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }
@@ -353,7 +377,7 @@ private fun describe(p: LaunchProblem): Pair<String, String> {
                 val core = RetroArchCores.coreName(p.suggested)
                 Tx.s(R.string.play_problem_core_missing, core) to Tx.s(R.string.play_problem_core_missing_text, core, system, game.title)
             } else {
-                Tx.s(R.string.play_problem_not_installed, p.suggested.name) to Tx.s(R.string.play_problem_not_installed_text, p.suggested.name, system, game.title)
+                Tx.s(R.string.play_problem_not_installed, PlayerChoices.label(p.suggested)) to Tx.s(R.string.play_problem_not_installed_text, PlayerChoices.label(p.suggested), system, game.title)
             }
         } else {
             Tx.s(R.string.play_problem_no_emulator, system) to Tx.s(R.string.play_problem_no_emulator_text)
@@ -365,6 +389,13 @@ private fun describe(p: LaunchProblem): Pair<String, String> {
         is LaunchProblem.BadShortcut -> Tx.s(R.string.play_problem_shortcut) to Tx.s(R.string.play_problem_shortcut_text, game.file.name, p.detail.toString())
         is LaunchProblem.AppMissing -> Tx.s(R.string.play_problem_app_missing, game.title) to Tx.s(R.string.play_problem_app_missing_text)
         // Names nothing: this shows while a hidden game is being started.
+        is LaunchProblem.Left -> "" to ""
+        is LaunchProblem.HalfSave -> Tx.s(R.string.saves_half_title) to
+            Tx.s(if (p.sure) R.string.saves_half_anyway else if (p.access) R.string.saves_half else R.string.saves_half_stuck)
         is LaunchProblem.NotOffline -> Tx.s(R.string.play_problem_not_offline) to Tx.s(R.string.play_problem_not_offline_text)
     }
 }
+
+/** Nothing here plays its system, and Tandem can get something that does. */
+private fun LaunchProblem.getOne(ctx: android.content.Context): Boolean =
+    this is LaunchProblem.NoEmulator && !(suggested != null && RetroArchCores.needsDownload(suggested)) && game.platform.players.isEmpty() && EmulatorsUi.has(ctx, game.platform)

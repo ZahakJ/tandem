@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playnext_title">À jouer</string>
+    <string name="playnext_kind_carry">Continuer</string>
+    <string name="playnext_kind_fresh">Du nouveau</string>
+    <string name="playnext_kind_quick">Vite terminé</string>
+    <string name="playnext_ask_kind">Quel genre ?</string>
+    <string name="playnext_ask_time">Tu as combien de temps ?</string>
+    <string name="playnext_list">Ta liste</string>
+    <string name="playnext_time_short">20 min</string>
+    <string name="playnext_time_hours">1 à 2 h</string>
+    <string name="playnext_time_evening">Toute la soirée</string>
+    <string name="playnext_pip_fits">Celui-ci convient.</string>
+    <string name="playnext_pip_idea">Voici une idée.</string>
+    <string name="playnext_say_last_today">Joué aujourd\'hui.</string>
+    <string name="playnext_say_last_yesterday">Joué hier.</string>
+    <string name="playnext_say_begun">Tu l\'as commencé.</string>
+    <string name="playnext_say_left">Encore %1$s environ.</string>
+    <string name="playnext_say_sittings">Tes sessions durent environ %1$s.</string>
+    <string name="playnext_say_queued">Dans ta liste.</string>
+    <string name="playnext_say_unstarted">Jamais commencé.</string>
+    <string name="playnext_say_series">Même série que %1$s, que tu as fini.</string>
+    <string name="playnext_say_maker">Même studio que %1$s, que tu as fini.</string>
+    <string name="playnext_say_added_today">Ajouté aujourd\'hui.</string>
+    <string name="playnext_say_waiting">Dans ta bibliothèque depuis %1$s.</string>
+    <string name="playnext_say_whole">Environ %1$s en tout.</string>
+    <string name="playnext_bar_played">%1$s de jeu</string>
+    <string name="playnext_bar_whole">Environ %1$s</string>
+    <string name="playnext_note_none">Pas encore de jeux ici.</string>
+    <string name="playnext_note_start">Rien de joué pour l\'instant. Commence ici.</string>
+    <string name="playnext_note_nothing">Rien ne correspond. Essaie autre chose.</string>
+    <string name="playnext_note_aside">C\'est tout pour l\'instant.</string>
+    <string name="playnext_hint_next">Autre idée</string>
+    <string name="playnext_hint_not_now">Pas maintenant</string>
+    <string name="playnext_hint_clear">Effacer</string>
+    <string name="playnext_view">Idées à la fois</string>
+    <string name="playnext_view_one">Une</string>
+    <string name="playnext_view_three">Trois</string>
+    <string name="playnext_view_help">Une idée en grand, ou trois côte à côte.</string>
+    <string name="playnext_your_trophies_of">%1$d sur %2$d</string>
+    <plurals name="playnext_say_last_days">
+        <item quantity="one">Joué il y a %1$d jour.</item>
+        <item quantity="many">Joué il y a %1$d jours.</item>
+        <item quantity="other">Joué il y a %1$d jours.</item>
+    </plurals>
+    <plurals name="playnext_say_last_weeks">
+        <item quantity="one">Joué il y a %1$d semaine.</item>
+        <item quantity="many">Joué il y a %1$d semaines.</item>
+        <item quantity="other">Joué il y a %1$d semaines.</item>
+    </plurals>
+    <plurals name="playnext_say_trophies">
+        <item quantity="one">Encore %1$d trophée.</item>
+        <item quantity="many">Encore %1$d trophées.</item>
+        <item quantity="other">Encore %1$d trophées.</item>
+    </plurals>
+    <plurals name="playnext_say_added">
+        <item quantity="one">Ajouté il y a %1$d jour.</item>
+        <item quantity="many">Ajouté il y a %1$d jours.</item>
+        <item quantity="other">Ajouté il y a %1$d jours.</item>
+    </plurals>
+    <string name="playnext_your_time">%1$s en tout</string>
+</resources>

@@ -72,6 +72,16 @@ class DualVolumeTest {
         assertEquals(2, DualVolume.steps(2, mediaBefore = null, mediaNow = 4)) // can't read it: the presses
     }
 
+    @Test fun allTheWayDownIsSilentOnBothScreens() {
+        assertTrue(DualVolume.silenced(presses = -1, steps = -1, mediaNow = 0))
+        assertTrue(DualVolume.silenced(presses = 0, steps = -2, mediaNow = 0)) // held: Android ramps with no presses
+        assertTrue(DualVolume.silenced(presses = -1, steps = 0, mediaNow = 0)) // already at zero, pressed again
+        assertFalse(DualVolume.silenced(presses = -1, steps = -1, mediaNow = 1))
+        assertFalse(DualVolume.silenced(presses = 1, steps = 0, mediaNow = 0)) // up, only AYN's panel shown so far
+        assertFalse(DualVolume.silenced(presses = 0, steps = 0, mediaNow = 0)) // no key: a slider set it
+        assertFalse(DualVolume.silenced(presses = -1, steps = -1, mediaNow = null))
+    }
+
     @Test fun aynMovingItItselfIsLeftAlone() {
         assertTrue(DualVolume.movedByOthers(before = 7, now = 8, wrote = null))
         assertFalse(DualVolume.movedByOthers(before = 7, now = 7, wrote = null))

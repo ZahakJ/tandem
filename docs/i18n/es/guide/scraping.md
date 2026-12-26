@@ -32,7 +32,7 @@ El índice de LaunchBox se actualiza solo cuando tiene un mes y empiezas un escr
 </details>
 
 > [!NOTE]
-> **¿Ya tienes arte?** Tandem usa lo que ya está en `ROMs/downloaded_media/` (las carpetas que escriben ES-DE y frontends parecidos), y el primer escaneo trae el arte y los detalles de tus gamelists de ES-DE y de tu respaldo de Cocoon más reciente: mira [Importar](importing.md). Un escrapeo en modo **Completar lo que falta** (el predeterminado) cuenta ese arte y solo descarga lo que todavía falta.
+> **¿Ya tienes arte?** Tandem usa lo que ya está en `ROMs/downloaded_media/` (las carpetas que escriben ES-DE y frontends parecidos) y en la propia `ES-DE/downloaded_media/` de ES-DE, donde está, y el primer escaneo trae el arte y los detalles de tus gamelists de ES-DE y de tu respaldo de Cocoon más reciente: mira [Importar](importing.md). Un escrapeo en modo **Completar lo que falta** (el predeterminado) cuenta ese arte y solo descarga lo que todavía falta.
 
 ### Ejemplo: portadas para una biblioteca de Switch, sin cuenta
 
@@ -136,7 +136,7 @@ Puedes escrapear toda la biblioteca, un sistema o una carpeta, o un solo juego:
 | Desde | Escrapea |
 | --- | --- |
 | **Ajustes › Biblioteca y arte › Escrapear biblioteca** | La pantalla de escrapeo, para todos los sistemas o uno (<kbd>A</kbd> sobre **Juegos** abre una cuadrícula con tus sistemas) |
-| <kbd>Y</kbd> sobre un sistema o una de sus carpetas › **Escrapear estos juegos** | La pantalla de escrapeo, para ese sistema o carpeta |
+| <kbd>Y</kbd> sobre un sistema o una de sus carpetas › **Escrapear estos juegos** | La pantalla de escrapeo, para ese sistema o carpeta. En la cuadrícula de íconos, un sistema cuyos juegos aún no tienen portada lo tiene en la primera página de su pantalla de edición. |
 | <kbd>Y</kbd> › **Editar juego** › **Buscar arte** | Solo ese juego, al instante, pide lo mismo que Escrapear biblioteca pero lo vuelve a traer todo (sin reemplazar nunca los campos bloqueados): portada, imagen destacada, logo y captura, más los extras y detalles que elegiste. Aparece resaltado en un juego al que le falta alguno; la tarjeta dice a qué fuente está consultando, y luego qué encontró o dónde buscó en vano, con **Otro nombre…**, **Elegir de los resultados**, **Elegir una imagen** y **Configurar …** debajo cuando no apareció nada (mira [Editar un juego](library.md#editing-a-game)) |
 | <kbd>Y</kbd> › **Editar juego** › **Arte** › **Elegir de los resultados** | Muestra lo que tiene cada fuente para ese juego; <kbd>L1</kbd> / <kbd>R1</kbd> cambian entre portada, imagen destacada y logo; **Desde este dispositivo** abre el explorador de imÃ¡genes de Tandem para elegir una tuya: ROMs, Arte de Tandem, ImÃ¡genes, Descargas o cualquier carpeta, con la cruceta, y **App Archivos** y **Fotos** a un botÃ³n |
 
@@ -153,6 +153,7 @@ Las opciones de la pantalla de escrapeo:
 | Juegos, Carpeta | Todos los sistemas | Qué juegos: <kbd>A</kbd> abre una cuadrícula con tus sistemas y sus íconos, y luego con las carpetas de ese sistema |
 | Modo | Completar lo que falta | Los dos lado a lado; <kbd>◀</kbd> / <kbd>▶</kbd> se mueve entre ellos. **Completar lo que falta**: cada juego al que le falte arte o detalles recibe justo eso. **Rehacer todo**: lo vuelve a traer todo y lo reemplaza. En ambos casos, lo que elegiste o editaste a mano se queda. A la derecha cuenta los juegos que necesitan arte y detalles |
 | Arte | Portada, Imagen destacada, Logo, Captura de juego | Un ícono por tipo, que lo muestra con uno de tus juegos. Portada, Imagen destacada, Logo y Captura de juego siempre se traen (su ícono dice **Siempre se trae**), igual que en **Buscar arte**; <kbd>A</kbd> activa o desactiva los extras: Pantalla de título, Video (unos 3 MB por juego) y **Caja física** (escaneos de la caja y el lomo reales para la vista Estante, aparte de tu portada) |
+| Forma de la portada | Como la caja | Qué forma buscar primero: **Como la caja**, **Cuadrada** o **Vertical**, para todos los sistemas o, con un sistema elegido en Juegos, solo para ese. Mira [Forma de la portada](#cover-shape) |
 | Detalles del juego | Activado | Un interruptor, y luego una etiqueta para cada uno: Nombre, Descripción, Géneros, Desarrollador y editor, Año de lanzamiento, Jugadores, Valoración y Duración (HowLongToBeat) |
 | Región e idioma | los de tu dispositivo | Qué portada y qué descripción preferir: las cuatro regiones lado a lado, los idiomas en una cuadrícula |
 | Fuentes | | Las fuentes en el orden en que se consultan, con el estado de cada una. <kbd>A</kbd> abre **Configurar fuentes**, el único lugar para configurarlas y cambiar su orden |
@@ -180,6 +181,30 @@ Resalta un ícono de arte y la nota junto a **Empezar a escrapear** dice qué es
 <summary>Dónde se guardan las imágenes escrapeadas</summary>
 
 Las imágenes escrapeadas se guardan en `ROMs/downloaded_media/<system>/<kind>/`, con el mismo nombre que el archivo del juego, la estructura que lee ES-DE, y **Borrar medios descargados** solo quita lo que descargó Tandem. Si otra app ya tiene una imagen con ese nombre, o cambió la de Tandem, ese archivo se queda como está y la descarga se guarda al lado como `<game file name>__tandem`. Hay más detalle sobre archivos, identificación y cada fuente en la [referencia de escrapeo](../../../SCRAPING.md); lo que recibe cada fuente está en [Privacidad](privacy.md#what-is-sent-and-to-whom).
+
+</details>
+
+## Forma de la portada
+
+**Forma de la portada**, en la pantalla **Escrapear biblioteca**, dice qué portadas buscar primero. Tres tarjetas muestran los mismos juegos en cada forma:
+
+![Forma de la portada en la pantalla de escrapeo: tres tarjetas, Como la caja, Cuadrada y Vertical, cada una con las mismas tres portadas dibujadas con esa forma, Cuadrada elegida y marcada, y debajo Rehacer portadas con esta forma con 16 portadas.](../../../../site/assets/screenshots/guide/cover-shape.webp "Forma de la portada (ilustración)")
+
+- **Como la caja**: la forma que tenga la caja del juego. Una portada de tu región va antes que el orden de tus fuentes.
+- **Cuadrada** o **Vertical**: a cada fuente se le pide primero esa forma, en el orden que pusiste. Si ninguna fuente la tiene, se usa la mejor que haya, nunca estirada. Las pantallas de inicio muestran esa portada con su propia forma, también la de un juego de Switch. Las tarjetas anchas y redondas siguen igual.
+
+Un sistema puede tener la suya: elígelo en **Juegos** y escoge ahí, o abre su página en **Sistemas y emuladores**. **Como el resto** sigue lo elegido para todos los sistemas.
+
+Las portadas que ya tienes se quedan. **Rehacer portadas con esta forma**, debajo de las tarjetas, dice cuántas portadas descargadas por Tandem tienen otra forma y las vuelve a traer. Si ninguna fuente tiene la forma, se queda la portada anterior. Las que elegiste o bloqueaste, y el arte de otras apps, nunca se reemplazan.
+
+Cuando eliges arte a mano, las imágenes con tu forma salen primero.
+
+<details>
+<summary>Las mismas portadas en dos dispositivos</summary>
+
+Dos dispositivos con los mismos ajustes acaban con las mismas portadas. Tienen que coincidir tres cosas: las fuentes y su orden (LaunchBox tiene que estar descargado en los dos), la forma de la portada, y la región y el idioma, que parten del país y el idioma de cada dispositivo. Lo que ofrecen las fuentes también cambia con el tiempo.
+
+Si durante un escrapeo no se puede conectar con una fuente, Tandem usa lo que tienen las otras y vuelve a buscar la próxima vez que uses **Completar lo que falta**.
 
 </details>
 

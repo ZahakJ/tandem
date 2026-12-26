@@ -293,7 +293,7 @@ fun GameEditHost() {
     val tileSpec = remember(tile, item, IconGridStore.config, IconGrid.choosingFolder, IconGrid.folderPage, Lang.revision.intValue) {
         if (tile == null || item == null || catalog == null) null else tileMenuSpec(tile, item, catalog, ctx)?.let { SmartFolders.extendMenu(it) }
     }
-    val dual = remember { LaunchDisplay.secondary(ctx) != null } && !SystemPrefs.data.singleScreen
+    val dual = ScreenRoles.gamesHaveSecond && !SystemPrefs.data.singleScreen
     val rows = if (g == null) emptyList() else editRows(ctx, g, art, tileSpec, item, dual, manualFound, appLabel)
     val sections = GameEditPlan.arrange(rows) { it.id }
     val gridPage = tileSpec?.page?.takeIf { IconGrid.choosingFolder }
@@ -355,9 +355,11 @@ internal fun emulatorAction(g: Game, quick: Boolean = false): MenuAction? {
     // A launch line of the game's own starts it instead (CustomLaunch.kt): the row says so.
     val custom = io.github.zahakj.tandem.CustomLaunch.specFor(g) != null
     val current = options.firstOrNull { it.chosen } ?: options.firstOrNull { it.isDefault }
+    val shown = if (custom) Tx.s(R.string.menus_game_launch) else current?.name ?: Tx.s(R.string.menus_game_emulator_none)
     return MenuAction("emu", Tx.s(R.string.menus_game_emulator), Glyph.Gamepad, Palette.Sky,
-        value = if (custom) Tx.s(R.string.menus_game_launch) else current?.name ?: Tx.s(R.string.menus_game_emulator_none),
-        sub = if (custom) null else current?.let { EmulatorPicker.describe(it, g) },
+        // On a tile's narrow card the emulator's name has the line under the label, whole; what it does is in the list A opens.
+        value = if (quick) null else shown,
+        sub = if (quick) shown else if (custom) null else current?.let { EmulatorPicker.describe(it, g) },
         help = Tx.s(R.string.menus_game_emulator_help),
         art = if (custom) null else current?.app?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
     ) {
@@ -423,7 +425,7 @@ private fun editRows(
     ) { GameEditor.chooseArt(g) })
     val fit = (meta.logoFit ?: LogoFit()).tidy()
     if (MediaKind.Logo in art.present) add(MenuAction(
-        "logofit", Tx.s(R.string.library_gedit_logo_fit), Glyph.Resize, Palette.Butter, sub = Tx.s(R.string.library_gedit_logo_fit_sub),
+        "logofit", Tx.s(R.string.library_gedit_logo_fit), Glyph.Resize, Palette.Butter, sub = Tx.s(R.string.library_gedit_logo_fit_sub).takeIf { !ScreenRoles.oneScreen },
         value = if (fit.isDefault) null else Tx.s(R.string.common_percent, fit.scale),
     ) { open("logofit") })
     if (item != null) addAll(lookRows(item))
@@ -522,12 +524,12 @@ private fun editRows(
     }
     // An app that starts on the other screen with the game (GameExtrasEditor.kt's picker).
     val pkg = meta.companionApp
-    add(MenuAction(
+    if (dual) add(MenuAction(
         "app", Tx.s(R.string.library_extras_app), Glyph.Swap, Palette.Mint,
         sub = if (pkg == null) Tx.s(R.string.library_gedit_app_none) else Tx.s(if (meta.companionAppClose) R.string.library_extras_app_closes else R.string.library_extras_app_keeps, appLabel ?: pkg),
         art = pkg?.let { p -> { AppTileIcon(p, 30.dp) } },
     ) { open("app") })
-    if (pkg != null) add(MenuAction(
+    if (dual && pkg != null) add(MenuAction(
         "appclose", Tx.s(R.string.library_gedit_app_close), Glyph.Close, Palette.Butter, value = onOff(meta.companionAppClose),
     ) { Store.update(g.key) { it.copy(companionAppClose = !it.companionAppClose) } })
     // The game's own performance, fan and refresh-rate modes, on an AYN device (Performance.kt).
@@ -541,6 +543,7 @@ private fun editRows(
         GameEditor.page = "status"
     })
     add(RatingUi.action(g) {})
+    if (SaveUi.offered) add(SaveUi.action(g) {})
     val queued = UpNext.contains(g)
     add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g) })
     add(MenuAction("notes", Tx.s(R.string.menus_game_notes), icon = TIcon.Notes, color = Palette.Mint, help = Tx.s(R.string.menus_game_notes_help)) {
@@ -600,6 +603,8 @@ private fun editRows(
     // GameNative's library: it goes when it is uninstalled there.
     if (g.remote == null && !io.github.zahakj.tandem.AppLibraries.owns(g)) {
         val running = runningOf(g) != null
+        // Its files go, its place stays (ArchiveGame.kt).
+        ArchiveGame.action(ctx, g)?.let(::add)
         add(MenuAction("delete", Tx.s(if (g.platform.isApps) R.string.menus_game_uninstall else if (io.github.zahakj.tandem.remote.PcGames.onPc(g) != null) R.string.shop_remove else R.string.menus_game_delete), Glyph.Trash, Palette.Peach,
             value = if (running) Tx.s(R.string.menus_game_running) else null, sub = Tx.s(R.string.library_gedit_delete_sub),
             help = if (running) Tx.s(R.string.menus_game_running_help) else null) { DeleteGame.ask(ctx, g) })
@@ -611,15 +616,24 @@ private fun editRows(
 
 @Composable
 private fun EditHeader(g: Game, sections: List<GameEditSection>, saving: Boolean) {
+    val narrow = oneNarrow
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 18.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         GlyphChip(Glyph.Pencil, Palette.Butter, 30.dp)
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
+        if (!narrow || sections.size <= 1) Column(Modifier.weight(1f)) {
             Text(Tx.s(R.string.library_gedit_heading), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(g.title, style = MaterialTheme.typography.titleLarge.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (saving) { Pill(Tx.s(R.string.library_art_saving), Palette.Butter); Spacer(Modifier.width(10.dp)) }
-        if (sections.size > 1) {
+        if (sections.size > 1 && narrow) {
+            // The sections have the line, all of them whole; the preview below says which one it is.
+            FitHints(Modifier.weight(1f)) {
+                ButtonHint("L1", "", Palette.Muted)
+                Tabs(sections)
+                ButtonHint("R1", "", Palette.Muted)
+            }
+            Spacer(Modifier.width(10.dp))
+        } else if (sections.size > 1) {
             ButtonHint("L1", "", Palette.Muted)
             Spacer(Modifier.width(6.dp))
             Tabs(sections)
@@ -653,7 +667,8 @@ private fun Tabs(sections: List<GameEditSection>) {
 }
 
 /** The bottom screen's shape: 1240 by 1080, a little wider than tall. */
-private val OtherScreenAspect = aspectOf(io.github.zahakj.tandem.data.ArtScreen.Bottom)
+private val OtherScreenAspect: Float
+    get() = aspectOf(if (ScreenRoles.oneScreen) io.github.zahakj.tandem.data.ArtScreen.Top else io.github.zahakj.tandem.data.ArtScreen.Bottom)
 
 /**
  * The game as it is now: its box art big with Pip beside it (worried over a row that takes something away, excited
@@ -679,7 +694,7 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
             Box(Modifier.size(tile)) {
                 Box(
                     Modifier.fillMaxSize().graphicsLayer {
-                        shape = RoundedCornerShape(tile * grid.coerceAtLeast(0.12f)); clip = true
+                        shape = rounded(tile * grid.coerceAtLeast(0.12f)); clip = true
                         shadowElevation = 18f * density; spotShadowColor = color; ambientShadowColor = color
                     },
                 ) { GameArt(g) }
@@ -695,8 +710,9 @@ private fun EditPreview(g: Game, art: GameArtFiles, modifier: Modifier) {
                 color = lerp(color, Palette.Text, 0.45f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.weight(1f).heightIn(min = 14.dp))
+            // With one screen: that one, as the game shows on it.
             OtherScreen(g, art, color, Modifier.width(screenFull * scale))
-            Text(
+            if (!ScreenRoles.oneScreen) Text(
                 ScreenArtUi.screenName(ScreenArtUi.detailsScreen()), Modifier.padding(top = 5.dp), style = MaterialTheme.typography.labelSmall,
                 color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -718,7 +734,7 @@ private fun OtherScreen(g: Game, art: GameArtFiles, color: Color, modifier: Modi
     Box(modifier.aspectRatio(OtherScreenAspect).background(Palette.NightDeep, bezel).border(1.5.dp, Palette.Text.copy(alpha = 0.18f), bezel).padding(5.dp)) {
         BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))) {
             val side = minOf(maxWidth, maxHeight)
-            if (shown != null) ScreenPicture(shown.file, shown.width, shown.height, 1240, 1080, strict = details == io.github.zahakj.tandem.data.ArtScreen.Bottom)
+            if (shown != null) ScreenPicture(shown.file, shown.width, shown.height, 1240, 1080, strict = details == io.github.zahakj.tandem.data.ArtScreen.Bottom, details)
             else ColorSweep(color, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.BottomStart) {
                 if (logo != null) LogoFitted(g, logo, Modifier.fillMaxWidth(0.6f).heightIn(max = side * 0.34f))
@@ -842,19 +858,18 @@ private fun ArtSection(g: Game, art: GameArtFiles, rows: List<MenuAction>, route
     val find = rememberFindState(g, art)
     val steps = findSteps(g, find, tools)
     // A handheld with one display has no bottom screen to choose art for.
-    val ctx = LocalContext.current
-    val screens = remember { ScreenArtUi.screens(LaunchDisplay.secondary(ctx) != null) }
+    val screens = ScreenArtUi.screens(!ScreenRoles.oneScreen)
     val ids = remember(rows.map { it.id }, steps.map { it.id }) {
         listOf(GameEditPlan.FIND) + steps.map { it.id } + screens.map(ScreenArtUi::page) + GameEditPlan.SLOTS.map(GameEditPlan::slotId) + rows.map { it.id }
     }
     val target = rememberFocusTarget(route, ids)
-    Scrolling(Tx.s(GameEditSection.Art.label), sectionColor(GameEditSection.Art), Tx.s(GameEditSection.Art.blurb)) {
+    Scrolling(Tx.s(GameEditSection.Art.label), sectionColor(GameEditSection.Art), Tx.s(ScreenRoles.words(GameEditSection.Art.blurb, R.string.library_gedit_its_pictures))) {
         Column {
             Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 2.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 FindArtCard(g, find, Modifier.takesFocus(route, GameEditPlan.FIND, target == GameEditPlan.FIND))
                 if (steps.isNotEmpty()) FindSteps(steps, find.setupNote, route, target)
                 // Each screen as it will look, with the picture it shows and who chose it; A picks for that screen.
-                SectionTitle(Tx.s(R.string.library_gedit_on_screens), Palette.Mint, Modifier.padding(top = 2.dp))
+                SectionTitle(Tx.s(ScreenRoles.words(R.string.library_gedit_on_screens, R.string.library_gedit_on_screen)), Palette.Mint, Modifier.padding(top = 2.dp))
                 ScreensRow(g, art.showing, route, target, screens) { id -> GameEditor.focusedRow = id }
                 // Then the game's pictures themselves, each with its page.
                 SectionTitle(Tx.s(R.string.library_gedit_its_pictures), Palette.Sky, Modifier.padding(top = 2.dp))
@@ -1145,7 +1160,7 @@ private fun EditPage(g: Game, art: GameArtFiles, page: String, route: String, co
         page == "status" -> Scrolling(Tx.s(R.string.screens_status), color, null, onBack = close) {
             LiftRows(route, StatusUi.page(g, onBack = close, done = close).actions, onFocus)
         }
-        page == "logofit" -> Scrolling(Tx.s(R.string.library_gedit_logo_fit), color, Tx.s(R.string.library_gedit_logo_fit_sub), onBack = close) {
+        page == "logofit" -> Scrolling(Tx.s(R.string.library_gedit_logo_fit), color, Tx.s(R.string.library_gedit_logo_fit_sub).takeIf { !ScreenRoles.oneScreen }, onBack = close) {
             LiftRows(route, logoRows(g), onFocus)
         }
         page == "manual" -> Scrolling(Tx.s(R.string.library_manual_row), color, null, onBack = close) {
@@ -1240,7 +1255,7 @@ private fun SlotPage(g: Game, art: GameArtFiles, k: MediaKind, route: String, to
                     )
                     // Where this picture shows now, so a hero changed here is plainly the one on a screen.
                     val on = file?.let { art.showing.screensOf(it) }.orEmpty()
-                    if (on.isNotEmpty()) Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (on.isNotEmpty() && !ScreenRoles.oneScreen) Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         GlyphIcon(Glyph.Screens, Palette.Mint, Modifier.size(14.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(

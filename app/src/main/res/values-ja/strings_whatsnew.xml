@@ -177,7 +177,7 @@
     <string name="whatsnew_0130_spotlight_short">スポットライトとステージ</string>
 
     <string name="whatsnew_0130_shortcut_title">モニターを好きなボタンで</string>
-    <string name="whatsnew_0130_shortcut_body">設定 › 2画面 › Tandem モニター › モニターを開くボタン。Thorの中央ボタンのほか、「ボタンを選ぶ…」で好きなボタンを、押す・2回押す・長押しのどれかで使えます。2回押しなら、1回目はいつもどおりゲームに届きます。Retroid Pocketのように中央ボタンのない携帯機でも、これで開けるようになりました。</string>
+    <string name="whatsnew_0130_shortcut_body">設定 › 2画面 › Tandemモニター › モニターを開くボタン。Thorの中央ボタンのほか、「ボタンを選ぶ…」で好きなボタンを、押す・2回押す・長押しのどれかで使えます。2回押しなら、1回目はいつもどおりゲームに届きます。Retroid Pocketのように中央ボタンのない携帯機でも、これで開けるようになりました。</string>
     <string name="whatsnew_0130_shortcut_short">モニターのボタン</string>
 
     <string name="whatsnew_0130_calm_title">モニター、おだやかに</string>
@@ -234,4 +234,25 @@
     <string name="whatsnew_0150_colour_title">色もキーも思いどおり</string>
     <string name="whatsnew_0150_colour_body">好きな色をカラーホイールで選んだり、コードで入力したりできます。キーボードの文字は見慣れた並びになりました。</string>
     <string name="whatsnew_0150_colour_short">色とキーボード</string>
+
+    <!-- 0.16 -->
+    <string name="whatsnew_0160_tagline">もっと自分らしく、もっと静かに</string>
+    <string name="whatsnew_0160_beside_title">じぶん好みに、となり合わせで</string>
+    <string name="whatsnew_0160_beside_body">1画面でも、ホームと選択肢がとなりに並び、選んでいるものが大きく見えます。新テーマ「コーラル」もどうぞ。</string>
+    <string name="whatsnew_0160_beside_short">じぶん好みに</string>
+    <string name="whatsnew_0160_art_title">どのゲーム機にもアートを</string>
+    <string name="whatsnew_0160_art_body">Tandemのイラストが、システムごとの本体、ゲーム、コントローラーを描くようになりました。</string>
+    <string name="whatsnew_0160_art_short">ゲーム機のアート</string>
+    <string name="whatsnew_0160_emu_title">エミュレーターをそろえよう</string>
+    <string name="whatsnew_0160_emu_body">システムごとにエミュレーターをおすすめします。設定 › ライブラリとアートにあります。</string>
+    <string name="whatsnew_0160_emu_short">エミュレーター</string>
+    <string name="whatsnew_0160_keep_title">アーカイブとセーブ</string>
+    <string name="whatsnew_0160_keep_body">ゲームをアーカイブして容量を空けても、タイルは残ります。セーブデータは自分のPCのフォルダーに置けます。</string>
+    <string name="whatsnew_0160_keep_short">アーカイブとセーブ</string>
+    <string name="whatsnew_0160_places_title">4つの場所が新しく</string>
+    <string name="whatsnew_0160_places_body">トロフィー、日記、記録、次に遊ぶが新しくなりました。記録は1週間を丘でえがきます。</string>
+    <string name="whatsnew_0160_places_short">トロフィーなど</string>
+    <string name="whatsnew_0160_quiet_title">スリープ中は静かに</string>
+    <string name="whatsnew_0160_quiet_body">本体がスリープすると、音楽も時計も動画も止まります。新しい曲も3つ: Cloud、Lamp、Shore。</string>
+    <string name="whatsnew_0160_quiet_short">スリープと音楽</string>
 </resources>

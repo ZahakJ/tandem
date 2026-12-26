@@ -192,6 +192,7 @@ class SettingsClarityShot {
             io.github.zahakj.tandem.data.IconGridStore.init(ctx)
             io.github.zahakj.tandem.data.ExtrasStore.init(ctx)
             io.github.zahakj.tandem.data.WeekStore.init(ctx)
+            io.github.zahakj.tandem.data.PlayNextStore.init(ctx)
             io.github.zahakj.tandem.data.OwnStore.init(ctx)
             io.github.zahakj.tandem.data.PlazaStore.init(ctx)
             io.github.zahakj.tandem.data.ControllerStore.init(ctx)
@@ -230,7 +231,7 @@ class SettingsClarityShot {
 
         /** Robolectric has one display; the rows for two screens need the other one. */
         fun twoScreens() {
-            Facts::class.java.declaredMethods.first { it.name == "setHasSecondScreen" }.apply { isAccessible = true }.invoke(Facts, true)
+            ScreenRoles.plainSecond = true
         }
     }
 }

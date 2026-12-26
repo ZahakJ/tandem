@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="frame_adjust">调整</string>
+    <string name="frame_move">移动</string>
+    <string name="frame_zoom">缩放</string>
+    <string name="frame_auto">自动</string>
+    <string name="frame_soft">放这么大会有点模糊</string>
+    <string name="frame_kept_toast">图片已调整</string>
+    <string name="frame_auto_toast">已恢复自动</string>
+    <string name="frame_unreadable">无法打开这张图片</string>
+</resources>

@@ -63,4 +63,18 @@ class GroupPagingTest {
         assertEquals(23 until 30, GroupPaging.window(30, 29, 7))
         assertEquals(IntRange.EMPTY, GroupPaging.window(0, 0, 7))
     }
+
+    @Test fun theSameGameInTwoRowsIsTwoPlaces() {
+        // The game stands in Continue and in two rows of the player's own, with a name that has the key's marks in it.
+        val game = "gba/Comet | Courier (r:1).gba"
+        val keys = listOf("c:$game", "s:gba", GroupPaging.keyIn("a1", game), GroupPaging.keyIn("a1", "gba/x"), GroupPaging.keyIn("b2", game))
+        assertEquals(keys.size, keys.distinct().size)
+        assertEquals(listOf(GroupPaging.CONTINUE, GroupPaging.SYSTEMS, "a1", "a1", "b2"), keys.map { GroupPaging.section(it) })
+        assertEquals(game, GroupPaging.itemOf(keys[2]))
+        assertEquals("s:gba", GroupPaging.itemOf("s:gba"))
+        // From the game in the first row R1 goes on to the next row, not back to where the game stands first.
+        assertEquals(keys[4], GroupPaging.sectionJump(keys, keys[2], 1))
+        assertEquals("s:gba", GroupPaging.sectionJump(keys, keys[3], -1))
+        assertEquals(keys[0], GroupPaging.sectionJump(keys, keys[4], 1))
+    }
 }

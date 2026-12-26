@@ -12,7 +12,7 @@ screen and a half. A coherent set of rarer rows (accounts, performance, privacy,
 short **subpage**, opened from one › row on its page; B goes back to the page. X searches every row of every page and
 subpage by label, synonyms ("nintendo" finds Swap A and B) and help text, plus the few settings that live on a screen
 of their own (see [Found elsewhere](#found-elsewhere)); picking a result opens its page (a subpage over its page, so
-Back goes there) and pulses the row. L1 and R1 flip pages (from a subpage, its page's neighbours);
+Back goes there) and pulses the row. L1 and R1 flip pages (from a subpage, its page's neighbors);
 L2 and R2 jump to the group before or after, round and round (`groupJump`). The quick switches
 people flip while playing also sit in Quick settings (see [Found elsewhere](#found-elsewhere)).
 
@@ -40,7 +40,7 @@ user guide has every row in plain words, with defaults: [Every setting](guide/se
    - `opens = true` for a link to another screen.
    - Anything else is an action.
 3. If the setting changes how anything looks, give it a showcase (`ui/Showcase.kt`): pass `look`, a miniature of the
-   setting's effect drawn in Compose in the live theme's colours. For a toggle `look(on)` draws the On or the Off
+   setting's effect drawn in Compose in the live theme's colors. For a toggle `look(on)` draws the On or the Off
    look and the side panel plays them in turn (`ToggleShowcase`); for a choice `look(id)` draws one option, the side
    panel plays every option in turn (`ChoiceShowcase`) and the picker's cards show it too. Each look holds about two
    seconds with a crossfade, under a chip naming it and marking the one **In use**; with Reduce motion they stand
@@ -87,11 +87,11 @@ screen of its own already holds (the scrape options, the source order, the hidde
 
 | Tile | Summary shows | Groups (› opens a subpage) |
 |---|---|---|
-| Make it yours (the wide tile; opens the Studio, `ui/Studio.kt`) | theme, home layout | Tabs: Discover (Tandem's looks, themes, theme packs, the gallery), Parts (twelve parts of the home, `ui/StudioPlan.kt`: Layout & icons, Top bar, Games, Colour & highlight, Dock, Text, Motion, Wallpaper, Sounds, Keep playing, Widgets, Other screen), Setups, Fine-tune, Share |
+| Make it yours (the wide tile; opens the Studio, `ui/Studio.kt`) | theme, home layout | Tabs: Discover (Tandem's looks, themes, theme packs, the gallery), Parts (twelve parts of the home, `ui/StudioPlan.kt`: Layout & icons, Top bar, Games, Color & highlight, Dock, Text, Motion, Wallpaper, Sounds, Keep playing, Widgets, Other screen), Setups, Fine-tune, Share |
 | Two screens | single, swapped or the bottom style | Screens; Other screen (Art & video ›); While playing |
 | Sound & music | sound pack and music (nothing while the theme pack brings its own audio) | Theme pack (only when the theme pack has music or sounds); Sounds; Music |
 | Controls | prompt style, A/B swapped, how many buttons are rebound | Buttons; Controllers (Connected controllers ›, Deck ›) |
-| Library & art | games, systems, sources, RetroAchievements, Steam | Games & systems (PC games ›, DroidDeck ›, GameNative ›); Artwork & accounts (Accounts ›: RetroAchievements, Steam, Discord) |
+| Library & art | games, systems, sources, RetroAchievements, Steam | Games & systems (PC games ›, DroidDeck ›, GameNative ›, ES-DE ›); Artwork & accounts (Accounts ›: RetroAchievements, Steam, Discord) |
 | Playing | resume state | Playing (Performance & sleep ›); Between games (screensaver, weekly picks, flipping through recent games) |
 | Tandem | Home screen, version | Tandem (Updates ›, Privacy & hidden ›, Your data ›); Language; More (Handbook, Bump ›, Home app, For tinkerers ›, Bug report) |
 
@@ -103,12 +103,14 @@ A "›" step after a page is its subpage.
 |---|---|---|
 | `Look.theme` | Make it yours › Discover | gallery |
 | `Look.packParts` | Make it yours › Share › Manage theme packs (pack manager); music and sounds also Sound & music › Theme pack | link / toggle |
-| `Look.accent` | Make it yours › Colour & highlight › Accent colour (A types a hex colour; also sets what the highlight glows in) | choice |
-| `Look.highlight` | Make it yours › Colour & highlight › Highlight style | choice |
-| `Look.material` | Make it yours › Colour & highlight › Surface | choice |
+| `Look.accent` | Make it yours › Color & highlight › Accent color (A types a hex color; also sets what the highlight glows in) | choice |
+| `Look.highlight` | Make it yours › Color & highlight › Highlight style | choice |
+| `Look.material` | Make it yours › Color & highlight › Surface | choice |
 | `Look.wallTop`, `wallBottom` | Make it yours › Wallpaper › Top screen / Bottom screen (your files from `ROMs/tandem/wallpapers`) | choice |
 | `Look.wallDim` | Make it yours › Wallpaper › Picture dimming | slider |
 | `Look.systemArt`, `artSet`, `iconPack`, `iconStyle` | Make it yours › Layout & icons › Icon art (one row over the four, looked up in that order: real art from the web, Tandem's sets, a pack's art, the drawn styles; `IconArt` in Appearance.kt. Real art is fetched when it is kept, if a system has none. A system's own choice is `FolderStyle.artSet`, `webIcon` / `webHero` / `webLogo`, in its Edit › Look › Artwork) | choice |
+| `Look.tileArt` | Make it yours › Layout & icons › Tiles show (`letters` when null, `machine`, `named`; shown while no set, style or pack is on. A new setup starts on `named`, one from before keeps letters) | choice |
+| `Look.artSubject` | Make it yours › Layout & icons › Drawings show (`machine` when null, `games`, `controller`, `simple`: `ArtSubject`; the drawings are in ConsoleArt*.kt. A system's own choice is `FolderStyle.subject`, in its Edit › Look › Artwork › Icon) | choice |
 | (fetch system art) | Library & art › Scrape library › Fetch system art (`SystemArtFetch`) | action |
 | `Look.font` | Make it yours › Text › Font (Tandem's own, or Clean, Book, Terminal, Narrow, Handwritten: families of the device, `ui/Type.kt`) | choice |
 | `Look.appIconPack`, `appIconMask` | Make it yours › Layout & icons › Icon pack / Fit other apps (an installed Android icon pack for app icons; `ui/AppIconPacks.kt`, appfilter read by `data/AppFilter.kt`; never in a shared look) | choice / toggle |
@@ -131,6 +133,8 @@ A "›" step after a page is its subpage.
 | (reset) | Make it yours › Share › Reset look (keeps buttons, screens, sounds and music) | action |
 | `Look.homeLayout` | Make it yours › Layout & icons › Home layout (also Start › Layout, which can change `gridAcross`, `gridSize`, `orbitGroups` or `spotlightRail` on the card tried) | gallery |
 | `Look.gridAcross`, `gridRows` | Make it yours › Layout & icons › Icon size (icon grid; also L1/R1 on the grid, which can fix the rows: the row then shows them, and picking a size sets `gridRows` back to 0) | choice |
+| `Look.oneRow` (OneRow.kt; null is Classic) | Make it yours › Layout & icons › One row, then Chosen icon, its size, Icons beside it, Row spacing, Row name, Row facts, Under the row, Row covers, Art behind the row, Color on the grid's screen, Color on the other screen, Beside one row (icon grid with one row) | gallery |
+| `Settings.rowOffered` | (none: Showcase was offered once to a Classic row, OneRowOffer.kt) | |
 | `Look.gridScroll` | Make it yours › Layout & icons › Scrolling (icon grid) | choice |
 | `Look.gridLabels`, `ExtrasSettings.focusLabels` | Make it yours › Layout & icons › Icon names (icon grid: Always, Highlighted, Off) | choice |
 | `ExtrasSettings.recentStrip` | Make it yours › Layout & icons › Recently played strip (icon grid) | choice |
@@ -140,8 +144,8 @@ A "›" step after a page is its subpage.
 | `ExtrasSettings.animatedArt` | Make it yours › Layout & icons › GIF icons (icon grid: Always, While highlighted, Off) | choice |
 | `ExtrasSettings.continueCard`, `continueFlip` (`extras.json`) | Make it yours › Keep playing › Continue card (icon grid); Playing › Between games › Flip recent games | toggle / toggle |
 | `IconGridConfig.styles[key].corners` | Not in Settings: a tile's own corners, Y › Edit › Look › Corners (null follows `gridRoundness`) | stepper |
-| `Look.homeSections` | Make it yours › Layout & icons › Home rows (shelves, carousel, list, console) | choice |
-| `Look.systemTiles` | Make it yours › Layout & icons › System tiles (shelves, carousel, list, console) | choice |
+| `Look.homeSections`, `homeRows` (data/HomeRows.kt) | Make it yours › Layout & icons › Home rows (shelves, console): order, hidden rows, rows of one's own | strip |
+| `Look.systemTiles` | Make it yours › Layout & icons › System tiles (shelves) | choice |
 | `Look.folderPopup`, `fullscreenFolders` | Make it yours › Layout & icons › Open folders (other layouts) | choice |
 | `Look.orbitGroups`, `orbitContinue` | Make it yours › Layout & icons › Orbit holds / Continue card (Orbit) | choice / toggle |
 | `Look.spotlightRail`, `spotlightBackdrop`, `spotlightMotion` | Make it yours › Layout & icons › Spotlight rail (left, right) / Spotlight backdrop (art, blurred cover, dim) / Spotlight motion (Spotlight) | choice / choice / toggle |
@@ -150,7 +154,7 @@ A "›" step after a page is its subpage.
 | `Look.consoleRecent` | Make it yours › Games › Continue row (Console's Continue row: 0 for every game, else how many) | choice |
 | `WeekState.on` (`week.json`) | Playing › Between games › Weekly picks; Reset suggestions beside it clears `notForMe`, `shown`, `rerolls` and `skipped` | toggle / action |
 | `HomeSettings.showDock`, `dock`, `Look.dockStyle`, `dockTop`, `dockAutoHide` | Make it yours › Dock › Apps dock / Choose dock apps / Dock style / Dock on top / Auto-hide dock | toggle / link / choice |
-| `Look.systemBar`, `barButtons`, `barHidden` | Make it yours › Top bar › System bar / Bar buttons (colourful, muted) / Bar icons (which show) | toggle / choice / strip |
+| `Look.systemBar`, `barButtons`, `barHidden` | Make it yours › Top bar › System bar / Bar buttons (colorful, muted) / Bar icons (which show) | toggle / choice / strip |
 | `Look.gameCounts` | Make it yours › Layout & icons › Game counts (off, smart folders, all folders; icon grid; `ui/GameCounts.kt`) | choice |
 | `Look.zoomHint` | Make it yours › Top bar › Zoom hint (icon grid) | toggle |
 | `Look.cornerButtons` | Make it yours › Dock › X and Y buttons (icon grid) | toggle |
@@ -178,7 +182,7 @@ A "›" step after a page is its subpage.
 | `Look.sounds`, `soundPack`, `soundVolume` | Sound & music › Sounds › UI sounds (Off, Tandem's 8 packs, then **Custom** when any recorded pack is on the device) / Sound volume | choice / slider |
 | `Look.soundFiles` | Sound & music › Sounds › Custom sounds (shown while UI sounds is Custom: Cocoon's sound packs in `ROMs/assets/sounds`, then theme packs' own `sounds`; `none` is no recorded pack) | choice |
 | `Look.pipVoice` | Sound & music › Sounds › Pip's voice (a few soft hummed notes with Pip's messages) | toggle |
-| `Look.music`, `myMusic`, `soundtrack`, `soundtrackPicked`, `musicVolume` | Sound & music › Music › Music (Off, My music, Plaza, Lagoon, Terrace; `soundtrack` null reads as Plaza; picking one sets `soundtrackPicked`; an id Tandem no longer has, such as the removed `"calm"` or `"meadow"`, is forgotten on load and reads as Plaza) / Music volume | choice / slider |
+| `Look.music`, `myMusic`, `soundtrack`, `soundtrackPicked`, `musicVolume` | Sound & music › Music › Music (Off, My music, Cloud, Lamp, Shore, Lagoon, Plaza, Terrace; `soundtrack` null reads as Cloud, the default; picking one sets `soundtrackPicked`; settings from before Cloud, which have no `calmDefault`, are given `"plaza"` on their first load when they name none or one long gone such as `"calm"`, so they go on playing what they played; after that an id Tandem doesn't know is forgotten on load) / Music volume | choice / slider |
 | `Look.musicShuffle` | Sound & music › Music › Shuffle my music | toggle |
 | (next song) | Sound & music › Music › Next song | action |
 | `Look.hintStyle` | Controls › Buttons › Button hints (icons, words: how the bottom screen's hints read) | choice |
@@ -198,31 +202,36 @@ A "›" step after a page is its subpage.
 | `GameMeta.companion`, `SystemConfig.companion` (`deck`) | Y on a PC game › More › Bottom screen while playing, and the system's row in Systems: the Deck is a choice there only for PC games and streams | menu |
 | `SystemPrefs.roots` (with their document links in `SystemPrefs.trees`) | Library & art › Games & systems › Game folders (the folder manager: `ui/GameFoldersScreen.kt`; A on a folder for options, Y takes it out with Undo) | link |
 | (rescan, manuals found: `Manuals.count`) | Library & art › Games & systems › Rescan games (how many games and manuals; manuals in `ROMs/manuals/<system>/`. Per game: Y › Edit details › Manual, stored in `GameMeta.manual`) | action |
-| `PcConfig` (`remote/PcConfig.kt`, `pc-games.json`, not backed up) | Library & art › PC games › Connect your PC, then Open the Shop / Your PC / Connect again / PC games in the library / Save games to / Disconnect your PC (`ui/PcGamesSettings.kt`) | links, toggle, choice |
+| `PcConfig` (`remote/PcConfig.kt`, `pc-games.json`, not backed up) | Library & art › PC games › Connect your PC, then Open the Shop / Your PC / Connect again / PC games in the library / Save games to / Saves on your PC / Disconnect your PC (`ui/PcGamesSettings.kt`) | links, toggle, choice |
 | `Settings.watchFolders` | Library & art › Games & systems › Watch game folders (`FolderWatch.kt`; only while Tandem is on screen) | toggle |
 | `Settings.sort` | Library & art › Games & systems › Sort games by (also Start › Sort) | choice |
 | Systems, emulators, folders (`SystemPrefs`); Cocoon and Daijisho platform files | Library & art › Games & systems › Systems and emulators | link |
+| Getting emulators (`EmulatorGets`; nothing is stored but an unfinished download) | Library & art › Games & systems › Get emulators | link |
+| ES-DE's own emulator lists (`SystemsData.esDeEmulators`) | Library & art › ES-DE › Emulators from ES-DE / Read ES-DE again | switch, action |
 | Android apps and games (`AppPrefs`) | Library & art › Games & systems › Android apps | link |
 | `SystemPrefs.droidDeck`; DroidDeck's library (`AppLibraries.droidDeck`, `files/app-games/`) | Library & art › DroidDeck › DroidDeck library (games found in every store, not installed, or needs root; A looks again) / Show DroidDeck games | action / toggle |
 | `SystemPrefs.gameNative`; GameNative's library (`AppLibraries.gameNative`, `files/app-games/`) | Library & art › GameNative › GameNative library (games found in every store, not installed, or needs root; A looks again) / Show GameNative games | action / toggle |
-| Scraping (`ScrapeConfig`) | Library & art › Artwork & accounts › Scrape library (what to fetch, region, language: the scrape screen); Clear downloaded media | link / action |
+| `Settings.gamePictures` | Library & art › Artwork & accounts › Pictures from games (`inside/GamePictures.kt`) | toggle |
+| Scraping (`ScrapeConfig`) | Library & art › Artwork & accounts › Scrape library (what to fetch, region, language, cover shape: the scrape screen; a system's own cover shape, `SystemConfig.coverShape`, also on its page); Clear downloaded media | link / action |
 | Scraping sources, their order and keys (LaunchBox, ScreenScraper, IGDB, SteamGridDB, libretro, HowLongToBeat, iiDB) | Library & art › Artwork & accounts › Set up sources (the tiles in order, L1/R1 move one; A opens its card) | link |
 | RetroAchievements (`HomeStore.ra`) | Library & art › Accounts › RetroAchievements › Account / Show achievements / Match games again / Sign out | action / toggle |
 | Steam achievements (`SteamStore.account`, `steam.json`) | Library & art › Accounts › Steam › Steam API key / Steam account / Look up achievements / Sign out (the last two once signed in) | action |
 | Discord status (`DiscordPresence`, token in `noBackupFilesDir/discord.json`) | Library & art › Accounts › Discord › Discord status (Connect) / Disconnect Discord; Quick settings › Discord status tile pauses it (`shown`). In every release; a build from source only with Discord's SDK | action |
-| Resume (Shizuku) | Playing › Playing › Resume running games | action |
+| Device access | Playing › Playing › Device access | not chosen; kept in `noBackupFilesDir`, never in a backup |
 | `HomeSettings.closePrevious`, `askBeforeClosing` | Playing › Playing › Close previous game / Ask before closing | toggle |
 | `HomeSettings.immersion` | Playing › Playing › Immersion mode (shows "Needs Do Not Disturb access" until Tandem is allowed; A allows it through Shizuku, or opens Android's list) | toggle |
 | `SystemPrefs.launchAnimation` | Playing › Playing › Launch animation | toggle |
 | `HomeSettings.perf` (`mode`, `fan`, `hz`) | Playing › Performance & sleep › Performance mode / Fan mode / Refresh rate (AYN devices: the modes while any game plays, each Keep by default; the refresh rates are the ones the display has) | choice |
-| (none) | Playing › Performance & sleep › Performance profiles: the one row that stands in for the three above on a device without AYN's modes ("AYN devices only"), or while Shizuku is not running ("Needs Shizuku": Android lets only the shell write AYN's keys) | action |
+| (none) | Playing › Performance & sleep › Performance profiles: the one row that stands in for the three above on a device without AYN's modes ("AYN devices only"), or without device access ("Needs device access": Android lets only the shell write AYN's keys) | action |
 | `GameMeta.perf` | Y on a game › More › Performance mode / Fan mode / Refresh rate (Default, Keep, or a value for this game) | menu |
 | `HomeSettings.freezeAsleep` | Playing › Performance & sleep › Pause in sleep (shows "Needs root Shizuku" without it) | toggle |
 | External `dropcache.conf` | Playing › Performance & sleep › AynRamScript (last saved report, script folder and watchlist; only once the AYNRAMSCRIPT folder is found in Download or a folder chosen before) | action |
-| `MonitorSettings.shortcut`, `shortcutKey`, `shortcutGesture` | Controls › Middle button (Monitor button on a handheld without one) › Monitor button (the device's button, a picked key with Press / Double press / Hold, or off; null follows the device: the middle button on the Thor, off elsewhere), Your button, Gesture, Retroid's monitor button | choice, action |
-| `MonitorSettings.middle` (`files/monitor/prefs.json`, read by the `:monitor` process too) | Controls › Middle button › Middle button opens (AYN's panel, Tandem Monitor, or press for one and hold for the other) | choice |
-| `MonitorSettings.middleAway` | Controls › Middle button › Works with other Home apps (the middle button stays Tandem's while another app is Home; off: AYN's panel then) | toggle |
-| `MonitorSettings.aynOff` | Controls › Middle button › Hide AYN's panel (the player's agreement to disable AYN's `TccServices` while Tandem is Home and answers the middle button; `AynPanel.decide`) | toggle |
+| `MonitorSettings.shortcut`, `shortcutKey`, `shortcutGesture` | Playing › Monitor panel › Monitor panel, Monitor button (the device's button, a picked key with Press / Double press / Hold, or off; null follows the device: the middle button on the Thor, off elsewhere), Your button, Gesture | choice, action |
+| `MonitorSettings.middle` (`files/monitor/prefs.json`, read by the `:monitor` process too) | Playing › Monitor panel › Monitor panel (the maker's panel, Tandem's, or both; `PanelChoices`) | choice |
+| `MonitorSettings.screen` | Playing › Monitor panel › Opens on (bottom or top screen) | choice |
+| `MonitorSettings.ownButton` | (set when a Retroid's own monitor button is first heard; it can be chosen from then on) | |
+| `MonitorSettings.middleAway` | Playing › Monitor panel › Works with other Home apps (the middle button stays Tandem's while another app is Home; off: AYN's panel then) | toggle |
+| `MonitorSettings.aynOff` | Playing › Monitor panel › Hide AYN's panel (the player's agreement to disable AYN's `TccServices` while Tandem is Home and answers the middle button; `AynPanel.decide`) | toggle |
 | `MonitorSettings.mini` | Two screens › Tandem Monitor › Monitor size; also System › Monitor and the monitor's own Mini button | choice |
 | `MonitorSettings.graph`, `gpu`, `cpu`, `temps`, `power`, `memory` | Two screens › Tandem Monitor › Frame-time graph / GPU card / CPU card / Heat card / Power card / Memory card | toggle |
 | `MonitorSettings.debug` | Tandem › For tinkerers › Monitor usage | toggle |
@@ -242,7 +251,7 @@ A "›" step after a page is its subpage.
 | Backups (`data/Backup.kt`, `ui/BackupScreen.kt`) | Tandem › Your data › Back up (parts to include, account keys) and Restore (backups newest first, X deletes; then parts to put back) | link |
 | (import my Cocoon setup, import gamelists) | Tandem › Your data › Import Cocoon setup / Undo Cocoon import / Import game details | action |
 | Play stats, export | Start › Tools › Stats (the Stats screen); Tandem › Your data › Export play stats (CSV in `ROMs/tandem`) | link / action |
-| Update check (`Updates.kt`) | Tandem › Updates › Updates (this version and the update's state: Up to date, 0.4.1 available, Downloading 42 %, Verifying, or what went wrong; A checks, or shows the update). Builds with `-PselfUpdate=false` show About Tandem (version and licence) instead | action |
+| Update check (`Updates.kt`) | Tandem › Updates › Updates (this version and the update's state: Up to date, 0.4.1 available, Downloading 42 %, Verifying, or what went wrong; A checks, or shows the update). Builds with `-PselfUpdate=false` show About Tandem (version and license) instead | action |
 | What's new (`ui/whatsnew/`) | Tandem › Updates › What's new in 0.9 (opens the current version's deck; its slides play in the side panel). In every build | action |
 | `Settings.whatsNew` | Tandem › Updates › Show what's new (the deck opens by itself once on the first start of a new minor version; off, never, and the version counts as seen) | toggle |
 | `Settings.whatsNewSeen` | The newest deck seen ("0.9.0"); set when a deck closes, or quietly on a fresh install (its welcome) and with Show what's new off. Not a row | n/a |
@@ -260,7 +269,7 @@ library screen), each art source (its card under Set up sources), and Play stats
 
 ### Fields with no row
 
-The theme decides highlight colour (`Look.highlightColor`, set with the accent). Ring thickness, focus zoom, card corners
+The theme decides highlight color (`Look.highlightColor`, set with the accent). Ring thickness, focus zoom, card corners
 and the dock's shape, count and background have rows in Make it yours › Fine-tune now. `Look.splash` (the startup
 splash) stays on. `Look.singleScreen` is migrated into `SystemPrefs.singleScreen` on start. `Look.swapAB` and `swapXY` are migrated into `ControllerSettings.bindings` on start (Open and Back, Game options and
 Swap screens / Search swapped) and then cleared; the Swap rows read and write the bindings. `SystemPrefs.gameApps`

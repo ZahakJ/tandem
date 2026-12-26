@@ -21,6 +21,7 @@
     <string name="share_save">Enregistrer dans mes looks</string>
     <string name="share_save_as">Enregistrer ailleurs…</string>
     <string name="share_qr_show">Afficher un QR sur l’autre écran</string>
+    <string name="share_qr_show_one">Afficher un QR</string>
     <string name="share_qr_hide">Masquer le QR</string>
     <string name="share_gallery">Partager dans la galerie</string>
     <string name="share_making">J’emballe ton look…</string>
@@ -29,6 +30,7 @@
     <string name="share_video_left_out">Enregistré. Les fonds vidéo restent sur cette console, cet écran prend donc le décor du thème.</string>
     <string name="share_heroes_left_out">Enregistré. Les bannières rendaient le fichier trop lourd, elles sont restées ici.</string>
     <string name="share_qr_help">Affiche un QR code sur l’autre écran. Scanne-le avec l’appareil photo d’un téléphone pour ouvrir le look.</string>
+    <string name="share_qr_help_one">Affiche un QR code. Scanne-le avec l’appareil photo d’un téléphone pour ouvrir le look.</string>
     <string name="share_gallery_help">Ouvre le formulaire de partage GitHub dans le navigateur, avec le nom de ton look déjà rempli. Tu y joins le fichier ; un compte GitHub n’est utile que pour partager.</string>
     <string name="share_privacy">Seule l’apparence de Tandem y va. Jamais tes jeux, ton temps de jeu, tes sauvegardes, tes jeux masqués, ton code PIN, tes comptes, tes clés ni tes dossiers.</string>
     <string name="share_goes_in">Ce qui y va</string>
@@ -49,6 +51,7 @@
     <string name="share_gallery_go">Ouvrir le formulaire</string>
     <string name="share_form_attach">Joins %1$s au formulaire</string>
     <string name="share_no_browser">Pas de navigateur ici : scanne le code sur l’autre écran pour ouvrir le formulaire</string>
+    <string name="share_no_browser_one">Pas de navigateur ici : scanne le code pour ouvrir le formulaire</string>
     <string name="share_error_cant_save">Impossible d’enregistrer le look</string>
 
     <string name="share_from_file">Depuis un fichier</string>

@@ -27,6 +27,14 @@ internal class Voice(private val rate: Int) {
     private var fEnv = 1f
     private var idxEnv = 1f
     private var tineEnv = 1f
+    // What depends only on the patch and on how long a block is, or only on the pitch: kept from block to block, and
+    // forgotten when a note starts.
+    private var keptBlock = -1.0
+    private var keptFm = 1f
+    private var keptTine = 1f
+    private var keptFilter = 1f
+    private var keptTrackAt = -1.0
+    private var keptTrack = 1.0
     private val svf = Svf()
     private val bpf = Svf()
     private val noise = Noise(0x13579BD)
@@ -87,6 +95,7 @@ internal class Voice(private val rate: Int) {
         attackInc = (1.0 / (p.attack.coerceAtLeast(0.0005) * rate)).toFloat()
         decayCoef = coef(p.decay / 3, rate)
         releaseCoef = coef(p.release / 3, rate)
+        keptBlock = -1.0; keptTrackAt = -1.0
         if (!wasActive) {
             level = 0f; t = 0; fEnv = 1f; idxEnv = 1f; tineEnv = 1f
             ph[0] = 0.0; ph[1] = 0.33; ph[2] = 0.67; modPh = 0.0; lfoPh = 0.0
@@ -98,7 +107,7 @@ internal class Voice(private val rate: Int) {
             if (Modes.isModal(p.osc)) strike(p, m)
             if (Tables.isTable(p.osc)) {
                 table = Tables.get(p.osc, m, rate)
-                ensN = if (p.osc == Osc.Strings) p.unison.coerceIn(1, MAX_ENS) else if (p.osc == Osc.Accordion) 3 else 1
+                ensN = if (p.osc == Osc.Warm) p.unison.coerceIn(1, 3) else if (p.osc == Osc.Strings) p.unison.coerceIn(1, MAX_ENS) else if (p.osc == Osc.Accordion) 3 else 1
                 ensGain = (1.0 / kotlin.math.sqrt(ensN.toDouble())).toFloat()
                 for (k in 0 until ensN) { tph[k] = noise.unit().toDouble(); tvib[k] = noise.unit().toDouble(); tmul[k] = 1.0 }
             }
@@ -161,7 +170,9 @@ internal class Voice(private val rate: Int) {
     }
 
     private fun strike(p: Patch, m: Int) {
-        mN = Modes.fill(p.osc, m, targetFreq, rawVel, rate, seed, mF, mA0, mT)
+        // Partials the patch's own filter takes away anyway are not worked out at all.
+        val top = if (p.cutoff > 0) p.cutoff * (targetFreq / 261.6).pow(p.keyTrack) * 3.5 else Double.MAX_VALUE
+        mN = Modes.fill(p.osc, m, targetFreq, rawVel, rate, seed, mF, mA0, mT, top)
         for (k in 0 until mN) {
             val w = 2 * Math.PI * mF[k] / rate
             val r = 10.0.pow(-3.0 / (mT[k] * rate))
@@ -205,6 +216,13 @@ internal class Voice(private val rate: Int) {
         if (delay > 0) { val skip = minOf(delay, n); delay -= skip; i = skip; if (i >= n) return }
         val blockSec = (n - i).toDouble() / rate
         val sec = t.toDouble() / rate
+        val longWay = Synth.reference
+        if (blockSec != keptBlock || longWay) {
+            keptBlock = blockSec
+            keptFm = if (p.fmDecay > 0) kotlin.math.exp(-blockSec / p.fmDecay).toFloat() else 1f
+            keptTine = kotlin.math.exp(-blockSec / 0.06).toFloat()
+            keptFilter = if (p.cutoff > 0) kotlin.math.exp(-blockSec / p.filterDecay.coerceAtLeast(0.01)).toFloat() else 1f
+        }
         val osc = p.osc
         val isTable = Tables.isTable(osc)
         val isModal = Modes.isModal(osc)
@@ -232,10 +250,11 @@ internal class Voice(private val rate: Int) {
         val dt = f / rate
         var amp = p.gain * vel * duck
         if (p.cutoff > 0) {
-            val track = (f / 261.6).pow(p.keyTrack)
+            if (f != keptTrackAt || longWay) { keptTrackAt = f; keptTrack = (f / 261.6).pow(p.keyTrack) }
+            val track = keptTrack
             val cut = p.cutoff * track + p.envMod * fEnv * vel
             svf.set(cut, p.resonance, rate)
-            fEnv *= kotlin.math.exp(-blockSec / p.filterDecay.coerceAtLeast(0.01)).toFloat()
+            fEnv *= keptFilter
         }
         var breath = 0f
         if (isTable) {
@@ -256,6 +275,7 @@ internal class Voice(private val rate: Int) {
                 Osc.Clarinet -> f * 2 + 500 + 4000 * dyn * b
                 Osc.Horn -> f * 1.5 + 250 + 3800 * dyn * dyn * b
                 Osc.ConcertFlute -> f * 3 + 1500 + 4000 * dyn * b
+                Osc.Warm -> f * 1.5 + 500 + 3500 * dyn * b
                 else -> f * 2 + 1400 + 5000 * dyn * b
             }
             svf.set(cut.coerceAtMost(12000.0), 0.62, rate)
@@ -274,13 +294,14 @@ internal class Voice(private val rate: Int) {
             if (osc == Osc.Plucked) pick(p, strength.toFloat() * 0.9f, fresh = false) else if (isModal) restrike(strength * 0.5)
             nextStrike += (1.0 / p.tremolo) * (0.9 + 0.2 * noise.unit())
         }
-        if (p.fmDecay > 0) idxEnv *= kotlin.math.exp(-blockSec / p.fmDecay).toFloat()
-        tineEnv *= kotlin.math.exp(-blockSec / 0.06).toFloat()
+        if (p.fmDecay > 0) idxEnv *= keptFm
+        tineEnv *= keptTine
         if (osc == Osc.Flute) bpf.set(f * 2.0, 1.2, rate)
         val pw = (p.pw + p.pwmDepth * Wave.sin1(lfoPh)).coerceIn(0.05, 0.95)
         val idx = p.fmIndex * (0.35 + 0.65 * vel) * (if (p.fmDecay > 0) 0.25 + 0.75 * idxEnv else 1.0)
         val tine = tineEnv * vel
-        val detuneUp = 2.0.pow(p.detune / 1200)
+        // Only the saw and the pulse have players a little apart.
+        val detuneUp = if (osc == Osc.Saw || osc == Osc.Pulse || longWay) 2.0.pow(p.detune / 1200) else 1.0
         val detuneDown = 1 / detuneUp
         if (osc == Osc.Pluck || osc == Osc.Plucked) {
             // Pitch bends move the string length.
@@ -293,6 +314,55 @@ internal class Voice(private val rate: Int) {
         val tab = table
         val tsize = Tables.SIZE.toDouble()
         var peak = 0f
+
+        // Pads sound by the dozen, so they have a loop of their own that does the same with less.
+        if (osc == Osc.Warm) {
+            peak = warm(i, n, dt, amp, dryL, dryR, revL, revR, choL, choR)
+            t += n - i
+            i = n
+        }
+
+        // The plain oscillators have a loop each: the same sums as the general one below, in the same order, without
+        // asking at every sample which oscillator this is, and with the phase kept at hand instead of in the voice.
+        if (!longWay && i < n) {
+            when (osc) {
+                Osc.Fm -> {
+                    val ratio = p.fmRatio
+                    var at = ph[0]; var mod = modPh
+                    peak = each(i, n, p, filtered, amp, dryL, dryR, revL, revR, echo, choL, choR) {
+                        at += dt; if (at >= 1) at -= 1
+                        mod += dt * ratio; if (mod >= 1) mod -= kotlin.math.floor(mod)
+                        Wave.sinAny(at + idx * Wave.sin1(mod) / (2 * Math.PI)).toDouble()
+                    }
+                    ph[0] = at; modPh = mod
+                    i = n
+                }
+                Osc.EPiano -> {
+                    var at = ph[0]
+                    peak = each(i, n, p, filtered, amp, dryL, dryR, revL, revR, echo, choL, choR) {
+                        at += dt; if (at >= 1) at -= 1
+                        val body = Wave.sinAny(at + idx * 0.16 * Wave.sin1(at))
+                        val tn = if (tine > 0.01) (Wave.sinAny(at * 4.0) * 0.5 + Wave.sinAny(at * 7.0) * 0.3) * tine * 0.18 else 0.0
+                        body + tn
+                    }
+                    ph[0] = at
+                    i = n
+                }
+                Osc.Triangle -> {
+                    var at = ph[0]
+                    peak = each(i, n, p, filtered, amp, dryL, dryR, revL, revR, echo, choL, choR) {
+                        at += dt; if (at >= 1) at -= 1; Wave.tri(at) * 0.9 + Wave.sin1(at) * 0.1
+                    }
+                    ph[0] = at
+                    i = n
+                }
+                Osc.Noise -> {
+                    peak = each(i, n, p, filtered, amp, dryL, dryR, revL, revR, echo, choL, choR) { noise.next().toDouble() }
+                    i = n
+                }
+                else -> Unit
+            }
+        }
 
         // --- audio rate ---
         while (i < n) {
@@ -370,7 +440,7 @@ internal class Voice(private val rate: Int) {
                     if (ham > 1e-5f) { acc += hamLp.lp(noise.next()) * ham; ham *= hamDecay }
                     acc
                 }
-                Osc.Strings, Osc.Clarinet, Osc.Oboe, Osc.Accordion, Osc.Horn, Osc.ConcertFlute -> {
+                Osc.Strings, Osc.Clarinet, Osc.Oboe, Osc.Accordion, Osc.Horn, Osc.ConcertFlute, Osc.Warm -> {
                     var acc = 0f
                     for (k in 0 until ensN) {
                         var x = tph[k] + dt * tmul[k]
@@ -418,8 +488,96 @@ internal class Voice(private val rate: Int) {
             if (mN == 0 && ham < 1e-5f) active = false
         }
         // Inaudible: free the voice (released notes, and bells or plucks that have rung out while still held).
+        // A pad's long tail is let go a little sooner: at that level it is far under the hall's own.
+        if (osc == Osc.Warm && stage == 2 && level < 0.005f) active = false
         if (level < 0.001f && (stage == 2 || (stage == 1 && p.sustain == 0f))) active = false
         if ((osc == Osc.Pluck || osc == Osc.Plucked) && p.tremolo <= 0 && stage >= 1 && peak < 0.00005f && t > rate / 10) active = false
+    }
+
+    /**
+     * [render]'s general loop around one oscillator, [next]: frames [from] until [n]. Line for line what the general
+     * loop does with a sample, so the two give the same numbers. Returns the peak.
+     */
+    private inline fun each(
+        from: Int, n: Int, p: Patch, filtered: Boolean, amp: Float,
+        dryL: FloatArray, dryR: FloatArray, revL: FloatArray, revR: FloatArray, echo: FloatArray, choL: FloatArray, choR: FloatArray,
+        next: () -> Double,
+    ): Float {
+        val sendRev = p.reverb
+        val sendEcho = p.echo
+        val sendCho = p.chorus
+        val stepped = p.steppedEnv
+        val sustain = p.sustain
+        val left = gl; val right = gr
+        val attack = attackInc; val decay = decayCoef; val let = releaseCoef
+        // The envelope at hand for the block, and put back after it.
+        var lv = level; var st = stage; var held = gate
+        val waiting = delay
+        var peak = 0f
+        var i = from
+        while (i < n) {
+            when (st) {
+                0 -> { lv += attack; if (lv >= 1f) { lv = 1f; st = 1 } }
+                1 -> lv += (sustain - lv) * decay
+                else -> lv -= lv * let
+            }
+            if (st < 2 && waiting == 0) { if (held > 0) held-- else st = 2 }
+            var s: Double = next()
+            if (filtered) s = svf.lp(s.toFloat()).toDouble()
+            var e = lv
+            if (stepped) e = kotlin.math.floor(e * 15f) / 15f
+            val v = (s * e * amp).toFloat()
+            val l = v * left; val r = v * right
+            dryL[i] += l; dryR[i] += r
+            if (sendRev > 0) { revL[i] += l * sendRev; revR[i] += r * sendRev }
+            if (sendEcho > 0) echo[i] += v * sendEcho
+            if (sendCho > 0) { choL[i] += l * sendCho; choR[i] += r * sendCho }
+            val a = if (v < 0) -v else v
+            if (a > peak) peak = a
+            i++
+        }
+        level = lv; stage = st; gate = held
+        t += n - from
+        return peak
+    }
+
+    /** [render]'s loop for [Osc.Warm]: frames [from] until [n], up to three players, no echo. Returns the peak. */
+    private fun warm(
+        from: Int, n: Int, dt: Double, amp: Float,
+        dryL: FloatArray, dryR: FloatArray, revL: FloatArray, revR: FloatArray, choL: FloatArray, choR: FloatArray,
+    ): Float {
+        val p = patch
+        val tab = table
+        val size = Tables.SIZE.toFloat()
+        val step0 = (dt * tmul[0]).toFloat(); val step1 = (dt * tmul[1]).toFloat(); val step2 = (dt * tmul[2]).toFloat()
+        val two = ensN > 1; val three = ensN > 2
+        var a0 = tph[0].toFloat(); var a1 = tph[1].toFloat(); var a2 = tph[2].toFloat()
+        val rev = p.reverb; val cho = p.chorus
+        val left = gl * ensGain * amp; val right = gr * ensGain * amp
+        var peak = 0f
+        for (i in from until n) {
+            when (stage) {
+                0 -> { level += attackInc; if (level >= 1f) { level = 1f; stage = 1 } }
+                1 -> level += (p.sustain - level) * decayCoef
+                else -> level -= level * releaseCoef
+            }
+            if (stage < 2) { if (gate > 0) gate-- else stage = 2 }
+            a0 += step0; if (a0 >= 1f) a0 -= 1f
+            var x = a0 * size
+            var k = x.toInt()
+            var s = tab[k] + (tab[k + 1] - tab[k]) * (x - k)
+            if (two) { a1 += step1; if (a1 >= 1f) a1 -= 1f; x = a1 * size; k = x.toInt(); s += tab[k] + (tab[k + 1] - tab[k]) * (x - k) }
+            if (three) { a2 += step2; if (a2 >= 1f) a2 -= 1f; x = a2 * size; k = x.toInt(); s += tab[k] + (tab[k + 1] - tab[k]) * (x - k) }
+            s = svf.lp(s) * level
+            val l = s * left; val r = s * right
+            dryL[i] += l; dryR[i] += r
+            revL[i] += l * rev; revR[i] += r * rev
+            choL[i] += l * cho; choR[i] += r * cho
+            val a = if (s < 0) -s else s
+            if (a > peak) peak = a
+        }
+        tph[0] = a0.toDouble(); tph[1] = a1.toDouble(); tph[2] = a2.toDouble()
+        return peak * ensGain * amp
     }
 
     companion object {

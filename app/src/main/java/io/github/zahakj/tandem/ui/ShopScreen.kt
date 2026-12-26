@@ -78,6 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
 
 /*
  * The Shop: the games on your PC as a page of their own (remote/). The highlighted game fills the top with its art,
@@ -117,7 +118,7 @@ object ShopUi {
     /** The first rows of the menu (Y) of a game that is on the PC only. */
     fun menuActions(g: Game, close: () -> Unit): List<MenuAction> {
         val j = PcGames.jobOf(g)?.takeIf { it.stage != Stage.Done }
-            ?: return listOf(MenuAction("play", Tx.s(R.string.shop_menu_get), Glyph.Download, Palette.Mint, value = g.remote?.size?.takeIf { it > 0 }?.let(ShopWords::size)) { close(); ShopGet.ask(g) })
+            ?: return if (g.remote?.archived != null) ArchiveGame.menuActions(g, close) else listOf(MenuAction("play", Tx.s(R.string.shop_menu_get), Glyph.Download, Palette.Mint, value = g.remote?.size?.takeIf { it > 0 }?.let(ShopWords::size)) { close(); ShopGet.ask(g) })
         return listOf(
             if (j.stage == Stage.Paused || j.stage == Stage.Failed) MenuAction("play", Tx.s(if (j.stage == Stage.Failed) R.string.shop_try_again else R.string.shop_resume), Glyph.Play, Palette.Mint) { close(); if (j.stage == Stage.Failed) PcGames.retry(j) else PcGames.resume(j) }
             else MenuAction("play", Tx.s(R.string.shop_pause), Glyph.Pause, Palette.Butter, value = ShopWords.percent(PcGames.progressOf(j))) { close(); PcGames.pause(j) },
@@ -254,26 +255,26 @@ fun ShopScreen() {
 @Composable
 private fun ShopHelps() {
     val front = rememberResumed() && toolActive(ShopUi.ID)
-    DisposableEffect(front, PcGames.on) {
-        PcGames.shopOpen(front && PcGames.on)
-        onDispose { PcGames.shopOpen(false) }
+    val open = toolActive(ShopUi.ID) && PcGames.on
+    WhileShown(open) {
+        PcGames.shopOpen(open);
+        { PcGames.shopOpen(false) }
     }
     val free = front && Confirm.request == null && ShopConnect.page == null && ShopGet.asked == null && TextEntry.request == null
     val moved = PcGames.elsewhere.firstOrNull()
     LaunchedEffect(moved, free) {
         if (!free || moved == null || moved == ShopUi.askedMoved) return@LaunchedEffect
-        ShopUi.askedMoved = moved
-        Confirm.ask({ Tx.s(R.string.shop_connect_cert_title) }, { Tx.s(R.string.shop_moved, moved) }, { Tx.s(R.string.shop_connect) }) { PcGames.moveTo(moved) }
+        val answered = { ShopUi.askedMoved = moved }
+        Confirm.ask({ Tx.s(R.string.shop_connect_cert_title) }, { Tx.s(R.string.shop_moved, moved) }, { Tx.s(R.string.shop_connect) }, no = answered) { answered(); PcGames.moveTo(moved) }
         FocusMemory.remember("confirm", "yes")
     }
-    val bare = PcCovers.bare && PcStore.config.lookUp == null && PcGames.reach == Reach.Here && !PcGames.looking
+    val bare = PcCovers.bare && PcStore.config.asksLookUp(LocalDate.now().toEpochDay()) && PcGames.reach == Reach.Here && !PcGames.looking
     LaunchedEffect(bare, free) {
         if (!bare || !free) return@LaunchedEffect
         delay(1_200)
-        // Whatever the answer, it is asked once: Settings has it from then on.
+        // Only an answer is kept: leaving the Shop, or Tandem closing, asks again. Settings has it too.
         val sources = CoverFinder.sources().ifEmpty { return@LaunchedEffect }
-        PcGames.update { it.copy(lookUp = false) }
-        Confirm.ask({ Tx.s(R.string.shop_covers_ask) }, { Tx.s(R.string.shop_covers_detail, ShopWords.list(sources.map { it.label })) }, { Tx.s(R.string.shop_covers) }) { PcGames.update { it.copy(lookUp = true) } }
+        Confirm.ask({ Tx.s(R.string.shop_covers_ask) }, { Tx.s(R.string.shop_covers_detail, ShopWords.list(sources.map { it.label })) }, { Tx.s(R.string.shop_covers) }, no = { PcGames.update { it.putOff(LocalDate.now().toEpochDay()) } }) { PcGames.update { it.copy(lookUp = true) } }
         FocusMemory.remember("confirm", "yes")
     }
 }
@@ -297,6 +298,9 @@ private fun fold(s: String): String = java.text.Normalizer.normalize(s, java.tex
 private fun search() {
     TextEntry.ask({ Tx.s(R.string.shop_title) }, ShopUi.query) { ShopUi.query = it.trim(); FocusMemory.forget(ShopUi.route.key); Nav.focusTick++ }
 }
+
+/** A cover here loses at most a tenth of itself to its tile; one of another shape (a wide box) is shown whole. */
+internal const val WHOLE = 0.9f
 
 /** How much of the page its head takes; the picture behind it is gone where the filters begin. */
 private const val HEAD = 0.36f
@@ -330,7 +334,7 @@ private fun ShopBackdrop(g: Game?, modifier: Modifier) {
 private fun ShopHead(g: Game?, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (g != null) {
-            Box(Modifier.fillMaxHeight(0.86f).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(g) }
+            Box(Modifier.fillMaxHeight(0.86f).aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))) { GameArt(g, least = WHOLE) }
             Spacer(Modifier.width(20.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(g.title, style = MaterialTheme.typography.displaySmall.forNames(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -503,7 +507,7 @@ private fun ShopRows(route: String, l: ShopLists, tall: Dp, light: (Game) -> Uni
 @Composable
 private fun ShopTile(g: Game, modifier: Modifier, light: (Game) -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    FocusCard(modifier, glow = SystemColors.of(g.platform.id), shape = Grid.gameShape, entry = true, onFocus = { light(g) }, onClick = { ShopGet.press(ctx, g) }) { GameArt(g, fill = true) }
+    FocusCard(modifier, glow = SystemColors.of(g.platform.id), shape = Grid.gameShape, entry = true, onFocus = { light(g) }, onClick = { ShopGet.press(ctx, g) }) { GameArt(g, fill = true, least = WHOLE) }
 }
 
 /** All of one system, or what a search found. */

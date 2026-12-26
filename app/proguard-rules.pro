@@ -52,5 +52,6 @@
 -dontwarn org.openjsse.**
 -dontwarn javax.annotation.**
 
-# Run by the shell as its own program (app_process, ShellTool.kt): its entry point by name.
+# Run as programs of their own (app_process): ShellTool.kt and Tandem's helper (access/Helper.kt), by name.
+-keep class io.github.zahakj.tandem.access.Go { public static void main(java.lang.String[]); }
 -keep class io.github.zahakj.tandem.ShellTool { public static void main(java.lang.String[]); }

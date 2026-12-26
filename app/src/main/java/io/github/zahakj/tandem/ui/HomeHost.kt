@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +55,7 @@ import io.github.zahakj.tandem.Screensaver
 import io.github.zahakj.tandem.data.HomeStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
@@ -75,7 +77,7 @@ object Host {
         val home = intent.hasCategory(Intent.CATEGORY_HOME) || intent.hasCategory(Intent.CATEGORY_LAUNCHER)
         if (!home) return
         val alreadyHome = !returning && Nav.route == Route.Home && !Nav.overlayOpen && Layers.top == null &&
-            FolderPopup.route == null && IconGrid.openFolder == null && IconGrid.menu == null && !IconGrid.adding && IconGrid.moving == null
+            !Places.open && FolderPopup.route == null && IconGrid.openFolder == null && IconGrid.menu == null && !IconGrid.adding && IconGrid.moving == null
         Screensaver.wake()
         TextEntry.request = null
         Confirm.request = null
@@ -89,6 +91,9 @@ object Host {
         FolderPopup.close()
         ActionMenu.dismiss()
         if (PadTest.active) PadTest.active = false
+        // Play next, the Journal, Trophies and Stats aren't routes: each closes itself, with what it had open.
+        ChoicePicker.close(); PlaySessions.close(); StatusSorter.close()
+        Places.closeAll()
         while (Nav.back()) Unit
         Nav.replace(Route.Home)
         if (alreadyHome) {
@@ -123,9 +128,24 @@ fun HomeHost() {
             delay(450)
             var first = true
             while (true) {
-                withContext(Dispatchers.IO) { RunningGames.refresh(ctx, maxAgeMs = if (first) 0 else 4000) }
+                // With nothing open there is nothing to see end, and looking would keep the handheld's own helper from its rest.
+                if (first || Panels.switcher || RunningGames.worthLooking()) withContext(Dispatchers.IO) { RunningGames.refresh(ctx, maxAgeMs = if (first) 0 else 4000) }
                 first = false
                 delay(if (Panels.switcher) 3_000 else 12_000)
+            }
+        }
+    }
+    // A menu, a panel, Settings or a tool is open: what is chosen there may need device access, which the handheld's own
+    // helper should have woken for by then. Kept so while somebody is pressing buttons, and left to rest otherwise.
+    LaunchedEffect(activity) {
+        activity.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            androidx.compose.runtime.snapshotFlow { (Nav.overlayOpen || Nav.inSettings || Nav.route is Route.Tool) to Nav.route }.collectLatest { (likely, _) ->
+                var at = 0L
+                while (likely && io.github.zahakj.tandem.access.Access.rests()) {
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (at == 0L || Idle.last > at && now - at > 15_000) { at = now; io.github.zahakj.tandem.access.Access.ahead() }
+                    delay(1_000)
+                }
             }
         }
     }
@@ -176,7 +196,6 @@ fun HomeHost() {
         Buttons.events.collect { b ->
             if (Nav.overlayOpen) return@collect
             when {
-                Nav.route == Route.Stats && (b == Button.L1 || b == Button.R1) -> { StatsTabs.shift(if (b == Button.R1) 1 else -1); Sounds.page() }
                 // Y on the top bar: the Studio, on the bar's own knobs.
                 Nav.route == Route.Home && b == Button.Y && TopBarFocus.held && !Studio.open -> Studio.show(spot = "topbar")
                 Nav.route == Route.Home && b == Button.Y -> Panels.focusedApp?.takeIf { hasAppMenu(ctx, it) }?.let { Panels.openAppMenu(it) }
@@ -211,13 +230,19 @@ fun HomeBackGuard() {
     BackHandler(enabled = isHome) { }
 }
 
-/** The rounded card popups are drawn on. Taps on it don't fall through and close the popup. */
+/**
+ * The rounded card popups are drawn on. Taps on it don't fall through and close the popup. With one screen the
+ * popup's buttons are along its foot ([PopupWithHints]), never pushed off by a card as tall as the screen.
+ */
 @Composable
 fun PanelSurface(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        modifier.trapFocus().clip(RoundedCornerShape(26.dp)).background(Palette.Card).swallowTaps().padding(18.dp),
-        content = content,
-    )
+    val card = modifier.trapFocus().clip(RoundedCornerShape(26.dp)).background(Palette.Card).swallowTaps()
+    val foot = LocalCardFoot.current
+    if (foot == null) return Column(card.padding(18.dp), content = content)
+    Column(card.padding(start = 18.dp, top = 18.dp, end = 18.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        CompositionLocalProvider(LocalCardFoot provides null) { Column(Modifier.weight(1f, fill = false), content = content) }
+        FitHints(Modifier.padding(top = 12.dp), foot)
+    }
 }
 
 /**

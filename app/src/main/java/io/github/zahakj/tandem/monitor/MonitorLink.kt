@@ -101,10 +101,40 @@ object MonitorLink {
                 if (runCatching { io.github.zahakj.tandem.GameCompanion.panelPress(c) }.getOrDefault(false)) resultCode = MonitorService.PANEL_HELD
             }
         }, IntentFilter(MonitorService.ACTION_PANEL), ContextCompat.RECEIVER_NOT_EXPORTED)
+        if (MonitorDevice.maker(a) == Maker.Retroid) hearOwnButton(a)
         if (Shortcuts.needsService(settings, MonitorDevice.kind(a))) {
             MonitorService.start(a)
             connect(a)
         }
+    }
+
+    /** Settings waits for a button (Pick a button…): called when the handheld's own monitor button is the one pressed. */
+    var ownPressed: (() -> Unit)? = null
+
+    /** When the handheld's own monitor button last said anything (uptime, ms). */
+    @Volatile var ownAt = -1L
+        private set
+
+    /**
+     * A Retroid's monitor button (RetroidPanel.kt), heard while Tandem runs: the first press that arrives says the button can be
+     * given to Tandem's panel. Nothing is done with the press itself; only the system may send it.
+     */
+    private fun hearOwnButton(a: Context) {
+        ContextCompat.registerReceiver(a, object : BroadcastReceiver() {
+            private val press = MiddlePress()
+            override fun onReceive(c: Context, i: Intent) {
+                val extras = i.extras
+                val map = extras?.keySet()?.associateWith { @Suppress("DEPRECATION") extras.get(it) }.orEmpty()
+                ownAt = SystemClock.uptimeMillis()
+                if (press.event(MiddleExtras.action(map), ownAt) != Press.Tap) return
+                if (!settings.ownButton) update(a) { it.copy(ownButton = true) }
+                val waiting = ownPressed ?: return
+                ownPressed = null
+                waiting()
+                // The press that picked it opened Retroid's panel as well.
+                Thread({ RetroidPanel.close() }, "tandem-retroid-panel").start()
+            }
+        }, IntentFilter(MonitorService.MIDDLE_ACTION), MonitorService.middlePermission(a), null, ContextCompat.RECEIVER_EXPORTED)
     }
 
     // ---- Shizuku's binder, shared with the monitor's process (ShizukuPeers) ----

@@ -305,6 +305,14 @@ object AppLibraries {
         gameNative = status(prefs.gameNative, gnOn, true, gn, false)
     }
 
+    /** What `copy` said: true all copied, false some failed (named in the log), null when it didn't get to the end. */
+    private fun copied(out: String?): Boolean? {
+        val said = out?.lines()?.map { it.trim() } ?: return null
+        if ("ok" in said) return true
+        Log.w(TAG, "Copying from an app's folder failed: " + said.filter { it.isNotEmpty() && it != "failed" }.joinToString().take(200))
+        return if ("failed" in said) false else null
+    }
+
     private fun ran(out: String): Boolean = out.lineSequence().any { it.trim() == "ok" }
 
     /** DroidDeck's library file, read again only when its size or time changed. */
@@ -332,7 +340,8 @@ object AppLibraries {
             stage.mkdirs()
             val args = listOf("copy", stage.path, ctx.cacheDir.path) +
                 GameNativeLibrary.DB_FILES.flatMap { listOf(it, File(it).name) }
-            Shell.suWithin(ROOT_MS, script, *args.toTypedArray())?.takeIf(::ran) ?: return last
+            // Part of a database is worse than the one read before: it is tried again at the next look.
+            if (copied(Shell.suWithin(ROOT_MS, script, *args.toTypedArray())) != true) return last
             val copy = File(stage, File(db).name)
             if (!copy.isFile) return last
             val games = GameNative.read(copy) ?: return last
@@ -433,7 +442,8 @@ object AppLibraries {
             stage.mkdirs()
             for (chunk in copies.chunked(40)) {
                 val args = listOf("copy", stage.path, ctx.cacheDir.path) + chunk.flatMap { listOf(it.src, it.name) }
-                Shell.suWithin(ROOT_MS, script, *args.toTypedArray())?.takeIf(::ran) ?: break
+                // A picture that couldn't be copied isn't there below; the others are.
+                copied(Shell.suWithin(ROOT_MS, script, *args.toTypedArray())) ?: break
                 for (c in chunk) {
                     val f = File(stage, c.name)
                     if (!f.isFile) continue

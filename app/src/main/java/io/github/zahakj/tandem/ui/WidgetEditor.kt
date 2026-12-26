@@ -60,7 +60,9 @@ private val BOTTOM_PREVIEW = DpSize(300.dp, 344.dp)
 @Composable
 fun WidgetsScreen() {
     Widgets.ensure(LocalContext.current)
-    val tab = WidgetUi.editorTab
+    // With one screen there is only the home row to fill.
+    val both = !ScreenRoles.oneScreen
+    val tab = if (both) WidgetUi.editorTab else 0
     val area = if (tab == 0) WidgetArea.Top else WidgetArea.Bottom
     val routeKey = "widgets:$tab"
     val list = Widgets.list(area)
@@ -68,7 +70,7 @@ fun WidgetsScreen() {
     var resetArmed by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, bottom = 10.dp)) {
         Column(Modifier.width(236.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (both) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TabChip(Tx.s(R.string.widgets_ed_top), tab == 0, Palette.Butter, Modifier.remembersFocus(routeKey, "tab0", false)) { WidgetUi.editorTab = 0 }
                 TabChip(Tx.s(R.string.widgets_ed_bottom), tab == 1, Palette.Sky, Modifier.remembersFocus(routeKey, "tab1", false)) { WidgetUi.editorTab = 1 }
             }
@@ -98,8 +100,9 @@ fun WidgetsScreen() {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ButtonHint("A", Tx.s(R.string.widgets_ed_customize), Palette.Mint)
                 ButtonHint("Y", Tx.s(R.string.widgets_ed_options), Palette.Butter)
+                if (!both) ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (both) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ButtonHint("L1", "", Palette.Muted)
                 ButtonHint("R1", Tx.s(R.string.widgets_ed_switch), Palette.Muted)
             }
@@ -294,7 +297,7 @@ fun WidgetMenu() {
                             Modifier.remembersFocus(key, "size", true), trackWidth = null,
                         ) { i -> Widgets.setSize(w.id, kind.sizes[i]) }
                     }
-                    if (!onGrid) {
+                    if (!onGrid && !ScreenRoles.oneScreen) {
                         val places = WidgetPlace.entries.filter { it != WidgetPlace.Grid }
                         SegmentRow(
                             Tx.s(R.string.widgets_ed_show_on), null, places.map { it.label }, places.indexOf(w.place), Palette.Sky,
@@ -351,7 +354,7 @@ fun WidgetGallery() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(Tx.s(R.string.widgets_ed_add_title), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.width(10.dp))
-                Pill(if (area == WidgetArea.Top) Tx.s(R.string.widgets_ed_top) else Tx.s(R.string.widgets_ed_bottom), if (area == WidgetArea.Top) Palette.Butter else Palette.Sky)
+                if (!ScreenRoles.oneScreen) Pill(if (area == WidgetArea.Top) Tx.s(R.string.widgets_ed_top) else Tx.s(R.string.widgets_ed_bottom), if (area == WidgetArea.Top) Palette.Butter else Palette.Sky)
                 Spacer(Modifier.weight(1f))
                 ButtonHint("A", Tx.s(R.string.widgets_ed_add_hint), Palette.Mint)
                 Spacer(Modifier.width(12.dp))

@@ -15,12 +15,13 @@ Cette page part des réglages par défaut : boutons placés comme sur une manet
 | <kbd>B</kbd> | Revient en arrière, ou ferme un menu. Sur l’accueil, <kbd>B</kbd> ne quitte jamais Tandem : il ramène à la première vignette. |
 | <kbd>X</kbd> | Cherche dans tous les jeux. Quelques accueils s’en servent pour autre chose : la grille d’icônes et Orbite inversent les deux écrans, Vedette ouvre l’histoire, Carrousel retourne la boîte, Scène et Bibliothèque y trouvent un jeu (voir [Dispositions de l’accueil](themes.md#home-layouts)) |
 | <kbd>Y</kbd> | Les options de ce qui est sélectionné (voir [Menus Y](#y-menus)) |
+| <kbd>L3</kbd> (clic du stick gauche) | Cherche parmi tous les jeux, sur chaque accueil et dans chaque liste de jeux, même là où <kbd>X</kbd> fait autre chose. Il attend pendant que tu déplaces une icône, que tu en coches ou qu’un dossier est ouvert. Un autre bouton pour **Rechercher** : [Réassigner les boutons](#rebinding-buttons) |
 | <kbd>R3</kbd> (clic du stick droit) | Lit toute l’histoire du jeu sélectionné, partout où elle n’apparaît qu’en partie (voir [Longues histoires](#long-stories)). Pas de R3 sur ta console ? Touche l’histoire, ou donne un autre bouton à **Lire l’histoire** dans [Réassigner les boutons](#rebinding-buttons) |
 | <kbd>Start</kbd> (appui) | Le panneau Start (voir [Le panneau Start](#the-start-panel)) ; dans les Paramètres, les ferme |
 | <kbd>Start</kbd> (maintenu) | Les réglages rapides : luminosité, volume, Wi-Fi, Économiseur de batterie et compagnie |
-| <kbd>Select</kbd> (appui) | Surprends-moi : un rouleau de jaquettes tourne une seconde et s’arrête sur un jeu du tableau [Cette semaine](library.md#this-week), puis sur un jeu jamais lancé, que la liste affiche ensuite. N’importe quel bouton arrête le rouleau ; avec **Réduire les animations**, il saute directement dessus |
+| <kbd>Select</kbd> (appui) | [À jouer](library.md#play-next) : une idée de jeu pour maintenant, avec sa raison. Appuie encore là-bas pour Surprends-moi : un rouleau de jaquettes tourne une seconde et s’arrête sur une autre idée. Avec **Réduire les animations**, il y va directement |
 | <kbd>Select</kbd> (maintenu), ou <kbd>Select</kbd> + <kbd>Start</kbd> | [Le sélecteur de jeux ](#the-game-switcher): tous les jeux lancés, pour les reprendre ou les fermer |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Un cran au-dessus de la croix. Sur l’accueil, les pages, onglets ou rubriques de chaque disposition (voir [L1 et R1 sur l’accueil](#l1-and-r1-on-home)) ; dans un système, une collection ou un genre, des cartes plus grandes ou plus petites en grille, et un grand saut dans les autres vues (voir [L1 et R1 dans les dossiers](#l1-and-r1-in-folders)) ; dans les Paramètres, la page d’avant ou d’après ; dans Stats, les onglets. Sur la grille d’icônes : des icônes plus grandes ou plus petites. Maintenu seul un instant, il continue, quatre crans par seconde |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Un cran au-dessus de la croix. Sur l’accueil, les pages, onglets ou rubriques de chaque disposition (voir [L1 et R1 sur l’accueil](#l1-and-r1-on-home)) ; dans un système, une collection ou un genre, des cartes plus grandes ou plus petites en grille, et un grand saut dans les autres vues (voir [L1 et R1 dans les dossiers](#l1-and-r1-in-folders)) ; dans les Paramètres, la page d’avant ou d’après. Sur la grille d’icônes : des icônes plus grandes ou plus petites. Maintenu seul un instant, il continue, quatre crans par seconde |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Dans une liste de jeux, la lettre (ou l’année, la note) d’avant ou d’après ; dans les autres longues listes et grilles, une page plus haut ou plus bas (sur l’accueil, <kbd>R2</kbd> ouvre le panneau latéral ; sur la grille d’icônes, <kbd>L2</kbd> affiche le bandeau Joués récemment, et sur sa carte Continuer les deux font défiler tes derniers jeux ; sur l’anneau d’Orbite, la rangée de Scène et la liste de Bibliothèque, ils font le grand saut, voir [L1 et R1 sur l’accueil](#l1-and-r1-on-home)) |
 | <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> | Mode privé désactivé : l’active aussitôt. Mode privé activé : affiche les jeux masqués (après ton code PIN), ou les range de nouveau en douce. Voir [Mode privé](privacy.md#private-mode) |
 
@@ -91,11 +92,11 @@ Sur Vedette, <kbd>X</kbd> ouvre toujours l’histoire sur place, comme avant.
 
 Mets n’importe quelle commande de Tandem sur le bouton de ton choix, sur un combo de boutons ou sur un appui long.
 
-**Paramètres › Commandes › Boutons › Réassigner les boutons** liste chaque commande que Tandem a sur un bouton, avec son bouton actuel : Ouvrir / Valider, Retour, Options du jeu, Inverser les écrans / Rechercher, Menu Start, Réglages rapides, Jeux lancés (maintenu, et en combo), Surprends-moi, Jeux masqués, Page ou onglet précédent et suivant, Page précédente et Page suivante, Panneau latéral, Favori, Capture d’écran, Clip, Lire l’histoire et Home de la manette.
+**Paramètres › Commandes › Boutons › Réassigner les boutons** liste chaque commande que Tandem a sur un bouton, avec son bouton actuel : Ouvrir / Valider, Retour, Options du jeu, Inverser les écrans / Rechercher, Menu Start, Réglages rapides, Jeux lancés (maintenu, et en combo), Surprends-moi, Jeux masqués, Page ou onglet précédent et suivant, Page précédente et Page suivante, Panneau latéral, Favori, Capture d’écran, Clip, Lire l’histoire, Rechercher et Home de la manette. Un bouton que tu as donné toi-même à une commande passe toujours avant : si le clic du stick gauche était déjà pris par toi, il le reste, et Rechercher n’a pas de bouton tant que tu ne lui en donnes pas. Sur une console à un seul écran, il n’y a rien à inverser : cette ligne s’appelle Rechercher / Effacer une lettre.
 
 Favori, Capture d’écran et Clip n’ont pas de bouton tant que tu ne leur en donnes pas un. Capture d’écran et Clip capturent le jeu de l’autre écran, comme les boutons de l’acolyte, quand Tandem est au premier plan.
 
-Saisir une vignette sur la grille d’icônes n’a pas de ligne à part : c’est un appui long sur le bouton d’**Options du jeu**, quel qu’il soit (<kbd>Y</kbd> sauf si tu l’as déplacé, <kbd>X</kbd> avec Inverser X et Y). Uniquement sur la grille, et uniquement quand une vignette est sélectionnée, ce bouton attend d’être relâché ; partout ailleurs, il agit dès qu’il s’enfonce, comme avant. Si Options du jeu est un combo ou un appui long, le maintenir ne saisit rien.
+Saisir une vignette sur la grille d’icônes n’a pas de ligne à part : c’est un appui long sur le bouton d’**Options du jeu**, quel qu’il soit (<kbd>Y</kbd> sauf si tu l’as déplacé, <kbd>X</kbd> avec Inverser X et Y). Son menu s’ouvre dès que tu appuies ; garde le bouton enfoncé et il laisse la place à la vignette. Pour un système, une liste ou un dossier, la page Modifier s’ouvre quand tu relâches. Si Options du jeu est un combo ou un appui long, le maintenir ne saisit rien.
 
 | Bouton | Ce qu’il fait |
 | --- | --- |
@@ -117,7 +118,7 @@ Certaines assignations ne peuvent pas marcher : elles sont refusées, avec la r
 
 **Inverser A et B** et **Inverser X et Y** ne sont rien d’autre que des assignations : ils échangent Ouvrir et Retour, et Options du jeu et Inverser les écrans / Rechercher (les inversions d’une ancienne configuration deviennent des assignations au premier lancement). L’aide affiche + et − pour Start et Select dans le style Nintendo.
 
-Un bouton utilisé par un appui long ou un combo attend d’être relâché avant de faire son action d’appui simple : avec les réglages par défaut, ce sont <kbd>Select</kbd>, <kbd>Start</kbd> (appuis longs), <kbd>L1</kbd> et <kbd>R1</kbd> (qui font partie de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), donc <kbd>L1</kbd> et <kbd>R1</kbd> tournent les pages au relâchement. Maintenu seul une demi-seconde, un bouton de tranche se met à les tourner, quatre par seconde, jusqu’à ce que tu le relâches ou appuies sur un autre bouton (le combo du mode privé marche toujours, et plus rien ne tourne une fois qu’il s’est déclenché). Le zoom de la grille d’icônes avance d’un cran par appui.
+Un bouton utilisé par un appui long ou un combo attend d’être relâché avant de faire son action d’appui simple : avec les réglages par défaut, ce sont <kbd>Select</kbd>, <kbd>Start</kbd> (appuis longs), <kbd>L1</kbd> et <kbd>R1</kbd> (qui font partie de <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>), donc <kbd>L1</kbd> et <kbd>R1</kbd> tournent les pages au relâchement. Maintenu seul une demi-seconde, un bouton de tranche se met à les tourner, quatre par seconde, jusqu’à ce que tu le relâches ou appuies sur un autre bouton (le combo du mode privé marche toujours, et plus rien ne tourne une fois qu’il s’est déclenché). Le zoom de la grille d’icônes continue cran par cran de la même façon, jusqu’aux icônes les plus grandes ou les plus petites.
 
 Le réglage **Disposition Nintendo** de la manette elle-même s’applique d’abord ; les assignations nomment les boutons tels qu’ils sont marqués sur la manette. Les assignations marchent quand Tandem est au premier plan ; en dehors, le service **Bouton Home des manettes** continue d’utiliser le bouton guide, quel que soit le bouton assigné à Home de la manette.
 
@@ -206,7 +207,7 @@ Une barre en haut de chaque écran, sauf l’accueil en grille d’icônes (et l
 | **✦ Scraping 12/40** | Pendant un scraping (**⏸ Scraping en pause** quand il attend) | Rien ; la progression est sur l’autre écran |
 | **● 2 ouverts** | Quand des jeux tournent | [Le sélecteur de jeux](#the-game-switcher) |
 | **▦ Grille** (la vue des jeux) | Dans un système ou une collection | La vue suivante : Grille, Liste, Carrousel, Étagère, Boîtier (et Monde du système sur Console) |
-| **★ Stats** | Seulement avec **Boutons Stats et Rapide** activé, partout sauf dans Stats | L’écran Stats |
+| **★ Stats** | Seulement avec **Boutons Stats et Rapide** activé | Stats |
 | **◐ Réglages** | Seulement avec **Boutons Stats et Rapide** activé | Les réglages rapides |
 | Batterie, horloge | Selon **Paramètres › À ta façon › Barre du haut › Horloge** et **Batterie** | |
 
@@ -265,7 +266,7 @@ Les raccourcis te disent où tu en es d’un coup d’œil : teintés de couleu
 
 ![La liste Bluetooth : le nombre d’appareils connectés, associés et à proximité à côté de la liste, un champ de recherche et le bouton de tri au-dessus ; une manette connectée (batterie à 80 %) et un casque (55 %), puis une manette associée.](../../site/assets/screenshots/guide/bluetooth-list.webp "A maintenu sur Bluetooth (une illustration : les appareils sont inventés)")
 
-> La liste Wi-Fi a besoin de **Shizuku** : Android ne laisse pas une appli ordinaire chercher ni rejoindre des réseaux (pas sans accès à la position, que Tandem ne demande jamais). Sans Shizuku, la liste montre le réseau où tu es et ouvre le panneau Wi-Fi d’Android pour en choisir un autre. Le Bluetooth marche sans Shizuku, mais sur la plupart des consoles, Android se réserve la connexion, la déconnexion et l’oubli d’un appareil associé : dans ce cas, Tandem ouvre pour ça les paramètres Bluetooth d’Android.
+> La liste Wi-Fi a besoin de [l’accès à l’appareil](resume.md) : Android ne laisse pas une appli ordinaire chercher ni rejoindre des réseaux (pas sans accès à la position, que Tandem ne demande jamais). Sans lui, la liste montre le réseau où tu es et ouvre le panneau Wi-Fi d’Android pour en choisir un autre. Le Bluetooth marche sans Shizuku, mais sur la plupart des consoles, Android se réserve la connexion, la déconnexion et l’oubli d’un appareil associé : dans ce cas, Tandem ouvre pour ça les paramètres Bluetooth d’Android.
 
 ### Wi-Fi et Bluetooth dans les pastilles d’état
 
@@ -291,6 +292,8 @@ Ce que fait <kbd>Home</kbd> quand Tandem est ton appli d’écran d’accueil An
 - **Depuis un jeu ou une autre appli**, <kbd>Home</kbd> te ramène à l’accueil de Tandem, toutes fenêtres fermées et l’écran du bas remis en place. Si un jeu tourne encore, tu atterris dessus : sur sa **page Reprendre** avec la grille d’icônes, sur sa carte avec Console (en tête de Continuer, ou dans Récents du monde de son système), où <kbd>A</kbd> le reprend et <kbd>Y</kbd> deux fois le ferme (**Paramètres › À ta façon › Reprendre › Page Reprendre** : En premier).
 - **Avec un jeu en cours et une autre appli par-dessus** (Discord sur l’écran du bas par-dessus l’acolyte, ou un navigateur sur l’écran du haut par-dessus le jeu), le premier <kbd>Home</kbd> ramène le jeu avec son acolyte sur l’écran du bas, et le jeu garde la manette. Un second <kbd>Home</kbd> dans les secondes qui suivent va dans Tandem comme d’habitude.
 - **Déjà sur l’accueil**, <kbd>Home</kbd> revient au début : la page Reprendre ou la première vignette.
+
+**Le bouton Retour de la console** (celui d’une Retroid, ou celui d’Android) fait la même chose que <kbd>B</kbd> partout dans Tandem, sur les deux écrans. Sur la première page de l’accueil, il n’y a rien avant : l’accueil fait juste un petit rebond. Le garder enfoncé dans une appli la déplace toujours sur l’autre écran.
 
 Toucher l’icône de Tandem pendant qu’il tourne fait la même chose que <kbd>Home</kbd>. Tandem ne tourne jamais en double (une seule tâche) : les applis récentes ne le montrent qu’une fois, et <kbd>Home</kbd> n’en empile jamais une deuxième copie.
 
@@ -321,14 +324,14 @@ Sur le Moniteur (dans l’acolyte, ou dans sa propre fenêtre hors d’un jeu) 
 | <kbd>L1</kbd> / <kbd>R1</kbd> | La page du Moniteur ou les Réglages |
 | <kbd>Y</kbd> | Rend la manette au jeu, en laissant le panneau affiché |
 
-La barre du Moniteur : **Acolyte** (pendant un jeu), **Écrans** (chaque appui passe aux deux écrans, au bas seul, au haut seul) et **Réglages**. **Paramètres › Commandes › Bouton central › Affiché d’abord en jeu** te fait arriver sur le Moniteur plutôt que sur l’acolyte ; **Paramètres › Commandes › Bouton central › Le bouton central ouvre** rend le bouton au panneau d’AYN.
+La barre du Moniteur : **Acolyte** (pendant un jeu), **Écrans** (chaque appui passe aux deux écrans, au bas seul, au haut seul) et **Réglages**. **Paramètres › En jeu › Panneau du moniteur › Affiché d’abord en jeu** te fait arriver sur le Moniteur plutôt que sur l’acolyte ; **Paramètres › En jeu › Panneau du moniteur** rend le bouton au panneau d’AYN.
 
 **Touches de volume.** Elles montent ou baissent les deux écrans ensemble : le jeu en haut et tout ce qui joue sur l’écran du bas, l’acolyte et le Moniteur compris. Pour qu’un écran soit plus fort que l’autre, règle les deux curseurs de volume dans les **Réglages** du Moniteur ; les touches gardent cet écart. L’écran du bas suit grâce à [Shizuku](resume.md) et, pendant un jeu, au service d’accessibilité de Tandem.
 
 ## Un bouton pour le Moniteur
 
 Les consoles sans bouton central (une Retroid Pocket, par exemple) peuvent ouvrir le même panneau avec n’importe quel bouton (avec deux écrans, l’acolyte, comme plus haut) :
-**Paramètres › Commandes › Bouton central › Bouton du moniteur › Choisir un bouton…**, puis appuie dessus. Choisis comment il
+**Paramètres › En jeu › Panneau du moniteur › Panneau de Tandem**, puis appuie dessus. Choisis comment il
 ouvre le panneau : un **Appui** (le bouton devient celui du Moniteur), un **Double appui** (par défaut : le premier appui
 arrive au jeu tout de suite, le second, rapide, ouvre le panneau) ou un **Maintien** (l’appui arrive au jeu,
 le garder enfoncé ouvre le panneau). Ça marche pendant les jeux grâce au service d’accessibilité de Tandem (la ligne **Bouton** l’ouvre tant qu’il est désactivé). Voir
@@ -396,7 +399,7 @@ Les émulateurs attachent le joueur 1 aux commandes intégrées (Eden par le GUI
 - Les commandes intégrées marchent toujours à côté : les deux pilotent le joueur 1.
 
 > [!IMPORTANT]
-> Le passthrough a besoin de **Shizuku** (ou du root) : un jeu ne lit que la manette intégrée, et seuls eux peuvent l’alimenter. Sans l’un ni l’autre, le paramètre le dit et le raccourci des réglages rapides reste caché. Avec le root et sans Shizuku, l’appli de root demande une fois.
+> Le passthrough a besoin de [l’accès à l’appareil](resume.md) (ou du root) : un jeu ne lit que la manette intégrée, et seuls eux peuvent l’alimenter. Sans l’un ni l’autre, le paramètre le dit et le raccourci des réglages rapides reste caché. Avec le root et sans Shizuku, l’appli de root demande une fois.
 
 **À deux.** Laisse **Changer automatiquement** désactivé et réponds **Pas maintenant** (ou laisse simplement passer la proposition) : la manette reste alors une manette à part entière, et l’émulateur doit la configurer comme **Joueur 2** dans ses réglages de manette.
 
@@ -417,7 +420,7 @@ La vibration reste dans la console. Tant qu’une manette joue à la place de l�
 
 ## Menus Y
 
-<kbd>Y</kbd> sur n’importe quoi le fait sortir de l’écran, un peu plus grand, sur un fond flouté (dans Rechercher, Toutes les applis et les dossiers aussi), avec une courte liste d’actions à côté. Les premières sont celles dont tu te sers le plus ; sur un système ou une appli, le reste se range sous **Plus…**. <kbd>B</kbd> revient de Plus, et ferme le menu depuis la première page ; l’élément se repose à sa place. Sur la grille d’icônes, <kbd>Y</kbd> est encore plus court : voir [le soulèvement](#y-on-the-icon-grid-the-lift).
+<kbd>Y</kbd> sur n’importe quoi le fait sortir de l’écran, un peu plus grand, sur un fond flouté (dans Rechercher, Toutes les applis et les dossiers aussi), avec une courte liste d’actions à côté. Les premières sont celles dont tu te sers le plus ; sur un système ou une appli, le reste se range sous **Plus…**. <kbd>B</kbd> revient de Plus, et ferme le menu depuis la première page ; l’élément se repose à sa place. Sur la grille d’icônes, <kbd>Y</kbd> est encore plus court : voir [le soulèvement](#y-on-the-icon-grid-the-lift). La liste fait le tour : <kbd>▲</kbd> sur la première ligne mène à la dernière et <kbd>▼</kbd> sur la dernière à la première. **Modifier le jeu** est donc à <kbd>Y</kbd>, <kbd>▲</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> (<kbd>Y</kbd>, <kbd>▲</kbd>, <kbd>A</kbd> sur la grille d’icônes), et s’ouvre sur les visuels du jeu. Croix maintenue, la sélection s’arrête aux extrémités.
 
 **Sur un jeu :** ce que tu en fais, et **Modifier le jeu** pour tout ce que tu y changes. Pas de page Plus.
 
@@ -479,14 +482,17 @@ L’accueil façon 3DS : une grille d’icônes, de dossiers et de widgets que 
 | Croix | Se déplace entre les icônes et les cases vides, une case à la fois ; <kbd>◀</kbd> / <kbd>▶</kbd> restent sur leur rangée, <kbd>▲</kbd> / <kbd>▼</kbd> sur leur colonne, par-dessus les trous et les widgets. <kbd>◀</kbd> depuis la première colonne mène à la page Reprendre quand un jeu tourne |
 | <kbd>A</kbd> | Ouvre l’icône (un dossier s’ouvre par-dessus la grille). Sur une case vide : sa carte (Nouveau, Trier…). Maintiens <kbd>A</kbd> pour cocher l’icône |
 | <kbd>Y</kbd> (appui) | Le soulèvement : Ouvrir et Modifier à côté de la vignette ; sur une case vide, sa carte (voir [le soulèvement](#y-on-the-icon-grid-the-lift)) |
-| <kbd>Y</kbd> (maintenu) | Saisit la vignette pour la déplacer (voir plus bas). Un anneau fait le tour de la vignette pendant que tu maintiens ; au bout (0,4 s), elle décolle avec une vibration. Relâche avant, et c’est un simple appui |
+| <kbd>Y</kbd> (maintenu) | Saisit la vignette pour la déplacer (voir plus bas). Un anneau fait le tour de la vignette pendant que tu maintiens ; au bout (0,4 s), elle décolle avec une vibration. Relâche avant, et tu restes dans son menu |
 | <kbd>X</kbd> | Inverse les écrans. Dans un dossier : la vue suivante (Grille, Étagère, Boîtier, Carrousel ; voir [Dossiers de l’accueil](library.md#home-folders)) |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Icônes plus grandes ou plus petites. Avec un nombre de rangées fixe, <kbd>L1</kbd> veut dire moins de rangées et <kbd>R1</kbd> plus, de 1 à 5 (1 à 3 sur l’écran du bas) ; <kbd>L1</kbd> sur la plus grande taille automatique passe aux rangées fixes ; choisir une **Taille des icônes** revient à l’automatique. Les vignettes prennent leur nouvelle taille en douceur et celle qui est sélectionnée ne bouge pas. |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Icônes plus grandes ou plus petites : <kbd>L1</kbd> enlève une rangée, <kbd>R1</kbd> en ajoute une, tant que les icônes restent faciles à toucher (4 à 6 rangées sur la plupart des écrans). En défilement vertical, ce sont les colonnes. À chaque bout, la grille cède un peu et s’arrête. **Taille des icônes** suit les mêmes étapes. Les vignettes prennent leur nouvelle taille en douceur et celle qui est sélectionnée ne bouge pas. |
 | <kbd>L2</kbd> | Affiche ou masque le bandeau Joués récemment (ou le règle pour qu’il soit toujours là). Sur la carte Continuer : le jeu d’avant (sauf si **Feuilleter les jeux récents** est désactivé) |
 | <kbd>R2</kbd> | Le panneau latéral (voir [Le panneau latéral](#the-side-panel)). Sur la carte Continuer : le jeu d’après (sauf si **Feuilleter les jeux récents** est désactivé) |
 | <kbd>B</kbd> | Retour à la première icône |
 
-À **1 rangée**, la grille ressemble au menu HOME de la 3DS zoomé au maximum : une seule rangée de grandes icônes au milieu de l’écran, et au-dessus, le type de l’élément sélectionné, son nom, son nombre de jeux ou son temps de jeu, et une bande de ses visuels.
+Avec **1 rangée**, l’icône choisie reste en grand au milieu de l’écran pendant que la rangée glisse dessous ; son nom, ses infos et ce qu’elle contient s’affichent en dessous, et sur un jeu son image remplit l’écran. Le réglage **Une rangée** propose d’autres allures, dont la rangée simple d’avant (**Classique**). Si tu avais déjà une rangée, Tandem te le propose une seule fois et laisse la tienne telle quelle.
+
+<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
+<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
 
 **Sur la page Reprendre :** <kbd>A</kbd> reprend le jeu, <kbd>Y</kbd> le ferme (appuie deux fois : fermer perd ce qui n’est pas sauvegardé), <kbd>X</kbd> ouvre le sélecteur de jeux quand plus d’un jeu tourne. Le premier <kbd>Y</kbd> change son Fermer en **Encore pour fermer** pendant quatre secondes ; le second ferme. Un appui long à cet endroit ouvre les options du jeu, jamais Fermer.
 
@@ -591,14 +597,14 @@ Les applis de Tandem s’ouvrent depuis la barre système (la Place, Stats, Trop
 | Appli | Boutons |
 | --- | --- |
 | Galerie | L’écran du haut montre en grand la capture ou le clip en surbrillance ; l’autre écran sert à parcourir, une frise rangée par jour et par jeu. La croix se déplace, <kbd>L1</kbd> / <kbd>R1</kbd> sautent d’un groupe à l’autre et <kbd>L2</kbd> / <kbd>R2</kbd> d’un jour à l’autre (ou fais glisser la barre des dates). <kbd>A</kbd> zoome (la croix se balade dans l’image) ou lit un clip avec le son. <kbd>X</kbd> ouvre les albums : Tout, Ce jour-là, Favoris, Captures, Clips, un par jeu et un par système. <kbd>Y</kbd> propose Ajouter aux favoris, Partager, Diaporama, Mettre en fond d’écran, En faire une image du jeu, Sélection multiple et Supprimer. <kbd>Select</kbd> (ou <kbd>A</kbd> maintenu) lance la sélection multiple : <kbd>A</kbd> en coche une, <kbd>X</kbd> tout le groupe, <kbd>Y</kbd> les partage, les met en favoris ou les supprime, <kbd>B</kbd> arrête |
-| Journal | <kbd>A</kbd> écrit une note pour une session, <kbd>Y</kbd> une note pour le jeu, <kbd>X</kbd> lui donne des étoiles ; les étiquettes passent de Chronologie à Jeux et Avec notes. L’autre écran montre en entier la session choisie : quand, combien de temps, et tes notes |
+| Journal | Un jour, une page : sa date, combien de temps tu as joué, ta note et ce qui s’est passé dans l’ordre (sessions, images prises, trophées gagnés). L’autre écran montre le mois en calendrier, chaque jour joué portant son jeu : <kbd>◀</kbd> <kbd>▶</kbd> changent de jour et <kbd>A</kbd> y entre, où <kbd>A</kbd> écrit la note d’une session. **Jeux** liste tes jeux par temps de jeu (<kbd>A</kbd> écrit la note du jeu) et **Notes** les sessions qui ont une note. <kbd>Y</kbd> (**Plus**) propose **Modifier cette session** (sa durée, son jour et son heure, la fusionner, la supprimer), **Note du jeu**, **Noter**, **Exporter les stats de jeu** (deux fichiers CSV dans ROMs/tandem) et **Effacer toutes les sessions**. <kbd>L1</kbd> et <kbd>R1</kbd> mènent à À jouer et aux Trophées |
 | Notes | <kbd>A</kbd> ouvre un carnet, une note ou la partie sélectionnée d’une note, <kbd>X</kbd> ajoute, <kbd>Y</kbd> donne les options, <kbd>Select</kbd> cherche ; le dessin a ses propres boutons (voir [Notes](notes.md)) |
 | Prochains jeux | <kbd>A</kbd> lance (ou modifie une note), <kbd>X</kbd> ajoute un jeu ou une note, <kbd>Y</kbd> retire, <kbd>Select</kbd> enlève les jeux déjà joués |
 | Fichiers | <kbd>A</kbd> ouvre un dossier, <kbd>Y</kbd> supprime le fichier ou le dossier après confirmation, <kbd>B</kbd> remonte d’un dossier |
 | Système | <kbd>L1</kbd> / <kbd>R1</kbd> Mémoire ou Stockage. Mémoire : <kbd>A</kbd> ramène une appli, <kbd>Y</kbd> la ferme (en deux fois), <kbd>X</kbd> ferme les applis en arrière-plan. Stockage : <kbd>A</kbd> ouvre, <kbd>X</kbd> trie, <kbd>Y</kbd> propose Supprimer, <kbd>Select</kbd> remesure (voir [Système](system.md)) |
 | Test manette | Chaque bouton et chaque stick s’allume quand tu appuies dessus ; maintiens <kbd>B</kbd> pour sortir |
 | La Place | Toutes les personnes croisées : <kbd>L1</kbd> / <kbd>R1</kbd> Nouveaux ou Tout le monde, <kbd>A</kbd> ou <kbd>Y</kbd> sur quelqu’un pour Lui faire coucou, Masquer et Bloquer, <kbd>X</kbd> modifie ton Moi (voir [Bump et la Place](plaza.md)) |
-| Thèmes, Stats, Trophées | Ouvrent leurs écrans (Trophées ouvre Stats sur son onglet Trophées ; <kbd>L1</kbd> et <kbd>R1</kbd> y changent d’onglet) |
+| Thèmes, Stats, Trophées | Ouvrent leurs écrans (Trophées ouvre sa propre page : un trophée à la fois, la liste sur l’autre écran) |
 
 ## Lire une notice
 
@@ -626,7 +632,7 @@ Dans un système, les boutons de tranche et les gâchettes te font filer à trav
 
 ## Rechercher
 
-Trouve n’importe quel jeu en tapant quelques lettres. <kbd>X</kbd> ouvre la recherche depuis presque partout ; sur les accueils grille d’icônes et Orbite, <kbd>X</kbd> inverse les écrans, sur Vedette il ouvre l’histoire du jeu sélectionné et sur Carrousel il retourne la boîte : là, passe par <kbd>Start</kbd> › **Rechercher** (ou <kbd>Y</kbd> › **Rechercher** sur la grille). Sur Scène et Bibliothèque, <kbd>X</kbd> c’est **Trouver** : une recherche parmi les seuls jeux de la page ou de la liste, où <kbd>A</kbd> sur un résultat t’emmène dessus au lieu de le lancer.
+Trouve n’importe quel jeu en tapant quelques lettres. <kbd>X</kbd> ouvre la recherche depuis presque partout ; sur les accueils grille d’icônes et Orbite, <kbd>X</kbd> inverse les écrans, sur Vedette il ouvre l’histoire du jeu sélectionné et sur Carrousel il retourne la boîte : là, passe par <kbd>Start</kbd> › **Rechercher** (ou <kbd>Y</kbd> › **Rechercher** sur la grille). Sur Scène et Bibliothèque, <kbd>X</kbd> c’est **Trouver** : une recherche parmi les seuls jeux de la page ou de la liste, où <kbd>A</kbd> sur un résultat t’emmène dessus au lieu de le lancer. Ou clique le stick gauche : <kbd>L3</kbd> ouvre la recherche sur chaque accueil, quoi que <kbd>X</kbd> y fasse.
 
 | Bouton | Ce qu’il fait |
 | --- | --- |
@@ -687,6 +693,15 @@ Le Studio habille ton propre accueil (voir [Tous les paramètres](settings.md#ma
 
 ![À ta façon : l’accueil sur l’écran du haut et, dessous, une barre de ses éléments, celui de la disposition et des icônes choisi.](../../../../site/assets/screenshots/guide/studio.webp "À ta façon")
 ![L’écran du bas d’À ta façon : cinq onglets en haut, et les réglages de l’élément choisi en cartes.](../../../../site/assets/screenshots/guide/studio-bottom.webp "Les choix, sur l’autre écran")
+![À ta façon sur l’écran du haut : ton propre accueil, ici le carrousel avec Coral Quest devant, tel qu’il sera.](../../../../site/assets/screenshots/guide/studio-discover.webp "À ta façon : ton accueil reste sur l’écran du haut")
+![Découvrir sur l’écran du bas : les onglets Découvrir, Éléments, Mes configs, Peaufiner et Partager, puis Thèmes avec Corail en grand sur la scène et sa description, et une bande de thèmes en dessous, Corail sélectionné.](../../../../site/assets/screenshots/guide/studio-discover-bottom.webp "Découvrir, sur l’écran du bas")
+![Éléments, dans disposition et icônes : Disposition de l’accueil sur la scène avec un petit dessin du carrousel, et en dessous Disposition de l’accueil, Ouvrir les dossiers et Pack d’icônes, chacun avec sa valeur.](../../../../site/assets/screenshots/guide/studio-part-bottom.webp "Éléments")
+![Mes configs : Enregistrer cette config sur la scène, qui garde ton accueil tel qu’il est sous un nom, et en dessous les configs toutes prêtes.](../../../../site/assets/screenshots/guide/studio-setups-bottom.webp "Mes configs")
+![Peaufiner : Épaisseur du curseur sur la scène avec trois vignettes, celle du milieu entourée, et en dessous six réglages, chacun avec sa valeur.](../../../../site/assets/screenshots/guide/studio-tune-bottom.webp "Peaufiner")
+![Partager : Partager mon look sur la scène, qui enregistre ton look dans un seul fichier, jamais tes jeux ni tes comptes, et en dessous Partager mon look, Trouver un look, Packs de thèmes et Réinitialiser le look.](../../../../site/assets/screenshots/guide/studio-share-bottom.webp "Partager")
+![L’écran du haut pendant le réglage d’Arrondi des icônes : l’accueil en grille avec ses vignettes à l’arrondi essayé.](../../../../site/assets/screenshots/guide/studio-number.webp "Un réglage chiffré, essayé sur l’accueil")
+![Arrondi des icônes sur l’écran du bas : trois vignettes de l’accueil en grand avec cet arrondi, une fine échelle en dessous, puis la valeur, 20 %, et sa description : des coins carrés aux cercles.](../../../../site/assets/screenshots/guide/studio-number-bottom.webp "Arrondi des icônes")
+![À ta façon sur une console à un seul écran : l’accueil à gauche avec Corail et la mention que tu l’essaies, et le panneau à droite avec les onglets, Thèmes et Corail sélectionné.](../../../../site/assets/screenshots/guide/studio-one-screen.webp "À ta façon sur un seul écran (illustration en 1280×720)")
 
 | Bouton | Ce qu’il fait |
 | --- | --- |

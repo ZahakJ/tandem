@@ -21,6 +21,7 @@
     <string name="share_save">保存到我的风格</string>
     <string name="share_save_as">保存到其他位置…</string>
     <string name="share_qr_show">在另一块屏幕显示二维码</string>
+    <string name="share_qr_show_one">显示二维码</string>
     <string name="share_qr_hide">隐藏二维码</string>
     <string name="share_gallery">分享到画廊</string>
     <string name="share_making">正在打包你的风格…</string>
@@ -29,6 +30,7 @@
     <string name="share_video_left_out">已保存。视频壁纸留在这台掌机上，那块屏幕会换成主题自带的背景。</string>
     <string name="share_heroes_left_out">已保存。横幅图会让文件太大，所以没放进去。</string>
     <string name="share_qr_help">在另一块屏幕显示二维码。用手机相机一扫，就能打开这套风格。</string>
+    <string name="share_qr_help_one">显示二维码。用手机相机一扫，就能打开这套风格。</string>
     <string name="share_gallery_help">在浏览器中打开 GitHub 的分享表单，风格名称已填好。文件在那里上传；只有分享时才需要 GitHub 账号。</string>
     <string name="share_privacy">只放 Tandem 的外观。你的游戏、游戏时长、存档、隐藏的游戏、PIN、账号、密钥和文件夹统统不会放进去。</string>
     <string name="share_goes_in">会放进去的</string>
@@ -49,6 +51,7 @@
     <string name="share_gallery_go">打开表单</string>
     <string name="share_form_attach">把 %1$s 上传到表单</string>
     <string name="share_no_browser">这里没有浏览器：扫一扫另一块屏幕上的二维码来打开表单</string>
+    <string name="share_no_browser_one">这里没有浏览器：扫一扫二维码来打开表单</string>
     <string name="share_error_cant_save">无法保存风格</string>
 
     <string name="share_from_file">从文件</string>

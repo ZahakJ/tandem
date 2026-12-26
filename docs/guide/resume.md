@@ -1,6 +1,6 @@
 # Resume and Shizuku
 
-Tandem can bring a running game back instead of starting it over. This needs Shizuku; without it, games start fresh, as in most frontends.
+Tandem can bring a running game back instead of starting it over. This needs [the handheld's own device access](#the-handhelds-own-device-access) or Shizuku; without either, games start fresh, as in most frontends.
 
 ## What resume does
 
@@ -12,7 +12,7 @@ Press <kbd>Home</kbd> mid-game, look around, then pick the same game again: if i
 - A resume is quick: a short zoom instead of the whole launch animation, and no "close the running game?" question, since nothing gets closed.
 - A resume counts toward play time, but not as a new play.
 
-## Why it needs Shizuku
+## Why it needs access
 
 Android doesn't let apps see which other apps are running. [Shizuku](https://shizuku.rikka.app/) lets an app you allow run a few commands with `adb`-level rights.
 
@@ -31,9 +31,26 @@ A game counts as running only while its emulator has a window open, in front or 
 - For emulators with a separate game screen (Eden, Azahar, Dolphin, Cemu, DuckStation, AetherSX2, melonDS, Winlator), that game screen must be open; their menu alone doesn't count.
 - A process Android keeps around after you close a game is never shown as running or asked about.
 
+## The handheld's own device access
+
+Some handhelds have a way in built by their maker; the ones from AYN and Retroid do. There, everything on this page works without Shizuku: there is nothing to install.
+
+It is off until you turn it on, in setup or in **Settings › Playing › Playing › Device access**:
+
+| Choice | What it means |
+| --- | --- |
+| **Built in** | Shown only where the handheld has it. Tandem first says what it allows, then asks. |
+| **Shizuku** | The app described below. If you already use it, nothing changes until you choose. |
+| **Off** | Games start fresh, and the features below are unavailable. |
+
+Tandem starts a small helper of its own that does only a fixed list of things and answers no other app. Choose **Off** and it stops at once.
+
+- **Restart the handheld**: the maker's service gave no answer. Restart to try again; Shizuku works meanwhile.
+- **Not available**: the handheld's software doesn't allow it, for example after a system update. Use Shizuku instead.
+
 ## What Shizuku is used for
 
-Resume is the main reason, but once Shizuku is running and Tandem is allowed, other features use it too. Without it, each of these is simply unavailable (its setting says **Needs Shizuku**), and everything else works.
+Resume is the main reason, but once Shizuku or the handheld's own access is on, other features use it too. Without it, each of these is simply unavailable (its setting says **Needs device access**), and everything else works.
 
 | Feature | Without Shizuku |
 | --- | --- |
@@ -41,8 +58,8 @@ Resume is the main reason, but once Shizuku is running and Tandem is allowed, ot
 | **Close previous game**, **Ask before closing**, **Close game** on the companion | Games are never closed by Tandem |
 | The companion's **Screenshot**, and **+ Screenshot** in [Notes](notes.md) | No screenshots from the bottom screen |
 | The companion's **Clip** starting without a permission prompt | Android asks for the microphone and screen capture |
-| The [Deck](ayn-thor.md#while-you-play) keyboard and trackpad | The Deck says **Needs Shizuku** |
-| [Performance profiles](ayn-thor.md#performance-profiles) on AYN handhelds | The rows say **Needs Shizuku** |
+| The [Deck](ayn-thor.md#while-you-play) keyboard and trackpad | The Deck says **Needs device access** |
+| [Performance profiles](ayn-thor.md#performance-profiles) on AYN handhelds | The rows say **Needs device access** |
 | [Moving apps](apps.md#moving-an-open-app) between screens by holding Back | Not available |
 | [Play with a controller](controls.md#play-with-a-controller-passthrough) (or root) | A new controller needs mapping in each emulator |
 | Wi-Fi, Bluetooth and Airplane tiles switched in place in Quick settings | The tiles open Android's settings page |
@@ -52,17 +69,17 @@ Resume is the main reason, but once Shizuku is running and Tandem is allowed, ot
 | [Peanuts Native](switch.md#peanuts-native): native Switch games and **Build native version** | Switch games play in Eden Duo or Eden |
 | A companion app's **Close it with the game** | The app stays open |
 | **Hidden games offline** ([private mode](privacy.md#private-mode)) | Not available |
-| **Pause in sleep** (needs Shizuku running **as root**) | Games keep running while the screen is off |
-| The [Switch save sync](switch.md#one-save-across-eden-duo-and-peanuts-native) (needs root) | Each app keeps its own save |
+| **Pause in sleep** (needs the handheld's own access, or Shizuku running **as root**, and [Controller Home button](controls.md#the-controllers-home-guide-button) switched on) | Games keep running while the screen is off |
+| The [Switch save sync](switch.md#one-save-across-eden-duo-and-peanuts-native) (needs the handheld's own access, or root) | Each app keeps its own save |
 
-## Setting it up
+## Setting up Shizuku
 
-A one-time setup, plus a quick restart of Shizuku after each reboot.
+Not needed where the handheld has its own access. A one-time setup, plus a quick restart of Shizuku after each reboot.
 
 1. Install Shizuku and open it.
 2. Start it. Without root, use **Start via wireless debugging** and follow its pairing steps (Wi-Fi is needed to start it, not to keep it running).
 3. Allow Tandem: on Tandem's setup screen (**Resume games** step) if Shizuku is already running, or later in Shizuku's list of authorized apps.
-4. **Settings › Playing › Playing › Resume running games** shows **Ready** once it works.
+4. **Settings › Playing › Playing › Device access** shows **Shizuku** once it works.
 
 > [!IMPORTANT]
 > Shizuku doesn't survive a reboot on most devices: start it again after restarting.
@@ -75,7 +92,7 @@ An emulator holds one game at a time, whatever the system: RetroArch runs every 
 
 When you press <kbd>A</kbd> on a game, Tandem:
 
-1. Asks Shizuku whether the game's emulator is running.
+1. Checks whether the game's emulator is running.
 2. If it is, and the last game Tandem started there is this one, brings it to the front. That is a resume.
 3. If it is running a **different** game, closes the emulator first, then starts the new game. Some emulators ignore a new game while another is open, so this is the only reliable way to switch.
 4. With **Close previous game** on, also closes every other running emulator.
@@ -115,7 +132,7 @@ Tandem only asks about games it started itself, since only those can have progre
 
 ## Troubleshooting
 
-**The badge never shows.** If **Resume running games** says **Allow in Shizuku**, Shizuku isn't running or Tandem isn't allowed in it.
+**The badge never shows.** Look at **Settings › Playing › Playing › Device access**. If it says **Off** though you use Shizuku, Shizuku isn't running or Tandem isn't allowed in it.
 
 **The game restarted anyway.** Android may have closed the emulator in the background to free memory, or the emulator quits when you leave it; check its settings for a "pause in background" option.
 

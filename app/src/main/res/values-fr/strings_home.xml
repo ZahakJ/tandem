@@ -42,7 +42,6 @@
     <string name="home_clock_all_apps">Toutes les applis</string>
     <!-- The bottom screen's clock style: the date under the clock, a date pattern (java SimpleDateFormat):
          EEEE the weekday, d the day, MMMM the month. Reorder them as your language writes a date. -->
-    <string name="home_clock_date">EEEE d MMMM</string>
 
     <!-- The Resume card (the home page of a running game). Shown in capitals on purpose. -->
     <string name="home_resume_continue">CONTINUER</string>
@@ -305,13 +304,13 @@
     <string name="home_running_app">%1$s · %2$s</string>
     <!-- %1$s is a game's name. -->
     <string name="home_running_closed">%1$s est fermé</string>
-    <string name="home_running_close_failed">Impossible de le fermer. Shizuku est bien lancé ?</string>
+    <string name="home_running_close_failed">Impossible de le fermer. L’accès à l’appareil est bien activé ?</string>
     <!-- X once on a running game: %1$s is its name. -->
     <plurals name="home_running_closed_all">
         <item quantity="one">%1$d jeu fermé. Place nette !</item>
         <item quantity="other">%1$d jeux fermés. Place nette !</item>
     </plurals>
-    <string name="home_running_close_all_failed">Impossible de les fermer. Shizuku est bien lancé ?</string>
+    <string name="home_running_close_all_failed">Impossible de les fermer. L’accès à l’appareil est bien activé ?</string>
     <string name="home_running_title">En ce moment</string>
     <!-- How many games are open, in a small pill. -->
     <plurals name="home_running_open">
@@ -319,7 +318,7 @@
         <item quantity="other">%1$d ouverts</item>
     </plurals>
     <string name="home_running_no_access">Je ne vois pas encore les autres applis</string>
-    <string name="home_running_no_access_detail">Lance Shizuku et autorise Tandem dedans : je te montrerai ici chaque jeu lancé.</string>
+    <string name="home_running_no_access_detail">Active l’accès à l’appareil : je te montrerai ici chaque jeu lancé.</string>
     <string name="home_running_nothing">Rien de lancé</string>
     <string name="home_running_nothing_detail">Lance un jeu, il t’attendra ici.</string>
     <!-- On the Close all card, after X once: two short lines. -->
@@ -383,7 +382,6 @@
     <string name="home_crumb_library">Bibliothèque et visuels</string>
     <string name="home_crumb_game_folders">Dossiers de jeux</string>
     <string name="home_crumb_scrape">Visuels et infos</string>
-    <string name="home_crumb_stats">Stats de jeu</string>
     <string name="home_crumb_widgets">Widgets</string>
     <string name="home_crumb_controls">Commandes</string>
     <string name="home_crumb_rebind">Réassigner les boutons</string>
@@ -410,7 +408,7 @@
     <string name="home_dock_removed">Retirée du dock</string>
     <string name="home_dock_added">Ajoutée au dock ★</string>
     <string name="home_app_wont_open">Cette appli refuse de s’ouvrir</string>
-    <string name="home_dock_all_apps">Toutes les applis</string>
+    <string name="home_dock_all_apps">Applis</string>
 
     <!-- The All apps drawer. -->
     <string name="home_apps_title">Toutes les applis</string>
@@ -450,9 +448,9 @@
     <string name="home_play_title">Accueil et jeu</string>
     <string name="home_play_use_home">Appli d’accueil</string>
     <string name="home_play_use_home_help">Ouvre Tandem avec le bouton Home.</string>
-    <!-- A row's value while the setting can't work without the Shizuku app. -->
-    <string name="home_play_needs_shizuku">Requiert Shizuku</string>
-    <string name="home_play_needs_shizuku_toast">Il faut que Shizuku tourne, avec Tandem autorisé</string>
+    <!-- A row's value while the setting can't work without device access. -->
+    <string name="home_play_needs_shizuku">Accès à l’appareil requis</string>
+    <string name="home_play_needs_shizuku_toast">Active d’abord l’accès à l’appareil dans les Paramètres</string>
     <string name="home_play_close_previous">Fermer le jeu précédent</string>
     <string name="home_play_close_previous_help">Ferme le jeu en cours quand tu en lances un autre.</string>
     <string name="home_play_ask_closing">Demander avant de fermer</string>
@@ -480,7 +478,7 @@
     </plurals>
     <string name="home_play_freeze">Pause en veille</string>
     <string name="home_play_needs_root">Requiert Shizuku en root</string>
-    <string name="home_play_freeze_help">Met les jeux ouverts en pause quand l’écran est éteint.</string>
+    <string name="home_play_freeze_help">Met les jeux ouverts en pause quand l’écran est éteint. Bouton Home des manettes doit être activé.</string>
     <string name="home_play_needs_root_toast">Il faut que Shizuku tourne en root</string>
     <string name="home_play_private">Mode privé</string>
     <string name="home_play_private_help">Verrouille les jeux masqués et garde Tandem hors ligne.</string>

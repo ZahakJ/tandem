@@ -1,11 +1,18 @@
 #!/usr/bin/env node
-// TAKE THE GUIDE'S PICTURES ON A HANDHELD, with a Tandem and a library of their own.
+// THE GUIDE'S PICTURES, with a Tandem and a library of their own: drawn on this computer, or taken on a handheld.
 //
-//   ./gradlew assembleDebug -Ptandem.pictures            the build with the made-up games (from the commit to release)
-//   node scripts/pictures.mjs list                       what will be taken
-//   thor-session pictures 25 -- node scripts/pictures.mjs take
+//   node scripts/pictures.mjs list                       what there is
+//   node scripts/pictures.mjs draw                       all of them in one go, without a handheld (the picture tests)
 //   node scripts/pictures.mjs convert                    WebP at the guide's sizes, and one page to look them over
 //   node scripts/pictures.mjs apply                      into site/assets/screenshots, and their words into the guide
+//
+// `draw` runs the picture tests (`-Ptandem.shots`) at the Thor's own size and gathers what they drew; with
+// `--shots <folder>` it only gathers, from a run made elsewhere with the tests it names. On a handheld instead:
+//
+//   ./gradlew assembleDebug -Ptandem.pictures            the build with the made-up games (from the commit to release)
+//   thor-session pictures 25 -- node scripts/pictures.mjs take
+//
+// A picture with "from" in the list comes from a picture test of its own and is only ever drawn.
 //
 // The list, with the words for each picture in the guide's seven languages, is scripts/pictures.json; the pages are
 // PictureStage.kt (app/src/pictures). Options: --only <part of a file or page name>, --lang en|ar, --again (also
@@ -44,7 +51,9 @@ const wanted = pictures.filter((p) => !only || p.file.includes(only) || p.page.i
 const languages = (p) => p.lang.filter((l) => !option('lang') || l === option('lang'));
 /** Where a picture goes: Arabic beside English is a copy under ar/, Arabic alone is the picture itself. */
 const place = (p, lang) => (lang !== 'en' && p.lang.includes('en') ? `${lang}/${p.file}` : p.file);
-const raw = (p, lang) => join(out, 'raw', `${p.page}-${lang}-${p.screen}.png`);
+/** Where a picture test of its own leaves [p]: one path with {lang} in it, or one for each language. */
+const own = (p, lang) => (typeof p.from === 'string' ? p.from.replaceAll('{lang}', lang) : p.from[lang]);
+const raw = (p, lang) => join(out, 'raw', p.from ? own(p, lang).replaceAll('/', '--') : `${p.page}-${lang}-${p.screen}.png`);
 const webp = (p, lang) => join(out, 'webp', place(p, lang));
 const all = () => wanted.flatMap((p) => languages(p).map((lang) => ({ p, lang })));
 
@@ -125,7 +134,7 @@ function take() {
   if (!existsSync(apk)) stop(`no build at ${apk}: ./gradlew assembleDebug -Ptandem.pictures`);
   const again = args.includes('--again');
   const todo = new Map();
-  for (const { p, lang } of all()) if (again || !existsSync(raw(p, lang))) todo.set(`${p.page} ${lang}`, { page: p.page, lang });
+  for (const { p, lang } of all()) if (!p.from && (again || !existsSync(raw(p, lang)))) todo.set(`${p.page} ${lang}`, { page: p.page, lang });
   if (!todo.size) return say('Nothing left to take (--again takes them all again).');
 
   const busy = onScreens().map(([, app]) => app).filter((a) => !QUIET.has(a));
@@ -175,13 +184,39 @@ function take() {
 
 const magick = (list) => execFileSync('magick', list, { stdio: 'inherit' });
 
+// The tests that draw them: PictureStageShot every page of the list, the others the pictures with "from".
+const TESTS = ['*PictureStageShot*', ...new Set(pictures.flatMap((p) => p.test ?? []))];
+
+/** Where a drawn picture lies in the tests' folder. */
+const drawn = (p, lang, folder) => join(folder, p.from ? own(p, lang) : `stage/raw/${p.page}-${lang}-${p.screen}.png`);
+
+function draw() {
+  let folder = option('shots');
+  if (!folder) {
+    folder = join(out, 'shots');
+    const gradle = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
+    execFileSync(gradle, ['testDebugUnitTest', `-Ptandem.shots=${folder}`, ...TESTS.flatMap((t) => ['--tests', t])], { cwd: root, stdio: 'inherit' });
+  } else say(`Gathering from ${resolve(folder)}; the tests that fill it: ${TESTS.join(' ')}`);
+  folder = resolve(folder);
+  mkdirSync(join(out, 'raw'), { recursive: true });
+  let got = 0;
+  for (const { p, lang } of all()) {
+    const from = drawn(p, lang, folder);
+    if (!existsSync(from)) { say(`  not drawn: ${place(p, lang)} (${relative(folder, from)})`); continue; }
+    copyFileSync(from, raw(p, lang));
+    got++;
+  }
+  say(`${got} pictures gathered in ${join(out, 'raw')}`);
+}
+
 function convert() {
   const made = [];
   for (const { p, lang } of all()) {
     if (!existsSync(raw(p, lang))) { say(`  not taken yet: ${place(p, lang)}`); continue; }
     const to = webp(p, lang);
     mkdirSync(dirname(to), { recursive: true });
-    magick([raw(p, lang), '-alpha', 'off', '-resize', p.screen === 'top' ? '1600x' : '1000x', '-strip', '-quality', '82', to]);
+    // Never made larger: a picture of one small screen keeps its own size.
+    magick([raw(p, lang), '-alpha', 'off', '-resize', p.screen === 'bottom' ? '1000x>' : '1600x>', '-strip', '-quality', '82', to]);
     made.push({ p, lang, to });
   }
   if (!made.length) stop('nothing to convert');
@@ -198,10 +233,13 @@ const plain = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** [text] of the page [file] with the words of [p] in [lang]; a place kept for it ("Screenshot to add") becomes the picture. */
 function worded(text, p, lang, file) {
+  // A page named in "keeps" has words of its own for this picture.
+  if (p.keeps?.some((k) => file.replaceAll("\\", "/").endsWith(`/${k}`))) return text;
   const alt = p.alt[lang];
   if (p.home && file.endsWith('index.html')) text = text.replaceAll(`assets/screenshots/${p.home}"`, `assets/screenshots/${p.file}"`);
   let t = text.replace(new RegExp(`!\\[[^\\]]*\\](\\([^)\\s]*assets/screenshots/${plain(p.file)}[\\s)])`, 'g'), (_, rest) => `![${alt}]${rest}`);
-  if (p.title) t = t.replace(new RegExp(`(\\([^)\\s]*assets/screenshots/${plain(p.file)} ")[^"]*"`, 'g'), (_, a) => `${a}${p.title[lang]}"`);
+  // A caption follows the list in the guide; the README and the feature list keep their own.
+  if (p.title && /[\\/]guide[\\/]/.test(file)) t = t.replace(new RegExp(`(\\([^)\\s]*assets/screenshots/${plain(p.file)} ")[^"]*"`, 'g'), (_, a) => `${a}${p.title[lang]}"`);
   t = t.replace(new RegExp(`<!-- Screenshot to add: site/assets/screenshots/${plain(p.file)}[^\\n]*?-->`, 'g'), () =>
     `![${alt}](${relative(dirname(file), join(shots, p.file)).replaceAll('\\', '/')} "${p.title?.[lang] ?? ''}")`);
   return t.replace(new RegExp(`(<img [^>]*assets/screenshots/${plain(p.file)}"[^>]*? alt=")[^"]*`, 'g'), (_, a) => a + alt.replaceAll('&', '&amp;').replaceAll('"', '&quot;'));
@@ -228,12 +266,12 @@ function apply() {
 }
 
 function list() {
-  for (const { p, lang } of all()) say(`${place(p, lang).padEnd(42)} ${p.screen.padEnd(7)} ${lang.padEnd(3)} ${p.page}`);
+  for (const { p, lang } of all()) say(`${place(p, lang).padEnd(42)} ${p.screen.padEnd(7)} ${lang.padEnd(3)} ${p.from ? own(p, lang) : p.page}`);
 }
 
 try {
-  const run = { list, take, convert, apply }[command];
-  if (!run) stop('node scripts/pictures.mjs list | take | convert | apply   (see the top of this file)');
+  const run = { list, draw, take, convert, apply }[command];
+  if (!run) stop('node scripts/pictures.mjs list | draw | take | convert | apply   (see the top of this file)');
   run();
 } catch (e) {
   console.error(e.message);

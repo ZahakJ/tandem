@@ -6,7 +6,7 @@ Les réponses aux questions fréquentes, et quoi vérifier quand quelque chose n
 
 ### Tandem est-il fourni avec des jeux, des BIOS ou des émulateurs ?
 
-Non. Tandem affiche les jeux que tu as déjà et les lance dans des émulateurs que tu installes toi-même. Il ne télécharge jamais de jeux ni de fichiers système ; les seules choses qu’il récupère, ce sont les visuels et les infos quand tu scrapes, et ta progression RetroAchievements si tu te connectes.
+Non. Tandem affiche les jeux que tu as déjà et les lance dans les émulateurs de ta console. Il ne télécharge jamais de jeux ni de fichiers système ; les seules choses qu’il récupère, ce sont un émulateur quand tu le demandes, les visuels et les infos quand tu scrapes, et ta progression RetroAchievements si tu te connectes.
 
 ### Sur quels appareils marche-t-il ?
 
@@ -26,7 +26,7 @@ Oui. **Paramètres › Tandem › Appli d’accueil** demande à Android de fair
 
 ### Je peux continuer à utiliser ES-DE ou Cocoon ?
 
-Oui. Tandem ne touche pas à leurs fichiers, et il lit les mêmes dossiers et les mêmes visuels. Tu peux passer de l’un à l’autre librement. Voir [Importer](importing.md) pour récupérer leurs données.
+Oui. Tandem ne touche pas à leurs fichiers, et il lit les mêmes dossiers et les mêmes visuels, y compris le dossier de médias d’ES-DE, sans rien copier. Il propose aussi [les émulateurs de tes listes ES-DE](platforms.md#emulators-from-es-de). Tu peux passer de l’un à l’autre librement. Voir [Importer](importing.md) pour récupérer leurs données.
 
 ### Tandem gère-t-il les applis Android et les jeux PC ?
 
@@ -61,7 +61,7 @@ Non. Tandem lit les mêmes visuels dans `ROMs/downloaded_media`, et la première
 
 ### Est-ce que j’ai besoin de Shizuku ?
 
-Non. Sans lui, Tandem marche parfaitement comme frontend ; les jeux redémarrent simplement de zéro à chaque fois. Shizuku ajoute la reprise, la fermeture des jeux, les captures d’écran depuis l’écran du bas, le Deck, les profils de performance, Peanuts Native et plus encore : la liste complète est dans [À quoi sert Shizuku](resume.md#what-shizuku-is-used-for).
+Non. Sans lui, Tandem marche parfaitement comme frontend ; les jeux redémarrent simplement de zéro à chaque fois. Shizuku ajoute la reprise, la fermeture des jeux, les captures d’écran depuis l’écran du bas, le Deck, les profils de performance, Peanuts Native et plus encore : la liste complète est dans [À quoi sert Shizuku](resume.md#what-shizuku-is-used-for). Sur les consoles AYN et Retroid, tu n’en as pas besoin pour ça non plus : ouvre **Paramètres › En jeu › En jeu › Accès à l’appareil** et choisis **Intégré**.
 
 ### Comment mettre à jour Tandem, ou couper les notifications de mise à jour ?
 

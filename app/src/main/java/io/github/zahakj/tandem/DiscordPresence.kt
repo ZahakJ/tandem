@@ -92,6 +92,9 @@ object DiscordPresence : DiscordSdk.Host {
     /** A status was sent for the current play session (main thread). */
     private var showing = false
 
+    /** A game left open while the handheld sleeps isn't being played, and Discord's connection would keep waking it. */
+    private val sleep = SleepRest(main, rest = { hide() }, back = { show() })
+
     private fun file(ctx: Context): File = File(ctx.noBackupFilesDir, FILE)
 
     /** Reads whether an account is linked. A file read: call off the main thread (Settings does, when it opens). */
@@ -113,6 +116,7 @@ object DiscordPresence : DiscordSdk.Host {
         if (!linked) return
         current = game
         currentStartMs = startMs
+        sleep.listen(ctx)
         show()
     }
 
@@ -134,6 +138,7 @@ object DiscordPresence : DiscordSdk.Host {
 
     private fun show() {
         val game = current ?: return
+        if (sleep.resting) return
         if (!shown || Privacy.enabled || Privacy.isHidden(game)) { hide(); return }
         showing = true
         val cover = Covers.known(game)

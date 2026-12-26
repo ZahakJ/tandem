@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.nativeCanvas
@@ -99,18 +100,21 @@ enum class ArtSet(val id: String, @StringRes private val nameRes: Int) {
 }
 
 /** What a set draws for one system: its names, the kind of device, and two colours from its family. */
-internal class SetSystem(val id: String, val name: String, val short: String, val device: Device, val color: Color, val second: Color) {
+internal class SetSystem(/** Its drawing, or null for the plain silhouette (a system Tandem doesn't know, or one shown as such). */ val art: Sketch?, val subject: ArtSubject, val id: String, val name: String, val short: String, val device: Device, val color: Color, val second: Color) {
     val seed: Int get() = id.hashCode()
 
     companion object {
-        /** [short] stands in for the names of a system that isn't in the library (previews). */
-        fun of(id: String, short: String? = null): SetSystem {
+        /** For the before and after pictures: the silhouettes alone. */
+        internal var plain = false
+
+        /** [short] stands in for the names of a system that isn't in the library (previews); [subject]: what is drawn of it. */
+        fun of(id: String, short: String? = null, subject: ArtSubject = ArtSubjects.of(id)): SetSystem {
             val p = Libraries.byId(id)?.platform
             val name = p?.name ?: short ?: id.uppercase(Locale.ROOT)
             val shortName = p?.shortName?.ifBlank { null } ?: short ?: name
             val device = if (id == AndroidApps.PLATFORM_ID) Device.Phone else Devices.of(id)
             val color = SystemColors.of(id)
-            return SetSystem(id, name, shortName, device, color, familyColor(id, device, color))
+            return SetSystem(if (plain) null else ConsoleArt.of(id, subject), subject, id, name, shortName, device, color, familyColor(id, device, color))
         }
 
         /** A second colour shared by a family of systems (one maker's, or one kind of device's). */
@@ -158,7 +162,7 @@ internal class SetFonts private constructor(ctx: Context) {
 /** The drawn pictures as files: looked up (cheaply) by the rest of Tandem, drawn in the background when missing. */
 object SetArt {
     /** Raised whenever the drawing changes, so old pictures are never shown again. */
-    private const val VERSION = 1
+    private const val VERSION = 3
 
     enum class Kind(val ext: String) { Icon("png"), Hero("webp"), Logo("png") }
 
@@ -195,7 +199,7 @@ object SetArt {
 
     private fun fileFor(ctx: Context, set: String, tone: SetTone, sys: SetSystem, kind: Kind): File {
         // A logo carries its text, which follows the language (Android games): the file is named after it.
-        val tag = if (kind == Kind.Logo) "-" + logoText(set, sys).hashCode().toUInt().toString(36) else ""
+        val tag = if (kind == Kind.Logo) "-" + logoText(set, sys).hashCode().toUInt().toString(36) else if (sys.subject != ArtSubject.Machine) "-" + sys.subject.id else ""
         // A system id from someone's own platforms.json could hold anything: only safe characters reach the file name.
         val id = sys.id.lowercase(Locale.ROOT).map { if (it in 'a'..'z' || it in '0'..'9' || it == '_') it else '_' }.joinToString("").take(48)
             .let { if (it == sys.id) it else it + "_" + sys.id.hashCode().toUInt().toString(36) }
@@ -206,11 +210,11 @@ object SetArt {
      * [set]'s picture of [kind] for system [platformId], when it is drawn already; otherwise null, and it is drawn in
      * the background ([revision] changes when it is ready).
      */
-    fun file(set: String, platformId: String, kind: Kind): File? {
+    fun file(set: String, platformId: String, kind: Kind, subject: ArtSubject = ArtSubjects.of(platformId)): File? {
         if (!ArtSets.isSet(set)) return null
         val ctx = runCatching { Tx.context }.getOrNull() ?: return null
         val tone = tone()
-        val sys = SetSystem.of(platformId)
+        val sys = SetSystem.of(platformId, subject = subject)
         val f = fileFor(ctx, set, tone, sys, kind)
         if (ready[f.path] == true) return f
         if (f.isFile) { ready[f.path] = true; return f }
@@ -292,20 +296,20 @@ object SetArt {
 
 /** [set]'s icon for system [id], drawn straight onto the screen. */
 @Composable
-internal fun SetIconPreview(set: String, id: String, short: String? = null, modifier: Modifier = Modifier, tone: SetTone = SetTone.of(Themes.target)) {
+internal fun SetIconPreview(set: String, id: String, short: String? = null, modifier: Modifier = Modifier, tone: SetTone = SetTone.of(Themes.target), subject: ArtSubject = ArtSubjects.of(id)) {
     val ctx = LocalContext.current
     val fonts = remember { SetFonts.get(ctx) }
-    val sys = remember(id, short, io.github.zahakj.tandem.Lang.revision.intValue) { SetSystem.of(id, short) }
+    val sys = remember(id, short, subject, io.github.zahakj.tandem.Lang.revision.intValue) { SetSystem.of(id, short, subject) }
     Canvas(modifier.fillMaxSize()) { paintSetIcon(set, sys, tone, fonts) }
 }
 
 /** [set]'s hero for system [id] with its logo over it, as the other screen shows them. */
 @Composable
-fun SetHeroPreview(set: String, id: String, short: String? = null, modifier: Modifier = Modifier, logo: Boolean = true) {
+fun SetHeroPreview(set: String, id: String, short: String? = null, modifier: Modifier = Modifier, logo: Boolean = true, subject: ArtSubject = ArtSubjects.of(id)) {
     val ctx = LocalContext.current
     val fonts = remember { SetFonts.get(ctx) }
     val tone = SetTone.of(Themes.target)
-    val sys = remember(id, short, io.github.zahakj.tandem.Lang.revision.intValue) { SetSystem.of(id, short) }
+    val sys = remember(id, short, subject, io.github.zahakj.tandem.Lang.revision.intValue) { SetSystem.of(id, short, subject) }
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) { paintSetHero(set, sys, tone, fonts) }
         if (logo) {
@@ -447,6 +451,74 @@ private fun DrawScope.device(d: Device, x: Float, y: Float, side: Float, body: C
     drawDeviceShape(d, x, y, side, side, SolidColor(body), detail, style)
 }
 
+/** The machine in the box at ([x], [y]), or the plain silhouette where there is none. */
+private fun DrawScope.machine(s: SetSystem, x: Float, y: Float, w: Float, h: Float, look: SketchLook, plain: DrawScope.() -> Unit) {
+    val art = s.art ?: return plain()
+    drawSketch(art, x, y, w, h, look)
+}
+
+/**
+ * [s]'s place (SceneArt.kt) over the whole picture: every shape filled with [fill], cut out by a line of [edge] with a
+ * [glow] around it. Two systems in one place see it from another side: turned round, nearer, further along.
+ */
+private fun DrawScope.place(s: SetSystem, fill: (Stuff) -> Color, edge: ((Stuff) -> Color)? = null, line: Float = 0.5f, glow: Float = 0f) {
+    val rnd = Random(s.seed * 17)
+    val k = size.width / 160f * (1f + rnd.nextFloat() * 0.16f)
+    val slack = 160f * k - size.width
+    val left = -slack * rnd.nextFloat()
+    val turned = rnd.nextBoolean()
+    withTransform({
+        clipRect(0f, 0f, size.width, size.height)
+        translate(if (turned) size.width - left else left, (size.height - 90f * k) * 0.8f)
+        scale(if (turned) -k else k, k, Offset.Zero)
+    }) {
+        for (p in SceneArt.of(s.id).pieces) {
+            val c = fill(p.part)
+            val e = edge?.invoke(p.part)
+            if (p.line > 0f) { drawPath(p.path, e ?: c, style = Stroke(if (e != null) minOf(p.line, line * 1.6f) else p.line, cap = StrokeCap.Round, join = StrokeJoin.Round)); continue }
+            val b = p.path.getBounds()
+            // Small lights and buttons are the line's colour through and through.
+            if (e != null && b.width < 4f && b.height < 4f) { drawPath(p.path, e); continue }
+            drawPath(p.path, c)
+            if (e == null) continue
+            if (glow > 0f) drawPath(p.path, e.copy(alpha = e.alpha * 0.16f), style = Stroke(glow, join = StrokeJoin.Round))
+            drawPath(p.path, e, style = Stroke(line, join = StrokeJoin.Round))
+        }
+    }
+}
+
+/**
+ * The machine standing in its place, with what belongs to it around its feet: what its games come on, leaning
+ * together, and its controller in front. Where they stand differs from system to system.
+ */
+private fun DrawScope.cast(s: SetSystem, look: (Sketch) -> SketchLook) {
+    val art = s.art ?: return
+    val w = size.width
+    val h = size.height
+    val rnd = Random(s.seed * 7)
+    val x = w * (0.7f + rnd.nextFloat() * 0.05f)
+    val floor = h * 0.8f
+    val b = art.bounds
+    // As wide as it is on the real shelf, more or less: a tower stands taller than a flat box.
+    val mh = minOf(h * 0.56f, w * 0.38f * b.height / b.width)
+    val mw = mh * b.width / b.height
+    val others = listOf(ArtSubject.Machine, ArtSubject.Games, ArtSubject.Controller).filter { it != s.subject && ConsoleArt.has(s.id, it) }.mapNotNull { ConsoleArt.of(s.id, it) }
+    fun stand(a: Sketch, cx: Float, foot: Float, high: Float, wide: Float, turn: Float) {
+        val k = minOf(high / a.bounds.height, wide / a.bounds.width)
+        val ow = a.bounds.width * k; val oh = a.bounds.height * k
+        rotate(turn, Offset(cx, foot)) { drawSketch(a, cx - ow / 2f, foot - oh, ow, oh, look(a), fill = true) }
+    }
+    val side = if (rnd.nextBoolean()) -1f else 1f
+    others.firstOrNull()?.let { g ->
+        // Two of them, one behind the other, on the side with more room.
+        val cx = x - mw / 2f - h * 0.1f
+        stand(g, cx - h * 0.07f, floor - h * 0.02f, h * 0.27f, h * 0.3f, -13f * side)
+        stand(g, cx, floor + h * 0.02f, h * 0.27f, h * 0.3f, 7f * side)
+    }
+    stand(art, x, floor, mh, mw, 0f)
+    others.getOrNull(1)?.let { c -> stand(c, x + mw * 0.2f * side + h * 0.02f, floor + h * 0.12f, h * 0.24f, h * 0.34f, -6f * side) }
+}
+
 /** A neon tube: the outline drawn wide and faint, then thin and bright. */
 private fun DrawScope.neonDevice(d: Device, x: Float, y: Float, side: Float, c: Color) {
     for ((wid, al) in listOf(0.1f to 0.1f, 0.055f to 0.22f)) device(d, x, y, side, c.copy(alpha = al), c.copy(alpha = al), side * wid)
@@ -506,8 +578,10 @@ private fun DrawScope.pastelIcon(s: SetSystem, t: SetTone, f: SetFonts) {
     val side = w * 0.5f
     val x = (w - side) / 2f
     val y = h * 0.1f
-    device(s.device, x, y + w * 0.03f, side, deep.copy(alpha = 0.3f), Color.Transparent)
-    device(s.device, x, y, side, Color.White, lerp(a, s.color, 0.7f))
+    machine(s, w * 0.17f, y, w * 0.66f, h * 0.54f, SketchLook.Real(deep.copy(alpha = 0.35f), Color.White, 4f, gloss = 0.2f)) {
+        device(s.device, x, y + w * 0.03f, side, deep.copy(alpha = 0.3f), Color.Transparent)
+        device(s.device, x, y, side, Color.White, lerp(a, s.color, 0.7f))
+    }
     val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = f.round; textAlign = Paint.Align.CENTER; textSize = labelSize(s.short, w)
         color = (if (t.dark) Color.White else deep).toArgb()
@@ -537,15 +611,24 @@ private fun DrawScope.pastelHero(s: SetSystem, t: SetTone) {
     val rnd = Random(s.seed * 31)
     repeat(6) { sparkle(Color.White.copy(alpha = 0.75f), rnd.nextFloat() * w, rnd.nextFloat() * h, h * (0.02f + rnd.nextFloat() * 0.025f)) }
     val deep = lerp(s.color, Color.Black, 0.5f)
+    if (s.art != null) {
+        place(s, { p -> when (p) { Stuff.Second -> lerp(b, s.color, 0.2f); Stuff.Body -> lerp(b, s.color, 0.42f); Stuff.Dark -> lerp(b, deep, 0.62f); Stuff.Screen -> lerp(s.second, Color.White, 0.3f); Stuff.Light -> Color.White.copy(alpha = 0.85f) } })
+        // A little mist between the place and what stands in it.
+        drawRect(Brush.verticalGradient(listOf(a.copy(alpha = 0.1f), a.copy(alpha = 0.42f))))
+        cast(s) { SketchLook.Real(deep.copy(alpha = 0.35f), Color.White, 2.4f, gloss = 0.25f) }
+        return
+    }
     // A faint echo, tilted, low on the left; the big sticker on the right.
     val small = h * 0.36f
-    rotate(12f, Offset(w * 0.12f + small / 2f, h * 0.66f + small / 2f)) { device(s.device, w * 0.06f, h * 0.6f, small, Color.White.copy(alpha = 0.3f), Color.Transparent) }
+    rotate(12f, Offset(w * 0.12f + small / 2f, h * 0.66f + small / 2f)) { machine(s, w * 0.06f, h * 0.6f, small, small, SketchLook.Tones({ Color.White.copy(alpha = 0.2f) })) { device(s.device, w * 0.06f, h * 0.6f, small, Color.White.copy(alpha = 0.3f), Color.Transparent) } }
     val side = h * 0.76f
     val x = w * 0.62f
     val y = h * 0.13f
     rotate(-8f, Offset(x + side / 2f, y + side / 2f)) {
-        device(s.device, x, y + h * 0.03f, side, deep.copy(alpha = 0.22f), Color.Transparent)
-        device(s.device, x, y, side, Color.White.copy(alpha = 0.92f), lerp(a, s.color, 0.7f))
+        machine(s, x - side * 0.14f, y, side * 1.2f, side, SketchLook.Real(deep.copy(alpha = 0.3f), Color.White, 3f, gloss = 0.25f)) {
+            device(s.device, x, y + h * 0.03f, side, deep.copy(alpha = 0.22f), Color.Transparent)
+            device(s.device, x, y, side, Color.White.copy(alpha = 0.92f), lerp(a, s.color, 0.7f))
+        }
     }
 }
 
@@ -568,7 +651,7 @@ private fun DrawScope.neonIcon(s: SetSystem, t: SetTone, f: SetFonts) {
     drawRoundRect(s.second.copy(alpha = 0.14f), Offset(inset, inset), Size(w - inset * 2, h - inset * 2), CornerRadius(w * 0.09f), style = Stroke(w * 0.04f))
     drawRoundRect(lerp(s.second, Color.White, 0.3f).copy(alpha = 0.6f), Offset(inset, inset), Size(w - inset * 2, h - inset * 2), CornerRadius(w * 0.09f), style = Stroke(w * 0.01f))
     val side = w * 0.48f
-    neonDevice(s.device, (w - side) / 2f, h * 0.13f, side, s.color)
+    machine(s, w * 0.18f, h * 0.13f, w * 0.64f, side, SketchLook.Tubes { neonOf(it, s.color) }) { neonDevice(s.device, (w - side) / 2f, h * 0.13f, side, s.color) }
     val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = f.condensed; textAlign = Paint.Align.CENTER; textSize = labelSize(s.short, w) * 1.05f
         color = lerp(s.color, Color.White, 0.65f).toArgb(); setShadowLayer(w * 0.035f, 0f, 0f, s.color.toArgb())
@@ -586,6 +669,14 @@ private fun DrawScope.neonHero(s: SetSystem, t: SetTone) {
     // Stars.
     val rnd = Random(s.seed)
     repeat(70) { drawCircle(Color.White.copy(alpha = 0.2f + rnd.nextFloat() * 0.6f), h * (0.0015f + rnd.nextFloat() * 0.003f), Offset(rnd.nextFloat() * w, rnd.nextFloat() * horizon * 0.8f)) }
+    if (s.art != null) {
+        place(s, { p -> lerp(n, if (p == Stuff.Screen || p == Stuff.Light) s.second else s.color, when (p) { Stuff.Second -> 0.16f; Stuff.Body -> 0.11f; Stuff.Dark -> 0.05f; Stuff.Screen -> 0.4f; Stuff.Light -> 0.3f }) },
+            { p -> when (p) { Stuff.Second -> lerp(s.color, n, 0.45f); Stuff.Body -> s.color; Stuff.Dark -> lerp(s.second, n, 0.35f); Stuff.Screen -> lerp(s.second, Color.White, 0.3f); Stuff.Light -> lerp(s.second, Color.White, 0.65f) } }, 0.42f, 2.2f)
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, n.copy(alpha = 0.5f))))
+        cast(s) { a -> SketchLook.Tubes(lerp(n, s.color, 0.06f)) { neonOf(it, if (a === s.art) s.second else s.color) } }
+        scanlines(h / 180f, Color.Black, 0.18f)
+        return
+    }
     // The sun, striped low down, sitting on the horizon to the right.
     val sun = Offset(w * 0.76f, horizon - h * 0.02f)
     val r = h * 0.27f
@@ -607,7 +698,7 @@ private fun DrawScope.neonHero(s: SetSystem, t: SetTone) {
     drawLine(lerp(s.color, Color.White, 0.4f), Offset(0f, horizon), Offset(w, horizon), h * 0.004f)
     // The device standing on the floor at the left, in light tubes.
     val side = h * 0.48f
-    neonDevice(s.device, w * 0.07f, horizon - side * 0.96f, side, s.second)
+    machine(s, w * 0.05f, horizon - side * 0.96f, side * 1.3f, side, SketchLook.Tubes { neonOf(it, s.second) }) { neonDevice(s.device, w * 0.07f, horizon - side * 0.96f, side, s.second) }
     scanlines(h / 180f, Color.Black, 0.18f)
 }
 
@@ -634,11 +725,38 @@ private fun DrawScope.paperIcon(s: SetSystem, t: SetTone, f: SetFonts) {
     drawRect(s.second, Offset(lx, ly + h * 0.15f), Size(lw, h * 0.025f))
     grain(s.seed, PaperInk, 0.12f, lx, ly, lw, lh)
     val side = w * 0.26f
-    device(s.device, (w - side) / 2f, h * 0.41f, side, lerp(s.color, PaperInk, 0.6f), PaperCream)
-    val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = f.serif; textAlign = Paint.Align.CENTER; textSize = labelSize(s.short, w) * 0.85f; color = PaperInk.toArgb(); letterSpacing = 0.03f }
-    label(s.short.take(12), w / 2f, h * 0.74f, lw * 0.86f, p)
+    machine(s, w * 0.26f, h * 0.41f, w * 0.48f, h * 0.235f, printed(s, PaperInk, PaperCream)) { device(s.device, (w - side) / 2f, h * 0.41f, side, lerp(s.color, PaperInk, 0.6f), PaperCream) }
+    val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = f.serif; textAlign = Paint.Align.CENTER; textSize = labelSize(s.short, w) * (if (s.art != null) 0.68f else 0.85f); color = PaperInk.toArgb(); letterSpacing = 0.03f }
+    label(s.short.take(12), w / 2f, h * (if (s.art != null) 0.735f else 0.74f), lw * 0.86f, p)
     // The edge connector.
     for (k in 0..6) drawRect(groove, Offset(w * (0.2f + k * 0.09f), h * 0.88f), Size(w * 0.045f, h * 0.07f))
+}
+
+/** Two inks on paper: the system's colour and the dark one, in shades. */
+private fun printed(s: SetSystem, ink: Color, paper: Color): SketchLook = SketchLook.Tones({ p ->
+    when (p) { Stuff.Body -> lerp(paper, s.color, 0.28f); Stuff.Second -> lerp(s.color, ink, 0.12f); Stuff.Dark -> ink; Stuff.Screen -> lerp(s.color, paper, 0.45f); Stuff.Light -> paper }
+}, s.second.copy(alpha = 0.55f), ink, Offset(2.4f, 2.8f))
+
+/** Dots of one ink, larger towards [centre]. */
+private fun DrawScope.halftone(centre: Offset, r: Float, c: Color) {
+    val step = size.height / 36f
+    var yy = centre.y - r
+    while (yy < centre.y + r) {
+        var xx = centre.x - r
+        while (xx < centre.x + r) {
+            val d = (Offset(xx, yy) - centre).getDistance() / r
+            if (d < 1f) drawCircle(c.copy(alpha = 0.55f), step * 0.42f * (1f - d), Offset(xx, yy))
+            xx += step
+        }
+        yy += step
+    }
+}
+
+/** Two thin lines around the picture. */
+private fun DrawScope.printedBorder(c: Color) {
+    val m = size.height * 0.04f
+    drawRect(c.copy(alpha = 0.35f), Offset(m, m), Size(size.width - m * 2, size.height - m * 2), style = Stroke(size.height * 0.004f))
+    drawRect(c.copy(alpha = 0.2f), Offset(m * 1.5f, m * 1.5f), Size(size.width - m * 3, size.height - m * 3), style = Stroke(size.height * 0.002f))
 }
 
 private fun DrawScope.paperHero(s: SetSystem, t: SetTone) {
@@ -648,31 +766,27 @@ private fun DrawScope.paperHero(s: SetSystem, t: SetTone) {
     val ink = if (t.dark) Color(0xFFEDE3CF) else PaperInk
     drawRect(paper)
     grain(s.seed, ink, 0.08f)
+    if (s.art != null) {
+        val press = if (t.dark) Color(0xFF15120F) else PaperInk
+        val sheet = lerp(paper, s.color, if (t.dark) 0.16f else 0.1f)
+        drawRect(sheet)
+        halftone(Offset(w * 0.3f, h * 0.2f), h * 0.62f, s.second)
+        place(s, { p -> when (p) { Stuff.Second -> lerp(sheet, s.second, 0.5f); Stuff.Body -> lerp(sheet, s.color, 0.62f); Stuff.Dark -> lerp(s.color, press, 0.62f); Stuff.Screen -> lerp(s.color, Color(0xFFFFD26B), 0.6f); Stuff.Light -> PaperCream } }, { press.copy(alpha = 0.75f) }, 0.34f)
+        grain(s.seed, ink, 0.1f)
+        cast(s) { printed(s, press, PaperCream) }
+        printedBorder(PaperCream)
+        return
+    }
     // Printed stripes running across, like an old box.
     val bands = listOf(s.color, s.second, lerp(s.color, Color(0xFFFFD26B), 0.5f), ink)
     rotate(-18f, Offset(w / 2f, h / 2f)) {
         bands.forEachIndexed { i, c -> drawRect(c.copy(alpha = if (c == ink) 0.85f else 1f), Offset(-w * 0.3f, h * (0.66f + i * 0.085f)), Size(w * 1.6f, h * 0.06f)) }
     }
     // Halftone behind the stamp.
-    val centre = Offset(w * 0.8f, h * 0.38f)
-    val r = h * 0.4f
-    val step = h / 36f
-    var yy = centre.y - r
-    while (yy < centre.y + r) {
-        var xx = centre.x - r
-        while (xx < centre.x + r) {
-            val d = (Offset(xx, yy) - centre).getDistance() / r
-            if (d < 1f) drawCircle(s.color.copy(alpha = 0.55f), step * 0.42f * (1f - d), Offset(xx, yy))
-            xx += step
-        }
-        yy += step
-    }
+    halftone(Offset(w * 0.8f, h * 0.38f), h * 0.4f, s.color)
     val side = h * 0.52f
-    device(s.device, w * 0.8f - side / 2f, h * 0.38f - side / 2f, side, ink.copy(alpha = 0.92f), paper)
-    // A printed border.
-    val m = h * 0.04f
-    drawRect(ink.copy(alpha = 0.35f), Offset(m, m), Size(w - m * 2, h - m * 2), style = Stroke(h * 0.004f))
-    drawRect(ink.copy(alpha = 0.2f), Offset(m * 1.5f, m * 1.5f), Size(w - m * 3, h - m * 3), style = Stroke(h * 0.002f))
+    machine(s, w * 0.8f - side * 0.62f, h * 0.38f - side / 2f, side * 1.24f, side, printed(s, if (t.dark) Color(0xFF15120F) else PaperInk, PaperCream)) { device(s.device, w * 0.8f - side / 2f, h * 0.38f - side / 2f, side, ink.copy(alpha = 0.92f), paper) }
+    printedBorder(ink)
 }
 
 // --- Mono ---
@@ -682,7 +796,7 @@ private fun DrawScope.monoIcon(s: SetSystem, t: SetTone, f: SetFonts) {
     val h = size.height
     drawRect(lerp(t.bg, t.ink, 0.05f))
     val side = w * 0.5f
-    device(s.device, (w - side) / 2f, h * 0.13f, side, t.tint, t.tint, w * 0.024f)
+    machine(s, w * 0.17f, h * 0.13f, w * 0.66f, side, SketchLook.Lines(2.6f) { p -> if (p == Stuff.Body) t.tint else lerp(t.tint, t.ink, 0.35f) }) { device(s.device, (w - side) / 2f, h * 0.13f, side, t.tint, t.tint, w * 0.024f) }
     drawLine(t.ink.copy(alpha = 0.25f), Offset(w * 0.32f, h * 0.71f), Offset(w * 0.68f, h * 0.71f), w * 0.006f, StrokeCap.Round)
     val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = f.light; textAlign = Paint.Align.CENTER; textSize = labelSize(s.short, w) * 0.82f
@@ -703,11 +817,18 @@ private fun DrawScope.monoHero(s: SetSystem, t: SetTone) {
         while (xx < w) { drawCircle(t.ink.copy(alpha = 0.09f), h * 0.0035f, Offset(xx, yy)); xx += step }
         yy += step
     }
+    if (s.art != null) {
+        place(s, { t.bg }, { p -> when (p) { Stuff.Screen, Stuff.Light -> t.tint.copy(alpha = 0.55f); Stuff.Second -> t.ink.copy(alpha = 0.16f); else -> t.ink.copy(alpha = 0.28f) } }, 0.26f)
+        cast(s) { a -> SketchLook.Lines(1.1f, t.bg) { p -> if (p == Stuff.Body) t.tint else lerp(t.tint, t.ink, 0.35f) } }
+    } else {
     val side = h * 0.82f
     val x = w * 0.58f
     val y = h * 0.09f
-    device(s.device, x - w * 0.02f, y + h * 0.025f, side, t.ink.copy(alpha = 0.14f), t.ink.copy(alpha = 0.14f), w * 0.004f)
-    device(s.device, x, y, side, t.tint, t.tint, w * 0.005f)
+    machine(s, x - w * 0.05f, y, side * 1.1f, side, SketchLook.Lines(0.9f) { p -> if (p == Stuff.Body) t.tint else lerp(t.tint, t.ink, 0.35f) }) {
+        device(s.device, x - w * 0.02f, y + h * 0.025f, side, t.ink.copy(alpha = 0.14f), t.ink.copy(alpha = 0.14f), w * 0.004f)
+        device(s.device, x, y, side, t.tint, t.tint, w * 0.005f)
+    }
+    }
     for (ly in listOf(0.1f, 0.9f)) drawLine(t.ink.copy(alpha = 0.14f), Offset(w * 0.04f, h * ly), Offset(w * 0.96f, h * ly), h * 0.002f)
     for (k in 0..10) drawLine(t.ink.copy(alpha = 0.2f), Offset(w * (0.04f + k * 0.012f), h * 0.9f), Offset(w * (0.04f + k * 0.012f), h * (if (k % 5 == 0) 0.87f else 0.885f)), h * 0.002f)
 }
@@ -740,7 +861,7 @@ fun ArtSetScene(set: String, modifier: Modifier = Modifier) {
                     when {
                         on -> SetIconPreview(set, id, short)
                         pack != null -> AsyncImage(pack, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                        else -> DrawnIcon(short, Devices.of(id), Palette.forName(id), maxWidth)
+                        else -> DrawnIcon(short, Devices.of(id), Palette.forName(id), maxWidth, system = id)
                     }
                 }
             }

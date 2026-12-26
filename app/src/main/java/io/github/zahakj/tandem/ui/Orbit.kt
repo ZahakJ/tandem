@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,6 +82,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
@@ -388,7 +390,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
     // B: from the covers, the Continue card or the dock, back to the orbit; on the orbit, back round to the first orb
     // (Home never leaves Tandem, as on the other layouts).
     BackHandler(enabled = Nav.route == Route.Home && !Nav.overlayOpen && FolderPopup.route == null && orbs.isNotEmpty()) {
-        if (!st.focused) focusStage() else st.show(0)
+        if (!st.focused) focusStage() else if (st.frontIndex == 0) HomeBump.bump() else st.show(0)
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -402,7 +404,7 @@ fun OrbitHome(libs: List<PlatformLibrary>) {
         // From the bottom: the dock (its 50 dp tray 8 dp up) and clear room over it, then the caption (a title and a
         // line, 56 dp) a little under the front orb. The caption never reaches the tray.
         val dockH = if (dockKeys.isNotEmpty()) 58.dp + 14.dp else 10.dp
-        val captionH = 56.dp
+        val captionH = 56.dp * textRoom
         val captionGap = 8.dp
         val baseY = h - dockH - captionH - captionGap - orbD / 2
         val rise = min(h * 0.17f, baseY * 0.3f)
@@ -859,14 +861,17 @@ private fun SpotFan(
         val pkg = card.pkg
         val glow = game?.let { SystemColors.of(it.platform.id) } ?: Palette.Sky
         // A cover fades in once its picture has arrived: an empty card in the row (only its surface) is a grey slab.
-        val box = remember(game?.key, game?.meta?.box) { game?.let { Libraries.of(it)?.box(it) } }
+        val box = remember(game?.key, game?.meta?.box, io.github.zahakj.tandem.inside.GamePictures.revision) { game?.let { Libraries.of(it)?.box(it) } }
         val ready = remember(card.key, box) { mutableStateOf(box == null) }
         val shown = animateFloatAsState(if (ready.value) 1f else 0f, Motion.fade(180), label = "cover-shown")
+        // A cover in the shape the player chose (CoverShape) stands in it, on the same floor.
+        val own = game?.let { CoverArts.chosen(ctx, it) }
+        val stand = own?.within(cardW, cardH) ?: DpSize(cardW, cardH)
         FocusCard(
             Modifier
                 .offset { IntOffset(p.x.roundToInt(), 0) }
                 .zIndex(if (key == focusedKey) 20f else 10f - abs(Fan.slot(rank)))
-                .size(cardW, cardH)
+                .size(stand)
                 .graphicsLayer {
                     val e = entry.value
                     transformOrigin = TransformOrigin(0.5f, 1f)
@@ -892,7 +897,7 @@ private fun SpotFan(
             },
             onClick = { if (game != null) Launcher.launch(ctx, game) else if (pkg != null) Dock.open(ctx, pkg) },
         ) { focused ->
-            if (game != null) { GameCover(game, cardW) { ready.value = true }; PcGameMark(game) }
+            if (game != null) { GameCover(game, cardW, only = own) { ready.value = true }; PcGameMark(game) }
             else if (pkg != null) Column(
                 Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(lerp(Palette.Card, Palette.Sky, 0.2f), Palette.Card))).padding(8.dp),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
@@ -945,7 +950,8 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
     val w = cardW * Fan.CONTINUE
     val mint = Palette.Mint
     Column(Modifier.offset { IntOffset(x.roundToInt(), 0) }.width(w).studioAnchor("hero"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Wider than its card on one low screen: it runs on past the card's outer side, never cut.
+        Row(Modifier.padding(bottom = 8.dp).then(if (ScreenRoles.oneScreen) Modifier.wrapContentWidth(Alignment.End, unbounded = true) else Modifier), verticalAlignment = Alignment.CenterVertically) {
             GlyphIcon(Glyph.Play, Palette.readable(mint), Modifier.size(11.dp))
             Spacer(Modifier.width(5.dp))
             Text(
@@ -954,8 +960,9 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
                 color = Palette.readable(mint), maxLines = 1, softWrap = false,
             )
         }
+        val own = CoverArts.chosen(ctx, game)
         FocusCard(
-            modifier.size(w, cardH * Fan.CONTINUE).floorShadow(), glow = mint, shape = RoundedCornerShape(12.dp), entry = true,
+            modifier.size(own?.within(w, cardH * Fan.CONTINUE) ?: DpSize(w, cardH * Fan.CONTINUE)).floorShadow(), glow = mint, shape = RoundedCornerShape(12.dp), entry = true,
             onFocus = { onFocus(); Selection.current = Selected.GameItem(game) },
             onLongPress = { Nav.openMenu(game) },
             onClick = { Launcher.launch(ctx, game) },
@@ -963,7 +970,7 @@ private fun ContinueCard(game: Game, x: Float, cardW: Dp, cardH: Dp, modifier: M
             // The card keeps the highlight while its game changes (the running one closed, another found running) and
             // onFocus only runs when the highlight arrives: say the new game, so the caption and Y act on it.
             LaunchedEffect(focused, game.key) { if (focused) Selection.current = Selected.GameItem(game) }
-            GameBoxArt(game, w)
+            GameBoxArt(game, w, only = own)
             Box(Modifier.fillMaxSize().coverGlass { 0f })
             Box(
                 Modifier.align(Alignment.BottomEnd).padding(7.dp).size(26.dp).clip(CircleShape).background(mint),

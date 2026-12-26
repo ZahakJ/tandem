@@ -47,7 +47,7 @@ class StudioPlaceShot {
     private val topWidth = 960
 
     /** Options whose values the test's library cannot show (OptionSweepShot says the same). */
-    private val unseen = setOf("Icon art", "Battery")
+    private val unseen = setOf("Battery")
 
     private fun settle(ms: Int = 1500) {
         Snapshot.sendApplyNotifications()
@@ -84,7 +84,7 @@ class StudioPlaceShot {
     /** What stands in, for the table: the panel, the page or the world, and whose. */
     private fun what(): String = StudioPlace.at()?.let { "${it.how} ${it.route.key}" } ?: "home"
 
-    private fun open(layout: String) {
+    private fun open(layout: String, folders: Boolean = false) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         SettingsClarityShot.start(ctx)
         HomeLayoutsShot().apply { library(); loader() }
@@ -95,6 +95,9 @@ class StudioPlaceShot {
         Libraries.all = buildList { for (i in 0 until maxOf(with.size, empty.size)) { empty.getOrNull(i)?.let(::add); with.getOrNull(i)?.let(::add) } }
         Lang.choose("en")
         Store.updateSettings { it.copy(welcomeDone = true, whatsNew = false, autoImportDone = true, look = it.look.copy(homeLayout = layout)) }
+        io.github.zahakj.tandem.data.IconGridStore.update { c ->
+            c.copy(folders = if (!folders) emptyList() else Libraries.all.orEmpty().map { io.github.zahakj.tandem.data.HomeFolder("sys-${it.platform.id}", it.platform.name, system = it.platform.id) })
+        }
         StartMenu.close(); FolderPopup.close(); GameEditor.close(); SettingsSearch.close(); IconGrid.openFolder = null; TextEntry.request = null
         while (Nav.back()) Unit
         Nav.route = Route.Home
@@ -175,6 +178,81 @@ class StudioPlaceShot {
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
     }
 
+    /** The whole picture, both screens: every second pixel, the top screen's and the other one's. */
+    private fun both(save: String): Pair<IntArray, IntArray> {
+        val b = SettingsClarityShot.picture(rule.activity)
+        fun part(x0: Int, x1: Int): IntArray { val w = (x1 - x0) / 2; return IntArray(w * (b.height / 2)) { b.getPixel(x0 + it % w * 2, it / w * 2) } }
+        val out = part(0, topWidth) to part(topWidth, b.width)
+        File(dir, "$save.jpg").outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+        b.recycle()
+        return out
+    }
+
+    /**
+     * Why Icon art is where it is (StudioPlan.place): each kind of value put on the homes of games, and both screens
+     * compared on the home, a system's page, All apps and the folder panel, and once more for a pack that frames covers.
+     */
+    private fun iconArt(layout: String) {
+        open(layout)
+        val roms = File(ThemePacks.tandemDir, "framed").apply { mkdirs() }
+        File(roms, "theme.json").writeText("""{"name":"Framed","mode":"dark"}""")
+        val ink = android.graphics.Paint().apply { color = android.graphics.Color.RED; style = android.graphics.Paint.Style.STROKE; strokeWidth = 60f }
+        val frame = Bitmap.createBitmap(300, 420, Bitmap.Config.ARGB_8888).also { android.graphics.Canvas(it).drawRect(0f, 0f, 300f, 420f, ink) }
+        val icon = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).also { it.eraseColor(android.graphics.Color.MAGENTA) }
+        fun put(b: Bitmap, to: File) { to.parentFile!!.mkdirs(); to.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        for (l in Libraries.all.orEmpty()) { put(frame, File(roms, "overlays/${l.platform.id}/overlay.png")); put(icon, File(roms, "systems/${l.platform.id}/icon.png")) }
+        kotlinx.coroutines.runBlocking { ThemePacks.refresh(force = true) }
+        val pack = "pack:framed"
+        lateinit var plain: io.github.zahakj.tandem.data.Look
+        Store.updateSettings { plain = it.look.copy(folderPopup = false).withView("grid"); it }
+        val framed = plain.packParts + (pack to io.github.zahakj.tandem.data.PackParts(frames = true))
+        val values = listOf("set:neon", "drawn:pixel", IconArt.pack(pack), "frames")
+        fun wear(v: String) {
+            Store.updateSettings { it.copy(look = if (v == "frames") IconArt.put(plain, IconArt.pack(pack)).copy(packParts = framed) else IconArt.put(plain, v)) }
+            settle(1500)
+            if (v == "set:neon") repeat(400) { if (Libraries.all.orEmpty().filter { it.games.isNotEmpty() }.any { ThemePacks.systemIcon(it.platform.id) == null }) { Thread.sleep(20); settle(100) } }
+            settle(1500)
+        }
+        val big = Libraries.all!!.maxBy { it.games.size }.platform.id
+        // Everything drawn once before anything is compared: a cover takes its own shape when its picture is in.
+        wear("drawn:pixel"); wear("theme"); settle(4000)
+        val table = ArrayList<String>()
+        val shown = HashMap<Pair<String, String>, Int>()
+        val places = listOf<Pair<String, () -> Unit>>("home" to {}, "page" to { Nav.goNow(Route.System(big, null)) }, "apps" to { Panels.openApps() }, "panel" to { FolderPopup.open(Route.System(big, null)) })
+        for ((where, go) in places) {
+            rule.runOnUiThread { go() }
+            settle(3000)
+            wear("theme")
+            val as0 = both("icon-art-$layout-$where-theme")
+            settle(2000)
+            val as1 = both("icon-art-$layout-$where-theme")
+            fun n(a: IntArray, b: IntArray) = a.indices.count { i -> kotlin.math.abs((a[i] shr 16 and 255) - (b[i] shr 16 and 255)) + kotlin.math.abs((a[i] shr 8 and 255) - (b[i] shr 8 and 255)) + kotlin.math.abs((a[i] and 255) - (b[i] and 255)) > 24 }
+            table += "$where\tnothing changed\t${n(as0.first, as1.first)}\t${n(as0.second, as1.second)}"
+            for (v in values) {
+                wear(v)
+                val now = both("icon-art-$layout-$where-${v.replace(':', '-')}")
+                val top = n(as1.first, now.first); val other = n(as1.second, now.second)
+                table += "$where\t$v\t$top\t$other"
+                shown[where to v] = top + other
+            }
+            rule.runOnUiThread { Panels.apps = false; FolderPopup.close(); Nav.goNow(Route.Home) }
+            settle(2000)
+        }
+        File(dir, "icon-art-$layout.tsv").writeText("place\tvalue\ttop screen, sampled px\tother screen, sampled px\n" + table.joinToString("\n") + "\n")
+        Store.updateSettings { it.copy(look = plain) }
+        val wrong = ArrayList<String>()
+        for (v in values - "frames") { for (w in listOf("home", "page", "apps")) if (shown.getValue(w to v) > 40) wrong += "$w: $v shows, ${shown[w to v]} px"; if (shown.getValue("panel" to v) <= 40) wrong += "panel: $v shows nothing" }
+        if ((shown.getValue("home" to "frames") > 40) != (layout != "spotlight")) wrong += "home: frames, ${shown["home" to "frames"]} px"
+        if (shown.getValue("page" to "frames") <= 40) wrong += "page: frames show nothing"
+        assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
+    }
+
+    @Test fun iconArtCarousel() = iconArt("carousel")
+    @Test fun iconArtLibrary() = iconArt("list")
+    @Test fun iconArtSpotlight() = iconArt("spotlight")
+    @Test fun iconArtStage() = iconArt("stage")
+    @Test fun iconArtConsole() = iconArt("console")
+
     private fun frame(): Pair<IntArray, Bitmap> {
         Snapshot.sendApplyNotifications()
         rule.mainClock.advanceTimeBy(16); rule.waitForIdle()
@@ -189,11 +267,14 @@ class StudioPlaceShot {
 
     /**
      * The change into the place and out of it, a 16 ms frame at a time: it comes once and stays (never back to the
-     * home on the way), the next option that acts there changes nothing, and the home comes back whole.
+     * home on the way), the next option that acts there changes nothing, and the home comes back whole. With [folders]
+     * the icon grid's systems have their folders of icons, where only Games view acts: the next option has a place of its
+     * own then, and the one goes over into the other without the home between them.
      * place/<layout>-film.png has every third frame, place/<layout>-film.tsv the share of the top screen that is not the home.
      */
-    private fun film(layout: String) {
-        open(layout)
+    private fun film(layout: String, folders: Boolean = false) {
+        val name = layout + if (folders) "-folders" else ""
+        open(layout, folders)
         Studio.show(spot = "games"); settle()
         val rows = Studio.rows().map { it.en }
         val inside = rows.filter { StudioPlan.place(it, Studio.state()) == StudioPlan.Place.Pages }
@@ -219,9 +300,13 @@ class StudioPlaceShot {
         val risen = into.indexOfFirst { it > full * 0.6 }
         if (risen >= 0 && into.drop(risen).any { it < full * 0.4 }) wrong += "the home shows again on the way in"
         if (inside.size > 1) {
+            val was = StudioPlace.at()?.let { it.how to it.route }
             Studio.focusKnob(inside[1])
+            val same = StudioPlace.at()?.let { it.how to it.route } == was
+            if (same == folders) wrong += "${inside[1]} is shown ${if (same) "in the same place" else "somewhere else"}"
             val next = run("to ${inside[1]}", 18)
-            if (next.any { kotlin.math.abs(it - full) > 0.05 }) wrong += "the place changes again for ${inside[1]} (%.3f to %.3f)".format(next.min(), next.max())
+            if (!same && next.any { it < full * 0.6 }) wrong += "the home shows between ${inside[0]} and ${inside[1]} (%.3f)".format(next.min())
+            if (same && next.any { kotlin.math.abs(it - full) > 0.05 }) wrong += "the place changes again for ${inside[1]} (%.3f to %.3f)".format(next.min(), next.max())
         }
         away()
         val out = run("away", 36)
@@ -232,9 +317,9 @@ class StudioPlaceShot {
         val sheet = Bitmap.createBitmap(cols * 324, (kept.size + cols - 1) / cols * 184, Bitmap.Config.ARGB_8888)
         val c = android.graphics.Canvas(sheet); c.drawColor(android.graphics.Color.WHITE)
         kept.forEachIndexed { i, s -> c.drawBitmap(s, (i % cols * 324).toFloat(), (i / cols * 184).toFloat(), null); s.recycle() }
-        File(dir, "$layout-film.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File(dir, "$name-film.png").outputStream().use { sheet.compress(Bitmap.CompressFormat.PNG, 100, it) }
         sheet.recycle()
-        File(dir, "$layout-film.tsv").writeText(log.toString() + wrong.joinToString("\n", "\nWRONG\n"))
+        File(dir, "$name-film.tsv").writeText(log.toString() + wrong.joinToString("\n", "\nWRONG\n"))
         if (Studio.open) { Studio.close(); if (Studio.leaving) Studio.leaveWith(1) }
         settle()
         assertTrue(wrong.joinToString("\n"), wrong.isEmpty())
@@ -261,6 +346,7 @@ class StudioPlaceShot {
     }
 
     @Test fun filmGrid() = film("grid")
+    @Test fun filmGridFolders() = film("grid", folders = true)
     @Test fun filmCarousel() = film("carousel")
 
     @Test fun grid() = place("grid")

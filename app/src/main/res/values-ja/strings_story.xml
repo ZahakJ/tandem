@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="story_week">今週のあなた</string>
+    <string name="story_month">今月のあなた</string>
+    <string name="story_year">あなたの%1$d年</string>
+    <string name="story_library">あなたのライブラリ</string>
+    <string name="story_all">これまでのすべて</string>
+    <string name="story_days">最近30日</string>
+    <string name="story_tab_week">今週</string>
+    <string name="story_tab_month">今月</string>
+    <string name="story_tab_year">今年</string>
+    <string name="story_tab_library">ライブラリ</string>
+    <string name="story_none_week">今週はまだ遊んでいません。</string>
+    <string name="story_none_month">今月はまだ遊んでいません。</string>
+    <string name="story_none_year">今年はまだ遊んでいません。</string>
+    <string name="story_none_days">最近30日は遊んでいません。</string>
+    <string name="story_all_in">%1$s、すべて%2$s。</string>
+    <string name="story_all_on">%1$s、すべて%2$s。</string>
+    <string name="story_most">その半分以上が%1$s。</string>
+    <string name="story_most_on">その半分以上が%1$s。</string>
+    <string name="story_ahead">いちばんは%1$s。</string>
+    <string name="story_pair">%1$s、%2$s</string>
+    <string name="story_sentence">%1$s。</string>
+    <string name="story_longest">いちばん長いプレイ</string>
+    <string name="story_daypart">よく遊ぶのは</string>
+    <string name="story_daypart_morning">朝</string>
+    <string name="story_daypart_afternoon">午後</string>
+    <string name="story_daypart_evening">夕方から夜</string>
+    <string name="story_daypart_night">深夜</string>
+    <string name="story_busiest">いちばん遊んだ月</string>
+    <string name="story_days_played">遊んだ日数</string>
+    <string name="story_average">平均プレイ時間</string>
+    <string name="story_backlog_about">積みゲーは約%1$s</string>
+    <string name="story_backlog_least">積みゲーは少なくとも%1$s</string>
+    <string name="story_unsorted">遊んだけれどステータスなし</string>
+    <string name="story_unsorted_sub">Aで整理</string>
+    <string name="story_hint_sort">整理</string>
+    <string name="story_finished_year">今年クリア</string>
+    <string name="story_completed_of">クリア%2$d本中%1$d本</string>
+    <string name="story_more_help">ほかの見かたと、画像の保存。</string>
+    <string name="story_save">画像を保存</string>
+    <string name="story_saved">ROMs/screenshotsに保存しました</string>
+    <string name="story_save_failed">画像を保存できませんでした</string>
+    <plurals name="story_across">
+        <item quantity="other">%2$d本で%1$s。</item>
+    </plurals>
+    <plurals name="story_across_systems">
+        <item quantity="other">%2$d機種で%1$s。</item>
+    </plurals>
+    <plurals name="story_on_days">
+        <item quantity="other">%2$d日で%1$s。</item>
+    </plurals>
+    <plurals name="story_games">
+        <item quantity="other">%1$d本</item>
+    </plurals>
+    <plurals name="story_library_line">
+        <item quantity="other">ステータスつきのゲームは%1$d本。</item>
+    </plurals>
+</resources>

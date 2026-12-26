@@ -322,7 +322,7 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
         val up = SystemClock.uptimeMillis()
         // The game's own frames: handed over (GameFeed, no shell needed), else Peanuts+' file through the shell.
         val text = GameFeed.text(app, pkg)
-            ?: if (PeanutsFrames.isPeanuts(pkg) && shell.alive) shell.run("IFS= read -r l < '${PeanutsFrames.path(pkg)}'; echo \"\$l\"", timeoutMs = 1_000) else null
+            ?: if (PeanutsFrames.isPeanuts(pkg) && shell.alive) shell.run("IFS= read -r l < '${PeanutsFrames.path(pkg)}'; print -r -- \"\$l\"", timeoutMs = 1_000) else null
         if (text != null) {
             val ring = PeanutsFrames.parse(text)?.ring
             if (ring != null && track.addRing(ring, System.nanoTime()) > 0) { publish(); return }

@@ -187,7 +187,8 @@ fun androidx.compose.foundation.layout.ColumnScope.QuickControls(key: String, na
     val scope = rememberCoroutineScope()
     // Re-read the device state once a second while open (radios take a moment to switch).
     var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { delay(1000); tick++ } }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) { owner.everyWhileShown({ 1_000L }) { tick++ } }
     // Whether a Discord account is connected (a small file read), for the Discord status tile.
     LaunchedEffect(Unit) { if (DiscordPresence.available) withContext(Dispatchers.IO) { DiscordPresence.refresh(ctx) } }
     val t = tick
@@ -529,7 +530,8 @@ internal fun LinkBadge(modifier: Modifier) {
 }
 
 /** The battery pill's words: "87%", with a bolt while charging. */
-internal fun batteryText(level: Int, charging: Boolean) = (if (charging) "⚡ " else "") + Tx.s(R.string.common_percent, level)
+/** Empty when the device doesn't say (Android's own "unknown" is a huge negative number). */
+internal fun batteryText(level: Int, charging: Boolean) = if (level !in 0..100) "" else (if (charging) "⚡ " else "") + Tx.s(R.string.common_percent, level)
 
 /** The storage pill's words: "12 GB free", the size in Tandem's language too. */
 internal fun freeText(bytes: Long) = Tx.s(R.string.common_size_free, Tx.size(bytes))

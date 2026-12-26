@@ -32,8 +32,8 @@ reviewing any `values-zh-rCN/strings_*.xml`. When a choice changes, change it he
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Twitch, Eden Duo, Peanuts Native, GameNative, Winlator, DroidDeck, the
-emulators, system names (from `platforms.json`), game titles, song titles and soundtrack names (Plaza, Lagoon,
-Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG, CSV, APK), button letters (A, B, X, Y, L1, R1, L2,
+emulators, system names (from `platforms.json`), game titles, song titles and soundtrack names (Cloud, Lamp, Shore, Lagoon,
+Plaza, Terrace), file paths and formats (ROMs/…, gamelist.xml, PNG, CSV, APK), button letters (A, B, X, Y, L1, R1, L2,
 R2, Start, Select, Home; the D-pad is 十字键), Xbox, PlayStation, "Wi-Fi", "USB", "MTP", "PIN", "API", "ID", "GPL-3.0", "OLED", "LCD", "HOME 菜单" (Nintendo China's own words for
 the 3DS menu). **Deck** stays Deck: it is Tandem's name for the keyboard and trackpad, and Chinese players know
 the word from Steam Deck.
@@ -80,6 +80,11 @@ the word from Steam Deck.
 | System (a console or platform) | 平台 | What Chinese emulation players say (「平台列表」); covers PC and arcade, and keeps 系统 free for Android |
 | Game | 游戏 (counted 款) | |
 | Emulator | 模拟器 | |
+| Device access / Needs device access | 设备权限 / 需要设备权限 | “设备权限” in quotes inside a sentence. Built in (the choice): 本机自带 |
+| Save, saves (a game’s data) | 存档 | |
+| PC (the player’s own) | 电脑 | |
+| Archive / Archived / Get back (a game) | 归档 / 已归档 / 取回 | |
+| Look again | 再找一次 | |
 | Top screen / Bottom screen | 上屏 / 下屏 | What every Chinese DS/3DS player says |
 | Other screen | 另一块屏幕 (short: 另一屏) | |
 | Two screens (Settings page) | 双屏 | |
@@ -94,7 +99,7 @@ the word from Steam Deck.
 | Start panel | Start 面板 | Named after its button |
 | Side panel | 侧边栏 | |
 | Theme / Theme pack | 主题 / 主题包 | |
-| Accent colour | 强调色 | Android |
+| Accent color | 强调色 | Android |
 | Highlight / highlighted | 选中 / 选中项 | |
 | Highlight style | 选中样式 | |
 | Surface | 卡片材质 | |
@@ -113,6 +118,7 @@ the word from Steam Deck.
 | Collection | 合集 | |
 | Genre | 类型 | Steam China's 类型 |
 | Tile | 图块 | |
+| Tiles show / Drawings show (Icon art rows) | 图块内容 / 图画内容 | A home tile is never 磁贴; 磁贴 stays for the quick tiles |
 | Empty spot | 空位 | |
 | Shelves (home layout) | 陈列架 | Rows of games, like a shop display |
 | Shelf (games view, spines on a bookcase) | 书架 | |
@@ -158,7 +164,7 @@ the word from Steam Deck.
 | Hidden games / Hide / Unhide | 隐藏的游戏 / 隐藏 / 取消隐藏 | |
 | Tuck away | 藏起来 | |
 | Private mode | 隐私模式 | |
-| Favourite | 收藏 | The menu item is 「收藏」, its opposite 「取消收藏」 |
+| Favorite | 收藏 | The menu item is 「收藏」, its opposite 「取消收藏」 |
 | Up next | 接下来玩 | |
 | Pin to home | 固定到主页 | Android's 固定 |
 | Button prompts | 按键图标 | |

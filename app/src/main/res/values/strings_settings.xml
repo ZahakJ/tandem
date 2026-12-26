@@ -8,15 +8,19 @@
     <string name="settings_page_look">Look &amp; feel</string>
     <string name="settings_page_home">Home &amp; layout</string>
     <string name="settings_page_screens">Two screens</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="settings_page_screens_one">Screen</string>
     <string name="settings_page_sound">Sound &amp; music</string>
     <string name="settings_page_controls">Controls</string>
     <string name="settings_page_library">Library &amp; art</string>
     <string name="settings_page_play">Playing</string>
 
     <!-- What each page holds, in a sentence (the side panel beside its tile). -->
-    <string name="settings_page_look_blurb">Themes and theme packs, colours, wallpapers, system icons, motion and the language.</string>
+    <string name="settings_page_look_blurb">Themes and theme packs, colors, wallpapers, system icons, motion and the language.</string>
     <string name="settings_page_home_blurb">Your home layout and its screen, how games show inside a system, the dock and widgets, the clock and the screensaver.</string>
     <string name="settings_page_screens_blurb">Choose what each screen shows.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="settings_page_screens_one_blurb">Choose how the screen turns, and its art.</string>
     <string name="settings_page_sound_blurb">Change sounds, music and volume.</string>
     <string name="settings_page_controls_blurb">Set up buttons and controllers.</string>
     <string name="settings_page_library_blurb">Manage your games, systems and artwork.</string>
@@ -60,9 +64,9 @@
         <item quantity="other">%1$d systems</item>
     </plurals>
     <!-- How many artwork sources are switched on. -->
-    <!-- Resume: picking a running game brings it back (it needs the Shizuku app). -->
+    <!-- Resume: picking a running game brings it back (it needs device access). -->
     <string name="settings_page_play_resume_ready">Resume ready</string>
-    <string name="settings_page_play_resume_shizuku">Resume needs Shizuku</string>
+    <string name="settings_page_play_resume_shizuku">Resume needs device access</string>
 
     <!-- Subpages: short pages of rarer settings, each opened from one row on its page. The name is both the row's
          and the page's; the help shows beside it. -->
@@ -116,7 +120,7 @@
     </plurals>
 
     <!-- Group headings on the pages, shown in capitals. -->
-    <string name="settings_group_colour">Colour</string>
+    <string name="settings_group_colour">Color</string>
     <string name="settings_group_wallpaper_icons">Wallpaper, icons &amp; motion</string>
     <string name="settings_group_share">Share</string>
     <string name="settings_group_language">Language</string>
@@ -233,11 +237,6 @@
 
     <!-- Play & system: resuming games, About and updates. -->
     <string name="settings_about">About</string>
-    <string name="settings_about_resume">Resume running games</string>
-    <string name="settings_about_resume_ready">Ready</string>
-    <!-- Shizuku is an app's name. -->
-    <string name="settings_about_resume_allow">Allow in Shizuku</string>
-    <string name="settings_about_resume_help">Return to a running game without restarting it.</string>
     <string name="settings_shizuku_on">Resume is on: games pick up right where you left them</string>
     <string name="settings_shizuku_start">Start the Shizuku app first, then come back here</string>
     <string name="settings_about_tandem">About Tandem</string>
@@ -260,10 +259,6 @@
     <!-- The side panel's showcases: miniatures of what a setting does. -->
     <!-- Beside the caption of the look that is the setting now. Short. -->
     <string name="settings_showcase_in_use">In use</string>
-    <!-- The shelves home miniature's rows. Short. -->
-    <string name="settings_showcase_continue">Continue</string>
-    <string name="settings_showcase_systems">Systems</string>
-    <string name="settings_showcase_collections">Collections</string>
     <!-- The top bar miniature's title. Short. -->
     <string name="settings_showcase_home">Home</string>
 
@@ -327,6 +322,8 @@
     <string name="settings_sub_droiddeck">DroidDeck</string>
     <string name="settings_sub_droiddeck_help">Play your DroidDeck games from Tandem.</string>
     <!-- Library & art › GameNative: the subpage for the games downloaded in GameNative (an app's name, the same everywhere). -->
+    <string name="settings_sub_esde">ES-DE</string>
+    <string name="settings_sub_esde_help">Use the emulators in your ES-DE lists.</string>
     <string name="settings_sub_gamenative">GameNative</string>
     <string name="settings_sub_gamenative_help">Play your GameNative games from Tandem.</string>
     <string name="settings_continue_card">Continue card</string>
@@ -379,4 +376,38 @@
     <string name="settings_words_wifi">wi-fi wireless network internet</string>
     <string name="settings_words_loading">loading splash</string>
     <string name="settings_words_screen_off">turn off screen black</string>
+    <!-- Device access: how Tandem may do what Android keeps from apps (see and close running games, screenshots, radios). One row with the ways there are: the handheld's own, the Shizuku app, or off. The settings' name is quoted in other strings: keep them the same. -->
+    <string name="settings_access">Device access</string>
+    <string name="settings_access_help">Lets Tandem bring back running games, take screenshots and switch Wi-Fi.</string>
+    <!-- The way that is built into the handheld by its maker. -->
+    <string name="settings_access_handheld">Built in</string>
+    <string name="settings_access_handheld_detail">Nothing to install.</string>
+    <!-- Shizuku is an app's name. -->
+    <string name="settings_access_shizuku_detail">An app you install and start yourself.</string>
+    <string name="settings_access_off_detail">Games start fresh.</string>
+    <string name="settings_access_ask">Let Tandem use this handheld\'s device access?</string>
+    <string name="settings_access_shizuku_ask">Let Tandem use Shizuku?</string>
+    <string name="settings_access_ask_off">Turn it off any time in Settings.</string>
+    <string name="settings_access_apps">Games and apps</string>
+    <string name="settings_access_apps_detail">See, close, move and pause them</string>
+    <string name="settings_access_screen">Screen and buttons</string>
+    <string name="settings_access_screen_detail">Take screenshots and clips, send presses and touches</string>
+    <string name="settings_access_wireless">Wireless</string>
+    <string name="settings_access_wireless_detail">Switch Wi-Fi, Bluetooth and Airplane mode, join and forget networks</string>
+    <string name="settings_access_saves">Saves and storage</string>
+    <string name="settings_access_saves_detail">A small part runs as root: it reads and changes saves and game lists in the folders of emulators and game apps. Clear their caches</string>
+    <string name="settings_access_system">System</string>
+    <string name="settings_access_system_detail">Change screen, speed and fan settings, hide the handheld\'s own panel, give Tandem permissions, turn on its accessibility service, install its updates</string>
+    <string name="settings_access_turn_on">Allow</string>
+    <string name="settings_access_on">Device access is on</string>
+    <!-- While it starts, about a second. -->
+    <string name="settings_access_starting">Starting…</string>
+    <!-- The row's value: the handheld doesn't answer until it has restarted. Short. -->
+    <string name="settings_access_silent">Restart the handheld</string>
+    <string name="settings_access_silent_said">No answer. Restart the handheld to try again.</string>
+    <!-- The row's value: the handheld's software doesn't allow it (any more). Short. -->
+    <string name="settings_access_refused">Not available</string>
+    <string name="settings_access_refused_said">This handheld\'s software didn\'t allow it. Shizuku works instead.</string>
+    <!-- Words Settings search also finds Device access by, separated by spaces. -->
+    <string name="settings_words_access">resume continue suspend running games shizuku root permission</string>
 </resources>

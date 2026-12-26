@@ -127,7 +127,7 @@ fun ShareLookScreen() {
                 val url = GalleryUrls.shareForm(e.manifest.name, e.manifest.author, e.manifest.description)
                 val opened = runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
                 when {
-                    !opened -> { Toasts.show(Tx.s(R.string.share_no_browser), 4500); LookQr.title = Tx.s(R.string.share_form_qr_title); LookQr.link = url }
+                    !opened -> { Toasts.show(Tx.s(ScreenRoles.words(R.string.share_no_browser, R.string.share_no_browser_one)), 4500); LookQr.title = Tx.s(R.string.share_form_qr_title); LookQr.link = url }
                     saved != null -> Toasts.show(Tx.s(R.string.share_form_attach, "ROMs/tandem/looks/${saved.name}"), 6000) // tx-ok: a path
                 }
             }
@@ -171,7 +171,7 @@ fun ShareLookScreen() {
                 runCatching { saveAs.launch("${PackImport.safeName(name)}.tandem") }.onFailure { Toasts.show(Tx.s(R.string.look_packs_no_picker)) }
             }
             MenuRow(
-                Tx.s(if (LookQr.link != null) R.string.share_qr_hide else R.string.share_qr_show), null, "qr", route, target, Palette.Lavender, Glyph.Screens,
+                Tx.s(if (LookQr.link != null) R.string.share_qr_hide else ScreenRoles.words(R.string.share_qr_show, R.string.share_qr_show_one)), null, "qr", route, target, Palette.Lavender, Glyph.Screens,
             ) {
                 when {
                     LookQr.link != null -> LookQr.link = null
@@ -186,7 +186,7 @@ fun ShareLookScreen() {
             }
             // The other screen explains the page: what goes in, how the QR code and the gallery work.
             LaunchedEffect(name) {
-                focus(name, Tx.s(R.string.share_title), "${Tx.s(R.string.share_privacy)}\n\n${Tx.s(R.string.share_qr_help)} ${Tx.s(R.string.share_gallery_help)}", Palette.Mint)
+                focus(name, Tx.s(R.string.share_title), "${Tx.s(R.string.share_privacy)}\n\n${Tx.s(ScreenRoles.words(R.string.share_qr_help, R.string.share_qr_help_one))} ${Tx.s(R.string.share_gallery_help)}", Palette.Mint)
             }
         }
         SettingsPanel {
@@ -478,7 +478,8 @@ private fun RowScope.LookActionTile(
         Modifier.weight(1f).height(68.dp).takesFocus(route, key, key == target), glow = color, shape = RoundedCornerShape(16.dp),
         onFocus = { FocusMemory.remember(route, key); onFocus() }, onClick = onClick,
     ) {
-        Row(Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (oneNarrow) NarrowAction(label, icon, color)
+        else Row(Modifier.fillMaxSize().background(color.copy(alpha = 0.08f)).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             GlyphChip(icon, color, size = 36.dp, round = true)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {

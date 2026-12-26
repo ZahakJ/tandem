@@ -37,7 +37,7 @@
 
     <!-- The one-line verdict -->
     <string name="monitor_verdict">The verdict</string>
-    <string name="monitor_v_no_access">No frame data for this app: start Shizuku, or allow Tandem root</string>
+    <string name="monitor_v_no_access">No frame data for this app: turn on Device access</string>
     <string name="monitor_v_waiting">Timing frames…</string>
     <string name="monitor_v_paused">No new frames: paused, or a still screen</string>
     <string name="monitor_v_thermal">Thermal throttling</string>
@@ -91,9 +91,9 @@
     <!-- The footer -->
     <!-- %1$s the app's package name -->
     <string name="monitor_timing">Timing %1$s</string>
-    <string name="monitor_no_shizuku">Frames, GPU and CPU need Shizuku or root. Heat, power and memory show without them.</string>
+    <string name="monitor_no_shizuku">Frames, GPU and CPU need Device access. Heat, power and memory show without it.</string>
     <!-- The game hands its frames over itself (GameFeed), but there is no shell for the rest. -->
-    <string name="monitor_no_shell_game">Frames come from the game itself. GPU and CPU load need Shizuku or root.</string>
+    <string name="monitor_no_shell_game">Frames come from the game itself. GPU and CPU load need Device access.</string>
     <!-- The monitor's own cost, percentages of one CPU core: %1$s its sampling alone, %2$s its whole process (the monitor's; in the _in_app one, all of Tandem with the screen it draws), %3$s the shell -->
     <string name="monitor_cost">Monitor cost: sampling %1$s%%, the monitor with its drawing %2$s%%, shell %3$s%% of one core</string>
     <string name="monitor_cost_in_app">Monitor cost: sampling %1$s%%, Tandem with this screen %2$s%%, shell %3$s%% of one core</string>
@@ -103,7 +103,9 @@
 
     <!-- System › Monitor -->
     <string name="monitor_show_bottom">Show on the bottom screen</string>
-    <string name="monitor_no_overlay">Tandem may not draw over apps yet. Allow it in Android\'s settings, or start Shizuku.</string>
+    <!-- The line above on a handheld with one screen. -->
+    <string name="monitor_show_one">Show the panel</string>
+    <string name="monitor_no_overlay">Tandem may not draw over apps yet. Allow it in Android\'s settings, or turn on Device access.</string>
     <string name="monitor_process_ok">The monitor is up and answers</string>
     <string name="monitor_process_down">The monitor isn\'t answering: AYN\'s panel takes the button</string>
     <string name="monitor_process_down_key">The monitor isn\'t up yet: your button wakes it</string>
@@ -120,17 +122,14 @@
 
     <!-- Settings › Play & system › Tandem Monitor -->
     <string name="monitor_sub_help">Choose what the Monitor shows.</string>
-    <string name="monitor_middle_sub_help">Choose what the middle button does.</string>
-    <string name="monitor_middle">Middle button opens</string>
     <!-- Never shown: the name this row had before, so settings search still finds it by it. -->
     <string name="monitor_middle_words">Middle button</string>
-    <string name="monitor_middle_help">Choose which panel the middle button opens.</string>
     <string name="monitor_middle_away">Works with other Home apps</string>
     <string name="monitor_middle_away_help">Keep the middle button for Tandem when another app is Home.</string>
     <!-- Never shown: the name this row had before, so settings search still finds it by it. -->
     <string name="monitor_middle_away_words">Outside Tandem</string>
     <string name="monitor_ayn_off">Hide AYN\'s panel</string>
-    <string name="monitor_ayn_off_help">Stop AYN\'s own panel from opening, using Shizuku.</string>
+    <string name="monitor_ayn_off_help">Stop AYN\'s own panel from opening.</string>
     <string name="monitor_ayn_restore">Restore AYN\'s panel</string>
     <string name="monitor_ayn_restore_help">Let the middle button open AYN\'s panel again.</string>
     <string name="monitor_ayn_restore_value">Switched off</string>
@@ -266,9 +265,6 @@
     <string name="monitor_overlay">Show over apps</string>
     <string name="monitor_overlay_off">Can\'t show over apps · allow it</string>
     <string name="monitor_overlay_help">Allow Tandem to show over other apps to use this button.</string>
-    <!-- On a Retroid Pocket, an option of Open the Monitor with: its own overlay opens on a double press of its bottom-left button. The help is the line on its picker card -->
-    <string name="monitor_preset_value">Double press, bottom left</string>
-    <string name="monitor_preset_help">Double press the bottom-left button.</string>
     <!-- System › Monitor, and the row's summary: %1$s the button, %2$s the gesture ("Select · Double press") -->
     <string name="monitor_open_key_summary">%1$s · %2$s</string>
     <!-- The popup that waits for the button -->
@@ -284,4 +280,26 @@
     <string name="monitor_ayn_off_ask">Hide AYN\'s panel?</string>
     <string name="monitor_ayn_off_ask_detail">Turn this off before uninstalling Tandem to get the panel back.</string>
     <string name="monitor_ayn_off_yes">Hide</string>
+    <!-- Settings › Playing › Monitor panel: whose panel the handheld's button opens (Tandem's, the maker's, both). The page and its first row -->
+    <string name="monitor_panel">Monitor panel</string>
+    <string name="monitor_panel_sub_help">Choose which panel opens, and how.</string>
+    <string name="monitor_panel_help">Choose which panel opens.</string>
+    <!-- %1$s the handheld's maker, a name ("Retroid's panel") -->
+    <string name="monitor_panel_of">%1$s\'s panel</string>
+    <!-- Both panels, one button. Short: beside the two panels' names -->
+    <string name="monitor_panel_both">Both</string>
+    <!-- Both panels on one button: what a press opens and what a hold opens. %1$s and %2$s are names (Tandem, AYN, Retroid) -->
+    <string name="monitor_panel_press_hold">Press: %1$s. Hold: %2$s.</string>
+    <string name="monitor_panel_press_double">Press: %1$s. Double press: %2$s.</string>
+    <!-- With the handheld's own button given to Tandem's panel. %1$s the maker, a name -->
+    <string name="monitor_panel_flash">%1$s\'s panel may flash for a moment.</string>
+    <!-- With another button picked for Tandem's panel. %1$s the maker, a name -->
+    <string name="monitor_panel_keeps">%1$s\'s own button still opens its panel.</string>
+    <!-- Which screen Tandem's panel opens on (Bottom screen or Top screen) -->
+    <string name="monitor_screen">Opens on</string>
+    <string name="monitor_screen_help">Choose the screen Tandem\'s panel opens on.</string>
+    <!-- The popup that waits for a button, on a handheld with a monitor button of its own -->
+    <string name="monitor_pick_detail_own">Press the monitor button, or any other button your games can spare.</string>
+    <!-- The handheld's own button for its maker's panel, as a choice of Monitor button. %1$s the maker, a name -->
+    <string name="monitor_own_button">%1$s\'s button</string>
 </resources>

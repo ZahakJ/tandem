@@ -190,6 +190,9 @@ object ActionMenu {
     /** The highlighted item's corner radius as a share of its width, for the lift. */
     var originRound: Float = 0.16f
 
+    /** Where an open compact menu holds the item it lifted, in the root (the ring of a hold runs round it). */
+    var lifted by mutableStateOf<Rect?>(null)
+
     /** How blurred the screen behind a Y menu is (0..1). Each source owns its own value; [menuBackdrop] uses the largest. */
     val depth = mutableFloatStateOf(0f)
     /** The Start panel's share of the blur, kept apart so one closing popup can never leave the other's blur behind. */
@@ -315,7 +318,7 @@ internal fun rememberNextFrame(key: Any?): Boolean {
  * When row [index] of a menu comes in: one after another, but all within a few frames, and the [wanted] one (the row the
  * highlight lands on) at once, so there is never a highlight without its row nor a menu without its highlight.
  */
-internal fun menuRowDelay(index: Int, wanted: Boolean): Long = if (wanted) 0L else minOf(index * 25L, 125L)
+internal fun menuRowDelay(index: Int, wanted: Boolean): Long = if (wanted) 0L else minOf(index * 10L, 60L)
 
 /** How much smaller the blur behind menus is made than the screen (see [menuBackdrop]). */
 private const val BlurScale = 4f
@@ -351,8 +354,11 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
     LaunchedEffect(visible) { if (visible) { more = false; ActionMenu.choosing = null; ActionMenu.group = null } }
     // The screen behind blurs in as the menu opens and clears as it closes.
     val depth = remember { Animatable(0f) }
+    // Its first step in the same frame as the press ([Motion.ahead]).
+    val was = remember { booleanArrayOf(false) }
+    if (was[0] != visible) androidx.compose.runtime.SideEffect { was[0] = visible; ActionMenu.depth.floatValue = Motion.ahead(depth.value, visible) }
     LaunchedEffect(visible) {
-        depth.animateTo(if (visible) 1f else 0f, if (Motion.style == AnimationStyle.Off) tween(0) else tween(if (visible) 200 else 180, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+        depth.animateTo(if (visible) 1f else 0f, if (Motion.style == AnimationStyle.Off) tween(0) else tween(if (visible) 150 else 90, easing = Motion.Prompt))
     }
     LaunchedEffect(Unit) { snapshotDepth(depth) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ActionMenu.depth.floatValue = 0f } }
@@ -365,14 +371,21 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
             else -> onClose()
         }
     }
-    AnimatedVisibility(visible, enter = fadeIn(Motion.timed(140, easing = androidx.compose.animation.core.LinearOutSlowInEasing)), exit = fadeOut(Motion.timed(180, easing = androidx.compose.animation.core.LinearOutSlowInEasing))) {
+    AnimatedVisibility(visible, enter = fadeIn(Motion.timed(120, easing = Motion.Prompt)), exit = fadeOut(Motion.timed(90, easing = Motion.Prompt))) {
         Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (Build.VERSION.SDK_INT >= 31) 0.42f else 0.66f)).clickable(onClick = onClose))
     }
-    AnimatedVisibility(visible, enter = fadeIn(Motion.timed(1)), exit = fadeOut(Motion.timed(260))) {
+    // No fade in, not even of a frame: the dim is over the tile by then, and it would darken for that frame.
+    // Nor a fade out for the icon grid's lift: its card and name go with [lift], and the item stays whole until it is
+    // back in its place, for the dim is still over the tile under it.
+    val landing = s?.compact == true && !io.github.zahakj.tandem.data.Store.settings.reduceMotion
+    AnimatedVisibility(
+        visible, enter = androidx.compose.animation.EnterTransition.None,
+        exit = if (landing) androidx.compose.animation.ExitTransition.None else fadeOut(Motion.timed(90, easing = Motion.Prompt)),
+    ) {
         // Reduce motion (or animations off): the item and its card are simply there, nothing springs up.
         val still = Motion.style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion
         val lift = transition.animateFloat(
-            { if (still) tween(0) else if (targetState == EnterExitState.Visible) spring(0.72f, Spring.StiffnessMediumLow) else tween(240) },
+            { if (still) tween(0) else if (targetState == EnterExitState.Visible) spring(0.76f, 900f) else tween(90, easing = Motion.Prompt) },
             label = "lift",
         ) { if (it == EnterExitState.Visible) 1f else 0f }
         val m = s ?: return@AnimatedVisibility
@@ -384,7 +397,7 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
                     .trapFocus()
                     // A tap outside the item and the list closes the menu, like the dim behind it.
                     .swallowTaps(onClose),
-            ) { if (m.compact) LiftLayout(m, lift::value) else MenuLayout(m, more, { more = it }, lift::value) }
+            ) { val up = { Motion.ahead(lift.value, visible) }; if (m.compact) LiftLayout(m, up) else MenuLayout(m, more, { more = it }, up) }
         }
     }
 }
@@ -556,19 +569,42 @@ private fun ActionList(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit) {
                 )
             }.also { had[0] = it }
             val target = rememberFocusTarget(routeKey, rows.map { it.id })
+            val ends = remember(routeKey) { HashMap<String, FocusRequester>() }
+            val at = remember(routeKey) { arrayOfNulls<String>(1) }
             // Room inside the page (AnimatedContent clips) for the focused row's halo and growth, first and last rows too.
             // Scrolls when the page is taller than the screen allows; the focused row is brought into view.
             // The padding is the room scrolling keeps around the highlighted row (PaddedScrolling), so the last row's
             // halo is never cut off at the bottom.
             PaddedScrolling(8.dp) {
                 val scroll = rememberScrollState()
-                Column(Modifier.fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 9.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    rows.forEachIndexed { i, a -> ActionRow(a, routeKey, a.id == target, i) }
+                Column(
+                    Modifier.goesRound(rows.map { it.id }, { at[0] }, ends).fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = 9.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    rows.forEachIndexed { i, a ->
+                        ActionRow(a, routeKey, a.id == target, i, Modifier.focusRequester(ends.getOrPut(a.id) { FocusRequester() }).onFocusChanged { if (it.isFocused) at[0] = a.id })
+                    }
                 }
             }
         }
     }
 }
+
+/**
+ * A menu's list goes round: Up on the first row lands on the last, Down on the last on the first. Only a fresh press
+ * does: a held D-pad stops at the end, so it never runs in circles. [ids] are the rows in order, [at] the highlighted
+ * one, [ends] each row's own requester. Two rows have nothing to go round.
+ */
+internal fun Modifier.goesRound(ids: List<String>, at: () -> String?, ends: Map<String, FocusRequester>): Modifier =
+    if (ids.size < 3) this else onPreviewKeyEvent { e ->
+        val to = when (e.key) {
+            Key.DirectionUp -> ids.last().takeIf { at() == ids.first() }
+            Key.DirectionDown -> ids.first().takeIf { at() == ids.last() }
+            else -> null
+        } ?: return@onPreviewKeyEvent false
+        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) ends[to]?.let { runCatching { it.requestFocus() } }
+        true
+    }
 
 /** One action: an icon chip, the label and maybe a value. Highlighted, it glows with a gradient outline. */
 @Composable
@@ -590,7 +626,7 @@ internal fun ActionRow(a: MenuAction, routeKey: String, wanted: Boolean, index: 
     // A row that can't be undone acts only when held; its icon gets the ring and the row fills as it goes.
     val hold = if (a.hold) rememberHold(holdHint(a.label.lowercase().removeSuffix("…"))) { a.onClick() } else null
     Row(
-        modifier.fillMaxWidth().height(42.dp).then(if (rise) Modifier.riseIn(routeKey, index, 10.dp, 0.96f, delayMs = menuRowDelay(index, wanted)) else Modifier)
+        modifier.fillMaxWidth().height(42.dp).then(if (rise) Modifier.riseIn(routeKey, index, 10.dp, 0.96f, delayMs = menuRowDelay(index, wanted), spec = Flair.quick) else Modifier)
             .takesFocus(routeKey, a.id, wanted)
             .focusRequester(requester)
             .then(if (hold != null) Modifier.holdToConfirm(hold, requester).holdFill(hold, color, 21.dp) else Modifier)

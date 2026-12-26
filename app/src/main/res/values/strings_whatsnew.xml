@@ -99,11 +99,11 @@
     <string name="whatsnew_0100_discs_short">Multi-disc</string>
 
     <string name="whatsnew_0100_smart_title">Sorted, smarter</string>
-    <string name="whatsnew_0100_smart_body">Names sort without “The”, favourites can come first, and smart folders learn rating, developer, publisher, play time and last played, with All or Any.</string>
+    <string name="whatsnew_0100_smart_body">Names sort without “The”, favorites can come first, and smart folders learn rating, developer, publisher, play time and last played, with All or Any.</string>
     <string name="whatsnew_0100_smart_short">Sorting &amp; rules</string>
 
     <string name="whatsnew_0100_search_title">Search, with filters</string>
-    <string name="whatsnew_0100_search_body">Press Up in search for system, genre, year, rating, status, played and favourites. Type nothing and they browse your whole library.</string>
+    <string name="whatsnew_0100_search_body">Press Up in search for system, genre, year, rating, status, played and favorites. Type nothing and they browse your whole library.</string>
     <string name="whatsnew_0100_search_short">Search filters</string>
 
     <string name="whatsnew_0100_ra_title">Achievements, up close</string>
@@ -125,7 +125,7 @@
          soundtracks' names and stay as they are; Peanuts Native is an app's name. -->
     <string name="whatsnew_0110_tagline">Bump into new friends</string>
     <string name="whatsnew_0110_pass_title">Bump into people</string>
-    <string name="whatsnew_0110_pass_body">Pass another Tandem and you swap cards: your character, a greeting, a favourite game. Bluetooth only, and off until you turn it on in Settings › Play &amp; system › Bump.</string>
+    <string name="whatsnew_0110_pass_body">Pass another Tandem and you swap cards: your character, a greeting, a favorite game. Bluetooth only, and off until you turn it on in Settings › Play &amp; system › Bump.</string>
     <string name="whatsnew_0110_pass_short">Bump</string>
 
     <string name="whatsnew_0110_plaza_title">The Plaza</string>
@@ -166,7 +166,7 @@
     <string name="whatsnew_0120_system_short">System</string>
 
     <string name="whatsnew_0120_radios_title">Connected, at a glance</string>
-    <string name="whatsnew_0120_radios_body">Wi-Fi and Bluetooth turn green when they\'re connected and grey when they\'re not. Hold A on a tile for what\'s nearby: one row per network, strongest first, with a search and Sort &amp; filter. Join or pair right there.</string>
+    <string name="whatsnew_0120_radios_body">Wi-Fi and Bluetooth turn green when they\'re connected and gray when they\'re not. Hold A on a tile for what\'s nearby: one row per network, strongest first, with a search and Sort &amp; filter. Join or pair right there.</string>
     <string name="whatsnew_0120_radios_short">Wi-Fi &amp; Bluetooth</string>
 
     <string name="whatsnew_0120_findart_title">Find art, sharper</string>
@@ -182,7 +182,7 @@
     <string name="whatsnew_0120_switch_short">Switch packages</string>
 
     <string name="whatsnew_0120_icon_title">Pip up close</string>
-    <string name="whatsnew_0120_icon_body">Tandem has a new icon: Pip\'s face, close up. It fits whatever shape your launcher cuts icons to, and takes your theme\'s colour where themed icons are on.</string>
+    <string name="whatsnew_0120_icon_body">Tandem has a new icon: Pip\'s face, close up. It fits whatever shape your launcher cuts icons to, and takes your theme\'s color where themed icons are on.</string>
     <string name="whatsnew_0120_icon_short">New icon</string>
 
     <!-- 0.13: one rule for every cover, Console redrawn, Carousel as a cinema, Library in place of List, Spotlight and
@@ -197,7 +197,7 @@
     <string name="whatsnew_0130_covers_short">Covers</string>
 
     <string name="whatsnew_0130_console_title">Console, redrawn</string>
-    <string name="whatsnew_0130_console_body">Tabs along the top: Continue, Systems, Collections, with L1 and R1 to step through them. The highlighted game sits big over its key art with its facts and story, one row per tab. Press A on a system and Console becomes its world: its colour, its art, its own tabs. B takes you back.</string>
+    <string name="whatsnew_0130_console_body">Tabs along the top: Continue, Systems, Collections, with L1 and R1 to step through them. The highlighted game sits big over its key art with its facts and story, one row per tab. Press A on a system and Console becomes its world: its color, its art, its own tabs. B takes you back.</string>
     <string name="whatsnew_0130_console_short">Console</string>
 
     <string name="whatsnew_0130_carousel_title">Carousel goes to the movies</string>
@@ -205,7 +205,7 @@
     <string name="whatsnew_0130_carousel_short">Carousel</string>
 
     <string name="whatsnew_0130_library_title">Library replaces List</string>
-    <string name="whatsnew_0130_library_body">Every game in one dense list, with filter chips for system, genre, decade, rating, status, played and favourites. L1 and R1 change the order, L2 and R2 jump by letter, and X finds among what\'s shown. The highlighted game\'s art, facts, story and play stats sit beside it.</string>
+    <string name="whatsnew_0130_library_body">Every game in one dense list, with filter chips for system, genre, decade, rating, status, played and favorites. L1 and R1 change the order, L2 and R2 jump by letter, and X finds among what\'s shown. The highlighted game\'s art, facts, story and play stats sit beside it.</string>
     <string name="whatsnew_0130_library_short">Library</string>
 
     <string name="whatsnew_0130_spotlight_title">Spotlight and Stage</string>
@@ -267,7 +267,28 @@
     <string name="whatsnew_0150_case_title">True-to-life cartridges</string>
     <string name="whatsnew_0150_case_body">In the Case view, games now look like the real cartridges and discs.</string>
     <string name="whatsnew_0150_case_short">Cartridges</string>
-    <string name="whatsnew_0150_colour_title">Any colour, better keys</string>
-    <string name="whatsnew_0150_colour_body">Pick any colour on the wheel or type its code. The keyboard now has its letters in the usual places.</string>
-    <string name="whatsnew_0150_colour_short">Colours and keys</string>
+    <string name="whatsnew_0150_colour_title">Any color, better keys</string>
+    <string name="whatsnew_0150_colour_body">Pick any color on the wheel or type its code. The keyboard now has its letters in the usual places.</string>
+    <string name="whatsnew_0150_colour_short">Colors and keys</string>
+
+    <!-- 0.16 -->
+    <string name="whatsnew_0160_tagline">More yours, and quieter</string>
+    <string name="whatsnew_0160_beside_title">Make it yours, side by side</string>
+    <string name="whatsnew_0160_beside_body">On one screen too: your home beside the choices, your pick shown large. Try Coral, a new theme.</string>
+    <string name="whatsnew_0160_beside_short">Make it yours</string>
+    <string name="whatsnew_0160_art_title">Art for every console</string>
+    <string name="whatsnew_0160_art_body">Tandem\'s drawings now show each system\'s own console, games or controller.</string>
+    <string name="whatsnew_0160_art_short">Console art</string>
+    <string name="whatsnew_0160_emu_title">Get your emulators</string>
+    <string name="whatsnew_0160_emu_body">Tandem suggests an emulator for each system. Find it in Settings › Library &amp; art.</string>
+    <string name="whatsnew_0160_emu_short">Emulators</string>
+    <string name="whatsnew_0160_keep_title">Archive games, keep saves</string>
+    <string name="whatsnew_0160_keep_body">Archive a game to free its space; its tile stays. Saves can go to a folder on your PC.</string>
+    <string name="whatsnew_0160_keep_short">Archive and saves</string>
+    <string name="whatsnew_0160_places_title">Four places, made new</string>
+    <string name="whatsnew_0160_places_body">Trophies, Journal, Stats and Play next are redesigned. Stats draws your weeks as hills.</string>
+    <string name="whatsnew_0160_places_short">Trophies and more</string>
+    <string name="whatsnew_0160_quiet_title">Quiet while it sleeps</string>
+    <string name="whatsnew_0160_quiet_body">Music, clocks and videos stop when the handheld sleeps. New songs: Cloud, Lamp and Shore.</string>
+    <string name="whatsnew_0160_quiet_short">Sleep and songs</string>
 </resources>

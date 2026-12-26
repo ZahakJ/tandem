@@ -22,7 +22,7 @@ reviewing any `values-pt-rBR/strings_*.xml`. When a choice changes, change it he
 
 Tandem, Pip, Shizuku, Cocoon, ES-DE, RetroAchievements, Steam, Discord, GitHub, LaunchBox, libretro, IGDB,
 SteamGridDB, ScreenScraper, HowLongToBeat, Twitch, DroidDeck, GameNative, Peanuts Native, the emulators, the soundtrack
-and groove names (Plaza, Lagoon, Terrace, Passby), button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home),
+and groove names (Cloud, Lamp, Shore, Lagoon, Plaza, Terrace, Passby), button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home),
 Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV). System names come from `platforms.json`.
 
 ## Android's own words (match the device)
@@ -54,6 +54,9 @@ Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV)
 | System (console, platform) | Sistema | |
 | Game / Emulator | Jogo / Emulador | |
 | Handheld / device | Portátil / dispositivo | |
+| Device access / Needs device access | Acesso ao dispositivo / Requer acesso ao dispositivo | In a sentence with its article, small letters: « ative o acesso ao dispositivo » |
+| Save, saves (a game’s data) | Save, saves | What Brazilian players say; never « jogo salvo » |
+| Archive / Archived / Get back (a game) | Arquivar / Arquivado / Trazer de volta | |
 | Top screen / Bottom screen | Tela superior / Tela inferior | |
 | Look & feel | Aparência | |
 | Home & layout | Início e layout | |
@@ -68,6 +71,7 @@ Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV)
 | Look (the whole outfit, shared as a file) | Visual | « Compartilhar meu visual » |
 | Highlight | Cursor | the selected item |
 | Tile | Bloco | |
+| Tiles show / Drawings show (Icon art rows) | Nos blocos / Nos desenhos | Never « Tema dos… »: Tema is the theme |
 | Icon grid | Grade de ícones | |
 | Folder / Smart folder | Pasta / Pasta inteligente | |
 | Collection / Genre | Coleção / Gênero | |

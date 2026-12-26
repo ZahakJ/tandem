@@ -425,7 +425,7 @@ private fun weightName(w: Int) = Tx.s(when { w <= 600 -> R.string.grid_design_we
 private fun sizeName(s: Int) = Tx.s(when (s) { 0 -> R.string.grid_design_size_small; 2 -> R.string.grid_design_size_large; else -> R.string.grid_design_size_medium })
 
 private fun iconId(s: FolderStyle) = when (s.icon) {
-    FolderStyle.ICON_AUTO -> if (s.webIcon != null) "web:${s.webIcon}" else if (s.artSet != null) "set:${s.artSet}" else s.icon
+    FolderStyle.ICON_AUTO -> if (s.webIcon != null) "web:${s.webIcon}" else if (s.artSet != null) "set:${s.artSet}" else if (s.subject != null) "draw:${s.subject}" else s.icon
     FolderStyle.ICON_GAME -> "ref:${s.iconRef}"
     FolderStyle.ICON_GLYPH -> "glyph:${s.glyph}"
     FolderStyle.ICON_GENRE -> "genre:${s.glyph}"
@@ -511,7 +511,8 @@ private fun ChoicePage(key: String, page: FolderDesign.Page, plain: GridItem, pi
         } else item(key = choice.id) {
             val c = choice
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val chosen = c.id == when (page) {
+                // What is drawn goes with a set: both are marked.
+                val chosen = page == FolderDesign.Page.Icon && base.icon == FolderStyle.ICON_AUTO && c.id == "draw:${base.subject}" || c.id == when (page) {
                     FolderDesign.Page.Icon -> iconId(base)
                     FolderDesign.Page.Colour -> colourId(base)
                     FolderDesign.Page.Hero -> heroId(base)
@@ -555,6 +556,7 @@ private fun choiceSection(page: FolderDesign.Page, id: String): Int = when {
     id == "device" -> 0
     id == "fetch" || id.startsWith("web:") -> R.string.grid_design_group_web
     id.startsWith("set:") -> R.string.grid_design_group_sets
+    id.startsWith("draw:") -> R.string.grid_design_group_drawings
     id.startsWith("file:") -> R.string.grid_design_group_yours
     id.startsWith("glyph:") -> R.string.grid_design_group_glyphs
     id.startsWith("emoji:") -> R.string.grid_design_group_emoji
@@ -574,7 +576,8 @@ private fun choicesFor(
         FolderDesign.Page.Icon -> buildList {
             add(device)
             fun icon(id: String, label: String, st: FolderStyle) = add(Choice(id, label, st) { s -> StyledTile(plain, st, s) })
-            icon(FolderStyle.ICON_AUTO, Tx.s(R.string.grid_design_theme), base.copy(icon = FolderStyle.ICON_AUTO, iconRef = null, artSet = null, webIcon = null))
+            icon(FolderStyle.ICON_AUTO, Tx.s(R.string.grid_design_theme), base.copy(icon = FolderStyle.ICON_AUTO, iconRef = null, artSet = null, webIcon = null, subject = null))
+            subjectChoices(plain, base)?.let { addAll(it) }
             if (FolderLooks.sources(plain, 2).size >= 2) {
                 icon(FolderStyle.ICON_MOSAIC, Tx.s(R.string.grid_design_mosaic), base.copy(icon = FolderStyle.ICON_MOSAIC))
                 icon(FolderStyle.ICON_FAN, Tx.s(R.string.grid_design_fan), base.copy(icon = FolderStyle.ICON_FAN))
@@ -678,11 +681,11 @@ private fun setChoices(plain: GridItem, base: FolderStyle, page: FolderDesign.Pa
     return buildList {
         for (set in ArtSet.entries) add(Choice("set:${set.id}", set.label, styled(set.id)) { s ->
             when (page) {
-                FolderDesign.Page.Hero -> SetHeroPreview(set.id, id, modifier = Modifier.fillMaxSize(), logo = false)
+                FolderDesign.Page.Hero -> SetHeroPreview(set.id, id, modifier = Modifier.fillMaxSize(), logo = false, subject = ArtSubjects.of(id, base))
                 FolderDesign.Page.Title -> Box(Modifier.fillMaxSize().background(lerp(plain.color, Palette.Night, 0.35f)), contentAlignment = Alignment.Center) {
                     SetLogoPreview(set.id, id, Modifier.fillMaxWidth(0.8f))
                 }
-                else -> Box(Modifier.size(s).clip(RoundedCornerShape(s * 0.2f))) { SetIconPreview(set.id, id) }
+                else -> Box(Modifier.size(s).clip(rounded(s * 0.2f))) { SetIconPreview(set.id, id, subject = ArtSubjects.of(id, base)) }
             }
         })
         // Also keeps the system out of real art for every system (Look.systemArt).
@@ -696,6 +699,20 @@ private fun setChoices(plain: GridItem, base: FolderStyle, page: FolderDesign.Pa
                 }
             })
         }
+    }
+}
+
+/**
+ * What Tandem draws for a system (null for any other tile): its machine, its games, its controller or the plain shape,
+ * each as this tile would show it. Only where the tile wears a drawing: a pack's art or a web picture has none of these.
+ */
+private fun subjectChoices(plain: GridItem, base: FolderStyle): List<Choice>? {
+    val id = plain.platformId?.takeIf { plain.kind == TileKind.System && ConsoleArt.of(it) != null } ?: return null
+    val auto = base.copy(icon = FolderStyle.ICON_AUTO, iconRef = null, iconFile = null, webIcon = null)
+    when (ThemePacks.wear(id, auto)) { is io.github.zahakj.tandem.data.IconWear.Drawn, is io.github.zahakj.tandem.data.IconWear.Set -> Unit; else -> return null }
+    return ArtSubject.entries.filter { it == ArtSubject.Simple || ConsoleArt.has(id, it) }.map { s ->
+        val st = auto.copy(subject = s.id)
+        Choice("draw:${s.id}", s.label, st) { size -> StyledTile(plain, st, size) }
     }
 }
 
@@ -737,7 +754,7 @@ private fun webChoices(plain: GridItem, base: FolderStyle, page: FolderDesign.Pa
 private fun WebThumb(id: String, o: WebOption, slot: ArtSlot, plain: GridItem, s: Dp) {
     val file = remember(id, o, slot, WebArt.revision, SystemArtFetch.revision) { WebArt.file(id, o, slot) }
     val m = when (slot) {
-        ArtSlot.Icon -> Modifier.size(s).clip(RoundedCornerShape(s * 0.2f))
+        ArtSlot.Icon -> Modifier.size(s).clip(rounded(s * 0.2f))
         else -> Modifier.fillMaxSize()
     }
     Box(m.background(if (slot == ArtSlot.Logo) lerp(plain.color, Palette.Night, 0.35f) else plain.color), contentAlignment = Alignment.Center) {

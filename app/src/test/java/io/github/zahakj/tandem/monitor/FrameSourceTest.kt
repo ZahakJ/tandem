@@ -232,7 +232,7 @@ class FrameSourceTest {
         assertTrue(Probe.split(null).isEmpty())
         // Every name in single quotes, the loop's variable in double quotes: brackets, parentheses and # stay as they are.
         assertEquals(
-            "for l in 'SurfaceView[p/A](BLAST)#1' 'p/A#2'; do echo \"${Probe.MARK}\$l\"; dumpsys SurfaceFlinger --latency \"\$l\"; done",
+            "for l in 'SurfaceView[p/A](BLAST)#1' 'p/A#2'; do print -r -- \"${Probe.MARK}\$l\"; dumpsys SurfaceFlinger --latency \"\$l\"; done",
             Probe.command(listOf("SurfaceView[p/A](BLAST)#1", "p/A#2")),
         )
     }

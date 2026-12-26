@@ -6,7 +6,7 @@ Respostas a perguntas comuns e o que conferir quando algo não funciona. Se o se
 
 ### O Tandem vem com jogos, arquivos de BIOS ou emuladores?
 
-Não. O Tandem mostra os jogos que você já tem e os inicia em emuladores que você mesmo instala. Ele nunca baixa jogos nem arquivos de sistema; só busca arte e detalhes quando você pede, e o seu progresso do RetroAchievements se você fizer login.
+Não. O Tandem mostra os jogos que você já tem e os inicia nos emuladores do seu portátil. Ele nunca baixa jogos nem arquivos de sistema; só busca um emulador quando você pede, arte e detalhes quando você pede, e o seu progresso do RetroAchievements se você fizer login.
 
 ### Em quais aparelhos ele funciona?
 
@@ -26,7 +26,7 @@ Sim. **Configurações › Tandem › App de tela inicial** pede ao Android que 
 
 ### Posso continuar usando o ES-DE ou o Cocoon?
 
-Sim. O Tandem não muda os arquivos deles e lê as mesmas pastas e a mesma arte. Você pode alternar à vontade. Veja [Importar](importing.md) para trazer os dados.
+Sim. O Tandem não muda os arquivos deles e lê as mesmas pastas e a mesma arte, incluindo a pasta de mídia do ES-DE, sem fazer cópias. Também oferece [os emuladores das suas listas do ES-DE](platforms.md#emulators-from-es-de). Você pode alternar à vontade. Veja [Importar](importing.md) para trazer os dados.
 
 ### O Tandem aceita apps Android e jogos de PC?
 
@@ -61,7 +61,7 @@ Não. O Tandem lê a mesma arte de `ROMs/downloaded_media`, e a primeira verific
 
 ### Preciso do Shizuku?
 
-Não. Sem ele o Tandem funciona por completo como frontend; os jogos começam do zero. O Shizuku acrescenta retomar, fechar jogos, capturas pela tela inferior, o Deck, perfis de desempenho, Peanuts Native e mais: a lista está em [Para que o Shizuku é usado](resume.md#what-shizuku-is-used-for).
+Não. Sem ele o Tandem funciona por completo como frontend; os jogos começam do zero. O Shizuku acrescenta retomar, fechar jogos, capturas pela tela inferior, o Deck, perfis de desempenho, Peanuts Native e mais: a lista está em [Para que o Shizuku é usado](resume.md#what-shizuku-is-used-for). Nos consoles da AYN e da Retroid você também não precisa dele para isso: abra **Configurações › Jogando › Jogando › Acesso ao dispositivo** e escolha **Integrado**.
 
 ### Como atualizo o Tandem, ou desligo os avisos de atualização?
 

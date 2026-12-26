@@ -28,24 +28,28 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.ControllerHomeService
 import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.Shell
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.monitor.DeviceKind
 import io.github.zahakj.tandem.monitor.Gesture
 import io.github.zahakj.tandem.monitor.KeyCapture
 import io.github.zahakj.tandem.monitor.KeyNames
+import io.github.zahakj.tandem.monitor.Maker
+import io.github.zahakj.tandem.monitor.MiddleMode
 import io.github.zahakj.tandem.monitor.MonitorDevice
 import io.github.zahakj.tandem.monitor.MonitorLink
 import io.github.zahakj.tandem.monitor.MonitorSettings
+import io.github.zahakj.tandem.monitor.PanelChoice
+import io.github.zahakj.tandem.monitor.PanelChoices
 import io.github.zahakj.tandem.monitor.Shortcut
-import io.github.zahakj.tandem.monitor.ShortcutPresets
 import io.github.zahakj.tandem.monitor.ShortcutSource
 import io.github.zahakj.tandem.monitor.Shortcuts
 
 /**
- * Tandem Monitor's rows. Settings › Controls › Middle button: what opens the monitor (the Thor's middle button, a button
- * the player picks with its gesture, or nothing; monitor/Shortcut.kt) and what the middle button does. Settings › Two
- * screens › Tandem Monitor: its size and which of its cards show, and a row that opens the button's page
- * (monitor/MonitorPrefs.kt; the monitor's own process reads them each time it shows).
+ * Tandem Monitor's rows. Settings › Playing › Monitor panel: whose panel answers the button (Tandem's, the maker's, both, or
+ * none; monitor/PanelChoice.kt), which button that is, how it is pressed, and where Tandem's opens. Settings › Two screens ›
+ * Tandem Monitor: its size and which of its cards show, and a row that opens the panel's page (monitor/MonitorPrefs.kt;
+ * the monitor's own process reads them each time it shows).
  */
 @Composable
 fun monitorSettings(): SettingSection {
@@ -67,50 +71,69 @@ fun monitorSettings(): SettingSection {
     fun card(label: Int, help: Int, icon: Glyph, on: Boolean, keywords: String, en: String, change: (MonitorSettings, Boolean) -> MonitorSettings) =
         toggle(Tx.s(label), icon, Palette.Sky, Tx.s(help), on, en = en) { v -> set { change(it, v) } }.copy(keywords = keywords)
 
+    val maker = MonitorKeyPick.maker ?: if (MonitorKeyPick.kind == null) remember { MonitorDevice.maker(ctx) } else Maker.Ayn.takeIf { kind == DeviceKind.Thor }
+    val choice = PanelChoices.of(s, kind, maker)
+    // Retroid's own button can be Tandem's only while Tandem can close Retroid's panel again, which takes Shizuku (RetroidPanel.kt).
+    val shell = kind == DeviceKind.Thor || MonitorKeyPick.access != null || remember(resumes) { Shell.ready() }
+    val own = Shortcuts.ownButton(s, kind) && shell
+    /** The next button pressed gets [to]: any button, or the handheld's own monitor button. */
+    fun pick(to: PanelChoice) = MonitorKeyPick.open { key -> set { PanelChoices.picked(it, to, key) } }
+    fun choose(to: PanelChoice) { PanelChoices.choose(s, to, kind, own)?.let { new -> set { PanelChoices.choose(it, to, kind, own) ?: new } } ?: pick(to) }
+
     val shortcutRows = buildList {
-        // A Retroid's own monitor button, once its key is known (ShortcutPresets), is one of the choices itself.
-        val preset = ShortcutPresets.suggestion(kind, MonitorKeyPick.presetKey ?: ShortcutPresets.RETROID_BOTTOM_LEFT_KEY)
-        val sources = listOfNotNull(
-            (ShortcutSource.Device.id to Tx.s(R.string.monitor_open_device)).takeIf { kind == DeviceKind.Thor },
-            preset?.let { PRESET to Tx.s(R.string.monitor_preset_value) },
-            ShortcutSource.Key.id to Tx.s(if (s.shortcutKey == null) R.string.monitor_open_pick else R.string.monitor_open_key),
-            ShortcutSource.Off.id to Tx.s(R.string.common_off),
-        )
-        val current = if (preset != null && ShortcutPresets.inUse(sc, preset)) PRESET else sc.source.id
+        val offered = PanelChoices.offered(maker, own || choice == PanelChoice.Both)
         add(
             choice(
-                Tx.s(R.string.monitor_button), Glyph.Monitor, Palette.Sky, Tx.s(R.string.monitor_open_with_help),
-                sources, current, details = preset?.let { mapOf(PRESET to Tx.s(R.string.monitor_preset_help)) }, en = "Open the Monitor with",
-            ) { id ->
-                when {
-                    id == PRESET && preset != null -> set { it.copy(shortcut = ShortcutSource.Key.id, shortcutKey = preset.key, shortcutGesture = preset.gesture.id) }
-                    // Your button without one yet: the next press picks it, and only then is it chosen.
-                    id == ShortcutSource.Key.id && s.shortcutKey == null -> MonitorKeyPick.open { code -> set { it.copy(shortcut = id, shortcutKey = code) } }
-                    else -> set { it.copy(shortcut = id) }
-                }
-            }.copy(keywords = "shortcut open monitor companion panel button key gesture double press hold middle retroid overlay hotkey ${Tx.s(R.string.monitor_button_words)}"),
+                Tx.s(R.string.monitor_panel), Glyph.Monitor, Palette.Sky, (if (!shell && sc.source == ShortcutSource.Device) Tx.s(R.string.controls_deck_no_shizuku) else panelLine(choice, sc, kind, maker)) ?: Tx.s(R.string.monitor_panel_help),
+                offered.map { it.id to panelName(it, maker) }, choice.id,
+                details = offered.mapNotNull { c -> panelLine(c, sc, kind, maker, PanelChoices.button(s, c, kind, own))?.let { c.id to it } }.toMap(), en = "Monitor panel",
+            ) { id -> PanelChoice.of(id)?.let(::choose) }
+                .copy(keywords = "middle button ayn retroid panel assistant monitor fps performance overlay shortcut open companion hotkey game assistant ${Tx.s(R.string.monitor_open_device)} ${Tx.s(R.string.monitor_middle_words)} ${Tx.s(R.string.monitor_button_words)}"),
         )
-        if (sc.source == ShortcutSource.Key) {
-            val name = sc.key?.let(::keyLabel) ?: Tx.s(R.string.monitor_key_none)
-            // Without Tandem's accessibility service the button does nothing in games, and without the permission to draw
-            // over apps it can open nothing over one: the row says which and opens Android's screen for it.
+        val tandem = choice == PanelChoice.Tandem || choice == PanelChoice.Both
+        // The handheld's own button or a picked one. The maker's panel has no other button, so both are always on its own.
+        if (choice == PanelChoice.Tandem && (own || sc.source == ShortcutSource.Device)) {
             add(
-                if (access && !android.provider.Settings.canDrawOverlays(ctx)) SettingRow(
-                    Tx.s(R.string.monitor_key), Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key,
-                    Tx.s(R.string.monitor_overlay_help), opens = true,
-                    keywords = "pick choose button key shortcut monitor companion panel draw over apps overlay display over other apps permission", en = "Monitor button",
-                ) { openOverlaySettings(ctx) }
-                else if (access) SettingRow(
-                    Tx.s(R.string.monitor_key), name, Palette.Sky, Glyph.Buttons,
-                    Tx.s(R.string.monitor_key_help), action = Tx.s(R.string.monitor_key_pick),
-                    keywords = "pick choose button key shortcut monitor capture accessibility", en = "Monitor button",
-                ) { MonitorKeyPick.open { code -> set { it.copy(shortcut = ShortcutSource.Key.id, shortcutKey = code) } } }
-                else SettingRow(
+                choice(
+                    Tx.s(R.string.monitor_button), Glyph.HomeButton, Palette.Sky, Tx.s(R.string.monitor_open_with_help),
+                    listOf(
+                        ShortcutSource.Device.id to ownButtonName(kind),
+                        ShortcutSource.Key.id to Tx.s(if (s.shortcutKey == null) R.string.monitor_open_pick else R.string.monitor_open_key),
+                    ),
+                    sc.source.id, en = "Open the Monitor with",
+                ) { id ->
+                    // Your button without one yet: the next press picks it, and only then is it chosen.
+                    if (id == ShortcutSource.Key.id && s.shortcutKey == null) pick(choice)
+                    else set { PanelChoices.on(it, choice, ShortcutSource.of(id) ?: ShortcutSource.Device) }
+                }.copy(keywords = "shortcut open monitor companion panel button key middle retroid overlay hotkey"),
+            )
+        }
+        if (tandem) {
+            val name = sc.key?.let(::keyLabel) ?: Tx.s(R.string.monitor_key_none)
+            val overlay = MonitorKeyPick.access != null || android.provider.Settings.canDrawOverlays(ctx)
+            // Without Tandem's accessibility service a picked button does nothing in games, and without the permission to
+            // draw over apps nothing opens over one: the row says which and opens Android's screen for it.
+            if (sc.source == ShortcutSource.Key && !access) add(
+                SettingRow(
                     Tx.s(R.string.monitor_key), Tx.s(R.string.monitor_key_no_access, name), Palette.Peach, Glyph.Key,
                     Tx.s(R.string.monitor_access_help), opens = true,
                     keywords = "pick choose button key shortcut monitor capture accessibility service permission", en = "Monitor button",
                 ) { openAccessibility(ctx) },
+            ) else if (!overlay && kind != DeviceKind.Thor || sc.source == ShortcutSource.Key && !overlay) add(
+                SettingRow(
+                    if (sc.source == ShortcutSource.Key) Tx.s(R.string.monitor_key) else ownButtonName(kind), Tx.s(R.string.monitor_overlay_off), Palette.Peach, Glyph.Key,
+                    Tx.s(R.string.monitor_overlay_help), opens = true,
+                    keywords = "pick choose button key shortcut monitor companion panel draw over apps overlay display over other apps permission", en = "Monitor button",
+                ) { openOverlaySettings(ctx) },
+            ) else if (sc.source == ShortcutSource.Key) add(
+                SettingRow(
+                    Tx.s(R.string.monitor_key), name, Palette.Sky, Glyph.Buttons,
+                    Tx.s(R.string.monitor_key_help), action = Tx.s(R.string.monitor_key_pick),
+                    keywords = "pick choose button key shortcut monitor capture accessibility", en = "Monitor button",
+                ) { pick(choice) },
             )
+        }
+        if (sc.source == ShortcutSource.Key && choice == PanelChoice.Tandem) {
             add(
                 choice(
                     Tx.s(R.string.monitor_gesture), Glyph.HoldButton, Palette.Sky, Tx.s(R.string.monitor_gesture_help),
@@ -118,8 +141,18 @@ fun monitorSettings(): SettingSection {
                 ) { id -> set { it.copy(shortcutGesture = id) } }.copy(keywords = "press double tap hold long press gesture monitor button"),
             )
         }
+        if (tandem) {
+            add(
+                choice(
+                    Tx.s(R.string.monitor_screen), Glyph.OpenOn, Palette.Sky, Tx.s(R.string.monitor_screen_help),
+                    listOf(MonitorSettings.SCREEN_BOTTOM to Tx.s(R.string.monitor_hub_focus_bottom), MonitorSettings.SCREEN_TOP to Tx.s(R.string.monitor_hub_focus_top)),
+                    if (s.onTop) MonitorSettings.SCREEN_TOP else MonitorSettings.SCREEN_BOTTOM, en = "Monitor screen",
+                ) { id -> set { it.copy(screen = id) } }.copy(keywords = "monitor panel screen top bottom where display"),
+            )
+        }
         // What it opens during a game with a companion: the companion (the Monitor one step inside it) or the Monitor.
-        if (sc.source != ShortcutSource.Off) {
+        // The companion lives on the bottom screen only.
+        if (tandem && !s.onTop) {
             add(
                 choice(
                     Tx.s(R.string.monitor_opens_first), Glyph.Pip, Palette.Sky,
@@ -129,13 +162,7 @@ fun monitorSettings(): SettingSection {
                 ) { id -> set { it.copy(opens = id) } }.copy(keywords = "middle button opens companion monitor first default home ${Tx.s(R.string.monitor_opens_words)}"),
             )
         }
-        if (sc.source == ShortcutSource.Device) {
-            add(
-                choice(
-                    Tx.s(R.string.monitor_middle), Glyph.HomeButton, Palette.Sky, Tx.s(R.string.monitor_middle_help),
-                    io.github.zahakj.tandem.monitor.MiddleMode.entries.map { it.id to middleLabel(it) }, s.middle, en = "Middle button",
-                ) { id -> set { it.copy(middle = id) } }.copy(keywords = "middle button ayn panel assistant monitor fps performance overlay ${Tx.s(R.string.monitor_middle_words)}"),
-            )
+        if (kind == DeviceKind.Thor && sc.source == ShortcutSource.Device) {
             // Away from Home the button stays AYN's unless the player keeps it for Tandem (issue #73).
             add(
                 toggle(Tx.s(R.string.monitor_middle_away), Glyph.Lock, Palette.Sky, Tx.s(R.string.monitor_middle_away_help), s.middleAway, en = "Also when Tandem isn't Home") { v ->
@@ -168,8 +195,8 @@ fun monitorSettings(): SettingSection {
         }
     }
     val buttonPage = SettingRow(
-        SettingsCategories.title("controls/middle"), if (sc.source == ShortcutSource.Device) middleLabel(s.middleMode) else shortcutLabel(sc, ""), Palette.Sky, Glyph.HomeButton,
-        SettingsCategories.help("controls/middle"), opens = true, en = "Middle button settings",
+        SettingsCategories.title("controls/middle"), panelName(choice, maker), Palette.Sky, Glyph.HomeButton,
+        SettingsCategories.help("controls/middle"), opens = true, en = "Monitor panel settings",
     ) { Nav.go(SettingsCategories.route("controls/middle")) }
     return SettingSection(Tx.s(R.string.monitor_title), en = "Tandem Monitor", rows = shortcutRows + listOf(
         buttonPage,
@@ -227,9 +254,40 @@ internal fun keyLabel(code: Int): String = KeyNames.printed(code) ?: when (code)
     else -> Tx.s(R.string.monitor_key_code, KeyNames.raw(runCatching { KeyEvent.keyCodeToString(code) }.getOrNull(), code))
 }
 
+/** A panel's name: "Tandem's panel", "AYN's panel", "Both", "Off". */
+internal fun panelName(c: PanelChoice, maker: Maker?): String = when (c) {
+    PanelChoice.Tandem -> Tx.s(R.string.monitor_middle_monitor)
+    PanelChoice.Maker -> if (maker == Maker.Ayn) Tx.s(R.string.monitor_middle_ayn) else Tx.s(R.string.monitor_panel_of, maker?.label.orEmpty())
+    PanelChoice.Both -> Tx.s(R.string.monitor_panel_both)
+    PanelChoice.Off -> Tx.s(R.string.common_off)
+}
+
+/** The handheld's own button for a panel. */
+internal fun ownButtonName(kind: DeviceKind): String = if (kind == DeviceKind.Thor) Tx.s(R.string.monitor_open_device) else Tx.s(R.string.monitor_own_button, Maker.Retroid.label)
+
+/**
+ * What to know about a choice, in a line: what each press opens with both, and on a Retroid what its own panel does while
+ * Tandem's has a button ([source], the button it has or would have). Null when there is nothing to add.
+ */
+internal fun panelLine(c: PanelChoice, sc: Shortcut, kind: DeviceKind, maker: Maker?, source: ShortcutSource? = sc.source): String? {
+    val theirs = maker?.label ?: return null
+    val own = source == ShortcutSource.Device
+    return when (c) {
+        PanelChoice.Both -> when {
+            kind == DeviceKind.Thor -> Tx.s(R.string.monitor_panel_press_hold, "Tandem", theirs) // tx-ok: names
+            else -> Tx.s(R.string.monitor_panel_press_double, theirs, "Tandem") // tx-ok: names
+        }
+        PanelChoice.Tandem -> if (kind == DeviceKind.Thor) null else Tx.s(if (own) R.string.monitor_panel_flash else R.string.monitor_panel_keeps, theirs)
+        else -> null
+    }
+}
+
 /** What opens the monitor, in a few words (System › Monitor). */
-internal fun shortcutLabel(sc: Shortcut, middle: String): String = when (sc.source) {
-    ShortcutSource.Device -> Tx.s(R.string.monitor_open_key_summary, Tx.s(R.string.monitor_open_device), middle)
+internal fun shortcutLabel(sc: Shortcut, mode: MiddleMode, kind: DeviceKind): String = when (sc.source) {
+    ShortcutSource.Device -> Tx.s(
+        R.string.monitor_open_key_summary, ownButtonName(kind),
+        if (kind == DeviceKind.Thor) middleLabel(mode) else gestureLabel(if (mode == MiddleMode.Split) Gesture.Double else Gesture.Press),
+    )
     ShortcutSource.Key -> sc.key?.let { Tx.s(R.string.monitor_open_key_summary, keyLabel(it), gestureLabel(sc.gesture)) } ?: Tx.s(R.string.monitor_key_none)
     ShortcutSource.Off -> Tx.s(R.string.common_off)
 }
@@ -246,33 +304,47 @@ object MonitorKeyPick {
     /** For the screenshots: the device and the accessibility switch as if on a handheld (null: the real ones). */
     internal var kind: DeviceKind? = null
     internal var access: Boolean? = null
-    internal var presetKey: Int? = null
+    internal var maker: Maker? = null
 
     private val main = Handler(Looper.getMainLooper())
 
-    fun open(picked: (Int) -> Unit) {
+    /** Whether the handheld's own monitor button may be pressed too (it isn't a key, but a broadcast of the system's). */
+    var own by mutableStateOf(false)
+        private set
+
+    /** [picked] gets the key's code, or null for the handheld's own monitor button. */
+    fun open(picked: (Int?) -> Unit) {
+        own = maker == Maker.Retroid || MonitorDevice.maker(Tx.context) == Maker.Retroid && Shell.ready()
         showing = true
-        KeyCapture.start { code ->
-            main.post {
-                showing = false
-                picked(code)
-                Sounds.select()
-                Toasts.show(Tx.s(R.string.monitor_pick_done, keyLabel(code)))
-            }
+        fun done(code: Int?) {
+            if (!showing) return
+            KeyCapture.stop()
+            MonitorLink.ownPressed = null
+            showing = false
+            picked(code)
+            Sounds.select()
+            Toasts.show(Tx.s(R.string.monitor_pick_done, code?.let(::keyLabel) ?: ownButtonName(DeviceKind.Retroid)))
         }
+        KeyCapture.start { code ->
+            val at = android.os.SystemClock.uptimeMillis()
+            if (!own) main.post { done(code) }
+            // Should the monitor button send a key as well, it is still the monitor button: its broadcast comes with the key.
+            else main.postDelayed({ if (MonitorLink.ownAt < at - OWN_MS) done(code) }, OWN_MS)
+        }
+        if (own) MonitorLink.ownPressed = { main.post { done(null) } }
     }
+
+    private const val OWN_MS = 250L
 
     fun close() {
         KeyCapture.stop()
+        MonitorLink.ownPressed = null
         showing = false
         Nav.focusTick++
     }
 
     const val WAIT_MS = 15_000L
 }
-
-/** The choice for a Retroid's own monitor button (ShortcutPresets), beside the sources. */
-private const val PRESET = "preset"
 
 @Composable
 fun MonitorKeyPickOverlay() {
@@ -288,7 +360,7 @@ fun MonitorKeyPickOverlay() {
                 Pip(60.dp, mood = 1)
                 Text(Tx.s(R.string.monitor_pick_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
-                    Tx.s(R.string.monitor_pick_detail), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted,
+                    Tx.s(if (MonitorKeyPick.own) R.string.monitor_pick_detail_own else R.string.monitor_pick_detail), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted,
                     textAlign = TextAlign.Center, maxLines = 5, overflow = TextOverflow.Ellipsis,
                 )
                 Row(Modifier.padding(top = 8.dp)) {

@@ -1,6 +1,6 @@
 # Applis Android
 
-Tes autres applis vivent dans le dock, dans le tiroir **Toutes les applis** (la dernière vignette du dock), dans les résultats de recherche, dans les widgets et, sur la grille d’icônes, sous forme de vignettes à part entière. Elles se comportent pareil partout : elles s’ouvrent sur l’écran que tu as choisi, et <kbd>Y</kbd> sur n’importe laquelle ouvre le même menu.
+Tes autres applis vivent dans le dock, dans le tiroir **Toutes les applis** (la dernière vignette du dock, **Applis**), dans les résultats de recherche, dans les widgets et, sur la grille d’icônes, sous forme de vignettes à part entière. Elles se comportent pareil partout : elles s’ouvrent sur l’écran que tu as choisi, et <kbd>Y</kbd> sur n’importe laquelle ouvre le même menu.
 
 ## Le menu des applis
 
@@ -55,7 +55,7 @@ Android ramène une appli déjà ouverte sur l’écran où elle se trouve, donc
 Déplacer, c’est **échanger**. Une appli montée en haut envoie sur l’écran du bas ce qui était en haut : une autre appli descend, et la bibliothèque de Tandem s’affiche en bas, prête à servir. Descendue en bas, l’appli ramène la bibliothèque en haut.
 
 > [!IMPORTANT]
-> Le déplacement a besoin de Shizuku (voir [Reprendre et Shizuku](resume.md)), et maintenir Retour a besoin du service Bouton Home des manettes (**Paramètres › Commandes › Manettes connectées**).
+> Le déplacement a besoin de [l’accès à l’appareil](resume.md), et maintenir Retour a besoin du service Bouton Home des manettes (**Paramètres › Commandes › Manettes connectées**).
 
 Les jeux ne sont jamais déplacés en maintenant Retour, sauf si **Paramètres › Deux écrans › Maintenir Retour pour déplacer** est réglé sur **Applis + jeux** ; **Non** désactive le raccourci.
 

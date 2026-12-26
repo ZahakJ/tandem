@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adjust: choosing which part of a picture shows on a screen (ui/ArtFraming.kt). Keys start with frame_.
+     See docs/TRANSLATING.md. -->
+<resources>
+    <!-- Button hint: opens the editor for the highlighted picture. -->
+    <string name="frame_adjust">Adjust</string>
+    <!-- Button hint, after the D-pad: moves the frame over the picture. -->
+    <string name="frame_move">Move</string>
+    <!-- Button hint, after L1 R1. -->
+    <string name="frame_zoom">Zoom</string>
+    <!-- Button hint, and a small label while it is so: Tandem crops the picture by itself. -->
+    <string name="frame_auto">Automatic</string>
+    <!-- Shown while the picture is enlarged so much that it looks soft. A few words. -->
+    <string name="frame_soft">A little soft this close</string>
+    <!-- Toast, with Undo. -->
+    <string name="frame_kept_toast">Picture adjusted</string>
+    <!-- Toast, with Undo: the picture is cropped by Tandem again. -->
+    <string name="frame_auto_toast">Automatic again</string>
+    <!-- Toast. -->
+    <string name="frame_unreadable">This picture can\'t be opened</string>
+</resources>

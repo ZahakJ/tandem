@@ -524,7 +524,7 @@ internal fun DragGhost() {
                 val s = if (still) 1f else 1f + 0.1f * v + 0.06f * armedGlow
                 scaleX = s; scaleY = s
                 shadowElevation = if (still) 0f else 20f * this.density * v
-                shape = RoundedCornerShape(corner)
+                shape = rounded(corner)
                 clip = true
             },
     ) {

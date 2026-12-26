@@ -59,7 +59,7 @@
     <!-- Wi-Fi: the list -->
     <!-- Section title over the networks around you. -->
     <string name="radios_wifi_nearby_title">Nearby</string>
-    <!-- The network you\'re on when Android won\'t say its name (without Shizuku). -->
+    <!-- The network you\'re on when Android won\'t say its name (without device access). -->
     <string name="radios_wifi_this_network">This network</string>
     <!-- A row\'s line: no password. -->
     <string name="radios_wifi_open">Open</string>
@@ -88,8 +88,8 @@
     <string name="radios_wifi_open_panel">Open the Wi-Fi panel</string>
     <string name="radios_wifi_none_title">No networks found</string>
     <string name="radios_wifi_none_text">Nothing is in range yet. Move closer to the router, or look again.</string>
-    <string name="radios_wifi_shizuku_title">Join networks with Shizuku</string>
-    <string name="radios_wifi_shizuku_text">With Shizuku running, Tandem lists the networks here and joins them. Without it, Android\'s Wi-Fi panel does it.</string>
+    <string name="radios_wifi_shizuku_title">Join networks right here</string>
+    <string name="radios_wifi_shizuku_text">With Device access, Tandem lists the networks here and joins them. Without it, Android\'s Wi-Fi panel does it.</string>
 
     <!-- Wi-Fi: the bottom screen with nothing highlighted -->
     <string name="radios_wifi_bottom_title">Pick a network</string>

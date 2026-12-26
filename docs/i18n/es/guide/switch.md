@@ -62,7 +62,7 @@ La primera vez, Tandem se da a sí mismo el permiso de control de Eden Duo a tra
 Peanuts Native compila un juego de Switch a partir de tu propia copia, una sola vez, en la consola (de 5 a 40 minutos en la Thor), y desde ahí lo juega de forma nativa. Configúralo primero en su propia app; Tandem solo le pregunta qué tiene.
 
 > [!IMPORTANT]
-> **Necesita [Shizuku](resume.md).** Tandem lee la biblioteca de Peanuts e inicia compilaciones con el comando de control de Peanuts, que solo puede usar el shell. Sin Shizuku, Tandem no sabe nada de Peanuts y todos los juegos de Switch se juegan en Eden Duo o Eden como antes.
+> **Necesita [acceso al dispositivo](resume.md).** Tandem lee la biblioteca de Peanuts e inicia compilaciones con el comando de control de Peanuts, que solo puede usar el shell. Sin él, Tandem no sabe nada de Peanuts y todos los juegos de Switch se juegan en Eden Duo o Eden como antes.
 
 | Lo que ves | Dónde | Qué significa |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ Cuando copia, Pip dice **Continuado desde tu partida de Eden Duo** o **Continuad
 ### Qué necesita
 
 - **Eden Duo** (no Eden a secas) y la app de Peanuts que compiló el juego, las dos instaladas.
-- **Shizuku, en una consola con root.** Sin root, Pip dice “No se pudo pasar la partida guardada: root no está disponible. Ambas partidas quedan como estaban”.
+- **El [acceso propio de la consola](resume.md), o Shizuku en una consola con root.** Sin root, Pip dice “No se pudo pasar la partida guardada: root no está disponible. Ambas partidas quedan como estaban”.
 - **Que el juego se inicie desde Tandem.** Un juego iniciado desde el menú de Eden Duo o de Peanuts no se sincroniza; el siguiente inicio desde Tandem se pone al día.
 
 > [!NOTE]
