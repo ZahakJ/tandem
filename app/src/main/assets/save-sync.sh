@@ -47,7 +47,8 @@ known() { there "$1" || absent "$1"; }
 # The one place that deletes.
 drop() { inside "$1" || return 1; rm -rf "$1" && absent "$1"; }
 owner() { stat -c %u:%g "$1"; }
-label() { stat -c %C "$1" 2>/dev/null; }
+# Some computers' stat answers with a sentence where there are no labels.
+label() { c="$(stat -c %C "$1" 2>/dev/null)"; case "$c" in *" "*) ;; *) echo "$c" ;; esac; }
 # [1], and what is in it, labelled like [2]. Without a label to give it is refused where Android has them.
 mark() { l="$(label "$2")"; case "$l" in ""|"?") [ ! -d /sys/fs/selinux ] ;; *) chcon -h -R "$l" "$1" ;; esac; }
 plain() { [ ! -L "$1" ] && odd="$(find "$1" ! -type f ! -type d)" && [ -z "$odd" ]; }
