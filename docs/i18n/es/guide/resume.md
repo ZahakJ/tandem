@@ -43,6 +43,8 @@ Está desactivado hasta que lo actives, en la configuración inicial o en **Ajus
 | **Shizuku** | La app que se explica abajo. Si ya la usas, nada cambia hasta que elijas. |
 | **Desactivado** | Los juegos empiezan de cero y las funciones de abajo no están disponibles. |
 
+![Ajustes › Al jugar: la fila Acceso al dispositivo con Integrado, Shizuku y Desactivado, Integrado elegido, y al lado lo que ese acceso le permite a Tandem.](../../../../site/assets/screenshots/guide/device-access.webp "Acceso al dispositivo")
+
 Tandem inicia un pequeño ayudante propio que solo hace una lista fija de cosas y no responde a ninguna otra app. Elige **Desactivado** y se detiene al momento.
 
 - **Reinicia la consola**: el servicio del fabricante no respondió. Reinicia para intentarlo de nuevo; mientras tanto puedes usar Shizuku.

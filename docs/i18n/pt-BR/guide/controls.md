@@ -491,8 +491,8 @@ O início no estilo 3DS: uma grade de ícones, pastas e widgets que você mesmo 
 
 Com **1 linha**, o ícone destacado fica grande no meio da tela enquanto a linha desliza por baixo; o nome, os dados e o que tem dentro aparecem embaixo, e em um jogo a arte dele preenche a tela. A opção **Uma linha** tem outros visuais, inclusive a linha simples de antes (**Clássica**). Se você já usava uma linha, o Tandem oferece uma única vez e deixa a sua como estava.
 
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
+![A grade de ícones em uma linha: o bloco do Super Nintendo grande no meio com o nome, os 5 jogos, as 31 h jogadas e a última vez, e embaixo as capas dos cinco jogos; os outros sistemas, menores, dos dois lados.](../../../../site/assets/screenshots/guide/one-row.webp "Uma linha")
+![A tela inferior com uma linha: um cartão largo do Super Nintendo com o bloco e o número de jogos, e embaixo Continuar com Comet Courier.](../../../../site/assets/screenshots/guide/one-row-bottom.webp "Uma linha, na tela inferior")
 
 **Na Página Retomar:** <kbd>A</kbd> retoma o jogo, <kbd>Y</kbd> o fecha (aperte duas vezes: fechar perde o progresso não salvo), <kbd>X</kbd> abre o seletor de jogos quando há mais de um jogo rodando. O primeiro <kbd>Y</kbd> transforma o Fechar em **De novo para fechar** por quatro segundos; o segundo fecha. Um toque longo ali abre as opções do jogo, nunca o Fechar.
 

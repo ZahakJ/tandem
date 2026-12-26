@@ -136,6 +136,9 @@ Tandem 只请求读取游戏、图片、平台和合集的权限，从不询问�
 
 这个文件夹可以写入，因此有单独的密码。你的游戏仍是只读的。游戏开始前，Tandem 会短暂查找更新的存档；如果电脑关着，游戏会直接开始。如果较新的存档要三秒以上才能传完，Tandem 会显示进度：可以等待，也可以按 <kbd>A</kbd> 用本机上的存档开始。关闭游戏后，存档会发送到电脑。如果两边都有变化，Tandem 会问你保留哪一份，标出较新的那份，另一份也会留着。同名的两台设备用一个短代码区分；在 Android 设置中给它们各取一个名字，就会显示名字。
 
+![存档在两处都有改动时的两块屏幕：Coral Quest 的“要保留哪个存档？”，“本机”和“另一台设备”并排，各有日期和大小，较新的那个有标记，下面是“稍后再决定”。](../../../../site/assets/screenshots/guide/save-question.webp "要保留哪个存档？（示意图）")
+![Coral Quest 的“以前的存档”：列表里有三个存档，各自标着日期、来自哪台设备和大小。](../../../../site/assets/screenshots/guide/save-earlier.webp "以前的存档（示意图）")
+
 | 支持 | |
 |---|---|
 | RetroArch | mGBA、Gambatte、Gearboy、SameBoy、gpSP、VBA-M、Snes9x、bsnes、FCEUmm、Nestopia、Mesen、Mesen-S、Genesis Plus GX、PicoDrive、Mupen64Plus-Next、ParaLLEl N64、PCSX-ReARMed。光盘游戏仅支持 PlayStation |

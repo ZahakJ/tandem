@@ -486,8 +486,8 @@ Pip 会跟着你的操作做出反应：在外观里很兴奋，停在无法撤�
 
 **1 行**时，选中的图标放大停在屏幕中间，整行在它下面滑动；下方显示名称、信息和里面的内容，选中游戏时它的画面会铺满屏幕。**单行样式**里还有其他样式，也包括以前朴素的一行（**经典**）。如果你之前就在用一行，Tandem 只会推荐一次，你的那一行保持原样。
 
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
+![单行样式的图标网格：Super Nintendo 的图块大大地排在正中，下面是名称、5 款游戏、已玩 31 小时和上次游玩时间，再往下是五款游戏的封面；其他平台小一些，排在两侧。](../../../../site/assets/screenshots/guide/one-row.webp "单行样式")
+![单行样式时的下屏：一张 Super Nintendo 的宽卡片，里面有它的图块和游戏数量，下面是“继续游玩”和 Comet Courier。](../../../../site/assets/screenshots/guide/one-row-bottom.webp "单行样式的下屏")
 
 **在继续游戏页上：** <kbd>A</kbd> 继续游戏，<kbd>Y</kbd> 关闭游戏（按两次：关闭会丢失未保存的进度），有不止一款游戏在运行时，<kbd>X</kbd> 打开游戏切换器。第一次按 <kbd>Y</kbd> 后，“关闭”会在四秒内变成 **再按一次就关闭**；第二次按下才真正关闭。在那里长按会打开游戏的选项，绝不会是关闭。
 

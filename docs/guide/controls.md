@@ -491,8 +491,8 @@ The 3DS-style home: a grid of icons, folders and widgets you arrange yourself.
 
 At **1 row** the highlighted icon stays in the middle of the screen, large, while the row slides under it; its name, its facts and what is inside show below, and on a game its art fills the screen. **Make it yours › Layout & icons › One row** has other looks, the plain row of before (**Classic**) too. If you had one row before this came, Tandem offers it to you once and otherwise leaves yours alone.
 
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
+![The icon grid as one row: the Super Nintendo tile large in the middle with its name, "5 games · Played 31 h · Last played 2 days ago" and its five games' covers under it, the other systems smaller on both sides.](../../site/assets/screenshots/guide/one-row.webp "One row")
+![The bottom screen with one row: a wide card for Super Nintendo with its tile and game count, and Continue with Comet Courier under it.](../../site/assets/screenshots/guide/one-row-bottom.webp "One row, on the bottom screen")
 
 **On the Resume page:** <kbd>A</kbd> resumes the game, <kbd>Y</kbd> closes it (press twice: closing loses unsaved progress), <kbd>X</kbd> opens the game switcher when more than one game runs. The first <kbd>Y</kbd> turns its Close into **Again to close** for four seconds; the second closes. A long press there opens the game's options, never Close.
 

@@ -136,6 +136,9 @@ Tes sauvegardes peuvent être les mêmes sur tous tes appareils, grâce à un do
 
 On peut écrire dans ce dossier, il a donc son propre mot de passe. Tes jeux restent en lecture seule. Avant de lancer un jeu, Tandem cherche un instant une sauvegarde plus récente ; si ton PC est éteint, le jeu démarre simplement. Si une sauvegarde plus récente met plus de trois secondes environ à arriver, Tandem montre où elle en est : attends, ou appuie sur <kbd>A</kbd> pour jouer avec la sauvegarde de cet appareil. Quand tu le fermes, la sauvegarde part vers ton PC. Si les deux ont changé, Tandem demande laquelle garder, signale la plus récente, et garde aussi l’autre. Deux appareils du même nom se distinguent par un petit code ; donne à chacun son nom dans les paramètres d’Android pour le voir à la place.
 
+![Les deux écrans quand une sauvegarde a changé à deux endroits : Quelle sauvegarde veux-tu garder ? pour Coral Quest, avec Cet appareil et Autre appareil côte à côte, chacune avec sa date et sa taille, la plus récente signalée, et Décider plus tard en dessous.](../../../../site/assets/screenshots/guide/save-question.webp "Quelle sauvegarde veux-tu garder ? (illustration)")
+![Sauvegardes précédentes de Coral Quest : trois sauvegardes en liste, chacune avec sa date, l’appareil d’où elle vient et sa taille.](../../../../site/assets/screenshots/guide/save-earlier.webp "Sauvegardes précédentes (illustration)")
+
 | Pris en charge | |
 |---|---|
 | RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. Pas les jeux sur disque, sauf PlayStation |

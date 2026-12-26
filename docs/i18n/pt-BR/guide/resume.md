@@ -43,6 +43,8 @@ Ele fica desativado até você ativar, na configuração inicial ou em **Configu
 | **Shizuku** | O app explicado abaixo. Se você já usa, nada muda até você escolher. |
 | **Desativado** | Os jogos começam do zero, e os recursos abaixo ficam indisponíveis. |
 
+![Configurações › Jogando: a linha Acesso ao dispositivo com Integrado, Shizuku e Desativado, Integrado escolhido, e ao lado o que esse acesso permite ao Tandem.](../../../../site/assets/screenshots/guide/device-access.webp "Acesso ao dispositivo")
+
 O Tandem inicia um pequeno ajudante próprio, que só faz uma lista fixa de coisas e não responde a nenhum outro app. Escolha **Desativado** e ele para na hora.
 
 - **Reinicie o portátil**: o serviço do fabricante não respondeu. Reinicie para tentar de novo; enquanto isso, o Shizuku funciona.

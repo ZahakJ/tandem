@@ -814,6 +814,48 @@
         "pt-BR": "Formato da capa na tela de busca: três cartões, Como a caixa, Quadrada e Vertical, cada um com as mesmas três capas desenhadas nesse formato, Quadrada escolhida e marcada, e embaixo Refazer capas neste formato com 16 capas.",
         "zh-CN": "刮削页面上的“封面形状”：“同包装盒”“正方形”“竖版”三张卡片，各用自己的形状画着同样的三张封面，“正方形”被选中并打了勾；下面是“按此形状重新获取封面”，标着 16 张。"
       }
+    },
+    {
+      "file": "guide/device-access.webp", "page": "access", "screen": "top", "lang": ["en"],
+      "from": "access/on-thor-en.png", "test": ["*AccessShot.onEn"],
+      "title": { "en": "Device access", "ar": "صلاحيات الجهاز", "es": "Acceso al dispositivo", "fr": "Accès à l’appareil", "ja": "本体アクセス", "pt-BR": "Acesso ao dispositivo", "zh-CN": "设备权限" },
+      "alt": {
+        "en": "Settings › Playing: the Device access row with Built in, Shizuku and Off, Built in chosen, and beside it what device access lets Tandem do.",
+        "ar": "الإعدادات › اللعب: صف «صلاحيات الجهاز» وفيه «مدمجة في الجهاز» و«Shizuku» و«معطّل»، والمختار «مدمجة في الجهاز»، وبجانبه ما تتيحه هذه الصلاحيات لـ Tandem.",
+        "es": "Ajustes › Al jugar: la fila Acceso al dispositivo con Integrado, Shizuku y Desactivado, Integrado elegido, y al lado lo que ese acceso le permite a Tandem.",
+        "fr": "Paramètres › En jeu : la ligne Accès à l’appareil avec Intégré, Shizuku et Désactivé, Intégré choisi, et à côté ce que cet accès permet à Tandem.",
+        "ja": "設定 › プレイ：「本体アクセス」の行に「本体内蔵」「Shizuku」「オフ」が並び、「本体内蔵」が選ばれています。となりには、本体アクセスでTandemができること。",
+        "pt-BR": "Configurações › Jogando: a linha Acesso ao dispositivo com Integrado, Shizuku e Desativado, Integrado escolhido, e ao lado o que esse acesso permite ao Tandem.",
+        "zh-CN": "设置 › 游玩：“设备权限”一行有“本机自带”“Shizuku”和“关”，选中的是“本机自带”；旁边写着设备权限能让 Tandem 做什么。"
+      }
+    },
+    {
+      "file": "guide/save-question.webp", "page": "saves", "screen": "top", "lang": ["en"],
+      "from": "saves/question-en.png", "test": ["*SaveScreensShot.english"],
+      "title": { "en": "Which save do you want to keep? (an illustration)", "ar": "أي ملف حفظ تريد؟ (صورة توضيحية)", "es": "¿Qué partida quieres conservar? (ilustración)", "fr": "Quelle sauvegarde veux-tu garder ? (illustration)", "ja": "どちらのセーブデータを使いますか？（イメージ）", "pt-BR": "Qual save você quer manter? (ilustração)", "zh-CN": "要保留哪个存档？（示意图）" },
+      "alt": {
+        "en": "Both screens when a save changed in two places: Which save do you want to keep? for Coral Quest, with This device and Other device side by side, each with its date and size, the newer one marked, and Decide later below.",
+        "ar": "الشاشتان حين يتغيّر ملف الحفظ في مكانين: «أي ملف حفظ تريد؟» للعبة Coral Quest، و«هذا الجهاز» و«الجهاز الآخر» جنبًا إلى جنب، لكل منهما تاريخه وحجمه، وعلى الأحدث علامة، وتحتهما «قرّر لاحقًا».",
+        "es": "Las dos pantallas cuando una partida cambió en dos sitios: ¿Qué partida quieres conservar? para Coral Quest, con Este dispositivo y Otro dispositivo lado a lado, cada una con su fecha y tamaño, la más nueva marcada, y debajo Decidir más tarde.",
+        "fr": "Les deux écrans quand une sauvegarde a changé à deux endroits : Quelle sauvegarde veux-tu garder ? pour Coral Quest, avec Cet appareil et Autre appareil côte à côte, chacune avec sa date et sa taille, la plus récente signalée, et Décider plus tard en dessous.",
+        "ja": "セーブデータが2か所で変わったときの2画面。Coral Quest の「どちらのセーブデータを使いますか？」に「この本体」と「ほかの本体」が並び、それぞれ日時とサイズつきで、新しいほうに印が付いています。下に「あとで決める」。",
+        "pt-BR": "As duas telas quando um save mudou em dois lugares: Qual save você quer manter? para Coral Quest, com Este dispositivo e Outro dispositivo lado a lado, cada um com data e tamanho, o mais novo marcado, e Decidir depois embaixo.",
+        "zh-CN": "存档在两处都有改动时的两块屏幕：Coral Quest 的“要保留哪个存档？”，“本机”和“另一台设备”并排，各有日期和大小，较新的那个有标记，下面是“稍后再决定”。"
+      }
+    },
+    {
+      "file": "guide/save-earlier.webp", "page": "saves", "screen": "top", "lang": ["en"],
+      "from": "saves/earlier-en.png", "test": ["*SaveScreensShot.english"],
+      "title": { "en": "Earlier saves (an illustration)", "ar": "ملفات حفظ سابقة (صورة توضيحية)", "es": "Partidas anteriores (ilustración)", "fr": "Sauvegardes précédentes (illustration)", "ja": "以前のセーブデータ（イメージ）", "pt-BR": "Saves anteriores (ilustração)", "zh-CN": "以前的存档（示意图）" },
+      "alt": {
+        "en": "Earlier saves for Coral Quest: three saves in a list, each with its date, the device it came from and its size.",
+        "ar": "«ملفات حفظ سابقة» للعبة Coral Quest: ثلاثة ملفات في قائمة، لكل منها تاريخه والجهاز الذي جاء منه وحجمه.",
+        "es": "Partidas anteriores de Coral Quest: tres partidas en una lista, cada una con su fecha, el dispositivo del que vino y su tamaño.",
+        "fr": "Sauvegardes précédentes de Coral Quest : trois sauvegardes en liste, chacune avec sa date, l’appareil d’où elle vient et sa taille.",
+        "ja": "Coral Quest の「以前のセーブデータ」。3つのセーブが一覧になり、それぞれ日時、どの本体のものか、サイズが出ています。",
+        "pt-BR": "Saves anteriores de Coral Quest: três saves numa lista, cada um com a data, o dispositivo de onde veio e o tamanho.",
+        "zh-CN": "Coral Quest 的“以前的存档”：列表里有三个存档，各自标着日期、来自哪台设备和大小。"
+      }
     }
   ]
 }

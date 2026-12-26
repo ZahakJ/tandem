@@ -136,6 +136,9 @@ Tus partidas pueden ser las mismas en todos tus dispositivos, con una carpeta de
 
 En esta carpeta se puede escribir, por eso tiene su propia contraseña. Tus juegos siguen siendo de solo lectura. Antes de empezar un juego, Tandem busca un momento una partida más nueva; si tu PC está apagada, el juego empieza sin más. Si una partida más nueva tarda más de unos tres segundos, Tandem muestra cuánto falta: espera, o presiona <kbd>A</kbd> para jugar con la partida de este dispositivo. Al cerrarlo, la partida va a tu PC. Si cambiaron las dos, Tandem pregunta cuál conservar, señala la más reciente y guarda también la otra. Dos dispositivos con el mismo nombre se distinguen por un código corto; ponle a cada uno su nombre en los ajustes de Android para ver ese.
 
+![Las dos pantallas cuando una partida cambió en dos sitios: ¿Qué partida quieres conservar? para Coral Quest, con Este dispositivo y Otro dispositivo lado a lado, cada una con su fecha y tamaño, la más nueva marcada, y debajo Decidir más tarde.](../../../../site/assets/screenshots/guide/save-question.webp "¿Qué partida quieres conservar? (ilustración)")
+![Partidas anteriores de Coral Quest: tres partidas en una lista, cada una con su fecha, el dispositivo del que vino y su tamaño.](../../../../site/assets/screenshots/guide/save-earlier.webp "Partidas anteriores (ilustración)")
+
 | Compatible | |
 |---|---|
 | RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. No los juegos en disco, salvo PlayStation |

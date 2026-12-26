@@ -248,7 +248,7 @@ The top screen is 1920×1080, the bottom one 1240×1080.
 ![Library in Most played order: 192 games, the filter chips, a list of games each ending with its play time, and Chants of Sennaar's art, facts and story beside it.](../site/assets/screenshots/guide/library.webp "Library, every game in one list.")
 ![Find on Stage's Super Nintendo page: "la" typed on the keyboard, and only that system's games beside it.](../site/assets/screenshots/guide/stage-find.webp "X on Stage: Find in Super Nintendo")
 
-![The top screen's page for Coral Quest: the screen big showing the hero (Tandem's pick, 1920×1080 from the art folder), then All art: Let Tandem choose ticked and every picture as a tile with its kind, size and where it came from.](../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page: Tandem's pick, or yours from every picture.")
+![The top screen's page for Coral Quest: the screen big showing the hero (Tandem's pick, 1920×1080 from the art folder), then All art: Let Tandem choose ticked and every picture as a tile with its kind, size and where it came from.](../site/assets/screenshots/guide/game-edit-screen-art.webp "A screen's page")
 ![Find art after a search that found nothing: the card says Nothing found in LaunchBox, with Another name…, Choose from results, Pick a picture and Set up SteamGridDB under it, and a line naming the sources still waiting for a key.](../site/assets/screenshots/guide/game-edit-find-nothing.webp "Edit game: Find art says what happened, and what to try next.")
 
 ![The Gallery: a Celeste screenshot on its stage, the game's name and picture count below.](../site/assets/screenshots/guide/gallery-select.webp "The Gallery: every screenshot, sorted by game.")

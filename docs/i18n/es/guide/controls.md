@@ -491,8 +491,8 @@ El inicio estilo 3DS: una cuadrícula de íconos, carpetas y widgets que organiz
 
 Con **1 fila**, el ícono resaltado se queda grande en el centro de la pantalla y la fila se desliza por debajo; abajo salen su nombre, sus datos y lo que hay dentro, y en un juego su arte llena la pantalla. En **Una fila**, dentro de Diseño e íconos, hay otros estilos, también la fila sencilla de antes (**Clásica**). Si ya usabas una fila, Tandem te lo ofrece una sola vez y deja la tuya como estaba.
 
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
+![La cuadrícula de íconos en una fila: el ícono de Super Nintendo grande en el centro con su nombre, sus 5 juegos, las 31 h jugadas y la última vez, y debajo las portadas de sus cinco juegos; los demás sistemas, más pequeños a los lados.](../../../../site/assets/screenshots/guide/one-row.webp "Una fila")
+![La pantalla de abajo con una fila: una tarjeta ancha de Super Nintendo con su ícono y su número de juegos, y debajo Continuar con Comet Courier.](../../../../site/assets/screenshots/guide/one-row-bottom.webp "Una fila, en la pantalla de abajo")
 
 **En la página Continuar:** <kbd>A</kbd> continúa el juego, <kbd>Y</kbd> lo cierra (presiona dos veces: cerrar pierde el progreso sin guardar), <kbd>X</kbd> abre el selector de juegos cuando hay más de un juego abierto. El primer <kbd>Y</kbd> cambia su Cerrar a **Otra vez para cerrar** durante cuatro segundos; el segundo lo cierra. Mantener presionado ahí abre las opciones del juego, nunca Cerrar.
 

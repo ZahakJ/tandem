@@ -43,6 +43,8 @@ It is off until you turn it on, in setup or in **Settings › Playing › Playin
 | **Shizuku** | The app described below. If you already use it, nothing changes until you choose. |
 | **Off** | Games start fresh, and the features below are unavailable. |
 
+![Settings › Playing: the Device access row with Built in, Shizuku and Off, Built in chosen, and beside it what device access lets Tandem do.](../../site/assets/screenshots/guide/device-access.webp "Device access")
+
 Tandem starts a small helper of its own that does only a fixed list of things and answers no other app. Choose **Off** and it stops at once.
 
 - **Restart the handheld**: the maker's service gave no answer. Restart to try again; Shizuku works meanwhile.

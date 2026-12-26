@@ -469,7 +469,7 @@ Un jeu a des images (jaquette, bannière, logo, captures…), et chaque écran e
 
 <kbd>A</kbd> sur un écran ouvre sa page.
 
-![La page de l’écran du haut pour Coral Quest : l’écran en grand montre la bannière (choix de Tandem, 1920×1080 depuis le dossier des visuels), puis Tous les visuels : Laisser Tandem choisir coché et chaque image en vignette avec son type, sa taille et sa provenance.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "La page d’un écran")
+![La page de l’écran du haut pour Coral Quest : l’écran en grand montre la bannière (choix de Tandem, 1920×1080 depuis le dossier des visuels), puis Tous les visuels : Laisser Tandem choisir coché et chaque image en vignette avec son type, sa taille et sa provenance.](../../../../site/assets/screenshots/guide/game-edit-screen-art.webp "La page d’un écran")
 
 - En haut, cet écran en grand, recadré comme il l’est vraiment (celui du bas montre une image trop petite pour le remplir entière et plus petite, sur un flou d’elle-même). Il affiche l’image sélectionnée au fil de tes déplacements, avec **Aperçu** et ce que fera <kbd>A</kbd>.
 - **Laisser Tandem choisir** vient en premier, avec l’image que Tandem choisirait. Elle est cochée tant que Tandem choisit ; <kbd>A</kbd> lui rend l’écran.

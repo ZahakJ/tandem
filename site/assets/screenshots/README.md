@@ -88,6 +88,10 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/studio-number.webp`, `guide/studio-number-bottom.webp` | Top, bottom | Icon roundness being set: the home's tiles, and the scale |
 | `guide/studio-one-screen.webp` | Top | Make it yours on one screen at 1280×720 (StudioSideShot render; captioned as an illustration) |
 | `guide/cover-shape.webp` | Top | Cover shape on the scrape screen, Square chosen (CoverShapeShot render; captioned as an illustration) |
+| `guide/device-access.webp` | Top | Settings › Playing with Device access on Built in (AccessShot render, Thor size) |
+| `guide/save-question.webp` | Both | The question when a save changed in two places (SaveScreensShot render, made-up devices) |
+| `guide/save-earlier.webp` | Both | Earlier saves of a game (SaveScreensShot render) |
+| `guide/one-row.webp`, `guide/one-row-bottom.webp` | Both | The icon grid as one row with Showcase, Super Nintendo in the middle (en, ar) |
 | `guide/archive.webp` | Top | Edit game on Reset & delete, Archive… highlighted |
 | `guide/coral.webp`, `guide/coral-bottom.webp` | Top, bottom | The icon grid wearing Coral, and the clock over the lake |
 | `guide/game-details-bottom.webp` | Bottom | A highlighted game's details (Captain Toad: Treasure Tracker, 3DS) |

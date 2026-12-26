@@ -469,7 +469,7 @@ Un juego tiene imágenes (portada, imagen destacada, logo, capturas…), y cada 
 
 <kbd>A</kbd> sobre una pantalla abre su página.
 
-![La página de la pantalla de arriba de Coral Quest: la pantalla en grande mostrando la imagen destacada (elección de Tandem, 1920×1080 de la carpeta de arte), y luego Todo el arte: Dejar que Tandem elija marcado y cada imagen como un ícono con su tipo, tamaño y procedencia.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "La página de una pantalla")
+![La página de la pantalla de arriba de Coral Quest: la pantalla en grande mostrando la imagen destacada (elección de Tandem, 1920×1080 de la carpeta de arte), y luego Todo el arte: Dejar que Tandem elija marcado y cada imagen como un ícono con su tipo, tamaño y procedencia.](../../../../site/assets/screenshots/guide/game-edit-screen-art.webp "La página de una pantalla")
 
 - Arriba, esa pantalla en grande, recortada como se ve de verdad (la de abajo muestra una imagen demasiado pequeña para llenarla, completa y más pequeña, sobre un desenfoque de sí misma). Muestra la imagen resaltada mientras te mueves, con **Vista previa** y lo que hará <kbd>A</kbd>.
 - **Que elija Tandem** va primero, mostrando la imagen que elegiría Tandem. Está marcada mientras Tandem elige; <kbd>A</kbd> le devuelve la pantalla.

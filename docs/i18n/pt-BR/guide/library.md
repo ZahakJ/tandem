@@ -469,7 +469,7 @@ Um jogo tem imagens (capa, arte principal, logo, capturas de tela…), e cada te
 
 <kbd>A</kbd> em uma tela abre a página dela.
 
-![A página da tela superior de Coral Quest: a tela grande mostrando a arte principal (Escolha do Tandem, 1920×1080 da pasta de arte), depois Toda a arte: Deixar o Tandem escolher marcado e cada imagem em um bloco com tipo, tamanho e origem.](../../site/assets/screenshots/guide/game-edit-screen-art.webp "A página de uma tela")
+![A página da tela superior de Coral Quest: a tela grande mostrando a arte principal (Escolha do Tandem, 1920×1080 da pasta de arte), depois Toda a arte: Deixar o Tandem escolher marcado e cada imagem em um bloco com tipo, tamanho e origem.](../../../../site/assets/screenshots/guide/game-edit-screen-art.webp "A página de uma tela")
 
 - No alto, aquela tela grande, recortada como ela é de verdade (a inferior mostra uma imagem pequena demais para preenchê-la inteira e menor, sobre um desfoque dela mesma). Ela mostra a imagem destacada enquanto você se move, com **Prévia** e o que o <kbd>A</kbd> vai fazer.
 - **Deixar o Tandem escolher** vem primeiro, mostrando a imagem que o Tandem escolheria. Fica marcado enquanto o Tandem escolhe; <kbd>A</kbd> devolve a tela a ele.

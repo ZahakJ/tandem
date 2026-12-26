@@ -136,6 +136,9 @@ Your saves can stay the same on every device, through a folder on your own PC. I
 
 This folder can be written to, so it has its own password. Your games stay read-only. Before a game starts, Tandem looks for a newer save for a moment; if your PC is off, the game just starts. If a newer save takes more than about three seconds to come, Tandem shows how far it is: wait, or press A to play with the save on this device. After you close it, the save goes to your PC. If both changed, Tandem asks which to keep, marks the newer one, and keeps the other too. Two devices with the same name are told apart by a short code; give each its own name in Android's settings to see that instead.
 
+![Both screens when a save changed in two places: Which save do you want to keep? for Coral Quest, with This device and Other device side by side, each with its date and size, the newer one marked, and Decide later below.](../../site/assets/screenshots/guide/save-question.webp "Which save do you want to keep? (an illustration)")
+![Earlier saves for Coral Quest: three saves in a list, each with its date, the device it came from and its size.](../../site/assets/screenshots/guide/save-earlier.webp "Earlier saves (an illustration)")
+
 | Covered | |
 |---|---|
 | RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. Not disc games, except PlayStation |

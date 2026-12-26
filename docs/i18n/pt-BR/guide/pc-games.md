@@ -136,6 +136,9 @@ Seus saves podem ser os mesmos em todos os dispositivos, com uma pasta no seu pr
 
 Dá para escrever nesta pasta, por isso ela tem senha própria. Seus jogos continuam só para leitura. Antes de um jogo começar, o Tandem procura por um instante um save mais novo; se o PC estiver desligado, o jogo simplesmente começa. Se um save mais novo levar mais de uns três segundos para chegar, o Tandem mostra quanto já veio: espere, ou aperte <kbd>A</kbd> para jogar com o save deste dispositivo. Ao fechar, o save vai para o PC. Se os dois mudaram, o Tandem pergunta qual manter, marca o mais recente e guarda o outro também. Dois dispositivos com o mesmo nome se distinguem por um código curto; dê um nome a cada um nas configurações do Android para vê-lo no lugar.
 
+![As duas telas quando um save mudou em dois lugares: Qual save você quer manter? para Coral Quest, com Este dispositivo e Outro dispositivo lado a lado, cada um com data e tamanho, o mais novo marcado, e Decidir depois embaixo.](../../../../site/assets/screenshots/guide/save-question.webp "Qual save você quer manter? (ilustração)")
+![Saves anteriores de Coral Quest: três saves numa lista, cada um com a data, o dispositivo de onde veio e o tamanho.](../../../../site/assets/screenshots/guide/save-earlier.webp "Saves anteriores (ilustração)")
+
 | Compatível | |
 |---|---|
 | RetroArch | mGBA, Gambatte, Gearboy, SameBoy, gpSP, VBA-M, Snes9x, bsnes, FCEUmm, Nestopia, Mesen, Mesen-S, Genesis Plus GX, PicoDrive, Mupen64Plus-Next, ParaLLEl N64, PCSX-ReARMed. Jogos em disco não, exceto PlayStation |

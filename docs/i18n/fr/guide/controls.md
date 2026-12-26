@@ -491,8 +491,8 @@ L’accueil façon 3DS : une grille d’icônes, de dossiers et de widgets que 
 
 Avec **1 rangée**, l’icône choisie reste en grand au milieu de l’écran pendant que la rangée glisse dessous ; son nom, ses infos et ce qu’elle contient s’affichent en dessous, et sur un jeu son image remplit l’écran. Le réglage **Une rangée** propose d’autres allures, dont la rangée simple d’avant (**Classique**). Si tu avais déjà une rangée, Tandem te le propose une seule fois et laisse la tienne telle quelle.
 
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row.webp -->
-<!-- Screenshot to add: site/assets/screenshots/guide/one-row-bottom.webp -->
+![La grille d’icônes sur une rangée : la vignette Super Nintendo en grand au milieu avec son nom, ses 5 jeux, ses 31 h de jeu et la dernière partie, puis les jaquettes de ses cinq jeux en dessous ; les autres systèmes, plus petits, de chaque côté.](../../../../site/assets/screenshots/guide/one-row.webp "Une rangée")
+![L’écran du bas avec une rangée : une large carte Super Nintendo avec sa vignette et son nombre de jeux, et Continuer avec Comet Courier en dessous.](../../../../site/assets/screenshots/guide/one-row-bottom.webp "Une rangée, sur l’écran du bas")
 
 **Sur la page Reprendre :** <kbd>A</kbd> reprend le jeu, <kbd>Y</kbd> le ferme (appuie deux fois : fermer perd ce qui n’est pas sauvegardé), <kbd>X</kbd> ouvre le sélecteur de jeux quand plus d’un jeu tourne. Le premier <kbd>Y</kbd> change son Fermer en **Encore pour fermer** pendant quatre secondes ; le second ferme. Un appui long à cet endroit ouvre les options du jeu, jamais Fermer.
 

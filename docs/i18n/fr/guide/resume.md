@@ -43,6 +43,8 @@ Il est désactivé tant que tu ne l’actives pas, pendant la configuration ou d
 | **Shizuku** | L’appli décrite plus bas. Si tu l’utilises déjà, rien ne change tant que tu n’as pas choisi. |
 | **Désactivé** | Les jeux repartent de zéro, et les fonctions ci-dessous sont indisponibles. |
 
+![Paramètres › En jeu : la ligne Accès à l’appareil avec Intégré, Shizuku et Désactivé, Intégré choisi, et à côté ce que cet accès permet à Tandem.](../../../../site/assets/screenshots/guide/device-access.webp "Accès à l’appareil")
+
 Tandem lance un petit assistant à lui, qui ne fait qu’une liste fixe de choses et ne répond à aucune autre appli. Choisis **Désactivé** et il s’arrête aussitôt.
 
 - **Redémarre la console** : le service du fabricant n’a pas répondu. Redémarre pour réessayer ; en attendant, Shizuku fonctionne.

@@ -469,7 +469,7 @@ Steam 游戏的文件里写着它的 app id，两个应用都认。其他商店�
 
 在某块屏幕上按 <kbd>A</kbd> 会打开它的页面。
 
-![Coral Quest 的上屏页面：大大的屏幕显示主视觉图（Tandem 精选，来自图片文件夹的 1920×1080），下面是全部图片：“交给 Tandem 挑”打着勾，每张图片都是一个格子，标着类型、尺寸和来源。](../../site/assets/screenshots/guide/game-edit-screen-art.webp "某块屏幕的页面")
+![Coral Quest 的上屏页面：大大的屏幕显示主视觉图（Tandem 精选，来自图片文件夹的 1920×1080），下面是全部图片：“交给 Tandem 挑”打着勾，每张图片都是一个格子，标着类型、尺寸和来源。](../../../../site/assets/screenshots/guide/game-edit-screen-art.webp "某块屏幕的页面")
 
 - 顶部是放大的那块屏幕，按实际效果裁切（如果图片太小铺不满下屏，下屏会把它完整地缩小显示在自身的模糊背景上）。你移动时它会显示选中的图片，并写着 **预览** 和按 <kbd>A</kbd> 会做什么。
 - 排在最前的是 **交给 Tandem 挑**，显示 Tandem 会挑的那张图。由 Tandem 挑选时它会打勾；按 <kbd>A</kbd> 就把这块屏幕交还给它。
