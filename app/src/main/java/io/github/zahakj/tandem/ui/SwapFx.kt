@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.node.LayoutAwareModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
@@ -117,7 +119,10 @@ object SwapFx {
     internal var shotVersion by mutableIntStateOf(0)
     internal val capturers = HashMap<ScreenSlot, suspend () -> ImageBitmap>()
 
-    /** Where each home-grid tile is (set as tiles are placed; read only when a swap starts). */
+    /**
+     * Where each home-grid tile on show is ([swapTile]; read only when a swap starts). Never one that is gone: its place holds
+     * on to all of it, its picture too, and going through a big library kept every icon that had been on the screen.
+     */
     internal val tiles = HashMap<String, LayoutCoordinates>()
     internal var dock: LayoutCoordinates? = null
     /** The grid's icon corner radius in px. */
@@ -644,4 +649,20 @@ internal fun ThemeFadeOverlay(slot: ScreenSlot) {
             scale(k, k, androidx.compose.ui.geometry.Offset.Zero)
         }) { drawImage(img) }
     }
+}
+
+/** This is home-grid tile [key]: [SwapFx.tiles] knows its place for as long as it is there. */
+internal fun Modifier.swapTile(key: String): Modifier = this then SwapTileElement(key)
+
+private data class SwapTileElement(val key: String) : ModifierNodeElement<SwapTileNode>() {
+    override fun create() = SwapTileNode(key)
+    override fun update(node: SwapTileNode) { if (node.key != key) { node.drop(); node.key = key; node.at?.let { SwapFx.tiles[key] = it } } }
+}
+
+private class SwapTileNode(var key: String) : Modifier.Node(), LayoutAwareModifierNode {
+    var at: LayoutCoordinates? = null
+    /** Another screen's grid may have this tile by now: then it is that one's. */
+    fun drop() { if (at != null && SwapFx.tiles[key] === at) SwapFx.tiles.remove(key) }
+    override fun onPlaced(coordinates: LayoutCoordinates) { at = coordinates; SwapFx.tiles[key] = coordinates }
+    override fun onDetach() { drop(); at = null }
 }

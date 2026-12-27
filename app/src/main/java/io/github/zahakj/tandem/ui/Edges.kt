@@ -72,7 +72,17 @@ val TextInset = 12.dp
  * at rest shows its first item whole. Put it on the scrolling container itself.
  */
 @Composable
-fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge, dpad: Boolean = true): Modifier {
+fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge, dpad: Boolean = true): Modifier =
+    fadingEdges(rememberEdgeFade(state, horizontal, length)).let { if (dpad) it.lazyDpad(state) else it }
+
+/** What [fadingEdges] fades by now, for something drawn over the container that has to end where its content does (TravelRing.kt). */
+@androidx.compose.runtime.Stable
+class EdgeFade internal constructor(val horizontal: Boolean, val length: Dp, val lead: Dp, val start: () -> Float, val end: () -> Float)
+
+internal fun Modifier.fadingEdges(fade: EdgeFade): Modifier = edgeFade(fade.horizontal, fade.length, fade.start, fade.end, fade.lead)
+
+@Composable
+internal fun rememberEdgeFade(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge): EdgeFade {
     val start = animateFloatAsState(if (state.canScrollBackward) 1f else 0f, Motion.timed(180), label = "fade-start")
     // Not over a last item that shows whole: only padding is under it.
     val more by remember(state) { derivedStateOf { state.canScrollForward && !(state is LazyListState && state.showsLastWhole()) } }
@@ -84,8 +94,7 @@ fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, le
     val long = if (horizontal && StudioStep.of[LocalScreenSlot.current.ordinal].moving) maxOf(length, StudioRowFade) else length
     // At its very start nothing is behind it, but a highlighted card's glow still ends where the row does: a short fade.
     val stepping = long != length && state is LazyListState
-    return edgeFade(horizontal, long, { if (stepping && !state.canScrollBackward) 1f else start.value }, { end.value }, if (stepping && !state.canScrollBackward) StudioRowLead else long)
-        .let { if (dpad) it.lazyDpad(state) else it }
+    return EdgeFade(horizontal, long, if (stepping && !state.canScrollBackward) StudioRowLead else long, { if (stepping && !state.canScrollBackward) 1f else start.value }, { end.value })
 }
 
 /**

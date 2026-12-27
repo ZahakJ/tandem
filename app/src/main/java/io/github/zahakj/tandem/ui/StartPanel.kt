@@ -4,7 +4,6 @@ import io.github.zahakj.tandem.Collections
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
@@ -326,7 +325,9 @@ fun StartPanelHost() {
         if (StartMenu.page == "hidden" && !hiddenOffered) StartMenu.page = null
         if (!open || StartMenu.page != "hidden") StartMenu.leftHidden()
     }
-    BackHandler(open) { if (StartMenu.page != null) StartMenu.page = null else StartMenu.close() }
+    // First while open: a folder's popup adds its own handler as it opens, later than this host was composed, so B
+    // closed the folder under the panel and left the panel up.
+    PriorityBack(open) { if (StartMenu.page != null) StartMenu.page = null else StartMenu.close() }
     // B back from a tool opened from Start › Tools: Start opens there again, on that tool. Only once the tool has
     // really covered where it was opened from (a screen or a popup), and only when that place shows again with
     // nothing over it; a tool that never showed lets the return go.

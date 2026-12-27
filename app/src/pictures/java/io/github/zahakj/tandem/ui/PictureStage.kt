@@ -323,6 +323,22 @@ internal object PictureStage {
         io.github.zahakj.tandem.data.IconGridStore.update { it.copy(added = if (layout == "grid") tiles else emptyList()) }
     }
 
+    /** [key] pressed, held for [times] repeats 50 ms apart, and let go. Main thread. */
+    fun held(a: MainActivity, key: Int, times: Int) {
+        val down = android.os.SystemClock.uptimeMillis()
+        fun send(action: Int, n: Int) = a.dispatchKeyEvent(android.view.KeyEvent(down, android.os.SystemClock.uptimeMillis(), action, key, n, 0, 0, 0, 0, android.view.InputDevice.SOURCE_GAMEPAD))
+        send(android.view.KeyEvent.ACTION_DOWN, 0)
+        for (i in 1..times) main.postDelayed({ send(android.view.KeyEvent.ACTION_DOWN, i) }, 400L + i * 50L)
+        main.postDelayed({ send(android.view.KeyEvent.ACTION_UP, 0) }, if (times == 0) 40L else 400L + times * 50L + 40L)
+    }
+
+    /** B, but never on the home with nothing open: there it could bring whatever is behind Tandem to the front. Main thread. */
+    fun back(a: MainActivity): Boolean {
+        val open = Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null || StartMenu.open || Studio.open || FolderPopup.route != null || IconGrid.openFolder != null
+        if (open) held(a, android.view.KeyEvent.KEYCODE_BACK, 0)
+        return open
+    }
+
     private var pc: MadeUpPc? = null
 
     private fun shop(ctx: Context) {
@@ -389,6 +405,14 @@ class StageFolder : android.content.ContentProvider() {
 }
 
 /** `adb shell am broadcast` with `do`: "prepare", "show" (`page`, `lang`), "wear" (`set`) or "check"; the answer is the broadcast's data. */
+@OptIn(androidx.compose.runtime.InternalComposeTracingApi::class)
+private object ComposeNames : androidx.compose.runtime.CompositionTracer {
+    fun on() = androidx.compose.runtime.Composer.setTracer(this)
+    override fun isTraceInProgress() = android.os.Trace.isEnabled()
+    override fun traceEventStart(key: Int, dirty1: Int, dirty2: Int, info: String) = android.os.Trace.beginSection(info.substringBefore(" (").takeLast(120))
+    override fun traceEventEnd() = android.os.Trace.endSection()
+}
+
 class StageReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val ctx = context.applicationContext
@@ -402,6 +426,11 @@ class StageReceiver : BroadcastReceiver() {
             "show" -> answer { PictureStage.show(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getStringExtra("page").orEmpty(), intent.getStringExtra("lang") ?: "en"); "ok" }
             // A library of a real size on one home, for measuring (`layout`, `scroll`).
             "wall" -> answer { PictureStage.wall(intent.getStringExtra("layout") ?: "grid", intent.getStringExtra("scroll") ?: "horizontal"); "ok ${Libraries.games.size}" }
+            // The D-pad held down as Android repeats it: `key`, `times`.
+            "held" -> answer { PictureStage.held(MainActivity.live?.get() ?: error("Tandem is not open"), intent.getIntExtra("key", android.view.KeyEvent.KEYCODE_DPAD_RIGHT), intent.getIntExtra("times", 60)); "ok" }
+            "back" -> answer { if (PictureStage.back(MainActivity.live?.get() ?: error("Tandem is not open"))) "ok" else "home: not sent" }
+            // Every composable by name in a system trace, for finding what a slow frame composes.
+            "names" -> answer { ComposeNames.on(); "ok" }
             "check" -> answer { PictureStage.wrong() ?: "ok" }
             // Another art set on the page that shows, as someone browsing the sets puts one on after another.
             "wear" -> answer { val set = intent.getStringExtra("set").orEmpty(); Store.updateSettings { it.copy(look = it.look.copy(artSet = set)) }; "ok" }

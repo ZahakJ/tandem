@@ -18,12 +18,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +46,20 @@ import kotlin.math.sin
  * drawing. Moving the highlight or scrolling the grid recomposes nothing; only the overlay redraws. While a tile it
  * is on scrolls, the ring rides along with it exactly. Off with Reduce motion and the Off animation style, where each
  * tile draws its own ring as before. The ring keeps the highlight's colour (the item's or the accent) and thickness.
+ *
+ * It belongs to its tile: where the grid cuts and fades its tiles (RingEdges) the ring is cut and faded as much, never
+ * over the bar or the dock beside the grid, and with no tile left under it there is no ring.
  */
+
+/**
+ * The edges of the grid under a ring, the ones its tiles end at: the grid scrolls [horizontal]ly or down, and its content
+ * fades out over [length] px at its start and end as strongly as [start] and [end] say (0..1, as in edgeFade). [before] and
+ * [after]: how many px past the overlay's own start and end the grid draws. All read while drawing.
+ */
+internal class RingEdges(
+    val horizontal: Boolean, val length: Float, val start: () -> Float, val end: () -> Float,
+    val before: () -> Float = { 0f }, val after: () -> Float = { 0f },
+)
 
 @Stable
 class TravelRing internal constructor(private val scope: CoroutineScope) {
@@ -95,6 +112,8 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         this.color = color
         this.stroke = stroke
         this.hop = hop
+        // A tile that is gone took the ring with it: the next one doesn't have it fly in from there.
+        val there = place?.isAttached == true
         place = at
         val to = boxOf(at)
         target = to
@@ -103,7 +122,7 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         this.key = key
         // From where the ring is drawn now, unless it was gone (the highlight came from the dock, say): then it
         // appears on the tile, never flying in from somewhere far.
-        val from = was?.takeIf { shown.value > 0.05f && rail == null }?.let { w -> val l = offset(); Rect(w.left + l.left, w.top + l.top, w.right + l.right, w.bottom + l.bottom) }
+        val from = was?.takeIf { there && shown.value > 0.05f && rail == null }?.let { w -> val l = offset(); Rect(w.left + l.left, w.top + l.top, w.right + l.right, w.bottom + l.bottom) }
         val velocity = lag.velocity
         val start = if (from == null) Rect.Zero else Rect(from.left - to.left, from.top - to.top, from.right - to.right, from.bottom - to.bottom)
         // Drawn from where it is at once; the spring takes over when its coroutine runs (a frame drawn in between
@@ -129,24 +148,47 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
         scope.launch { shown.animateTo(0f, Motion.timed(140)) }
     }
 
-    /** Draws the ring, grown by [grow] about its middle as the tile is; nothing while [hidden] (a swap arriving). */
-    internal fun DrawScope.drawRing(grow: Float, gap: Float, hidden: Boolean) {
+    /** Draws the ring, grown by [grow] about its middle as the tile is, within [edges]; nothing while [hidden] (a swap arriving). */
+    internal fun DrawScope.drawRing(grow: Float, gap: Float, hidden: Boolean, edges: RingEdges) {
         moved
         along()
         val a = shown.value
         if (a < 0.01f || hidden) return
         val rail = rail?.invoke()?.translate(0f, -hop)
-        val t = rail ?: place?.takeIf { it.isAttached }?.let { boxOf(it).also { b -> target = b } } ?: target ?: return
+        val t = rail ?: place?.takeIf { it.isAttached }?.let { boxOf(it).also { b -> target = b } } ?: return
         val l = if (rail != null) Rect.Zero else offset()
         val r = Rect(t.left + l.left, t.top + l.top, t.right + l.right, t.bottom + l.bottom)
         val c = r.center
         val inflate = gap + stroke / 2f
         val halfW = (r.width / 2f + inflate) * grow
         val halfH = (r.height / 2f + inflate) * grow
-        drawRoundRect(
-            color, Offset(c.x - halfW, c.y - halfH), Size(halfW * 2, halfH * 2), CornerRadius((corner + inflate) * grow),
-            alpha = a, style = Stroke(stroke * grow),
-        )
+        val side = edges.horizontal
+        // A row's start is its right edge in right to left.
+        val flip = side && layoutDirection == LayoutDirection.Rtl
+        val from = -(if (flip) edges.after() else edges.before())
+        val to = (if (side) size.width else size.height) + (if (flip) edges.before() else edges.after())
+        // Scrolled away whole, the icon with the highlight is kept by the grid just past its edge, in the first column: its
+        // ring, wider than the icon, would reach back in there.
+        if (rail == null && (if (side) t.right <= from + 1f || t.left >= to - 1f else t.bottom + hop <= from + 1f || t.top + hop >= to - 1f)) return
+        val brush = fadeOf(edges, from, to, flip)
+        // Only where the grid ends the way it scrolls: along its other sides tiles and ring have room to rise and grow.
+        clipRect(if (side) from else -size.width, if (side) -size.height else from, if (side) to else size.width * 2, if (side) size.height * 2 else to) {
+            drawRoundRect(
+                brush, Offset(c.x - halfW, c.y - halfH), Size(halfW * 2, halfH * 2), CornerRadius((corner + inflate) * grow),
+                alpha = a, style = Stroke(stroke * grow),
+            )
+        }
+    }
+
+    /** The ring's colour, fading at the ends of the grid ([from] to [to]) by the very mask its tiles get (edgeFade), without a layer of its own. */
+    private fun fadeOf(edges: RingEdges, from: Float, to: Float, flip: Boolean): Brush {
+        val s = if (flip) edges.end() else edges.start()
+        val e = if (flip) edges.start() else edges.end()
+        val main = to - from
+        val len = minOf(edges.length, main / 3f)
+        if (len <= 0f || s <= 0.001f && e <= 0.001f) return SolidColor(color)
+        val stops = arrayOf(0f to color.copy(alpha = color.alpha * (1f - s)), len / main to color, 1f - len / main to color, 1f to color.copy(alpha = color.alpha * (1f - e)))
+        return if (edges.horizontal) Brush.horizontalGradient(*stops, startX = from, endX = to) else Brush.verticalGradient(*stops, startY = from, endY = to)
     }
 
     companion object {
@@ -166,10 +208,10 @@ fun rememberTravelRing(enabled: Boolean = true): TravelRing? {
 
 /**
  * The layer the ring is drawn in: lay it over the grid, the same size. [hidden] is read while drawing (a swap's
- * clock: the tiles fly in on their own then, and the ring waits for them).
+ * clock: the tiles fly in on their own then, and the ring waits for them). [edges]: where the grid's tiles end.
  */
-fun Modifier.travelOverlay(ring: TravelRing, grow: () -> Float, gap: Float, hidden: () -> Boolean): Modifier =
-    onGloballyPositioned { ring.overlay = it }.drawBehind { with(ring) { drawRing(grow(), gap, hidden()) } }
+internal fun Modifier.travelOverlay(ring: TravelRing, grow: () -> Float, gap: Float, edges: RingEdges, hidden: () -> Boolean): Modifier =
+    onGloballyPositioned { ring.overlay = it }.drawBehind { with(ring) { drawRing(grow(), gap, hidden(), edges) } }
 
 /** A tile's box in the window, unclipped (a tile half scrolled out keeps its whole ring). */
 fun LayoutCoordinates.boxInRoot(): Rect = Rect(positionInRoot(), size.toSize())

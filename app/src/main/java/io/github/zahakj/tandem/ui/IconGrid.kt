@@ -1545,7 +1545,7 @@ private fun TileGrid(
             val lifted by remember(item.key) { androidx.compose.runtime.derivedStateOf { GridDrag.lifted(item.key) } }
             if (w != null) GridWidgetCell(
                 w, fitSpan(span), m.tile, cellH, m.gap, labelRoom,
-                arrive.onTheWay(zoom, glide, key).onPlaced { SwapFx.tiles[item.key] = it }.studioAnchor("widgets").takesFocus(route, item.key, item.key == target),
+                arrive.onTheWay(zoom, glide, key).swapTile(item.key).studioAnchor("widgets").takesFocus(route, item.key, item.key == target),
                 moving = moving?.key == item.key,
                 onFocus = { onFocus(item) },
                 // Held and moved by touch, it is dragged whole (it keeps its own taps and long press).
@@ -1563,7 +1563,7 @@ private fun TileGrid(
             }
             IconTile(
                 item, m.tile, corner, TitleSpot.IconGridHome,
-                arrive.onTheWay(zoom, glide, key).onPlaced { SwapFx.tiles[item.key] = it }.takesFocus(route, item.key, item.key == target),
+                arrive.onTheWay(zoom, glide, key).swapTile(item.key).takesFocus(route, item.key, item.key == target),
                 moving = moving?.key == item.key,
                 marked = marked,
                 onFocus = { onFocus(item) },
@@ -1633,10 +1633,18 @@ private fun TileGrid(
         }
     }
     val resumeFocus = Modifier.onFocusChanged { if (it.isFocused) { nav.left(SlotFocus.CARD); onResumeFocus() } }
+    // The soft edges the tiles end at (pages need none: nothing sits at an edge between slides), and the ring over them with the tiles.
+    val fade = if (paged) null else rememberEdgeFade(state, horizontal = !vertical)
+    val edges = remember(fade, density, vertical, reach) {
+        val up = with(density) { if (vertical) reach.toPx() else 0f }
+        // While they change size without a soft edge, tiles glide on past it (zoomRoom); a soft edge cuts them there.
+        fun past(px: Int) = if (fade != null && (fade.start() > 0.001f || fade.end() > 0.001f)) 0f else px.toFloat()
+        RingEdges(!vertical, with(density) { (fade?.length ?: 0.dp).toPx() }, { fade?.start?.invoke() ?: 0f }, { fade?.end?.invoke() ?: 0f }, { up + past(zoom.over.first) }, { past(zoom.over.second) })
+    }
     // The travelling ring, over the tiles and the same size as their grid; it waits while a swap flies them in.
     val ringLayer: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
         if (travel != null) Spacer(
-            Modifier.matchParentSize().travelOverlay(travel, { Themes.live.focusScale.coerceIn(1f, 1.12f) }, ringGap) {
+            Modifier.matchParentSize().travelOverlay(travel, { Themes.live.focusScale.coerceIn(1f, 1.12f) }, ringGap, edges) {
                 SwapFx.clock(slot).floatValue < SwapFx.IDLE / 2f
             },
         )
@@ -1646,7 +1654,7 @@ private fun TileGrid(
             val (overStart, overEnd) = zoom.over
             LazyVerticalGrid(
                 GridCells.Fixed(m.cols),
-                Modifier.reachUp(reach).fillMaxSize().then(moveKeys).then(dropArea).fadingEdges(state, dpad = false).zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Vertical),
+                Modifier.reachUp(reach).fillMaxSize().then(moveKeys).then(dropArea).then(if (fade == null) Modifier else Modifier.fadingEdges(fade)).zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Vertical),
                 state = state,
                 contentPadding = with(density) { PaddingValues(start = m.margin, end = m.margin, top = m.pad + reach + overStart.toDp(), bottom = m.pad + 8.dp + overEnd.toDp()) },
                 horizontalArrangement = Arrangement.spacedBy(m.gap),
@@ -1682,11 +1690,10 @@ private fun TileGrid(
             Box(Modifier.fillMaxWidth().padding(top = m.row?.top ?: 0.dp).height(height).then(dropArea)) {
                 LazyHorizontalGrid(
                     GridCells.Fixed(m.rows),
-                    // Pages need no soft edges: nothing sits at an edge between slides.
                     // Taller than its place, evenly: a tile picked up rises, grows and tilts, and its glow would end in a
                     // straight line at the edge of a list no taller than its rows.
                     Modifier.fillMaxWidth().wrapContentHeight(unbounded = true).height(height + room * 2)
-                        .then(moveKeys).then(if (paged) Modifier else Modifier.fadingEdges(state, horizontal = true, dpad = false)).zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Horizontal),
+                        .then(moveKeys).then(if (fade == null) Modifier else Modifier.fadingEdges(fade)).zoomRoom(zoom, overStart to overEnd, androidx.compose.foundation.gestures.Orientation.Horizontal),
                     state = state,
                     contentPadding = with(density) { PaddingValues(start = (m.row?.lead ?: if (paged) pageSide else m.margin) + overStart.toDp(), end = endPad + overEnd.toDp(), top = m.pad + room, bottom = m.pad + room) },
                     horizontalArrangement = Arrangement.spacedBy(m.slotGap),
