@@ -20,6 +20,9 @@
  * Linking grabs the source (EVIOCGRAB), so Android and the games stop seeing it as a second controller. Whenever
  * forwarding stops (w, q, end of input, a signal, the source going) every key it holds down on the target goes up
  * and every axis it moved goes back to rest before the grab is released, so nothing is ever left stuck.
+ *
+ * The D-pad (ABS_HAT0X/Y) is held by raising the axis fuzz, but only on a target that resets it (the Pocket DS); the
+ * first press tells which, and a target that keeps the value is not touched. See flush_hat_frame.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -34,6 +37,8 @@
 #include <unistd.h>
 
 #define MAX_OUT 4
+#define HAT_FUZZ 4
+#define HAT_WATCH_MS 5
 #define QUEUE 64
 
 struct axis_out { int abs; int key; int invert; };
@@ -55,6 +60,9 @@ static unsigned char stale[KEY_CNT];
 /* Source keys seen going down while watching (only a full press accepts). */
 static unsigned char watch_down[KEY_CNT];
 
+enum hat_mode { HAT_UNKNOWN, HAT_HOLDS, HAT_REASSERTED, HAT_UNSUPPORTED };
+static unsigned char hat_state[ABS_CNT];
+
 static struct input_event queue[QUEUE];
 static int queued;
 static int src = -1, dst = -1;
@@ -64,8 +72,87 @@ static void say(const char *s) {
     if (dprintf(STDOUT_FILENO, "%s\n", s) < 0) stop_signal = 1;
 }
 
+static int is_hat(int abs) { return abs >= ABS_HAT0X && abs <= ABS_HAT3Y; }
+
+static int rest_of(int abs);
+
+static int write_events(const struct input_event *e, int count) {
+    ssize_t want = (ssize_t)((size_t)count * sizeof(struct input_event));
+    return write(dst, e, (size_t)want) == want ? 0 : -1;
+}
+
+static int write_syn(void) {
+    struct input_event syn = { .type = EV_SYN, .code = SYN_REPORT, .value = 0 };
+    return write_events(&syn, 1);
+}
+
+static int set_fuzz(int abs, int fuzz, int set_value, int value) {
+    struct input_absinfo i;
+    if (ioctl(dst, EVIOCGABS(abs), &i) != 0) return -1;
+    i.fuzz = fuzz;
+    if (set_value) i.value = value;
+    return ioctl(dst, EVIOCSABS(abs), &i);
+}
+
+static int hat_event_needs_care(const struct input_event *e) {
+    return e->type == EV_ABS && is_hat(e->code) && hat_state[e->code] != HAT_HOLDS && hat_state[e->code] != HAT_UNSUPPORTED;
+}
+
+/* Whether the target put the value back to rest within a few milliseconds: 1 yes, 0 it kept it, -1 unclear. */
+static int hat_was_reasserted(int abs, int wrote) {
+    for (int ms = 0; ms < HAT_WATCH_MS; ms++) {
+        usleep(1000);
+        struct input_absinfo now;
+        if (ioctl(dst, EVIOCGABS(abs), &now) != 0) return -1;
+        if (now.value == rest_of(abs)) return 1;
+        if (now.value != wrote) return -1;
+    }
+    return 0;
+}
+
+/*
+ * Problem: on the Pocket DS the target is a USB HID controller that reports about 1000 times a second and sets its
+ * hat on every report, so a D-pad value written here is back at rest within a millisecond and the game never sees it.
+ * Fix: for a hat that proved to be reset (see hat_was_reasserted), raise the axis fuzz right after the write and before
+ * the frame's SYN_REPORT; the kernel then drops the controller's reports within fuzz/2 of the held value. The original
+ * fuzz returns on release. The first press of a hat comes here too, to find out which kind of target this is; once it
+ * is known to keep the value (HAT_HOLDS) the frame takes the plain path.
+ */
+static int flush_hat_frame(void) {
+    int n = queued;
+    for (int i = 0; i < n; i++)
+        if (hat_event_needs_care(&queue[i]) && hat_state[queue[i].code] == HAT_REASSERTED) set_fuzz(queue[i].code, 0, 0, 0);
+    if (write_events(queue, n) != 0) return -1;
+    for (int i = 0; i < n; i++) {
+        const struct input_event *e = &queue[i];
+        if (!hat_event_needs_care(e) || hat_state[e->code] != HAT_REASSERTED) continue;
+        int ok = e->value != rest_of(e->code) ? set_fuzz(e->code, HAT_FUZZ, 1, e->value)
+                                              : set_fuzz(e->code, target_info[e->code].fuzz, 0, 0);
+        if (ok != 0) hat_state[e->code] = HAT_UNSUPPORTED;
+    }
+    int result = write_syn();
+    for (int i = 0; i < n && result == 0; i++) {
+        struct input_event e = queue[i];
+        if (!hat_event_needs_care(&e) || hat_state[e.code] != HAT_UNKNOWN || e.value == rest_of(e.code)) continue;
+        int reasserted = hat_was_reasserted(e.code, e.value);
+        if (reasserted == 0) hat_state[e.code] = HAT_HOLDS;
+        if (reasserted != 1) continue;
+        hat_state[e.code] = HAT_REASSERTED;
+        if (write_events(&e, 1) != 0 || set_fuzz(e.code, HAT_FUZZ, 1, e.value) != 0) { hat_state[e.code] = HAT_UNSUPPORTED; continue; }
+        result = write_syn();
+    }
+    return result;
+}
+
 static int flush_queue(void) {
     if (!queued) return 0;
+    int care = 0;
+    for (int i = 0; i < queued; i++) if (hat_event_needs_care(&queue[i])) care = 1;
+    if (care) {
+        int r = flush_hat_frame();
+        queued = 0;
+        return r;
+    }
     struct input_event syn = { .type = EV_SYN, .code = SYN_REPORT, .value = 0 };
     queue[queued++] = syn;
     ssize_t want = (ssize_t)(queued * sizeof(struct input_event));

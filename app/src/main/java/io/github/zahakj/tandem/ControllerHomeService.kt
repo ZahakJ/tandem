@@ -18,7 +18,8 @@ import io.github.zahakj.tandem.data.ControllerStore
  * - tap: Android's Home (Tandem, when it is the Home app);
  * - hold: Android's recent apps, or Tandem's game switcher (Settings › Controls › Connected controllers › Hold the Home button).
  * While Tandem itself is in front the button is left to Tandem, which treats it as Home ([HomeButton]).
- * The built-in Odin Controller's buttons always pass straight through.
+ * The handheld's own controller's buttons (the Thor's Odin Controller, the Pocket DS's AYANEO Controller) always pass
+ * straight through.
  *
  * It also watches Back, without keeping it: a press reaches the app as usual. Held for [BACK_HOLD_MS] while another
  * app is in front, the app moves to the other screen ([AppMove.moveFront]) and the rest of that press (its repeats
